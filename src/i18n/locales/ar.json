@@ -2585,7 +2585,9 @@
       "hems_note": "الحواف: فوق {{top}}، تحت {{bottom}}، الجنب {{side}} سم",
       "summary_opening": "ستارة: الفتحة {{w}} × {{h}} سم",
       "summary_layer": "الطبقة {{n}}: {{heading}} ×{{fullness}}، {{widths}} عرض، قصة {{drop}} سم، {{meters}} م"
-    }
+    },
+    "customer_fabric": "قماش العميل",
+    "labour_only_price": "قماش العميل: السعر يد عاملة فقط، وما ينخصم شي من المخزون."
   },
   "permissions": {
     "access_denied_desc": "غير محدد",

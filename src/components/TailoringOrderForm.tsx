@@ -626,8 +626,9 @@ function TailoringOrderFormBody({
       // Without a readable branch balance, show the name alone rather than a stale number.
       label: branchStock ? `${item.name} (${formatItemStock(item, branchStock[item.id] ?? 0)})` : item.name,
     })),
-    { value: EXTERNAL_FABRIC, label: t('orders.external_fabric') },
-  ], [fabrics, branchStock, t]);
+    // The customer's own cloth: «قماش العميل» outside men's tailoring (wave 2), whose wording stays.
+    { value: EXTERNAL_FABRIC, label: t(isLegacyVertical ? 'orders.external_fabric' : 'orders.customer_fabric') },
+  ], [fabrics, branchStock, t, isLegacyVertical]);
 
   const lineFabric = (item: any) => {
     const isExternal = item?.fabric === EXTERNAL_FABRIC;
@@ -1184,6 +1185,9 @@ function TailoringOrderFormBody({
                         aria-invalid={!!itemErrors?.price}
                         className={cn(inputClass, itemErrors?.price && "ring-2 ring-danger border-danger")}
                       />
+                      {!isLegacyVertical && item.fabric === EXTERNAL_FABRIC && (
+                        <p className="text-sm font-bold text-content-muted" data-testid="labour-only-hint">{t('orders.labour_only_price')}</p>
+                      )}
                     </div>
 
                     {/* Fabric for the line */}

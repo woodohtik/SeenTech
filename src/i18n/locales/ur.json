@@ -2585,7 +2585,9 @@
       "hems_note": "کنارے: اوپر {{top}}، نیچے {{bottom}}، سائیڈ {{side}} سم",
       "summary_opening": "پردہ: کھڑکی {{w}} × {{h}} سم",
       "summary_layer": "تہہ {{n}}: {{heading}} ×{{fullness}}، {{widths}} چوڑائیاں، {{drop}} سم لمبائی، {{meters}} م"
-    }
+    },
+    "customer_fabric": "گاہک کا کپڑا",
+    "labour_only_price": "گاہک کا کپڑا: قیمت صرف مزدوری، اسٹاک سے کچھ نہیں کٹتا۔"
   },
   "permissions": {
     "access_denied_desc": "غیر متعین",

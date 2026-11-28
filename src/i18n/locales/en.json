@@ -2585,7 +2585,9 @@
       "hems_note": "Hems: top {{top}}, bottom {{bottom}}, side {{side}} cm",
       "summary_opening": "Curtain: opening {{w}} x {{h}} cm",
       "summary_layer": "Layer {{n}}: {{heading}} x{{fullness}}, {{widths}} widths, {{drop}} cm drop, {{meters}} m"
-    }
+    },
+    "customer_fabric": "The customer's fabric",
+    "labour_only_price": "The customer's fabric: the price is labour only, nothing leaves stock."
   },
   "permissions": {
     "access_denied_desc": "Not specified",
