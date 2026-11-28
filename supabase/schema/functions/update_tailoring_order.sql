@@ -16,6 +16,8 @@ DECLARE
   v_existing    jsonb;
   v_order       record;
   v_changes     jsonb := COALESCE(p_changes, '{}'::jsonb);
+  v_occasion    date;
+  v_urgent      boolean;
   v_reason      text := NULLIF(btrim(COALESCE(p_reason, '')), '');
   v_notes       text[] := '{}';
   v_delivery    timestamptz;
@@ -90,6 +92,28 @@ BEGIN
     END IF;
   END IF;
 
+  -- seen-open-verticals-task.md, wave 1: the occasion's date and the urgent mark
+  -- (always allowed, like the delivery date).
+  IF v_changes ? 'occasion_date' THEN
+    BEGIN
+      v_occasion := NULLIF(v_changes->>'occasion_date', '')::date;
+    EXCEPTION WHEN others THEN
+      RAISE EXCEPTION 'تاريخ المناسبة غير صالح' USING ERRCODE = '22023';
+    END;
+    IF v_occasion IS DISTINCT FROM v_order.occasion_date THEN
+      UPDATE public.orders SET occasion_date = v_occasion WHERE id = p_order_id;
+      v_notes := v_notes || ('تاريخ المناسبة: ' || COALESCE(to_char(v_occasion, 'YYYY-MM-DD'), 'بلا'));
+    END IF;
+  END IF;
+
+  IF v_changes ? 'is_urgent' THEN
+    v_urgent := COALESCE((v_changes->>'is_urgent')::boolean, false);
+    IF v_urgent IS DISTINCT FROM v_order.is_urgent THEN
+      UPDATE public.orders SET is_urgent = v_urgent WHERE id = p_order_id;
+      v_notes := v_notes || (CASE WHEN v_urgent THEN 'مستعجل' ELSE 'غير مستعجل' END);
+    END IF;
+  END IF;
+
   IF v_changes ? 'notes' THEN
     v_new_notes := NULLIF(btrim(COALESCE(v_changes->>'notes', '')), '');
     -- A B2B order keeps its metadata; only the free text inside it changes.
@@ -143,10 +167,31 @@ BEGIN
     END IF;
 
     -- The order's measurements as they were taken (not the customer's current ones).
-    SELECT measurements INTO v_measure FROM public.order_items WHERE order_id = p_order_id ORDER BY created_at, id LIMIT 1;
+    SELECT measurements INTO v_measure FROM public.order_items WHERE order_id = p_order_id AND type = 'custom' ORDER BY created_at, id LIMIT 1;
     DELETE FROM public.order_items WHERE order_id = p_order_id;
     FOR v_item IN SELECT * FROM jsonb_array_elements(p_items) LOOP
       v_idx := v_idx + 1;
+      -- A service line (seen-open-verticals-task.md, wave 1): one of the shop's
+      -- own services, saved like the POS's product lines -- its item, its name,
+      -- no workshop stage, no measurements, no fabric.
+      IF NULLIF(v_item->>'service_id', '') IS NOT NULL THEN
+        INSERT INTO public.order_items (
+          tenant_id, order_id, type, item_id, name, quantity, price, consumed_meters,
+          tax_type, line_net, line_tax, line_discount
+        )
+        SELECT v_tenant, p_order_id, 'ready_made', i.id, i.name,
+               (v_item->>'quantity')::numeric, COALESCE(NULLIF(v_item->>'price', '')::numeric, 0), 0,
+               v_doc->'lines'->(v_idx - 1)->>'taxType',
+               (v_doc->'lines'->(v_idx - 1)->>'netAfter')::numeric,
+               (v_doc->'lines'->(v_idx - 1)->>'taxAfter')::numeric,
+               (v_doc->'lines'->(v_idx - 1)->>'discount')::numeric
+          FROM public.inventory_items i
+         WHERE i.id = (v_item->>'service_id')::uuid AND i.tenant_id = v_tenant AND i.is_service;
+        IF NOT FOUND THEN
+          RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+        END IF;
+        CONTINUE;
+      END IF;
       v_fabric_id := NULLIF(v_item->>'fabric_id', '')::uuid;
       INSERT INTO public.order_items (
         tenant_id, order_id, type, name, garment_type, fabric, fabric_id,

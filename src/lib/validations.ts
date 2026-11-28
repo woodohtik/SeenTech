@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MEASUREMENT_FIELDS, LEGACY_MEASUREMENT_FIELDS, FIELD_NOTE_MAX, validateFieldNotes, type MeasurementKey, type LegacyMeasurementKey } from '../constants/measurementFields';
+import { MEASUREMENT_FIELDS, LEGACY_MEASUREMENT_FIELDS, WOMENS_MEASUREMENT_FIELDS, WOMENS_ONLY_MEASUREMENT_KEYS, FIELD_NOTE_MAX, validateFieldNotes, type MeasurementKey, type LegacyMeasurementKey, type WomensOnlyMeasurementKey } from '../constants/measurementFields';
 import i18n from '../i18n/config';
 import { formatSaudiPhone } from '../utils/phoneUtils';
 
@@ -13,8 +13,13 @@ const phoneField = z.string().transform((val) => formatSaudiPhone(val)).pipe(
 );
 
 const numericMeasurementShape = Object.fromEntries(
-  [...MEASUREMENT_FIELDS, ...LEGACY_MEASUREMENT_FIELDS].map((f) => [f.key, z.coerce.number().min(0).max(f.maxCm).optional()])
-) as Record<MeasurementKey | LegacyMeasurementKey, z.ZodOptional<z.ZodNumber>>;
+  [
+    ...MEASUREMENT_FIELDS,
+    ...LEGACY_MEASUREMENT_FIELDS,
+    // The women's-only ones (seen-open-verticals-task.md, wave 1); the shared keys keep the thobe's bounds.
+    ...WOMENS_MEASUREMENT_FIELDS.filter((f) => (WOMENS_ONLY_MEASUREMENT_KEYS as readonly string[]).includes(f.key)),
+  ].map((f) => [f.key, z.coerce.number().min(0).max(f.maxCm).optional()])
+) as Record<MeasurementKey | LegacyMeasurementKey | WomensOnlyMeasurementKey, z.ZodOptional<z.ZodNumber>>;
 
 export const customerSchema = z.object({
   name: z.string().min(2, t('validation.min_length', { count: 2 })).max(100, t('validation.max_length', { count: 100 })),
@@ -31,6 +36,9 @@ export const customerSchema = z.object({
     message: t('validation.tax_number_format')
   }).optional().or(z.literal('')).nullable(),
   isB2B: z.boolean().optional().default(false),
+  // A fabric store's price level and credit limit (seen-open-verticals-task.md, wave 1).
+  priceLevel: z.enum(['retail', 'wholesale']).optional().default('retail'),
+  creditLimit: z.union([z.literal(''), z.coerce.number().min(0)]).optional().nullable(),
   address: z.string().optional(),
   city: z.string().optional(),
   latitude: z.number().optional(),
@@ -94,8 +102,11 @@ export const orderSchema = z.object({
   customerId: z.string().min(1, t('validation.required')),
   items: z.array(z.object({
     garmentType: z.string().min(1, t('validation.required')),
-    fabric: z.string().min(1, t('validation.required')),
+    // A garment needs its fabric; a service line (wave 1) has none -- checked below.
+    fabric: z.string(),
     fabricId: z.string().optional(),
+    /** One of the shop's services (an alteration, the urgent fee): no fabric (seen-open-verticals-task.md, wave 1). */
+    serviceId: z.string().optional(),
     // Whole pieces. The fabric a line takes is its own figure (consumedMeters),
     // never the quantity.
     quantity: z.coerce.number().int(t('validation.required')).min(1, t('validation.required')),
@@ -119,6 +130,8 @@ export const orderSchema = z.object({
     embroidery: z.string().optional(),
     // حقول التخصيص الديناميكية لأي نشاط غير mens_tailoring — بلا zod يُسقطها zodResolver صامتاً.
     attributes: z.record(z.string(), z.any()).optional(),
+  }).superRefine((line, ctx) => {
+    if (!line.serviceId && !line.fabric) ctx.addIssue({ code: 'custom', path: ['fabric'], message: t('validation.required') });
   })).min(1, t('validation.required')),
   totalAmount: z.coerce.number().min(0).optional(),
   subTotalAmount: z.coerce.number().min(0).optional(),
@@ -127,6 +140,9 @@ export const orderSchema = z.object({
   remainingAmount: z.coerce.number().min(0).optional(),
   paymentMethod: z.enum(['cash', 'network', 'cash_on_delivery', 'partial']),
   deliveryDate: z.string().min(1, t('validation.required')),
+  // seen-open-verticals-task.md, wave 1: the occasion and the urgent mark (women's tailoring).
+  occasionDate: z.string().optional().or(z.literal('')),
+  isUrgent: z.boolean().optional(),
   createdBy: z.string().optional(),
   // enum ثابت لمستأجري mens_tailoring، أو stage_key حر لأي نشاط آخر (انظر Orders.tsx: defaultOrderValues/onSubmit).
   status: z.string().min(1, t('validation.required')),

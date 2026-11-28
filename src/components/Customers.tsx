@@ -1,3 +1,6 @@
+import { CustomerPriceLevelFields } from './customers/CustomerPriceLevelFields';
+import { canSeeMeasurements } from '../utils/measurementPrivacy';
+import { MeasurementSelector } from './measurements/MeasurementSelector';
 import { DialogDiv } from './ui/DialogFrame';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useUnsavedWork } from '../lib/unsavedWork';
@@ -5,7 +8,7 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useMeasurementUnit } from '../hooks/useMeasurementUnit';
 import { useFabricEstimateSettings } from '../hooks/useFabricEstimateSettings';
 import { formatMeasurement, unitLabelKey, type MeasurementUnit } from '../utils/measurementUnits';
-import { MEASUREMENT_KEYS, measurementLabelKey, measurementRows, measurementSetFor } from '../constants/measurementFields';
+import { MEASUREMENT_KEYS, measurementLabelKey, measurementRows, measurementSetFor, WOMENS_MEASUREMENT_FIELDS } from '../constants/measurementFields';
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
 import { useVerticalTerms } from '../hooks/useVerticalTerms';
 import { useNavigate } from 'react-router-dom';
@@ -78,7 +81,6 @@ import Header from './Header';
 import { IconInput } from './ui/IconInput';
 import { VoiceMicButton } from './ui/VoiceMicButton';
 import { isSpeechRecognitionSupported } from '../hooks/useSpeechRecognition';
-import ThobeMeasurementSelector from './ThobeMeasurementSelector';
 import { CustomerStylePreferences } from './customers/CustomerStylePreferences';
 import { CustomerOrderHistory } from './customers/CustomerOrderHistory';
 import { CustomerMeasurementsGrid } from './customers/CustomerMeasurementsGrid';
@@ -104,8 +106,7 @@ interface CustomersProps {
 }
 
 export default function Customers({ tenantId }: CustomersProps) {
-  const { capabilities: verticalCapabilities } = useVerticalConfig();
-  const hasBodyMeasurements = measurementSetFor(verticalCapabilities.body_measurements).length > 0;
+  const { capabilities: verticalCapabilities, vertical } = useVerticalConfig();
   const { t, i18n } = useTranslation();
   // Unsupported browsers render VoiceMicButton as null -- without this
   // gate, IconInput's endIcon (array or single element) would still count
@@ -148,6 +149,9 @@ export default function Customers({ tenantId }: CustomersProps) {
   const [statementOrders, setStatementOrders] = useState<Order[]>([]);
   const { currentStaff } = useStaff();
   const { hasPermission, checkPermission } = usePermissions(currentStaff);
+  // A women's shop: the measurements only with «عرض مقاسات العملاء» (seen-open-verticals-task.md, question 6).
+  const hasBodyMeasurements = measurementSetFor(verticalCapabilities.body_measurements).length > 0
+    && canSeeMeasurements(verticalCapabilities.body_measurements, hasPermission);
   const navigate = useNavigate();
 
   // Centralized Mutations for Secure, Strict Persistence
@@ -212,6 +216,8 @@ export default function Customers({ tenantId }: CustomersProps) {
       notes: '',
       isTest: false,
       isB2B: false,
+      priceLevel: 'retail',
+      creditLimit: '',
       address: '',
       city: '',
       measurements: {
@@ -260,6 +266,8 @@ export default function Customers({ tenantId }: CustomersProps) {
         ...c,
         isTest: c.is_test,
         isB2B: !!c.company_name,
+        priceLevel: c.price_level === 'wholesale' ? 'wholesale' : 'retail',
+        creditLimit: c.credit_limit == null ? '' : Number(c.credit_limit),
         companyName: c.company_name,
         trn: c.vat_number,
         createdAt: c.created_at,
@@ -405,6 +413,8 @@ export default function Customers({ tenantId }: CustomersProps) {
       trn, 
       isB2B, 
       isTest, 
+      priceLevel,
+      creditLimit,
       ...restData 
     } = data;
 
@@ -428,7 +438,10 @@ export default function Customers({ tenantId }: CustomersProps) {
       vat_number: trn ? trn : null,
       tenant_id: tenantId,
       updated_at: new Date().toISOString(),
-      is_test: !!isTest
+      is_test: !!isTest,
+      // A fabric store's price level and credit limit (seen-open-verticals-task.md, wave 1).
+      price_level: priceLevel === 'wholesale' ? 'wholesale' : 'retail',
+      credit_limit: Number(creditLimit) > 0 ? Number(creditLimit) : null,
     };
 
     if (!editingCustomer) {
@@ -488,7 +501,9 @@ export default function Customers({ tenantId }: CustomersProps) {
       longitude: customer.styles?.longitude ? Number(customer.styles.longitude) : undefined,
       companyName: customer.companyName || '',
       trn: customer.trn || '',
-      isTest: customer.isTest || false
+      isTest: customer.isTest || false,
+      priceLevel: ((customer as any).priceLevel === 'wholesale' ? 'wholesale' : 'retail') as 'retail' | 'wholesale',
+      creditLimit: (customer as any).creditLimit ?? '',
     };
     
     reset(formData);
@@ -610,6 +625,9 @@ export default function Customers({ tenantId }: CustomersProps) {
     }
 
     try {
+      // The shop's own measurement list and names (a women's shop: its sixteen).
+      const exportSet = verticalCapabilities.body_measurements === 'womens' ? 'womens' as const : 'thobe' as const;
+      const exportMeasurementKeys: readonly string[] = exportSet === 'womens' ? WOMENS_MEASUREMENT_FIELDS.map((f) => f.key) : MEASUREMENT_KEYS;
       const formatMeasurementCell = (value: unknown): string =>
         typeof value === 'number' && value > 0 ? `${formatMeasurement(value, measurementUnit)} ${t(unitLabelKey(measurementUnit))}` : '-';
 
@@ -631,12 +649,12 @@ export default function Customers({ tenantId }: CustomersProps) {
           [t('onboarding.fields.city')]: c.styles?.city || c.city || '-',
           [t('procurement.address')]: c.styles?.address || c.address || '-',
           // One column per approved measurement, in list order.
-          ...Object.fromEntries(MEASUREMENT_KEYS.map((key) => [
-            t('customers.export_col_measurement', { label: t(measurementLabelKey(key)) }),
-            formatMeasurementCell(c.measurements?.[key]),
+          ...Object.fromEntries(exportMeasurementKeys.map((key) => [
+            t('customers.export_col_measurement', { label: t(measurementLabelKey(key, exportSet)) }),
+            formatMeasurementCell((c.measurements as Record<string, unknown> | undefined)?.[key]),
           ])),
           // The tailor's notes on the measurements, in one column.
-          [t('measurements.notes_title')]: measurementRows(c.measurements).filter((row) => row.note)
+          [t('measurements.notes_title')]: measurementRows(c.measurements, false, exportSet).filter((row) => row.note)
             .map((row) => `${t(row.labelKey)}: ${row.note}`).join('؛ ') || '-',
           [t('common.notes')]: c.notes || '-',
           [t('saas.tenants.registration_date')]: c.createdAt ? new Date(c.createdAt).toLocaleDateString(localeOf(i18n.language)) : '-'
@@ -659,7 +677,7 @@ export default function Customers({ tenantId }: CustomersProps) {
         { wch: 20 }, // Balance status
         { wch: 15 }, // City
         { wch: 25 }, // Address
-        ...MEASUREMENT_KEYS.map(() => ({ wch: 16 })), // Measurements
+        ...exportMeasurementKeys.map(() => ({ wch: 16 })), // Measurements
         { wch: 25 }, // Notes
         { wch: 15 }, // Date
       ];
@@ -1926,7 +1944,7 @@ export default function Customers({ tenantId }: CustomersProps) {
                     <div className="w-1.5 h-4 bg-brand rounded-full" />
                     {t('customers.interactive_measurement_selector')}
                   </h3>
-                  <ThobeMeasurementSelector
+                  <MeasurementSelector set={verticalCapabilities.body_measurements}
                     values={(watchMeasurements as Measurements) || {}}
                     onChange={(newMeasurements) => {
                       Object.entries(newMeasurements).forEach(([key, value]) => {
@@ -1939,6 +1957,19 @@ export default function Customers({ tenantId }: CustomersProps) {
                 </div>
 
                 </>
+                )}
+
+                {vertical === 'fabric_store' && (
+                  <div className="mt-8 pt-8 border-t border-border">
+                    <CustomerPriceLevelFields
+                      priceLevel={(watch('priceLevel' as any) as 'retail' | 'wholesale') || 'retail'}
+                      creditLimit={watch('creditLimit' as any) as number | ''}
+                      onChange={(next) => {
+                        if (next.priceLevel !== undefined) setValue('priceLevel' as any, next.priceLevel as any, { shouldDirty: true });
+                        if (next.creditLimit !== undefined) setValue('creditLimit' as any, next.creditLimit as any, { shouldDirty: true });
+                      }}
+                    />
+                  </div>
                 )}
 
                 <div className="space-y-2 mb-8 mt-8 pt-8 border-t border-border">
@@ -2007,6 +2038,7 @@ export default function Customers({ tenantId }: CustomersProps) {
             visualLabels={VISUAL_LABELS}
             visualIcons={VISUAL_ICONS}
             measurementUnit={measurementUnit}
+            showMeasurements={hasBodyMeasurements}
           />
         )}
       </AnimatePresence>
@@ -2086,7 +2118,8 @@ const CustomerDetailsModal = ({
   onNewOrder,
   visualLabels,
   visualIcons,
-  measurementUnit
+  measurementUnit,
+  showMeasurements = true
 }: {
   customer: Customer,
   onClose: () => void,
@@ -2095,10 +2128,12 @@ const CustomerDetailsModal = ({
   onNewOrder: () => void,
   visualLabels: Record<string, string>,
   visualIcons: Record<string, React.ReactNode>,
-  measurementUnit: MeasurementUnit
+  measurementUnit: MeasurementUnit,
+  /** False without «عرض مقاسات العملاء» in a women's shop. */
+  showMeasurements?: boolean
 }) => {
   const { capabilities: verticalCapabilities } = useVerticalConfig();
-  const hasBodyMeasurements = measurementSetFor(verticalCapabilities.body_measurements).length > 0;
+  const hasBodyMeasurements = measurementSetFor(verticalCapabilities.body_measurements).length > 0 && showMeasurements;
   const { t, i18n } = useTranslation();
   const isRtl = isRtlLang(i18n.language);
 
@@ -2190,7 +2225,7 @@ const CustomerDetailsModal = ({
           {/* Garment Blueprint Section */}
           <DetailSection title={t('customers.garment_blueprint')} icon={Scissors}>
             <div className="bg-surface-muted/30 rounded-2xl p-2 main-640:p-4 border border-border pointer-events-none overflow-x-auto scrollbar-hide">
-              <ThobeMeasurementSelector
+              <MeasurementSelector set={verticalCapabilities.body_measurements}
                 values={(customer.measurements as Measurements) || {}}
                 onChange={() => {}} // Read-only in details view
                 readOnly={true}

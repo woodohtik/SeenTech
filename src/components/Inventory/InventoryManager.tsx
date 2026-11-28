@@ -1,3 +1,6 @@
+import { StockRollsDialog } from './StockRollsDialog';
+import { PrintLabelsDialog } from './PrintLabelsDialog';
+import { ConvertToRemnantDialog, remnantAgeDays } from './ConvertToRemnantDialog';
 import { StatGrid } from '../ui/StatGrid';
 import { useDialogBehavior } from '../ui/DialogFrame';
 import { VariantThumbs } from './VariantThumbs';
@@ -55,6 +58,7 @@ import {
   Layout as LayoutIcon,
   ClipboardList,
   Upload,
+  Scissors,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase/client";
@@ -138,7 +142,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
   const { currentStaff } = useStaff();
   const { hasPermission } = usePermissions(currentStaff);
   const { error: toastError, success: toastSuccess, warning: toastWarning, handleError } = useToast();
-  const { inventoryCategories, isLegacyVertical } = useVerticalConfig();
+  const { inventoryCategories, isLegacyVertical, vertical } = useVerticalConfig();
   // خريطة category_key -> label_ar جاهزة من إعدادات النشاط، لعرض فئات
   // الأنشطة الجديدة (لا يوجد لها مفتاح ترجمة inventory.category_* أصلاً).
   const categoryLabels = useMemo(
@@ -198,6 +202,13 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
   >("inventory");
   const [lowStockItems, setLowStockItems] = useState<any[]>([]);
   const [isLowStockOnly, setIsLowStockOnly] = useState(false);
+  // seen-open-verticals-task.md, wave 1 (fabric stores): remnants.
+  const [remnantsOnly, setRemnantsOnly] = useState(false);
+  const [remnantItem, setRemnantItem] = useState<any | null>(null);
+  // Labels for a product and its colours (seen-open-verticals-task.md, wave 1).
+  const [labelsItem, setLabelsItem] = useState<any | null>(null);
+  // A cloth's rolls (roll tracking, wave 1).
+  const [rollsItem, setRollsItem] = useState<any | null>(null);
 
   // Fetch Master Catalog
   const mapInventoryData = useCallback((d: any) => {
@@ -207,6 +218,10 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
       nameEn: d.name_en,
       minThreshold: d.min_threshold,
       pricePerUnit: d.price_per_unit,
+      wholesalePrice: d.wholesale_price == null ? 0 : Number(d.wholesale_price),
+      isService: !!d.is_service,
+      addsToUrgent: !!d.adds_to_urgent,
+      trackRolls: !!d.track_rolls,
       costPrice: meta.costPrice || 0,
       taxType: meta.taxType || "exclusive",
       productDescription: meta.originalDescription || d.description || "",
@@ -489,19 +504,21 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
       const totalStock = getTotalStock(item.id);
       const isLowStock = totalStock <= (item.minThreshold || 0);
       if (isLowStockOnly && !isLowStock) return false;
+      if (remnantsOnly && !item.remnant_of) return false;
       const matchesCategory =
         selectedCategory === "all" ||
         (isLegacyVertical ? item.category : item.category_key) === selectedCategory;
       return matchesCategory;
     };
 
+    const oldestFirst = (list: typeof items) => (remnantsOnly ? [...list].sort((x, y) => String(x.created_at).localeCompare(String(y.created_at))) : list);
     const exact = items.filter(
       (item) => matchesNonSearch(item) && item.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
-    if (exact.length > 0 || !searchTerm.trim()) return exact;
+    if (exact.length > 0 || !searchTerm.trim()) return oldestFirst(exact);
 
     // Voice search may have mis-transcribed a letter in the item name.
-    return items.filter((item) => matchesNonSearch(item) && fuzzyIncludes(item.name, searchTerm));
+    return oldestFirst(items.filter((item) => matchesNonSearch(item) && fuzzyIncludes(item.name, searchTerm)));
     // getTotalStock reads branchStock via closure -- depend on branchStock
     // directly rather than the function reference, which is recreated every render.
   }, [items, branchStock, isLowStockOnly, searchTerm, selectedCategory, isLegacyVertical]);
@@ -666,6 +683,16 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
                 exit={{ height: 0, opacity: 0 }}
                 className="mb-6 overflow-hidden"
               >
+                {vertical === 'fabric_store' && (
+                  <button
+                    type="button"
+                    aria-pressed={remnantsOnly}
+                    onClick={() => setRemnantsOnly(!remnantsOnly)}
+                    className={cn("min-h-11 px-4 rounded-xl border text-sm font-bold", remnantsOnly ? "bg-brand text-white border-brand" : "bg-surface text-content border-border hover:border-brand")}
+                  >
+                    {t("inventory.remnant.filter")}
+                  </button>
+                )}
                 <button
                   onClick={() => setIsLowStockOnly(!isLowStockOnly)}
                   className={cn(
@@ -810,7 +837,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
                                 {tenantVariantsByItem[item.id].length} {t("inventory.variants.badge_suffix", "سمات")}
                               </span>
                             )}
-                            <VariantThumbs variants={tenantVariantsByItem[item.id]} />
+                            <VariantThumbs variants={tenantVariantsByItem[item.id]} />{item.remnant_of && <span className="text-sm font-bold px-1.5 py-0.5 rounded-full bg-surface-muted text-content-muted">{t("inventory.remnant.age", { days: remnantAgeDays(item.created_at) })}</span>}
                           </p>
                           <p className="text-sm font-bold text-content-muted uppercase">
                             SKU: {item.sku || "N/A"}
@@ -924,6 +951,45 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
                                       >
                                         <Plus size={16} />
                                         {t("inventory.stock_in")}
+                                      </button>
+                                    )}
+                                  </Menu.Item>
+                                )}
+                                {(item as any).track_rolls && (
+                                  <Menu.Item>
+                                    {({ active }) => (
+                                      <button
+                                        onClick={(e) => { e.stopPropagation(); setRollsItem(item); }}
+                                        className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
+                                      >
+                                        <Layers size={16} />
+                                        {t("inventory.rolls.menu")}
+                                      </button>
+                                    )}
+                                  </Menu.Item>
+                                )}
+                                {!(item as any).is_service && (
+                                  <Menu.Item>
+                                    {({ active }) => (
+                                      <button
+                                        onClick={(e) => { e.stopPropagation(); setLabelsItem(item); }}
+                                        className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
+                                      >
+                                        <Tag size={16} />
+                                        {t("inventory.labels.menu")}
+                                      </button>
+                                    )}
+                                  </Menu.Item>
+                                )}
+                                {vertical === 'fabric_store' && isLengthItem(item) && !item.remnant_of && hasPermission("inventory.create") && (
+                                  <Menu.Item>
+                                    {({ active }) => (
+                                      <button
+                                        onClick={(e) => { e.stopPropagation(); setRemnantItem(item); }}
+                                        className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
+                                      >
+                                        <Scissors size={16} />
+                                        {t("inventory.remnant.menu")}
                                       </button>
                                     )}
                                   </Menu.Item>
@@ -1188,7 +1254,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
                                       {tenantVariantsByItem[item.id].length} {t("inventory.variants.badge_suffix", "سمات")}
                                     </span>
                                   )}
-                                  <VariantThumbs variants={tenantVariantsByItem[item.id]} />
+                                  <VariantThumbs variants={tenantVariantsByItem[item.id]} />{item.remnant_of && <span className="text-sm font-bold px-1.5 py-0.5 rounded-full bg-surface-muted text-content-muted">{t("inventory.remnant.age", { days: remnantAgeDays(item.created_at) })}</span>}
                                 </p>
                                 <p className="text-sm font-bold text-content-muted uppercase">
                                   SKU: {item.sku || "N/A"}
@@ -1315,6 +1381,45 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
                                           >
                                             <Plus size={16} />
                                             {t("inventory.stock_in")}
+                                          </button>
+                                        )}
+                                      </Menu.Item>
+                                    )}
+                                    {(item as any).track_rolls && (
+                                      <Menu.Item>
+                                        {({ active }) => (
+                                          <button
+                                            onClick={(e) => { e.stopPropagation(); setRollsItem(item); }}
+                                            className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
+                                          >
+                                            <Layers size={16} />
+                                            {t("inventory.rolls.menu")}
+                                          </button>
+                                        )}
+                                      </Menu.Item>
+                                    )}
+                                    {!(item as any).is_service && (
+                                      <Menu.Item>
+                                        {({ active }) => (
+                                          <button
+                                            onClick={(e) => { e.stopPropagation(); setLabelsItem(item); }}
+                                            className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
+                                          >
+                                            <Tag size={16} />
+                                            {t("inventory.labels.menu")}
+                                          </button>
+                                        )}
+                                      </Menu.Item>
+                                    )}
+                                    {vertical === 'fabric_store' && isLengthItem(item) && !item.remnant_of && hasPermission("inventory.create") && (
+                                      <Menu.Item>
+                                        {({ active }) => (
+                                          <button
+                                            onClick={(e) => { e.stopPropagation(); setRemnantItem(item); }}
+                                            className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
+                                          >
+                                            <Scissors size={16} />
+                                            {t("inventory.remnant.menu")}
                                           </button>
                                         )}
                                       </Menu.Item>
@@ -1592,6 +1697,30 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
             branches={branches}
           />
         )}
+        {rollsItem && (
+          <StockRollsDialog
+            item={{ id: rollsItem.id, name: rollsItem.name, pricePerUnit: Number(rollsItem.pricePerUnit) || 0 }}
+            currency={t('inventory.labels.currency')}
+            canEdit={hasPermission("inventory.edit")}
+            onClose={() => setRollsItem(null)}
+          />
+        )}
+        {labelsItem && (
+          <PrintLabelsDialog
+            item={{ id: labelsItem.id, name: labelsItem.name, pricePerUnit: Number(labelsItem.pricePerUnit) || 0, barcode: labelsItem.barcode }}
+            perMeter={isLengthItem(labelsItem)}
+            currency={t('inventory.labels.currency')}
+            onClose={() => setLabelsItem(null)}
+          />
+        )}
+        {remnantItem && (
+          <ConvertToRemnantDialog
+            item={remnantItem}
+            available={getTotalStock(remnantItem.id)}
+            onClose={() => setRemnantItem(null)}
+            onDone={() => router.refresh()}
+          />
+        )}
         {showEditModal && editingItem && (
           <EditItemModal
             onClose={() => {
@@ -1752,7 +1881,7 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
   const { dir } = useDirection();
   const { currentStaff } = useStaff();
   const { error: toastError, success: toastSuccess, handleError } = useToast();
-  const { inventoryCategories, isLegacyVertical } = useVerticalConfig();
+  const { inventoryCategories, isLegacyVertical, vertical } = useVerticalConfig();
   const categorySeed = useMemo(
     () =>
       isLegacyVertical
@@ -1788,6 +1917,10 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
     minThreshold: 10,
     pricePerUnit: 0,
     costPrice: 0,
+    wholesalePrice: 0,
+    isService: false,
+    addsToUrgent: false,
+    trackRolls: false,
     description: "",
     sku: "",
     barcode: "",
@@ -1945,6 +2078,11 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
         fabric_width_cm: isFabricCategory(formData.category) && formData.fabricWidthCm > 0 ? formData.fabricWidthCm : null,
         min_threshold: formData.minThreshold,
         price_per_unit: formData.pricePerUnit,
+        // A fabric store's wholesale price; none = NULL (seen-open-verticals-task.md, wave 1).
+        wholesale_price: Number((formData as any).wholesalePrice) > 0 ? Number((formData as any).wholesalePrice) : null,
+        is_service: !!(formData as any).isService,
+        adds_to_urgent: !!(formData as any).isService && !!(formData as any).addsToUrgent,
+        track_rolls: !(formData as any).isService && !!(formData as any).trackRolls,
         description: encodeInventoryDescription(formData.costPrice, formData.taxType, formData.description),
         sku: sanitizedSku,
         // An EAN-13 the shop does not use yet (lib/barcode.ts), not ten random digits.
@@ -2140,6 +2278,9 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
           </div>
 
           <ProductFormFields
+            showWholesalePrice={vertical === 'fabric_store'}
+            showServiceToggle={vertical !== 'mens_tailoring'}
+            showRollTracking={vertical === 'fabric_store'}
             idPrefix="add-item"
             tenantId={tenantId}
             formData={formData}
@@ -3798,7 +3939,7 @@ const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
   const { t } = useTranslation();
   const { dir } = useDirection();
   const { error: toastError, success: toastSuccess, handleError } = useToast();
-  const { inventoryCategories, isLegacyVertical } = useVerticalConfig();
+  const { inventoryCategories, isLegacyVertical, vertical } = useVerticalConfig();
   const categorySeed = useMemo(
     () =>
       isLegacyVertical
@@ -3836,6 +3977,10 @@ const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
     showInPos: item.show_in_pos !== false,
     supplierId: item.supplier_id || item.supplierId || "",
     openingBalance: item.opening_balance || item.openingBalance || 0,
+    wholesalePrice: Number(item.wholesalePrice ?? item.wholesale_price) || 0,
+    isService: !!(item.isService ?? item.is_service),
+    addsToUrgent: !!(item.addsToUrgent ?? item.adds_to_urgent),
+    trackRolls: !!(item.trackRolls ?? item.track_rolls),
   });
 
   useEffect(() => {
@@ -3895,6 +4040,11 @@ const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
         fabric_width_cm: isFabricCategory(formData.category) && formData.fabricWidthCm > 0 ? formData.fabricWidthCm : null,
         min_threshold: formData.minThreshold,
         price_per_unit: formData.pricePerUnit,
+        // A fabric store's wholesale price; none = NULL (seen-open-verticals-task.md, wave 1).
+        wholesale_price: Number((formData as any).wholesalePrice) > 0 ? Number((formData as any).wholesalePrice) : null,
+        is_service: !!(formData as any).isService,
+        adds_to_urgent: !!(formData as any).isService && !!(formData as any).addsToUrgent,
+        track_rolls: !(formData as any).isService && !!(formData as any).trackRolls,
         description: encodeInventoryDescription(formData.costPrice, formData.taxType, formData.description),
         sku: formData.sku ? formData.sku.replace(/\D/g, '') : generateSKU(),
         barcode: formData.barcode,
@@ -3971,6 +4121,9 @@ const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
 
         <form onSubmit={handleUpdate} dir={dir} className="p-4 main-640:p-8 space-y-4 main-640:space-y-8 overflow-y-auto text-right">
           <ProductFormFields
+            showWholesalePrice={vertical === 'fabric_store'}
+            showServiceToggle={vertical !== 'mens_tailoring'}
+            showRollTracking={vertical === 'fabric_store'}
             idPrefix="edit-item"
             tenantId={tenantId}
             formData={formData}

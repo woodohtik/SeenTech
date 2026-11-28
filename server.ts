@@ -673,7 +673,7 @@ app.get("/api/public/measurements/:token", asyncHandler(async (req, res) => {
 
   const { data: customerData } = await supabaseAdmin
     .from('customers')
-    .select('name, measurements, measurements_token_expires_at, tenant:tenants(name, logo_url, measurement_unit, status, trashed_at, subscription_status, subscription_end_date, trial_ends_at)')
+    .select('name, measurements, measurements_token_expires_at, tenant:tenants(name, logo_url, measurement_unit, vertical, status, trashed_at, subscription_status, subscription_end_date, trial_ends_at)')
     .eq('measurements_token', measurementsTokenDigest(token))
     .maybeSingle();
 
@@ -696,9 +696,14 @@ app.get("/api/public/measurements/:token", asyncHandler(async (req, res) => {
     return res.status(410).json({ error: 'Link unavailable' });
   }
 
+  // The shop's measurement set, from its vertical (seen-open-verticals-task.md, wave 1).
+  const { data: verticalRow } = await supabaseAdmin.from('verticals').select('capabilities').eq('key', tenantData?.vertical || 'mens_tailoring').maybeSingle();
+  const measurementSet = (verticalRow?.capabilities as { body_measurements?: string | null } | null)?.body_measurements ?? 'thobe';
+
   res.json({
     customer_name: customerData.name,
     shop_name: tenantData?.name || '',
+    measurement_set: measurementSet,
     shop_logo_url: tenantData?.logo_url || null,
     measurement_unit: isValidMeasurementUnit(tenantData?.measurement_unit) ? tenantData.measurement_unit : 'inch',
     // The tailor's notes (fieldNotes) are for the staff only: never sent to
@@ -1569,6 +1574,20 @@ app.get("/api/tenant/settings", authenticate, requirePermission('settings.view')
     internalError(res, "Error in GET /api/tenant/settings:", err);
   }
 });
+
+// seen-open-verticals-task.md, wave 1: a fabric store's POS step for lengths --
+// its own route, because /api/tenant/settings rewrites every field of the shop.
+app.post("/api/tenant/pos-length-step", authenticate, requirePermission('settings.edit'), asyncHandler(async (req: any, res) => {
+  const tenantId = req.user?.tenantId;
+  if (!tenantId) return res.status(401).json({ error: 'Unauthorized: No tenant ID found' });
+  const { supabaseAdmin } = await import("./src/server/supabase-admin.ts");
+  const { savePosLengthStep } = await import("./src/server/posLengthStep.ts");
+  const result = await savePosLengthStep({
+    update: async (id, patch) => supabaseAdmin.from('tenants').update(patch).eq('id', id),
+  }, tenantId, req.body?.step);
+  if (!result.ok) return res.status(result.error === 'invalid_step' ? 400 : 500).json({ error: result.error === 'invalid_step' ? 'خطوة الطول غير صالحة' : 'تعذّر الحفظ' });
+  res.json({ step: result.step });
+}));
 
 app.post("/api/tenant/settings", authenticate, requirePermission('settings.edit'), async (req: any, res) => {
   try {

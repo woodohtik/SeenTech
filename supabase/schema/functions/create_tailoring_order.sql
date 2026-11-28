@@ -131,7 +131,14 @@ BEGIN
     IF v_price < 0 THEN
       RAISE EXCEPTION 'سعر القطعة غير صالح' USING ERRCODE = '22023';
     END IF;
-    IF COALESCE(NULLIF(v_item->>'garment_type', ''), '') = '' THEN
+    IF NULLIF(v_item->>'service_id', '') IS NOT NULL THEN
+      -- A service line (wave 1): one of the shop's own services, checked before anything is written.
+      PERFORM 1 FROM public.inventory_items
+       WHERE id = (v_item->>'service_id')::uuid AND tenant_id = v_tenant AND is_service;
+      IF NOT FOUND THEN
+        RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+      END IF;
+    ELSIF COALESCE(NULLIF(v_item->>'garment_type', ''), '') = '' THEN
       RAISE EXCEPTION 'نوع القطعة مطلوب' USING ERRCODE = '22023';
     END IF;
     -- S-27: the same ceiling the review window applies: 15 m a piece.
@@ -195,7 +202,8 @@ BEGIN
     id, tenant_id, branch_id, customer_id, customer_name, order_number,
     status, status_key, payment_method, total_amount, paid_amount,
     tax_rate, tax_amount, discount_amount, order_date, delivery_date,
-    qr_code, images, notes, created_by, is_test, assigned_tailor_id, kind
+    qr_code, images, notes, created_by, is_test, assigned_tailor_id, kind,
+    occasion_date, is_urgent
   ) VALUES (
     p_operation_id, v_tenant, v_branch, v_customer_id, v_customer_name, v_order_number,
     v_status, v_status_key, v_method, v_total, 0,
@@ -204,11 +212,34 @@ BEGIN
     'tailor-order-' || p_operation_id::text,
     CASE WHEN jsonb_typeof(p_order->'images') = 'array' THEN p_order->'images' ELSE '[]'::jsonb END,
     NULLIF(p_order->>'notes', ''), v_staff,
-    COALESCE((p_order->>'is_test')::boolean, false), v_tailor, 'tailoring'
+    COALESCE((p_order->>'is_test')::boolean, false), v_tailor, 'tailoring',
+    -- seen-open-verticals-task.md, wave 1: the occasion and the urgent mark.
+    NULLIF(p_order->>'occasion_date', '')::date, COALESCE((p_order->>'is_urgent')::boolean, false)
   );
 
   FOR v_item IN SELECT * FROM jsonb_array_elements(p_items) LOOP
     v_idx := v_idx + 1;
+    -- A service line (seen-open-verticals-task.md, wave 1): one of the shop's
+    -- own services, saved like the POS's product lines -- its item, its name,
+    -- no workshop stage, no measurements, no fabric.
+    IF NULLIF(v_item->>'service_id', '') IS NOT NULL THEN
+      INSERT INTO public.order_items (
+        tenant_id, order_id, type, item_id, name, quantity, price, consumed_meters,
+        tax_type, line_net, line_tax, line_discount
+      )
+      SELECT v_tenant, p_operation_id, 'ready_made', i.id, i.name,
+             (v_item->>'quantity')::numeric, COALESCE(NULLIF(v_item->>'price', '')::numeric, 0), 0,
+             v_doc->'lines'->(v_idx - 1)->>'taxType',
+             (v_doc->'lines'->(v_idx - 1)->>'netAfter')::numeric,
+             (v_doc->'lines'->(v_idx - 1)->>'taxAfter')::numeric,
+             (v_doc->'lines'->(v_idx - 1)->>'discount')::numeric
+        FROM public.inventory_items i
+       WHERE i.id = (v_item->>'service_id')::uuid AND i.tenant_id = v_tenant AND i.is_service;
+      IF NOT FOUND THEN
+        RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+      END IF;
+      CONTINUE;
+    END IF;
     v_fabric_id := NULLIF(v_item->>'fabric_id', '')::uuid;
     -- Only cloth from stock carries a figure to deduct at cutting.
     v_consumed := CASE WHEN v_fabric_id IS NULL THEN 0

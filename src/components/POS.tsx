@@ -1,4 +1,5 @@
-import { effectiveVariantPrice } from '../utils/variantRows';
+import { posLinePrice } from '../utils/posLinePrice';
+import { usePosLengthStep } from '../hooks/usePosLengthStep';
 import { ThermalInvoice, StandardInvoice, InvoiceData } from "./printing/InvoiceReceipt";
 import { useUnsavedWork } from '../lib/unsavedWork';
 import { contentReached } from '../lib/shellLayout';
@@ -92,7 +93,7 @@ import { measurementRows, measurementSetFor } from '../constants/measurementFiel
 import { isLengthItem } from '../utils/itemUnits';
 import { isOrdersModuleOn } from '../services/verticalService';
 import { useVerticalTerms } from '../hooks/useVerticalTerms';
-import { LENGTH_STEP_METERS, firstLengthQuantity, roundMeters, stepMeters, toMeters, type LengthUnit } from '../utils/lengthSale';
+import { firstLengthQuantity, roundMeters, stepMeters, toMeters, type LengthUnit } from '../utils/lengthSale';
 import LengthQuantityControl from './pos/LengthQuantityControl';
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
 import { useTenantCategoryPicker } from '../hooks/useTenantCategoryPicker';
@@ -107,11 +108,14 @@ function buildInvoiceMeasurements(
   item: { type?: string },
   customer: Customer | null,
   t: (key: string) => string,
-  measurementUnit: MeasurementUnit
+  measurementUnit: MeasurementUnit,
+  set: 'thobe' | 'womens' = 'thobe'
 ): { label: string; value: string | number }[] | undefined {
   if (item.type !== 'custom' || !customer?.measurements) return undefined;
+  // A women's shop's receipt never carries the measurements (seen-open-verticals-task.md, question 6).
+  if (set === 'womens') return undefined;
   // The customer's receipt: values only, never the tailor's notes.
-  const list = measurementRows(customer.measurements).filter((row) => row.value > 0).map((row) => ({
+  const list = measurementRows(customer.measurements, false, set).filter((row) => row.value > 0).map((row) => ({
     label: t(row.labelKey),
     value: measurementText(row.value, measurementUnit, t(unitLabelKey(measurementUnit))),
   }));
@@ -169,6 +173,25 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
   useUnsavedWork('pos-cart', cart.length > 0);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+  // seen-open-verticals-task.md, wave 1: a wholesale customer chosen after the
+  // lines were added -- the catalog lines take the price the server will charge.
+  useEffect(() => {
+    setCart((prev) => {
+      let changed = false;
+      const next = prev.map((line) => {
+        if (line.type !== 'ready_made' || !line.itemId) return line;
+        const item = inventory.find((i) => i.id === line.itemId);
+        if (!item) return line;
+        const variant = line.variantId ? (itemVariants[line.itemId] || []).find((v) => v.id === line.variantId) : undefined;
+        const price = posLinePrice(item as any, variant, selectedCustomer as any);
+        if (price === line.price) return line;
+        changed = true;
+        return { ...line, price };
+      });
+      return changed ? next : prev;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCustomer?.id]);
   const [customerUnpaidBalance, setCustomerUnpaidBalance] = useState<number>(0);
   // seen-pos-debt-settlement: standalone debt breakdown/settlement, separate
   // from the new-sale checkout modal -- reachable even with an empty cart.
@@ -957,6 +980,10 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
   ordersModuleOnRef.current = ordersModuleOn;
   // Measurements print only for an activity that takes them (Phase 4).
   const hasBodyMeasurements = measurementSetFor(capabilities.body_measurements).length > 0;
+  // The shop's ± step for lengths (seen-open-verticals-task.md, wave 1); a quarter metre by default.
+  const [lengthStep] = usePosLengthStep(tenantId);
+  // A service (an alteration, labour) has no stock to run out of (seen-open-verticals-task.md, wave 1).
+  const isServiceItem = (itemId?: string) => !!(inventory as any[]).find((x) => x.id === itemId)?.is_service;
   const posCategorySeed = useMemo(
     () =>
       isLegacyVertical
@@ -1039,13 +1066,26 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
         }
       }
     }
-    toastError(t('pos.item_not_found'));
+    // A roll's own barcode (roll tracking, seen-open-verticals-task.md, wave 1):
+    // its cloth and colour, and the sale takes the metres off that roll.
+    void (async () => {
+      const { data: roll } = await supabase.from('stock_rolls').select('id, item_id, variant_id')
+        .eq('tenant_id', tenantId).eq('barcode', decodedText).maybeSingle();
+      const parent = roll ? inventory.find(i => i.id === roll.item_id) : undefined;
+      if (roll && parent) {
+        const variant = roll.variant_id ? (itemVariants[parent.id] || []).find(v => v.id === roll.variant_id) : undefined;
+        addToCart(parent, variant, roll.id);
+        toastSuccess(t('pos.item_added_from_scan'));
+        return;
+      }
+      toastError(t('pos.item_not_found'));
+    })();
   };
 
-  const addToCart = (item: InventoryItem, variant?: ProductVariant) => {
+  const addToCart = (item: InventoryItem, variant?: ProductVariant, rollId?: string) => {
     // Check stock -- a variant's own row, not the base item's (which is 0
     // once an item's stock has fully moved to its variants).
-    const availableStock = variant ? (variantStock[variant.id] || 0) : (branchStock[item.id] || 0);
+    const availableStock = isServiceItem(item.id) ? Infinity : variant ? (variantStock[variant.id] || 0) : (branchStock[item.id] || 0);
 
     // Find current quantity in cart -- keyed by (itemId, variantId) so two
     // variants of the same item stay separate lines.
@@ -1057,7 +1097,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
     // seen-verticals-readiness-task.md): the quantity is metres, a quarter
     // metre at a time; stock is kept in metres too.
     const isLength = isLengthItem(item as any);
-    const addStep = isLength ? LENGTH_STEP_METERS : 1;
+    const addStep = isLength ? lengthStep : 1;
 
     if (availableStock <= 0) {
       toastError(t('pos.out_of_stock'), `${displayName} (${t('inventory.available')}: 0)`);
@@ -1072,17 +1112,19 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
     setCart(prev => {
       const existing = prev.find(i => i.type === 'ready_made' && i.itemId === item.id && (i.variantId || undefined) === variant?.id);
       if (existing) {
-        return prev.map(i => i === existing ? { ...i, quantity: isLength ? roundMeters(i.quantity + addStep) : i.quantity + 1 } : i);
+        return prev.map(i => i === existing ? { ...i, quantity: isLength ? roundMeters(i.quantity + addStep) : i.quantity + 1, ...(rollId ? { rollId } : {}) } : i);
       }
       return [...prev, {
         id: Math.random().toString(36).substr(2, 9),
         type: 'ready_made',
         itemId: item.id,
         variantId: variant?.id,
+        // The scanned roll, when the cloth tracks rolls.
+        ...(rollId ? { rollId } : {}),
         name: displayName,
         nameEn: item.nameEn,
-        // A variant's own price, or the product's (as create_pos_sale prices it).
-        price: variant ? effectiveVariantPrice(item.pricePerUnit, variant) : item.pricePerUnit,
+        // As create_pos_sale prices it: a wholesale customer's price, a variant's own, or the product's.
+        price: posLinePrice(item as any, variant, selectedCustomer as any),
         taxType: item.taxType || 'exclusive',
         image: variant?.imageUrl || item.mainImage || item.images?.[0] || '',
         quantity: isLength ? firstLengthQuantity(availableStock) : 1,
@@ -1181,10 +1223,10 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
     setCart(prev => prev.map(i => {
       if (i.id === id) {
         const newQuantity = (i as any).isLength
-          ? stepMeters(i.quantity, delta > 0 ? 1 : -1)
+          ? stepMeters(i.quantity, delta > 0 ? 1 : -1, lengthStep)
           : Math.max(1, i.quantity + delta);
         if (i.type === 'ready_made' && i.itemId) {
-          const availableStock = i.variantId ? (variantStock[i.variantId] || 0) : (branchStock[i.itemId] || 0);
+          const availableStock = isServiceItem(i.itemId) ? Infinity : i.variantId ? (variantStock[i.variantId] || 0) : (branchStock[i.itemId] || 0);
           if (newQuantity > availableStock) {
             stockExceeded = true;
             return i;
@@ -1208,7 +1250,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
       const meters = toMeters(value, unit, Number((i as any).conversionRate) || 0);
       if (meters === null) { invalid = true; return i; }
       if (i.itemId) {
-        const availableStock = i.variantId ? (variantStock[i.variantId] || 0) : (branchStock[i.itemId] || 0);
+        const availableStock = isServiceItem(i.itemId) ? Infinity : i.variantId ? (variantStock[i.variantId] || 0) : (branchStock[i.itemId] || 0);
         if (meters > availableStock) { stockExceeded = true; return i; }
       }
       return { ...i, quantity: meters, lengthUnit: unit } as OrderItem;
@@ -1248,7 +1290,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
     // Verify stock before checkout for ready_made items
     for (const item of cart) {
       if (item.type === 'ready_made' && item.itemId) {
-        const availableStock = item.variantId ? (variantStock[item.variantId] || 0) : (branchStock[item.itemId] || 0);
+        const availableStock = isServiceItem(item.itemId) ? Infinity : item.variantId ? (variantStock[item.variantId] || 0) : (branchStock[item.itemId] || 0);
         if (item.quantity > availableStock) {
           toastError(t('pos.insufficient_stock_checkout'), `${item.name} (${t('inventory.available')}: ${availableStock})`);
           return;
@@ -1356,6 +1398,14 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
          the sale twice, and any failure (including insufficient stock)
          rolls back the whole sale instead of leaving it half-written.
          -------------------------------------------------------------------- */
+      // A customer's credit limit (seen-open-verticals-task.md, wave 1): a warning, not a block --
+      // what this sale leaves unpaid plus what they already owe, past the limit.
+      const creditLimit = Number((selectedCustomer as any)?.credit_limit);
+      const leftUnpaid = Math.max(0, Number(totalAmount) - (Number(paidAmount) || 0));
+      if (creditLimit > 0 && leftUnpaid > 0 && customerUnpaidBalance + leftUnpaid > creditLimit) {
+        toastError(t('customers.credit_limit_exceeded', { limit: creditLimit.toFixed(2) }));
+      }
+
       const operationId = globalThis.crypto.randomUUID();
 
       const salePayload = {
@@ -1387,6 +1437,8 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
           status: item.type === 'custom' ? orderStatus : null,
           item_id: (item.type === 'ready_made' && item.itemId && isUuid(item.itemId)) ? item.itemId : null,
           variant_id: (item.type === 'ready_made' && item.variantId && isUuid(item.variantId)) ? item.variantId : null,
+          // The scanned roll (roll tracking): the metres come off it.
+          roll_id: (item.type === 'ready_made' && (item as any).rollId && isUuid((item as any).rollId)) ? (item as any).rollId : null,
           name: item.name || item.garmentType || 'منتج مخصص',
           garment_type: item.garmentType || null,
           fabric: item.fabric || null,
@@ -1582,7 +1634,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
            // actually configured (ProductFormFields.tsx lets a product be
            // exclusive or exempt too).
            taxType: item.taxType,
-           measurements: hasBodyMeasurements ? buildInvoiceMeasurements(item, selectedCustomer, t, measurementUnit) : undefined
+           measurements: hasBodyMeasurements ? buildInvoiceMeasurements(item, selectedCustomer, t, measurementUnit, capabilities.body_measurements === 'womens' ? 'womens' : 'thobe') : undefined
          })),
          qrCode: qrCodeBase64,
          issuedAt: timestamp,
@@ -2074,7 +2126,8 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
                 type="button"
                 onClick={() => setIsScannerOpen(true)}
                 aria-label={t('pos.scan_barcode')}
-                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded cursor-pointer"
+                // A 44px tap box around the 18px icon, the layout unchanged (audit finding 16).
+                className="p-[13px] -m-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-full cursor-pointer"
               >
                 <Barcode size={18} />
               </button>,
@@ -2214,6 +2267,9 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
                     </span>
                     <div className="flex flex-col items-center justify-center gap-0.5 mb-1 w-full">
                       <span className="text-brand font-black text-sm main-640:text-base"><PriceDisplay amount={item.pricePerUnit} /></span>
+                      {(item as any).is_service ? (
+                        <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-brand/10 text-brand">{t('inventory.service_badge')}</span>
+                      ) : (
                       <span className={cn(
                         "text-sm font-bold px-2 py-0.5 rounded-full",
                         getItemDisplayStock(item) <= 0
@@ -2222,6 +2278,7 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
                       )}>
                         {t('inventory.available')}: {getItemDisplayStock(item)}
                       </span>
+                      )}
                     </div>
                   </button>
                 ))}
@@ -2274,6 +2331,9 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
                             {getCategoryLabel(item.category_key || item.category)}
                           </span>
                         )}
+                        {(item as any).is_service ? (
+                          <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-brand/10 text-brand">{t('inventory.service_badge')}</span>
+                        ) : (
                         <span className={cn(
                           "text-sm font-bold px-2 py-0.5 rounded-full",
                           getItemDisplayStock(item) <= 0
@@ -2282,6 +2342,7 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
                         )}>
                           {t('inventory.available')}: {getItemDisplayStock(item)}
                         </span>
+                        )}
                         {(itemVariants[item.id]?.length ?? 0) > 0 && (
                           <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-brand/10 text-brand">
                             {itemVariants[item.id].length} {t('inventory.variants.badge_suffix', 'سمات')}

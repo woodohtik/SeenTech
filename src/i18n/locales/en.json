@@ -957,7 +957,13 @@
     "measurements_link_revoked": "The measurements link was ended",
     "revoke_measurements_link": "End the measurements link",
     "measurements_not_filled": "Not filled",
-    "no_measurements_yet": "No measurements saved yet."
+    "no_measurements_yet": "No measurements saved yet.",
+    "price_level": "Price level",
+    "price_level_retail": "Retail",
+    "price_level_wholesale": "Wholesale",
+    "credit_limit": "Credit limit",
+    "credit_limit_hint": "Optional: the most they may owe",
+    "credit_limit_exceeded": "This sale goes past the customer's credit limit ({{limit}})."
   },
   "dashboard": {
     "above_avg": "Above Average",
@@ -1733,6 +1739,56 @@
       "set_by_hand": "set by hand",
       "total": "Total",
       "not_saved": "Variant \"{{name}}\" was added but its opening stock was not saved. Add it from a stock take."
+    },
+    "wholesale_price": "Wholesale price",
+    "wholesale_price_per_meter": "Wholesale price per metre",
+    "wholesale_price_hint": "Optional: for wholesale customers (tailors)",
+    "remnant": {
+      "menu": "Make a remnant",
+      "title": "Make a remnant",
+      "available": "{{meters}} m in stock",
+      "meters": "Length (m)",
+      "price": "Price as a piece",
+      "convert": "Make a remnant",
+      "too_much": "Only {{meters}} m in stock.",
+      "done": "{{meters}} m made a remnant",
+      "filter": "Remnants",
+      "age": "{{days}} days old"
+    },
+    "is_service": "A service (no stock)",
+    "is_service_hint": "An alteration, labour, installation, delivery: sold at its price, no stock.",
+    "service_badge": "Service",
+    "labels": {
+      "menu": "Print labels",
+      "title": "Barcode labels",
+      "product_itself": "The product itself",
+      "how_many": "How many labels",
+      "size": "Label size",
+      "mm": "mm",
+      "per_meter": "m",
+      "currency": "SAR",
+      "missing_barcode": "Some have no barcode: their label prints without bars. Add one from editing the product.",
+      "print": "Print {{count}} labels",
+      "print_failed": "Printing couldn't open. Allow pop-ups and try again."
+    },
+    "adds_to_urgent": "Added to an urgent order",
+    "adds_to_urgent_hint": "The urgent fee: added when an order is marked urgent.",
+    "rolls": {
+      "menu": "Rolls",
+      "title": "Fabric rolls",
+      "none": "No open rolls. A purchase order makes a roll per unit received.",
+      "track": "Track rolls",
+      "track_hint": "Each roll with its barcode and what is left. The balance stays in metres.",
+      "meters_short": "m",
+      "age": "{{days}} days old",
+      "show_finished": "Show finished rolls",
+      "pick": "A label for roll {{barcode}}",
+      "add_title": "Record a roll in stock",
+      "add_hint": "A roll you already have: tracked from now on, the balance does not change.",
+      "length": "Length (m)",
+      "colour": "Colour",
+      "add": "Record the roll",
+      "added": "Roll recorded"
     }
   },
   "invoice_print": {
@@ -2110,7 +2166,29 @@
     "field_note_too_long": "A note is longer than {{max}} characters. Shorten it.",
     "field_note_invalid": "The measurement notes are not valid.",
     "title": "Measurements",
-    "field_note_optional": "Note (optional)"
+    "field_note_optional": "Note (optional)",
+    "part_label_womens": {
+      "length": "Full length",
+      "shoulder": "Shoulder",
+      "chest": "Bust (round)",
+      "waist": "Waist",
+      "hips": "Hips",
+      "sleeve": "Sleeve length",
+      "sleeveTopWidth": "Upper sleeve width",
+      "handWidth": "Wrist width",
+      "neck": "Neck (round)",
+      "bottomWidth": "Hem width",
+      "underBust": "Under bust",
+      "backLength": "Back length",
+      "backWidth": "Back width",
+      "bustPointLength": "Bust point (dart)",
+      "sideLength": "Side length",
+      "frontWaistLength": "Front waist length"
+    },
+    "womens_figure": "Women's measurement drawing",
+    "womens_advanced": "Advanced measurements",
+    "womens_hide_advanced": "Hide advanced measurements",
+    "field_note_placeholder_short": "Note"
   },
   "onboarding": {
     "categories": {
@@ -2469,7 +2547,16 @@
       "close": "Close",
       "next": "Next photo",
       "prev": "Previous photo"
-    }
+    },
+    "occasion_date": "Occasion date",
+    "occasion_date_placeholder": "Wedding, Eid, graduation…",
+    "urgent": "Priority",
+    "urgent_label": "Urgent",
+    "urgent_badge": "Urgent",
+    "occasion_badge": "Occasion {{date}}",
+    "sort_occasion": "Nearest occasion first",
+    "add_service": "Add a service",
+    "choose_service": "Choose the service"
   },
   "permissions": {
     "access_denied_desc": "Not specified",
@@ -2529,6 +2616,10 @@
         "customers_view": {
           "description": "Allow browsing customer data and measurements.",
           "name": "View Customers"
+        },
+        "customers_view_measurements": {
+          "name": "View customers' measurements",
+          "description": "In a women's tailoring shop: sees the customers' measurements in their profile and orders. Off for the cashier by default."
         }
       },
       "dashboard": {
@@ -4394,7 +4485,12 @@
         "enabled": "enabled",
         "view_badge": "Screen/Tab"
       }
-    }
+    },
+    "garment_fabric_title": "Fabric per piece",
+    "garment_fabric_hint": "How many metres one piece takes. The order fills it in, and you can change it there.",
+    "garment_fabric_unit": "m",
+    "garment_fabric_save": "Save the metres",
+    "garment_fabric_saved": "Fabric per piece saved"
   },
   "settings_page": {
     "appearance": {
@@ -5323,7 +5419,14 @@
       "substep_production": "Production CSID request",
       "refresh_status": "Refresh the status"
     },
-    "section_label": "Section"
+    "section_label": "Section",
+    "pos_length_step": {
+      "title": "Length step at the POS",
+      "desc": "How much one \"+\" press adds at the POS for items sold by the metre.",
+      "saved": "Step saved",
+      "cm": "cm",
+      "m": "m"
+    }
   },
   "shift_closing": {
     "actual_cash_label": "Actual Cash in Drawer",
@@ -6014,5 +6117,34 @@
   "support_consent": {
     "fetch_requests_failed": "Support access requests could not be loaded",
     "respond_failed": "Your answer to the support access request could not be recorded -- try again"
+  },
+  "appointments": {
+    "title": "Appointments",
+    "none": "No appointments for this order yet.",
+    "add": "New appointment",
+    "book": "Book it",
+    "booked": "Appointment booked",
+    "kind_label": "Kind",
+    "when": "When",
+    "notes": "Note",
+    "remind": "Remind the customer on WhatsApp",
+    "mark_done": "Done",
+    "cancel": "Cancel the appointment",
+    "fittings_count": "{{count}} fittings",
+    "reminder": "A reminder, {{name}}: your {{kind}} on {{date}} at {{time}}. See you then.",
+    "kind": {
+      "fitting": "fitting",
+      "measurement_visit": "measurement visit",
+      "pickup": "pickup",
+      "delivery": "delivery",
+      "installation": "installation",
+      "other": "appointment"
+    },
+    "status": {
+      "scheduled": "Booked",
+      "done": "Done",
+      "cancelled": "Cancelled",
+      "no_show": "No-show"
+    }
   }
 }

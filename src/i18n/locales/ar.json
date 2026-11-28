@@ -957,7 +957,13 @@
     "measurements_link_revoked": "أُلغي رابط المقاسات",
     "revoke_measurements_link": "إلغاء رابط المقاسات",
     "measurements_not_filled": "مقاسات غير معبّاة",
-    "no_measurements_yet": "ما فيه مقاسات محفوظة بعد."
+    "no_measurements_yet": "ما فيه مقاسات محفوظة بعد.",
+    "price_level": "مستوى السعر",
+    "price_level_retail": "تجزئة",
+    "price_level_wholesale": "جملة",
+    "credit_limit": "الحد الائتماني",
+    "credit_limit_hint": "اختياري: أقصى دين مسموح",
+    "credit_limit_exceeded": "هذا البيع يتجاوز الحد الائتماني للعميل ({{limit}})."
   },
   "dashboard": {
     "above_avg": "فوق المتوسط",
@@ -1733,6 +1739,56 @@
       "set_by_hand": "معدّل يدوياً",
       "total": "المجموع",
       "not_saved": "تمت إضافة السمة «{{name}}» لكن رصيدها الافتتاحي ما انحفظ. أضفه من الجرد."
+    },
+    "wholesale_price": "سعر الجملة",
+    "wholesale_price_per_meter": "سعر الجملة للمتر",
+    "wholesale_price_hint": "اختياري: لعملاء الجملة (الخياطين)",
+    "remnant": {
+      "menu": "حوّل لبواقي",
+      "title": "تحويل لبواقي",
+      "available": "المتوفر {{meters}} م",
+      "meters": "الطول (م)",
+      "price": "سعر القطعة",
+      "convert": "حوّل لبواقي",
+      "too_much": "المتوفر {{meters}} م فقط.",
+      "done": "تم تحويل {{meters}} م لبواقي",
+      "filter": "البواقي",
+      "age": "عمرها {{days}} يوم"
+    },
+    "is_service": "خدمة (بدون مخزون)",
+    "is_service_hint": "تعديل، يد عاملة، تركيب، توصيل: تنباع بسعرها، وما لها رصيد.",
+    "service_badge": "خدمة",
+    "labels": {
+      "menu": "اطبع ملصقات",
+      "title": "ملصقات الباركود",
+      "product_itself": "الصنف نفسه",
+      "how_many": "كم ملصق",
+      "size": "مقاس الملصق",
+      "mm": "مم",
+      "per_meter": "م",
+      "currency": "ر.س",
+      "missing_barcode": "بعضها بدون باركود: يطلع الملصق بدون خطوط. أضف الباركود من تعديل الصنف.",
+      "print": "اطبع {{count}} ملصق",
+      "print_failed": "ما قدرنا نفتح الطباعة. اسمح بالنوافذ المنبثقة وجرّب مرة ثانية."
+    },
+    "adds_to_urgent": "تُضاف للطلب المستعجل",
+    "adds_to_urgent_hint": "رسوم الاستعجال: لما تعلّم الطلب «مستعجل» تنضاف له.",
+    "rolls": {
+      "menu": "الطاقات",
+      "title": "طاقات القماش",
+      "none": "ما فيه طاقات مفتوحة. أمر الشراء يسوي طاقة لكل وحدة مستلمة.",
+      "track": "تتبع الطاقات",
+      "track_hint": "كل طاقة بباركودها وطولها المتبقي. الرصيد يبقى بالمتر.",
+      "meters_short": "م",
+      "age": "عمرها {{days}} يوم",
+      "show_finished": "اعرض الطاقات الخالصة",
+      "pick": "ملصق للطاقة {{barcode}}",
+      "add_title": "سجّل طاقة موجودة",
+      "add_hint": "طاقة عندك في المخزون من قبل: تنحسب للتتبع، والرصيد ما يتغيّر.",
+      "length": "طولها (م)",
+      "colour": "اللون",
+      "add": "سجّل الطاقة",
+      "added": "تم تسجيل الطاقة"
     }
   },
   "invoice_print": {
@@ -2110,7 +2166,29 @@
     "field_note_too_long": "الملاحظة أطول من {{max}} حرفاً. اختصرها.",
     "field_note_invalid": "ملاحظات المقاسات غير صحيحة.",
     "title": "المقاسات",
-    "field_note_optional": "ملاحظة (اختياري)"
+    "field_note_optional": "ملاحظة (اختياري)",
+    "part_label_womens": {
+      "length": "الطول الكلي",
+      "shoulder": "الكتف",
+      "chest": "الصدر (دوران)",
+      "waist": "الخصر",
+      "hips": "الأرداف (الورك)",
+      "sleeve": "طول الكم",
+      "sleeveTopWidth": "وسع الكم أعلى",
+      "handWidth": "وسع المعصم",
+      "neck": "الرقبة (دوران)",
+      "bottomWidth": "وسع الأسفل",
+      "underBust": "تحت الصدر",
+      "backLength": "طول الظهر",
+      "backWidth": "عرض الظهر",
+      "bustPointLength": "طول الصدر (البنسة)",
+      "sideLength": "طول الجنب",
+      "frontWaistLength": "طول الخصر الأمامي"
+    },
+    "womens_figure": "رسم المقاسات النسائية",
+    "womens_advanced": "مقاسات متقدمة",
+    "womens_hide_advanced": "إخفاء المقاسات المتقدمة",
+    "field_note_placeholder_short": "ملاحظة"
   },
   "onboarding": {
     "categories": {
@@ -2469,7 +2547,16 @@
       "close": "إغلاق",
       "next": "الصورة التالية",
       "prev": "الصورة السابقة"
-    }
+    },
+    "occasion_date": "تاريخ المناسبة",
+    "occasion_date_placeholder": "زواج، عيد، تخرج…",
+    "urgent": "الأولوية",
+    "urgent_label": "مستعجل",
+    "urgent_badge": "مستعجل",
+    "occasion_badge": "المناسبة {{date}}",
+    "sort_occasion": "الأقرب للمناسبة",
+    "add_service": "أضف خدمة",
+    "choose_service": "اختر الخدمة"
   },
   "permissions": {
     "access_denied_desc": "غير محدد",
@@ -2529,6 +2616,10 @@
         "customers_view": {
           "description": "السماح باستعراض بيانات العملاء ومقاساتهم",
           "name": "عرض العملاء"
+        },
+        "customers_view_measurements": {
+          "name": "عرض مقاسات العملاء",
+          "description": "في محل الخياطة النسائية: يشوف مقاسات العميلات في ملفها والطلبات. الكاشير بدونها افتراضياً."
         }
       },
       "dashboard": {
@@ -4489,7 +4580,12 @@
         "enabled": "مفعل",
         "view_badge": "شاشة/تبويب"
       }
-    }
+    },
+    "garment_fabric_title": "القماش لكل قطعة",
+    "garment_fabric_hint": "كم متر تاخذ القطعة الواحدة. الطلب يعبّيها تلقائياً، وتقدر تعدّلها فيه.",
+    "garment_fabric_unit": "م",
+    "garment_fabric_save": "احفظ الأمتار",
+    "garment_fabric_saved": "تم حفظ أمتار القطع"
   },
   "settings_page": {
     "appearance": {
@@ -5418,7 +5514,14 @@
       "substep_production": "طلب Production CSID",
       "refresh_status": "تحديث الحالة"
     },
-    "section_label": "القسم"
+    "section_label": "القسم",
+    "pos_length_step": {
+      "title": "خطوة البيع بالطول",
+      "desc": "كم تزيد ضغطة «+» في نقطة البيع للأصناف اللي تنباع بالمتر.",
+      "saved": "تم حفظ الخطوة",
+      "cm": "سم",
+      "m": "م"
+    }
   },
   "shift_closing": {
     "actual_cash_label": "صافي الكاش الفعلي بالدرج",
@@ -6109,5 +6212,34 @@
   "support_consent": {
     "fetch_requests_failed": "تعذّر تحميل طلبات صلاحية الدعم",
     "respond_failed": "تعذّر تسجيل ردّك على طلب صلاحية الدعم — حاول مرة أخرى"
+  },
+  "appointments": {
+    "title": "المواعيد",
+    "none": "لا مواعيد لهذا الطلب بعد.",
+    "add": "موعد جديد",
+    "book": "احجز الموعد",
+    "booked": "تم حجز الموعد",
+    "kind_label": "نوع الموعد",
+    "when": "الوقت",
+    "notes": "ملاحظة",
+    "remind": "ذكّر العميل بالواتساب",
+    "mark_done": "تم",
+    "cancel": "إلغاء الموعد",
+    "fittings_count": "{{count}} بروفة",
+    "reminder": "تذكير يا {{name}}: {{kind}} يوم {{date}} الساعة {{time}}. ننتظرك.",
+    "kind": {
+      "fitting": "بروفة",
+      "measurement_visit": "زيارة قياس",
+      "pickup": "استلام",
+      "delivery": "توصيل",
+      "installation": "تركيب",
+      "other": "موعد"
+    },
+    "status": {
+      "scheduled": "محجوز",
+      "done": "تم",
+      "cancelled": "ملغي",
+      "no_show": "لم يحضر"
+    }
   }
 }

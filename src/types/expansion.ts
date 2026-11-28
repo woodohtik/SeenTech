@@ -57,6 +57,8 @@ export type FieldType = 'text' | 'number' | 'select' | 'bool';
 export interface FieldSchema {
   vertical_key: VerticalKey; field_key: string; label_ar: string;
   field_type: FieldType; options?: string[] | null; applies_to: 'order_item' | 'inventory_item' | 'customer'; sort: number;
+  /** The garment_type values this field belongs to; null = every garment (seen-open-verticals-task.md, wave 1). */
+  show_for_garments?: string[] | null;
   label_en?: string | null;
   label_ur?: string | null;
   /** Translations of `options`, same order; the stored value stays Arabic. */

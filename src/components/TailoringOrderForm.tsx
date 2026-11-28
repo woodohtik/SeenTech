@@ -1,3 +1,9 @@
+import { AddServiceButton, ServiceLineRow, serviceLine, useShopServices } from './orders/OrderServiceLines';
+import { useGarmentFabricDefaults } from '../hooks/useGarmentFabricDefaults';
+import { defaultPerPieceMeters, fieldsForGarment } from '../utils/garmentFields';
+import { OccasionFields } from './orders/OccasionFields';
+import { canSeeMeasurements } from '../utils/measurementPrivacy';
+import { MeasurementSelector } from './measurements/MeasurementSelector';
 import { useDialogBehavior } from './ui/DialogFrame';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useUnsavedWork } from '../lib/unsavedWork';
@@ -42,7 +48,6 @@ import {
 } from '../utils/tailoringOrder';
 import { PriceDisplay } from './PriceDisplay';
 import VisualMeasurements from './VisualMeasurements';
-import ThobeMeasurementSelector from './ThobeMeasurementSelector';
 import { SmartSelect } from './ui/SmartSelect';
 import { QuickAddTailor } from './staff/QuickAddTailor';
 import { OrderImagesField } from './orders/OrderImagesField';
@@ -155,11 +160,13 @@ function DynamicOrderItemFields({
   setValue: (name: any, value: any) => void;
 }) {
   const { t, i18n } = useTranslation();
-  if (fields.length === 0) return null;
+  // A field shows for the garments it belongs to (an abaya's style on an abaya).
+  const shown = fieldsForGarment(fields, watch(`items.${index}.attributes.garment_type`) || watch(`items.${index}.garmentType`));
+  if (shown.length === 0) return null;
 
   return (
     <div className="main-720:col-span-4 mt-4 pt-4 border-t border-border grid grid-cols-1 main-720:grid-cols-3 gap-4">
-      {fields.map((f) => {
+      {shown.map((f) => {
         const path = `items.${index}.attributes.${f.field_key}`;
         const value = watch(path);
         if (f.field_type === 'select') {
@@ -249,6 +256,7 @@ function QuickAddCustomerModal({
   onAdded: (customer: Customer) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const { capabilities } = useVerticalConfig();
   const { error: toastError, success: toastSuccess } = useToast();
   const measurementUnit = useMeasurementUnit(tenantId);
   const fabricEstimateSettings = useFabricEstimateSettings(tenantId);
@@ -371,7 +379,7 @@ function QuickAddCustomerModal({
             </div>
           </div>
 
-          <ThobeMeasurementSelector
+          <MeasurementSelector set={capabilities.body_measurements}
             values={(measurements as Measurements) || {}}
             onChange={(next) => {
               Object.entries(next).forEach(([key, value]) => setValue(`measurements.${key}` as any, value));
@@ -427,13 +435,19 @@ function TailoringOrderFormBody({
   const { currentStaff } = useStaff();
   const { user: currentAuthUser } = useAuth();
   const { hasPermission } = usePermissions(currentStaff);
-  const { workflowStages, orderItemFields, isLegacyVertical, capabilities } = useVerticalConfig();
+  const { workflowStages, orderItemFields, isLegacyVertical, capabilities, vertical } = useVerticalConfig();
   const tv = useVerticalTerms();
   // Phase 4 of seen-verticals-readiness-task.md: the activity's own
   // measurement set (thobe for men's tailoring, as before; none -- the
   // section is hidden -- for an activity without an approved set).
-  const hasBodyMeasurements = measurementSetFor(capabilities.body_measurements).length > 0;
+  // A women's shop: the measurements only with «عرض مقاسات العملاء» (question 6).
+  const hasBodyMeasurements = measurementSetFor(capabilities.body_measurements).length > 0
+    && canSeeMeasurements(capabilities.body_measurements, hasPermission);
   const estimatesFabricFromMeasurements = capabilities.body_measurements === 'thobe';
+  // The shop's services, for service lines and the urgent fee (seen-open-verticals-task.md, wave 1).
+  const shopServices = useShopServices(isLegacyVertical ? null : tenantId);
+  // Elsewhere, the shop's fabric per garment (seen-open-verticals-task.md, wave 1).
+  const { defaults: garmentFabricDefaults } = useGarmentFabricDefaults(tenantId, !estimatesFabricFromMeasurements);
   const measurementUnit = useMeasurementUnit(tenantId);
   const fabricEstimateSettings = useFabricEstimateSettings(tenantId);
   const voiceSupported = isSpeechRecognitionSupported();
@@ -614,13 +628,16 @@ function TailoringOrderFormBody({
   const lineFabric = (item: any) => {
     const isExternal = item?.fabric === EXTERNAL_FABRIC;
     const fabricRow = fabrics.find((f) => f.id === item?.fabricId);
-    // The thobe formula as before; any other activity enters the metres by hand.
-    const perPieceMeters = estimatesFabricFromMeasurements && (isExternal || fabricRow)
-      ? estimateFabricMeters(
-          fabricInputFromMeasurements(activeMeasurements, fabricRow ? Number(fabricRow.fabric_width_cm) || null : null),
-          fabricEstimateSettings
-        )
-      : null;
+    // The thobe formula as before; any other activity: the shop's figure for
+    // the garment, else the metres by hand.
+    const perPieceMeters = !(isExternal || fabricRow)
+      ? null
+      : estimatesFabricFromMeasurements
+        ? estimateFabricMeters(
+            fabricInputFromMeasurements(activeMeasurements, fabricRow ? Number(fabricRow.fabric_width_cm) || null : null),
+            fabricEstimateSettings
+          )
+        : defaultPerPieceMeters(garmentFabricDefaults, item?.attributes?.garment_type || item?.garmentType);
     const contentUnit: ContentUnit = fabricRow?.content_unit === 'yard' ? 'yard' : 'meter';
     return {
       isExternal,
@@ -702,6 +719,8 @@ function TailoringOrderFormBody({
         discountAmount: canDiscount ? Number(data.discountAmount || 0) : 0,
         paymentMethod: data.paymentMethod || 'cash',
         deliveryDate: data.deliveryDate,
+        occasionDate: (data as any).occasionDate || undefined,
+        isUrgent: !!(data as any).isUrgent,
         assignedTailorId: data.assignedTailorId,
         notes: data.notes,
         images: data.images,
@@ -946,6 +965,27 @@ function TailoringOrderFormBody({
               </div>
             </div>
 
+            {/* The occasion and «مستعجل» -- women's tailoring (seen-open-verticals-task.md, wave 1). */}
+            {vertical === 'womens_tailoring' && (
+              <OccasionFields
+                occasionDate={watch('occasionDate' as any) || ''}
+                isUrgent={!!watch('isUrgent' as any)}
+                onChange={(next) => {
+                  if (next.occasionDate !== undefined) setValue('occasionDate' as any, next.occasionDate, { shouldDirty: true });
+                  if (next.isUrgent !== undefined) {
+                    setValue('isUrgent' as any, next.isUrgent, { shouldDirty: true });
+                    // The shop's urgent fee (a service marked for it) follows the mark.
+                    const fee = shopServices.find((s) => s.addsToUrgent);
+                    if (fee) {
+                      const at = (watchItems as any[]).findIndex((l) => l?.serviceId === fee.id);
+                      if (next.isUrgent && at < 0) append(serviceLine(fee) as any);
+                      if (!next.isUrgent && at >= 0 && fields.length > 1) remove(at);
+                    }
+                  }
+                }}
+              />
+            )}
+
             {/* Measurements -- only for an activity that takes them (Phase 4). */}
             {selectedCustomer && hasBodyMeasurements && (
               <div className="bg-brand/5 p-4 main-640:p-5 rounded-3xl border border-brand/10 space-y-4">
@@ -990,7 +1030,7 @@ function TailoringOrderFormBody({
 
                 {!isEditingMeasurements ? (
                   <div className="grid grid-cols-3 main-640:grid-cols-5 gap-2">
-                    {measurementRows(selectedCustomer.measurements, true).map((row) => (
+                    {measurementRows(selectedCustomer.measurements, true, (capabilities.body_measurements === 'womens' ? 'womens' : 'thobe')).map((row) => (
                       <div key={row.key} className="bg-surface p-2 rounded-xl border border-brand/10 text-center">
                         <p className="text-sm leading-5 text-content-muted font-bold break-words">{t(row.labelKey)}</p>
                         <p className="text-sm font-black text-brand">
@@ -1004,7 +1044,7 @@ function TailoringOrderFormBody({
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <ThobeMeasurementSelector
+                    <MeasurementSelector set={capabilities.body_measurements}
                       values={tempMeasurements}
                       onChange={setTempMeasurements}
                       measurementUnit={measurementUnit}
@@ -1027,6 +1067,8 @@ function TailoringOrderFormBody({
                   <ShoppingBag size={16} />
                   {t('orders.required_items')}
                 </h4>
+                <div className="flex flex-wrap items-center gap-2">
+                <AddServiceButton services={shopServices} onAdd={(s) => append(serviceLine(s) as any)} />
                 <button
                   type="button"
                   onClick={() => append(applyStylePrefs(newLine(), stylePrefill.prefs()))}
@@ -1034,10 +1076,22 @@ function TailoringOrderFormBody({
                 >
                   <Plus size={14} /> {t('orders.add_item')}
                 </button>
+                </div>
               </div>
 
               {fields.map((field, index) => {
                 const item = watchItems[index] || {};
+                // A service line: its name, how many and its price (wave 1).
+                if (item.serviceId) {
+                  const q = Math.max(1, Math.floor(Number(item.quantity) || 1));
+                  return (
+                    <ServiceLineRow key={field.id} index={index} name={item.garmentType} quantity={q}
+                      register={register as any}
+                      onQuantity={(n) => setValue(`items.${index}.quantity` as any, Math.max(1, Math.floor(n) || 1), { shouldValidate: true, shouldDirty: true })}
+                      onRemove={() => remove(index)} canRemove={fields.length > 1}
+                      lineTotal={q * (Number(item.price) || 0)} />
+                  );
+                }
                 const itemErrors = (errors.items as any)?.[index];
                 const fabric = lineFabric(item);
                 const quantity = Math.max(1, Math.floor(Number(item.quantity) || 1));
