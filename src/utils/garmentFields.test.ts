@@ -18,3 +18,13 @@ describe('fieldsForGarment', () => {
     expect(fieldsForGarment(fields, '').map((x) => x.field_key)).toEqual(['garment_type', 'embroidery']);
   });
 });
+
+import { defaultPerPieceMeters } from './garmentFields';
+
+// The shop's default fabric for a garment (women's tailoring item 2).
+describe('defaultPerPieceMeters', () => {
+  const defaults = [{ garment_type: 'عباية', meters: 3.5 }, { garment_type: 'تنورة', meters: 1.5 }];
+  it("the garment's figure", () => expect(defaultPerPieceMeters(defaults, 'عباية')).toBe(3.5));
+  it('no figure for that garment: none (typed by hand as before)', () => expect(defaultPerPieceMeters(defaults, 'طقم')).toBeNull());
+  it('no garment chosen: none', () => expect(defaultPerPieceMeters(defaults, '')).toBeNull());
+});

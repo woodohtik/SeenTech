@@ -4546,7 +4546,12 @@
         "enabled": "مفعل",
         "view_badge": "شاشة/تبويب"
       }
-    }
+    },
+    "garment_fabric_title": "القماش لكل قطعة",
+    "garment_fabric_hint": "كم متر تاخذ القطعة الواحدة. الطلب يعبّيها تلقائياً، وتقدر تعدّلها فيه.",
+    "garment_fabric_unit": "م",
+    "garment_fabric_save": "احفظ الأمتار",
+    "garment_fabric_saved": "تم حفظ أمتار القطع"
   },
   "settings_page": {
     "appearance": {

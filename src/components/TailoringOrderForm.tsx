@@ -1,4 +1,5 @@
-import { fieldsForGarment } from '../utils/garmentFields';
+import { useGarmentFabricDefaults } from '../hooks/useGarmentFabricDefaults';
+import { defaultPerPieceMeters, fieldsForGarment } from '../utils/garmentFields';
 import { OccasionFields } from './orders/OccasionFields';
 import { canSeeMeasurements } from '../utils/measurementPrivacy';
 import { MeasurementSelector } from './measurements/MeasurementSelector';
@@ -442,6 +443,8 @@ function TailoringOrderFormBody({
   const hasBodyMeasurements = measurementSetFor(capabilities.body_measurements).length > 0
     && canSeeMeasurements(capabilities.body_measurements, hasPermission);
   const estimatesFabricFromMeasurements = capabilities.body_measurements === 'thobe';
+  // Elsewhere, the shop's fabric per garment (seen-open-verticals-task.md, wave 1).
+  const { defaults: garmentFabricDefaults } = useGarmentFabricDefaults(tenantId, !estimatesFabricFromMeasurements);
   const measurementUnit = useMeasurementUnit(tenantId);
   const fabricEstimateSettings = useFabricEstimateSettings(tenantId);
   const voiceSupported = isSpeechRecognitionSupported();
@@ -622,13 +625,16 @@ function TailoringOrderFormBody({
   const lineFabric = (item: any) => {
     const isExternal = item?.fabric === EXTERNAL_FABRIC;
     const fabricRow = fabrics.find((f) => f.id === item?.fabricId);
-    // The thobe formula as before; any other activity enters the metres by hand.
-    const perPieceMeters = estimatesFabricFromMeasurements && (isExternal || fabricRow)
-      ? estimateFabricMeters(
-          fabricInputFromMeasurements(activeMeasurements, fabricRow ? Number(fabricRow.fabric_width_cm) || null : null),
-          fabricEstimateSettings
-        )
-      : null;
+    // The thobe formula as before; any other activity: the shop's figure for
+    // the garment, else the metres by hand.
+    const perPieceMeters = !(isExternal || fabricRow)
+      ? null
+      : estimatesFabricFromMeasurements
+        ? estimateFabricMeters(
+            fabricInputFromMeasurements(activeMeasurements, fabricRow ? Number(fabricRow.fabric_width_cm) || null : null),
+            fabricEstimateSettings
+          )
+        : defaultPerPieceMeters(garmentFabricDefaults, item?.attributes?.garment_type || item?.garmentType);
     const contentUnit: ContentUnit = fabricRow?.content_unit === 'yard' ? 'yard' : 'meter';
     return {
       isExternal,

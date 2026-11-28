@@ -1,3 +1,4 @@
+import { GarmentFabricDefaultsSetting } from './settings/GarmentFabricDefaultsSetting';
 import { PosLengthStepSetting } from './settings/PosLengthStepSetting';
 import { SmartSelect } from './ui/SmartSelect';
 import React, { useState, useEffect, useRef } from 'react';
@@ -811,6 +812,13 @@ export default function Settings({ tenantId }: SettingsProps) {
                   {verticalCapabilities.sells_by_length && (
                     <div className="pt-5 border-t border-border">
                       <PosLengthStepSetting tenantId={tenantId} />
+                    </div>
+                  )}
+
+                  {/* A garment's default fabric, set by the shop (seen-open-verticals-task.md, wave 1). */}
+                  {!estimatesFabric && verticalCapabilities.body_measurements && (
+                    <div className="pt-5 border-t border-border">
+                      <GarmentFabricDefaultsSetting tenantId={tenantId} />
                     </div>
                   )}
 

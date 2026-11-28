@@ -11,3 +11,16 @@ export function fieldsForGarment<F extends Pick<FieldSchema, 'field_key'> & { sh
 ): F[] {
   return fields.filter((f) => !f.show_for_garments || f.show_for_garments.length === 0 || (!!garmentType && f.show_for_garments.includes(garmentType)));
 }
+
+export interface GarmentFabricDefault { garment_type: string; meters: number }
+
+/**
+ * The shop's fabric for one piece of a garment (garment_fabric_defaults):
+ * «عباية» = 3.5 m. None for a garment without a figure, or none chosen --
+ * the metres are then typed by hand, as before.
+ */
+export function defaultPerPieceMeters(defaults: readonly GarmentFabricDefault[], garmentType: string | null | undefined): number | null {
+  if (!garmentType) return null;
+  const hit = defaults.find((d) => d.garment_type === garmentType);
+  return hit && Number(hit.meters) > 0 ? Number(hit.meters) : null;
+}
