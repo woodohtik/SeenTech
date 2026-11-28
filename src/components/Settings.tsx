@@ -1,3 +1,4 @@
+import { CurtainHemsSetting } from './settings/CurtainHemsSetting';
 import { GarmentFabricDefaultsSetting } from './settings/GarmentFabricDefaultsSetting';
 import { PosLengthStepSetting } from './settings/PosLengthStepSetting';
 import { SmartSelect } from './ui/SmartSelect';
@@ -75,7 +76,7 @@ interface SettingsData {
 
 export default function Settings({ tenantId }: SettingsProps) {
   const { t, i18n } = useTranslation();
-  const { capabilities: verticalCapabilities } = useVerticalConfig();
+  const { capabilities: verticalCapabilities, vertical: verticalKey } = useVerticalConfig();
   const hasBodyMeasurements = measurementSetFor(verticalCapabilities.body_measurements).length > 0;
   const estimatesFabric = verticalCapabilities.body_measurements === 'thobe';
   const { error: toastError, warning: toastWarning } = useToast();
@@ -815,8 +816,15 @@ export default function Settings({ tenantId }: SettingsProps) {
                     </div>
                   )}
 
+                  {/* The curtain calculator's hems (seen-open-verticals-task.md, wave 2). */}
+                  {verticalKey === 'furniture' && (
+                    <div className="pt-5 border-t border-border">
+                      <CurtainHemsSetting tenantId={tenantId} />
+                    </div>
+                  )}
+
                   {/* A garment's default fabric, set by the shop (seen-open-verticals-task.md, wave 1). */}
-                  {!estimatesFabric && verticalCapabilities.body_measurements && (
+                  {!estimatesFabric && (verticalCapabilities.body_measurements || verticalCapabilities.order_dimensions) && (
                     <div className="pt-5 border-t border-border">
                       <GarmentFabricDefaultsSetting tenantId={tenantId} />
                     </div>

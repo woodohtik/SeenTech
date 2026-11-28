@@ -19,8 +19,25 @@ export interface GarmentFabricDefault { garment_type: string; meters: number }
  * «عباية» = 3.5 m. None for a garment without a figure, or none chosen --
  * the metres are then typed by hand, as before.
  */
-export function defaultPerPieceMeters(defaults: readonly GarmentFabricDefault[], garmentType: string | null | undefined): number | null {
+export function defaultPerPieceMeters(
+  defaults: readonly GarmentFabricDefault[],
+  garmentType: string | null | undefined,
+  /** The vertical's reference figures (vertical_piece_defaults), used when the shop has none. */
+  reference: readonly GarmentFabricDefault[] = [],
+): number | null {
   if (!garmentType) return null;
-  const hit = defaults.find((d) => d.garment_type === garmentType);
-  return hit && Number(hit.meters) > 0 ? Number(hit.meters) : null;
+  for (const list of [defaults, reference]) {
+    const hit = list.find((d) => d.garment_type === garmentType);
+    if (hit && Number(hit.meters) > 0) return Number(hit.meters);
+  }
+  return null;
+}
+
+/**
+ * A line's type (wave 2): a women's line's garment_type, a furniture line's
+ * piece_type, else the name typed on the line.
+ */
+export function lineTypeOf(line: { attributes?: Record<string, unknown> | null; garmentType?: string | null } | null | undefined): string {
+  const a = (line?.attributes || {}) as Record<string, unknown>;
+  return String(a.garment_type || a.piece_type || line?.garmentType || '');
 }

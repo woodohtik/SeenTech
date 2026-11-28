@@ -83,7 +83,7 @@ export default function Layout(props: LayoutProps) {
 }
 
 function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked = false }: LayoutProps) {
-  const { modules: verticalModules } = useVerticalConfig();
+  const { modules: verticalModules, vertical: activeVertical } = useVerticalConfig();
   const tv = useVerticalTerms();
   const navigate = useNavigate();
   const location = useLocation();
@@ -215,6 +215,8 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
   // narrowed by the activity -- a fabric store takes no orders) is hidden.
   // Not before the settings are known: nothing disappears while loading.
   .filter(item => !item.module || verticalModules.length === 0 || isModuleEnabled(verticalModules, item.module))
+  // A section for some activities only (quotes: furniture).
+  .filter(item => !item.verticals || (!!activeVertical && item.verticals.includes(activeVertical)))
   .filter(item => {
     // Secondary check for fine-grained permissions if explicitly required
     if (isImpersonatingSaaS || isOwner || effectiveRole === 'super_admin') return true;

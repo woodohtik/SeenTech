@@ -20,6 +20,17 @@ const PartnerLogin = React.lazy(() => import('./components/public/PartnerLogin')
 const LegalPage = React.lazy(() => import('./pages/LegalPage'));
 const SubscriptionLockScreen = React.lazy(() => import('./components/SubscriptionLockScreen'));
 const PartnerReferrals = React.lazy(() => import('./components/public/PartnerReferrals'));
+// The customer's quote link (seen-open-verticals-task.md, shared item 3) — /q/:token
+const PublicQuote = React.lazy(() => import('./components/public/PublicQuote'));
+const QuotesPage = React.lazy(() => import('./components/quotes/QuotesPage'));
+const QuoteRoute = () => {
+  const { token } = useParams();
+  return (
+    <React.Suspense fallback={<PageSkeleton />}>
+      <PublicQuote token={token || ''} />
+    </React.Suspense>
+  );
+};
 
 // صفحة تتبّع الطلب العامة للعميل النهائي (بلا مصادقة) — /track/:token
 const TrackRoute = () => {
@@ -45,7 +56,7 @@ const MeasurementsRoute = () => {
 // AppContent لإعفاء هذه المسارات من شاشات اعتراض جلسة الموظف (تعارض جهاز،
 // قفل انتهاء الاشتراك، إعداد/دخول PIN) التي تُفحص قبل الوصول لـ<Routes>
 // إطلاقاً بلا أي شرط على المسار نفسه.
-const PUBLIC_ROUTE_PREFIXES = ['/track/', '/p/inv/', '/measurements/', '/partner/', '/privacy', '/terms'];
+const PUBLIC_ROUTE_PREFIXES = ['/track/', '/p/inv/', '/measurements/', '/partner/', '/privacy', '/terms', '/q/'];
 
 // توجيه تلقائي لصفحة الهبوط للزوار غير المسجلين
 const LandingRedirect = () => {
@@ -655,6 +666,7 @@ function AppContent() {
             } 
           />
           <Route path="/track/:token" element={<TrackRoute />} />
+          <Route path="/q/:token" element={<QuoteRoute />} />
           <Route path="/measurements/:token" element={<MeasurementsRoute />} />
           <Route path="/privacy" element={<React.Suspense fallback={<PageSkeleton />}><LegalPage kind="privacy" /></React.Suspense>} />
           <Route path="/terms" element={<React.Suspense fallback={<PageSkeleton />}><LegalPage kind="terms" /></React.Suspense>} />
@@ -891,6 +903,16 @@ function AppContent() {
                                   </ProtectedRoute>
                                 </RouteBoundary>
                               } />
+                              {/* Quotes (seen-open-verticals-task.md, shared item 3). */}
+                              <Route path="/quotes" element={
+                                <RouteBoundary>
+                                  <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor']} permission="orders.view" userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
+                                    <React.Suspense fallback={<PageSkeleton />}>
+                                      <QuotesPage tenantId={effectiveTenantId!} />
+                                    </React.Suspense>
+                                  </ProtectedRoute>
+                                </RouteBoundary>
+                              } />
                               <Route path="/customers" element={
                                 <RouteBoundary>
                                   <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} permission="customers.view" userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
@@ -1008,6 +1030,16 @@ function AppContent() {
                             <RouteBoundary>
                               <ProtectedRoute permission="orders.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
                                 <Orders tenantId={effectiveTenantId!} />
+                              </ProtectedRoute>
+                            </RouteBoundary>
+                          } />
+                          {/* Quotes (seen-open-verticals-task.md, shared item 3) -- in both route sets. */}
+                          <Route path="/quotes" element={
+                            <RouteBoundary>
+                              <ProtectedRoute permission="orders.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
+                                <React.Suspense fallback={<PageSkeleton />}>
+                                  <QuotesPage tenantId={effectiveTenantId!} />
+                                </React.Suspense>
                               </ProtectedRoute>
                             </RouteBoundary>
                           } />

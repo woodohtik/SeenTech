@@ -1,6 +1,8 @@
+import { CurtainCalculator, useCurtainHems } from './orders/CurtainCalculator';
+import { CURTAIN_PIECE } from '../utils/curtainCalc';
 import { AddServiceButton, ServiceLineRow, serviceLine, useShopServices } from './orders/OrderServiceLines';
 import { useGarmentFabricDefaults } from '../hooks/useGarmentFabricDefaults';
-import { defaultPerPieceMeters, fieldsForGarment } from '../utils/garmentFields';
+import { defaultPerPieceMeters, fieldsForGarment, lineTypeOf } from '../utils/garmentFields';
 import { OccasionFields } from './orders/OccasionFields';
 import { canSeeMeasurements } from '../utils/measurementPrivacy';
 import { MeasurementSelector } from './measurements/MeasurementSelector';
@@ -161,7 +163,7 @@ function DynamicOrderItemFields({
 }) {
   const { t, i18n } = useTranslation();
   // A field shows for the garments it belongs to (an abaya's style on an abaya).
-  const shown = fieldsForGarment(fields, watch(`items.${index}.attributes.garment_type`) || watch(`items.${index}.garmentType`));
+  const shown = fieldsForGarment(fields, lineTypeOf(watch(`items.${index}`)));
   if (shown.length === 0) return null;
 
   return (
@@ -446,8 +448,10 @@ function TailoringOrderFormBody({
   const estimatesFabricFromMeasurements = capabilities.body_measurements === 'thobe';
   // The shop's services, for service lines and the urgent fee (seen-open-verticals-task.md, wave 1).
   const shopServices = useShopServices(isLegacyVertical ? null : tenantId);
+  // The curtain calculator's hems (wave 2, furniture).
+  const curtainHems = useCurtainHems(tenantId, vertical === 'furniture');
   // Elsewhere, the shop's fabric per garment (seen-open-verticals-task.md, wave 1).
-  const { defaults: garmentFabricDefaults } = useGarmentFabricDefaults(tenantId, !estimatesFabricFromMeasurements);
+  const { defaults: garmentFabricDefaults, reference: garmentFabricReference } = useGarmentFabricDefaults(tenantId, !estimatesFabricFromMeasurements, vertical);
   const measurementUnit = useMeasurementUnit(tenantId);
   const fabricEstimateSettings = useFabricEstimateSettings(tenantId);
   const voiceSupported = isSpeechRecognitionSupported();
@@ -622,8 +626,9 @@ function TailoringOrderFormBody({
       // Without a readable branch balance, show the name alone rather than a stale number.
       label: branchStock ? `${item.name} (${formatItemStock(item, branchStock[item.id] ?? 0)})` : item.name,
     })),
-    { value: EXTERNAL_FABRIC, label: t('orders.external_fabric') },
-  ], [fabrics, branchStock, t]);
+    // The customer's own cloth: «قماش العميل» outside men's tailoring (wave 2), whose wording stays.
+    { value: EXTERNAL_FABRIC, label: t(isLegacyVertical ? 'orders.external_fabric' : 'orders.customer_fabric') },
+  ], [fabrics, branchStock, t, isLegacyVertical]);
 
   const lineFabric = (item: any) => {
     const isExternal = item?.fabric === EXTERNAL_FABRIC;
@@ -637,7 +642,7 @@ function TailoringOrderFormBody({
             fabricInputFromMeasurements(activeMeasurements, fabricRow ? Number(fabricRow.fabric_width_cm) || null : null),
             fabricEstimateSettings
           )
-        : defaultPerPieceMeters(garmentFabricDefaults, item?.attributes?.garment_type || item?.garmentType);
+        : defaultPerPieceMeters(garmentFabricDefaults, lineTypeOf(item), garmentFabricReference);
     const contentUnit: ContentUnit = fabricRow?.content_unit === 'yard' ? 'yard' : 'meter';
     return {
       isExternal,
@@ -1180,6 +1185,9 @@ function TailoringOrderFormBody({
                         aria-invalid={!!itemErrors?.price}
                         className={cn(inputClass, itemErrors?.price && "ring-2 ring-danger border-danger")}
                       />
+                      {!isLegacyVertical && item.fabric === EXTERNAL_FABRIC && (
+                        <p className="text-sm font-bold text-content-muted" data-testid="labour-only-hint">{t('orders.labour_only_price')}</p>
+                      )}
                     </div>
 
                     {/* Fabric for the line */}
@@ -1261,7 +1269,22 @@ function TailoringOrderFormBody({
                         </div>
                       </div>
                     ) : (
+                      <>
                       <DynamicOrderItemFields index={index} fields={orderItemFields} watch={watch} setValue={setValue} />
+                      {vertical === 'furniture' && lineTypeOf(item) === CURTAIN_PIECE && (
+                        <CurtainCalculator
+                          index={index}
+                          value={item.attributes?.curtain}
+                          hems={curtainHems}
+                          fabricWidthCm={Number(fabrics.find((f) => f.id === item.fabricId)?.fabric_width_cm) || null}
+                          onChange={(next) => setValue(`items.${index}.attributes.curtain` as any, next, { shouldDirty: true })}
+                          onApplyMeters={(meters) => {
+                            setValue(`items.${index}.fabricManual` as any, true, { shouldDirty: true });
+                            setValue(`items.${index}.consumedMeters` as any, meters, { shouldValidate: true, shouldDirty: true });
+                          }}
+                        />
+                      )}
+                      </>
                     )}
 
                     {fields.length > 1 && (

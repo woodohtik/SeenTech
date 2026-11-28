@@ -14,6 +14,8 @@ export interface NavItemConfig {
   group?: 'saas' | 'tenant';
   /** The shop module this section belongs to (tenants.enabled_modules); hidden when it is off. */
   module?: 'pos' | 'orders' | 'inventory' | 'customers';
+  /** Only for these activities (e.g. quotes: furniture); every activity when absent. */
+  verticals?: string[];
 }
 
 /**
@@ -84,6 +86,17 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     allowedRoles: ['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor', 'branch_manager'],
     permission: 'orders.view',
     group: 'tenant'
+  },
+  {
+    id: 'quotes',
+    module: 'orders',
+    to: '/quotes',
+    labelKey: 'common.quotes',
+    icon: 'file-text',
+    allowedRoles: ['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor', 'branch_manager'],
+    permission: 'orders.view',
+    group: 'tenant',
+    verticals: ['furniture'],
   },
   {
     id: 'customers',

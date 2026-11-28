@@ -55,3 +55,11 @@ describe('an invoice\'s lines get the order lines\' specs', () => {
     expect(attachLineAttributes(items, [{ attributes: { wood_type: 'سويد' } }])[0].attributes).toEqual({ wood_type: 'زان' });
   });
 });
+
+// Wave 2 (item 8): a furniture line's warranty reaches the invoice's specs.
+describe('a line warranty on the invoice', () => {
+  test('«مدة الضمان (شهر): 12» in the line specs', () => {
+    const fields = [{ field_key: 'warranty_months', label_ar: 'مدة الضمان (شهر)', field_type: 'number', applies_to: 'order_item', sort: 11, vertical_key: 'furniture' }] as any;
+    expect(lineSpecsText({ warranty_months: 12 }, fields, 'ar')).toBe('مدة الضمان (شهر): 12');
+  });
+});

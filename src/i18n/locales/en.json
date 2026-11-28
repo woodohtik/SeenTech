@@ -727,7 +727,8 @@
     "build_number": "Build",
     "trn_placeholder": "15 digits, starting and ending with 3",
     "show_password": "Show password",
-    "hide_password": "Hide password"
+    "hide_password": "Hide password",
+    "quotes": "Quotes"
   },
   "compliance": {
     "check_legal_name": "Legal Name of the Business",
@@ -2546,7 +2547,11 @@
       "open": "Open photo",
       "close": "Close",
       "next": "Next photo",
-      "prev": "Previous photo"
+      "prev": "Previous photo",
+      "before_after": "Before and after",
+      "before": "Before",
+      "after": "After",
+      "photo_n": "Photo {{n}}"
     },
     "occasion_date": "Occasion date",
     "occasion_date_placeholder": "Wedding, Eid, graduation…",
@@ -2556,7 +2561,55 @@
     "occasion_badge": "Occasion {{date}}",
     "sort_occasion": "Nearest occasion first",
     "add_service": "Add a service",
-    "choose_service": "Choose the service"
+    "choose_service": "Choose the service",
+    "curtain": {
+      "title": "Curtain calculator",
+      "opening_width": "Opening width (cm)",
+      "height": "Height (cm)",
+      "layers": "Layers",
+      "one_layer": "One layer",
+      "two_layers": "Sheer + blackout",
+      "layer_n": "Layer {{n}}",
+      "heading_label": "Heading",
+      "heading": {
+        "wave": "Wave",
+        "pleat": "Pleats",
+        "rings": "Rings",
+        "sheer": "Light sheer"
+      },
+      "fullness": "Fullness",
+      "fabric_width": "Cloth width (cm)",
+      "repeat": "Pattern repeat (cm)",
+      "result_drops": "{{widths}} widths x {{drop}} cm drop (total width {{width}} cm)",
+      "result_wide": "Wide cloth cut along its width: total width {{width}} cm, drop {{drop}} cm",
+      "meters": "{{meters}} m",
+      "apply": "Put on the line's fabric",
+      "fill_in": "Enter the width, height and cloth width.",
+      "total": "Total {{meters}} m",
+      "rail": "Rail {{meters}} m",
+      "hems_note": "Hems: top {{top}}, bottom {{bottom}}, side {{side}} cm",
+      "summary_opening": "Curtain: opening {{w}} x {{h}} cm",
+      "summary_layer": "Layer {{n}}: {{heading}} x{{fullness}}, {{widths}} widths, {{drop}} cm drop, {{meters}} m"
+    },
+    "customer_fabric": "The customer's fabric",
+    "labour_only_price": "The customer's fabric: the price is labour only, nothing leaves stock.",
+    "receipt": {
+      "title": "Delivery receipt",
+      "none": "The delivery receipt is not signed yet.",
+      "sign": "Sign the delivery receipt",
+      "receiver": "Receiver's name",
+      "signature": "Signature",
+      "statement": "I confirm I received the pieces in this order in good condition.",
+      "save": "Save the signature",
+      "clear": "Clear",
+      "saved": "Delivery receipt saved",
+      "signed_by": "Signed by {{name}} — {{when}}",
+      "print": "Print the receipt",
+      "order_no": "Order No. {{n}}",
+      "customer": "Customer: {{name}}",
+      "item": "Piece",
+      "quantity": "Qty"
+    }
   },
   "permissions": {
     "access_denied_desc": "Not specified",
@@ -4487,10 +4540,19 @@
       }
     },
     "garment_fabric_title": "Fabric per piece",
-    "garment_fabric_hint": "How many metres one piece takes. The order fills it in, and you can change it there.",
+    "garment_fabric_hint": "How much cloth one piece takes. The order fills it in, and you can change it there. The faint figure is the suggestion.",
     "garment_fabric_unit": "m",
     "garment_fabric_save": "Save the metres",
-    "garment_fabric_saved": "Fabric per piece saved"
+    "garment_fabric_saved": "Fabric per piece saved",
+    "garment_fabric_unit_yard": "yd",
+    "curtain_hems_title": "Curtain hems",
+    "curtain_hems_hint": "The calculator adds them to every curtain. Change them here.",
+    "curtain_hem_top": "Top hem",
+    "curtain_hem_bottom": "Bottom hem",
+    "curtain_hem_side": "Each side",
+    "cm": "cm",
+    "curtain_hems_save": "Save the hems",
+    "curtain_hems_saved": "Curtain hems saved"
   },
   "settings_page": {
     "appearance": {
@@ -6145,6 +6207,121 @@
       "done": "Done",
       "cancelled": "Cancelled",
       "no_show": "No-show"
+    }
+  },
+  "public_quote": {
+    "currency": "SAR",
+    "loading": "Preparing the quote…",
+    "not_found": "We couldn't find this quote. Check the link or contact the shop.",
+    "failed": "We couldn't save your answer. Try again.",
+    "title": "Quote No. {{n}}",
+    "for": "For {{name}}",
+    "valid_until": "Valid until {{date}}",
+    "in_every_option": "In every option",
+    "option": "Option {{key}}",
+    "chosen": "Chosen",
+    "total": "Total",
+    "total_with_tax": "Total incl. VAT",
+    "deposit": "Deposit {{percent}}%: {{amount}}",
+    "your_answer": "Your answer",
+    "mode": {
+      "approve": "Approve",
+      "request_change": "Ask for a change",
+      "reject": "Decline"
+    },
+    "your_name": "Your name",
+    "change_note": "What would you like changed?",
+    "reject_note": "A note (optional)",
+    "send": {
+      "approve": "Approve option {{key}}",
+      "request_change": "Send the change request",
+      "reject": "Send the answer"
+    },
+    "change_sent": "Your change request reached the shop. They will send you an updated quote; you can still approve this one.",
+    "status": {
+      "approved": "Approved by {{name}}. The shop will be in touch.",
+      "rejected": "Declined by {{name}}. Thank you.",
+      "expired": "This quote has expired. Contact the shop for a new one.",
+      "converted": "The quote is now an order. Thank you.",
+      "sent": "",
+      "change_requested": "",
+      "draft": ""
+    }
+  },
+  "quotes": {
+    "page_title": "Quotes",
+    "new": "New quote",
+    "empty": "No quotes yet. Write one for a customer and send them the link to approve.",
+    "title_n": "Quote No. {{n}}",
+    "choose_customer": "Choose the customer",
+    "valid_until": "Valid until",
+    "deposit_percent": "Deposit (%)",
+    "options": "Options",
+    "add_option": "Option",
+    "option": "Option {{key}}",
+    "every_option": "In every option",
+    "line_option": "Option",
+    "line_kind": "Line",
+    "kind": {
+      "piece": "Piece",
+      "service": "Service"
+    },
+    "service": "Service",
+    "piece_type": "Piece type",
+    "line_name": "Description",
+    "no_fabric": "No fabric from stock",
+    "meters": "Metres",
+    "add_line": "New line",
+    "total": "Total",
+    "deposit": "Deposit {{percent}}%",
+    "notes": "Notes for the customer",
+    "save": "Save",
+    "send": "Send to the customer on WhatsApp",
+    "sent": "The quote is ready for the customer",
+    "copy_link": "Copy the link",
+    "link_copied": "Link copied",
+    "print_pdf": "Print (PDF)",
+    "convert_title": "Approved: turn it into an order",
+    "deposit_paid": "Deposit paid",
+    "convert": "Turn into an order",
+    "converted": "The quote is now an order",
+    "open_order": "Open orders",
+    "visit": "Measurement visit",
+    "visit_booked": "The measurement visit is booked (in appointments).",
+    "book_visit": "Book a measurement visit",
+    "visit_note": "Measurement visit for quote No. {{n}}",
+    "whatsapp": "Hello, this is quote No. {{n}} from {{shop}}. See it and approve the option that suits you here: {{link}}",
+    "status": {
+      "draft": "Draft",
+      "sent": "Sent",
+      "change_requested": "Change requested",
+      "approved": "Approved",
+      "rejected": "Declined",
+      "expired": "Expired",
+      "converted": "Now an order"
+    },
+    "response": {
+      "approved": "{{name}} approved option {{key}} — {{when}}",
+      "rejected": "{{name}} declined — {{when}}",
+      "change_requested": "{{name}} asked for a change — {{when}}",
+      "converted": "Approved by {{name}} — {{when}}",
+      "sent": "",
+      "draft": "",
+      "expired": ""
+    },
+    "print": {
+      "number": "Quote No. {{n}}",
+      "customer": "Customer: {{name}}",
+      "date": "Date: {{date}}",
+      "valid_until": "Valid until {{date}}",
+      "in_every_option": "In every option",
+      "option": "Option {{key}}",
+      "item": "Item",
+      "qty": "Qty",
+      "price": "Price",
+      "amount": "Amount",
+      "total": "Total",
+      "deposit": "Deposit {{percent}}%"
     }
   }
 }
