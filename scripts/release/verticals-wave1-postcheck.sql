@@ -1,0 +1,28 @@
+-- After pushing 20270124000000-000010 (verticals wave 1: women's tailoring,
+-- fabric stores, services, appointments, roll tracking) to production.
+-- Read-only. Every value should be true.
+select
+  exists (select 1 from public.role_default_permissions where role_key = 'owner' and permission_key = 'customers.view_measurements' and allowed) as view_measurements_permission,
+  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'tenants' and column_name = 'pos_length_step')       as pos_length_step,
+  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'orders' and column_name = 'occasion_date')          as order_occasion_date,
+  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'orders' and column_name = 'is_urgent')              as order_is_urgent,
+  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'inventory_items' and column_name = 'wholesale_price') as wholesale_price,
+  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'customers' and column_name = 'credit_limit')       as credit_limit,
+  to_regprocedure('public.convert_to_remnant(uuid, uuid, numeric, numeric)') is not null                                                        as convert_to_remnant,
+  to_regclass('public.appointments') is not null                                                                                               as appointments,
+  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'inventory_items' and column_name = 'is_service')    as is_service,
+  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'vertical_field_schemas' and column_name = 'show_for_garments') as show_for_garments,
+  exists (select 1 from public.vertical_field_schemas where vertical_key = 'womens_tailoring' and field_key = 'abaya_style')                   as abaya_style_field,
+  to_regclass('public.garment_fabric_defaults') is not null                                                                                    as garment_fabric_defaults,
+  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'inventory_items' and column_name = 'adds_to_urgent') as adds_to_urgent,
+  to_regclass('public.stock_rolls') is not null                                                                                                as stock_rolls,
+  to_regprocedure('public.add_stock_roll(uuid, uuid, numeric)') is not null                                                                    as add_stock_roll,
+  not has_function_privilege('authenticated', 'public.app_take_from_rolls(uuid, uuid, uuid, uuid, numeric, text)', 'execute')                  as take_from_rolls_internal,
+  position('wholesale_price' in pg_get_functiondef('public.create_pos_sale(uuid, jsonb, jsonb, jsonb)'::regprocedure)) > 0                    as pos_sale_wholesale,
+  position('is_service' in pg_get_functiondef('public.create_pos_sale(uuid, jsonb, jsonb, jsonb)'::regprocedure)) > 0                         as pos_sale_services,
+  position('app_take_from_rolls' in pg_get_functiondef('public.create_pos_sale(uuid, jsonb, jsonb, jsonb)'::regprocedure)) > 0                as pos_sale_rolls,
+  position('price_override' in pg_get_functiondef('public.create_pos_sale(uuid, jsonb, jsonb, jsonb)'::regprocedure)) > 0                     as pos_sale_variant_price_kept,
+  position('app_rolls_from_receipt' in pg_get_functiondef('public.confirm_purchase_order(uuid)'::regprocedure)) > 0                           as po_confirm_rolls,
+  position('update_item_cost' in pg_get_functiondef('public.confirm_purchase_order(uuid)'::regprocedure)) > 0                                 as po_confirm_cost_kept,
+  position('service_id' in pg_get_functiondef('public.create_tailoring_order(uuid, jsonb, jsonb)'::regprocedure)) > 0                         as tailoring_order_services,
+  position('occasion_date' in pg_get_functiondef('public.create_tailoring_order(uuid, jsonb, jsonb)'::regprocedure)) > 0                      as tailoring_order_occasion;
