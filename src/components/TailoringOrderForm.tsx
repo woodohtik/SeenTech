@@ -1,3 +1,4 @@
+import { fieldsForGarment } from '../utils/garmentFields';
 import { OccasionFields } from './orders/OccasionFields';
 import { canSeeMeasurements } from '../utils/measurementPrivacy';
 import { MeasurementSelector } from './measurements/MeasurementSelector';
@@ -157,11 +158,13 @@ function DynamicOrderItemFields({
   setValue: (name: any, value: any) => void;
 }) {
   const { t, i18n } = useTranslation();
-  if (fields.length === 0) return null;
+  // A field shows for the garments it belongs to (an abaya's style on an abaya).
+  const shown = fieldsForGarment(fields, watch(`items.${index}.attributes.garment_type`) || watch(`items.${index}.garmentType`));
+  if (shown.length === 0) return null;
 
   return (
     <div className="main-720:col-span-4 mt-4 pt-4 border-t border-border grid grid-cols-1 main-720:grid-cols-3 gap-4">
-      {fields.map((f) => {
+      {shown.map((f) => {
         const path = `items.${index}.attributes.${f.field_key}`;
         const value = watch(path);
         if (f.field_type === 'select') {
