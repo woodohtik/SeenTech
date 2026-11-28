@@ -28,3 +28,20 @@ describe('defaultPerPieceMeters', () => {
   it('no figure for that garment: none (typed by hand as before)', () => expect(defaultPerPieceMeters(defaults, 'طقم')).toBeNull());
   it('no garment chosen: none', () => expect(defaultPerPieceMeters(defaults, '')).toBeNull());
 });
+
+import { lineTypeOf } from './garmentFields';
+
+// Wave 2 (furniture): a furniture line's type is its piece_type.
+describe('lineTypeOf', () => {
+  it("a women's line: its garment_type", () => expect(lineTypeOf({ attributes: { garment_type: 'عباية' }, garmentType: 'x' })).toBe('عباية'));
+  it('a furniture line: its piece_type', () => expect(lineTypeOf({ attributes: { piece_type: 'ستارة' }, garmentType: 'x' })).toBe('ستارة'));
+  it('neither: the typed name', () => expect(lineTypeOf({ attributes: {}, garmentType: 'ثوب' })).toBe('ثوب'));
+});
+
+describe("defaultPerPieceMeters with the vertical's reference figure", () => {
+  const shop = [{ garment_type: 'كنب', meters: 20 }];
+  const reference = [{ garment_type: 'كنب', meters: 16.46 }, { garment_type: 'كرسي', meters: 3.66 }];
+  it("the shop's own figure first", () => expect(defaultPerPieceMeters(shop, 'كنب', reference)).toBe(20));
+  it("else the vertical's reference", () => expect(defaultPerPieceMeters(shop, 'كرسي', reference)).toBe(3.66));
+  it('neither: none', () => expect(defaultPerPieceMeters(shop, 'طاولة', reference)).toBeNull());
+});

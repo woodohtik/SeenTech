@@ -4582,10 +4582,11 @@
       }
     },
     "garment_fabric_title": "القماش لكل قطعة",
-    "garment_fabric_hint": "كم متر تاخذ القطعة الواحدة. الطلب يعبّيها تلقائياً، وتقدر تعدّلها فيه.",
+    "garment_fabric_hint": "كم تاخذ القطعة الواحدة من القماش. الطلب يعبّيها تلقائياً وتقدر تعدّلها فيه. الرقم الخفيف اقتراح النظام.",
     "garment_fabric_unit": "م",
     "garment_fabric_save": "احفظ الأمتار",
-    "garment_fabric_saved": "تم حفظ أمتار القطع"
+    "garment_fabric_saved": "تم حفظ أمتار القطع",
+    "garment_fabric_unit_yard": "ياردة"
   },
   "settings_page": {
     "appearance": {

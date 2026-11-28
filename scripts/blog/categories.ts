@@ -44,7 +44,7 @@ export const CATEGORIES: readonly CategoryDef[] = [
   },
   {
     slug: 'curtains',
-    label: 'الستائر والتنجيد',
+    label: 'الأثاث والتنجيد والستائر',
     icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18"/><path d="M5 4h5c0 4 -1 7 -3 9c1 2 1 5 1 7h-3z"/><path d="M19 4h-5c0 4 1 7 3 9c-1 2 -1 5 -1 7h3z"/></svg>',
   },
 ];

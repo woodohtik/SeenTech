@@ -4476,10 +4476,11 @@
       }
     },
     "garment_fabric_title": "فی پیس کپڑا",
-    "garment_fabric_hint": "ایک پیس میں کتنے میٹر لگتے ہیں۔ آرڈر خود بھر دیتا ہے، اور آپ وہاں بدل سکتے ہیں۔",
+    "garment_fabric_hint": "ایک پیس میں کتنا کپڑا لگتا ہے۔ آرڈر خود بھر دیتا ہے، اور آپ وہاں بدل سکتے ہیں۔ ہلکا عدد تجویز ہے۔",
     "garment_fabric_unit": "م",
     "garment_fabric_save": "میٹر محفوظ کریں",
-    "garment_fabric_saved": "فی پیس کپڑا محفوظ ہو گیا"
+    "garment_fabric_saved": "فی پیس کپڑا محفوظ ہو گیا",
+    "garment_fabric_unit_yard": "گز"
   },
   "settings_page": {
     "appearance": {

@@ -1,6 +1,6 @@
 import { AddServiceButton, ServiceLineRow, serviceLine, useShopServices } from './orders/OrderServiceLines';
 import { useGarmentFabricDefaults } from '../hooks/useGarmentFabricDefaults';
-import { defaultPerPieceMeters, fieldsForGarment } from '../utils/garmentFields';
+import { defaultPerPieceMeters, fieldsForGarment, lineTypeOf } from '../utils/garmentFields';
 import { OccasionFields } from './orders/OccasionFields';
 import { canSeeMeasurements } from '../utils/measurementPrivacy';
 import { MeasurementSelector } from './measurements/MeasurementSelector';
@@ -161,7 +161,7 @@ function DynamicOrderItemFields({
 }) {
   const { t, i18n } = useTranslation();
   // A field shows for the garments it belongs to (an abaya's style on an abaya).
-  const shown = fieldsForGarment(fields, watch(`items.${index}.attributes.garment_type`) || watch(`items.${index}.garmentType`));
+  const shown = fieldsForGarment(fields, lineTypeOf(watch(`items.${index}`)));
   if (shown.length === 0) return null;
 
   return (
@@ -447,7 +447,7 @@ function TailoringOrderFormBody({
   // The shop's services, for service lines and the urgent fee (seen-open-verticals-task.md, wave 1).
   const shopServices = useShopServices(isLegacyVertical ? null : tenantId);
   // Elsewhere, the shop's fabric per garment (seen-open-verticals-task.md, wave 1).
-  const { defaults: garmentFabricDefaults } = useGarmentFabricDefaults(tenantId, !estimatesFabricFromMeasurements);
+  const { defaults: garmentFabricDefaults, reference: garmentFabricReference } = useGarmentFabricDefaults(tenantId, !estimatesFabricFromMeasurements, vertical);
   const measurementUnit = useMeasurementUnit(tenantId);
   const fabricEstimateSettings = useFabricEstimateSettings(tenantId);
   const voiceSupported = isSpeechRecognitionSupported();
@@ -637,7 +637,7 @@ function TailoringOrderFormBody({
             fabricInputFromMeasurements(activeMeasurements, fabricRow ? Number(fabricRow.fabric_width_cm) || null : null),
             fabricEstimateSettings
           )
-        : defaultPerPieceMeters(garmentFabricDefaults, item?.attributes?.garment_type || item?.garmentType);
+        : defaultPerPieceMeters(garmentFabricDefaults, lineTypeOf(item), garmentFabricReference);
     const contentUnit: ContentUnit = fabricRow?.content_unit === 'yard' ? 'yard' : 'meter';
     return {
       isExternal,

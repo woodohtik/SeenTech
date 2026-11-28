@@ -816,7 +816,7 @@ export default function Settings({ tenantId }: SettingsProps) {
                   )}
 
                   {/* A garment's default fabric, set by the shop (seen-open-verticals-task.md, wave 1). */}
-                  {!estimatesFabric && verticalCapabilities.body_measurements && (
+                  {!estimatesFabric && (verticalCapabilities.body_measurements || verticalCapabilities.order_dimensions) && (
                     <div className="pt-5 border-t border-border">
                       <GarmentFabricDefaultsSetting tenantId={tenantId} />
                     </div>

@@ -4487,10 +4487,11 @@
       }
     },
     "garment_fabric_title": "Fabric per piece",
-    "garment_fabric_hint": "How many metres one piece takes. The order fills it in, and you can change it there.",
+    "garment_fabric_hint": "How much cloth one piece takes. The order fills it in, and you can change it there. The faint figure is the suggestion.",
     "garment_fabric_unit": "m",
     "garment_fabric_save": "Save the metres",
-    "garment_fabric_saved": "Fabric per piece saved"
+    "garment_fabric_saved": "Fabric per piece saved",
+    "garment_fabric_unit_yard": "yd"
   },
   "settings_page": {
     "appearance": {

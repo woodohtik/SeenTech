@@ -5,6 +5,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { useVerticalConfig } from '../../hooks/useVerticalConfig';
 import { useGarmentFabricDefaults } from '../../hooks/useGarmentFabricDefaults';
 import { localizedOptions } from '../../utils/verticalLabels';
+import { contentToMeters, metersToContent } from '../../utils/fabricUomConverter';
 
 /**
  * The fabric a garment takes, set by the shop (seen-open-verticals-task.md,
@@ -14,17 +15,22 @@ import { localizedOptions } from '../../utils/verticalLabels';
 export function GarmentFabricDefaultsSetting({ tenantId }: { tenantId: string }) {
   const { t, i18n } = useTranslation();
   const { success, handleError } = useToast();
-  const { orderItemFields } = useVerticalConfig();
-  const { defaults, reload } = useGarmentFabricDefaults(tenantId);
+  const { orderItemFields, vertical } = useVerticalConfig();
+  const { defaults, reference, reload } = useGarmentFabricDefaults(tenantId, true, vertical);
+  // Furniture shops count upholstery cloth in yards (wave 2); stored in metres.
+  const unit = vertical === 'furniture' ? 'yard' : 'meter';
+  const shown = (m: number) => String(Math.round(metersToContent(m, unit) * 100) / 100);
+  const toMeters = (v: string) => Math.round(contentToMeters(Number(v), unit) * 100) / 100;
   const garments = useMemo(() => {
-    const f = orderItemFields.find((x) => x.field_key === 'garment_type');
+    const f = orderItemFields.find((x) => x.field_key === 'garment_type' || x.field_key === 'piece_type');
     return f ? localizedOptions(f, i18n.language) : [];
   }, [orderItemFields, i18n.language]);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   useEffect(() => {
-    setDraft(Object.fromEntries(defaults.map((d) => [d.garment_type, String(d.meters)])));
-  }, [defaults]);
+    setDraft(Object.fromEntries(defaults.map((d) => [d.garment_type, shown(d.meters)])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defaults, unit]);
 
   if (garments.length === 0) return null;
 
@@ -33,7 +39,7 @@ export function GarmentFabricDefaultsSetting({ tenantId }: { tenantId: string })
     setSaving(true);
     try {
       const set = garments.filter((g) => Number(draft[g.value]) > 0)
-        .map((g) => ({ tenant_id: tenantId, garment_type: g.value, meters: Number(draft[g.value]), updated_at: new Date().toISOString() }));
+        .map((g) => ({ tenant_id: tenantId, garment_type: g.value, meters: toMeters(draft[g.value]), updated_at: new Date().toISOString() }));
       const cleared = garments.filter((g) => !(Number(draft[g.value]) > 0)).map((g) => g.value);
       if (set.length) {
         const { error } = await supabase.from('garment_fabric_defaults').upsert(set, { onConflict: 'tenant_id,garment_type' });
@@ -59,10 +65,11 @@ export function GarmentFabricDefaultsSetting({ tenantId }: { tenantId: string })
           <div key={g.value} className="flex items-center gap-3 min-h-12 px-4 rounded-xl border border-border bg-surface">
             <label htmlFor={`gfd-${g.value}`} className="flex-1 min-w-0 text-sm font-bold text-content truncate">{g.label}</label>
             <input id={`gfd-${g.value}`} type="number" inputMode="decimal" min={0} max={100} step={0.25} dir="ltr"
-              value={draft[g.value] ?? ''} placeholder="0"
+              value={draft[g.value] ?? ''}
+              placeholder={(() => { const r = reference.find((x) => x.garment_type === g.value); return r ? shown(r.meters) : '0'; })()}
               onChange={(e) => setDraft((d) => ({ ...d, [g.value]: e.target.value }))}
               className="w-20 h-10 px-2 rounded-lg border border-border bg-surface text-center font-bold text-content tabular-nums" />
-            <span className="text-sm text-content-muted">{t('settings.garment_fabric_unit')}</span>
+            <span className="text-sm text-content-muted">{t(unit === 'yard' ? 'settings.garment_fabric_unit_yard' : 'settings.garment_fabric_unit')}</span>
           </div>
         ))}
       </div>
