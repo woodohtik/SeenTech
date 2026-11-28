@@ -1757,7 +1757,20 @@
     },
     "is_service": "A service (no stock)",
     "is_service_hint": "An alteration, labour, installation, delivery: sold at its price, no stock.",
-    "service_badge": "Service"
+    "service_badge": "Service",
+    "labels": {
+      "menu": "Print labels",
+      "title": "Barcode labels",
+      "product_itself": "The product itself",
+      "how_many": "How many labels",
+      "size": "Label size",
+      "mm": "mm",
+      "per_meter": "m",
+      "currency": "SAR",
+      "missing_barcode": "Some have no barcode: their label prints without bars. Add one from editing the product.",
+      "print": "Print {{count}} labels",
+      "print_failed": "Printing couldn't open. Allow pop-ups and try again."
+    }
   },
   "invoice_print": {
     "address": "Address",

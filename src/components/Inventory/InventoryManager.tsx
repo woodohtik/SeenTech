@@ -1,3 +1,4 @@
+import { PrintLabelsDialog } from './PrintLabelsDialog';
 import { ConvertToRemnantDialog, remnantAgeDays } from './ConvertToRemnantDialog';
 import { StatGrid } from '../ui/StatGrid';
 import { useDialogBehavior } from '../ui/DialogFrame';
@@ -203,6 +204,8 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
   // seen-open-verticals-task.md, wave 1 (fabric stores): remnants.
   const [remnantsOnly, setRemnantsOnly] = useState(false);
   const [remnantItem, setRemnantItem] = useState<any | null>(null);
+  // Labels for a product and its colours (seen-open-verticals-task.md, wave 1).
+  const [labelsItem, setLabelsItem] = useState<any | null>(null);
 
   // Fetch Master Catalog
   const mapInventoryData = useCallback((d: any) => {
@@ -947,6 +950,19 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
                                     )}
                                   </Menu.Item>
                                 )}
+                                {!(item as any).is_service && (
+                                  <Menu.Item>
+                                    {({ active }) => (
+                                      <button
+                                        onClick={(e) => { e.stopPropagation(); setLabelsItem(item); }}
+                                        className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
+                                      >
+                                        <Tag size={16} />
+                                        {t("inventory.labels.menu")}
+                                      </button>
+                                    )}
+                                  </Menu.Item>
+                                )}
                                 {vertical === 'fabric_store' && isLengthItem(item) && !item.remnant_of && hasPermission("inventory.create") && (
                                   <Menu.Item>
                                     {({ active }) => (
@@ -1351,6 +1367,19 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
                                         )}
                                       </Menu.Item>
                                     )}
+                                    {!(item as any).is_service && (
+                                      <Menu.Item>
+                                        {({ active }) => (
+                                          <button
+                                            onClick={(e) => { e.stopPropagation(); setLabelsItem(item); }}
+                                            className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
+                                          >
+                                            <Tag size={16} />
+                                            {t("inventory.labels.menu")}
+                                          </button>
+                                        )}
+                                      </Menu.Item>
+                                    )}
                                     {vertical === 'fabric_store' && isLengthItem(item) && !item.remnant_of && hasPermission("inventory.create") && (
                                       <Menu.Item>
                                         {({ active }) => (
@@ -1635,6 +1664,14 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
             onClose={() => setShowAddModal(false)}
             tenantId={tenantId}
             branches={branches}
+          />
+        )}
+        {labelsItem && (
+          <PrintLabelsDialog
+            item={{ id: labelsItem.id, name: labelsItem.name, pricePerUnit: Number(labelsItem.pricePerUnit) || 0, barcode: labelsItem.barcode }}
+            perMeter={isLengthItem(labelsItem)}
+            currency={t('inventory.labels.currency')}
+            onClose={() => setLabelsItem(null)}
           />
         )}
         {remnantItem && (
