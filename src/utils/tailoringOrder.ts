@@ -129,6 +129,10 @@ const LINE_STYLE_COLUMNS = [
 
 /** A form line as create_tailoring_order expects it in p_items. */
 export function lineToServerItem(line: Record<string, any>): Record<string, unknown> {
+  // A service (seen-open-verticals-task.md, wave 1): no garment, no fabric.
+  if (line.serviceId) {
+    return { service_id: line.serviceId, quantity: Math.max(1, Math.floor(Number(line.quantity) || 1)), price: Number(line.price) || 0 };
+  }
   const item: Record<string, unknown> = {
     garment_type: line.garmentType,
     fabric: line.fabric || '',

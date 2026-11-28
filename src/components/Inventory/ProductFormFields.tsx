@@ -43,6 +43,8 @@ export interface ProductFormFieldsData {
   wholesalePrice: number;
   /** A service with a price and no stock (seen-open-verticals-task.md, wave 1). */
   isService: boolean;
+  /** The urgent fee: added to an order marked «مستعجل» (wave 1). */
+  addsToUrgent: boolean;
   costPrice: number;
   description: string;
   sku: string;
@@ -463,6 +465,13 @@ export default function ProductFormFields({
               <input type="checkbox" checked={!!formData.isService} onChange={(e) => setFormData({ ...formData, isService: e.target.checked })} className="w-5 h-5 accent-brand" />
               <span className="text-sm font-bold text-content">{t("inventory.is_service")}</span>
               <span className="text-sm text-content-muted">{t("inventory.is_service_hint")}</span>
+            </label>
+          )}
+          {showServiceToggle && formData.isService && (
+            <label className="col-span-1 main-720:col-span-12 flex items-center gap-3 min-h-12 px-4 rounded-xl border border-border bg-surface cursor-pointer">
+              <input type="checkbox" checked={!!formData.addsToUrgent} onChange={(e) => setFormData({ ...formData, addsToUrgent: e.target.checked })} className="w-5 h-5 accent-brand" />
+              <span className="text-sm font-bold text-content">{t("inventory.adds_to_urgent")}</span>
+              <span className="text-sm text-content-muted">{t("inventory.adds_to_urgent_hint")}</span>
             </label>
           )}
 

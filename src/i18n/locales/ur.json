@@ -1770,7 +1770,9 @@
       "missing_barcode": "کچھ کا بارکوڈ نہیں: ان کا لیبل لائنوں کے بغیر چھپے گا۔ آئٹم میں ترمیم سے بارکوڈ شامل کریں۔",
       "print": "{{count}} لیبل پرنٹ کریں",
       "print_failed": "پرنٹ نہیں کھل سکا۔ پاپ اپ کی اجازت دیں اور دوبارہ کوشش کریں۔"
-    }
+    },
+    "adds_to_urgent": "فوری آرڈر میں شامل",
+    "adds_to_urgent_hint": "فوری فیس: آرڈر کو فوری نشان کرنے پر شامل ہو جاتی ہے۔"
   },
   "invoice_print": {
     "address": "پتہ",
@@ -2535,7 +2537,9 @@
     "urgent_label": "فوری",
     "urgent_badge": "فوری",
     "occasion_badge": "تقریب {{date}}",
-    "sort_occasion": "قریب ترین تقریب پہلے"
+    "sort_occasion": "قریب ترین تقریب پہلے",
+    "add_service": "سروس شامل کریں",
+    "choose_service": "سروس چنیں"
   },
   "permissions": {
     "access_denied_desc": "غیر متعین",

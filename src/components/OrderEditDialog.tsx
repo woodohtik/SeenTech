@@ -105,7 +105,10 @@ export default function OrderEditDialog({ orderId, tenantId, onClose, onSaved }:
     if ((tailor || null) !== (order.assigned_tailor_id || null)) changes.assigned_tailor_id = tailor || null;
     changes.notes = notes;
     const items = linesChanged
-      ? kept.map(({ row, quantity, price }) => ({
+      ? kept.map(({ row, quantity, price }) => (row.type === 'ready_made' && row.item_id
+        // A service line (wave 1) stays one; the server refuses anything but the shop's services.
+        ? { service_id: row.item_id, quantity, price }
+        : {
         garment_type: row.garment_type, fabric: row.fabric, fabric_id: row.fabric_id,
         quantity, price,
         // The cloth a line needs follows its quantity.

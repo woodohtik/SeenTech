@@ -1,3 +1,4 @@
+import { AddServiceButton, ServiceLineRow, serviceLine, useShopServices } from './orders/OrderServiceLines';
 import { useGarmentFabricDefaults } from '../hooks/useGarmentFabricDefaults';
 import { defaultPerPieceMeters, fieldsForGarment } from '../utils/garmentFields';
 import { OccasionFields } from './orders/OccasionFields';
@@ -443,6 +444,8 @@ function TailoringOrderFormBody({
   const hasBodyMeasurements = measurementSetFor(capabilities.body_measurements).length > 0
     && canSeeMeasurements(capabilities.body_measurements, hasPermission);
   const estimatesFabricFromMeasurements = capabilities.body_measurements === 'thobe';
+  // The shop's services, for service lines and the urgent fee (seen-open-verticals-task.md, wave 1).
+  const shopServices = useShopServices(isLegacyVertical ? null : tenantId);
   // Elsewhere, the shop's fabric per garment (seen-open-verticals-task.md, wave 1).
   const { defaults: garmentFabricDefaults } = useGarmentFabricDefaults(tenantId, !estimatesFabricFromMeasurements);
   const measurementUnit = useMeasurementUnit(tenantId);
@@ -969,7 +972,16 @@ function TailoringOrderFormBody({
                 isUrgent={!!watch('isUrgent' as any)}
                 onChange={(next) => {
                   if (next.occasionDate !== undefined) setValue('occasionDate' as any, next.occasionDate, { shouldDirty: true });
-                  if (next.isUrgent !== undefined) setValue('isUrgent' as any, next.isUrgent, { shouldDirty: true });
+                  if (next.isUrgent !== undefined) {
+                    setValue('isUrgent' as any, next.isUrgent, { shouldDirty: true });
+                    // The shop's urgent fee (a service marked for it) follows the mark.
+                    const fee = shopServices.find((s) => s.addsToUrgent);
+                    if (fee) {
+                      const at = (watchItems as any[]).findIndex((l) => l?.serviceId === fee.id);
+                      if (next.isUrgent && at < 0) append(serviceLine(fee) as any);
+                      if (!next.isUrgent && at >= 0 && fields.length > 1) remove(at);
+                    }
+                  }
                 }}
               />
             )}
@@ -1055,6 +1067,8 @@ function TailoringOrderFormBody({
                   <ShoppingBag size={16} />
                   {t('orders.required_items')}
                 </h4>
+                <div className="flex flex-wrap items-center gap-2">
+                <AddServiceButton services={shopServices} onAdd={(s) => append(serviceLine(s) as any)} />
                 <button
                   type="button"
                   onClick={() => append(applyStylePrefs(newLine(), stylePrefill.prefs()))}
@@ -1062,10 +1076,22 @@ function TailoringOrderFormBody({
                 >
                   <Plus size={14} /> {t('orders.add_item')}
                 </button>
+                </div>
               </div>
 
               {fields.map((field, index) => {
                 const item = watchItems[index] || {};
+                // A service line: its name, how many and its price (wave 1).
+                if (item.serviceId) {
+                  const q = Math.max(1, Math.floor(Number(item.quantity) || 1));
+                  return (
+                    <ServiceLineRow key={field.id} index={index} name={item.garmentType} quantity={q}
+                      register={register as any}
+                      onQuantity={(n) => setValue(`items.${index}.quantity` as any, Math.max(1, Math.floor(n) || 1), { shouldValidate: true, shouldDirty: true })}
+                      onRemove={() => remove(index)} canRemove={fields.length > 1}
+                      lineTotal={q * (Number(item.price) || 0)} />
+                  );
+                }
                 const itemErrors = (errors.items as any)?.[index];
                 const fabric = lineFabric(item);
                 const quantity = Math.max(1, Math.floor(Number(item.quantity) || 1));

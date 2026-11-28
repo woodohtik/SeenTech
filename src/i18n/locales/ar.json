@@ -1770,7 +1770,9 @@
       "missing_barcode": "بعضها بدون باركود: يطلع الملصق بدون خطوط. أضف الباركود من تعديل الصنف.",
       "print": "اطبع {{count}} ملصق",
       "print_failed": "ما قدرنا نفتح الطباعة. اسمح بالنوافذ المنبثقة وجرّب مرة ثانية."
-    }
+    },
+    "adds_to_urgent": "تُضاف للطلب المستعجل",
+    "adds_to_urgent_hint": "رسوم الاستعجال: لما تعلّم الطلب «مستعجل» تنضاف له."
   },
   "invoice_print": {
     "address": "العنوان",
@@ -2535,7 +2537,9 @@
     "urgent_label": "مستعجل",
     "urgent_badge": "مستعجل",
     "occasion_badge": "المناسبة {{date}}",
-    "sort_occasion": "الأقرب للمناسبة"
+    "sort_occasion": "الأقرب للمناسبة",
+    "add_service": "أضف خدمة",
+    "choose_service": "اختر الخدمة"
   },
   "permissions": {
     "access_denied_desc": "غير محدد",

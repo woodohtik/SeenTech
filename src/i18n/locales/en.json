@@ -1770,7 +1770,9 @@
       "missing_barcode": "Some have no barcode: their label prints without bars. Add one from editing the product.",
       "print": "Print {{count}} labels",
       "print_failed": "Printing couldn't open. Allow pop-ups and try again."
-    }
+    },
+    "adds_to_urgent": "Added to an urgent order",
+    "adds_to_urgent_hint": "The urgent fee: added when an order is marked urgent."
   },
   "invoice_print": {
     "address": "Address",
@@ -2535,7 +2537,9 @@
     "urgent_label": "Urgent",
     "urgent_badge": "Urgent",
     "occasion_badge": "Occasion {{date}}",
-    "sort_occasion": "Nearest occasion first"
+    "sort_occasion": "Nearest occasion first",
+    "add_service": "Add a service",
+    "choose_service": "Choose the service"
   },
   "permissions": {
     "access_denied_desc": "Not specified",

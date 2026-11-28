@@ -102,8 +102,11 @@ export const orderSchema = z.object({
   customerId: z.string().min(1, t('validation.required')),
   items: z.array(z.object({
     garmentType: z.string().min(1, t('validation.required')),
-    fabric: z.string().min(1, t('validation.required')),
+    // A garment needs its fabric; a service line (wave 1) has none -- checked below.
+    fabric: z.string(),
     fabricId: z.string().optional(),
+    /** One of the shop's services (an alteration, the urgent fee): no fabric (seen-open-verticals-task.md, wave 1). */
+    serviceId: z.string().optional(),
     // Whole pieces. The fabric a line takes is its own figure (consumedMeters),
     // never the quantity.
     quantity: z.coerce.number().int(t('validation.required')).min(1, t('validation.required')),
@@ -127,6 +130,8 @@ export const orderSchema = z.object({
     embroidery: z.string().optional(),
     // حقول التخصيص الديناميكية لأي نشاط غير mens_tailoring — بلا zod يُسقطها zodResolver صامتاً.
     attributes: z.record(z.string(), z.any()).optional(),
+  }).superRefine((line, ctx) => {
+    if (!line.serviceId && !line.fabric) ctx.addIssue({ code: 'custom', path: ['fabric'], message: t('validation.required') });
   })).min(1, t('validation.required')),
   totalAmount: z.coerce.number().min(0).optional(),
   subTotalAmount: z.coerce.number().min(0).optional(),

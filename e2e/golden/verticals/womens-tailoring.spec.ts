@@ -41,3 +41,24 @@ test('womens_tailoring: a fitting booked on the order', async ({ page }) => {
   const { data } = await db().from('appointments').select('kind, notes').eq('order_id', shop.order!.id);
   expect(data).toEqual([{ kind: 'fitting', notes: 'البروفة الأولى' }]);
 });
+
+// Wave 1 (shared item 5): the shop's urgent fee -- a service marked for it --
+// joins the order when it is marked «مستعجل», and leaves when unmarked.
+test('womens_tailoring: the urgent fee follows «مستعجل»', async ({ page }) => {
+  const feeId = 'f2000000-0000-4000-8000-0000000000e1';
+  await db().from('inventory_items').upsert({
+    id: feeId, tenant_id: shop.tenantId, name: 'رسوم استعجال', category: 'other', category_key: 'other',
+    unit: 'piece', base_unit: 'piece', conversion_rate: 1, sku: 'GOLD-URG', price_per_unit: 50, is_service: true, adds_to_urgent: true,
+  });
+  await signInAs(page, shop.ownerEmail);
+  await page.goto('/orders', { waitUntil: 'domcontentloaded' });
+  await page.getByText('إنشاء طلب جديد').first().click();
+  const form = page.getByRole('dialog', { name: 'إنشاء طلب جديد' });
+  await expect(form).toBeVisible({ timeout: 15_000 });
+  await expect(form.getByTestId('order-service-line')).toHaveCount(0);
+  await form.getByRole('checkbox', { name: 'مستعجل' }).click();
+  await expect(form.getByTestId('order-service-line')).toHaveCount(1);
+  await expect(form.getByTestId('order-service-line')).toContainText('رسوم استعجال');
+  await form.getByRole('checkbox', { name: 'مستعجل' }).click();
+  await expect(form.getByTestId('order-service-line')).toHaveCount(0);
+});

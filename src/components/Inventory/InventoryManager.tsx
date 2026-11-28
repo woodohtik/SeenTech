@@ -217,6 +217,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
       pricePerUnit: d.price_per_unit,
       wholesalePrice: d.wholesale_price == null ? 0 : Number(d.wholesale_price),
       isService: !!d.is_service,
+      addsToUrgent: !!d.adds_to_urgent,
       costPrice: meta.costPrice || 0,
       taxType: meta.taxType || "exclusive",
       productDescription: meta.originalDescription || d.description || "",
@@ -1880,6 +1881,7 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
     costPrice: 0,
     wholesalePrice: 0,
     isService: false,
+    addsToUrgent: false,
     description: "",
     sku: "",
     barcode: "",
@@ -2040,6 +2042,7 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
         // A fabric store's wholesale price; none = NULL (seen-open-verticals-task.md, wave 1).
         wholesale_price: Number((formData as any).wholesalePrice) > 0 ? Number((formData as any).wholesalePrice) : null,
         is_service: !!(formData as any).isService,
+        adds_to_urgent: !!(formData as any).isService && !!(formData as any).addsToUrgent,
         description: encodeInventoryDescription(formData.costPrice, formData.taxType, formData.description),
         sku: sanitizedSku,
         // An EAN-13 the shop does not use yet (lib/barcode.ts), not ten random digits.
@@ -3935,6 +3938,7 @@ const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
     openingBalance: item.opening_balance || item.openingBalance || 0,
     wholesalePrice: Number(item.wholesalePrice ?? item.wholesale_price) || 0,
     isService: !!(item.isService ?? item.is_service),
+    addsToUrgent: !!(item.addsToUrgent ?? item.adds_to_urgent),
   });
 
   useEffect(() => {
@@ -3997,6 +4001,7 @@ const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
         // A fabric store's wholesale price; none = NULL (seen-open-verticals-task.md, wave 1).
         wholesale_price: Number((formData as any).wholesalePrice) > 0 ? Number((formData as any).wholesalePrice) : null,
         is_service: !!(formData as any).isService,
+        adds_to_urgent: !!(formData as any).isService && !!(formData as any).addsToUrgent,
         description: encodeInventoryDescription(formData.costPrice, formData.taxType, formData.description),
         sku: formData.sku ? formData.sku.replace(/\D/g, '') : generateSKU(),
         barcode: formData.barcode,
