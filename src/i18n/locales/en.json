@@ -2591,7 +2591,24 @@
       "summary_layer": "Layer {{n}}: {{heading}} x{{fullness}}, {{widths}} widths, {{drop}} cm drop, {{meters}} m"
     },
     "customer_fabric": "The customer's fabric",
-    "labour_only_price": "The customer's fabric: the price is labour only, nothing leaves stock."
+    "labour_only_price": "The customer's fabric: the price is labour only, nothing leaves stock.",
+    "receipt": {
+      "title": "Delivery receipt",
+      "none": "The delivery receipt is not signed yet.",
+      "sign": "Sign the delivery receipt",
+      "receiver": "Receiver's name",
+      "signature": "Signature",
+      "statement": "I confirm I received the pieces in this order in good condition.",
+      "save": "Save the signature",
+      "clear": "Clear",
+      "saved": "Delivery receipt saved",
+      "signed_by": "Signed by {{name}} — {{when}}",
+      "print": "Print the receipt",
+      "order_no": "Order No. {{n}}",
+      "customer": "Customer: {{name}}",
+      "item": "Piece",
+      "quantity": "Qty"
+    }
   },
   "permissions": {
     "access_denied_desc": "Not specified",

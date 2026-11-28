@@ -1,4 +1,5 @@
 "use client";
+import { DeliveryReceipt } from './orders/DeliveryReceipt';
 import { OrderImageBeforeAfter } from './orders/OrderImageBeforeAfter';
 import { OrderAppointments } from './orders/OrderAppointments';
 import { sortByOccasion } from '../utils/orderOccasion';
@@ -1731,6 +1732,10 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             {/* Appointments: fittings, visits, installation (seen-open-verticals-task.md, wave 1). */}
             {(vertical === 'womens_tailoring' || vertical === 'furniture') && (
               <OrderAppointments order={order as any} vertical={vertical} canEdit={canEdit || canCreate} customerPhone={orderPhone(order)} />
+            )}
+            {/* Furniture: the delivery receipt the customer signs (seen-open-verticals-task.md, wave 2). */}
+            {vertical === 'furniture' && (
+              <DeliveryReceipt order={order as any} tenantId={tenantId} shopName={tenant?.name || ''} canSign={canEdit || hasPermission('orders.update_status')} />
             )}
 
             {/* Payment Status Card */}

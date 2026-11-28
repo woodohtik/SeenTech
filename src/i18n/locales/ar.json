@@ -2591,7 +2591,24 @@
       "summary_layer": "الطبقة {{n}}: {{heading}} ×{{fullness}}، {{widths}} عرض، قصة {{drop}} سم، {{meters}} م"
     },
     "customer_fabric": "قماش العميل",
-    "labour_only_price": "قماش العميل: السعر يد عاملة فقط، وما ينخصم شي من المخزون."
+    "labour_only_price": "قماش العميل: السعر يد عاملة فقط، وما ينخصم شي من المخزون.",
+    "receipt": {
+      "title": "سند التسليم",
+      "none": "ما انوقّع سند التسليم بعد.",
+      "sign": "وقّع سند التسليم",
+      "receiver": "اسم المستلم",
+      "signature": "التوقيع",
+      "statement": "أقرّ باستلام القطع المذكورة في هذا الطلب بحالة سليمة.",
+      "save": "احفظ التوقيع",
+      "clear": "امسح",
+      "saved": "تم حفظ سند التسليم",
+      "signed_by": "وقّعه {{name}} — {{when}}",
+      "print": "اطبع السند",
+      "order_no": "طلب رقم {{n}}",
+      "customer": "العميل: {{name}}",
+      "item": "القطعة",
+      "quantity": "الكمية"
+    }
   },
   "permissions": {
     "access_denied_desc": "غير محدد",
