@@ -2556,7 +2556,36 @@
     "occasion_badge": "المناسبة {{date}}",
     "sort_occasion": "الأقرب للمناسبة",
     "add_service": "أضف خدمة",
-    "choose_service": "اختر الخدمة"
+    "choose_service": "اختر الخدمة",
+    "curtain": {
+      "title": "حاسبة الستارة",
+      "opening_width": "عرض الفتحة (سم)",
+      "height": "الارتفاع (سم)",
+      "layers": "الطبقات",
+      "one_layer": "طبقة واحدة",
+      "two_layers": "شيفون + بلاك أوت",
+      "layer_n": "الطبقة {{n}}",
+      "heading_label": "نوع التعليق",
+      "heading": {
+        "wave": "موجة",
+        "pleat": "كسرات",
+        "rings": "حلقات",
+        "sheer": "شيفون خفيف"
+      },
+      "fullness": "معامل الكشكشة",
+      "fabric_width": "عرض القماش (سم)",
+      "repeat": "تكرار النقشة (سم)",
+      "result_drops": "{{widths}} عرض × قصة {{drop}} سم (العرض الكلي {{width}} سم)",
+      "result_wide": "قماش عريض يتفصّل بالعرض: العرض الكلي {{width}} سم، قصة {{drop}} سم",
+      "meters": "{{meters}} م",
+      "apply": "طبّق على قماش السطر",
+      "fill_in": "اكتب العرض والارتفاع وعرض القماش.",
+      "total": "المجموع {{meters}} م",
+      "rail": "السكة {{meters}} م",
+      "hems_note": "الحواف: فوق {{top}}، تحت {{bottom}}، الجنب {{side}} سم",
+      "summary_opening": "ستارة: الفتحة {{w}} × {{h}} سم",
+      "summary_layer": "الطبقة {{n}}: {{heading}} ×{{fullness}}، {{widths}} عرض، قصة {{drop}} سم، {{meters}} م"
+    }
   },
   "permissions": {
     "access_denied_desc": "غير محدد",
@@ -4586,7 +4615,15 @@
     "garment_fabric_unit": "م",
     "garment_fabric_save": "احفظ الأمتار",
     "garment_fabric_saved": "تم حفظ أمتار القطع",
-    "garment_fabric_unit_yard": "ياردة"
+    "garment_fabric_unit_yard": "ياردة",
+    "curtain_hems_title": "حواف الستائر",
+    "curtain_hems_hint": "الحاسبة تضيفها لكل ستارة. تقدر تغيّرها من هنا.",
+    "curtain_hem_top": "الحافة العلوية",
+    "curtain_hem_bottom": "الحافة السفلية",
+    "curtain_hem_side": "كل جنب",
+    "cm": "سم",
+    "curtain_hems_save": "احفظ الحواف",
+    "curtain_hems_saved": "تم حفظ حواف الستائر"
   },
   "settings_page": {
     "appearance": {

@@ -2556,7 +2556,36 @@
     "occasion_badge": "تقریب {{date}}",
     "sort_occasion": "قریب ترین تقریب پہلے",
     "add_service": "سروس شامل کریں",
-    "choose_service": "سروس چنیں"
+    "choose_service": "سروس چنیں",
+    "curtain": {
+      "title": "پردے کا کیلکولیٹر",
+      "opening_width": "کھڑکی کی چوڑائی (سم)",
+      "height": "اونچائی (سم)",
+      "layers": "تہیں",
+      "one_layer": "ایک تہہ",
+      "two_layers": "شیفون + بلیک آؤٹ",
+      "layer_n": "تہہ {{n}}",
+      "heading_label": "لٹکانے کی قسم",
+      "heading": {
+        "wave": "لہر",
+        "pleat": "پلیٹس",
+        "rings": "رِنگز",
+        "sheer": "ہلکا شیفون"
+      },
+      "fullness": "گھیر کا ضرب",
+      "fabric_width": "کپڑے کی چوڑائی (سم)",
+      "repeat": "نقش کا دہراؤ (سم)",
+      "result_drops": "{{widths}} چوڑائیاں × {{drop}} سم لمبائی (کل چوڑائی {{width}} سم)",
+      "result_wide": "چوڑا کپڑا چوڑائی میں کٹے گا: کل چوڑائی {{width}} سم، لمبائی {{drop}} سم",
+      "meters": "{{meters}} م",
+      "apply": "لائن کے کپڑے پر لگائیں",
+      "fill_in": "چوڑائی، اونچائی اور کپڑے کی چوڑائی لکھیں۔",
+      "total": "کل {{meters}} م",
+      "rail": "ریل {{meters}} م",
+      "hems_note": "کنارے: اوپر {{top}}، نیچے {{bottom}}، سائیڈ {{side}} سم",
+      "summary_opening": "پردہ: کھڑکی {{w}} × {{h}} سم",
+      "summary_layer": "تہہ {{n}}: {{heading}} ×{{fullness}}، {{widths}} چوڑائیاں، {{drop}} سم لمبائی، {{meters}} م"
+    }
   },
   "permissions": {
     "access_denied_desc": "غیر متعین",
@@ -4480,7 +4509,15 @@
     "garment_fabric_unit": "م",
     "garment_fabric_save": "میٹر محفوظ کریں",
     "garment_fabric_saved": "فی پیس کپڑا محفوظ ہو گیا",
-    "garment_fabric_unit_yard": "گز"
+    "garment_fabric_unit_yard": "گز",
+    "curtain_hems_title": "پردوں کے کنارے",
+    "curtain_hems_hint": "کیلکولیٹر ہر پردے میں انہیں شامل کرتا ہے۔ یہاں بدلیں۔",
+    "curtain_hem_top": "اوپر کا کنارہ",
+    "curtain_hem_bottom": "نیچے کا کنارہ",
+    "curtain_hem_side": "ہر سائیڈ",
+    "cm": "سم",
+    "curtain_hems_save": "کنارے محفوظ کریں",
+    "curtain_hems_saved": "پردوں کے کنارے محفوظ ہو گئے"
   },
   "settings_page": {
     "appearance": {

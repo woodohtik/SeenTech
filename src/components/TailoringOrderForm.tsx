@@ -1,3 +1,5 @@
+import { CurtainCalculator, useCurtainHems } from './orders/CurtainCalculator';
+import { CURTAIN_PIECE } from '../utils/curtainCalc';
 import { AddServiceButton, ServiceLineRow, serviceLine, useShopServices } from './orders/OrderServiceLines';
 import { useGarmentFabricDefaults } from '../hooks/useGarmentFabricDefaults';
 import { defaultPerPieceMeters, fieldsForGarment, lineTypeOf } from '../utils/garmentFields';
@@ -446,6 +448,8 @@ function TailoringOrderFormBody({
   const estimatesFabricFromMeasurements = capabilities.body_measurements === 'thobe';
   // The shop's services, for service lines and the urgent fee (seen-open-verticals-task.md, wave 1).
   const shopServices = useShopServices(isLegacyVertical ? null : tenantId);
+  // The curtain calculator's hems (wave 2, furniture).
+  const curtainHems = useCurtainHems(tenantId, vertical === 'furniture');
   // Elsewhere, the shop's fabric per garment (seen-open-verticals-task.md, wave 1).
   const { defaults: garmentFabricDefaults, reference: garmentFabricReference } = useGarmentFabricDefaults(tenantId, !estimatesFabricFromMeasurements, vertical);
   const measurementUnit = useMeasurementUnit(tenantId);
@@ -1261,7 +1265,22 @@ function TailoringOrderFormBody({
                         </div>
                       </div>
                     ) : (
+                      <>
                       <DynamicOrderItemFields index={index} fields={orderItemFields} watch={watch} setValue={setValue} />
+                      {vertical === 'furniture' && lineTypeOf(item) === CURTAIN_PIECE && (
+                        <CurtainCalculator
+                          index={index}
+                          value={item.attributes?.curtain}
+                          hems={curtainHems}
+                          fabricWidthCm={Number(fabrics.find((f) => f.id === item.fabricId)?.fabric_width_cm) || null}
+                          onChange={(next) => setValue(`items.${index}.attributes.curtain` as any, next, { shouldDirty: true })}
+                          onApplyMeters={(meters) => {
+                            setValue(`items.${index}.fabricManual` as any, true, { shouldDirty: true });
+                            setValue(`items.${index}.consumedMeters` as any, meters, { shouldValidate: true, shouldDirty: true });
+                          }}
+                        />
+                      )}
+                      </>
                     )}
 
                     {fields.length > 1 && (

@@ -11,11 +11,12 @@
  * such as quantityUnit) are not shown. Men's tailoring keeps its line options
  * in their own columns, so nothing new appears there.
  */
+import { curtainSummary } from '../../utils/curtainCalc';
+import i18n from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FieldSchema } from '../../types/expansion';
 import { localizedLabel, localizedOptions } from '../../utils/verticalLabels';
-import { cn } from '../../lib/utils';
 
 export interface AttributeEntry {
   key: string;
@@ -59,18 +60,29 @@ export default function OrderItemAttributes({
   fields: ReadonlyArray<FieldSchema>;
   className?: string;
 }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const entries = attributeEntries(attributes, fields, i18n.language);
-  if (entries.length === 0) return null;
+  // A curtain line: what its calculator worked out (wave 2).
+  const curtain = curtainSummary(t as any, (attributes as any)?.curtain);
+  if (entries.length === 0 && curtain.length === 0) return null;
   return (
-    <dl className={cn('grid grid-cols-1 main-640:grid-cols-2 gap-x-4 gap-y-1.5 text-sm font-bold', className)}>
-      {entries.map((e) => (
-        <div key={e.key} className="flex items-baseline gap-1.5 min-w-0">
-          <dt className="text-content-muted shrink-0">{e.label}:</dt>
-          <dd className="text-content truncate">{e.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className={className}>
+      {entries.length > 0 && (
+        <dl className="grid grid-cols-1 main-640:grid-cols-2 gap-x-4 gap-y-1.5 text-sm font-bold">
+          {entries.map((e) => (
+            <div key={e.key} className="flex items-baseline gap-1.5 min-w-0">
+              <dt className="text-content-muted shrink-0">{e.label}:</dt>
+              <dd className="text-content truncate">{e.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {curtain.length > 0 && (
+        <ul className="mt-1.5 space-y-0.5 text-sm font-bold text-content" data-testid="curtain-summary">
+          {curtain.map((line) => <li key={line}>{line}</li>)}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -80,5 +92,6 @@ export function lineSpecsText(
   fields: ReadonlyArray<FieldSchema>,
   lang: string,
 ): string {
-  return attributeEntries(attributes, fields, lang).map((e) => `${e.label}: ${e.value}`).join(' · ');
+  const specs = attributeEntries(attributes, fields, lang).map((e) => `${e.label}: ${e.value}`);
+  return [...specs, ...curtainSummary(i18n.getFixedT(lang) as any, (attributes as any)?.curtain)].join(' · ');
 }

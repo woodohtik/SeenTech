@@ -2556,7 +2556,36 @@
     "occasion_badge": "Occasion {{date}}",
     "sort_occasion": "Nearest occasion first",
     "add_service": "Add a service",
-    "choose_service": "Choose the service"
+    "choose_service": "Choose the service",
+    "curtain": {
+      "title": "Curtain calculator",
+      "opening_width": "Opening width (cm)",
+      "height": "Height (cm)",
+      "layers": "Layers",
+      "one_layer": "One layer",
+      "two_layers": "Sheer + blackout",
+      "layer_n": "Layer {{n}}",
+      "heading_label": "Heading",
+      "heading": {
+        "wave": "Wave",
+        "pleat": "Pleats",
+        "rings": "Rings",
+        "sheer": "Light sheer"
+      },
+      "fullness": "Fullness",
+      "fabric_width": "Cloth width (cm)",
+      "repeat": "Pattern repeat (cm)",
+      "result_drops": "{{widths}} widths x {{drop}} cm drop (total width {{width}} cm)",
+      "result_wide": "Wide cloth cut along its width: total width {{width}} cm, drop {{drop}} cm",
+      "meters": "{{meters}} m",
+      "apply": "Put on the line's fabric",
+      "fill_in": "Enter the width, height and cloth width.",
+      "total": "Total {{meters}} m",
+      "rail": "Rail {{meters}} m",
+      "hems_note": "Hems: top {{top}}, bottom {{bottom}}, side {{side}} cm",
+      "summary_opening": "Curtain: opening {{w}} x {{h}} cm",
+      "summary_layer": "Layer {{n}}: {{heading}} x{{fullness}}, {{widths}} widths, {{drop}} cm drop, {{meters}} m"
+    }
   },
   "permissions": {
     "access_denied_desc": "Not specified",
@@ -4491,7 +4520,15 @@
     "garment_fabric_unit": "m",
     "garment_fabric_save": "Save the metres",
     "garment_fabric_saved": "Fabric per piece saved",
-    "garment_fabric_unit_yard": "yd"
+    "garment_fabric_unit_yard": "yd",
+    "curtain_hems_title": "Curtain hems",
+    "curtain_hems_hint": "The calculator adds them to every curtain. Change them here.",
+    "curtain_hem_top": "Top hem",
+    "curtain_hem_bottom": "Bottom hem",
+    "curtain_hem_side": "Each side",
+    "cm": "cm",
+    "curtain_hems_save": "Save the hems",
+    "curtain_hems_saved": "Curtain hems saved"
   },
   "settings_page": {
     "appearance": {
