@@ -2546,7 +2546,11 @@
       "open": "فتح الصورة",
       "close": "إغلاق",
       "next": "الصورة التالية",
-      "prev": "الصورة السابقة"
+      "prev": "الصورة السابقة",
+      "before_after": "قبل وبعد",
+      "before": "قبل",
+      "after": "بعد",
+      "photo_n": "صورة {{n}}"
     },
     "occasion_date": "تاريخ المناسبة",
     "occasion_date_placeholder": "زواج، عيد، تخرج…",

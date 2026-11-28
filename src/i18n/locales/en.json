@@ -2546,7 +2546,11 @@
       "open": "Open photo",
       "close": "Close",
       "next": "Next photo",
-      "prev": "Previous photo"
+      "prev": "Previous photo",
+      "before_after": "Before and after",
+      "before": "Before",
+      "after": "After",
+      "photo_n": "Photo {{n}}"
     },
     "occasion_date": "Occasion date",
     "occasion_date_placeholder": "Wedding, Eid, graduation…",

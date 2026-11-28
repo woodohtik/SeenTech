@@ -1,4 +1,5 @@
 "use client";
+import { OrderImageBeforeAfter } from './orders/OrderImageBeforeAfter';
 import { OrderAppointments } from './orders/OrderAppointments';
 import { sortByOccasion } from '../utils/orderOccasion';
 import { OccasionBadges } from './orders/OccasionBadges';
@@ -1822,6 +1823,10 @@ export default function Orders({ tenantId }: { tenantId: string }) {
               <section className="bg-surface p-5 rounded-3xl border border-border space-y-3">
                 <h3 className="font-black text-content text-sm">{t('orders.illustration_images')}</h3>
                 <OrderImageGallery images={(order as any).images} />
+                {/* Furniture: each photo «قبل» or «بعد» (seen-open-verticals-task.md, wave 2). */}
+                {vertical === 'furniture' && (
+                  <OrderImageBeforeAfter orderId={order.id} images={(order as any).images} tags={(order as any).image_tags ?? (order as any).imageTags} canEdit={canEdit || canCreate} />
+                )}
               </section>
             )}
 
