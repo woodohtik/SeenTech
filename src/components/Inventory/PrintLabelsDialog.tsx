@@ -1,12 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import Barcode from 'react-barcode';
 import { Printer, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { DialogFrame } from '../ui/DialogFrame';
+import { LabelSheet } from '../printing/LabelSheet';
 import { useToast } from '../../contexts/ToastContext';
 import { listVariants } from '../../services/variantService';
-import { isValidEan13 } from '../../lib/barcode';
 import { LABEL_SIZES, MAX_LABELS, labelsFor, type LabelSize } from '../../utils/labels';
 import { printLabels, readLabelSize, saveLabelSize } from '../../utils/labelPrint';
 import type { ProductVariant } from '../../types';
@@ -94,18 +93,7 @@ export function PrintLabelsDialog({ item, perMeter, currency, onClose }: {
 
       {/* The preview is what prints: its markup goes to the label pages. */}
       <div className="rounded-xl border border-dashed border-border p-3 bg-white overflow-x-auto">
-        <div ref={sheet} className="flex flex-wrap gap-2 text-black">
-          {labels.slice(0, MAX_LABELS).map((l, i) => (
-            <div key={`${l.key}-${i}`} className="seen-label flex flex-col items-center justify-between text-center border border-black/20 rounded p-1 w-[189px] h-[113px]">
-              <div className="l-name text-[11px] font-extrabold leading-tight line-clamp-2">{l.name}</div>
-              {l.variant && <div className="l-meta text-[10px] font-bold">{l.variant}</div>}
-              <div className="l-meta text-[10px] font-bold">{price(l.price)}</div>
-              {l.barcode
-                ? <Barcode value={l.barcode} format={isValidEan13(l.barcode) ? 'EAN13' : 'CODE128'} height={28} width={1.2} fontSize={9} margin={0} />
-                : <div className="l-meta text-[10px]">—</div>}
-            </div>
-          ))}
-        </div>
+        <LabelSheet ref={sheet} labels={labels.slice(0, MAX_LABELS)} price={price} />
       </div>
 
       <button type="button" onClick={() => void print()} disabled={labels.length === 0}
