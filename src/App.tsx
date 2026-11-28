@@ -1033,6 +1033,16 @@ function AppContent() {
                               </ProtectedRoute>
                             </RouteBoundary>
                           } />
+                          {/* Quotes (seen-open-verticals-task.md, shared item 3) -- in both route sets. */}
+                          <Route path="/quotes" element={
+                            <RouteBoundary>
+                              <ProtectedRoute permission="orders.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
+                                <React.Suspense fallback={<PageSkeleton />}>
+                                  <QuotesPage tenantId={effectiveTenantId!} />
+                                </React.Suspense>
+                              </ProtectedRoute>
+                            </RouteBoundary>
+                          } />
                           <Route path="/customers" element={
                             <RouteBoundary>
                               <ProtectedRoute permission="customers.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
