@@ -41,6 +41,8 @@ export interface ProductFormFieldsData {
   pricePerUnit: number;
   /** Fabric stores (seen-open-verticals-task.md, wave 1): the wholesale price; 0 = none. */
   wholesalePrice: number;
+  /** A service with a price and no stock (seen-open-verticals-task.md, wave 1). */
+  isService: boolean;
   costPrice: number;
   description: string;
   sku: string;
@@ -78,6 +80,8 @@ interface ProductFormFieldsProps {
   openingBalanceExtra?: React.ReactNode;
   /** Show «سعر الجملة» (a fabric store). */
   showWholesalePrice?: boolean;
+  /** Offer «خدمة (بدون مخزون)» (every vertical but men's tailoring). */
+  showServiceToggle?: boolean;
   /** Add form only: picking a category resets the unit to that category default (roll / piece). */
   applyCategoryUnitDefaults?: boolean;
 }
@@ -95,6 +99,7 @@ export default function ProductFormFields({
   showOpeningBalance = true,
   openingBalanceExtra = null,
   showWholesalePrice = false,
+  showServiceToggle = false,
   applyCategoryUnitDefaults = false,
 }: ProductFormFieldsProps) {
   const { t } = useTranslation();
@@ -452,6 +457,14 @@ export default function ProductFormFields({
               )}
             />
           </div>
+
+          {showServiceToggle && (
+            <label className="col-span-1 main-720:col-span-12 flex items-center gap-3 min-h-12 px-4 rounded-xl border border-border bg-surface cursor-pointer">
+              <input type="checkbox" checked={!!formData.isService} onChange={(e) => setFormData({ ...formData, isService: e.target.checked })} className="w-5 h-5 accent-brand" />
+              <span className="text-sm font-bold text-content">{t("inventory.is_service")}</span>
+              <span className="text-sm text-content-muted">{t("inventory.is_service_hint")}</span>
+            </label>
+          )}
 
           {showWholesalePrice && (
             <div className="grid grid-rows-subgrid row-span-2 gap-y-2 col-span-1 main-720:col-span-6 text-right">

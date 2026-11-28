@@ -982,6 +982,8 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
   const hasBodyMeasurements = measurementSetFor(capabilities.body_measurements).length > 0;
   // The shop's ± step for lengths (seen-open-verticals-task.md, wave 1); a quarter metre by default.
   const [lengthStep] = usePosLengthStep(tenantId);
+  // A service (an alteration, labour) has no stock to run out of (seen-open-verticals-task.md, wave 1).
+  const isServiceItem = (itemId?: string) => !!(inventory as any[]).find((x) => x.id === itemId)?.is_service;
   const posCategorySeed = useMemo(
     () =>
       isLegacyVertical
@@ -1070,7 +1072,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
   const addToCart = (item: InventoryItem, variant?: ProductVariant) => {
     // Check stock -- a variant's own row, not the base item's (which is 0
     // once an item's stock has fully moved to its variants).
-    const availableStock = variant ? (variantStock[variant.id] || 0) : (branchStock[item.id] || 0);
+    const availableStock = isServiceItem(item.id) ? Infinity : variant ? (variantStock[variant.id] || 0) : (branchStock[item.id] || 0);
 
     // Find current quantity in cart -- keyed by (itemId, variantId) so two
     // variants of the same item stay separate lines.
@@ -1209,7 +1211,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
           ? stepMeters(i.quantity, delta > 0 ? 1 : -1, lengthStep)
           : Math.max(1, i.quantity + delta);
         if (i.type === 'ready_made' && i.itemId) {
-          const availableStock = i.variantId ? (variantStock[i.variantId] || 0) : (branchStock[i.itemId] || 0);
+          const availableStock = isServiceItem(i.itemId) ? Infinity : i.variantId ? (variantStock[i.variantId] || 0) : (branchStock[i.itemId] || 0);
           if (newQuantity > availableStock) {
             stockExceeded = true;
             return i;
@@ -1233,7 +1235,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
       const meters = toMeters(value, unit, Number((i as any).conversionRate) || 0);
       if (meters === null) { invalid = true; return i; }
       if (i.itemId) {
-        const availableStock = i.variantId ? (variantStock[i.variantId] || 0) : (branchStock[i.itemId] || 0);
+        const availableStock = isServiceItem(i.itemId) ? Infinity : i.variantId ? (variantStock[i.variantId] || 0) : (branchStock[i.itemId] || 0);
         if (meters > availableStock) { stockExceeded = true; return i; }
       }
       return { ...i, quantity: meters, lengthUnit: unit } as OrderItem;
@@ -1273,7 +1275,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
     // Verify stock before checkout for ready_made items
     for (const item of cart) {
       if (item.type === 'ready_made' && item.itemId) {
-        const availableStock = item.variantId ? (variantStock[item.variantId] || 0) : (branchStock[item.itemId] || 0);
+        const availableStock = isServiceItem(item.itemId) ? Infinity : item.variantId ? (variantStock[item.variantId] || 0) : (branchStock[item.itemId] || 0);
         if (item.quantity > availableStock) {
           toastError(t('pos.insufficient_stock_checkout'), `${item.name} (${t('inventory.available')}: ${availableStock})`);
           return;
@@ -2248,6 +2250,9 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
                     </span>
                     <div className="flex flex-col items-center justify-center gap-0.5 mb-1 w-full">
                       <span className="text-brand font-black text-sm main-640:text-base"><PriceDisplay amount={item.pricePerUnit} /></span>
+                      {(item as any).is_service ? (
+                        <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-brand/10 text-brand">{t('inventory.service_badge')}</span>
+                      ) : (
                       <span className={cn(
                         "text-sm font-bold px-2 py-0.5 rounded-full",
                         getItemDisplayStock(item) <= 0
@@ -2256,6 +2261,7 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
                       )}>
                         {t('inventory.available')}: {getItemDisplayStock(item)}
                       </span>
+                      )}
                     </div>
                   </button>
                 ))}
@@ -2308,6 +2314,9 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
                             {getCategoryLabel(item.category_key || item.category)}
                           </span>
                         )}
+                        {(item as any).is_service ? (
+                          <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-brand/10 text-brand">{t('inventory.service_badge')}</span>
+                        ) : (
                         <span className={cn(
                           "text-sm font-bold px-2 py-0.5 rounded-full",
                           getItemDisplayStock(item) <= 0
@@ -2316,6 +2325,7 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
                         )}>
                           {t('inventory.available')}: {getItemDisplayStock(item)}
                         </span>
+                        )}
                         {(itemVariants[item.id]?.length ?? 0) > 0 && (
                           <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-brand/10 text-brand">
                             {itemVariants[item.id].length} {t('inventory.variants.badge_suffix', 'سمات')}

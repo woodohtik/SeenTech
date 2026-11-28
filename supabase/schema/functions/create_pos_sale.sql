@@ -414,12 +414,16 @@ BEGIN
       v_item_id := (v_item->>'item_id')::uuid;
       v_variant_id := NULLIF(v_item->>'variant_id', '')::uuid;
       BEGIN
+        -- seen-open-verticals-task.md, wave 1: a service (an alteration,
+        -- labour, installation) has no stock -- nothing to take.
+        IF NOT EXISTS (SELECT 1 FROM public.inventory_items WHERE id = v_item_id AND tenant_id = v_tenant AND is_service) THEN
         PERFORM public.apply_stock_movement(
           v_op_key || ':item:' || (v_item->>'item_id') || COALESCE(':variant:' || (v_item->>'variant_id'), '') || ':line:' || v_line_no,
           v_branch, v_item_id,
           -abs(COALESCE((v_item->>'quantity')::numeric, 0)), 'sale', v_order_id, 'pos_sale',
           v_variant_id
         );
+        END IF;
       EXCEPTION WHEN SQLSTATE '23514' THEN
         v_conflicts := v_conflicts + 1;
         UPDATE public.order_items

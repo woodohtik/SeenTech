@@ -213,6 +213,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
       minThreshold: d.min_threshold,
       pricePerUnit: d.price_per_unit,
       wholesalePrice: d.wholesale_price == null ? 0 : Number(d.wholesale_price),
+      isService: !!d.is_service,
       costPrice: meta.costPrice || 0,
       taxType: meta.taxType || "exclusive",
       productDescription: meta.originalDescription || d.description || "",
@@ -1841,6 +1842,7 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
     pricePerUnit: 0,
     costPrice: 0,
     wholesalePrice: 0,
+    isService: false,
     description: "",
     sku: "",
     barcode: "",
@@ -2000,6 +2002,7 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
         price_per_unit: formData.pricePerUnit,
         // A fabric store's wholesale price; none = NULL (seen-open-verticals-task.md, wave 1).
         wholesale_price: Number((formData as any).wholesalePrice) > 0 ? Number((formData as any).wholesalePrice) : null,
+        is_service: !!(formData as any).isService,
         description: encodeInventoryDescription(formData.costPrice, formData.taxType, formData.description),
         sku: sanitizedSku,
         // An EAN-13 the shop does not use yet (lib/barcode.ts), not ten random digits.
@@ -2196,6 +2199,7 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
 
           <ProductFormFields
             showWholesalePrice={vertical === 'fabric_store'}
+            showServiceToggle={vertical !== 'mens_tailoring'}
             idPrefix="add-item"
             tenantId={tenantId}
             formData={formData}
@@ -3893,6 +3897,7 @@ const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
     supplierId: item.supplier_id || item.supplierId || "",
     openingBalance: item.opening_balance || item.openingBalance || 0,
     wholesalePrice: Number(item.wholesalePrice ?? item.wholesale_price) || 0,
+    isService: !!(item.isService ?? item.is_service),
   });
 
   useEffect(() => {
@@ -3954,6 +3959,7 @@ const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
         price_per_unit: formData.pricePerUnit,
         // A fabric store's wholesale price; none = NULL (seen-open-verticals-task.md, wave 1).
         wholesale_price: Number((formData as any).wholesalePrice) > 0 ? Number((formData as any).wholesalePrice) : null,
+        is_service: !!(formData as any).isService,
         description: encodeInventoryDescription(formData.costPrice, formData.taxType, formData.description),
         sku: formData.sku ? formData.sku.replace(/\D/g, '') : generateSKU(),
         barcode: formData.barcode,
@@ -4031,6 +4037,7 @@ const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
         <form onSubmit={handleUpdate} dir={dir} className="p-4 main-640:p-8 space-y-4 main-640:space-y-8 overflow-y-auto text-right">
           <ProductFormFields
             showWholesalePrice={vertical === 'fabric_store'}
+            showServiceToggle={vertical !== 'mens_tailoring'}
             idPrefix="edit-item"
             tenantId={tenantId}
             formData={formData}
