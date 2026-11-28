@@ -727,7 +727,8 @@
     "build_number": "رقم النسخة",
     "trn_placeholder": "15 رقم يبدأ وينتهي بـ 3",
     "show_password": "إظهار كلمة المرور",
-    "hide_password": "إخفاء كلمة المرور"
+    "hide_password": "إخفاء كلمة المرور",
+    "quotes": "عروض الأسعار"
   },
   "compliance": {
     "check_legal_name": "الاسم النظامي للمنشأة",
@@ -6301,6 +6302,121 @@
       "done": "تم",
       "cancelled": "ملغي",
       "no_show": "لم يحضر"
+    }
+  },
+  "public_quote": {
+    "currency": "ر.س",
+    "loading": "نجهّز العرض…",
+    "not_found": "ما لقينا هذا العرض. تأكد من الرابط أو تواصل مع المحل.",
+    "failed": "ما قدرنا نحفظ ردك. جرّب مرة ثانية.",
+    "title": "عرض سعر رقم {{n}}",
+    "for": "لـ {{name}}",
+    "valid_until": "صالح حتى {{date}}",
+    "in_every_option": "في كل الخيارات",
+    "option": "الخيار {{key}}",
+    "chosen": "اخترته",
+    "total": "الإجمالي",
+    "total_with_tax": "الإجمالي شامل الضريبة",
+    "deposit": "العربون {{percent}}٪: {{amount}}",
+    "your_answer": "ردّك",
+    "mode": {
+      "approve": "أعتمد",
+      "request_change": "أبغى تعديل",
+      "reject": "ما أبغاه"
+    },
+    "your_name": "اسمك",
+    "change_note": "وش التعديل اللي تبغاه؟",
+    "reject_note": "ملاحظة (اختياري)",
+    "send": {
+      "approve": "اعتمد الخيار {{key}}",
+      "request_change": "أرسل طلب التعديل",
+      "reject": "أرسل الرد"
+    },
+    "change_sent": "وصل طلب التعديل. المحل بيرسل لك عرضاً معدّلاً، وتقدر تعتمد هذا العرض لو غيّرت رأيك.",
+    "status": {
+      "approved": "اعتمده {{name}}. المحل بيتواصل معك.",
+      "rejected": "رفضه {{name}}. شكراً لك.",
+      "expired": "انتهت صلاحية العرض. تواصل مع المحل لعرض جديد.",
+      "converted": "العرض صار طلباً. شكراً لك.",
+      "sent": "",
+      "change_requested": "",
+      "draft": ""
+    }
+  },
+  "quotes": {
+    "page_title": "عروض الأسعار",
+    "new": "عرض سعر جديد",
+    "empty": "ما فيه عروض أسعار بعد. سوّ عرضاً لعميل وأرسل له الرابط ليعتمد.",
+    "title_n": "عرض سعر رقم {{n}}",
+    "choose_customer": "اختر العميل",
+    "valid_until": "صالح حتى",
+    "deposit_percent": "العربون (٪)",
+    "options": "الخيارات",
+    "add_option": "خيار",
+    "option": "الخيار {{key}}",
+    "every_option": "في كل الخيارات",
+    "line_option": "الخيار",
+    "line_kind": "نوع السطر",
+    "kind": {
+      "piece": "قطعة",
+      "service": "خدمة"
+    },
+    "service": "الخدمة",
+    "piece_type": "نوع القطعة",
+    "line_name": "الوصف",
+    "no_fabric": "بدون قماش من المخزون",
+    "meters": "الأمتار",
+    "add_line": "سطر جديد",
+    "total": "الإجمالي",
+    "deposit": "العربون {{percent}}٪",
+    "notes": "ملاحظات للعميل",
+    "save": "احفظ",
+    "send": "أرسل للعميل بالواتساب",
+    "sent": "العرض جاهز للعميل",
+    "copy_link": "انسخ الرابط",
+    "link_copied": "تم نسخ الرابط",
+    "print_pdf": "اطبع (PDF)",
+    "convert_title": "اعتمده العميل: حوّله لطلب",
+    "deposit_paid": "العربون المدفوع",
+    "convert": "حوّل لطلب",
+    "converted": "صار العرض طلباً",
+    "open_order": "افتح الطلبات",
+    "visit": "زيارة القياس",
+    "visit_booked": "زيارة القياس محجوزة (في المواعيد).",
+    "book_visit": "احجز زيارة قياس",
+    "visit_note": "زيارة قياس لعرض السعر رقم {{n}}",
+    "whatsapp": "هلا، هذا عرض السعر رقم {{n}} من {{shop}}. تقدر تشوفه وتعتمد الخيار اللي يناسبك من هنا: {{link}}",
+    "status": {
+      "draft": "مسودة",
+      "sent": "مُرسل",
+      "change_requested": "طلب تعديل",
+      "approved": "معتمد",
+      "rejected": "مرفوض",
+      "expired": "منتهي",
+      "converted": "صار طلباً"
+    },
+    "response": {
+      "approved": "اعتمد {{name}} الخيار {{key}} — {{when}}",
+      "rejected": "رفضه {{name}} — {{when}}",
+      "change_requested": "طلب {{name}} تعديلاً — {{when}}",
+      "converted": "اعتمده {{name}} — {{when}}",
+      "sent": "",
+      "draft": "",
+      "expired": ""
+    },
+    "print": {
+      "number": "عرض سعر رقم {{n}}",
+      "customer": "العميل: {{name}}",
+      "date": "التاريخ: {{date}}",
+      "valid_until": "صالح حتى {{date}}",
+      "in_every_option": "في كل الخيارات",
+      "option": "الخيار {{key}}",
+      "item": "البند",
+      "qty": "الكمية",
+      "price": "السعر",
+      "amount": "المبلغ",
+      "total": "الإجمالي",
+      "deposit": "العربون {{percent}}٪"
     }
   }
 }

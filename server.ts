@@ -601,6 +601,33 @@ app.post("/api/public/order-lookup", asyncHandler(async (req, res) => {
 
 // تفعيل إشعارات Push من صفحة التتبّع العامة نفسها -- بلا حساب، الاشتراك
 // مربوط بـ tracking_token فقط (انظر 20260904000000_order_push_subscriptions.sql).
+// seen-open-verticals-task.md, shared item 3: the customer's quote link --
+// view it, approve an option, ask for a change, or decline. Rate-limited per
+// IP like order tracking; the logic is src/server/publicQuotes.ts.
+app.get("/api/public/quote/:token", asyncHandler(async (req, res) => {
+  const { token } = req.params;
+  if (!TRACKING_TOKEN_RE.test(token)) return res.status(404).json({ error: 'Quote not found' });
+  const { supabaseAdmin } = await import("./src/server/supabase-admin.ts");
+  const { allowed, recordFailure } = await checkTrackingRateLimit(supabaseAdmin, clientIp(req));
+  if (!allowed) return res.status(429).json({ error: 'محاولات كثيرة جداً. انتظر دقيقة ثم أعد المحاولة.' });
+  const { viewPublicQuote } = await import("./src/server/publicQuotes.ts");
+  const reply = await viewPublicQuote((fn, args) => supabaseAdmin.rpc(fn, args) as any, token);
+  if (reply.status === 404) await recordFailure();
+  res.status(reply.status).json(reply.body);
+}));
+
+app.post("/api/public/quote/:token/respond", asyncHandler(async (req, res) => {
+  const { token } = req.params;
+  if (!TRACKING_TOKEN_RE.test(token)) return res.status(404).json({ error: 'Quote not found' });
+  const { supabaseAdmin } = await import("./src/server/supabase-admin.ts");
+  const { allowed, recordFailure } = await checkTrackingRateLimit(supabaseAdmin, clientIp(req));
+  if (!allowed) return res.status(429).json({ error: 'محاولات كثيرة جداً. انتظر دقيقة ثم أعد المحاولة.' });
+  const { respondPublicQuote } = await import("./src/server/publicQuotes.ts");
+  const reply = await respondPublicQuote((fn, args) => supabaseAdmin.rpc(fn, args) as any, token, req.body);
+  if (reply.status === 404) await recordFailure();
+  res.status(reply.status).json(reply.body);
+}));
+
 app.post("/api/public/order-tracking/:token/subscribe", asyncHandler(async (req, res) => {
   const { token } = req.params;
   const fcmToken = (req.body || {}).fcmToken;

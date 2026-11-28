@@ -727,7 +727,8 @@
     "build_number": "ورژن نمبر",
     "trn_placeholder": "15 ہندسے، شروع اور آخر میں 3",
     "show_password": "پاس ورڈ دکھائیں",
-    "hide_password": "پاس ورڈ چھپائیں"
+    "hide_password": "پاس ورڈ چھپائیں",
+    "quotes": "کوٹیشنز"
   },
   "compliance": {
     "check_legal_name": "کاروبار کا قانونی نام",
@@ -6206,6 +6207,121 @@
       "done": "ہو گیا",
       "cancelled": "منسوخ",
       "no_show": "نہیں آئے"
+    }
+  },
+  "public_quote": {
+    "currency": "ریال",
+    "loading": "کوٹیشن تیار ہو رہی ہے…",
+    "not_found": "یہ کوٹیشن نہیں ملی۔ لنک دیکھیں یا دکان سے رابطہ کریں۔",
+    "failed": "آپ کا جواب محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
+    "title": "کوٹیشن نمبر {{n}}",
+    "for": "{{name}} کے لیے",
+    "valid_until": "{{date}} تک درست",
+    "in_every_option": "ہر آپشن میں",
+    "option": "آپشن {{key}}",
+    "chosen": "منتخب",
+    "total": "کل",
+    "total_with_tax": "کل بشمول ٹیکس",
+    "deposit": "بیعانہ {{percent}}%: {{amount}}",
+    "your_answer": "آپ کا جواب",
+    "mode": {
+      "approve": "منظور",
+      "request_change": "تبدیلی چاہیے",
+      "reject": "نہیں چاہیے"
+    },
+    "your_name": "آپ کا نام",
+    "change_note": "کیا تبدیلی چاہیے؟",
+    "reject_note": "نوٹ (اختیاری)",
+    "send": {
+      "approve": "آپشن {{key}} منظور کریں",
+      "request_change": "تبدیلی کی درخواست بھیجیں",
+      "reject": "جواب بھیجیں"
+    },
+    "change_sent": "آپ کی تبدیلی کی درخواست دکان تک پہنچ گئی۔ وہ نئی کوٹیشن بھیجیں گے؛ آپ یہ بھی منظور کر سکتے ہیں۔",
+    "status": {
+      "approved": "{{name}} نے منظور کی۔ دکان رابطہ کرے گی۔",
+      "rejected": "{{name}} نے مسترد کی۔ شکریہ۔",
+      "expired": "کوٹیشن کی مدت ختم ہو گئی۔ نئی کے لیے دکان سے رابطہ کریں۔",
+      "converted": "کوٹیشن آرڈر بن گئی۔ شکریہ۔",
+      "sent": "",
+      "change_requested": "",
+      "draft": ""
+    }
+  },
+  "quotes": {
+    "page_title": "کوٹیشنز",
+    "new": "نئی کوٹیشن",
+    "empty": "ابھی کوئی کوٹیشن نہیں۔ گاہک کے لیے بنائیں اور منظوری کا لنک بھیجیں۔",
+    "title_n": "کوٹیشن نمبر {{n}}",
+    "choose_customer": "گاہک چنیں",
+    "valid_until": "تک درست",
+    "deposit_percent": "بیعانہ (%)",
+    "options": "آپشنز",
+    "add_option": "آپشن",
+    "option": "آپشن {{key}}",
+    "every_option": "ہر آپشن میں",
+    "line_option": "آپشن",
+    "line_kind": "لائن",
+    "kind": {
+      "piece": "ٹکڑا",
+      "service": "سروس"
+    },
+    "service": "سروس",
+    "piece_type": "ٹکڑے کی قسم",
+    "line_name": "تفصیل",
+    "no_fabric": "اسٹاک سے کپڑا نہیں",
+    "meters": "میٹر",
+    "add_line": "نئی لائن",
+    "total": "کل",
+    "deposit": "بیعانہ {{percent}}%",
+    "notes": "گاہک کے لیے نوٹ",
+    "save": "محفوظ کریں",
+    "send": "واٹس ایپ پر گاہک کو بھیجیں",
+    "sent": "کوٹیشن گاہک کے لیے تیار ہے",
+    "copy_link": "لنک کاپی کریں",
+    "link_copied": "لنک کاپی ہو گیا",
+    "print_pdf": "پرنٹ (PDF)",
+    "convert_title": "منظور: آرڈر بنائیں",
+    "deposit_paid": "ادا شدہ بیعانہ",
+    "convert": "آرڈر بنائیں",
+    "converted": "کوٹیشن آرڈر بن گئی",
+    "open_order": "آرڈرز کھولیں",
+    "visit": "پیمائش کا دورہ",
+    "visit_booked": "پیمائش کا دورہ بک ہے (ملاقاتوں میں)۔",
+    "book_visit": "پیمائش کا دورہ بک کریں",
+    "visit_note": "کوٹیشن نمبر {{n}} کے لیے پیمائش کا دورہ",
+    "whatsapp": "السلام علیکم، یہ {{shop}} کی کوٹیشن نمبر {{n}} ہے۔ یہاں دیکھیں اور مناسب آپشن منظور کریں: {{link}}",
+    "status": {
+      "draft": "مسودہ",
+      "sent": "بھیجی گئی",
+      "change_requested": "تبدیلی کی درخواست",
+      "approved": "منظور",
+      "rejected": "مسترد",
+      "expired": "ختم",
+      "converted": "آرڈر بن گئی"
+    },
+    "response": {
+      "approved": "{{name}} نے آپشن {{key}} منظور کیا — {{when}}",
+      "rejected": "{{name}} نے مسترد کی — {{when}}",
+      "change_requested": "{{name}} نے تبدیلی مانگی — {{when}}",
+      "converted": "{{name}} نے منظور کی — {{when}}",
+      "sent": "",
+      "draft": "",
+      "expired": ""
+    },
+    "print": {
+      "number": "کوٹیشن نمبر {{n}}",
+      "customer": "گاہک: {{name}}",
+      "date": "تاریخ: {{date}}",
+      "valid_until": "{{date}} تک درست",
+      "in_every_option": "ہر آپشن میں",
+      "option": "آپشن {{key}}",
+      "item": "آئٹم",
+      "qty": "تعداد",
+      "price": "قیمت",
+      "amount": "رقم",
+      "total": "کل",
+      "deposit": "بیعانہ {{percent}}%"
     }
   }
 }

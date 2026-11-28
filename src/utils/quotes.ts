@@ -1,0 +1,39 @@
+import { computeTailoringTotals } from './tailoringOrder';
+import type { TailoringTax } from './tailoringOrder';
+
+/**
+ * A quote's options and totals (seen-open-verticals-task.md, shared item 3):
+ * a line with option_key null is in every option; the others belong to one
+ * («أ», «ب»). Each option is priced as the order will be (the one tax engine,
+ * the shop's tailoring tax) -- the customer's link shows the server's figures.
+ */
+export interface QuoteLineLike { option_key: string | null; name?: string; quantity: number | string; price: number | string }
+
+export function quoteOptionKeys(lines: readonly QuoteLineLike[]): string[] {
+  return Array.from(new Set(lines.map((l) => l.option_key).filter((k): k is string => !!k))).sort((a, b) => a.localeCompare(b, 'ar'));
+}
+
+export function quoteOptionLines<L extends QuoteLineLike>(lines: readonly L[], key: string | null): L[] {
+  return lines.filter((l) => l.option_key === null || l.option_key === key);
+}
+
+export function quoteOptionTotals(lines: readonly QuoteLineLike[], tax: TailoringTax): { key: string | null; subtotal: number; vat: number; total: number }[] {
+  const keys = quoteOptionKeys(lines);
+  const of = (key: string | null) => {
+    const t = computeTailoringTotals(quoteOptionLines(lines, key), 0, tax);
+    return { key, subtotal: t.subtotal, vat: t.vat, total: t.total };
+  };
+  return keys.length ? keys.map(of) : [of(null)];
+}
+
+export function depositFor(total: number, percent: number): number {
+  return Math.round(((Number(total) || 0) * (Number(percent) || 0)) / 100 * 100) / 100;
+}
+
+export function quoteLink(origin: string, token: string): string {
+  return `${origin.replace(/\/$/, '')}/q/${token}`;
+}
+
+export function quoteWhatsAppMessage(t: (k: string, o?: Record<string, unknown>) => string, shop: string, number: number, link: string): string {
+  return t('quotes.whatsapp', { shop, n: number, link });
+}
