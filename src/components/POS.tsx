@@ -1066,10 +1066,23 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
         }
       }
     }
-    toastError(t('pos.item_not_found'));
+    // A roll's own barcode (roll tracking, seen-open-verticals-task.md, wave 1):
+    // its cloth and colour, and the sale takes the metres off that roll.
+    void (async () => {
+      const { data: roll } = await supabase.from('stock_rolls').select('id, item_id, variant_id')
+        .eq('tenant_id', tenantId).eq('barcode', decodedText).maybeSingle();
+      const parent = roll ? inventory.find(i => i.id === roll.item_id) : undefined;
+      if (roll && parent) {
+        const variant = roll.variant_id ? (itemVariants[parent.id] || []).find(v => v.id === roll.variant_id) : undefined;
+        addToCart(parent, variant, roll.id);
+        toastSuccess(t('pos.item_added_from_scan'));
+        return;
+      }
+      toastError(t('pos.item_not_found'));
+    })();
   };
 
-  const addToCart = (item: InventoryItem, variant?: ProductVariant) => {
+  const addToCart = (item: InventoryItem, variant?: ProductVariant, rollId?: string) => {
     // Check stock -- a variant's own row, not the base item's (which is 0
     // once an item's stock has fully moved to its variants).
     const availableStock = isServiceItem(item.id) ? Infinity : variant ? (variantStock[variant.id] || 0) : (branchStock[item.id] || 0);
@@ -1099,13 +1112,15 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
     setCart(prev => {
       const existing = prev.find(i => i.type === 'ready_made' && i.itemId === item.id && (i.variantId || undefined) === variant?.id);
       if (existing) {
-        return prev.map(i => i === existing ? { ...i, quantity: isLength ? roundMeters(i.quantity + addStep) : i.quantity + 1 } : i);
+        return prev.map(i => i === existing ? { ...i, quantity: isLength ? roundMeters(i.quantity + addStep) : i.quantity + 1, ...(rollId ? { rollId } : {}) } : i);
       }
       return [...prev, {
         id: Math.random().toString(36).substr(2, 9),
         type: 'ready_made',
         itemId: item.id,
         variantId: variant?.id,
+        // The scanned roll, when the cloth tracks rolls.
+        ...(rollId ? { rollId } : {}),
         name: displayName,
         nameEn: item.nameEn,
         // As create_pos_sale prices it: a wholesale customer's price, a variant's own, or the product's.
@@ -1422,6 +1437,8 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
           status: item.type === 'custom' ? orderStatus : null,
           item_id: (item.type === 'ready_made' && item.itemId && isUuid(item.itemId)) ? item.itemId : null,
           variant_id: (item.type === 'ready_made' && item.variantId && isUuid(item.variantId)) ? item.variantId : null,
+          // The scanned roll (roll tracking): the metres come off it.
+          roll_id: (item.type === 'ready_made' && (item as any).rollId && isUuid((item as any).rollId)) ? (item as any).rollId : null,
           name: item.name || item.garmentType || 'منتج مخصص',
           garment_type: item.garmentType || null,
           fabric: item.fabric || null,

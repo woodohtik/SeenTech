@@ -45,6 +45,8 @@ export interface ProductFormFieldsData {
   isService: boolean;
   /** The urgent fee: added to an order marked «مستعجل» (wave 1). */
   addsToUrgent: boolean;
+  /** Track each roll of this cloth (wave 1, fabric stores). */
+  trackRolls: boolean;
   costPrice: number;
   description: string;
   sku: string;
@@ -84,6 +86,8 @@ interface ProductFormFieldsProps {
   showWholesalePrice?: boolean;
   /** Offer «خدمة (بدون مخزون)» (every vertical but men's tailoring). */
   showServiceToggle?: boolean;
+  /** Offer «تتبع الطاقات» (a fabric store). */
+  showRollTracking?: boolean;
   /** Add form only: picking a category resets the unit to that category default (roll / piece). */
   applyCategoryUnitDefaults?: boolean;
 }
@@ -102,6 +106,7 @@ export default function ProductFormFields({
   openingBalanceExtra = null,
   showWholesalePrice = false,
   showServiceToggle = false,
+  showRollTracking = false,
   applyCategoryUnitDefaults = false,
 }: ProductFormFieldsProps) {
   const { t } = useTranslation();
@@ -460,6 +465,13 @@ export default function ProductFormFields({
             />
           </div>
 
+          {showRollTracking && !formData.isService && (
+            <label className="col-span-1 main-720:col-span-12 flex items-center gap-3 min-h-12 px-4 rounded-xl border border-border bg-surface cursor-pointer">
+              <input type="checkbox" checked={!!formData.trackRolls} onChange={(e) => setFormData({ ...formData, trackRolls: e.target.checked })} className="w-5 h-5 accent-brand" />
+              <span className="text-sm font-bold text-content">{t("inventory.rolls.track")}</span>
+              <span className="text-sm text-content-muted">{t("inventory.rolls.track_hint")}</span>
+            </label>
+          )}
           {showServiceToggle && (
             <label className="col-span-1 main-720:col-span-12 flex items-center gap-3 min-h-12 px-4 rounded-xl border border-border bg-surface cursor-pointer">
               <input type="checkbox" checked={!!formData.isService} onChange={(e) => setFormData({ ...formData, isService: e.target.checked })} className="w-5 h-5 accent-brand" />

@@ -423,6 +423,9 @@ BEGIN
           -abs(COALESCE((v_item->>'quantity')::numeric, 0)), 'sale', v_order_id, 'pos_sale',
           v_variant_id
         );
+        -- Roll tracking (wave 1): the metres off the scanned roll, else the oldest.
+        PERFORM public.app_take_from_rolls(v_tenant, v_branch, v_item_id, v_variant_id,
+          abs(COALESCE((v_item->>'quantity')::numeric, 0)), v_item->>'roll_id');
         END IF;
       EXCEPTION WHEN SQLSTATE '23514' THEN
         v_conflicts := v_conflicts + 1;

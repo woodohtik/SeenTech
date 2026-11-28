@@ -122,6 +122,11 @@ BEGIN
       p_reference_type => v_order_type,
       p_variant_id     => v_item.variant_id
     );
+    -- Roll tracking (wave 1): a roll per unit received, for a cloth that tracks them.
+    IF v_order_type = 'purchase' AND v_item_delta > 0 THEN
+      PERFORM public.app_rolls_from_receipt(v_tenant, v_branch_id, v_item.item_id, v_item.variant_id,
+        v_item.quantity, v_item.conversion_rate, v_item_delta, p_order_id);
+    END IF;
   END LOOP;
 
   IF v_order.supplier_id IS NOT NULL AND v_order.total_amount <> 0 THEN

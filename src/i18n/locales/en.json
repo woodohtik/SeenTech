@@ -1772,7 +1772,24 @@
       "print_failed": "Printing couldn't open. Allow pop-ups and try again."
     },
     "adds_to_urgent": "Added to an urgent order",
-    "adds_to_urgent_hint": "The urgent fee: added when an order is marked urgent."
+    "adds_to_urgent_hint": "The urgent fee: added when an order is marked urgent.",
+    "rolls": {
+      "menu": "Rolls",
+      "title": "Fabric rolls",
+      "none": "No open rolls. A purchase order makes a roll per unit received.",
+      "track": "Track rolls",
+      "track_hint": "Each roll with its barcode and what is left. The balance stays in metres.",
+      "meters_short": "m",
+      "age": "{{days}} days old",
+      "show_finished": "Show finished rolls",
+      "pick": "A label for roll {{barcode}}",
+      "add_title": "Record a roll in stock",
+      "add_hint": "A roll you already have: tracked from now on, the balance does not change.",
+      "length": "Length (m)",
+      "colour": "Colour",
+      "add": "Record the roll",
+      "added": "Roll recorded"
+    }
   },
   "invoice_print": {
     "address": "Address",

@@ -1,3 +1,4 @@
+import { StockRollsDialog } from './StockRollsDialog';
 import { PrintLabelsDialog } from './PrintLabelsDialog';
 import { ConvertToRemnantDialog, remnantAgeDays } from './ConvertToRemnantDialog';
 import { StatGrid } from '../ui/StatGrid';
@@ -206,6 +207,8 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
   const [remnantItem, setRemnantItem] = useState<any | null>(null);
   // Labels for a product and its colours (seen-open-verticals-task.md, wave 1).
   const [labelsItem, setLabelsItem] = useState<any | null>(null);
+  // A cloth's rolls (roll tracking, wave 1).
+  const [rollsItem, setRollsItem] = useState<any | null>(null);
 
   // Fetch Master Catalog
   const mapInventoryData = useCallback((d: any) => {
@@ -218,6 +221,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
       wholesalePrice: d.wholesale_price == null ? 0 : Number(d.wholesale_price),
       isService: !!d.is_service,
       addsToUrgent: !!d.adds_to_urgent,
+      trackRolls: !!d.track_rolls,
       costPrice: meta.costPrice || 0,
       taxType: meta.taxType || "exclusive",
       productDescription: meta.originalDescription || d.description || "",
@@ -951,6 +955,19 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
                                     )}
                                   </Menu.Item>
                                 )}
+                                {(item as any).track_rolls && (
+                                  <Menu.Item>
+                                    {({ active }) => (
+                                      <button
+                                        onClick={(e) => { e.stopPropagation(); setRollsItem(item); }}
+                                        className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
+                                      >
+                                        <Layers size={16} />
+                                        {t("inventory.rolls.menu")}
+                                      </button>
+                                    )}
+                                  </Menu.Item>
+                                )}
                                 {!(item as any).is_service && (
                                   <Menu.Item>
                                     {({ active }) => (
@@ -1368,6 +1385,19 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
                                         )}
                                       </Menu.Item>
                                     )}
+                                    {(item as any).track_rolls && (
+                                      <Menu.Item>
+                                        {({ active }) => (
+                                          <button
+                                            onClick={(e) => { e.stopPropagation(); setRollsItem(item); }}
+                                            className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
+                                          >
+                                            <Layers size={16} />
+                                            {t("inventory.rolls.menu")}
+                                          </button>
+                                        )}
+                                      </Menu.Item>
+                                    )}
                                     {!(item as any).is_service && (
                                       <Menu.Item>
                                         {({ active }) => (
@@ -1667,6 +1697,14 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
             branches={branches}
           />
         )}
+        {rollsItem && (
+          <StockRollsDialog
+            item={{ id: rollsItem.id, name: rollsItem.name, pricePerUnit: Number(rollsItem.pricePerUnit) || 0 }}
+            currency={t('inventory.labels.currency')}
+            canEdit={hasPermission("inventory.edit")}
+            onClose={() => setRollsItem(null)}
+          />
+        )}
         {labelsItem && (
           <PrintLabelsDialog
             item={{ id: labelsItem.id, name: labelsItem.name, pricePerUnit: Number(labelsItem.pricePerUnit) || 0, barcode: labelsItem.barcode }}
@@ -1882,6 +1920,7 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
     wholesalePrice: 0,
     isService: false,
     addsToUrgent: false,
+    trackRolls: false,
     description: "",
     sku: "",
     barcode: "",
@@ -2043,6 +2082,7 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
         wholesale_price: Number((formData as any).wholesalePrice) > 0 ? Number((formData as any).wholesalePrice) : null,
         is_service: !!(formData as any).isService,
         adds_to_urgent: !!(formData as any).isService && !!(formData as any).addsToUrgent,
+        track_rolls: !(formData as any).isService && !!(formData as any).trackRolls,
         description: encodeInventoryDescription(formData.costPrice, formData.taxType, formData.description),
         sku: sanitizedSku,
         // An EAN-13 the shop does not use yet (lib/barcode.ts), not ten random digits.
@@ -2240,6 +2280,7 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
           <ProductFormFields
             showWholesalePrice={vertical === 'fabric_store'}
             showServiceToggle={vertical !== 'mens_tailoring'}
+            showRollTracking={vertical === 'fabric_store'}
             idPrefix="add-item"
             tenantId={tenantId}
             formData={formData}
@@ -3939,6 +3980,7 @@ const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
     wholesalePrice: Number(item.wholesalePrice ?? item.wholesale_price) || 0,
     isService: !!(item.isService ?? item.is_service),
     addsToUrgent: !!(item.addsToUrgent ?? item.adds_to_urgent),
+    trackRolls: !!(item.trackRolls ?? item.track_rolls),
   });
 
   useEffect(() => {
@@ -4002,6 +4044,7 @@ const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
         wholesale_price: Number((formData as any).wholesalePrice) > 0 ? Number((formData as any).wholesalePrice) : null,
         is_service: !!(formData as any).isService,
         adds_to_urgent: !!(formData as any).isService && !!(formData as any).addsToUrgent,
+        track_rolls: !(formData as any).isService && !!(formData as any).trackRolls,
         description: encodeInventoryDescription(formData.costPrice, formData.taxType, formData.description),
         sku: formData.sku ? formData.sku.replace(/\D/g, '') : generateSKU(),
         barcode: formData.barcode,
@@ -4080,6 +4123,7 @@ const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
           <ProductFormFields
             showWholesalePrice={vertical === 'fabric_store'}
             showServiceToggle={vertical !== 'mens_tailoring'}
+            showRollTracking={vertical === 'fabric_store'}
             idPrefix="edit-item"
             tenantId={tenantId}
             formData={formData}
