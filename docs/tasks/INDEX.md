@@ -61,7 +61,8 @@
 | `seen-assistant-speed-task.md` | **لم يبدأ** | — | لا | جديد (25 نوفمبر) |
 | `seen-free-daily-backup-task.md` | **لم يبدأ** | — | لا | جديد (25 نوفمبر). الإنتاج بلا نسخ احتياطية |
 | `seen-ai-assistant-redesign-task.md` | غير مؤكد | — | — | لا commit يذكره بالاسم. يؤكده المؤسس |
-| `seen-vercel-usage-print-agent-task.md` | غير مؤكد | — | — | لا commit يذكره بالاسم. يؤكده المؤسس |
+| `seen-vercel-usage-round2-task.md` | **قيد التنفيذ** (29 نوفمبر) | staging | — | المرحلة 1 إعدادات Vercel على المؤسس؛ المراحل 2–5 على Claude Code |
+| `seen-vercel-usage-print-agent-task.md` | **قيد التنفيذ** ضمن الجولة الثانية (مرحلتها 4) | staging | — | ما كان منفّذاً (الكود كما هو) |
 | `seen-scalability-task.md` | غير مؤكد | — | — | لا commit يذكره بالاسم. يؤكده المؤسس |
 | `seen-marketing-videos-task.md` | غير مؤكد | — | — | خارج الكود |
 
