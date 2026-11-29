@@ -16,6 +16,8 @@ import { normalizeFabricEstimateSettings } from "./src/utils/fabricEstimate.ts";
 import { resolveTaxSettings } from "./src/utils/taxSettings.ts";
 import { listArticles, getArticle, createArticle, updateArticle, deleteArticle, previewArticle, fetchAllArticles } from "./src/server/blogAdmin.ts";
 import { validateMeasurementsPayload } from "./src/server/validateMeasurementsPayload.ts";
+import { asyncHandler, clientIp, internalError } from './src/server/http';
+import { checkTrackingRateLimit, checkPhoneLookupRateLimit } from './src/server/rateLimits';
 
 // { path: [...] }, not bare dotenv.config() -- this repo has no .env file,
 // only .env.local (written by `vercel env pull`); bare dotenv.config() only
@@ -191,19 +193,6 @@ app.use('/api/public', (req, res, next) => {
   next();
 });
 
-// Express 4 لا يمرّر رفض Promise غير ملتقط من معالج async إلى next(err)
-// تلقائياً -- فيفلت من middleware معالجة الأخطاء العام أسفل الملف ويبقى
-// الطلب معلّقًا حتى ينتهي وقت دالة Vercel. استخدم هذا الغلاف لأي مسار async
-// جديد لا يغلّف جسمه بـ try/catch بنفسه (معظم المسارات الحالية تفعل ذلك
-// يدويًا، فهذا مخصص للمسارات المستقبلية).
-function asyncHandler(
-  fn: (req: express.Request, res: express.Response, next: express.NextFunction) => Promise<any>
-) {
-  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
-    Promise.resolve(fn(req, res, next)).catch(next);
-  };
-}
-
 /* ================================================================
    وسيط الطباعة  —  SEEN POS Printing
    ----------------------------------------------------------------
@@ -320,98 +309,6 @@ app.get("/api/public/invoices/:id", async (req, res) => {
 // printRelay.ts) يعدّ محاولات كل IP، ويُزاد فقط عند عدم إيجاد طلب -- حتى لا
 // يُعاقَب عميل شرعي يعيد تحميل صفحة تتبّعه الصحيحة.
 const TRACKING_TOKEN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const TRACKING_ATTEMPTS_PER_MINUTE = 20;
-
-// req.ip (وليس قراءة X-Forwarded-For يدوياً) -- Express مع `trust proxy: 1`
-// أعلاه يثق بقفزة وكيل Vercel الواحدة فقط ويشتق العنوان من الطرف الصحيح من
-// سلسلة الترويسة، فلا يقدر الطالب تزييف عنوانه بوضع قيمة مزوَّرة في أول
-// الترويسة (كانت القراءة اليدوية السابقة تأخذ أول قيمة في القائمة، وهي
-// بالضبط ما يتحكم به الطالب).
-function clientIp(req: express.Request): string {
-  return req.ip || 'unknown';
-}
-
-// SECURITY (seen-deep-technical-audit.md High #6): a raw Postgres/Supabase
-// error.message can leak schema details (table/column names, constraint
-// names) to the client. Internal routes should log the real error server-side
-// and send the client a generic message -- same pattern already used by the
-// public-facing routes above (e.g. /api/public/order-tracking's 500 handler).
-//
-// seen-deep-technical-audit.md High #11: most routes catch their own errors
-// and respond directly instead of calling next(err), so they never reached
-// the global error-handling middleware (the only place that called
-// captureServerException) -- meaning most 500s would never have reached
-// Sentry even with a real DSN configured. Routed through here too now, so
-// every caller of this helper reports the same way the global handler does.
-// Still a safe no-op with no DSN set (see src/server/logger.ts).
-function internalError(res: express.Response, context: string, err: unknown): express.Response {
-  logger.error({ err }, context);
-  captureServerException(err, { context });
-  return res.status(500).json(userErrorBody(res.req, 'server'));
-}
-
-// مشترك بين GET (قراءة الحالة) وPOST (تسجيل اشتراك الإشعارات) على نفس
-// المسار -- كلاهما تخمين محتمل لتوكِنات عشوائية فيستحقان نفس الحماية.
-// يزيد العدّاد فقط عند الاستدعاء بـ recordFailure=true (طلب بتوكِن غير
-// موجود)، حتى لا يُعاقَب عميل شرعي يعيد تحميل/يعيد تفعيل الإشعارات لطلبه
-// الصحيح.
-//
-// فحص "هل تجاوز الحد" أدناه قراءة عادية (قد تكون متأخرة جزء من ثانية تحت
-// تزامن عالٍ -- مقبول، مجرد حد سريع لتفادي عمل إضافي). الزيادة الفعلية عبر
-// increment_tracking_attempt (RPC ذرّية، 20260904010000) وليس upsert
-// قراءة-ثم-كتابة، حتى لا تتراكم محاولتان متزامنتان على نفس count القديم
-// بدل الزيادة الصحيحة.
-async function checkTrackingRateLimit(
-  supabaseAdmin: any,
-  ip: string
-): Promise<{ allowed: boolean; recordFailure: () => Promise<void> }> {
-  const { data: rec } = await supabaseAdmin.from('tracking_attempts').select('*').eq('ip', ip).maybeSingle();
-  const recActive = !!rec && new Date(rec.reset_at).getTime() > Date.now();
-  const allowed = !(recActive && rec.count >= TRACKING_ATTEMPTS_PER_MINUTE);
-  return {
-    allowed,
-    recordFailure: async () => {
-      await supabaseAdmin.rpc('increment_tracking_attempt', { p_ip: ip });
-    },
-  };
-}
-
-// بحث الجوال قبل تسجيل الدخول (Login.tsx، دخول برقم الجوال بدل البريد):
-// كان استعلاماً مباشراً من المتصفح على staff/tailor_requests بلا جلسة --
-// RLS على الجدولين تشترط app_current_uid() غير NULL على SELECT، فالاستعلام
-// غير المُصادَق عليه كان يُرجع صفراً صفوف دائماً (تسجيل الدخول بالجوال معطَّل
-// فعلياً)، لا "تسريب حصر أرقام" كما افترض ملف المراجعة -- لكن حلّها الصحيح
-// نفسه: بحث خادمي واحد عبر supabaseAdmin (يتجاوز RLS بأمان) بمعدّل محدود،
-// بدل فتح RLS للقراءة العامة بالجوال (وهذا كان سيُنشئ فعلاً ثغرة حصر أرقام
-// حقيقية لم تكن موجودة).
-const PHONE_LOOKUP_ATTEMPTS_PER_MINUTE = 10;
-
-// Security audit 2026-10-25, fingerprint
-// server.ts:381:lookup-email-by-phone-pii-oracle: checkPhoneLookupRateLimit's
-// counter was only ever incremented on a miss (recordFailure was called by
-// the 404 branch alone) -- the exact harvesting scenario this limiter exists
-// to stop (sweeping a list of real phone numbers) was completely unthrottled,
-// since every successful lookup never counted against the limit. The read
-// also silently dropped any DB error (`const { data: rec } = ...`), failing
-// open. recordAttempt() below is now called on every outcome, and a read
-// error fails closed (treated as already at the limit) instead of allowed.
-async function checkPhoneLookupRateLimit(
-  supabaseAdmin: any,
-  ip: string
-): Promise<{ allowed: boolean; recordAttempt: () => Promise<void> }> {
-  const { data: rec, error } = await supabaseAdmin.from('auth_phone_lookup_attempts').select('*').eq('ip', ip).maybeSingle();
-  if (error) {
-    return { allowed: false, recordAttempt: async () => {} };
-  }
-  const recActive = !!rec && new Date(rec.reset_at).getTime() > Date.now();
-  const allowed = !(recActive && rec.count >= PHONE_LOOKUP_ATTEMPTS_PER_MINUTE);
-  return {
-    allowed,
-    recordAttempt: async () => {
-      await supabaseAdmin.rpc('increment_auth_phone_lookup_attempt', { p_ip: ip });
-    },
-  };
-}
 
 // P6: sign-in by phone number. The phone and the password come in together
 // and a session goes out; the browser never receives the account's email,
