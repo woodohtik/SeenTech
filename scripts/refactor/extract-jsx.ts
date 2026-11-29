@@ -162,7 +162,9 @@ function main() {
     .filter(([, names]) => names.length)
     .map(([spec, names]) => `import type { ${names.sort().join(', ')} } from '${spec}';`);
 
-  const jsx = text.slice(node.getStart(src), node.getEnd());
+  // A dynamic import('./x') is relative to the file it sits in: re-point it from the new folder.
+  const jsx = text.slice(node.getStart(src), node.getEnd())
+    .replace(/\bimport\((['"])(\.[^'"]+)\1\)/g, (_m, q, spec) => `import(${q}${repoint(spec)}${q})`);
   // Re-indent the JSX to sit under `return (`: its first line has no indent in the slice.
   const startCol = src.getLineAndCharacterOfPosition(node.getStart(src)).character;
   const body = jsx.split('\n').map((l, i) => (i === 0 ? '    ' + l : '    ' + l.slice(Math.min(startCol, l.length - l.trimStart().length)))).join('\n');
