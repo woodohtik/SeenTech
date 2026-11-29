@@ -66,6 +66,9 @@ function main() {
 
   const inside = (decl: ts.Node, outer: ts.Node) => decl.getStart(src) >= outer.getStart(src) && decl.getEnd() <= outer.getEnd();
   const props = new Map<string, ts.Symbol>();
+  // Where each prop is first read: its type there is the narrowed one (inside
+  // `{x && (...)}` x is not null), which is what the JSX relies on.
+  const firstUse = new Map<string, ts.Identifier>();
   const importsUsed = new Set<string>();
   const problems: string[] = [];
 
@@ -84,7 +87,7 @@ function main() {
           if (ts.isImportSpecifier(decl) || ts.isImportClause(decl) || ts.isNamespaceImport(decl)) importsUsed.add(n.text);
           else if (inside(decl, node)) { /* declared inside the moved JSX */ }
           else if (inside(decl, comp!)) {
-            if (sym.flags & ts.SymbolFlags.Value) props.set(n.text, sym);
+            if (sym.flags & ts.SymbolFlags.Value) { props.set(n.text, sym); if (!firstUse.has(n.text)) firstUse.set(n.text, n); }
           } else if (sym.flags & ts.SymbolFlags.Value) problems.push(`top-level name ${n.text} (line ${lineOf(decl.getStart(src))}): move it to a shared file first`);
           else if (sym.flags & ts.SymbolFlags.Type && !inside(decl, comp!)) problems.push(`top-level type ${n.text}: export it or move it to a shared file first`);
         }
@@ -103,8 +106,11 @@ function main() {
     if (!rel.startsWith('.')) rel = './' + rel;
     return rel;
   };
-  const typeText = (sym: ts.Symbol) => {
-    const t = checker.getTypeOfSymbolAtLocation(sym, node);
+  // A type of the file itself (an interface or alias at its top level, not exported) cannot be named from the new file.
+  const localTypes = src.statements.flatMap((s) =>
+    (ts.isInterfaceDeclaration(s) || ts.isTypeAliasDeclaration(s) || ts.isEnumDeclaration(s)) && !s.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) ? [s.name.text] : []);
+  const typeText = (sym: ts.Symbol, use?: ts.Identifier) => {
+    const t = use ? checker.getTypeAtLocation(use) : checker.getTypeOfSymbolAtLocation(sym, node);
     let s = checker.typeToString(t, undefined, ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseFullyQualifiedType | ts.TypeFormatFlags.WriteArrowStyleSignature);
     // import("<path>").Name -> Name, with `import type { Name }` from its module.
     s = s.replace(/import\("([^"]+)"\)\.([A-Za-z_$][\w$]*)/g, (_m, mod: string, nm: string) => {
@@ -117,9 +123,10 @@ function main() {
       return nm;
     });
     if (/\bimport\(/.test(s)) problems.push(`the type of ${sym.name} names a module it cannot import: ${s.slice(0, 120)}`);
+    for (const lt of localTypes) if (new RegExp(`\\b${lt}\\b`).test(s)) problems.push(`the type of ${sym.name} uses ${lt}, a type at the top of the file: move it to a shared file first`);
     return s;
   };
-  const propTypes = [...props.entries()].map(([k, sym]) => [k, typeText(sym)] as const);
+  const propTypes = [...props.entries()].map(([k, sym]) => [k, typeText(sym, firstUse.get(k))] as const);
   if (problems.length) {
     for (const p of [...new Set(problems)]) console.error(`✖ ${p}`);
     process.exit(1);
