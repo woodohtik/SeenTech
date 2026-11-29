@@ -14,14 +14,14 @@ import { initServerLogger, captureServerException, logger } from "./src/server/l
 import { isValidMeasurementUnit } from "./src/utils/measurementUnits.ts";
 import { normalizeFabricEstimateSettings } from "./src/utils/fabricEstimate.ts";
 import { resolveTaxSettings } from "./src/utils/taxSettings.ts";
-import { listArticles, getArticle, createArticle, updateArticle, deleteArticle, previewArticle } from "./src/server/blogAdmin.ts";
 import { validateMeasurementsPayload } from "./src/server/validateMeasurementsPayload.ts";
 import { asyncHandler, clientIp, internalError } from './src/server/http';
 import { checkTrackingRateLimit, checkPhoneLookupRateLimit } from './src/server/rateLimits';
 import { registerHealthRoutes } from "./src/server/routes/health.ts";
 import { zatcaSendInvoice, zatcaSendCreditNote } from './src/server/zatcaSend';
-import { registerCronRoutes, sweepBlog } from "./src/server/routes/cron.ts";
+import { registerCronRoutes } from "./src/server/routes/cron.ts";
 import { registerSuperAdminOrderImagesRoutes, registerSentryTestRoutes } from "./src/server/routes/superAdmin.ts";
+import { registerAdminRoutes, registerBlogPublishNowRoutes } from "./src/server/routes/admin.ts";
 
 // { path: [...] }, not bare dotenv.config() -- this repo has no .env file,
 // only .env.local (written by `vercel env pull`); bare dotenv.config() only
@@ -1427,21 +1427,7 @@ app.get("/api/staff/pins", authenticate, authorize(['super_admin', 'owner']), as
   }
 });
 
-// Example Protected Route: Only accessible by Super Admin
-app.get("/api/admin/stats", authenticate, authorize(['super_admin']), (req, res) => {
-  res.json({
-    message: "Welcome Super Admin",
-    stats: { totalTenants: 10, revenue: 50000 }
-  });
-});
-
-// Blog admin CRUD -- backed by the GitHub Contents API (src/server/blogAdmin.ts).
-app.get("/api/admin/blog/articles", authenticate, authorize(['super_admin']), asyncHandler(listArticles));
-app.get("/api/admin/blog/articles/:slug", authenticate, authorize(['super_admin']), asyncHandler(getArticle));
-app.post("/api/admin/blog/articles", authenticate, authorize(['super_admin']), asyncHandler(createArticle));
-app.put("/api/admin/blog/articles/:slug", authenticate, authorize(['super_admin']), asyncHandler(updateArticle));
-app.delete("/api/admin/blog/articles/:slug", authenticate, authorize(['super_admin']), asyncHandler(deleteArticle));
-app.post("/api/admin/blog/preview", authenticate, authorize(['super_admin']), asyncHandler(previewArticle));
+registerAdminRoutes(app);
 
 // Example Protected Route: Accessible by Owners and Admins (and managers for GET)
 app.get("/api/tenant/settings", authenticate, requirePermission('settings.view'), async (req: any, res) => {
@@ -2785,11 +2771,7 @@ app.post("/api/zatca/request-production-csid", authenticate, requirePermission('
 
 registerCronRoutes(app);
 
-// «انشر الآن» in the blog admin: the sweep, now (the blog's own permission).
-app.post("/api/admin/blog/publish-now", authenticate, authorize(['super_admin']), asyncHandler(async (_req: any, res) => {
-  const result = await sweepBlog(true);
-  res.status(200).json({ ok: true, rebuilt: result.rebuilt });
-}));
+registerBlogPublishNowRoutes(app);
 
 // شبكة أمان أخيرة لما يفلت من كل شيء أعلاه (تسجيل فقط، بلا رد على العميل --
 // الطلب الأصلي يبقى معلّقًا حتى وقت دالة Vercel). لا تستدعِ process.exit() في
