@@ -1,4 +1,5 @@
 "use client";
+import { OrderPeople } from './orders/OrderPeople';
 import { MaterialsNeed } from './orders/MaterialsNeed';
 import { repeatOrderLines } from '../utils/repeatOrder';
 import { PartialDeliveries } from './orders/PartialDeliveries';
@@ -1756,6 +1757,10 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             {/* Specialty: what the order needs before cutting (seen-open-verticals-task.md, wave 3). */}
             {vertical === 'specialty_clothing' && !['delivered', 'cancelled', 'ready'].includes(String((order as any).status)) && (
               <MaterialsNeed order={order as any} tenantId={tenantId} canBuy={hasPermission('suppliers.manage') || hasPermission('inventory.edit')} />
+            )}
+            {/* Specialty: the order's people (seen-open-verticals-task.md, wave 3). */}
+            {vertical === 'specialty_clothing' && (
+              <OrderPeople order={order as any} canEdit={canEdit || canCreate} canDeliver={canEdit || hasPermission('orders.update_status')} />
             )}
             {/* Specialty: partial deliveries by size (seen-open-verticals-task.md, wave 3). */}
             {vertical === 'specialty_clothing' && (

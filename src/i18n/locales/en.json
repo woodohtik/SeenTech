@@ -2677,6 +2677,24 @@
       "buy_short": "Purchase order for the shortage",
       "po_note": "Materials short for order No. {{n}}",
       "po_created": "Purchase order {{number}} drafted for the shortage — add the price and supplier in purchases"
+    },
+    "people": {
+      "title": "People",
+      "none": "No names yet. Add the people or import them from Excel (optional).",
+      "import": "Import from Excel",
+      "template": "Excel template",
+      "template_file": "people-list",
+      "labels": "Print {{count}} labels",
+      "imported": "{{count}} people imported",
+      "import_empty": "No names found in the file. Use the template: name, size, embroidered name, department.",
+      "delivered_count": "{{done}} of {{count}} delivered",
+      "tick": "Delivered to {{name}}",
+      "size_gaps": "Sizes do not match the order (people/pieces):",
+      "name": "Name",
+      "size": "Size",
+      "embroidered": "Embroidered name",
+      "department": "Department",
+      "add": "Add"
     }
   },
   "permissions": {
