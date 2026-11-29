@@ -16,7 +16,7 @@ import { resolveTailoringTax, type TailoringTax } from '../../utils/tailoringOrd
 import { openWhatsApp } from '../../utils/whatsapp';
 import { printHtmlContent } from '../../utils/printManager';
 import { quoteHtml } from '../printing/quoteDocument';
-import { depositFor, quoteLink, quoteOptionKeys, quoteOptionLines, quoteOptionTotals, quoteWhatsAppMessage } from '../../utils/quotes';
+import { depositFor, netPrice, quoteLink, quoteOptionKeys, quoteOptionLines, quoteOptionTotals, quoteWhatsAppMessage } from '../../utils/quotes';
 
 export interface QuoteRow {
   id: string; quote_number: number; customer_id: string | null; customer_name: string; customer_phone: string | null;
@@ -28,13 +28,15 @@ export interface QuoteLine {
   option_key: string | null; kind: 'piece' | 'service'; garment_type: string | null; item_id: string | null;
   fabric_id: string | null; fabric: string | null; name: string; quantity: number; price: number; consumed_meters: number;
   attributes: Record<string, unknown>;
+  /** A quantity discount (wave 3): the price less this %. */
+  discount_percent?: number;
 }
 
 const OPTION_KEYS = ['أ', 'ب', 'ج', 'د'];
 const EDITABLE = new Set(['draft', 'sent', 'change_requested']);
 
 const blankLine = (option_key: string | null): QuoteLine => ({
-  option_key, kind: 'piece', garment_type: '', item_id: null, fabric_id: null, fabric: null, name: '', quantity: 1, price: 0, consumed_meters: 0, attributes: {},
+  option_key, kind: 'piece', garment_type: '', item_id: null, fabric_id: null, fabric: null, name: '', quantity: 1, price: 0, consumed_meters: 0, attributes: {}, discount_percent: 0,
 });
 
 /**
@@ -52,7 +54,9 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { success, handleError } = useToast();
-  const { orderItemFields } = useVerticalConfig();
+  const { orderItemFields, vertical } = useVerticalConfig();
+  // Quantity discounts: specialty clothing's bulk orders (wave 3).
+  const showDiscount = vertical === 'specialty_clothing';
   const services = useShopServices(tenantId);
   const [row, setRow] = useState<QuoteRow | null>(quote);
   const [customers, setCustomers] = useState<{ id: string; name: string; phone: string | null }[]>([]);
@@ -90,7 +94,7 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
       setTax(resolveTailoringTax(tRow));
       setShop({ name: (tRow as any)?.name || '', logo_url: (tRow as any)?.logo_url || null });
       if (ls.data) {
-        const got = (ls.data as any[]).map((l) => ({ ...l, quantity: Number(l.quantity), price: Number(l.price), consumed_meters: Number(l.consumed_meters) })) as QuoteLine[];
+        const got = (ls.data as any[]).map((l) => ({ ...l, quantity: Number(l.quantity), price: Number(l.price), consumed_meters: Number(l.consumed_meters), discount_percent: Number(l.discount_percent) || 0 })) as QuoteLine[];
         setLines(got.length ? got : [blankLine(null)]);
         setOptions(quoteOptionKeys(got));
       }
@@ -129,6 +133,7 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
         garment_type: l.kind === 'piece' ? (l.garment_type || l.name) : null, item_id: l.kind === 'service' ? l.item_id : null,
         fabric_id: l.fabric_id, fabric: l.fabric, name: l.name.trim(), quantity: l.quantity, price: l.price,
         consumed_meters: l.consumed_meters || 0, attributes: l.garment_type ? { ...l.attributes, piece_type: l.garment_type } : l.attributes, sort: i,
+        discount_percent: Math.max(0, Math.min(100, Number(l.discount_percent) || 0)),
       })));
       if (ins.error) throw ins.error;
       setRow(saved);
@@ -181,12 +186,12 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
   };
 
   const print = async () => {
-    const common = lines.filter((l) => l.option_key === null);
+    const common = lines.filter((l) => l.option_key === null).map((l) => ({ ...l, price: netPrice(l) }));
     const html = quoteHtml(t as any, {
       shopName: shop.name, logoUrl: shop.logo_url, number: row?.quote_number ?? 0, customerName: customer?.name || row?.customer_name || '',
       date: row?.created_at || new Date().toISOString(), validUntil: validUntil || null, depositPercent: Number(deposit) || 0, notes: notes || null,
       locale: i18n.language, common,
-      options: totals.map((o) => ({ key: o.key, total: o.total, lines: o.key === null ? [] : quoteOptionLines(lines, o.key).filter((l) => l.option_key !== null) })),
+      options: totals.map((o) => ({ key: o.key, total: o.total, lines: o.key === null ? [] : quoteOptionLines(lines, o.key).filter((l) => l.option_key !== null).map((l) => ({ ...l, price: netPrice(l) })) })),
     });
     await printHtmlContent(html, { paperSize: 'A4', skipRawDevice: true, title: t('quotes.title_n', { n: row?.quote_number ?? '' }) });
   };
@@ -306,6 +311,13 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
               <input id={`ql-p-${i}`} type="number" inputMode="decimal" min={0} dir="ltr" value={l.price} disabled={!editable}
                 onChange={(e) => setLine(i, { price: Math.max(0, Number(e.target.value) || 0) })} className={input} />
             </div>
+            {showDiscount && (
+              <div className="space-y-1">
+                <label htmlFor={`ql-d-${i}`} className={label}>{t('quotes.discount_percent')}</label>
+                <input id={`ql-d-${i}`} type="number" inputMode="decimal" min={0} max={100} dir="ltr" value={l.discount_percent || ''} placeholder="0" disabled={!editable}
+                  onChange={(e) => setLine(i, { discount_percent: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })} className={input} />
+              </div>
+            )}
             {editable && lines.length > 1 && (
               <div className="flex items-end">
                 <button type="button" onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} aria-label={t('common.delete')}

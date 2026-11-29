@@ -31,3 +31,13 @@ describe('sending', () => {
     expect(quoteWhatsAppMessage(t, 'محل', 7, 'https://x/q/1')).toBe('quotes.whatsapp:محل|7|https://x/q/1');
   });
 });
+
+// Wave 3 (item 2): a line's quantity discount.
+import { netPrice } from './quotes';
+describe('a quantity discount', () => {
+  it('200 shirts at 50 less 10% = 45 each, 9000', () => {
+    expect(netPrice({ price: 50, discount_percent: 10 })).toBe(45);
+    expect(quoteOptionTotals([{ option_key: null, quantity: 200, price: 50, discount_percent: 10 }], noTax)[0].total).toBe(9000);
+  });
+  it('no discount: the price', () => expect(netPrice({ price: 50 })).toBe(50));
+});

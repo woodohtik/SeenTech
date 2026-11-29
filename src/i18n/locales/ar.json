@@ -6495,7 +6495,8 @@
       "amount": "المبلغ",
       "total": "الإجمالي",
       "deposit": "العربون {{percent}}٪"
-    }
+    },
+    "discount_percent": "خصم الكمية ٪"
   },
   "public_design": {
     "loading": "نجهّز التصميم…",

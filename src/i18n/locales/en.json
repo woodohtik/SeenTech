@@ -6400,7 +6400,8 @@
       "amount": "Amount",
       "total": "Total",
       "deposit": "Deposit {{percent}}%"
-    }
+    },
+    "discount_percent": "Quantity discount %"
   },
   "public_design": {
     "loading": "Preparing the design…",

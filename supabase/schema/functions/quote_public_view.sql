@@ -26,13 +26,13 @@ BEGIN
     SELECT DISTINCT option_key FROM public.quote_lines WHERE quote_id = q.id AND option_key IS NOT NULL ORDER BY option_key
   LOOP
     v_doc := public.app_tax_document((
-      SELECT coalesce(jsonb_agg(jsonb_build_object('price', price, 'quantity', quantity, 'taxType', v_type) ORDER BY sort), '[]'::jsonb)
+      SELECT coalesce(jsonb_agg(jsonb_build_object('price', round(price * (1 - discount_percent / 100), 2), 'quantity', quantity, 'taxType', v_type) ORDER BY sort), '[]'::jsonb)
         FROM public.quote_lines WHERE quote_id = q.id AND (option_key IS NULL OR option_key = v_key)), v_rate, 'fixed', 0, 100);
     v_options := v_options || jsonb_build_object('key', v_key, 'total', (v_doc->>'total')::numeric, 'tax', (v_doc->>'tax')::numeric);
   END LOOP;
   IF jsonb_array_length(v_options) = 0 THEN
     v_doc := public.app_tax_document((
-      SELECT coalesce(jsonb_agg(jsonb_build_object('price', price, 'quantity', quantity, 'taxType', v_type) ORDER BY sort), '[]'::jsonb)
+      SELECT coalesce(jsonb_agg(jsonb_build_object('price', round(price * (1 - discount_percent / 100), 2), 'quantity', quantity, 'taxType', v_type) ORDER BY sort), '[]'::jsonb)
         FROM public.quote_lines WHERE quote_id = q.id), v_rate, 'fixed', 0, 100);
     v_options := jsonb_build_array(jsonb_build_object('key', NULL, 'total', (v_doc->>'total')::numeric, 'tax', (v_doc->>'tax')::numeric));
   END IF;
@@ -43,7 +43,7 @@ BEGIN
                                 'responded_name', q.responded_name, 'responded_at', q.responded_at, 'created_at', q.created_at,
                                 'tax_enabled', v_rate > 0, 'tax_type', v_type),
     'lines', (SELECT coalesce(jsonb_agg(jsonb_build_object('option_key', option_key, 'kind', kind, 'name', name, 'quantity', quantity,
-                                                           'price', price, 'fabric', fabric) ORDER BY sort), '[]'::jsonb)
+                                                           'price', round(price * (1 - discount_percent / 100), 2), 'list_price', price, 'discount_percent', discount_percent, 'fabric', fabric) ORDER BY sort), '[]'::jsonb)
                 FROM public.quote_lines WHERE quote_id = q.id),
     'options', v_options);
 END $function$;

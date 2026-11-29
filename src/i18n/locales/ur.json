@@ -6400,7 +6400,8 @@
       "amount": "رقم",
       "total": "کل",
       "deposit": "بیعانہ {{percent}}%"
-    }
+    },
+    "discount_percent": "مقدار رعایت %"
   },
   "public_design": {
     "loading": "ڈیزائن تیار ہو رہا ہے…",

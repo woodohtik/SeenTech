@@ -30,8 +30,8 @@ BEGIN
     JOIN public.tenants t ON t.vertical = s.vertical_key
    WHERE t.id = v_tenant AND s.phase = 'received' ORDER BY s.sort LIMIT 1;
   SELECT coalesce(jsonb_agg(CASE WHEN l.kind = 'service' AND l.item_id IS NOT NULL
-      THEN jsonb_build_object('service_id', l.item_id, 'quantity', l.quantity, 'price', l.price)
-      ELSE jsonb_build_object('garment_type', COALESCE(NULLIF(l.garment_type, ''), l.name), 'quantity', l.quantity, 'price', l.price,
+      THEN jsonb_build_object('service_id', l.item_id, 'quantity', l.quantity, 'price', round(l.price * (1 - l.discount_percent / 100), 2))
+      ELSE jsonb_build_object('garment_type', COALESCE(NULLIF(l.garment_type, ''), l.name), 'quantity', l.quantity, 'price', round(l.price * (1 - l.discount_percent / 100), 2),
                               'fabric', COALESCE(l.fabric, ''), 'fabric_id', COALESCE(l.fabric_id::text, ''),
                               'consumed_meters', l.consumed_meters, 'attributes', l.attributes)
       END ORDER BY l.sort), '[]'::jsonb)

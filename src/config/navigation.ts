@@ -96,7 +96,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     allowedRoles: ['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor', 'branch_manager'],
     permission: 'orders.view',
     group: 'tenant',
-    verticals: ['furniture'],
+    verticals: ['furniture', 'specialty_clothing'],
   },
   {
     id: 'customers',
