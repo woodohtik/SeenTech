@@ -64,7 +64,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$AGENT_VERSION = '2.2.0'
+$AGENT_VERSION = '3.0.0'  # 3: asks Supabase directly when the server says so (pollMode: direct)
 $CONFIG_DIR    = Join-Path $env:LOCALAPPDATA 'SeenPrintAgent'
 $CONFIG_PATH   = Join-Path $CONFIG_DIR 'config.json'
 $LOG_PATH      = Join-Path $CONFIG_DIR 'agent.log'
@@ -457,6 +457,47 @@ function Invoke-Api {
     return Invoke-WebRequest @params
 }
 
+#==============================================================================
+#  متى الطلب التالي؟ (seen-vercel-usage-print-agent-task.md، المرحلة 2)
+#  لا حلقة سريعة أبداً: أي رد بلا مهمة والطلب التالي بعد ثانيتين على الأقل
+#  من بداية الذي قبله. الوضع المباشر: كل ثانيتين، 3 ثوانٍ بعد دقيقتين بلا
+#  مهام، ثانية بعد مهمة. نفس قاعدة seen-print-agent.js.
+#==============================================================================
+function Get-NextDelayMs {
+    param(
+        [string] $Mode,
+        [string] $Outcome,
+        [double] $ElapsedMs = 0,
+        [double] $IdleMs = 0,
+        [int]    $Fails = 0
+    )
+    $minGap = 2000
+    $target = 0
+    if ($Outcome -eq 'network' -or $Outcome -eq 'error') {
+        $target = [Math]::Min(60000, [Math]::Max($minGap, 3000 * [Math]::Max(1, $Fails)))
+    } elseif ($Outcome -eq 'reregister') {
+        $target = $minGap
+    } elseif ($Mode -eq 'direct') {
+        if ($Outcome -eq 'job') { $target = 1000 }
+        elseif ($IdleMs -ge 120000) { $target = 3000 }
+        else { $target = $minGap }
+    } else {
+        if ($Outcome -eq 'job') { return 0 }
+        $target = $minGap
+    }
+    return [int][Math]::Max(0, $target - $ElapsedMs)
+}
+
+# The direct mode's two calls, with the public key and the station's token.
+function Invoke-Rpc {
+    param([string] $Fn, [hashtable] $Body)
+    $json = $Body | ConvertTo-Json -Compress
+    $res = Invoke-WebRequest -Uri "$($script:Direct.supabaseUrl)/rest/v1/rpc/$Fn" -Method POST -UseBasicParsing -TimeoutSec 15 `
+        -Headers @{ apikey = $script:Direct.supabaseAnonKey; Authorization = "Bearer $($script:Direct.supabaseAnonKey)" } `
+        -ContentType 'application/json; charset=utf-8' -Body ([System.Text.Encoding]::UTF8.GetBytes($json))
+    return $res
+}
+
 function Register-Station {
     param([hashtable] $Config)
 
@@ -478,6 +519,12 @@ function Register-Station {
     $Config.stationId  = [string]$data.stationId
     $Config.agentToken = [string]$data.agentToken
     Save-Config $Config
+    # The server's word on the mode (not saved: every hello says it again).
+    if ($data.pollMode -eq 'direct' -and $data.supabaseUrl -and $data.supabaseAnonKey) {
+        $script:Direct = @{ supabaseUrl = ([string]$data.supabaseUrl).TrimEnd('/'); supabaseAnonKey = [string]$data.supabaseAnonKey }
+    } else {
+        $script:Direct = $null
+    }
 
     return @{
         pairCode = [string]$data.pairCode
@@ -752,61 +799,90 @@ function Get-PrinterHash {
 $lastPrinterHash = Get-PrinterHash
 $lastPrinterCheck = Get-Date
 
-while ($true) {
+$directFails = 0
+$lastJobAt = Get-Date
+
+function Invoke-AgentJob {
+    param($Job, [scriptblock] $Report)
+    Write-Log "استُلمت مهمة $($Job.id) (هدف: $($Job.target))" 'info'
+    $ok = $false; $err = ''; $bytes = 0
     try {
-        $res = Invoke-Api -Url $pollUrl -Method GET -Headers $authHeaders -TimeoutSec 40
-        $failStreak = 0
+        $bytes = Invoke-PrintJob -Job $Job -Config $config
+        $ok = $true
+    } catch {
+        $err = $_.Exception.Message
+        Write-Log "فشلت المهمة $($Job.id): $err" 'error'
+    }
+    try { & $Report $ok $err $bytes | Out-Null } catch {
+        Write-Log "تعذر إبلاغ السيرفر بنتيجة المهمة: $($_.Exception.Message)" 'warn'
+    }
+    $script:lastJobAt = Get-Date
+}
 
-        # 204 = لا توجد مهمة خلال فترة الانتظار — طبيعي تماماً، نعيد الاستماع
-        if ($res.StatusCode -eq 204 -or -not $res.Content) {
-
-            # كل 5 دقائق: هل تغيّرت الطابعات المثبتة؟
-            if ((Get-Date) - $lastPrinterCheck -gt [TimeSpan]::FromMinutes(5)) {
-                $lastPrinterCheck = Get-Date
-                $hash = Get-PrinterHash
-                if ($hash -ne $lastPrinterHash) {
-                    $lastPrinterHash = $hash
-                    Write-Log 'تغيّرت قائمة الطابعات — يتم تحديث السيرفر.' 'info'
-                    try { Register-Station $config | Out-Null } catch { }
+while ($true) {
+    $mode = if ($script:Direct) { 'direct' } else { 'legacy' }
+    $startedAt = Get-Date
+    $outcome = 'empty'
+    try {
+        if ($mode -eq 'direct') {
+            $res = Invoke-Rpc -Fn 'print_agent_claim_job' -Body @{ p_station_id = $config.stationId; p_agent_token = $config.agentToken }
+            $directFails = 0
+            $job = $null
+            if ($res.Content -and $res.Content.Trim() -ne 'null') { $job = $res.Content | ConvertFrom-Json }
+            if ($job -and $job.id) {
+                $outcome = 'job'
+                $jobId = $job.id
+                Invoke-AgentJob -Job $job -Report {
+                    param($ok, $err, $bytes)
+                    Invoke-Rpc -Fn 'print_agent_report_result' -Body @{ p_station_id = $config.stationId; p_agent_token = $config.agentToken; p_job_id = $jobId; p_ok = $ok; p_error = $err; p_bytes = $bytes }
                 }
             }
-            continue
+        } else {
+            $res = Invoke-Api -Url $pollUrl -Method GET -Headers $authHeaders -TimeoutSec 40
+            $failStreak = 0
+            if ($res.StatusCode -ne 204 -and $res.Content) {
+                $data = $res.Content | ConvertFrom-Json
+                if ($data.ok -and $data.job) {
+                    $outcome = 'job'
+                    $job = $data.job
+                    Invoke-AgentJob -Job $job -Report {
+                        param($ok, $err, $bytes)
+                        Invoke-Api -Url $resultUrl -Method POST -Headers $authHeaders -TimeoutSec 20 -Body @{
+                            stationId = $config.stationId; jobId = $job.id; ok = $ok; error = $err; bytes = $bytes
+                        }
+                    }
+                }
+            }
         }
 
-        $data = $res.Content | ConvertFrom-Json
-        if (-not $data.ok -or -not $data.job) { continue }
-
-        $job = $data.job
-        Write-Log "استُلمت مهمة $($job.id) (هدف: $($job.target))" 'info'
-
-        $ok = $false; $err = ''; $bytes = 0
-        try {
-            $bytes = Invoke-PrintJob -Job $job -Config $config
-            $ok = $true
-        } catch {
-            $err = $_.Exception.Message
-            Write-Log "فشلت المهمة $($job.id): $err" 'error'
-        }
-
-        # إبلاغ السيرفر بالنتيجة حتى تظهر للكاشير فوراً
-        try {
-            Invoke-Api -Url $resultUrl -Method POST -Headers $authHeaders -TimeoutSec 20 -Body @{
-                stationId = $config.stationId
-                jobId     = $job.id
-                ok        = $ok
-                error     = $err
-                bytes     = $bytes
-            } | Out-Null
-        } catch {
-            Write-Log "تعذر إبلاغ السيرفر بنتيجة المهمة: $($_.Exception.Message)" 'warn'
+        if ($outcome -ne 'job' -and ((Get-Date) - $lastPrinterCheck -gt [TimeSpan]::FromMinutes(5))) {
+            # كل 5 دقائق: هل تغيّرت الطابعات المثبتة؟
+            $lastPrinterCheck = Get-Date
+            $hash = Get-PrinterHash
+            if ($hash -ne $lastPrinterHash) {
+                $lastPrinterHash = $hash
+                Write-Log 'تغيّرت قائمة الطابعات — يتم تحديث السيرفر.' 'info'
+                try { Register-Station $config | Out-Null } catch { }
+            }
         }
     }
     catch {
         $status = 0
         try { $status = [int]$_.Exception.Response.StatusCode } catch { }
+        $isTimeout = $_.Exception.Message -match 'timed out|timeout|operation has timed out'
 
-        # 409 = السيرفر لا يعرف هذه المحطة (أعيد تشغيله مثلاً) → نعيد التسجيل
-        if ($status -eq 409) {
+        if ($mode -eq 'direct' -and $status -gt 0) {
+            # Not a network failure: three in a row and the old path takes over.
+            $outcome = 'error'
+            $directFails++
+            if ($directFails -ge 3) {
+                Write-Log "الاستماع المباشر يرد $status — الرجوع للطريقة القديمة." 'warn'
+                $script:Direct = $null
+                $directFails = 0
+            }
+        } elseif ($status -eq 409) {
+            # 409 = السيرفر لا يعرف هذه المحطة (أعيد تشغيله مثلاً) → نعيد التسجيل
+            $outcome = 'reregister'
             Write-Log 'السيرفر لم يتعرّف على المحطة — إعادة التسجيل.' 'warn'
             try {
                 $reg = Register-Station $config
@@ -822,16 +898,19 @@ while ($true) {
             } catch {
                 Start-Sleep -Seconds 10
             }
-            continue
+        } elseif ($isTimeout) {
+            # انتهاء مهلة long-poll متوقع
+            $outcome = 'empty'
+        } elseif ($status -gt 0) {
+            # 404، 410، 500...: ليس انقطاعاً، لكنه ليس مهمة — لا نعيد فوراً أبداً.
+            $outcome = 'error'
+            $failStreak++
+        } else {
+            $outcome = 'network'
+            $failStreak++
+            Write-Log "انقطع الاتصال بالسيرفر ($($_.Exception.Message)). إعادة المحاولة بعد قليل." 'warn'
         }
-
-        # انتهاء المهلة أمر متوقع في long-poll — لا نعتبره خطأ
-        $isTimeout = $_.Exception.Message -match 'timed out|timeout|operation has timed out'
-        if ($isTimeout) { continue }
-
-        $failStreak++
-        $wait = [Math]::Min(60, 3 * $failStreak)
-        Write-Log "انقطع الاتصال بالسيرفر ($($_.Exception.Message)). إعادة المحاولة بعد $wait ثانية." 'warn'
-        Start-Sleep -Seconds $wait
     }
+    $wait = Get-NextDelayMs -Mode $mode -Outcome $outcome -ElapsedMs ((Get-Date) - $startedAt).TotalMilliseconds -IdleMs ((Get-Date) - $lastJobAt).TotalMilliseconds -Fails $failStreak
+    if ($wait -gt 0) { Start-Sleep -Milliseconds $wait }
 }

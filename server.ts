@@ -15,7 +15,6 @@ import { isValidMeasurementUnit } from "./src/utils/measurementUnits.ts";
 import { normalizeFabricEstimateSettings } from "./src/utils/fabricEstimate.ts";
 import { resolveTaxSettings } from "./src/utils/taxSettings.ts";
 import { listArticles, getArticle, createArticle, updateArticle, deleteArticle, previewArticle, fetchAllArticles } from "./src/server/blogAdmin.ts";
-import { triggerBlogRebuild } from "./src/server/blogDeployHook.ts";
 import { validateMeasurementsPayload } from "./src/server/validateMeasurementsPayload.ts";
 
 // { path: [...] }, not bare dotenv.config() -- this repo has no .env file,
@@ -3297,14 +3296,19 @@ app.all("/api/cron/blog-rebuild-sweep", asyncHandler(async (req: any, res) => {
   if (!authMatches) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
-  // This route's entire job IS the deploy hook -- unlike the save routes
-  // (where a missing hook must stay non-fatal), a missing URL here must be a
-  // clear 500 naming the variable, not a silent 200 that looks like success.
-  if (!process.env.BLOG_DEPLOY_HOOK_URL) {
-    return res.status(500).json({ error: 'Missing required environment variable: BLOG_DEPLOY_HOOK_URL' });
-  }
+  // seen-vercel-usage-round2-task.md, phase 3: one build for every pending
+  // post (a save commits with [blog-pending], which the Ignored Build Step
+  // skips) and for a scheduled post that came due -- as one marker commit
+  // without the tag, so it builds with or without a Deploy Hook.
+  const result = await sweepBlog(false);
+  res.status(200).json({ ok: true, rebuilt: result.rebuilt, reason: result.reason });
+}));
 
+async function sweepBlog(force: boolean) {
   const { supabaseAdmin } = await import("./src/server/supabase-admin.ts");
+  const { runBlogSweep } = await import("./src/server/blogSweep.ts");
+  const { getBranchHeadMessage } = await import("./src/server/blogGitHub.ts");
+  const { touchRebuildMarker } = await import("./src/server/blogDeployHook.ts");
   const { data: lastSweepSetting } = await supabaseAdmin
     .from('saas_settings')
     .select('value')
@@ -3312,24 +3316,24 @@ app.all("/api/cron/blog-rebuild-sweep", asyncHandler(async (req: any, res) => {
     .maybeSingle();
   const lastSweepAt = typeof lastSweepSetting?.value === 'string' ? new Date(lastSweepSetting.value) : new Date(0);
   const now = new Date();
-
-  const articles = await fetchAllArticles();
-  const dueArticle = articles.find(article => {
-    const publishDate = new Date(article.frontmatter.publishDate);
-    return publishDate.getTime() > lastSweepAt.getTime() && publishDate.getTime() <= now.getTime();
+  const result = await runBlogSweep({
+    headMessage: getBranchHeadMessage,
+    articles: fetchAllArticles,
+    lastSweepAt, now, force,
+    rebuild: touchRebuildMarker,
   });
-
-  if (!dueArticle) {
-    res.status(200).json({ ok: true, rebuilt: false });
-    return;
+  if (result.rebuilt) {
+    await supabaseAdmin
+      .from('saas_settings')
+      .upsert({ key: 'blog_last_rebuild_sweep_at', value: now.toISOString(), updated_at: now.toISOString() });
   }
+  return result;
+}
 
-  await triggerBlogRebuild();
-  await supabaseAdmin
-    .from('saas_settings')
-    .upsert({ key: 'blog_last_rebuild_sweep_at', value: now.toISOString(), updated_at: now.toISOString() });
-
-  res.status(200).json({ ok: true, rebuilt: true });
+// «انشر الآن» in the blog admin: the sweep, now (the blog's own permission).
+app.post("/api/admin/blog/publish-now", authenticate, authorize(['super_admin']), asyncHandler(async (_req: any, res) => {
+  const result = await sweepBlog(true);
+  res.status(200).json({ ok: true, rebuilt: result.rebuilt });
 }));
 
 // شبكة أمان أخيرة لما يفلت من كل شيء أعلاه (تسجيل فقط، بلا رد على العميل --

@@ -8,14 +8,18 @@ SELECT plan(10);
 
 -- 1. No SECURITY DEFINER function in public is executable by anon, except the
 --    identity helpers RLS policies call for every request (they return NULL
---    without a login) and has_used_trial (public on purpose).
+--    without a login), has_used_trial (public on purpose), and the print
+--    agent's two calls (seen-vercel-usage-print-agent-task.md, phase 2: the
+--    agent holds only the public key and its station's token, which both
+--    check before anything else -- print_agent_direct_test.sql).
 SELECT is(
   (SELECT coalesce(array_agg(p.proname::text ORDER BY p.proname), '{}')
      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public' AND p.prosecdef
       AND has_function_privilege('anon', p.oid, 'EXECUTE')
       AND p.proname NOT IN ('app_acting_staff_id', 'app_current_role', 'app_current_staff_id',
-                            'app_current_tenant_id', 'app_is_super_admin', 'has_used_trial')),
+                            'app_current_tenant_id', 'app_is_super_admin', 'has_used_trial',
+                            'print_agent_claim_job', 'print_agent_report_result')),
   '{}'::text[],
   'anon executes no privileged function outside the allow-list');
 

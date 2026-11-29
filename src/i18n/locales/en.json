@@ -2282,7 +2282,9 @@
       "location": "Location & Branches",
       "preferences": "System & Financial Preferences"
     },
-    "vertical_coming_soon": "Coming soon"
+    "vertical_coming_soon": "Coming soon",
+    "starter_kit": "Set up sample items and services for my business",
+    "starter_kit_hint": "Fabrics, materials and services with starting prices and zero stock. Change or delete them any time."
   },
   "orders": {
     "active_orders": "Active Orders",
@@ -4648,7 +4650,11 @@
     "sizes_custom": "Your sizes, in order",
     "sizes_meters": "Metres a piece of each size takes",
     "sizes_save": "Save the sizes",
-    "sizes_saved": "Sizes saved"
+    "sizes_saved": "Sizes saved",
+    "starter_title": "Starter kit",
+    "starter_hint": "Sample items and services for your business, and each piece's components. Added at zero stock with starting prices; nothing you already have by name is added.",
+    "starter_add": "Add the starter kit",
+    "starter_added": "{{items}} items and {{components}} components added. Adjust the prices in inventory."
   },
   "settings_page": {
     "appearance": {
@@ -4884,7 +4890,10 @@
       "two_receipts_sent": "Two receipts were sent to \"{{name}}\": an English connection receipt and an Arabic invoice as an image. Check the paper output.",
       "unpair_button": "Unpair",
       "unpaired": "Unpaired on this device only. Other devices are unaffected.",
-      "unsupported_in_browser": "Not supported in this browser, or requires HTTPS"
+      "unsupported_in_browser": "Not supported in this browser, or requires HTTPS",
+      "agent_update_title": "Update the print agent",
+      "agent_update_body": "A newer agent prints just as fast and lightens the load on the system. Download it and run it once; it replaces the old one.",
+      "agent_update_download": "Download the new agent"
     },
     "profile": {
       "address": "Headquarters Physical Address",

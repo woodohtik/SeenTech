@@ -114,6 +114,8 @@ describe('createArticle', () => {
     );
     expect(res.statusCode).toBe(200);
     expect(createSpy).toHaveBeenCalledWith(expect.stringContaining('.md'), expect.any(String), expect.any(String));
+    // seen-vercel-usage-round2-task.md, phase 3: a save waits for the sweep (one build for many).
+    expect(createSpy.mock.calls[0][2]).toMatch(/^feat\(blog\): add .+ \[blog-pending\]$/);
     // seen-vercel-build-usage-task.md: the commit itself starts the one Vercel
     // build; calling the deploy hook too built the same commit twice.
     expect(hookSpy).not.toHaveBeenCalled();
@@ -299,6 +301,7 @@ describe('getArticle / updateArticle / deleteArticle', () => {
       res
     );
     expect(updateSpy).toHaveBeenCalledWith('x.md', expect.any(String), 'current-sha', expect.any(String));
+    expect(updateSpy.mock.calls[0][3]).toMatch(/ \[blog-pending\]$/);
     expect(res.statusCode).toBe(200);
     expect(hookSpy).not.toHaveBeenCalled();
   });
@@ -324,6 +327,7 @@ describe('getArticle / updateArticle / deleteArticle', () => {
     const res = mockRes();
     await deleteArticle({ params: { slug: 'x' } } as any, res);
     expect(deleteSpy).toHaveBeenCalledWith('x.md', 'current-sha', expect.any(String));
+    expect(deleteSpy.mock.calls[0][2]).toMatch(/ \[blog-pending\]$/);
     expect(res.statusCode).toBe(200);
     expect(hookSpy).not.toHaveBeenCalled();
   });

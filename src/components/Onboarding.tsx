@@ -103,6 +103,8 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   const [currentStep, setCurrentStep] = useState<Step>(1);
   const [loading, setLoading] = useState(false);
   const [verticals, setVerticals] = useState<Vertical[]>([]);
+  // The vertical's starter kit, optional (seen-open-verticals-task.md, phase 5).
+  const [starterKit, setStarterKit] = useState(true);
   const navigate = useNavigate();
 
   // Dynamic activity-type list — DB-driven (verticals table) instead of a
@@ -446,6 +448,15 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
       if (staffError) throw new Error(`Failed to update staff: ${staffError.message}`);
       console.log("[Onboarding] Staff updated successfully.");
 
+      // The vertical's starter kit, if chosen: never blocks the sign-up (settings can add it later).
+      if (starterKit && data.vertical && data.vertical !== 'mens_tailoring') {
+        try {
+          await supabase.rpc('apply_vertical_starter');
+        } catch (err) {
+          console.warn('[Onboarding] Starter kit failed:', err);
+        }
+      }
+
       // Update tailor_requests onboarding_step to 4 to mark completion durably
       try {
         await supabase
@@ -651,6 +662,15 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                             />
                           )}
                         />
+                        {watch('vertical') && watch('vertical') !== 'mens_tailoring' && (
+                          <label className="flex items-start gap-3 min-h-11 pt-2 cursor-pointer" data-testid="onboarding-starter-kit">
+                            <input type="checkbox" checked={starterKit} onChange={(e) => setStarterKit(e.target.checked)} className="w-5 h-5 mt-0.5 accent-brand shrink-0" />
+                            <span className="text-sm text-content">
+                              <span className="font-bold block">{t('onboarding.starter_kit')}</span>
+                              <span className="text-content-muted">{t('onboarding.starter_kit_hint')}</span>
+                            </span>
+                          </label>
+                        )}
                       </div>
 
                       <div className="md:col-span-2 space-y-2">

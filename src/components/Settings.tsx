@@ -1,3 +1,4 @@
+import { StarterKitSetting } from './settings/StarterKitSetting';
 import { SizeSettingsSetting } from './settings/SizeSettingsSetting';
 import { CurtainHemsSetting } from './settings/CurtainHemsSetting';
 import { GarmentFabricDefaultsSetting } from './settings/GarmentFabricDefaultsSetting';
@@ -814,6 +815,13 @@ export default function Settings({ tenantId }: SettingsProps) {
                   {verticalCapabilities.sells_by_length && (
                     <div className="pt-5 border-t border-border">
                       <PosLengthStepSetting tenantId={tenantId} />
+                    </div>
+                  )}
+
+                  {/* The vertical's starter kit (seen-open-verticals-task.md, phase 5). */}
+                  {verticalKey && verticalKey !== 'mens_tailoring' && (
+                    <div className="pt-5 border-t border-border">
+                      <StarterKitSetting vertical={verticalKey} />
                     </div>
                   )}
 

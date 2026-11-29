@@ -13,7 +13,7 @@ const REBUILD_MARKER_FILE = '.rebuild-trigger';
  * reads *.md files (scripts/blog/frontmatter.ts), so this marker is never
  * mistaken for an article.
  */
-async function touchRebuildMarker(): Promise<void> {
+export async function touchRebuildMarker(): Promise<void> {
   const message = `chore(blog): rebuild trigger ${new Date().toISOString()}`;
   let sha: string | undefined;
   try {

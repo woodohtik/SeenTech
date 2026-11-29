@@ -1,4 +1,11 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true,
+      "staging": true
+    }
+  },
   "crons": [
     {
       "path": "/api/cron/zatca-cert-expiry-check",

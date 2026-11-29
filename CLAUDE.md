@@ -27,6 +27,8 @@ Rules:
    - `npm run lint`، و`npm run test`، واختبارات قاعدة البيانات (`npx tsx scripts/db/pgtap-linked.ts` على staging، أو `supabase test db` محلياً)، والمسارات الذهبية.
    - **ما يُقال «تم» والفحص أحمر**، ولا يُقال «جاهز» قبل `docs/release-checklist.md`.
 5. **لا دفع مباشر لـ `main`.** الإنتاج عبر Pull Request من `staging` وبموافقة المؤسس («ادفع»).
+   - **الدفع لـ `staging` مرة في نهاية كل مرحلة أو مهمة**، مو بعد كل commit (كل دفع = بناء كامل على Vercel).
+   - commits التوثيق والاختبارات فقط ما تبني (`scripts/vercel/ignore-build.sh`)، وVercel ما ينشر إلا `main` و`staging` (`vercel.json`).
 6. **الملفات العملاقة** (`POS.tsx`، `Orders.tsx`، `server.ts`، `Customers.tsx`، `Staff.tsx`):
    - لا إعادة كتابة شاملة الآن.
    - أي ميزة جديدة تُكتب في ملف أو مكوّن مستقل.
