@@ -11,7 +11,7 @@
 | **مسارات السيرفر** | ترتيب مسارات Express ووسطاؤها كما كانت حرفياً (`docs/refactor/routes-baseline.txt`) | `npx vitest run scripts/check-routes.test.ts` |
 | **سقف الأحجام** | لا ملف تجاوز سقفه، ولا ملف جديد تجاوز 800 سطر | `node scripts/check-file-sizes.mjs`، ثم `--tighten` بعد كل تقسيم ليُنزّل السقف |
 | **الشاشات قبل وبعد** | كل شاشة تعرض نفس العناوين والأزرار والحقول والصفوف والنصوص (شجرة الوصول، مع إخفاء ما يتغير كل تشغيل: رقم النسخة، التواريخ، الأوقات، الأكواد العشوائية) | انظر أدناه |
-| **حزمة السيرفر** | `server.ts` ينحزم ويُحمَّل في Vercel | `npm run build`، ثم `node -e "import('./server-build/server.cjs').then(m=>console.log(typeof m.default))"` يطبع `function` |
+| **حزمة السيرفر** | `server.ts` ينحزم ويُحمَّل في Vercel | `npm run build`، ثم `VERCEL=1 node -e "import('./server-build/server.cjs').then(m=>console.log(typeof m.default.default))"` يطبع `function` (هذا ما يقرأه `api/index.js`: `serverModule.default`) |
 
 ## الشاشات قبل وبعد
 
@@ -35,7 +35,7 @@ node scripts/refactor/compare-screens.mjs docs/refactor/baseline/screens /tmp/af
 - [ ] `check-moved --strict` نجح، والسطور الجديدة استيراد وتصدير وprops فقط.
 - [ ] `npm run lint` و`npm run test` و`npm run build` و`npm run size` كلها تنجح.
 - [ ] كل المسارات الذهبية و`zz-layout-guard` خضراء، و`compare-screens` يقول `SAME`.
-- [ ] **للسيرفر:** `check-routes` متطابق، والحزمة تُحمَّل (`function`).
+- [ ] **للسيرفر:** `check-routes` متطابق، والحزمة تُحمَّل (`typeof m.default.default` = `function`).
 - [ ] `check-file-sizes --tighten` نزّل السقف للرقم الجديد.
 - [ ] `graphify query` قبل التقسيم (قائمة «قد يتأثر» في الوصف)، و`graphify update .` بعده.
 
