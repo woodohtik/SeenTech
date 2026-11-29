@@ -62,5 +62,5 @@
   "src/components/quotes/QuoteEditor.tsx": 403,
   "src/components/Inventory/AddItemModal.tsx": 498,
   "src/components/customers/CustomerStatementModal.tsx": 564,
-  "src/server/routes/assistant.ts": 823
+  "src/server/routes/assistant.ts": 662
 }
