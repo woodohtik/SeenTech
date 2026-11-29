@@ -1,3 +1,4 @@
+import { SizeMatrixField, useSizeSettings } from './orders/SizeMatrixField';
 import { CurtainCalculator, useCurtainHems } from './orders/CurtainCalculator';
 import { CURTAIN_PIECE } from '../utils/curtainCalc';
 import { AddServiceButton, ServiceLineRow, serviceLine, useShopServices } from './orders/OrderServiceLines';
@@ -69,6 +70,8 @@ export interface TailoringOrderFormProps {
   tenantId: string;
   /** Preselects the customer (the customer buttons, POS's current customer). */
   initialCustomerId?: string;
+  /** The lines to start from («كرر الطلب», seen-open-verticals-task.md, wave 3). */
+  initialLines?: Record<string, any>[];
   /** Rendered at the top of the form body (the Orders page passes its stage stepper). */
   topSlot?: React.ReactNode;
   /**
@@ -426,7 +429,7 @@ function QuickAddCustomerModal({
 }
 
 function TailoringOrderFormBody({
-  onClose: onCloseProp, tenantId, initialCustomerId, topSlot, showReceipt, onCreated,
+  onClose: onCloseProp, tenantId, initialCustomerId, initialLines, topSlot, showReceipt, onCreated,
 }: TailoringOrderFormProps) {
   const { t, i18n } = useTranslation();
   const isRtl = isRtlLang(i18n.language);
@@ -450,6 +453,8 @@ function TailoringOrderFormBody({
   const shopServices = useShopServices(isLegacyVertical ? null : tenantId);
   // The curtain calculator's hems (wave 2, furniture).
   const curtainHems = useCurtainHems(tenantId, vertical === 'furniture');
+  // The size matrix (wave 3, specialty clothing).
+  const { settings: sizeSettings } = useSizeSettings(tenantId, vertical === 'specialty_clothing');
   // Elsewhere, the shop's fabric per garment (seen-open-verticals-task.md, wave 1).
   const { defaults: garmentFabricDefaults, reference: garmentFabricReference } = useGarmentFabricDefaults(tenantId, !estimatesFabricFromMeasurements, vertical);
   const measurementUnit = useMeasurementUnit(tenantId);
@@ -521,7 +526,7 @@ function TailoringOrderFormBody({
       customerId: initialCustomerId || '',
       deliveryDate: '',
       assignedTailorId: '',
-      items: [newLine()],
+      items: initialLines && initialLines.length ? initialLines.map((l) => ({ ...newLine(), ...l })) : [newLine()],
       status: firstStageKey,
       paidAmount: 0,
       paymentMethod: 'cash',
@@ -1271,6 +1276,22 @@ function TailoringOrderFormBody({
                     ) : (
                       <>
                       <DynamicOrderItemFields index={index} fields={orderItemFields} watch={watch} setValue={setValue} />
+                      {vertical === 'specialty_clothing' && (
+                        <SizeMatrixField
+                          index={index}
+                          value={item.attributes?.size_matrix}
+                          settings={sizeSettings}
+                          onChange={(matrix, total, meters) => {
+                            setValue(`items.${index}.attributes.size_matrix` as any, matrix, { shouldDirty: true });
+                            if (total > 0) setValue(`items.${index}.quantity` as any, total, { shouldValidate: true, shouldDirty: true });
+                            // The cloth from stock follows the sizes (qty x metres each).
+                            if (meters > 0 && item.fabricId) {
+                              setValue(`items.${index}.fabricManual` as any, true, { shouldDirty: true });
+                              setValue(`items.${index}.consumedMeters` as any, meters, { shouldValidate: true, shouldDirty: true });
+                            }
+                          }}
+                        />
+                      )}
                       {vertical === 'furniture' && lineTypeOf(item) === CURTAIN_PIECE && (
                         <CurtainCalculator
                           index={index}

@@ -1,3 +1,4 @@
+import { OverdueOrdersCard } from './dashboard/OverdueOrdersCard';
 import { StatGrid } from './ui/StatGrid';
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { AutoGrid } from './ui/AutoGrid';
@@ -1716,6 +1717,9 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
           </div>
         )}
       </div>
+
+      {/* Overdue balances (seen-open-verticals-task.md, shared item 7); men's tailoring as before. */}
+      {!isLegacyVertical && hasOrdersPermission && <OverdueOrdersCard />}
 
       <div className="grid grid-cols-1 main-900:grid-cols-3 gap-6 main-640:gap-8">
         {/* Recent Orders Table */}

@@ -964,7 +964,17 @@
     "price_level_wholesale": "جملة",
     "credit_limit": "الحد الائتماني",
     "credit_limit_hint": "اختياري: أقصى دين مسموح",
-    "credit_limit_exceeded": "هذا البيع يتجاوز الحد الائتماني للعميل ({{limit}})."
+    "credit_limit_exceeded": "هذا البيع يتجاوز الحد الائتماني للعميل ({{limit}}).",
+    "org": {
+      "title": "الجهة",
+      "contact_name": "الشخص المسؤول",
+      "contact_phone": "جواله",
+      "addresses": "عناوين التسليم",
+      "address_n": "العنوان {{n}}",
+      "add_address": "عنوان",
+      "deposit_percent": "المقدم (٪)",
+      "due_days": "أيام سداد الباقي بعد التسليم"
+    }
   },
   "dashboard": {
     "above_avg": "فوق المتوسط",
@@ -1150,7 +1160,12 @@
     },
     "view_all": "عرض الكل",
     "welcome_to": "مرحباً بك في {{name}}",
-    "yes_delete": "نعم، احذف الكل"
+    "yes_delete": "نعم، احذف الكل",
+    "overdue": {
+      "title": "المتأخرات",
+      "total": "{{count}} طلب",
+      "late": "متأخر {{count}} يوم (استحق {{date}})"
+    }
   },
   "errors": {
     "all_fields_required": "يرجى إكمال جميع الحقول وإدخال كمية صالحة.",
@@ -2609,6 +2624,77 @@
       "customer": "العميل: {{name}}",
       "item": "القطعة",
       "quantity": "الكمية"
+    },
+    "sizes": {
+      "title": "المقاسات والكميات",
+      "meters_each": "الأمتار لكل مقاس",
+      "meters_of": "أمتار المقاس {{size}}",
+      "total": "{{count}} قطعة",
+      "cloth": "القماش {{meters}} م"
+    },
+    "design": {
+      "title": "اعتماد التصميم",
+      "not_sent": "ما انرسل التصميم للعميل بعد. اختر صور التصميم والشعار وأرسلها له يعتمد.",
+      "add_photos": "أضف صور التصميم والشعار للطلب أولاً (صور الطلب).",
+      "pick": "اختر الصورة للتصميم",
+      "send": "أرسل رابط الاعتماد",
+      "resend": "أعد إرسال الرابط",
+      "sent": "رابط الاعتماد جاهز للعميل",
+      "pending": "بانتظار اعتماد العميل.",
+      "approved_by": "اعتمده {{name}} — {{when}}",
+      "change_requested": "طلب {{name}} تعديلاً: {{note}}",
+      "override_reason": "سبب التجاوز (مثلاً: اعتمده بالهاتف)",
+      "override": "تجاوز الاعتماد",
+      "overridden": "تم تجاوز الاعتماد",
+      "overridden_note": "تجاوز المدير الاعتماد، والطلب يكمل.",
+      "whatsapp": "هلا، هذا تصميم الطلب رقم {{n}} من {{shop}}. تقدر تشوفه وتعتمده أو تطلب تعديل من هنا: {{link}}"
+    },
+    "deliveries": {
+      "title": "التسليمات",
+      "new": "سند تسليم جديد",
+      "left_total": "المتبقي للتسليم: {{count}} قطعة",
+      "all_delivered": "تم تسليم كل القطع.",
+      "row": "استلمه {{name}} — {{count}} قطعة",
+      "print": "اطبع سند التسليم",
+      "all_left": "كل المتبقي",
+      "of_left": "المتبقي {{count}}",
+      "over": "فيه كمية أكبر من المتبقي.",
+      "save": "سجّل التسليم ({{count}} قطعة)",
+      "saved": "تم تسجيل التسليم",
+      "print_title": "سند تسليم رقم {{number}} — الطلب {{order}}",
+      "print_received": "استلمه {{name}} — {{when}}",
+      "size": "المقاس",
+      "delivered": "المسلّم",
+      "left": "المتبقي",
+      "print_sign": "توقيع المستلم:"
+    },
+    "repeat_order": "كرر الطلب",
+    "materials": {
+      "title": "احتياج المواد قبل القص",
+      "row": "يحتاج {{needed}} — المتوفر {{available}}",
+      "short": "ناقص {{short}}",
+      "enough": "المخزون يكفي الطلب كله.",
+      "buy_short": "أمر شراء بالنقص",
+      "po_note": "نقص مواد الطلب رقم {{n}}",
+      "po_created": "انسجل أمر شراء بالنقص {{number}} — كمّل السعر والمورّد من المشتريات"
+    },
+    "people": {
+      "title": "قائمة الأشخاص",
+      "none": "ما فيه أسماء. أضف الأشخاص أو استوردهم من Excel (اختياري).",
+      "import": "استورد من Excel",
+      "template": "قالب Excel",
+      "template_file": "قائمة-الأشخاص",
+      "labels": "اطبع {{count}} ملصق",
+      "imported": "تم استيراد {{count}} شخص",
+      "import_empty": "ما لقينا أسماء في الملف. استخدم القالب: الاسم، المقاس، الاسم المطرّز، القسم.",
+      "delivered_count": "تم تسليم {{done}} من {{count}}",
+      "tick": "سُلّم لـ {{name}}",
+      "size_gaps": "المقاسات ما تطابق الطلب (أشخاص/قطع):",
+      "name": "الاسم",
+      "size": "المقاس",
+      "embroidered": "الاسم المطرّز",
+      "department": "القسم",
+      "add": "أضف"
     }
   },
   "permissions": {
@@ -4647,7 +4733,17 @@
     "curtain_hem_side": "كل جنب",
     "cm": "سم",
     "curtain_hems_save": "احفظ الحواف",
-    "curtain_hems_saved": "تم حفظ حواف الستائر"
+    "curtain_hems_saved": "تم حفظ حواف الستائر",
+    "sizes_title": "المقاسات",
+    "sizes_hint": "نظام المقاسات في الطلبات، وكم متر تاخذ القطعة من كل مقاس.",
+    "sizes_system": "نظام المقاسات",
+    "sizes_system_letters": "حروف (S…3XL)",
+    "sizes_system_numbers": "أرقام (36…56)",
+    "sizes_system_custom": "قائمتي",
+    "sizes_custom": "مقاساتك بالترتيب",
+    "sizes_meters": "الأمتار للقطعة من كل مقاس",
+    "sizes_save": "احفظ المقاسات",
+    "sizes_saved": "تم حفظ المقاسات"
   },
   "settings_page": {
     "appearance": {
@@ -6417,6 +6513,28 @@
       "amount": "المبلغ",
       "total": "الإجمالي",
       "deposit": "العربون {{percent}}٪"
-    }
+    },
+    "discount_percent": "خصم الكمية ٪"
+  },
+  "public_design": {
+    "loading": "نجهّز التصميم…",
+    "not_found": "ما لقينا هذا الرابط. تواصل مع المحل.",
+    "failed": "ما قدرنا نحفظ ردك. جرّب مرة ثانية.",
+    "title": "اعتماد تصميم الطلب رقم {{n}}",
+    "intro": "لـ {{name}}: هذا التصميم والشعار للطلب. راجعه واعتمده أو اطلب تعديل.",
+    "image": "التصميم",
+    "your_answer": "ردّك",
+    "mode": {
+      "approve": "أعتمد التصميم",
+      "request_change": "أبغى تعديل"
+    },
+    "your_name": "اسمك",
+    "change_note": "وش التعديل اللي تبغاه؟",
+    "send": {
+      "approve": "اعتمد التصميم",
+      "request_change": "أرسل طلب التعديل"
+    },
+    "change_sent": "وصل طلب التعديل. المحل بيرسل لك التصميم المعدّل.",
+    "approved": "اعتمده {{name}}. شكراً لك، المحل يبدأ الإنتاج."
   }
 }

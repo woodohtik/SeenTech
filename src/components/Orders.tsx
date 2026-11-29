@@ -1,4 +1,9 @@
 "use client";
+import { OrderPeople } from './orders/OrderPeople';
+import { MaterialsNeed } from './orders/MaterialsNeed';
+import { repeatOrderLines } from '../utils/repeatOrder';
+import { PartialDeliveries } from './orders/PartialDeliveries';
+import { DesignApproval } from './orders/DesignApproval';
 import { DeliveryReceipt } from './orders/DeliveryReceipt';
 import { OrderImageBeforeAfter } from './orders/OrderImageBeforeAfter';
 import { OrderAppointments } from './orders/OrderAppointments';
@@ -249,6 +254,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   const debouncedSearch = useDebouncedValue(search, 250);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [newOrderLines, setNewOrderLines] = useState<Record<string, any>[] | undefined>(undefined);
   const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
   // Bug report (2026-11-16): InvoiceModal used to reconstruct a fake
   // invoice straight from the order's own fields (order.items,
@@ -396,9 +402,11 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     }));
   };
 
-  const handleOpenModal = useCallback((customCustId?: string) => {
+  const handleOpenModal = useCallback((customCustId?: string, lines?: Record<string, any>[]) => {
     if (!canCreate) return;
     setNewOrderCustomerId(customCustId || undefined);
+    // «كرر الطلب» (seen-open-verticals-task.md, wave 3): the order's lines to start from.
+    setNewOrderLines(lines);
     setIsModalOpen(true);
   }, [canCreate]);
 
@@ -1732,6 +1740,31 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             {/* Appointments: fittings, visits, installation (seen-open-verticals-task.md, wave 1). */}
             {(vertical === 'womens_tailoring' || vertical === 'furniture') && (
               <OrderAppointments order={order as any} vertical={vertical} canEdit={canEdit || canCreate} customerPhone={orderPhone(order)} />
+            )}
+            {/* Specialty: the design approval link (seen-open-verticals-task.md, wave 3). */}
+            {vertical === 'specialty_clothing' && (
+              <DesignApproval order={order as any} shopName={tenant?.name || ''} customerPhone={orderPhone(order)}
+                canEdit={canEdit || canCreate} canOverride={canEdit && ['owner', 'admin', 'manager'].includes(String(currentStaff?.role || ''))} />
+            )}
+            {/* «كرر الطلب»: the same lines for the same customer (seen-open-verticals-task.md, wave 3). */}
+            {!isLegacyVertical && canCreate && repeatOrderLines((order as any).items || []).length > 0 && (
+              <button type="button" data-testid="repeat-order"
+                onClick={() => { const lines = repeatOrderLines((order as any).items || []); setSelectedOrder(null); handleOpenModal((order as any).customerId || (order as any).customer_id, lines); }}
+                className="w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-border bg-surface font-bold text-content hover:border-brand">
+                {t('orders.repeat_order')}
+              </button>
+            )}
+            {/* Specialty: what the order needs before cutting (seen-open-verticals-task.md, wave 3). */}
+            {vertical === 'specialty_clothing' && !['delivered', 'cancelled', 'ready'].includes(String((order as any).status)) && (
+              <MaterialsNeed order={order as any} tenantId={tenantId} canBuy={hasPermission('suppliers.manage') || hasPermission('inventory.edit')} />
+            )}
+            {/* Specialty: the order's people (seen-open-verticals-task.md, wave 3). */}
+            {vertical === 'specialty_clothing' && (
+              <OrderPeople order={order as any} canEdit={canEdit || canCreate} canDeliver={canEdit || hasPermission('orders.update_status')} />
+            )}
+            {/* Specialty: partial deliveries by size (seen-open-verticals-task.md, wave 3). */}
+            {vertical === 'specialty_clothing' && (
+              <PartialDeliveries order={order as any} shopName={tenant?.name || ''} canDeliver={canEdit || hasPermission('orders.update_status')} />
             )}
             {/* Furniture: the delivery receipt the customer signs (seen-open-verticals-task.md, wave 2). */}
             {vertical === 'furniture' && (
@@ -3163,6 +3196,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         onClose={handleCloseModal}
         tenantId={tenantId}
         initialCustomerId={newOrderCustomerId}
+        initialLines={newOrderLines}
         onCreated={handleOrderCreated}
         // No stage bar while creating: a new order is always at its first stage,
         // and the bar took 170px of a phone (seen-merchant-trial-test-2026-11-26.md, phase 4).

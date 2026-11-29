@@ -68,4 +68,4 @@ test('the confirmation is an alert dialog; Escape answers no; a dangerous one st
   expect(document.activeElement?.textContent).toMatch(/cancel|إلغاء/);
   fireEvent.keyDown(document, { key: 'Escape' });
   await waitFor(() => expect(answer).toBe(false));
-}, 15_000); // the dialog's animated frame loads lazily; slow under a full parallel run
+}, 30_000); // the dialog's animated frame loads lazily; slow under a full parallel run (the suite's own limit, vitest.config.ts)

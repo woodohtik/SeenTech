@@ -964,7 +964,17 @@
     "price_level_wholesale": "Wholesale",
     "credit_limit": "Credit limit",
     "credit_limit_hint": "Optional: the most they may owe",
-    "credit_limit_exceeded": "This sale goes past the customer's credit limit ({{limit}})."
+    "credit_limit_exceeded": "This sale goes past the customer's credit limit ({{limit}}).",
+    "org": {
+      "title": "Organisation",
+      "contact_name": "Contact person",
+      "contact_phone": "Their phone",
+      "addresses": "Delivery addresses",
+      "address_n": "Address {{n}}",
+      "add_address": "Address",
+      "deposit_percent": "Deposit (%)",
+      "due_days": "Days to pay the rest after delivery"
+    }
   },
   "dashboard": {
     "above_avg": "Above Average",
@@ -1150,7 +1160,12 @@
     },
     "view_all": "View All",
     "welcome_to": "Welcome to {{name}}",
-    "yes_delete": "Yes, delete all"
+    "yes_delete": "Yes, delete all",
+    "overdue": {
+      "title": "Overdue",
+      "total": "{{count}} orders",
+      "late": "{{count}} days late (due {{date}})"
+    }
   },
   "errors": {
     "all_fields_required": "Please complete all fields and enter a valid quantity.",
@@ -2609,6 +2624,77 @@
       "customer": "Customer: {{name}}",
       "item": "Piece",
       "quantity": "Qty"
+    },
+    "sizes": {
+      "title": "Sizes and quantities",
+      "meters_each": "Metres per size",
+      "meters_of": "Metres for size {{size}}",
+      "total": "{{count}} pieces",
+      "cloth": "Cloth {{meters}} m"
+    },
+    "design": {
+      "title": "Design approval",
+      "not_sent": "The design has not been sent yet. Pick the design and logo photos and send them for approval.",
+      "add_photos": "Add the design and logo photos to the order first (the order's photos).",
+      "pick": "Use this photo in the design",
+      "send": "Send the approval link",
+      "resend": "Send the link again",
+      "sent": "The approval link is ready for the customer",
+      "pending": "Waiting for the customer's approval.",
+      "approved_by": "Approved by {{name}} — {{when}}",
+      "change_requested": "{{name}} asked for a change: {{note}}",
+      "override_reason": "Reason (e.g. approved by phone)",
+      "override": "Pass it by hand",
+      "overridden": "Approval passed by hand",
+      "overridden_note": "A manager passed the approval; the order goes on.",
+      "whatsapp": "Hello, this is the design of order No. {{n}} from {{shop}}. See it and approve it, or ask for a change, here: {{link}}"
+    },
+    "deliveries": {
+      "title": "Deliveries",
+      "new": "New delivery note",
+      "left_total": "Left to deliver: {{count}} pieces",
+      "all_delivered": "Every piece is delivered.",
+      "row": "Received by {{name}} — {{count}} pieces",
+      "print": "Print the delivery note",
+      "all_left": "Everything left",
+      "of_left": "{{count}} left",
+      "over": "A quantity is more than what is left.",
+      "save": "Record the delivery ({{count}} pieces)",
+      "saved": "Delivery recorded",
+      "print_title": "Delivery note No. {{number}} — order {{order}}",
+      "print_received": "Received by {{name}} — {{when}}",
+      "size": "Size",
+      "delivered": "Delivered",
+      "left": "Left",
+      "print_sign": "Receiver's signature:"
+    },
+    "repeat_order": "Repeat the order",
+    "materials": {
+      "title": "Materials needed before cutting",
+      "row": "Needs {{needed}} — in stock {{available}}",
+      "short": "{{short}} short",
+      "enough": "The stock covers the whole order.",
+      "buy_short": "Purchase order for the shortage",
+      "po_note": "Materials short for order No. {{n}}",
+      "po_created": "Purchase order {{number}} drafted for the shortage — add the price and supplier in purchases"
+    },
+    "people": {
+      "title": "People",
+      "none": "No names yet. Add the people or import them from Excel (optional).",
+      "import": "Import from Excel",
+      "template": "Excel template",
+      "template_file": "people-list",
+      "labels": "Print {{count}} labels",
+      "imported": "{{count}} people imported",
+      "import_empty": "No names found in the file. Use the template: name, size, embroidered name, department.",
+      "delivered_count": "{{done}} of {{count}} delivered",
+      "tick": "Delivered to {{name}}",
+      "size_gaps": "Sizes do not match the order (people/pieces):",
+      "name": "Name",
+      "size": "Size",
+      "embroidered": "Embroidered name",
+      "department": "Department",
+      "add": "Add"
     }
   },
   "permissions": {
@@ -4552,7 +4638,17 @@
     "curtain_hem_side": "Each side",
     "cm": "cm",
     "curtain_hems_save": "Save the hems",
-    "curtain_hems_saved": "Curtain hems saved"
+    "curtain_hems_saved": "Curtain hems saved",
+    "sizes_title": "Sizes",
+    "sizes_hint": "The size system on orders, and how many metres a piece of each size takes.",
+    "sizes_system": "Size system",
+    "sizes_system_letters": "Letters (S…3XL)",
+    "sizes_system_numbers": "Numbers (36…56)",
+    "sizes_system_custom": "My own list",
+    "sizes_custom": "Your sizes, in order",
+    "sizes_meters": "Metres a piece of each size takes",
+    "sizes_save": "Save the sizes",
+    "sizes_saved": "Sizes saved"
   },
   "settings_page": {
     "appearance": {
@@ -6322,6 +6418,28 @@
       "amount": "Amount",
       "total": "Total",
       "deposit": "Deposit {{percent}}%"
-    }
+    },
+    "discount_percent": "Quantity discount %"
+  },
+  "public_design": {
+    "loading": "Preparing the design…",
+    "not_found": "We couldn't find this link. Contact the shop.",
+    "failed": "We couldn't save your answer. Try again.",
+    "title": "Design approval — order No. {{n}}",
+    "intro": "For {{name}}: the design and logo for the order. Review it, then approve it or ask for a change.",
+    "image": "The design",
+    "your_answer": "Your answer",
+    "mode": {
+      "approve": "Approve the design",
+      "request_change": "Ask for a change"
+    },
+    "your_name": "Your name",
+    "change_note": "What would you like changed?",
+    "send": {
+      "approve": "Approve the design",
+      "request_change": "Send the change request"
+    },
+    "change_sent": "Your change request reached the shop. They will send you the new design.",
+    "approved": "Approved by {{name}}. Thank you, the shop starts production."
   }
 }

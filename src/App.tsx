@@ -23,6 +23,16 @@ const PartnerReferrals = React.lazy(() => import('./components/public/PartnerRef
 // The customer's quote link (seen-open-verticals-task.md, shared item 3) — /q/:token
 const PublicQuote = React.lazy(() => import('./components/public/PublicQuote'));
 const QuotesPage = React.lazy(() => import('./components/quotes/QuotesPage'));
+// The design approval link (seen-open-verticals-task.md, wave 3) — /d/:token
+const PublicDesign = React.lazy(() => import('./components/public/PublicDesign'));
+const DesignRoute = () => {
+  const { token } = useParams();
+  return (
+    <React.Suspense fallback={<PageSkeleton />}>
+      <PublicDesign token={token || ''} />
+    </React.Suspense>
+  );
+};
 const QuoteRoute = () => {
   const { token } = useParams();
   return (
@@ -56,7 +66,7 @@ const MeasurementsRoute = () => {
 // AppContent لإعفاء هذه المسارات من شاشات اعتراض جلسة الموظف (تعارض جهاز،
 // قفل انتهاء الاشتراك، إعداد/دخول PIN) التي تُفحص قبل الوصول لـ<Routes>
 // إطلاقاً بلا أي شرط على المسار نفسه.
-const PUBLIC_ROUTE_PREFIXES = ['/track/', '/p/inv/', '/measurements/', '/partner/', '/privacy', '/terms', '/q/'];
+const PUBLIC_ROUTE_PREFIXES = ['/track/', '/p/inv/', '/measurements/', '/partner/', '/privacy', '/terms', '/q/', '/d/'];
 
 // توجيه تلقائي لصفحة الهبوط للزوار غير المسجلين
 const LandingRedirect = () => {
@@ -667,6 +677,7 @@ function AppContent() {
           />
           <Route path="/track/:token" element={<TrackRoute />} />
           <Route path="/q/:token" element={<QuoteRoute />} />
+          <Route path="/d/:token" element={<DesignRoute />} />
           <Route path="/measurements/:token" element={<MeasurementsRoute />} />
           <Route path="/privacy" element={<React.Suspense fallback={<PageSkeleton />}><LegalPage kind="privacy" /></React.Suspense>} />
           <Route path="/terms" element={<React.Suspense fallback={<PageSkeleton />}><LegalPage kind="terms" /></React.Suspense>} />
