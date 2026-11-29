@@ -36,7 +36,8 @@ const SPACED_DIGITS: Record<string, number> = {
   'src/components/PinLogin.tsx': 2, // new PIN, confirm PIN
   'src/components/ForcePinSetup.tsx': 2, // new PIN, confirm PIN
   'src/components/AddEmployeeModal.tsx': 1, // the employee's PIN
-  'src/components/Staff.tsx': 2, // PIN fields
+  'src/components/staff/PinSetModal.tsx': 1, // the PIN field (moved out of Staff.tsx, seen-split-large-files-task.md)
+  'src/components/staff/StaffFormModal.tsx': 1, // the new member's PIN field (moved out of Staff.tsx)
   'src/components/TwoFactorSetup.tsx': 1, // the six-digit code
   'src/components/TwoFactorChallenge.tsx': 1, // the six-digit code
   'src/components/PrinterSettings.tsx': 1, // the printer's pairing code

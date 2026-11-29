@@ -4,7 +4,7 @@
   "server.ts": 337,
   "src/components/Orders.tsx": 3110,
   "src/components/Customers.tsx": 2067,
-  "src/components/Staff.tsx": 2490,
+  "src/components/Staff.tsx": 2058,
   "src/components/Reports.tsx": 1220,
   "src/components/DashboardOwner.tsx": 1807,
   "src/components/AdminTailors.tsx": 1667,

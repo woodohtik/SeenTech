@@ -3,38 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
 import { isActiveOrder, isCompletedOrder } from '../utils/reportPhases';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Users, 
-  Plus, 
-  Trash2, 
-  Edit2, 
-  Shield, 
-  User, 
-  CheckCircle, 
-  XCircle,
-  Mail,
-  Smartphone,
-  TrendingUp,
-  Clock,
-  CheckCircle2,
-  X,
-  Zap,
-  ShoppingBag,
-  Building2,
-  Search,
-  ChevronUp,
-  ChevronDown,
-  Info,
-  Lock,
-  Key,
-  Settings,
-  AlertTriangle
-} from 'lucide-react';
+import { Users, Plus, Trash2, Edit2, Shield, User, CheckCircle, XCircle, Mail, Smartphone, TrendingUp, CheckCircle2, Zap, Building2, Search, ChevronUp, ChevronDown, Info, Lock, Key, Settings, AlertTriangle } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { handleFirestoreError, OperationType, getFriendlyErrorMessage } from '../lib/appErrors';
 import { useAuth } from '../contexts/AuthContext';
-import { Order, Staff as StaffMemberType, AuditLog, Role, Branch, PermissionKey, PermissionsMap } from '../types';
-import { Controller, useForm } from 'react-hook-form';
+import { Order, AuditLog, Role, Branch, PermissionKey, PermissionsMap } from '../types';
+import { useForm } from 'react-hook-form';
 import { SmartSelect } from './ui/SmartSelect';
 import { IconInput } from './ui/IconInput';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -51,19 +25,18 @@ import EmployeeActivityLogTab from './EmployeeActivityLog';
 import AddEmployeeModal from './AddEmployeeModal';
 import AdminTailorCommissions from './AdminTailorCommissions';
 
-import { isRtlLang, localeOf } from '../lib/direction';
+import { isRtlLang } from '../lib/direction';
 import { useConfirm } from '../contexts/ConfirmContext';
 import { explainOr } from '../lib/userFacingError';
 import { getCategoryKey } from './staff/getCategoryKey';
 import RolePermissionsModal from './staff/RolePermissionsModal';
-
-interface StaffMember extends StaffMemberType {
-  performance?: {
-    totalHandled: number;
-    completed: number;
-    active: number;
-  };
-}
+import { StaffMember } from './staff/staffMember';
+import StaffFormModal from './staff/StaffFormModal';
+import StaffDetailsModal from './staff/StaffDetailsModal';
+import DeleteRoleModal from './staff/DeleteRoleModal';
+import RoleFormModal from './staff/RoleFormModal';
+import PinSetModal from './staff/PinSetModal';
+import PinDisableModal from './staff/PinDisableModal';
 
 interface StaffProps {
   tenantId: string;
@@ -1118,117 +1091,27 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
         )}
 
         {pinDisableTarget && (
-          <div role="dialog" aria-modal="true" className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="bg-surface rounded-3xl shadow-2xl w-full max-w-sm border border-border p-6 space-y-5 text-center"
-            >
-              <div className="w-14 h-14 mx-auto rounded-full bg-[var(--seen-danger-bg)] text-danger flex items-center justify-center">
-                <AlertTriangle size={26} />
-              </div>
-              <div>
-                <h3 className="font-black text-content">{t('settings_page.staff.confirm_disable_pin_title', 'إلغاء رمز الموظف؟')}</h3>
-                <p className="text-sm text-content-muted font-bold mt-1.5 leading-relaxed">
-                  {t('settings_page.staff.confirm_disable_pin_desc', { name: pinDisableTarget.name })}
-                </p>
-              </div>
-              <div className="flex gap-3">
-                <button
-                  onClick={confirmDisablePin}
-                  disabled={pinDisableSubmitting}
-                  className="flex-1 bg-danger text-white py-3 rounded-2xl font-black text-sm hover:bg-danger/90 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  {pinDisableSubmitting ? (
-                    <span className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  ) : (
-                    t('settings_page.staff.confirm_disable_pin_confirm', 'إلغاء الرمز')
-                  )}
-                </button>
-                <button
-                  onClick={() => setPinDisableTarget(null)}
-                  className="px-5 py-3 bg-surface-muted text-content-muted rounded-2xl font-black text-sm hover:bg-surface-muted/70 transition-all"
-                >
-                  {t('common.cancel')}
-                </button>
-              </div>
-            </motion.div>
-          </div>
+          <PinDisableModal
+            t={t}
+            pinDisableTarget={pinDisableTarget}
+            confirmDisablePin={confirmDisablePin}
+            pinDisableSubmitting={pinDisableSubmitting}
+            setPinDisableTarget={setPinDisableTarget}
+          />
         )}
 
         {pinModalTarget && (
-          <div role="dialog" aria-modal="true" className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="bg-surface rounded-3xl shadow-2xl w-full max-w-sm border border-border p-6 space-y-5"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-brand/10 text-brand rounded-2xl">
-                    <Key size={20} />
-                  </div>
-                  <div>
-                    <h3 className="font-black text-content">{t('settings_page.staff.activate_pin_title', 'تفعيل رمز الموظف')}</h3>
-                    <p className="text-sm text-content-muted font-bold">{pinModalTarget.name}</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setPinModalTarget(null)}
-                  className="p-2 hover:bg-surface-muted rounded-full text-content-muted transition-colors"
-                  aria-label={t('common.close')}
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-sm font-black text-content-muted uppercase px-1">
-                  {t('settings_page.staff.pin_code_label', 'رمز الدخول (4 أرقام)')}
-                </label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={4}
-                  autoFocus
-                  value={pinModalValue}
-                  onChange={(e) => {
-                    setPinModalValue(e.target.value.replace(/\D/g, '').slice(0, 4));
-                    setPinModalError(null);
-                  }}
-                  onKeyDown={(e) => { if (e.key === 'Enter') confirmActivatePin(); }}
-                  placeholder="••••"
-                  dir="ltr"
-                  className="w-full px-4 py-3 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-black text-2xl text-center tracking-[0.5em] text-content"
-                />
-                {pinModalError && (
-                  <p className="text-sm font-bold text-danger px-1">{pinModalError}</p>
-                )}
-              </div>
-
-              <div className="flex gap-3">
-                <button
-                  onClick={confirmActivatePin}
-                  disabled={pinModalSubmitting || pinModalValue.length !== 4}
-                  className="flex-1 bg-brand text-white py-3 rounded-2xl font-black text-sm hover:bg-brand/90 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  {pinModalSubmitting ? (
-                    <span className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  ) : (
-                    t('settings_page.staff.activate_pin_confirm', 'تفعيل الرمز')
-                  )}
-                </button>
-                <button
-                  onClick={() => setPinModalTarget(null)}
-                  className="px-5 py-3 bg-surface-muted text-content-muted rounded-2xl font-black text-sm hover:bg-surface-muted/70 transition-all"
-                >
-                  {t('common.cancel')}
-                </button>
-              </div>
-            </motion.div>
-          </div>
+          <PinSetModal
+            t={t}
+            pinModalTarget={pinModalTarget}
+            setPinModalTarget={setPinModalTarget}
+            pinModalValue={pinModalValue}
+            setPinModalValue={setPinModalValue}
+            setPinModalError={setPinModalError}
+            confirmActivatePin={confirmActivatePin}
+            pinModalError={pinModalError}
+            pinModalSubmitting={pinModalSubmitting}
+          />
         )}
 
         {toast && (
@@ -2097,121 +1980,29 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
           {/* Create/Edit Role Modal */}
           <AnimatePresence>
             {(showCreateRole || editingRole) && (
-              <div role="dialog" aria-modal="true" className="fixed inset-0 z-[150] flex items-center justify-center p-4 main-640:p-6">
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onClick={() => {
-                    setShowCreateRole(false);
-                    setEditingRole(null);
-                    setNewRoleName('');
-                    setNewRoleDesc('');
-                  }}
-                  className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-                />
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                  className="relative w-full max-w-md max-h-[90vh] overflow-y-auto bg-surface rounded-3xl shadow-2xl border border-border p-8"
-                >
-                  <div className="flex items-center justify-between mb-8">
-                    <h3 className="text-xl font-black text-content">
-                      {editingRole ? t('settings_page.staff.permissions.edit_role') : t('settings_page.staff.permissions.add_custom_role')}
-                    </h3>
-                    <button 
-                      onClick={() => {
-                        setShowCreateRole(false);
-                        setEditingRole(null);
-                        setNewRoleName('');
-                        setNewRoleDesc('');
-                      }}
-                      className="p-2 hover:bg-surface-muted rounded-xl transition-all"
-                      aria-label={t('common.close')}
-                    >
-                      <X size={20} className="text-content-muted" />
-                    </button>
-                  </div>
-
-                  <form onSubmit={editingRole ? handleUpdateRole : handleCreateRole} className="space-y-6">
-                    <div className="space-y-2">
-                      <label className="text-sm font-black text-content-muted uppercase mr-2">{t('settings_page.staff.permissions.role_name')}</label>
-                      <input 
-                        type="text"
-                        value={newRoleName}
-                        onChange={(e) => setNewRoleName(e.target.value)}
-                        className="w-full bg-surface border border-border rounded-xl p-4 outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-content"
-                        placeholder={t('settings_page.staff.permissions.role_name_example')}
-                        required
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="text-sm font-black text-content-muted uppercase mr-2">{t('settings_page.staff.permissions.role_desc')}</label>
-                      <textarea 
-                        value={newRoleDesc}
-                        onChange={(e) => setNewRoleDesc(e.target.value)}
-                        className="w-full bg-surface border border-border rounded-xl p-4 outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold h-24 resize-none text-content"
-                        placeholder={t('settings_page.staff.permissions.role_desc_placeholder')}
-                      />
-                    </div>
-
-                    <button 
-                      type="submit"
-                      disabled={isSavingPermissions || !newRoleName}
-                      className="w-full bg-brand text-white py-4 rounded-2xl font-black hover:bg-brand/90 shadow-xl shadow-brand/10 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
-                    >
-                      {isSavingPermissions ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Plus size={20} />}
-                      <span>{editingRole ? t('settings_page.staff.permissions.save_changes') : t('settings_page.staff.permissions.create_role')}</span>
-                    </button>
-                  </form>
-                </motion.div>
-              </div>
+              <RoleFormModal
+                setShowCreateRole={setShowCreateRole}
+                setEditingRole={setEditingRole}
+                setNewRoleName={setNewRoleName}
+                setNewRoleDesc={setNewRoleDesc}
+                editingRole={editingRole}
+                t={t}
+                handleUpdateRole={handleUpdateRole}
+                handleCreateRole={handleCreateRole}
+                newRoleName={newRoleName}
+                newRoleDesc={newRoleDesc}
+                isSavingPermissions={isSavingPermissions}
+              />
             )}
 
             {roleToDelete && (
-              <div role="dialog" aria-modal="true" className="fixed inset-0 z-[150] flex items-center justify-center p-4 main-640:p-6">
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onClick={() => !isSavingPermissions && setRoleToDelete(null)}
-                  className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-                />
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                  className="relative w-full max-w-sm max-h-[92dvh] overflow-y-auto bg-surface rounded-3xl shadow-2xl border border-border p-5 main-640:p-8"
-                >
-                  <div className="w-20 h-20 bg-danger/10 rounded-full flex items-center justify-center mb-6 mx-auto">
-                    <Trash2 size={32} className="text-danger" />
-                  </div>
-                  
-                  <h3 className="text-xl font-black text-content text-center mb-2">{t('settings_page.staff.permissions.confirm_delete_title')}</h3>
-                  <p className="text-sm font-bold text-content-muted text-center mb-8 leading-relaxed">
-                    {t('settings_page.staff.permissions.confirm_delete_desc', { name: roleToDelete.name })}
-                  </p>
-
-                  <div className="flex gap-3">
-                    <button
-                      onClick={() => setRoleToDelete(null)}
-                      disabled={isSavingPermissions}
-                      className="flex-1 px-4 py-3 rounded-2xl font-black text-sm text-content-muted bg-surface-muted hover:bg-border transition-all disabled:opacity-50"
-                    >
-                      {t('settings_page.staff.permissions.cancel')}
-                    </button>
-                    <button
-                      onClick={executeDeleteRole}
-                      disabled={isSavingPermissions}
-                      className="flex-1 px-4 py-3 rounded-2xl font-black text-sm text-white bg-danger hover:bg-danger/90 transition-all shadow-xl shadow-danger/20 disabled:opacity-50 flex items-center justify-center"
-                    >
-                      {isSavingPermissions ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : t('settings_page.staff.permissions.confirm_delete')}
-                    </button>
-                  </div>
-                </motion.div>
-              </div>
+              <DeleteRoleModal
+                isSavingPermissions={isSavingPermissions}
+                setRoleToDelete={setRoleToDelete}
+                t={t}
+                roleToDelete={roleToDelete}
+                executeDeleteRole={executeDeleteRole}
+              />
             )}
           </AnimatePresence>
         </div>
@@ -2220,90 +2011,13 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
       {/* Details Modal */}
       <AnimatePresence>
         {selectedStaffForDetails && (
-          <div role="dialog" aria-modal="true" className="fixed inset-0 z-[150] flex items-center justify-center p-4 main-640:p-6">
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedStaffForDetails(null)}
-              className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-            />
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-surface rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden relative z-10 max-h-[90vh] flex flex-col border border-border"
-            >
-              <div className="p-6 border-b border-border flex justify-between items-center bg-surface-muted">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-surface shadow-sm flex items-center justify-center text-brand font-black text-xl">
-                    {selectedStaffForDetails.name.charAt(0)}
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-black text-content">{selectedStaffForDetails.name}</h2>
-                    <p className="text-sm font-bold text-content-muted uppercase">
-                      {roles.find(r => r.roleKey === selectedStaffForDetails.role)?.name || selectedStaffForDetails.role}
-                    </p>
-                  </div>
-                </div>
-                <button onClick={() => setSelectedStaffForDetails(null)} className="p-2 hover:bg-surface rounded-full transition-colors shadow-sm">
-                  <X size={24} className="text-content-muted" />
-                </button>
-              </div>
-              
-              <div className="p-4 main-640:p-8 overflow-y-auto space-y-6">
-                <div className="grid grid-cols-1 main-640:grid-cols-3 gap-4">
-                  <div className="bg-surface-muted p-4 rounded-2xl text-center">
-                    <p className="text-sm text-content-muted font-black uppercase mb-1">{t('staff.total_tasks')}</p>
-                    <p className="text-2xl font-black text-content">{selectedStaffForDetails.performance?.totalHandled}</p>
-                  </div>
-                  <div className="bg-brand/10 p-4 rounded-2xl text-center">
-                    <p className="text-sm text-brand font-black uppercase mb-1">{t('staff.in_progress')}</p>
-                    <p className="text-2xl font-black text-brand">{selectedStaffForDetails.performance?.active}</p>
-                  </div>
-                  <div className="bg-success/5 p-4 rounded-2xl text-center">
-                    <p className="text-sm text-success font-black uppercase mb-1">{t('staff.completed_tasks')}</p>
-                    <p className="text-2xl font-black text-success">{selectedStaffForDetails.performance?.completed}</p>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <h3 className="font-black text-content flex items-center gap-2">
-                    <Clock size={18} className="text-brand" />
-                    {t('staff.recent_handled_orders')}
-                  </h3>
-                  <div className="space-y-3">
-                    {orders
-                      .filter(order => order.history?.some(h => h.updatedBy === selectedStaffForDetails.name || h.updatedBy === selectedStaffForDetails.email))
-                      .sort((a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime())
-                      .slice(0, 10)
-                      .map(order => (
-                        <div key={order.id} className="flex items-center justify-between p-4 bg-surface-muted rounded-2xl border border-border">
-                          <div className="flex items-center gap-4">
-                            <div className="w-10 h-10 rounded-xl bg-surface flex items-center justify-center text-content-muted">
-                              <ShoppingBag size={20} />
-                            </div>
-                            <div>
-                              <p className="font-bold text-content">{t('staff.order_number', { number: order.orderNumber })}</p>
-                              <p className="text-sm text-content-muted font-bold">{new Date(order.updatedAt || '').toLocaleDateString(localeOf())}</p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <span className={cn(
-                              "text-sm font-black px-3 py-1 rounded-full uppercase",
-                              order.status === 'delivered' ? "bg-[var(--seen-success-bg)] text-success" :
-                              order.status === 'ready' ? "bg-info/10 text-info" : "bg-[var(--seen-warning-bg)] text-warning"
-                            )}>
-                              {t(`common.status_${order.status}`, order.status)}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
+          <StaffDetailsModal
+            setSelectedStaffForDetails={setSelectedStaffForDetails}
+            selectedStaffForDetails={selectedStaffForDetails}
+            roles={roles}
+            t={t}
+            orders={orders}
+          />
         )}
       </AnimatePresence>
 
@@ -2323,166 +2037,20 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
       {/* Modal */}
       <AnimatePresence>
         {isModalOpen && (
-          <div role="dialog" aria-modal="true" className="fixed inset-0 z-[150] flex items-center justify-center p-4 main-640:p-6">
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsModalOpen(false)}
-              className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-            />
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-surface rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto relative z-10 border border-border"
-            >
-              <div className="p-6 border-b border-border flex justify-between items-center bg-surface-muted">
-                <h2 className="text-xl font-black text-content">
-                  {t('staff.edit_employee_title')}
-                </h2>
-                <button onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-surface rounded-full transition-colors shadow-sm">
-                  <X size={24} className="text-content-muted" />
-                </button>
-              </div>
-              <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="p-8 space-y-6">
-                <div className="space-y-2">
-                  <label className="text-sm font-black text-content-muted uppercase">{t('common.full_name')}</label>
-                  <div className="relative">
-                    <User className="absolute right-4 top-1/2 -translate-y-1/2 text-content-muted" size={20} />
-                    <input 
-                      {...register('name')}
-                      className={cn(
-                        "w-full bg-surface border border-border rounded-xl py-4 pl-4 pr-12 outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-content",
-                        errors.name && "ring-2 ring-danger border-danger"
-                      )}
-                    />
-                  </div>
-                  {errors.name && <p className="text-sm text-danger font-bold">{errors.name.message}</p>}
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-black text-content-muted uppercase">{t('staff.job_role')}</label>
-                  <Controller
-                    name="role"
-                    control={control}
-                    render={({ field }) => (
-                      <SmartSelect 
-                        {...field}
-                        className="w-full"
-                        options={activeRoles.map(role => ({ value: role.roleKey, label: role.name }))}
-                      />
-                    )}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-black text-content-muted uppercase">{t('common.branch')}</label>
-                  <Controller
-                    name="branchId"
-                    control={control}
-                    render={({ field }) => (
-                      <SmartSelect 
-                        {...field}
-                        className={cn("w-full", errors.branchId && "ring-2 ring-danger")}
-                        options={[
-                          { value: '', label: t('staff.select_branch_placeholder') },
-                          ...branches.map(branch => ({ value: branch.id, label: branch.name }))
-                        ]}
-                      />
-                    )}
-                  />
-                  {errors.branchId && <p className="text-sm text-danger font-bold">{errors.branchId.message}</p>}
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-black text-content-muted uppercase">{t('common.email')}</label>
-                  <div className="relative">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-content-muted" size={20} />
-                    <input 
-                      {...register('email')}
-                      className={cn(
-                        "w-full bg-surface border border-border rounded-xl py-4 pr-4 pl-12 outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-content text-left",
-                        errors.email && "ring-2 ring-danger border-danger"
-                      )}
-                      dir="ltr"
-                    />
-                  </div>
-                  {errors.email && <p className="text-sm text-danger font-bold">{errors.email.message}</p>}
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-black text-content-muted uppercase">{t('onboarding.fields.phone')}</label>
-                  <div className="relative">
-                    <Smartphone className="absolute left-4 top-1/2 -translate-y-1/2 text-content-muted" size={20} />
-                    <input 
-                      {...register('phone')}
-                      className={cn(
-                        "w-full bg-surface border border-border rounded-xl py-4 pr-4 pl-12 outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-content text-left",
-                        errors.phone && "ring-2 ring-danger border-danger"
-                      )}
-                      dir="ltr"
-                    />
-                  </div>
-                  {errors.phone && <p className="text-sm text-danger font-bold">{errors.phone.message}</p>}
-                </div>
-                {/* Enable PIN Flag */}
-                <div className="flex items-center gap-3 p-4 bg-brand/5 rounded-2xl border border-brand/10">
-                  <input
-                    type="checkbox"
-                    id="enablePin"
-                    {...register('enablePin')}
-                    className="w-5 h-5 text-brand border-border rounded focus:ring-brand"
-                  />
-                  <div className="flex-1">
-                    <label htmlFor="enablePin" className="font-bold text-content block cursor-pointer">
-                      {t('staff.force_pin.enable_toggle')}
-                    </label>
-                    <p className="text-sm text-content-muted">{t('staff.pin_login_hint')}</p>
-                  </div>
-                </div>
-
-                {enablePin && (
-                  <div className="space-y-2">
-                    <label className="text-sm font-black text-content-muted uppercase">{t('staff.pin_field_label')}</label>
-                    <div className="relative">
-                      <Shield className="absolute right-4 top-1/2 -translate-y-1/2 text-content-muted" size={20} />
-                      <input 
-                        {...register('pin')}
-                        type="password"
-                        maxLength={4}
-                        placeholder="****"
-                        className={cn(
-                          "w-full bg-surface border border-border rounded-xl py-4 px-12 outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-center tracking-[0.5em] text-content",
-                          errors.pin && "ring-2 ring-danger border-danger"
-                        )}
-                      />
-                    </div>
-                    {errors.pin && <p className="text-sm text-danger font-bold">{errors.pin.message}</p>}
-                    <p className="text-sm text-brand font-bold mt-2">{t('staff.pin_leave_empty_hint')}</p>
-                  </div>
-                )}
-
-                {/* isTest Flag */}
-                <div className="flex items-center gap-3 p-4 bg-warning/10 rounded-2xl border border-warning/20">
-                  <input
-                    type="checkbox"
-                    id="isTest"
-                    {...register('isTest')}
-                    className="w-5 h-5 text-brand border-border rounded focus:ring-brand"
-                  />
-                  <label htmlFor="isTest" className="text-sm font-bold text-warning flex items-center gap-2">
-                    <Zap size={16} />
-                    {t('common.test_data')}
-                  </label>
-                </div>
-
-                <button 
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full bg-brand text-white py-4 rounded-2xl font-black hover:bg-brand/90 shadow-xl shadow-brand/10 transition-all hover:scale-105 active:scale-95 mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? t('common.saving') : t('procurement.save_changes')}
-                </button>
-              </form>
-            </motion.div>
-          </div>
+          <StaffFormModal
+            setIsModalOpen={setIsModalOpen}
+            t={t}
+            handleSubmit={handleSubmit}
+            onSubmit={onSubmit}
+            onInvalid={onInvalid}
+            register={register}
+            errors={errors}
+            control={control}
+            activeRoles={activeRoles}
+            branches={branches}
+            enablePin={enablePin}
+            isSubmitting={isSubmitting}
+          />
         )}
       </AnimatePresence>
     </div>
