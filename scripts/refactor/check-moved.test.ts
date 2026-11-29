@@ -27,3 +27,13 @@ describe('check-moved', () => {
     expect(r.added).toEqual([]);
   });
 });
+
+describe('check-moved: what counts as an import line', () => {
+  it('a name inside a multi-line import list, renamed or a type', async () => {
+    const { isImportExport } = await import('./check-moved.mjs');
+    expect(isImportExport('Layout as LayoutIcon,')).toBe(true);
+    expect(isImportExport('type GeneratedRow,')).toBe(true);
+    expect(isImportExport('Package,')).toBe(true);
+    expect(isImportExport('save();')).toBe(false);
+  });
+});

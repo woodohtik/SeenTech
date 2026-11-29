@@ -63,7 +63,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (!args.length) {
     // Untracked new files count as added: the moved code usually lands in one.
     const untracked = execFileSync('git', ['ls-files', '--others', '--exclude-standard', 'src', 'server.ts'], { encoding: 'utf8' }).split('\n').filter(Boolean);
-    for (const f of untracked) text += '\n' + asAdded(f);
+    // Only new source files: a stray untracked test or note is not part of a split.
+    const fresh = untracked.filter((f) => /\.(ts|tsx)$/.test(f) && !/\.test\.(ts|tsx)$/.test(f));
+    if (fresh.length) console.log(`new files counted: ${fresh.join(', ')}`);
+    for (const f of fresh) text += '\n' + asAdded(f);
   }
   const parsed = parseDiff(text);
   const { lost, fresh } = unmatched(parsed);
