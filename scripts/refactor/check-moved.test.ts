@@ -37,3 +37,12 @@ describe('check-moved: what counts as an import line', () => {
     expect(isImportExport('save();')).toBe(false);
   });
 });
+
+describe('check-moved: a dynamic import whose path was re-pointed', () => {
+  it('counts as an import line, like a static import', async () => {
+    const { isImportExport } = await import('./check-moved.mjs');
+    expect(isImportExport('const { supabaseAdmin } = await import("./src/server/supabase-admin.ts");')).toBe(true);
+    expect(isImportExport('const { supabaseAdmin } = await import("../supabase-admin.ts");')).toBe(true);
+    expect(isImportExport('const x = await fetchThing();')).toBe(false);
+  });
+});
