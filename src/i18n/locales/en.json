@@ -964,7 +964,17 @@
     "price_level_wholesale": "Wholesale",
     "credit_limit": "Credit limit",
     "credit_limit_hint": "Optional: the most they may owe",
-    "credit_limit_exceeded": "This sale goes past the customer's credit limit ({{limit}})."
+    "credit_limit_exceeded": "This sale goes past the customer's credit limit ({{limit}}).",
+    "org": {
+      "title": "Organisation",
+      "contact_name": "Contact person",
+      "contact_phone": "Their phone",
+      "addresses": "Delivery addresses",
+      "address_n": "Address {{n}}",
+      "add_address": "Address",
+      "deposit_percent": "Deposit (%)",
+      "due_days": "Days to pay the rest after delivery"
+    }
   },
   "dashboard": {
     "above_avg": "Above Average",
@@ -1150,7 +1160,12 @@
     },
     "view_all": "View All",
     "welcome_to": "Welcome to {{name}}",
-    "yes_delete": "Yes, delete all"
+    "yes_delete": "Yes, delete all",
+    "overdue": {
+      "title": "Overdue",
+      "total": "{{count}} orders",
+      "late": "{{count}} days late (due {{date}})"
+    }
   },
   "errors": {
     "all_fields_required": "Please complete all fields and enter a valid quantity.",

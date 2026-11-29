@@ -964,7 +964,17 @@
     "price_level_wholesale": "ہول سیل",
     "credit_limit": "ادھار کی حد",
     "credit_limit_hint": "اختیاری: زیادہ سے زیادہ ادھار",
-    "credit_limit_exceeded": "یہ فروخت گاہک کی ادھار کی حد ({{limit}}) سے زیادہ ہے۔"
+    "credit_limit_exceeded": "یہ فروخت گاہک کی ادھار کی حد ({{limit}}) سے زیادہ ہے۔",
+    "org": {
+      "title": "ادارہ",
+      "contact_name": "رابطہ شخص",
+      "contact_phone": "ان کا فون",
+      "addresses": "ڈیلیوری پتے",
+      "address_n": "پتہ {{n}}",
+      "add_address": "پتہ",
+      "deposit_percent": "پیشگی (%)",
+      "due_days": "ڈیلیوری کے بعد بقیہ ادائیگی کے دن"
+    }
   },
   "dashboard": {
     "above_avg": "اوسط سے زیادہ",
@@ -1150,7 +1160,12 @@
     },
     "view_all": "سب دیکھیں",
     "welcome_to": "{{name}} میں خوش آمدید",
-    "yes_delete": "ہاں، سب حذف کریں"
+    "yes_delete": "ہاں، سب حذف کریں",
+    "overdue": {
+      "title": "واجب الادا",
+      "total": "{{count}} آرڈر",
+      "late": "{{count}} دن تاخیر ({{date}} کو واجب)"
+    }
   },
   "errors": {
     "all_fields_required": "براہِ کرم تمام خانے مکمل کریں اور درست مقدار درج کریں۔",

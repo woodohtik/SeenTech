@@ -39,6 +39,12 @@ export const customerSchema = z.object({
   // A fabric store's price level and credit limit (seen-open-verticals-task.md, wave 1).
   priceLevel: z.enum(['retail', 'wholesale']).optional().default('retail'),
   creditLimit: z.union([z.literal(''), z.coerce.number().min(0)]).optional().nullable(),
+  // An organisation customer (seen-open-verticals-task.md, wave 3).
+  contactName: z.string().max(120).optional().nullable(),
+  contactPhone: z.string().max(30).optional().nullable(),
+  deliveryAddresses: z.array(z.string().max(200)).max(5).optional(),
+  paymentDepositPercent: z.union([z.literal(''), z.coerce.number().min(0).max(100)]).optional().nullable(),
+  paymentDueDays: z.union([z.literal(''), z.coerce.number().int().min(0).max(365)]).optional().nullable(),
   address: z.string().optional(),
   city: z.string().optional(),
   latitude: z.number().optional(),

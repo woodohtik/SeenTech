@@ -1,3 +1,4 @@
+import { CustomerOrgFields } from './customers/CustomerOrgFields';
 import { CustomerPriceLevelFields } from './customers/CustomerPriceLevelFields';
 import { canSeeMeasurements } from '../utils/measurementPrivacy';
 import { MeasurementSelector } from './measurements/MeasurementSelector';
@@ -218,6 +219,11 @@ export default function Customers({ tenantId }: CustomersProps) {
       isB2B: false,
       priceLevel: 'retail',
       creditLimit: '',
+      contactName: '',
+      contactPhone: '',
+      deliveryAddresses: [],
+      paymentDepositPercent: '',
+      paymentDueDays: '',
       address: '',
       city: '',
       measurements: {
@@ -268,6 +274,11 @@ export default function Customers({ tenantId }: CustomersProps) {
         isB2B: !!c.company_name,
         priceLevel: c.price_level === 'wholesale' ? 'wholesale' : 'retail',
         creditLimit: c.credit_limit == null ? '' : Number(c.credit_limit),
+        contactName: c.contact_name || '',
+        contactPhone: c.contact_phone || '',
+        deliveryAddresses: c.delivery_addresses || [],
+        paymentDepositPercent: c.payment_deposit_percent ? Number(c.payment_deposit_percent) : '',
+        paymentDueDays: c.payment_due_days ? Number(c.payment_due_days) : '',
         companyName: c.company_name,
         trn: c.vat_number,
         createdAt: c.created_at,
@@ -415,8 +426,13 @@ export default function Customers({ tenantId }: CustomersProps) {
       isTest, 
       priceLevel,
       creditLimit,
+      contactName,
+      contactPhone,
+      deliveryAddresses,
+      paymentDepositPercent,
+      paymentDueDays,
       ...restData 
-    } = data;
+    } = data as any;
 
     // Nest the geographical data inside styles so we don't need a DB migration
     const updatedStyles = {
@@ -442,6 +458,11 @@ export default function Customers({ tenantId }: CustomersProps) {
       // A fabric store's price level and credit limit (seen-open-verticals-task.md, wave 1).
       price_level: priceLevel === 'wholesale' ? 'wholesale' : 'retail',
       credit_limit: Number(creditLimit) > 0 ? Number(creditLimit) : null,
+      contact_name: (contactName || '').trim() || null,
+      contact_phone: (contactPhone || '').trim() || null,
+      delivery_addresses: ((deliveryAddresses || []) as string[]).map((a) => a.trim()).filter(Boolean).slice(0, 5),
+      payment_deposit_percent: Number(paymentDepositPercent) > 0 ? Number(paymentDepositPercent) : 0,
+      payment_due_days: Number(paymentDueDays) > 0 ? Math.floor(Number(paymentDueDays)) : 0,
     };
 
     if (!editingCustomer) {
@@ -504,6 +525,11 @@ export default function Customers({ tenantId }: CustomersProps) {
       isTest: customer.isTest || false,
       priceLevel: ((customer as any).priceLevel === 'wholesale' ? 'wholesale' : 'retail') as 'retail' | 'wholesale',
       creditLimit: (customer as any).creditLimit ?? '',
+      contactName: (customer as any).contactName ?? '',
+      contactPhone: (customer as any).contactPhone ?? '',
+      deliveryAddresses: (customer as any).deliveryAddresses ?? [],
+      paymentDepositPercent: (customer as any).paymentDepositPercent ?? '',
+      paymentDueDays: (customer as any).paymentDueDays ?? '',
     };
     
     reset(formData);
@@ -1957,6 +1983,25 @@ export default function Customers({ tenantId }: CustomersProps) {
                 </div>
 
                 </>
+                )}
+
+                {vertical === 'specialty_clothing' && (
+                  <div className="mt-8 pt-8 border-t border-border">
+                    <CustomerOrgFields
+                      value={{
+                        contactName: (watch('contactName' as any) as string) || '', contactPhone: (watch('contactPhone' as any) as string) || '',
+                        deliveryAddresses: (watch('deliveryAddresses' as any) as string[]) || [],
+                        depositPercent: (watch('paymentDepositPercent' as any) as number | '') ?? '', dueDays: (watch('paymentDueDays' as any) as number | '') ?? '',
+                      }}
+                      onChange={(next) => {
+                        if (next.contactName !== undefined) setValue('contactName' as any, next.contactName as any, { shouldDirty: true });
+                        if (next.contactPhone !== undefined) setValue('contactPhone' as any, next.contactPhone as any, { shouldDirty: true });
+                        if (next.deliveryAddresses !== undefined) setValue('deliveryAddresses' as any, next.deliveryAddresses as any, { shouldDirty: true });
+                        if (next.depositPercent !== undefined) setValue('paymentDepositPercent' as any, next.depositPercent as any, { shouldDirty: true });
+                        if (next.dueDays !== undefined) setValue('paymentDueDays' as any, next.dueDays as any, { shouldDirty: true });
+                      }}
+                    />
+                  </div>
                 )}
 
                 {vertical === 'fabric_store' && (

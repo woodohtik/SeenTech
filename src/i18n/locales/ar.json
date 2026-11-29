@@ -964,7 +964,17 @@
     "price_level_wholesale": "جملة",
     "credit_limit": "الحد الائتماني",
     "credit_limit_hint": "اختياري: أقصى دين مسموح",
-    "credit_limit_exceeded": "هذا البيع يتجاوز الحد الائتماني للعميل ({{limit}})."
+    "credit_limit_exceeded": "هذا البيع يتجاوز الحد الائتماني للعميل ({{limit}}).",
+    "org": {
+      "title": "الجهة",
+      "contact_name": "الشخص المسؤول",
+      "contact_phone": "جواله",
+      "addresses": "عناوين التسليم",
+      "address_n": "العنوان {{n}}",
+      "add_address": "عنوان",
+      "deposit_percent": "المقدم (٪)",
+      "due_days": "أيام سداد الباقي بعد التسليم"
+    }
   },
   "dashboard": {
     "above_avg": "فوق المتوسط",
@@ -1150,7 +1160,12 @@
     },
     "view_all": "عرض الكل",
     "welcome_to": "مرحباً بك في {{name}}",
-    "yes_delete": "نعم، احذف الكل"
+    "yes_delete": "نعم، احذف الكل",
+    "overdue": {
+      "title": "المتأخرات",
+      "total": "{{count}} طلب",
+      "late": "متأخر {{count}} يوم (استحق {{date}})"
+    }
   },
   "errors": {
     "all_fields_required": "يرجى إكمال جميع الحقول وإدخال كمية صالحة.",
