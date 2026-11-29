@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 const norm = (line) => line.trim();
 const isTrivial = (l) => l === '' || /^[{}()[\];,]*$/.test(l) || l.startsWith('//') || l.startsWith('*') || l.startsWith('/*');
-export const isImportExport = (l) => /^(import\b|export\b|} from ['"])/.test(l) || /^\w+,?$/.test(l);
+export const isImportExport = (l) => /^(import\b|export\b|} from ['"])/.test(l) || /^(type\s+)?\w+(\s+as\s+\w+)?,?$/.test(l);
 
 /** Parse `git diff -U0` text into removed and added lines (normalised, non-trivial). */
 export function parseDiff(text) {
