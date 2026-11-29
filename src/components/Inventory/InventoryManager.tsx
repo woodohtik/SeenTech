@@ -1,13 +1,11 @@
 import { StockRollsDialog } from './StockRollsDialog';
 import { PrintLabelsDialog } from './PrintLabelsDialog';
-import { ConvertToRemnantDialog, remnantAgeDays } from './ConvertToRemnantDialog';
+import { ConvertToRemnantDialog } from './ConvertToRemnantDialog';
 import { StatGrid } from '../ui/StatGrid';
-import { VariantThumbs } from './VariantThumbs';
-import { PriceDisplay } from '../PriceDisplay';
 import React, { useState, useEffect, useMemo } from "react";
 import { StatCard } from '../ui/StatCard';
 import { PageHeader } from '../ui/PageHeader';
-import { Package, Plus, Search, Filter, Trash2, Edit2, ArrowRightLeft, AlertCircle, ChevronDown, ChevronRight, Warehouse, Store, Barcode, Tag, Layers, MoreVertical, CheckCircle2, AlertTriangle, X, Shirt, Maximize2, Archive, Scale, Layout as LayoutIcon, ClipboardList, Upload, Scissors } from "lucide-react";
+import { Package, Plus, Search, Filter, Trash2, ArrowRightLeft, AlertCircle, ChevronRight, Warehouse, Store, Barcode, Layers, AlertTriangle, X, Maximize2, Archive, Layout as LayoutIcon, Upload } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase/client";
 import { handleFirestoreError, OperationType } from "../../lib/appErrors";
@@ -38,15 +36,13 @@ import Select from "../ui/SmartSelect";
 import { useToast } from "../../contexts/ToastContext";
 import { decodeInventoryDescription } from "../../utils/b2bHelper";
 import { fuzzyIncludes } from "../../utils/fuzzySearch";
-import { Menu, Transition } from "@headlessui/react";
-import { Fragment } from "react";
 import { useRealtimeSync } from "../../hooks/useRealtimeSync";
 import { useCallback } from "react";
 import { useRouter, useRefreshCounter } from "../../hooks/useRouter";
 
 import StockTransferWorkflow from "./StockTransferWorkflow";
 import { InventoryAdjustment } from "./InventoryAdjustment";
-import { formatSmartStockDisplay, getUnitLabel } from "../../utils/fabricUomConverter";
+import { getUnitLabel } from "../../utils/fabricUomConverter";
 import { useVerticalConfig } from "../../hooks/useVerticalConfig";
 import { useTenantCategoryPicker, ADD_NEW_CATEGORY_VALUE } from "../../hooks/useTenantCategoryPicker";
 import { LEGACY_INVENTORY_CATEGORY_SEED } from "../../services/categoryService";
@@ -61,6 +57,9 @@ import ManualConversionModal from './ManualConversionModal';
 import ProductImportModal from './ProductImportModal';
 import InventoryReports from './InventoryReports';
 import EditItemModal from './EditItemModal';
+import InventoryBulkActionBar from './InventoryBulkActionBar';
+import InventoryCatalogTable from './InventoryCatalogTable';
+import InventoryCatalogCards from './InventoryCatalogCards';
 
 interface InventoryManagerProps {
   tenantId: string;
@@ -722,876 +721,58 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
             </div>
 
             {/* Mobile View: Cards */}
-            <div className="main-900:hidden divide-y divide-border">
-              {pagedItems.map((item) => {
-                const totalStock = getTotalStock(item.id);
-                const isLow = totalStock <= item.minThreshold;
-                const isExpanded = expandedItem === item.id;
-
-                return (
-                  <div key={item.id} className="p-4 space-y-4">
-                    <div
-                      className="flex items-center justify-between cursor-pointer"
-                      onClick={() =>
-                        setExpandedItem(isExpanded ? null : item.id)
-                      }
-                    >
-                      <div className="flex items-center gap-3">
-                        {/* A 48px target: the whole box toggles the checkbox (seen-responsive-layout-task.md Phase 5). */}
-                        <label onClick={(e) => e.stopPropagation()} className="flex items-center justify-center min-w-12 min-h-12 -m-3.5 p-3.5 cursor-pointer">
-                          <input aria-label={t('common.select')}
-                            type="checkbox"
-                            checked={selectedItemIds.includes(item.id)}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setSelectedItemIds([...selectedItemIds, item.id]);
-                              } else {
-                                setSelectedItemIds(selectedItemIds.filter(id => id !== item.id));
-                              }
-                            }}
-                            className="rounded border-border text-brand focus:ring-brand w-5 h-5 cursor-pointer"
-                          />
-                        </label>
-                        <div className="p-1 bg-surface border border-border rounded-xl w-14 h-14 flex items-center justify-center shrink-0 shadow-sm">
-                          {item.mainImage ? (
-                            <img
-                              src={item.mainImage}
-                              alt={item.name}
-                              className="w-full h-full object-cover rounded-lg"
-                              referrerPolicy="no-referrer"
-                            />
-                          ) : (
-                            <Package className="text-content-muted" size={24} />
-                          )}
-                        </div>
-                        <div>
-                          <p className="font-black text-content flex items-center gap-1.5">
-                            {item.name}
-                            {(tenantVariantsByItem[item.id]?.length ?? 0) > 0 && (
-                              <span className="text-sm font-bold px-1.5 py-0.5 rounded-full bg-brand/10 text-brand">
-                                {tenantVariantsByItem[item.id].length} {t("inventory.variants.badge_suffix", "سمات")}
-                              </span>
-                            )}
-                            <VariantThumbs variants={tenantVariantsByItem[item.id]} />{item.remnant_of && <span className="text-sm font-bold px-1.5 py-0.5 rounded-full bg-surface-muted text-content-muted">{t("inventory.remnant.age", { days: remnantAgeDays(item.created_at) })}</span>}
-                          </p>
-                          <p className="text-sm font-bold text-content-muted uppercase">
-                            SKU: {item.sku || "N/A"}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex flex-col items-end gap-1">
-                        {isLow ? (
-                          <span className="bg-[var(--seen-danger-bg)] text-danger p-1.5 rounded-full">
-                            <AlertTriangle size={14} />
-                          </span>
-                        ) : (
-                          <span className="bg-[var(--seen-success-bg)] text-success p-1.5 rounded-full">
-                            <CheckCircle2 size={14} />
-                          </span>
-                        )}
-                        <ChevronDown
-                          size={16}
-                          className={cn(
-                            "text-content-muted transition-transform",
-                            isExpanded && "rotate-180",
-                          )}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col main-640:flex-row main-640:items-center justify-between bg-surface-muted/50 p-3 rounded-2xl gap-3">
-                      <div className="grid grid-cols-3 gap-2 main-640:flex main-640:gap-4 flex-1">
-                        <div className="flex flex-col gap-0.5">
-                          <span className="text-sm font-black text-content-muted uppercase">
-                            {t("inventory.total_stock")}
-                          </span>
-                          <p className="text-sm font-black text-content">
-                            {totalStock} {t(`inventory.unit_${item.baseUnit || item.unit}`)}
-                          </p>
-                          {isLengthItem(item) && item.conversionRate > 1 && (
-                            <span className="text-sm text-brand font-black block mt-0.5">
-                              {formatSmartStockDisplay(totalStock, item.unit, item.baseUnit || "meter", item.conversionRate, undefined, item.contentUnit)}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex flex-col gap-0.5 border-l border-border/50 pl-2 main-640:pl-4 rtl:pr-2 rtl:pl-0 main-640:rtl:pr-4 rtl:border-l-0 rtl:border-r">
-                          <span className="text-sm font-black text-content-muted uppercase">
-                            {t("inventory.price_per_unit")}
-                          </span>
-                          {/* The riyal as everywhere else, not "SAR" (seen-merchant-trial-test-2026-11-26.md, phase 4). */}
-                          <p className="text-sm font-black text-content">
-                            <PriceDisplay amount={Number(item.pricePerUnit) || 0} />
-                          </p>
-                        </div>
-                        <div className="flex flex-col gap-0.5 border-l border-border/50 pl-2 main-640:pl-4 rtl:pr-2 rtl:pl-0 main-640:rtl:pr-4 rtl:border-l-0 rtl:border-r">
-                          <span className="text-sm font-black text-content-muted uppercase">
-                            {t("inventory.visible_in_pos")}
-                          </span>
-                          <span className={cn(
-                            "text-sm font-black",
-                            item.showInPos ? "text-success" : "text-content-muted"
-                          )}>
-                            {item.showInPos ? t("inventory.status_visible") : t("inventory.status_hidden")}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-end gap-2 shrink-0 pt-2 main-640:pt-0 border-t border-border/30 main-640:border-none">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setEditingItem(item);
-                            setShowEditModal(true);
-                          }}
-                          className="p-2 main-640:p-3 bg-brand/10 text-brand rounded-xl active:scale-95 transition-all"
-                        >
-                          <Edit2 size={16} className="main-640:size-5" />
-                        </button>
-                        <Menu
-                          as="div"
-                          className="relative inline-block text-left"
-                        >
-                          <Menu.Button aria-label={t('common.actions')}
-                            onClick={(e) => e.stopPropagation()}
-                            className="p-2 main-640:p-3 bg-surface border border-border rounded-xl text-content-muted active:scale-95 transition-all outline-none"
-                          >
-                            <MoreVertical size={16} className="main-640:size-5" />
-                          </Menu.Button>
-                          <Transition
-                            as={Fragment}
-                            enter="transition ease-out duration-100"
-                            enterFrom="transform opacity-0 scale-95"
-                            enterTo="transform opacity-100 scale-100"
-                            leave="transition ease-in duration-75"
-                            leaveFrom="transform opacity-100 scale-100"
-                            leaveTo="transform opacity-0 scale-95"
-                          >
-                            <Menu.Items
-                              anchor="bottom end"
-                              className="z-[9999] w-48 mt-2 origin-top-right bg-white rounded-2xl shadow-xl ring-1 ring-black ring-opacity-5 focus:outline-none overflow-hidden"
-                            >
-                              <div className="p-2">
-                                {hasPermission("inventory.create") && (
-                                  <Menu.Item>
-                                    {({ active }) => (
-                                      <button
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          setSelectedItemForAdjustment({ item });
-                                          setShowAdjustmentModal(true);
-                                        }}
-                                        className={cn(
-                                          active ? "bg-[var(--seen-success-bg)] text-success" : "text-success",
-                                          "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold",
-                                        )}
-                                      >
-                                        <Plus size={16} />
-                                        {t("inventory.stock_in")}
-                                      </button>
-                                    )}
-                                  </Menu.Item>
-                                )}
-                                {(item as any).track_rolls && (
-                                  <Menu.Item>
-                                    {({ active }) => (
-                                      <button
-                                        onClick={(e) => { e.stopPropagation(); setRollsItem(item); }}
-                                        className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
-                                      >
-                                        <Layers size={16} />
-                                        {t("inventory.rolls.menu")}
-                                      </button>
-                                    )}
-                                  </Menu.Item>
-                                )}
-                                {!(item as any).is_service && (
-                                  <Menu.Item>
-                                    {({ active }) => (
-                                      <button
-                                        onClick={(e) => { e.stopPropagation(); setLabelsItem(item); }}
-                                        className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
-                                      >
-                                        <Tag size={16} />
-                                        {t("inventory.labels.menu")}
-                                      </button>
-                                    )}
-                                  </Menu.Item>
-                                )}
-                                {vertical === 'fabric_store' && isLengthItem(item) && !item.remnant_of && hasPermission("inventory.create") && (
-                                  <Menu.Item>
-                                    {({ active }) => (
-                                      <button
-                                        onClick={(e) => { e.stopPropagation(); setRemnantItem(item); }}
-                                        className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
-                                      >
-                                        <Scissors size={16} />
-                                        {t("inventory.remnant.menu")}
-                                      </button>
-                                    )}
-                                  </Menu.Item>
-                                )}
-                                {isLengthItem(item) && hasPermission("inventory.create") && (
-                                  <Menu.Item>
-                                    {({ active }) => (
-                                      <button
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          setSelectedItemForConversion({ item });
-                                          setShowConversionModal(true);
-                                        }}
-                                        className={cn(
-                                          active ? "bg-[var(--seen-warning-bg)] text-warning" : "text-warning",
-                                          "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold",
-                                        )}
-                                      >
-                                        <Scale size={16} />
-                                        {t("inventory.manual_convert_action", "فك وتحويل يدوي")}
-                                      </button>
-                                    )}
-                                  </Menu.Item>
-                                )}
-                                {hasPermission("inventory.reconcile") && (
-                                  <Menu.Item>
-                                    {({ active }) => (
-                                      <button
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          setSelectedItemForAdjustment({ item });
-                                          setShowAdjustmentModal(true);
-                                        }}
-                                        className={cn(
-                                          active ? "bg-brand/10 text-brand" : "text-brand",
-                                          "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold",
-                                        )}
-                                      >
-                                        <ClipboardList size={16} />
-                                        {t("inventory.adjust")}
-                                      </button>
-                                    )}
-                                  </Menu.Item>
-                                )}
-                                {hasPermission("inventory.delete") && (
-                                  <Menu.Item>
-                                    {({ active }) => (
-                                      <button
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleDeleteItem(item.id);
-                                        }}
-                                        className={cn(
-                                          active
-                                            ? "bg-[var(--seen-danger-bg)] text-danger"
-                                            : "text-danger",
-                                          "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold",
-                                        )}
-                                      >
-                                        <Trash2 size={16} />
-                                        {t("common.delete")}
-                                      </button>
-                                    )}
-                                  </Menu.Item>
-                                )}
-                              </div>
-                            </Menu.Items>
-                          </Transition>
-                        </Menu>
-                      </div>
-                    </div>
-
-                    {/* Mobile Expanded View */}
-                    <AnimatePresence>
-                      {isExpanded && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          className="overflow-hidden bg-brand/5 -mx-4 px-4 py-4 space-y-4"
-                        >
-                          {item.category === "ready_made" &&
-                            (item.collarType ||
-                              item.cuffType ||
-                              item.pocketType ||
-                              item.chestStyle) && (
-                              <div className="grid grid-cols-2 gap-2">
-                                {item.collarType && (
-                                  <div className="bg-white border border-border p-3 rounded-xl">
-                                    <p className="text-sm font-black text-content-muted uppercase">
-                                      {t("inventory.collar_type")}
-                                    </p>
-                                    <p className="text-sm font-black text-content">
-                                      {t(item.collarType ? `inventory.collar_${item.collarType}` : 'inventory.collar_default', item.collarType || 'Default')}
-                                    </p>
-                                  </div>
-                                )}
-                                {item.cuffType && (
-                                  <div className="bg-white border border-border p-3 rounded-xl">
-                                    <p className="text-sm font-black text-content-muted uppercase">
-                                      {t("inventory.cuff_type")}
-                                    </p>
-                                    <p className="text-sm font-black text-content">
-                                      {item.cuffType}
-                                    </p>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-
-                          <div className="space-y-2">
-                            <p className="text-sm font-black text-content-muted uppercase px-1">
-                              {t("inventory.branch_distribution")}
-                            </p>
-                            <div className="grid grid-cols-1 gap-2">
-                              {branches.map((branch) => {
-                                const stock = getStockForBranch(
-                                  item.id,
-                                  branch.id,
-                                );
-                                return (
-                                  <div
-                                    key={branch.id}
-                                    className="bg-white border border-border p-3 rounded-xl flex items-center justify-between"
-                                  >
-                                    <div className="flex items-center gap-2">
-                                      <div
-                                        className={cn(
-                                          "p-1.5 rounded-lg",
-                                          branch.type === "warehouse"
-                                            ? "bg-brand/10 text-brand"
-                                            : "bg-[var(--seen-warning-bg)] text-warning",
-                                        )}
-                                      >
-                                        {branch.type === "warehouse" ? (
-                                          <Warehouse size={14} />
-                                        ) : (
-                                          <Store size={14} />
-                                        )}
-                                      </div>
-                                      <span className="text-sm font-black text-content">
-                                        {branch.name}
-                                      </span>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-sm font-black text-content">
-                                        {stock}
-                                      </span>
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
-            </div>
+            <InventoryCatalogCards
+              pagedItems={pagedItems}
+              getTotalStock={getTotalStock}
+              expandedItem={expandedItem}
+              setExpandedItem={setExpandedItem}
+              t={t}
+              selectedItemIds={selectedItemIds}
+              setSelectedItemIds={setSelectedItemIds}
+              tenantVariantsByItem={tenantVariantsByItem}
+              setEditingItem={setEditingItem}
+              setShowEditModal={setShowEditModal}
+              hasPermission={hasPermission}
+              setSelectedItemForAdjustment={setSelectedItemForAdjustment}
+              setShowAdjustmentModal={setShowAdjustmentModal}
+              setRollsItem={setRollsItem}
+              setLabelsItem={setLabelsItem}
+              vertical={vertical}
+              setRemnantItem={setRemnantItem}
+              setSelectedItemForConversion={setSelectedItemForConversion}
+              setShowConversionModal={setShowConversionModal}
+              handleDeleteItem={handleDeleteItem}
+              branches={branches}
+              getStockForBranch={getStockForBranch}
+            />
 
             {/* Desktop View: Table */}
-            <div className="hidden main-900:block overflow-x-auto whitespace-nowrap">
-              <table className="w-full text-left border-collapse min-w-max">
-                <thead>
-                  <tr className="bg-surface-muted/50">
-                    <th className="px-4 py-6 w-12 text-center">
-                      <label className="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center">
-                        <input aria-label={t('common.select')}
-                          type="checkbox"
-                          checked={filteredItems.length > 0 && selectedItemIds.length === filteredItems.length}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setSelectedItemIds(filteredItems.map(item => item.id));
-                            } else {
-                              setSelectedItemIds([]);
-                            }
-                          }}
-                          className="rounded border-border text-brand focus:ring-brand w-5 h-5 cursor-pointer"
-                        />
-                      </label>
-                    </th>
-                    <th className="px-8 py-6 text-sm font-black text-content-muted uppercase">
-                      {t("inventory.item_name")}
-                    </th>
-                    <th className="px-8 py-6 text-sm font-black text-content-muted uppercase">
-                      {t("inventory.category")}
-                    </th>
-                    <th className="px-8 py-6 text-sm font-black text-content-muted uppercase">
-                      {t("inventory.total_stock")}
-                    </th>
-                    <th className="px-8 py-6 text-sm font-black text-content-muted uppercase">
-                      {t("inventory.price_per_unit")}
-                    </th>
-                    <th className="px-8 py-6 text-sm font-black text-content-muted uppercase">
-                      {t("inventory.visible_in_pos")}
-                    </th>
-                    <th className="px-8 py-6 text-sm font-black text-content-muted uppercase">
-                      {t("inventory.status")}
-                    </th>
-                    <th className="px-8 py-6 text-sm font-black text-content-muted uppercase text-right">
-                      {t("common.actions")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {pagedItems.map((item) => {
-                    const totalStock = getTotalStock(item.id);
-                    const isLow = totalStock <= item.minThreshold;
-                    const isExpanded = expandedItem === item.id;
-
-                    return (
-                      <React.Fragment key={item.id}>
-                        <tr
-                          className={cn(
-                            "hover:bg-surface-muted/50 transition-colors group cursor-pointer",
-                            isExpanded && "bg-brand/5",
-                          )}
-                          onClick={() =>
-                            setExpandedItem(isExpanded ? null : item.id)
-                          }
-                        >
-                          <td className="px-4 py-6 text-center w-12" onClick={(e) => e.stopPropagation()}>
-                            <label className="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center">
-                              <input aria-label={t('common.select')}
-                                type="checkbox"
-                                checked={selectedItemIds.includes(item.id)}
-                                onChange={(e) => {
-                                  if (e.target.checked) {
-                                    setSelectedItemIds([...selectedItemIds, item.id]);
-                                  } else {
-                                    setSelectedItemIds(selectedItemIds.filter(id => id !== item.id));
-                                  }
-                                }}
-                                className="rounded border-border text-brand focus:ring-brand w-5 h-5 cursor-pointer"
-                              />
-                            </label>
-                          </td>
-                          <td className="px-8 py-6">
-                            <div className="flex items-center gap-4">
-                              <div className="p-1 bg-surface border border-border rounded-xl shadow-sm group-hover:scale-110 transition-transform w-12 h-12 flex items-center justify-center shrink-0">
-                                {item.mainImage ? (
-                                  <img
-                                    src={item.mainImage}
-                                    alt={item.name}
-                                    className="w-full h-full object-cover rounded-lg"
-                                    referrerPolicy="no-referrer"
-                                  />
-                                ) : (
-                                  <Package
-                                    className="text-content-muted"
-                                    size={24}
-                                  />
-                                )}
-                              </div>
-                              <div>
-                                <p className="font-black text-content text-lg flex items-center gap-1.5">
-                                  {item.name}
-                                  {(tenantVariantsByItem[item.id]?.length ?? 0) > 0 && (
-                                    <span className="text-sm font-bold px-1.5 py-0.5 rounded-full bg-brand/10 text-brand">
-                                      {tenantVariantsByItem[item.id].length} {t("inventory.variants.badge_suffix", "سمات")}
-                                    </span>
-                                  )}
-                                  <VariantThumbs variants={tenantVariantsByItem[item.id]} />{item.remnant_of && <span className="text-sm font-bold px-1.5 py-0.5 rounded-full bg-surface-muted text-content-muted">{t("inventory.remnant.age", { days: remnantAgeDays(item.created_at) })}</span>}
-                                </p>
-                                <p className="text-sm font-bold text-content-muted uppercase">
-                                  SKU: {item.sku || "N/A"}
-                                </p>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-8 py-6">
-                            <span className="px-4 py-1.5 bg-surface-muted text-content-muted rounded-full text-sm font-black uppercase">
-                              {categoryLabels.get(item.category_key || "") || t(`inventory.category_${item.category}`)}
-                            </span>
-                          </td>
-                          <td className="px-8 py-6">
-                            <div className="flex flex-col gap-0.5">
-                              <div className="flex items-center gap-2">
-                                <p className="font-black text-content text-lg">
-                                  {totalStock}
-                                </p>
-                                <p className="text-sm font-bold text-content-muted uppercase">
-                                  {/* `totalStock` is stored in the BASE unit, so it must be
-                                      labelled with the base unit. Labelling it with the large
-                                      unit made this line read "100 roll" directly above a
-                                      sub-line reading "4 roll" — a 25x contradiction. */}
-                                  {t(`inventory.unit_${item.baseUnit || item.unit}`)}
-                                </p>
-                              </div>
-                              {isLengthItem(item) && item.conversionRate > 1 && (
-                                <span className="text-sm text-brand font-black block mt-0.5">
-                                  {formatSmartStockDisplay(totalStock, item.unit, item.baseUnit || "meter", item.conversionRate, undefined, item.contentUnit)}
-                                </span>
-                              )}
-                            </div>
-                          </td>
-                          <td className="px-8 py-6">
-                            <div className="font-black text-content text-lg">
-                              {item.pricePerUnit}{" "}
-                              <span className="text-sm text-content-muted">
-                                SAR
-                              </span>
-                            </div>
-                          </td>
-                          <td className="px-8 py-6">
-                            {item.showInPos ? (
-                              <div className="flex items-center gap-1.5 text-success bg-[var(--seen-success-bg)] px-3 py-1 rounded-full w-fit">
-                                <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>
-                                <span className="text-sm font-black">{t("inventory.status_visible")}</span>
-                              </div>
-                            ) : (
-                              <div className="flex items-center gap-1.5 text-content-muted bg-surface-muted px-3 py-1 rounded-full w-fit">
-                                <span className="w-1.5 h-1.5 rounded-full bg-content-muted"></span>
-                                <span className="text-sm font-black">{t("inventory.status_hidden")}</span>
-                              </div>
-                            )}
-                          </td>
-                          <td className="px-8 py-6">
-                            {isLow ? (
-                              <div className="flex items-center gap-2 text-danger bg-[var(--seen-danger-bg)] px-4 py-1.5 rounded-full w-fit">
-                                <AlertTriangle size={14} />
-                                <span className="text-sm font-black uppercase">
-                                  {t("inventory.status_low")}
-                                </span>
-                              </div>
-                            ) : (
-                              <div className="flex items-center gap-2 text-success bg-[var(--seen-success-bg)] px-4 py-1.5 rounded-full w-fit">
-                                <CheckCircle2 size={14} />
-                                <span className="text-sm font-black uppercase">
-                                  {t("inventory.status_good")}
-                                </span>
-                              </div>
-                            )}
-                          </td>
-                          <td className="px-8 py-6 text-right flex items-center justify-end gap-2">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setEditingItem(item);
-                                setShowEditModal(true);
-                              }}
-                              className="p-2 hover:bg-brand/10 rounded-xl transition-all border border-transparent hover:border-brand/20 text-brand"
-                              title={t("common.edit")}
-                            >
-                              <Edit2 size={20} />
-                            </button>
-                            <Menu
-                              as="div"
-                              className="relative inline-block text-left"
-                            >
-                              <Menu.Button aria-label={t('common.actions')}
-                                onClick={(e) => e.stopPropagation()}
-                                className="p-2 hover:bg-surface rounded-xl transition-all border border-transparent hover:border-border hover:shadow-sm outline-none"
-                              >
-                                <MoreVertical
-                                  size={20}
-                                  className="text-content-muted"
-                                />
-                              </Menu.Button>
-                              <Transition
-                                as={Fragment}
-                                enter="transition ease-out duration-100"
-                                enterFrom="transform opacity-0 scale-95"
-                                enterTo="transform opacity-100 scale-100"
-                                leave="transition ease-in duration-75"
-                                leaveFrom="transform opacity-100 scale-100"
-                                leaveTo="transform opacity-0 scale-95"
-                              >
-                                <Menu.Items
-                                  anchor="bottom end"
-                                  className="z-[9999] w-48 mt-1 origin-top-right bg-white rounded-2xl shadow-xl ring-1 ring-black ring-opacity-5 focus:outline-none overflow-hidden"
-                                >
-                                  <div className="p-2">
-                                    {hasPermission("inventory.create") && (
-                                      <Menu.Item>
-                                        {({ active }) => (
-                                          <button
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              setSelectedItemForAdjustment({ item });
-                                              setShowAdjustmentModal(true);
-                                            }}
-                                            className={cn(
-                                              active ? "bg-[var(--seen-success-bg)] text-success" : "text-success",
-                                              "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold",
-                                            )}
-                                          >
-                                            <Plus size={16} />
-                                            {t("inventory.stock_in")}
-                                          </button>
-                                        )}
-                                      </Menu.Item>
-                                    )}
-                                    {(item as any).track_rolls && (
-                                      <Menu.Item>
-                                        {({ active }) => (
-                                          <button
-                                            onClick={(e) => { e.stopPropagation(); setRollsItem(item); }}
-                                            className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
-                                          >
-                                            <Layers size={16} />
-                                            {t("inventory.rolls.menu")}
-                                          </button>
-                                        )}
-                                      </Menu.Item>
-                                    )}
-                                    {!(item as any).is_service && (
-                                      <Menu.Item>
-                                        {({ active }) => (
-                                          <button
-                                            onClick={(e) => { e.stopPropagation(); setLabelsItem(item); }}
-                                            className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
-                                          >
-                                            <Tag size={16} />
-                                            {t("inventory.labels.menu")}
-                                          </button>
-                                        )}
-                                      </Menu.Item>
-                                    )}
-                                    {vertical === 'fabric_store' && isLengthItem(item) && !item.remnant_of && hasPermission("inventory.create") && (
-                                      <Menu.Item>
-                                        {({ active }) => (
-                                          <button
-                                            onClick={(e) => { e.stopPropagation(); setRemnantItem(item); }}
-                                            className={cn(active ? "bg-surface-muted text-content" : "text-content", "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold")}
-                                          >
-                                            <Scissors size={16} />
-                                            {t("inventory.remnant.menu")}
-                                          </button>
-                                        )}
-                                      </Menu.Item>
-                                    )}
-                                    {isLengthItem(item) && hasPermission("inventory.create") && (
-                                      <Menu.Item>
-                                        {({ active }) => (
-                                          <button
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              setSelectedItemForConversion({ item });
-                                              setShowConversionModal(true);
-                                            }}
-                                            className={cn(
-                                              active ? "bg-[var(--seen-warning-bg)] text-warning" : "text-warning",
-                                              "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold",
-                                            )}
-                                          >
-                                            <Scale size={16} />
-                                            {t("inventory.manual_convert_action", "فك وتحويل يدوي")}
-                                          </button>
-                                        )}
-                                      </Menu.Item>
-                                    )}
-                                    {hasPermission("inventory.reconcile") && (
-                                      <Menu.Item>
-                                        {({ active }) => (
-                                          <button
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              setSelectedItemForAdjustment({ item });
-                                              setShowAdjustmentModal(true);
-                                            }}
-                                            className={cn(
-                                              active ? "bg-brand/10 text-brand" : "text-brand",
-                                              "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold",
-                                            )}
-                                          >
-                                            <ClipboardList size={16} />
-                                            {t("inventory.adjust")}
-                                          </button>
-                                        )}
-                                      </Menu.Item>
-                                    )}
-                                    {hasPermission("inventory.delete") && (
-                                      <Menu.Item>
-                                        {({ active }) => (
-                                          <button
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              handleDeleteItem(item.id);
-                                            }}
-                                            className={cn(
-                                              active
-                                                ? "bg-[var(--seen-danger-bg)] text-danger"
-                                                : "text-danger",
-                                              "flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold",
-                                            )}
-                                          >
-                                            <Trash2 size={16} />
-                                            {t("common.delete")}
-                                          </button>
-                                        )}
-                                      </Menu.Item>
-                                    )}
-                                  </div>
-                                </Menu.Items>
-                              </Transition>
-                            </Menu>
-                          </td>
-                        </tr>
-
-                        {/* Expanded Branch View */}
-                        <AnimatePresence>
-                          {isExpanded && (
-                            <tr>
-                              <td colSpan={8} className="px-8 py-0">
-                                <motion.div
-                                  initial={{ height: 0, opacity: 0 }}
-                                  animate={{ height: "auto", opacity: 1 }}
-                                  exit={{ height: 0, opacity: 0 }}
-                                  className="overflow-hidden"
-                                >
-                                  <div className="py-6 space-y-6">
-                                    {/* Product Image and Main Specs */}
-                                    <div className="flex flex-col main-720:flex-row gap-8">
-                                      {item.mainImage && (
-                                        <div className="w-full main-720:w-64 main-900:w-80 shrink-0">
-                                          <div className="aspect-square bg-surface border-2 border-border rounded-2xl overflow-hidden shadow-xl group relative">
-                                            <img
-                                              src={item.mainImage}
-                                              alt={item.name}
-                                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                              referrerPolicy="no-referrer"
-                                            />
-                                            <div className="absolute inset-0 bg-brand/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                          </div>
-                                        </div>
-                                      )}
-
-                                      <div className="flex-1 space-y-8">
-                                        {/* Style Details for Ready-made */}
-                                        {item.category === "ready_made" &&
-                                          (item.collarType ||
-                                            item.cuffType ||
-                                            item.pocketType ||
-                                            item.chestStyle) && (
-                                            <div className="bg-surface border border-border rounded-2xl p-8 shadow-sm">
-                                              <div className="flex items-center gap-3 mb-6">
-                                                <div className="p-2 bg-brand/10 text-brand rounded-xl">
-                                                  <Shirt size={20} />
-                                                </div>
-                                                <h4 className="text-sm font-black text-content uppercase">
-                                                  {t(
-                                                    "inventory.ready_made_specs",
-                                                  )}
-                                                </h4>
-                                              </div>
-                                              <div className="grid grid-cols-2 main-900:grid-cols-4 gap-4">
-                                                {item.collarType && (
-                                                  <div className="bg-surface-muted rounded-2xl p-4 flex flex-col gap-1 border border-border/50">
-                                                    <p className="text-sm font-black text-content-muted uppercase">
-                                                      {t(
-                                                        "inventory.collar_type",
-                                                      )}
-                                                    </p>
-                                                    <p className="text-sm font-black text-content">
-                                                      {t(item.collarType ? `inventory.collar_${item.collarType}` : 'inventory.collar_default', item.collarType || 'Default')}
-                                                    </p>
-                                                  </div>
-                                                )}
-                                                {item.cuffType && (
-                                                  <div className="bg-surface-muted rounded-2xl p-4 flex flex-col gap-1 border border-border/50">
-                                                    <p className="text-sm font-black text-content-muted uppercase">
-                                                      {t("inventory.cuff_type")}
-                                                    </p>
-                                                    <p className="text-sm font-black text-content">
-                                                      {t(item.cuffType ? `inventory.cuff_${item.cuffType}` : 'inventory.cuff_default', item.cuffType || 'Default')}
-                                                    </p>
-                                                  </div>
-                                                )}
-                                                {item.pocketType && (
-                                                  <div className="bg-surface-muted rounded-2xl p-4 flex flex-col gap-1 border border-border/50">
-                                                    <p className="text-sm font-black text-content-muted uppercase">
-                                                      {t(
-                                                        "inventory.pocket_type",
-                                                      )}
-                                                    </p>
-                                                    <p className="text-sm font-black text-content">
-                                                      {t(item.pocketType ? `inventory.pocket_${item.pocketType}` : 'inventory.pocket_default', item.pocketType || 'Default')}
-                                                    </p>
-                                                  </div>
-                                                )}
-                                                {item.chestStyle && (
-                                                  <div className="bg-surface-muted rounded-2xl p-4 flex flex-col gap-1 border border-border/50">
-                                                    <p className="text-sm font-black text-content-muted uppercase">
-                                                      {t(
-                                                        "inventory.chest_style",
-                                                      )}
-                                                    </p>
-                                                    <p className="text-sm font-black text-content">
-                                                      {t(item.chestStyle ? `inventory.chest_${item.chestStyle}` : 'inventory.chest_default', item.chestStyle || 'Default')}
-                                                    </p>
-                                                  </div>
-                                                )}
-                                              </div>
-                                            </div>
-                                          )}
-
-                                        {/* Branch Summary */}
-                                        <div className="grid grid-cols-1 main-720:grid-cols-2 main-900:grid-cols-3 gap-4">
-                                          {branches.map((branch) => {
-                                            const stock = getStockForBranch(
-                                              item.id,
-                                              branch.id,
-                                            );
-                                            return (
-                                              <div
-                                                key={branch.id}
-                                                className="bg-surface border border-border p-5 rounded-3xl flex items-center justify-between shadow-sm"
-                                              >
-                                                <div className="flex items-center gap-3">
-                                                  <div
-                                                    className={cn(
-                                                      "p-2.5 rounded-xl",
-                                                      branch.type ===
-                                                        "warehouse"
-                                                        ? "bg-brand/10 text-brand"
-                                                        : "bg-[var(--seen-warning-bg)] text-warning",
-                                                    )}
-                                                  >
-                                                    {branch.type ===
-                                                    "warehouse" ? (
-                                                      <Warehouse size={18} />
-                                                    ) : (
-                                                      <Store size={18} />
-                                                    )}
-                                                  </div>
-                                                  <div>
-                                                    <p className="font-black text-content text-sm">
-                                                      {branch.name}
-                                                    </p>
-                                                    <p className="text-sm font-bold text-content-muted uppercase">
-                                                      {t(
-                                                        `inventory.type_${branch.type}`,
-                                                      )}
-                                                    </p>
-                                                  </div>
-                                                </div>
-                                                <div className="text-right">
-                                                  <p className="text-lg font-black text-content">
-                                                    {stock}
-                                                  </p>
-                                                  <p className="text-sm font-bold text-content-muted uppercase">
-                                                    {t(
-                                                      `inventory.unit_${item.unit}`,
-                                                    )}
-                                                  </p>
-                                                </div>
-                                              </div>
-                                            );
-                                          })}
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </motion.div>
-                              </td>
-                            </tr>
-                          )}
-                        </AnimatePresence>
-                      </React.Fragment>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <InventoryCatalogTable
+              t={t}
+              filteredItems={filteredItems}
+              selectedItemIds={selectedItemIds}
+              setSelectedItemIds={setSelectedItemIds}
+              pagedItems={pagedItems}
+              getTotalStock={getTotalStock}
+              expandedItem={expandedItem}
+              setExpandedItem={setExpandedItem}
+              tenantVariantsByItem={tenantVariantsByItem}
+              categoryLabels={categoryLabels}
+              setEditingItem={setEditingItem}
+              setShowEditModal={setShowEditModal}
+              hasPermission={hasPermission}
+              setSelectedItemForAdjustment={setSelectedItemForAdjustment}
+              setShowAdjustmentModal={setShowAdjustmentModal}
+              setRollsItem={setRollsItem}
+              setLabelsItem={setLabelsItem}
+              vertical={vertical}
+              setRemnantItem={setRemnantItem}
+              setSelectedItemForConversion={setSelectedItemForConversion}
+              setShowConversionModal={setShowConversionModal}
+              handleDeleteItem={handleDeleteItem}
+              branches={branches}
+              getStockForBranch={getStockForBranch}
+            />
             <Pagination page={inventoryPage} pageSize={INVENTORY_PAGE_SIZE} total={filteredItems.length} onPageChange={setInventoryPage} />
           </div>
         </>
@@ -1769,41 +950,13 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
       {/* Floating Bulk Action Bar */}
       <AnimatePresence>
         {selectedItemIds.length > 0 && (
-          <motion.div
-            initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 100, opacity: 0 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-surface border border-border shadow-2xl rounded-3xl p-4 flex flex-col main-720:flex-row items-center justify-between gap-4 z-[80] w-[90%] max-w-xl"
-          >
-            <div className="flex items-center gap-3">
-              <div className="bg-brand/10 text-brand px-3 py-1.5 rounded-full text-sm font-black">
-                {selectedItemIds.length} {t("inventory.selected")}
-              </div>
-              <p className="text-sm font-bold text-content-muted">
-                {t("inventory.bulk_actions")}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 w-full main-720:w-auto">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsBulkDeleteConfirm(true);
-                  setDeleteConfirmId(null);
-                }}
-                className="flex-1 main-720:flex-initial bg-danger hover:bg-danger/90 text-white font-black text-sm px-5 py-2.5 rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-danger/20 transition-all active:scale-95"
-              >
-                <Trash2 size={16} />
-                {t("inventory.delete_selected")} ({selectedItemIds.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedItemIds([])}
-                className="bg-surface-muted text-content font-bold text-sm px-4 py-2.5 rounded-2xl transition-all"
-              >
-                {t("common.cancel")}
-              </button>
-            </div>
-          </motion.div>
+          <InventoryBulkActionBar
+            selectedItemIds={selectedItemIds}
+            t={t}
+            setIsBulkDeleteConfirm={setIsBulkDeleteConfirm}
+            setDeleteConfirmId={setDeleteConfirmId}
+            setSelectedItemIds={setSelectedItemIds}
+          />
         )}
       </AnimatePresence>
     </div>

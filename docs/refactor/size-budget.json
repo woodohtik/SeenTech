@@ -1,5 +1,5 @@
 {
-  "src/components/Inventory/InventoryManager.tsx": 1813,
+  "src/components/Inventory/InventoryManager.tsx": 966,
   "src/components/POS.tsx": 3444,
   "server.ts": 337,
   "src/components/Orders.tsx": 3110,
@@ -63,5 +63,7 @@
   "src/components/Inventory/AddItemModal.tsx": 498,
   "src/components/customers/CustomerStatementModal.tsx": 564,
   "src/server/routes/assistant.ts": 662,
-  "src/server/routes/public.ts": 475
+  "src/server/routes/public.ts": 475,
+  "src/components/Inventory/InventoryCatalogTable.tsx": 402,
+  "src/components/Inventory/InventoryCatalogCards.tsx": 407
 }
