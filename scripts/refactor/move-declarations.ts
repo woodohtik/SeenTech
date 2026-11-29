@@ -145,9 +145,14 @@ function main() {
       out = out.slice(0, imp.getFullStart()) + out.slice(imp.getEnd());
     } else if (pruned.replace(/\s+/g, ' ') !== original.replace(/\s+/g, ' ')) {
       // Only when a name went: an untouched import stays byte for byte.
-      const before = new Set(original.match(/\b\w+\b/g));
-      const after = new Set(pruned.match(/\b\w+\b/g));
-      if ([...before].some((w) => !after.has(w))) out = out.slice(0, imp.getStart(rest)) + pruned + out.slice(imp.getEnd());
+      const clause = imp.importClause;
+      const nb = clause.namedBindings;
+      const names = [
+        ...(clause.name ? [clause.name.text] : []),
+        ...(nb && ts.isNamespaceImport(nb) ? [nb.name.text] : []),
+        ...(nb && ts.isNamedImports(nb) ? nb.elements.map((e) => e.name.text) : []),
+      ];
+      if (names.some((n) => !restUses.has(n) && movedUses.has(n))) out = out.slice(0, imp.getStart(rest)) + pruned + out.slice(imp.getEnd());
     }
   }
   const usedHere = names.filter((n) => restUses.has(n));
