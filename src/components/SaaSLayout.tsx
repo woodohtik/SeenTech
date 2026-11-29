@@ -407,7 +407,8 @@ export default function SaaSLayout({ children, userRole }: SaaSLayoutProps) {
     if (userRole === 'super_admin' || userRole === 'support_tech') {
       fetchNotifications();
       // Optionally mock realtime updates
-      const interval = setInterval(fetchNotifications, 5 * 60 * 1000);
+      // Only while the tab is seen (seen-vercel-usage-print-agent-task.md, phase 4).
+      const interval = setInterval(() => { if (document.visibilityState === 'visible') void fetchNotifications(); }, 5 * 60 * 1000);
       return () => clearInterval(interval);
     }
   }, [userRole, i18n.language]);

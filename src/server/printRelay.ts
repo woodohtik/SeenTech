@@ -65,6 +65,7 @@ import crypto from 'crypto';
 import net from 'net';
 import { authenticate, AuthRequest } from './middleware/authMiddleware.ts';
 import { supabaseAdmin } from './supabase-admin.ts';
+import { directPollFields } from './printDirect.ts';
 import { logger } from './logger.ts';
 
 /* ============================ الأنواع ============================ */
@@ -392,6 +393,8 @@ export function registerPrintRelay(app: Express): void {
           clientToken: existing.client_token,
           pairCode: newPairCode,
           pollWaitMs: CONFIG.maxPollWaitMs,
+          // A version-2 agent asks Supabase directly; an old one ignores this (printDirect.ts).
+          ...directPollFields(process.env),
           resumed: true,
         });
       }
@@ -446,6 +449,8 @@ export function registerPrintRelay(app: Express): void {
         clientToken,
         pairCode,
         pollWaitMs: CONFIG.maxPollWaitMs,
+          // A version-2 agent asks Supabase directly; an old one ignores this (printDirect.ts).
+          ...directPollFields(process.env),
         resumed: false,
       });
     } catch (e: any) {

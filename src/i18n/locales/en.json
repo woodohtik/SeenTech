@@ -4890,7 +4890,10 @@
       "two_receipts_sent": "Two receipts were sent to \"{{name}}\": an English connection receipt and an Arabic invoice as an image. Check the paper output.",
       "unpair_button": "Unpair",
       "unpaired": "Unpaired on this device only. Other devices are unaffected.",
-      "unsupported_in_browser": "Not supported in this browser, or requires HTTPS"
+      "unsupported_in_browser": "Not supported in this browser, or requires HTTPS",
+      "agent_update_title": "Update the print agent",
+      "agent_update_body": "A newer agent prints just as fast and lightens the load on the system. Download it and run it once; it replaces the old one.",
+      "agent_update_download": "Download the new agent"
     },
     "profile": {
       "address": "Headquarters Physical Address",

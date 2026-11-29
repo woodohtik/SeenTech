@@ -55,7 +55,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 
-const VERSION = '2.2.0';
+const VERSION = '3.0.0'; // 3: asks Supabase directly when the server says so (pollMode: direct)
 const PLATFORM = process.platform; // 'win32' | 'darwin' | 'linux'
 const TASK_NAME = 'SeenPrintAgent';
 
@@ -555,6 +555,45 @@ const api = async (pathname, { method = 'GET', body = null, headers = {}, timeou
   }
 };
 
+/* ============================================================================
+   متى الطلب التالي؟ (seen-vercel-usage-print-agent-task.md، المرحلة 2)
+   ----------------------------------------------------------------------------
+   لا حلقة سريعة أبداً: أي رد بلا مهمة (204، 404، 409، 410، 500، 200 بلا
+   مهمة، انقطاع) والطلب التالي بعد ثانيتين على الأقل من بداية الذي قبله.
+   الوضع المباشر: كل ثانيتين، 3 ثوانٍ بعد دقيقتين بلا مهام، ثانية بعد مهمة.
+   ============================================================================ */
+const MIN_GAP_MS = 2_000;
+const nextDelayMs = ({ mode, outcome, elapsedMs, idleMs, fails }) => {
+  const after = (ms) => Math.max(0, ms - (elapsedMs || 0));
+  if (outcome === 'network' || outcome === 'error') return after(Math.min(60_000, Math.max(MIN_GAP_MS, 3_000 * Math.max(1, fails || 1))));
+  if (outcome === 'reregister') return after(MIN_GAP_MS);
+  if (mode === 'direct') {
+    if (outcome === 'job') return after(1_000);
+    return after((idleMs || 0) >= 120_000 ? 3_000 : MIN_GAP_MS);
+  }
+  // The old long poll: a job is followed at once; a reply without one waits
+  // until 2 s after the request (a held 25 s poll has waited already).
+  if (outcome === 'job') return 0;
+  return after(MIN_GAP_MS);
+};
+
+/** The direct mode's two calls, with the public key and the station's token. */
+const rpc = async (fn, body) => {
+  const res = await fetch(`${config.direct.supabaseUrl}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: {
+      apikey: config.direct.supabaseAnonKey,
+      Authorization: `Bearer ${config.direct.supabaseAnonKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15_000),
+  });
+  let data = null;
+  try { data = await res.json(); } catch { /* no body */ }
+  return { status: res.status, data };
+};
+
 const registerStation = async () => {
   const printers = await listPrinters();
 
@@ -578,6 +617,10 @@ const registerStation = async () => {
   config.stationId = data.stationId;
   config.agentToken = data.agentToken;
   saveConfig(config);
+  // The server's word on the mode (not saved: every hello says it again).
+  config.direct = data.pollMode === 'direct' && data.supabaseUrl && data.supabaseAnonKey
+    ? { supabaseUrl: String(data.supabaseUrl).replace(/\/$/, ''), supabaseAnonKey: String(data.supabaseAnonKey) }
+    : null;
 
   return { pairCode: data.pairCode, resumed: !!data.resumed, printers };
 };
@@ -824,85 +867,117 @@ const main = async () => {
   let lastPrinterNames = reg.printers.map((p) => p.name).join('|');
   let lastPrinterCheck = Date.now();
 
-  // الحلقة الرئيسية: long-poll لا ينتهي
-  for (;;) {
+  // الحلقة الرئيسية: مباشر من Supabase إن قال السيرفر، وإلا long-poll القديم.
+  let directFails = 0;
+  let lastJobAt = Date.now();
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  const runJob = async (job, report) => {
+    vlog(`استُلمت مهمة ${job.id} (هدف: ${job.target})`);
+    let ok = false;
+    let error = '';
+    let bytes = 0;
     try {
-      const { status, data } = await api(
-        `/api/print/agent/poll?stationId=${encodeURIComponent(config.stationId)}`,
-        { headers: { Authorization: `Bearer ${config.agentToken}` }, timeoutMs: 40_000 }
-      );
+      bytes = await executeJob(job);
+      ok = true;
+    } catch (e) {
+      error = e?.message || 'فشل غير محدد.';
+      log(`❌ فشلت المهمة ${job.id}: ${error}`);
+    }
+    try {
+      await report({ ok, error, bytes });
+    } catch (e) {
+      log(`⚠️  تعذر إبلاغ السيرفر بنتيجة المهمة: ${e.message}`);
+    }
+    lastJobAt = Date.now();
+  };
 
-      // السيرفر أُعيد تشغيله ولم يعد يعرف المحطة → نعيد التسجيل
-      if (status === 409) {
-        log('⚠️  السيرفر لم يتعرّف على المحطة — إعادة التسجيل.');
-        try {
-          const again = await registerStation();
-          console.log('');
-          console.log(`  ⚠️  رمز اقتران جديد: ${again.pairCode}`);
-          console.log('     أعد الاقتران من إعدادات الطابعة في النظام.');
-          console.log('');
-        } catch {
-          await new Promise((r) => setTimeout(r, 10_000));
-        }
-        continue;
-      }
+  const checkPrinters = async () => {
+    // كل 5 دقائق: هل تغيّرت الطابعات المثبتة؟
+    if (Date.now() - lastPrinterCheck <= 5 * 60_000) return;
+    lastPrinterCheck = Date.now();
+    const names = (await listPrinters()).map((p) => p.name).join('|');
+    if (names !== lastPrinterNames) {
+      lastPrinterNames = names;
+      log('تغيّرت قائمة الطابعات — يتم تحديث السيرفر.');
+      try { await registerStation(); } catch { /* سيُعاد في الدورة القادمة */ }
+    }
+  };
 
-      failStreak = 0;
-
-      // 204 = لا توجد مهمة خلال فترة الانتظار — طبيعي، نعيد الاستماع
-      if (status === 204 || !data?.job) {
-        // كل 5 دقائق: هل تغيّرت الطابعات المثبتة؟
-        if (Date.now() - lastPrinterCheck > 5 * 60_000) {
-          lastPrinterCheck = Date.now();
-          const names = (await listPrinters()).map((p) => p.name).join('|');
-          if (names !== lastPrinterNames) {
-            lastPrinterNames = names;
-            log('تغيّرت قائمة الطابعات — يتم تحديث السيرفر.');
-            try {
-              await registerStation();
-            } catch {
-              /* سيُعاد في الدورة القادمة */
-            }
+  for (;;) {
+    const mode = config.direct ? 'direct' : 'legacy';
+    const startedAt = Date.now();
+    let outcome = 'empty';
+    try {
+      if (mode === 'direct') {
+        const { status, data } = await rpc('print_agent_claim_job', { p_station_id: config.stationId, p_agent_token: config.agentToken });
+        if (status === 200) {
+          directFails = 0;
+          if (data && data.id) {
+            outcome = 'job';
+            await runJob(data, ({ ok, error, bytes }) => rpc('print_agent_report_result', {
+              p_station_id: config.stationId, p_agent_token: config.agentToken, p_job_id: data.id, p_ok: ok, p_error: error || null, p_bytes: bytes || null,
+            }));
+          }
+        } else {
+          // Not a network failure: three in a row and the old path takes over.
+          outcome = 'error';
+          directFails++;
+          if (directFails >= 3) {
+            log(`⚠️  الاستماع المباشر يرد ${status} — الرجوع للطريقة القديمة.`);
+            config.direct = null;
+            directFails = 0;
           }
         }
-        continue;
+      } else {
+        const { status, data } = await api(
+          `/api/print/agent/poll?stationId=${encodeURIComponent(config.stationId)}`,
+          { headers: { Authorization: `Bearer ${config.agentToken}` }, timeoutMs: 40_000 }
+        );
+        if (status === 409) {
+          // السيرفر لم يعد يعرف المحطة → نعيد التسجيل
+          outcome = 'reregister';
+          log('⚠️  السيرفر لم يتعرّف على المحطة — إعادة التسجيل.');
+          try {
+            const again = await registerStation();
+            console.log('');
+            console.log(`  ⚠️  رمز اقتران جديد: ${again.pairCode}`);
+            console.log('     أعد الاقتران من إعدادات الطابعة في النظام.');
+            console.log('');
+          } catch {
+            await sleep(10_000);
+          }
+        } else if (status === 200 && data?.job) {
+          failStreak = 0;
+          outcome = 'job';
+          const job = data.job;
+          await runJob(job, ({ ok, error, bytes }) => api('/api/print/agent/result', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${config.agentToken}` },
+            body: { stationId: config.stationId, jobId: job.id, ok, error, bytes },
+            timeoutMs: 20_000,
+          }));
+        } else if (status === 204 || status === 200) {
+          failStreak = 0;
+        } else {
+          // 404، 410، 500...: ليس انقطاعاً، لكنه ليس مهمة — لا نعيد فوراً أبداً.
+          outcome = 'error';
+          failStreak++;
+        }
       }
-
-      const job = data.job;
-      vlog(`استُلمت مهمة ${job.id} (هدف: ${job.target})`);
-
-      let ok = false;
-      let error = '';
-      let bytes = 0;
-
-      try {
-        bytes = await executeJob(job);
-        ok = true;
-      } catch (e) {
-        error = e?.message || 'فشل غير محدد.';
-        log(`❌ فشلت المهمة ${job.id}: ${error}`);
-      }
-
-      // إبلاغ السيرفر بالنتيجة حتى تظهر للكاشير فوراً
-      try {
-        await api('/api/print/agent/result', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${config.agentToken}` },
-          body: { stationId: config.stationId, jobId: job.id, ok, error, bytes },
-          timeoutMs: 20_000,
-        });
-      } catch (e) {
-        log(`⚠️  تعذر إبلاغ السيرفر بنتيجة المهمة: ${e.message}`);
-      }
+      if (outcome !== 'job') await checkPrinters();
     } catch (e) {
-      // انتهاء المهلة أمر متوقع في long-poll — لا نعتبره خطأ
-      if (e?.name === 'AbortError') continue;
-
-      failStreak++;
-      const wait = Math.min(60, 3 * failStreak);
-      log(`⚠️  انقطع الاتصال بالسيرفر (${e.message}). إعادة المحاولة بعد ${wait} ثانية.`);
-      await new Promise((r) => setTimeout(r, wait * 1000));
+      // انتهاء مهلة long-poll متوقع؛ وأي انقطاع آخر يتباطأ تدريجياً.
+      if (e?.name === 'AbortError' || e?.name === 'TimeoutError') {
+        outcome = 'empty';
+      } else {
+        outcome = 'network';
+        failStreak++;
+        log(`⚠️  انقطع الاتصال بالسيرفر (${e.message}). إعادة المحاولة بعد قليل.`);
+      }
     }
+    const wait = nextDelayMs({ mode, outcome, elapsedMs: Date.now() - startedAt, idleMs: Date.now() - lastJobAt, fails: failStreak });
+    if (wait > 0) await sleep(wait);
   }
 };
 
@@ -915,7 +990,12 @@ process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 process.on('unhandledRejection', (e) => log('⚠️  خطأ غير معالَج:', e?.message || e));
 
-main().catch((e) => {
-  console.error('❌ خطأ قاتل في الوسيط:', e?.message || e);
-  process.exit(1);
-});
+// The tests load this file for its wait rule, without starting the agent.
+if (process.env.SEEN_AGENT_TEST) {
+  module.exports = { nextDelayMs };
+} else {
+  main().catch((e) => {
+    console.error('❌ خطأ قاتل في الوسيط:', e?.message || e);
+    process.exit(1);
+  });
+}

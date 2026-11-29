@@ -1,3 +1,4 @@
+import { agentNeedsUpdate } from '../utils/printAgentVersion';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -1018,6 +1019,16 @@ export default function PrinterSettings() {
                 {t('settings_page.printer.unpair_button')}
               </button>
             </div>
+            {/* An agent before 3.0.0 keeps the server busy (seen-vercel-usage-print-agent-task.md, phase 2). */}
+            {station && agentNeedsUpdate(station.agentVersion) && (
+              <div className="p-4 rounded-2xl border border-warning/30 bg-[var(--seen-warning-bg)] space-y-2" role="status" data-testid="agent-update">
+                <p className="text-sm font-black text-content">{t('settings_page.printer.agent_update_title')}</p>
+                <p className="text-sm text-content">{t('settings_page.printer.agent_update_body')}</p>
+                <a href="/downloads/seen-print-agent.exe" download className="inline-flex items-center min-h-11 px-4 rounded-xl bg-brand text-white text-sm font-bold">
+                  {t('settings_page.printer.agent_update_download')}
+                </a>
+              </div>
+            )}
 
             {station && station.printers.length > 0 ? (
               <div className="space-y-2">
