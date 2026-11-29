@@ -2609,6 +2609,13 @@
       "customer": "العميل: {{name}}",
       "item": "القطعة",
       "quantity": "الكمية"
+    },
+    "sizes": {
+      "title": "المقاسات والكميات",
+      "meters_each": "الأمتار لكل مقاس",
+      "meters_of": "أمتار المقاس {{size}}",
+      "total": "{{count}} قطعة",
+      "cloth": "القماش {{meters}} م"
     }
   },
   "permissions": {
@@ -4647,7 +4654,17 @@
     "curtain_hem_side": "كل جنب",
     "cm": "سم",
     "curtain_hems_save": "احفظ الحواف",
-    "curtain_hems_saved": "تم حفظ حواف الستائر"
+    "curtain_hems_saved": "تم حفظ حواف الستائر",
+    "sizes_title": "المقاسات",
+    "sizes_hint": "نظام المقاسات في الطلبات، وكم متر تاخذ القطعة من كل مقاس.",
+    "sizes_system": "نظام المقاسات",
+    "sizes_system_letters": "حروف (S…3XL)",
+    "sizes_system_numbers": "أرقام (36…56)",
+    "sizes_system_custom": "قائمتي",
+    "sizes_custom": "مقاساتك بالترتيب",
+    "sizes_meters": "الأمتار للقطعة من كل مقاس",
+    "sizes_save": "احفظ المقاسات",
+    "sizes_saved": "تم حفظ المقاسات"
   },
   "settings_page": {
     "appearance": {

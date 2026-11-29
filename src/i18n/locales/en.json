@@ -2609,6 +2609,13 @@
       "customer": "Customer: {{name}}",
       "item": "Piece",
       "quantity": "Qty"
+    },
+    "sizes": {
+      "title": "Sizes and quantities",
+      "meters_each": "Metres per size",
+      "meters_of": "Metres for size {{size}}",
+      "total": "{{count}} pieces",
+      "cloth": "Cloth {{meters}} m"
     }
   },
   "permissions": {
@@ -4552,7 +4559,17 @@
     "curtain_hem_side": "Each side",
     "cm": "cm",
     "curtain_hems_save": "Save the hems",
-    "curtain_hems_saved": "Curtain hems saved"
+    "curtain_hems_saved": "Curtain hems saved",
+    "sizes_title": "Sizes",
+    "sizes_hint": "The size system on orders, and how many metres a piece of each size takes.",
+    "sizes_system": "Size system",
+    "sizes_system_letters": "Letters (S…3XL)",
+    "sizes_system_numbers": "Numbers (36…56)",
+    "sizes_system_custom": "My own list",
+    "sizes_custom": "Your sizes, in order",
+    "sizes_meters": "Metres a piece of each size takes",
+    "sizes_save": "Save the sizes",
+    "sizes_saved": "Sizes saved"
   },
   "settings_page": {
     "appearance": {

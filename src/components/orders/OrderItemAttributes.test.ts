@@ -63,3 +63,11 @@ describe('a line warranty on the invoice', () => {
     expect(lineSpecsText({ warranty_months: 12 }, fields, 'ar')).toBe('مدة الضمان (شهر): 12');
   });
 });
+
+// Wave 3 (item 3): a specialty line's sizes reach the invoice's line specs.
+describe('a line size matrix on the invoice', () => {
+  test('«S×10 · M×20» in the line specs', () => {
+    const matrix = [{ size: 'S', qty: 10, meters: 1 }, { size: 'M', qty: 20, meters: 1 }, { size: 'L', qty: 0, meters: 1 }];
+    expect(lineSpecsText({ size_matrix: matrix }, [], 'ar')).toBe('S×10 · M×20');
+  });
+});

@@ -11,6 +11,7 @@
  * such as quantityUnit) are not shown. Men's tailoring keeps its line options
  * in their own columns, so nothing new appears there.
  */
+import { matrixSummary } from '../../utils/sizeMatrix';
 import { curtainSummary } from '../../utils/curtainCalc';
 import i18n from 'i18next';
 import React from 'react';
@@ -64,7 +65,9 @@ export default function OrderItemAttributes({
   const entries = attributeEntries(attributes, fields, i18n.language);
   // A curtain line: what its calculator worked out (wave 2).
   const curtain = curtainSummary(t as any, (attributes as any)?.curtain);
-  if (entries.length === 0 && curtain.length === 0) return null;
+  // A specialty line's sizes (wave 3).
+  const sizes = matrixSummary((attributes as any)?.size_matrix);
+  if (entries.length === 0 && curtain.length === 0 && !sizes) return null;
   return (
     <div className={className}>
       {entries.length > 0 && (
@@ -77,6 +80,7 @@ export default function OrderItemAttributes({
           ))}
         </dl>
       )}
+      {sizes && <p className="mt-1.5 text-sm font-bold text-content" dir="ltr" data-testid="size-summary">{sizes}</p>}
       {curtain.length > 0 && (
         <ul className="mt-1.5 space-y-0.5 text-sm font-bold text-content" data-testid="curtain-summary">
           {curtain.map((line) => <li key={line}>{line}</li>)}
@@ -93,5 +97,6 @@ export function lineSpecsText(
   lang: string,
 ): string {
   const specs = attributeEntries(attributes, fields, lang).map((e) => `${e.label}: ${e.value}`);
-  return [...specs, ...curtainSummary(i18n.getFixedT(lang) as any, (attributes as any)?.curtain)].join(' · ');
+  const sizes = matrixSummary((attributes as any)?.size_matrix);
+  return [...specs, ...(sizes ? [sizes] : []), ...curtainSummary(i18n.getFixedT(lang) as any, (attributes as any)?.curtain)].join(' · ');
 }

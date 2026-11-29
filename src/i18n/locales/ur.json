@@ -2609,6 +2609,13 @@
       "customer": "گاہک: {{name}}",
       "item": "ٹکڑا",
       "quantity": "تعداد"
+    },
+    "sizes": {
+      "title": "سائز اور تعداد",
+      "meters_each": "ہر سائز کے میٹر",
+      "meters_of": "سائز {{size}} کے میٹر",
+      "total": "{{count}} پیس",
+      "cloth": "کپڑا {{meters}} م"
     }
   },
   "permissions": {
@@ -4541,7 +4548,17 @@
     "curtain_hem_side": "ہر سائیڈ",
     "cm": "سم",
     "curtain_hems_save": "کنارے محفوظ کریں",
-    "curtain_hems_saved": "پردوں کے کنارے محفوظ ہو گئے"
+    "curtain_hems_saved": "پردوں کے کنارے محفوظ ہو گئے",
+    "sizes_title": "سائز",
+    "sizes_hint": "آرڈرز میں سائز کا نظام، اور ہر سائز کے پیس میں کتنے میٹر لگتے ہیں۔",
+    "sizes_system": "سائز کا نظام",
+    "sizes_system_letters": "حروف (S…3XL)",
+    "sizes_system_numbers": "نمبر (36…56)",
+    "sizes_system_custom": "میری فہرست",
+    "sizes_custom": "آپ کے سائز، ترتیب سے",
+    "sizes_meters": "ہر سائز کے پیس کے میٹر",
+    "sizes_save": "سائز محفوظ کریں",
+    "sizes_saved": "سائز محفوظ ہو گئے"
   },
   "settings_page": {
     "appearance": {
