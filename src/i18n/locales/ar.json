@@ -2653,7 +2653,16 @@
       "left": "المتبقي",
       "print_sign": "توقيع المستلم:"
     },
-    "repeat_order": "كرر الطلب"
+    "repeat_order": "كرر الطلب",
+    "materials": {
+      "title": "احتياج المواد قبل القص",
+      "row": "يحتاج {{needed}} — المتوفر {{available}}",
+      "short": "ناقص {{short}}",
+      "enough": "المخزون يكفي الطلب كله.",
+      "buy_short": "أمر شراء بالنقص",
+      "po_note": "نقص مواد الطلب رقم {{n}}",
+      "po_created": "انسجل أمر شراء بالنقص {{number}} — كمّل السعر والمورّد من المشتريات"
+    }
   },
   "permissions": {
     "access_denied_desc": "غير محدد",

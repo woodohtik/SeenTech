@@ -2653,7 +2653,16 @@
       "left": "Left",
       "print_sign": "Receiver's signature:"
     },
-    "repeat_order": "Repeat the order"
+    "repeat_order": "Repeat the order",
+    "materials": {
+      "title": "Materials needed before cutting",
+      "row": "Needs {{needed}} — in stock {{available}}",
+      "short": "{{short}} short",
+      "enough": "The stock covers the whole order.",
+      "buy_short": "Purchase order for the shortage",
+      "po_note": "Materials short for order No. {{n}}",
+      "po_created": "Purchase order {{number}} drafted for the shortage — add the price and supplier in purchases"
+    }
   },
   "permissions": {
     "access_denied_desc": "Not specified",

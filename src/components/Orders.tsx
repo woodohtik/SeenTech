@@ -1,4 +1,5 @@
 "use client";
+import { MaterialsNeed } from './orders/MaterialsNeed';
 import { repeatOrderLines } from '../utils/repeatOrder';
 import { PartialDeliveries } from './orders/PartialDeliveries';
 import { DesignApproval } from './orders/DesignApproval';
@@ -1751,6 +1752,10 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                 className="w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-border bg-surface font-bold text-content hover:border-brand">
                 {t('orders.repeat_order')}
               </button>
+            )}
+            {/* Specialty: what the order needs before cutting (seen-open-verticals-task.md, wave 3). */}
+            {vertical === 'specialty_clothing' && !['delivered', 'cancelled', 'ready'].includes(String((order as any).status)) && (
+              <MaterialsNeed order={order as any} tenantId={tenantId} canBuy={hasPermission('suppliers.manage') || hasPermission('inventory.edit')} />
             )}
             {/* Specialty: partial deliveries by size (seen-open-verticals-task.md, wave 3). */}
             {vertical === 'specialty_clothing' && (
