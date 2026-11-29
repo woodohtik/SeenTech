@@ -2652,7 +2652,8 @@
       "delivered": "ڈیلیور",
       "left": "باقی",
       "print_sign": "وصول کنندہ کے دستخط:"
-    }
+    },
+    "repeat_order": "آرڈر دہرائیں"
   },
   "permissions": {
     "access_denied_desc": "غیر متعین",

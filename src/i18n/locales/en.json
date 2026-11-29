@@ -2652,7 +2652,8 @@
       "delivered": "Delivered",
       "left": "Left",
       "print_sign": "Receiver's signature:"
-    }
+    },
+    "repeat_order": "Repeat the order"
   },
   "permissions": {
     "access_denied_desc": "Not specified",

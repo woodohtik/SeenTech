@@ -2652,7 +2652,8 @@
       "delivered": "المسلّم",
       "left": "المتبقي",
       "print_sign": "توقيع المستلم:"
-    }
+    },
+    "repeat_order": "كرر الطلب"
   },
   "permissions": {
     "access_denied_desc": "غير محدد",

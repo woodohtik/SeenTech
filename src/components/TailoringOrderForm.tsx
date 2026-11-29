@@ -70,6 +70,8 @@ export interface TailoringOrderFormProps {
   tenantId: string;
   /** Preselects the customer (the customer buttons, POS's current customer). */
   initialCustomerId?: string;
+  /** The lines to start from («كرر الطلب», seen-open-verticals-task.md, wave 3). */
+  initialLines?: Record<string, any>[];
   /** Rendered at the top of the form body (the Orders page passes its stage stepper). */
   topSlot?: React.ReactNode;
   /**
@@ -427,7 +429,7 @@ function QuickAddCustomerModal({
 }
 
 function TailoringOrderFormBody({
-  onClose: onCloseProp, tenantId, initialCustomerId, topSlot, showReceipt, onCreated,
+  onClose: onCloseProp, tenantId, initialCustomerId, initialLines, topSlot, showReceipt, onCreated,
 }: TailoringOrderFormProps) {
   const { t, i18n } = useTranslation();
   const isRtl = isRtlLang(i18n.language);
@@ -524,7 +526,7 @@ function TailoringOrderFormBody({
       customerId: initialCustomerId || '',
       deliveryDate: '',
       assignedTailorId: '',
-      items: [newLine()],
+      items: initialLines && initialLines.length ? initialLines.map((l) => ({ ...newLine(), ...l })) : [newLine()],
       status: firstStageKey,
       paidAmount: 0,
       paymentMethod: 'cash',
