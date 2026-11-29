@@ -1,0 +1,91 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل أقمشة الاختبار" [level=1]
+- complementary:
+  - button "طي القائمة الجانبية" [expanded]
+  - img "Seen Logo"
+  - button "المالك مدير"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- main:
+  - heading "لوحة التحكم" [level=2]
+  - text: "تجربة: متبقي 14 يوم"
+  - paragraph: مرحباً بك في محل أقمشة الاختبار
+  - button "جميع الفروع"
+  - button "كامل القراءات"
+  - button "حذف البيانات التجريبية"
+  - paragraph: معدل النمو (الشهر الماضي)
+  - paragraph: +100%
+  - text: "(السابق: 0.00 )"
+  - button "التنبيهات"
+  - button "نشط تنفيذ الطلبات 0 طلب قيد التنفيذ":
+    - text: نشط
+    - paragraph: تنفيذ الطلبات
+    - paragraph: 0 طلب قيد التنفيذ
+  - button "نشط مواعيد القياس 0 مواعيد اليوم":
+    - text: نشط
+    - paragraph: مواعيد القياس
+    - paragraph: 0 مواعيد اليوم
+  - button "إدارة المخزون 0 مواد ناقصة":
+    - paragraph: إدارة المخزون
+    - paragraph: 0 مواد ناقصة
+  - 'button "التقارير المالية الدخل: 125.06"':
+    - paragraph: التقارير المالية
+    - paragraph: "الدخل: 125.06"
+  - button "+100% إجمالي العملاء 1 مقارنة بالشهر الماضي 0 عميل":
+    - text: +100%
+    - paragraph: إجمالي العملاء
+    - paragraph: "1"
+    - text: مقارنة بالشهر الماضي 0 عميل
+  - button "+100% إجمالي الإيرادات 125.06 مقارنة بالشهر الماضي 0.00":
+    - text: +100%
+    - paragraph: إجمالي الإيرادات
+    - paragraph: "125.06"
+    - text: مقارنة بالشهر الماضي 0.00
+  - button "تحصيل مستحقات متبقية 0.00":
+    - text: تحصيل
+    - paragraph: مستحقات متبقية
+    - paragraph: "0.00"
+  - button "تفاعل العملاء النشطون 1":
+    - text: تفاعل
+    - paragraph: العملاء النشطون
+    - paragraph: "1"
+  - button "ولاء معدل الاحتفاظ 0.0%":
+    - text: ولاء
+    - paragraph: معدل الاحتفاظ
+    - paragraph: 0.0%
+  - button "مستقر تنبيهات المخزون 0":
+    - text: مستقر
+    - paragraph: تنبيهات المخزون
+    - paragraph: "0"
+  - heading "تحليل الإيرادات" [level=3]
+  - paragraph: مقارنة الدخل خلال الفترة المختارة
+  - button "الكل"
+  - button "المبيعات"
+  - button "الطلبات"
+  - button "7 أيام"
+  - button "30 يوم"
+  - text: إجمالي الفترة 125.06 المتوسط اليومي 18.00 أعلى يوم مبيعات 125.06 (الأحد) الطلبات الإجمالية 2 طلب
+  - heading "التنبيهات" [level=3]
+  - text: نشط
+  - paragraph: لا توجد تنبيهات جديدة
+  - heading "المخزون" [level=4]
+  - paragraph: هناك 0 مواد تحتاج لإعادة طلب
+  - button "إدارة المخزون"

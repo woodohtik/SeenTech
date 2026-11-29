@@ -1,0 +1,94 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "مشغل الاختبار النسائي" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م مشغل الاختبار النسائي نشط المالك مدير
+  - button "قائمة الحساب"
+- main:
+  - heading "الطلبات" [level=2]
+  - text: "تجربة: متبقي 14 يوم"
+  - paragraph: إدارة الطلبات والمواعيد
+  - button "تصدير Excel"
+  - button "الطلبات النشطة"
+  - button "الطلبات المكتملة"
+  - button "إنشاء طلب جديد"
+  - textbox "ابحث برقم الطلب أو اسم العميل..."
+  - button "إدخال صوتي"
+  - button "مسح الباركود"
+  - button "كل الحالات"
+  - button "من"
+  - button "إلى"
+  - button "الأقرب للمناسبة"
+  - heading "عميلة الاختبار" [level=3]
+  - text: "#1"
+  - button "تم التسليم" [disabled]
+  - text: "التاريخ 29/11/2026 11:43 ص طريقة الدفع نقدي الإجمالي 115.00 المتبقي: مدفوع بالكامل"
+  - button "الفاتورة"
+  - button "طباعة سريعة"
+  - button "التفاصيل"
+  - button "حذف الطلب" [disabled]
+  - dialog "تفاصيل الطلب":
+    - 'heading "تفاصيل الطلب #1" [level=2]'
+    - paragraph: عميلة الاختبار
+    - button "إغلاق"
+    - paragraph: العميل
+    - paragraph: عميلة الاختبار
+    - paragraph: الجوال
+    - link "0502222221":
+      - /url: tel:0502222221
+    - paragraph: تاريخ الطلب
+    - paragraph: 29‏/11‏/2026
+    - paragraph: تاريخ التسليم المتوقع
+    - paragraph: 8‏/12‏/2026
+    - text: تم أخذ المقاسات قص خياطة تطريز بروفة/قياس كي وتغليف جاهز تم التسليم
+    - heading "تحديث الحالة" [level=3]
+    - text: تم تسليم الطلب وإغلاقه بنجاح، لا يمكن تعديل حالته بعد التسليم.
+    - heading "المواعيد 1 بروفة" [level=3]
+    - button "موعد جديد"
+    - list:
+      - listitem:
+        - text: بروفة الأربعاء، 2 ديسمبر، 4:30 م محجوز البروفة الأولى
+        - button "ذكّر العميل بالواتساب"
+        - button "تم"
+        - button "إلغاء الموعد"
+    - heading "حالة الدفع" [level=3]
+    - text: "مدفوع بالكامل الإجمالي: 115.00 المبلغ المدفوع: 115.00 المتبقي:: 0.00"
+    - heading "سجل الحالة" [level=3]
+    - text: تم التسليم المالك(موظف) 29/11/2026 11:50 ص
+    - paragraph: تم تسليم الطلب وإغلاقه
+    - text: جاهز المالك(موظف) 29/11/2026 11:49 ص
+    - paragraph: تغيير الحالة إلى جاهز
+    - text: قص المالك(موظف) 29/11/2026 11:49 ص
+    - paragraph: تغيير الحالة إلى قص
+    - heading "مقاسات العميل (الثوب)" [level=3]
+    - heading "الأصناف" [level=3]
+    - button "طباعة بطاقة العمل"
+    - button "طباعة"
+    - button "واتساب"
+    - button "عرض الفاتورة"
+    - button "إرسال رابط التتبّع"

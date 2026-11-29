@@ -1,0 +1,75 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "مصنع الاختبار للزي" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "عروض الأسعار":
+      - /url: /quotes
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م مصنع الاختبار للزي نشط
+  - button "قائمة الحساب"
+- main:
+  - heading "إدارة المخزون" [level=2]
+  - paragraph: لوحة التحكم الرئيسية للمخزون والمنتجات
+  - button "نقل مخزون / تحويل"
+  - button "استيراد منتجات"
+  - button "إضافة منتج"
+  - button "قائمة المنتجات (المخزون)"
+  - button "تحويلات المخزون"
+  - button "تقارير المخزون"
+  - button "جرد المخزون"
+  - paragraph: إجمالي المنتجات
+  - paragraph: "2"
+  - paragraph: المستودعات
+  - paragraph: "0"
+  - paragraph: الفروع
+  - paragraph: "1"
+  - paragraph: نواقص المخزون
+  - paragraph: "0"
+  - textbox "البحث في المخزون (بالاسم أو الباركود)..."
+  - button "إدخال صوتي"
+  - button "كافة التصنيفات"
+  - button "تحديد الكل"
+  - checkbox "اختر..."
+  - paragraph: شعار مطرز الاختبار
+  - paragraph: "SKU: GV-specialty_clothing-P"
+  - text: مستوى المخزون
+  - paragraph: 99 قطعة
+  - text: سعر البيع
+  - paragraph: "5.00"
+  - text: الظهور في POS ظاهر
+  - button
+  - button "الإجراءات"
+  - checkbox "اختر..."
+  - paragraph: قماش زي الاختبار
+  - paragraph: "SKU: GV-specialty_clothing-L"
+  - text: مستوى المخزون
+  - paragraph: 200 متر
+  - text: سعر البيع
+  - paragraph: "18.00"
+  - text: الظهور في POS ظاهر
+  - button
+  - button "الإجراءات"

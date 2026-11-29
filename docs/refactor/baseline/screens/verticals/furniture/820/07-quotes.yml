@@ -1,0 +1,39 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل تنجيد الاختبار" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "عروض الأسعار":
+      - /url: /quotes
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م محل تنجيد الاختبار نشط المالك مدير
+  - button "قائمة الحساب"
+- main:
+  - heading "عروض الأسعار" [level=2]
+  - button "عرض سعر جديد"
+  - list:
+    - listitem:
+      - button "#1 عميل التنجيد صار طلباً 29‏/11‏/2026"

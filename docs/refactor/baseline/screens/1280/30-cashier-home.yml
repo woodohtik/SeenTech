@@ -1,0 +1,92 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل الاختبار الآلي" [level=1]
+- complementary:
+  - button "طي القائمة الجانبية" [expanded]
+  - img "Seen Logo"
+  - button "الكاشير كاشير"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+- main:
+  - heading "لوحة التحكم" [level=2]
+  - paragraph: مرحباً بك في محل الاختبار الآلي
+  - button "جميع الفروع"
+  - button "كامل القراءات"
+  - button "حذف البيانات التجريبية"
+  - button "التنبيهات"
+  - button "نشط خياطة وتفصيل 2 طلب قيد التنفيذ":
+    - text: نشط
+    - paragraph: خياطة وتفصيل
+    - paragraph: 2 طلب قيد التنفيذ
+  - button "نشط مواعيد القياس 1 مواعيد اليوم":
+    - text: نشط
+    - paragraph: مواعيد القياس
+    - paragraph: 1 مواعيد اليوم
+  - button "إدارة المخزون 0 مواد ناقصة":
+    - paragraph: إدارة المخزون
+    - paragraph: 0 مواد ناقصة
+  - button "التقارير المالية مراجعة أداء الشهر":
+    - paragraph: التقارير المالية
+    - paragraph: مراجعة أداء الشهر
+  - button "+100% إجمالي العملاء 1 مقارنة بالشهر الماضي 0 عميل":
+    - text: +100%
+    - paragraph: إجمالي العملاء
+    - paragraph: "1"
+    - text: مقارنة بالشهر الماضي 0 عميل
+  - button "+100% طلبات نشطة 2 مقارنة بالشهر الماضي 0 طلب":
+    - text: +100%
+    - paragraph: طلبات نشطة
+    - paragraph: "2"
+    - text: مقارنة بالشهر الماضي 0 طلب
+  - button "أداء متوسط وقت الإنجاز 0.0 ساعة":
+    - text: أداء
+    - paragraph: متوسط وقت الإنجاز
+    - paragraph: 0.0 ساعة
+  - button "تفاعل العملاء النشطون 2":
+    - text: تفاعل
+    - paragraph: العملاء النشطون
+    - paragraph: "2"
+  - button "ولاء معدل الاحتفاظ 100.0%":
+    - text: ولاء
+    - paragraph: معدل الاحتفاظ
+    - paragraph: 100.0%
+  - button "مستقر تنبيهات المخزون 0":
+    - text: مستقر
+    - paragraph: تنبيهات المخزون
+    - paragraph: "0"
+  - heading "توزيع الحالات" [level=3]
+  - paragraph: مراحل العمل الحالية في المشغل
+  - text: معلق 0 طلب أخذ المقاسات 1 طلب قص القماش 0 طلب خياطة 1 طلب تطريز 0 طلب كوي وتغليف 0 طلب جاهز للاستلام 2 طلب
+  - paragraph: قيد التنفيذ
+  - paragraph: "2"
+  - paragraph: جاهز
+  - paragraph: "2"
+  - heading "آخر الطلبات" [level=3]
+  - button "عرض الكل"
+  - table:
+    - rowgroup:
+      - row "العميل الحالة المبلغ التاريخ":
+        - columnheader "العميل"
+        - columnheader "الحالة"
+        - columnheader "المبلغ"
+        - columnheader "التاريخ"
+    - rowgroup:
+      - row "لا توجد طلبات بعد سيتم إدراج أحدث طلبات العملاء وحالات خياطتها وتفصيلها هنا فور إنشائها.":
+        - cell "لا توجد طلبات بعد سيتم إدراج أحدث طلبات العملاء وحالات خياطتها وتفصيلها هنا فور إنشائها.":
+          - heading "لا توجد طلبات بعد" [level=4]
+          - paragraph: سيتم إدراج أحدث طلبات العملاء وحالات خياطتها وتفصيلها هنا فور إنشائها.
+  - heading "التنبيهات" [level=3]
+  - text: نشط
+  - paragraph: لا توجد تنبيهات جديدة
+  - heading "المخزون" [level=4]
+  - paragraph: هناك 0 مواد تحتاج لإعادة طلب
+  - button "إدارة المخزون"

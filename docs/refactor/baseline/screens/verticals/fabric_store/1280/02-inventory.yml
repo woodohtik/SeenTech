@@ -1,0 +1,92 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل أقمشة الاختبار" [level=1]
+- complementary:
+  - button "طي القائمة الجانبية" [expanded]
+  - img "Seen Logo"
+  - button "المالك مدير"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- main:
+  - heading "إدارة المخزون" [level=2]
+  - paragraph: لوحة التحكم الرئيسية للمخزون والمنتجات
+  - button "نقل مخزون / تحويل"
+  - button "استيراد منتجات"
+  - button "إضافة منتج"
+  - button "قائمة المنتجات (المخزون)"
+  - button "تحويلات المخزون"
+  - button "تقارير المخزون"
+  - button "جرد المخزون"
+  - paragraph: إجمالي المنتجات
+  - paragraph: "2"
+  - paragraph: المستودعات
+  - paragraph: "0"
+  - paragraph: الفروع
+  - paragraph: "1"
+  - paragraph: نواقص المخزون
+  - paragraph: "0"
+  - textbox "البحث في المخزون (بالاسم أو الباركود)..."
+  - button "إدخال صوتي"
+  - button "كافة التصنيفات"
+  - table:
+    - rowgroup:
+      - row "اختر... اسم المنتج التصنيف مستوى المخزون سعر البيع الظهور في POS الحالة الإجراءات":
+        - columnheader "اختر...":
+          - checkbox "اختر..."
+        - columnheader "اسم المنتج"
+        - columnheader "التصنيف"
+        - columnheader "مستوى المخزون"
+        - columnheader "سعر البيع"
+        - columnheader "الظهور في POS"
+        - columnheader "الحالة"
+        - columnheader "الإجراءات"
+    - rowgroup:
+      - 'row "اختر... مقص الاختبار SKU: GV-fabric_store-P إكسسوارات خياطة 9 قطعة 40 SAR ظاهر جيد الإجراءات"':
+        - cell "اختر...":
+          - checkbox "اختر..."
+        - 'cell "مقص الاختبار SKU: GV-fabric_store-P"':
+          - paragraph: مقص الاختبار
+          - paragraph: "SKU: GV-fabric_store-P"
+        - cell "إكسسوارات خياطة"
+        - cell "9 قطعة":
+          - paragraph: "9"
+          - paragraph: قطعة
+        - cell "40 SAR"
+        - cell "ظاهر"
+        - cell "جيد"
+        - cell "الإجراءات":
+          - button "تعديل"
+          - button "الإجراءات"
+      - 'row "اختر... كتان الاختبار SKU: GV-fabric_store-L كتان 57.25 متر 25 SAR ظاهر جيد الإجراءات"':
+        - cell "اختر...":
+          - checkbox "اختر..."
+        - 'cell "كتان الاختبار SKU: GV-fabric_store-L"':
+          - paragraph: كتان الاختبار
+          - paragraph: "SKU: GV-fabric_store-L"
+        - cell "كتان"
+        - cell "57.25 متر":
+          - paragraph: "57.25"
+          - paragraph: متر
+        - cell "25 SAR"
+        - cell "ظاهر"
+        - cell "جيد"
+        - cell "الإجراءات":
+          - button "تعديل"
+          - button "الإجراءات"

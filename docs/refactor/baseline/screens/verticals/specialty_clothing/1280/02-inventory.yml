@@ -1,0 +1,96 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "مصنع الاختبار للزي" [level=1]
+- complementary:
+  - button "طي القائمة الجانبية" [expanded]
+  - img "Seen Logo"
+  - button "المالك مدير"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "عروض الأسعار":
+      - /url: /quotes
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- main:
+  - heading "إدارة المخزون" [level=2]
+  - paragraph: لوحة التحكم الرئيسية للمخزون والمنتجات
+  - button "نقل مخزون / تحويل"
+  - button "استيراد منتجات"
+  - button "إضافة منتج"
+  - button "قائمة المنتجات (المخزون)"
+  - button "تحويلات المخزون"
+  - button "تقارير المخزون"
+  - button "جرد المخزون"
+  - paragraph: إجمالي المنتجات
+  - paragraph: "2"
+  - paragraph: المستودعات
+  - paragraph: "0"
+  - paragraph: الفروع
+  - paragraph: "1"
+  - paragraph: نواقص المخزون
+  - paragraph: "0"
+  - textbox "البحث في المخزون (بالاسم أو الباركود)..."
+  - button "إدخال صوتي"
+  - button "كافة التصنيفات"
+  - table:
+    - rowgroup:
+      - row "اختر... اسم المنتج التصنيف مستوى المخزون سعر البيع الظهور في POS الحالة الإجراءات":
+        - columnheader "اختر...":
+          - checkbox "اختر..."
+        - columnheader "اسم المنتج"
+        - columnheader "التصنيف"
+        - columnheader "مستوى المخزون"
+        - columnheader "سعر البيع"
+        - columnheader "الظهور في POS"
+        - columnheader "الحالة"
+        - columnheader "الإجراءات"
+    - rowgroup:
+      - 'row "اختر... شعار مطرز الاختبار SKU: GV-specialty_clothing-P إكسسوارات 99 قطعة 5 SAR ظاهر جيد الإجراءات"':
+        - cell "اختر...":
+          - checkbox "اختر..."
+        - 'cell "شعار مطرز الاختبار SKU: GV-specialty_clothing-P"':
+          - paragraph: شعار مطرز الاختبار
+          - paragraph: "SKU: GV-specialty_clothing-P"
+        - cell "إكسسوارات"
+        - cell "99 قطعة":
+          - paragraph: "99"
+          - paragraph: قطعة
+        - cell "5 SAR"
+        - cell "ظاهر"
+        - cell "جيد"
+        - cell "الإجراءات":
+          - button "تعديل"
+          - button "الإجراءات"
+      - 'row "اختر... قماش زي الاختبار SKU: GV-specialty_clothing-L قماش 200 متر 18 SAR ظاهر جيد الإجراءات"':
+        - cell "اختر...":
+          - checkbox "اختر..."
+        - 'cell "قماش زي الاختبار SKU: GV-specialty_clothing-L"':
+          - paragraph: قماش زي الاختبار
+          - paragraph: "SKU: GV-specialty_clothing-L"
+        - cell "قماش"
+        - cell "200 متر":
+          - paragraph: "200"
+          - paragraph: متر
+        - cell "18 SAR"
+        - cell "ظاهر"
+        - cell "جيد"
+        - cell "الإجراءات":
+          - button "تعديل"
+          - button "الإجراءات"

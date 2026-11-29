@@ -1,0 +1,143 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "مشغل الاختبار النسائي" [level=1]
+- complementary:
+  - button "طي القائمة الجانبية" [expanded]
+  - img "Seen Logo"
+  - button "المالك مدير"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- main:
+  - heading "لوحة التحكم" [level=2]
+  - text: "تجربة: متبقي 14 يوم"
+  - paragraph: مرحباً بك في مشغل الاختبار النسائي
+  - button "جميع الفروع"
+  - button "كامل القراءات"
+  - button "حذف البيانات التجريبية"
+  - paragraph: معدل النمو (الشهر الماضي)
+  - paragraph: +100%
+  - text: "(السابق: 0.00 )"
+  - button "التنبيهات"
+  - button "نشط خياطة وتفصيل 0 طلب قيد التنفيذ":
+    - text: نشط
+    - paragraph: خياطة وتفصيل
+    - paragraph: 0 طلب قيد التنفيذ
+  - button "نشط مواعيد القياس 0 مواعيد اليوم":
+    - text: نشط
+    - paragraph: مواعيد القياس
+    - paragraph: 0 مواعيد اليوم
+  - button "إدارة المخزون 1 مواد ناقصة":
+    - paragraph: إدارة المخزون
+    - paragraph: 1 مواد ناقصة
+  - 'button "التقارير المالية الدخل: 402.50"':
+    - paragraph: التقارير المالية
+    - paragraph: "الدخل: 402.50"
+  - button "+100% إجمالي العملاء 1 مقارنة بالشهر الماضي 0 عميل":
+    - text: +100%
+    - paragraph: إجمالي العملاء
+    - paragraph: "1"
+    - text: مقارنة بالشهر الماضي 0 عميل
+  - button "+100% إجمالي الإيرادات 402.50 مقارنة بالشهر الماضي 0.00":
+    - text: +100%
+    - paragraph: إجمالي الإيرادات
+    - paragraph: "402.50"
+    - text: مقارنة بالشهر الماضي 0.00
+  - button "تحصيل مستحقات متبقية 0.00":
+    - text: تحصيل
+    - paragraph: مستحقات متبقية
+    - paragraph: "0.00"
+  - button "+0% طلبات نشطة 0 مقارنة بالشهر الماضي 0 طلب":
+    - text: +0%
+    - paragraph: طلبات نشطة
+    - paragraph: "0"
+    - text: مقارنة بالشهر الماضي 0 طلب
+  - button "أداء متوسط وقت الإنجاز 0.0 ساعة":
+    - text: أداء
+    - paragraph: متوسط وقت الإنجاز
+    - paragraph: 0.0 ساعة
+  - button "تفاعل العملاء النشطون 2":
+    - text: تفاعل
+    - paragraph: العملاء النشطون
+    - paragraph: "2"
+  - button "ولاء معدل الاحتفاظ 0.0%":
+    - text: ولاء
+    - paragraph: معدل الاحتفاظ
+    - paragraph: 0.0%
+  - button "هام تنبيهات المخزون 1":
+    - text: هام
+    - paragraph: تنبيهات المخزون
+    - paragraph: "1"
+  - heading "تحليل الإيرادات" [level=3]
+  - paragraph: مقارنة الدخل خلال الفترة المختارة
+  - button "الكل"
+  - button "المبيعات"
+  - button "الطلبات"
+  - button "7 أيام"
+  - button "30 يوم"
+  - text: إجمالي الفترة 402.50 المتوسط اليومي 58.00 أعلى يوم مبيعات 402.50 (الأحد) الطلبات الإجمالية 2 طلب
+  - application: الاثنين الثلاثاء الأربعاء الخميس الجمعة السبت الأحد 0 150 300 450 600 0 1 2 3 4
+  - heading "توزيع الحالات" [level=3]
+  - paragraph: مراحل العمل الحالية في المشغل
+  - text: تم أخذ المقاسات 0 طلب قص 0 طلب خياطة 0 طلب تطريز 0 طلب بروفة/قياس 0 طلب كي وتغليف 0 طلب جاهز 0 طلب
+  - paragraph: قيد التنفيذ
+  - paragraph: "0"
+  - paragraph: جاهز
+  - paragraph: "0"
+  - heading "آخر الطلبات" [level=3]
+  - button "عرض الكل"
+  - table:
+    - rowgroup:
+      - row "العميل الحالة المبلغ التاريخ":
+        - columnheader "العميل"
+        - columnheader "الحالة"
+        - columnheader "المبلغ"
+        - columnheader "التاريخ"
+    - rowgroup:
+      - 'row "ع عميل نقدي #7AFB20 تم التسليم 287.50 مدفوع: 287.50 29 نوفمبر 2026"':
+        - 'cell "ع عميل نقدي #7AFB20"':
+          - text: ع
+          - paragraph: عميل نقدي
+          - paragraph: "#7AFB20"
+        - cell "تم التسليم"
+        - 'cell "287.50 مدفوع: 287.50"':
+          - paragraph: "287.50"
+          - paragraph: "مدفوع: 287.50"
+        - cell "29 نوفمبر 2026"
+      - 'row "ع عميلة الاختبار #0000D1 تم التسليم 115.00 مدفوع: 115.00 29 نوفمبر 2026"':
+        - 'cell "ع عميلة الاختبار #0000D1"':
+          - text: ع
+          - paragraph: عميلة الاختبار
+          - paragraph: "#0000D1"
+        - cell "تم التسليم"
+        - 'cell "115.00 مدفوع: 115.00"':
+          - paragraph: "115.00"
+          - paragraph: "مدفوع: 115.00"
+        - cell "29 نوفمبر 2026"
+  - heading "التنبيهات" [level=3]
+  - text: نشط
+  - paragraph: "تنبيه المخزون: رسوم استعجال"
+  - text: جديد
+  - paragraph: الكمية المتبقية من رسوم استعجال هي 0 piece فقط، وهي أقل من حد الأمان المحدد (0).
+  - paragraph: 29 نوفمبر، 11:50 ص
+  - heading "المخزون" [level=4]
+  - paragraph: هناك 1 مواد تحتاج لإعادة طلب
+  - button "إدارة المخزون"

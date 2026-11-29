@@ -1,0 +1,67 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "مصنع الاختبار للزي" [level=1]
+- complementary:
+  - button "طي القائمة الجانبية" [expanded]
+  - img "Seen Logo"
+  - button "المالك مدير"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "عروض الأسعار":
+      - /url: /quotes
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- main:
+  - heading "لوحة عمليات المبيعات" [level=2]
+  - text: "وردية نشطة: المالك|البداية: 11:48 ص"
+  - 'button "صندوق الكاش: 5.75"'
+  - button "حركة الدرج النقدية"
+  - button "إغلاق الوردية"
+  - button "نقطة البيع (POS)"
+  - button "المرتجعات"
+  - button "الورديات"
+  - button "بيع جديد"
+  - button "سجل المبيعات"
+  - button "الإشعارات الدائنة"
+  - textbox "ابحث عن منتج أو باركود..."
+  - button "إدخال صوتي"
+  - button "مسح الباركود"
+  - button "الاختصارات (F1)"
+  - button "الكل"
+  - button "قماش"
+  - button "خيوط"
+  - button "أزرار"
+  - button "سحابات"
+  - button "شعارات وشارات"
+  - button "إكسسوارات"
+  - button "أخرى"
+  - button "عرض شبكي"
+  - button "عرض قائمة"
+  - button "طلب جديد"
+  - 'button "شعار مطرز الاختبار 5.00 المتوفر: 99"'
+  - 'button "قماش زي الاختبار 18.00 المتوفر: 200"'
+  - heading "سلة المشتريات" [level=2]
+  - text: "0"
+  - combobox "ابحث عن عميل..."
+  - button
+  - button "إضافة عميل جديد"
+  - paragraph: السلة فارغة
+  - text: المجموع الفرعي 0.00 الضريبة (15%) 0.00 الإجمالي (شامل الضريبة) 0.00
+  - button "الدفع وإتمام الطلب" [disabled]

@@ -1,0 +1,84 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل الاختبار الآلي" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م محل الاختبار الآلي نشط صاحب المحل مدير
+  - button "قائمة الحساب"
+- status:
+  - text: تنتهي الفترة التجريبية خلال 6 يوم.
+  - link "جدّد الآن":
+    - /url: /settings?tab=billing
+- main:
+  - heading "الطلبات" [level=2]
+  - paragraph: إدارة الطلبات والمواعيد
+  - button "تصدير Excel"
+  - button "الطلبات النشطة"
+  - button "الطلبات المكتملة"
+  - button "إنشاء طلب جديد"
+  - textbox "ابحث برقم الطلب أو اسم العميل..."
+  - button "إدخال صوتي"
+  - button "مسح الباركود"
+  - button "كل الحالات"
+  - button "من"
+  - button "إلى"
+  - heading "عميل الاختبار" [level=3]
+  - text: "#7"
+  - button "65.00"
+  - button "خياطة"
+  - text: "التاريخ 29/11/2026 11:57 ص طريقة الدفع نقدي الإجمالي 115.00 المتبقي: 65.00"
+  - button "الفاتورة"
+  - button "طباعة سريعة"
+  - button "التفاصيل"
+  - button "حذف الطلب"
+  - heading "عميل الاختبار" [level=3]
+  - text: "#63"
+  - button "345.00"
+  - button "أخذ المقاسات"
+  - text: "التاريخ 29/11/2026 11:45 ص طريقة الدفع نقدي الإجمالي 345.00 المتبقي: 345.00"
+  - button "الفاتورة"
+  - button "طباعة سريعة"
+  - button "التفاصيل"
+  - button "حذف الطلب"
+  - heading "عميل الاختبار" [level=3]
+  - text: "#22"
+  - button "287.50"
+  - button "جاهز للاستلام"
+  - text: "التاريخ 29/11/2026 11:44 ص طريقة الدفع نقدي الإجمالي 287.50 المتبقي: 287.50"
+  - button "الفاتورة"
+  - button "طباعة سريعة"
+  - button "التفاصيل"
+  - button "حذف الطلب"
+  - heading "عميل الاختبار" [level=3]
+  - text: "#44"
+  - button "65.00"
+  - button "جاهز للاستلام"
+  - text: "التاريخ 29/11/2026 11:44 ص طريقة الدفع نقدي الإجمالي 115.00 المتبقي: 65.00"
+  - button "الفاتورة"
+  - button "طباعة سريعة"
+  - button "التفاصيل"
+  - button "حذف الطلب"

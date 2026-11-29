@@ -1,0 +1,19 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل الاختبار الآلي" [level=1]
+- complementary:
+  - button "طي القائمة الجانبية" [expanded]
+  - img "Seen Logo"
+  - button "الخياط خياط"
+  - navigation:
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+- main:
+  - text: خطأ 403 - محظور الوصول
+  - heading "عفواً، لا تملك الصلاحية للوصول" [level=2]
+  - paragraph: غير محدد
+  - button "العودة للواجهة المتاحة"
+  - button "الصفحة السابقة"
+  - text: 🔒 صلاحيات كل موظف محمية ولا يقدر يتجاوزها.

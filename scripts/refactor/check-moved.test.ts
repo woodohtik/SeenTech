@@ -1,0 +1,29 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
+import { parseDiff, unmatched } from './check-moved.mjs';
+
+// seen-split-large-files-task.md: the proof that a split only moved code.
+const diff = (removed: string[], added: string[]) =>
+  ['+++ b/src/Big.tsx', ...removed.map((l) => `-${l}`), '+++ b/src/Small.tsx', ...added.map((l) => `+${l}`)].join('\n');
+
+describe('check-moved', () => {
+  it('a block moved and re-indented is all matched', () => {
+    const r = unmatched(parseDiff(diff(['    const a = 1;', '    return a + b;'], ['const a = 1;', '  return a + b;'])));
+    expect(r.lost).toEqual([]);
+    expect(r.fresh).toEqual([]);
+  });
+  it('a changed condition is caught on both sides', () => {
+    const r = unmatched(parseDiff(diff(['if (total > 0) {'], ['if (total >= 0) {'])));
+    expect(r.lost.map((x) => x.line)).toEqual(['if (total > 0) {']);
+    expect(r.fresh.map((x) => x.line)).toEqual(['if (total >= 0) {']);
+  });
+  it('a line removed twice and added once: one is lost', () => {
+    const r = unmatched(parseDiff(diff(['save();', 'save();'], ['save();'])));
+    expect(r.lost).toHaveLength(1);
+  });
+  it('braces, blank lines and comments are not counted', () => {
+    const r = parseDiff(diff(['}', '', '// note'], ['});']));
+    expect(r.removed).toEqual([]);
+    expect(r.added).toEqual([]);
+  });
+});

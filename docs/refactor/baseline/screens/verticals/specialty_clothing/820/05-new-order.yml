@@ -1,0 +1,134 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "مصنع الاختبار للزي" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "عروض الأسعار":
+      - /url: /quotes
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م مصنع الاختبار للزي نشط المالك مدير
+  - button "قائمة الحساب"
+- main:
+  - heading "الطلبات" [level=2]
+  - text: "تجربة: متبقي 14 يوم"
+  - paragraph: إدارة الطلبات والمواعيد
+  - button "تصدير Excel"
+  - button "الطلبات النشطة"
+  - button "الطلبات المكتملة"
+  - button "إنشاء طلب جديد"
+  - textbox "ابحث برقم الطلب أو اسم العميل..."
+  - button "إدخال صوتي"
+  - button "مسح الباركود"
+  - button "كل الحالات"
+  - button "من"
+  - button "إلى"
+  - heading "مدرسة الاختبار" [level=3]
+  - text: "#903"
+  - button "جاهز"
+  - text: "التاريخ 29/11/2026 11:49 ص طريقة الدفع نقدي الإجمالي 500.00 المتبقي: مدفوع بالكامل"
+  - button "الفاتورة"
+  - button "طباعة سريعة"
+  - button "التفاصيل"
+  - button "حذف الطلب"
+  - heading "مدرسة الاختبار" [level=3]
+  - text: "#902"
+  - button "100.00"
+  - button "قص"
+  - text: "التاريخ 29/11/2026 11:48 ص طريقة الدفع نقدي الإجمالي 100.00 المتبقي: 100.00"
+  - button "الفاتورة"
+  - button "طباعة سريعة"
+  - button "التفاصيل"
+  - button "حذف الطلب"
+- dialog "إنشاء طلب جديد":
+  - heading "إنشاء طلب جديد" [level=3]
+  - button "إغلاق"
+  - text: العميل
+  - button "اختر عميل..."
+  - button "إضافة عميل جديد"
+  - text: تاريخ التسليم المتوقع
+  - button "اختر التاريخ"
+  - text: الخياط المسؤول
+  - button "إضافة خياط"
+  - button "بلا تعيين"
+  - heading "الأصناف المطلوبة" [level=4]
+  - button "إضافة صنف"
+  - text: نوع القطعة
+  - textbox "نوع القطعة":
+    - /placeholder: اسم أو وصف الصنف...
+  - text: القماش
+  - button "اختر قماش..."
+  - text: الكمية (قطعة)
+  - button "إنقاص قطعة" [disabled]
+  - spinbutton "الكمية (قطعة)": "1"
+  - button "زيادة قطعة"
+  - text: سعر القطعة
+  - spinbutton "سعر القطعة": "0"
+  - text: نوع الزي
+  - button "اختر..."
+  - text: نوع القماش
+  - button "اختر..."
+  - text: اللون
+  - textbox
+  - text: موضع الشعار
+  - textbox
+  - heading "المقاسات والكميات" [level=5]
+  - checkbox "الأمتار لكل مقاس"
+  - text: الأمتار لكل مقاس XS
+  - spinbutton "XS"
+  - text: S
+  - spinbutton "S"
+  - text: M
+  - spinbutton "M"
+  - text: L
+  - spinbutton "L"
+  - text: XL
+  - spinbutton "XL"
+  - text: 2XL
+  - spinbutton "2XL"
+  - text: 3XL
+  - spinbutton "3XL"
+  - paragraph: 0 قطعة
+  - text: الإجمالي الخاضع للضريبة 0.00 ضريبة القيمة المضافة (15%) 0.00 الإجمالي الكلي 0.00 الخصم
+  - spinbutton "الخصم": "0"
+  - text: طريقة الدفع
+  - button "نقدي" [pressed]
+  - button "شبكة"
+  - button "الدفع عند الاستلام"
+  - button "دفع جزئي"
+  - text: المبلغ المدفوع
+  - spinbutton "المبلغ المدفوع": "0"
+  - text: "المتبقي: 0.00 ملاحظات عامة"
+  - textbox "ملاحظات عامة":
+    - /placeholder: أي تعليمات إضافية...
+  - button "إدخال صوتي"
+  - heading "صور توضيحية / تصاميم" [level=4]
+  - button "تصوير"
+  - button "من المعرض/الملفات"
+  - paragraph: حتى 6 صور. تقدر تسحبها هنا أو تلصقها.
+  - checkbox "بيانات تجريبية"
+  - text: بيانات تجريبية
+  - button "إلغاء"
+  - button "تأكيد وإنشاء الطلب"

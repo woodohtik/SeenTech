@@ -1,0 +1,100 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "مصنع الاختبار للزي" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "عروض الأسعار":
+      - /url: /quotes
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م مصنع الاختبار للزي نشط المالك مدير
+  - button "قائمة الحساب"
+- main:
+  - heading "الإعدادات" [level=2]
+  - text: "تجربة: متبقي 14 يوم"
+  - paragraph: تخصيص تجربة متجرك وإدارة اشتراكك
+  - combobox "اختر...": "القسم: الملف الشخصي"
+  - button
+  - main:
+    - heading "هوية المتجر" [level=3]
+    - paragraph: قم بتحميل شعار متجرك وتعديل المعلومات الأساسية التي تظهر لعملائك في النظام وعلى الفواتير الضريبية.
+    - text: الفاتورة تُطبع بالعربي والإنجليزي اسم المنشأة التجاري *
+    - textbox "اسم المنشأة التجاري *": مصنع الاختبار للزي
+    - text: رقم التواصل الموحد
+    - textbox "رقم التواصل الموحد":
+      - /placeholder: 05XXXXXXXX / 9200XXXXX
+      - text: "0500000000"
+    - text: البريد الإلكتروني (غير قابل للتعديل) رسمي ومحمي
+    - textbox "البريد الإلكتروني (غير قابل للتعديل)" [disabled]:
+      - /placeholder: لا يوجد بريد إلكتروني مسجل
+      - text: owner-specialty@golden.test
+    - text: العنوان الجغرافي للمقر الرئيسي *
+    - textbox "العنوان الجغرافي للمقر الرئيسي *":
+      - /placeholder: الحي، الشارع، رقم المبنى
+    - button "تحديد على الخريطة"
+    - text: المدينة
+    - textbox "المدينة"
+    - text: الرمز البريدي
+    - textbox "الرمز البريدي"
+    - text: رقم السجل التجاري (CR) *
+    - textbox "رقم السجل التجاري (CR) *":
+      - /placeholder: "1234567890"
+    - heading "خطوة البيع بالطول" [level=4]
+    - paragraph: كم تزيد ضغطة «+» في نقطة البيع للأصناف اللي تنباع بالمتر.
+    - radiogroup "خطوة البيع بالطول":
+      - radio "5 سم"
+      - radio "10 سم"
+      - radio "25 سم" [checked]
+      - radio "50 سم"
+      - radio "1 م"
+    - heading "بيانات البداية" [level=4]
+    - paragraph: أصناف وخدمات نموذجية لنشاطك، ومكوّنات كل قطعة. تنضاف برصيد صفر وبأسعار مبدئية، وما ينضاف صنف عندك بنفس الاسم.
+    - paragraph: قطن مدرسي، بوليستر طبي، تريكو رياضي، خيط، أزرار، سحاب، شعار مطرز، تطريز اسم، طباعة شعار
+    - button "أضف بيانات البداية"
+    - heading "المقاسات" [level=4]
+    - paragraph: نظام المقاسات في الطلبات، وكم متر تاخذ القطعة من كل مقاس.
+    - group "نظام المقاسات":
+      - button "حروف (S…3XL)" [pressed]
+      - button "أرقام (36…56)"
+      - button "قائمتي"
+    - paragraph: الأمتار للقطعة من كل مقاس
+    - text: XS
+    - spinbutton "XS"
+    - text: S
+    - spinbutton "S"
+    - text: M
+    - spinbutton "M"
+    - text: L
+    - spinbutton "L"
+    - text: XL
+    - spinbutton "XL"
+    - text: 2XL
+    - spinbutton "2XL"
+    - text: 3XL
+    - spinbutton "3XL"
+    - button "احفظ المقاسات"
+    - paragraph: يتم حفظ هذه البيانات تلقائياً وتنعكس على جميع فروع المتجر
+    - button "حفظ إعدادات المنشأة"
+  - paragraph: "رقم النسخة: c37c5a5-202611291142"

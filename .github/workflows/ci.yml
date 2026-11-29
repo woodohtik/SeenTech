@@ -27,6 +27,11 @@ jobs:
       - name: Type check and lint
         run: npm run lint
 
+      # seen-split-large-files-task.md: a large file only shrinks (its cap in
+      # docs/refactor/size-budget.json); a new file may not pass 800 lines.
+      - name: Large-file ratchet
+        run: node scripts/check-file-sizes.mjs
+
       # seen-deep-technical-audit.md Medium #6: no dependency-security check
       # existed at all. Report-only for now (continue-on-error) --
       # مراجعة-الفريق-التقني-الكامل-2026-10-19.md triaged the original 42

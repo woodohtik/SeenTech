@@ -1,0 +1,57 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل أقمشة الاختبار" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م محل أقمشة الاختبار نشط
+  - button "قائمة الحساب"
+- main:
+  - heading "لوحة عمليات المبيعات" [level=2]
+  - button "125.06"
+  - text: "وردية نشطة: المالك|البداية: 11:46 ص"
+  - button "حركة الدرج النقدية"
+  - button "إغلاق الوردية"
+  - button "نقطة البيع (POS)"
+  - button "المرتجعات"
+  - button "الورديات"
+  - button "بيع جديد"
+  - button "سجل المبيعات"
+  - button "الإشعارات الدائنة"
+  - textbox "ابحث عن منتج أو باركود..."
+  - button "إدخال صوتي"
+  - button "مسح الباركود"
+  - button "الكل"
+  - button "قطن"
+  - button "حرير"
+  - button "كتان"
+  - button "صوف"
+  - button "صناعي/بوليستر"
+  - button "دانتيل"
+  - button "إكسسوارات خياطة"
+  - button "أخرى"
+  - button "عرض شبكي"
+  - button "عرض قائمة"
+  - 'button "مقص الاختبار 40.00 المتوفر: 9"'
+  - 'button "كتان الاختبار 25.00 المتوفر: 57.25"'

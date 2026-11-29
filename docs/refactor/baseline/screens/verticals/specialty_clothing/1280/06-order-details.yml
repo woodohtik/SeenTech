@@ -1,0 +1,114 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "مصنع الاختبار للزي" [level=1]
+- complementary:
+  - button "طي القائمة الجانبية" [expanded]
+  - img "Seen Logo"
+  - button "المالك مدير"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "عروض الأسعار":
+      - /url: /quotes
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- main:
+  - heading "الطلبات" [level=2]
+  - text: "تجربة: متبقي 14 يوم"
+  - paragraph: إدارة الطلبات والمواعيد
+  - button "تصدير Excel"
+  - button "الطلبات النشطة"
+  - button "الطلبات المكتملة"
+  - button "إنشاء طلب جديد"
+  - textbox "ابحث برقم الطلب أو اسم العميل..."
+  - button "إدخال صوتي"
+  - button "مسح الباركود"
+  - button "كل الحالات"
+  - button "من"
+  - button "إلى"
+  - heading "مدرسة الاختبار" [level=3]
+  - text: "#903 29/11/2026 11:49 ص نقدي 500.00"
+  - button "الفاتورة"
+  - button "طباعة سريعة"
+  - button "التفاصيل"
+  - button "جاهز"
+  - button "حذف الطلب"
+  - heading "مدرسة الاختبار" [level=3]
+  - button "100.00"
+  - text: "#902 29/11/2026 11:48 ص نقدي 100.00"
+  - button "الفاتورة"
+  - button "طباعة سريعة"
+  - button "التفاصيل"
+  - button "قص"
+  - button "حذف الطلب"
+  - dialog "تفاصيل الطلب":
+    - 'heading "تفاصيل الطلب #903" [level=2]'
+    - paragraph: مدرسة الاختبار
+    - button "إغلاق"
+    - paragraph: العميل
+    - paragraph: مدرسة الاختبار
+    - paragraph: الجوال
+    - link "0503333331":
+      - /url: tel:0503333331
+    - paragraph: تاريخ الطلب
+    - paragraph: 29‏/11‏/2026
+    - paragraph: تاريخ التسليم المتوقع
+    - paragraph: 8‏/12‏/2026
+    - text: استلام الطلب اعتماد التصميم/الشعار قص خياطة طباعة/تطريز الشعار فحص الجودة جاهز تم التسليم
+    - heading "تحديث الحالة" [level=3]
+    - button "جاهز"
+    - heading "اعتماد التصميم" [level=3]
+    - paragraph: اعتمده —
+    - button "كرر الطلب"
+    - heading "قائمة الأشخاص" [level=3]
+    - button "استورد من Excel"
+    - button "قالب Excel"
+    - paragraph: ما فيه أسماء. أضف الأشخاص أو استوردهم من Excel (اختياري).
+    - textbox "الاسم"
+    - textbox "المقاس"
+    - textbox "الاسم المطرّز"
+    - textbox "القسم"
+    - button "أضف" [disabled]
+    - heading "التسليمات" [level=3]
+    - paragraph: تم تسليم كل القطع.
+    - list:
+      - listitem:
+        - text: "#1 استلمه مدرسة الاختبار — 5 قطعة 29‏/11‏/2026"
+        - button "اطبع سند التسليم"
+      - listitem:
+        - text: "#2 استلمه مدرسة الاختبار — 5 قطعة 29‏/11‏/2026"
+        - button "اطبع سند التسليم"
+    - heading "حالة الدفع" [level=3]
+    - text: "مدفوع بالكامل الإجمالي: 500.00 المبلغ المدفوع: 500.00 المتبقي:: 0.00"
+    - heading "سجل الحالة" [level=3]
+    - text: جاهز المالك(موظف) 29/11/2026 11:49 ص
+    - paragraph: سند تسليم جزئي رقم 2 — استلمه مدرسة الاختبار
+    - text: جاهز المالك(موظف) 29/11/2026 11:49 ص
+    - paragraph: سند تسليم جزئي رقم 1 — استلمه مدرسة الاختبار
+    - heading "الأصناف" [level=3]
+    - text: "1"
+    - paragraph: قميص
+    - text: "x10 القماش: غير محدد الإضافات: لا يوجد التطريز: لا يوجد"
+    - paragraph: S×4 · M×6
+    - button "تعديل الطلب"
+    - button "طباعة بطاقة العمل"
+    - button "طباعة"
+    - button "واتساب"
+    - button "عرض الفاتورة"
+    - button "إرسال رابط التتبّع"
