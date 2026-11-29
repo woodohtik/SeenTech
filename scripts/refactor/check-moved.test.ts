@@ -46,3 +46,18 @@ describe('check-moved: a dynamic import whose path was re-pointed', () => {
     expect(isImportExport('const x = await fetchThing();')).toBe(false);
   });
 });
+
+describe('check-moved: a re-pointed dynamic import anywhere in a line', () => {
+  it('matches its old line: only the relative path differs', () => {
+    const r = unmatched(parseDiff(diff(
+      ['...(await import("./src/server/publicTrackingExtras.ts")).publicTrackingExtras(orderData as any, tenantData),'],
+      ['...(await import("../publicTrackingExtras.ts")).publicTrackingExtras(orderData as any, tenantData),'],
+    )));
+    expect(r.lost).toEqual([]);
+    expect(r.fresh).toEqual([]);
+  });
+  it('still catches a change elsewhere on the line', () => {
+    const r = unmatched(parseDiff(diff(['(await import("./a.ts")).run(x)'], ['(await import("../a.ts")).run(y)'])));
+    expect(r.lost).toHaveLength(1);
+  });
+});
