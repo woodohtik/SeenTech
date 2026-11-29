@@ -1,4 +1,5 @@
 "use client";
+import { DesignApproval } from './orders/DesignApproval';
 import { DeliveryReceipt } from './orders/DeliveryReceipt';
 import { OrderImageBeforeAfter } from './orders/OrderImageBeforeAfter';
 import { OrderAppointments } from './orders/OrderAppointments';
@@ -1732,6 +1733,11 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             {/* Appointments: fittings, visits, installation (seen-open-verticals-task.md, wave 1). */}
             {(vertical === 'womens_tailoring' || vertical === 'furniture') && (
               <OrderAppointments order={order as any} vertical={vertical} canEdit={canEdit || canCreate} customerPhone={orderPhone(order)} />
+            )}
+            {/* Specialty: the design approval link (seen-open-verticals-task.md, wave 3). */}
+            {vertical === 'specialty_clothing' && (
+              <DesignApproval order={order as any} shopName={tenant?.name || ''} customerPhone={orderPhone(order)}
+                canEdit={canEdit || canCreate} canOverride={canEdit && ['owner', 'admin', 'manager'].includes(String(currentStaff?.role || ''))} />
             )}
             {/* Furniture: the delivery receipt the customer signs (seen-open-verticals-task.md, wave 2). */}
             {vertical === 'furniture' && (

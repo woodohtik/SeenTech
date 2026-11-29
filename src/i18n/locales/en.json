@@ -2616,6 +2616,23 @@
       "meters_of": "Metres for size {{size}}",
       "total": "{{count}} pieces",
       "cloth": "Cloth {{meters}} m"
+    },
+    "design": {
+      "title": "Design approval",
+      "not_sent": "The design has not been sent yet. Pick the design and logo photos and send them for approval.",
+      "add_photos": "Add the design and logo photos to the order first (the order's photos).",
+      "pick": "Use this photo in the design",
+      "send": "Send the approval link",
+      "resend": "Send the link again",
+      "sent": "The approval link is ready for the customer",
+      "pending": "Waiting for the customer's approval.",
+      "approved_by": "Approved by {{name}} — {{when}}",
+      "change_requested": "{{name}} asked for a change: {{note}}",
+      "override_reason": "Reason (e.g. approved by phone)",
+      "override": "Pass it by hand",
+      "overridden": "Approval passed by hand",
+      "overridden_note": "A manager passed the approval; the order goes on.",
+      "whatsapp": "Hello, this is the design of order No. {{n}} from {{shop}}. See it and approve it, or ask for a change, here: {{link}}"
     }
   },
   "permissions": {
@@ -6340,5 +6357,26 @@
       "total": "Total",
       "deposit": "Deposit {{percent}}%"
     }
+  },
+  "public_design": {
+    "loading": "Preparing the design…",
+    "not_found": "We couldn't find this link. Contact the shop.",
+    "failed": "We couldn't save your answer. Try again.",
+    "title": "Design approval — order No. {{n}}",
+    "intro": "For {{name}}: the design and logo for the order. Review it, then approve it or ask for a change.",
+    "image": "The design",
+    "your_answer": "Your answer",
+    "mode": {
+      "approve": "Approve the design",
+      "request_change": "Ask for a change"
+    },
+    "your_name": "Your name",
+    "change_note": "What would you like changed?",
+    "send": {
+      "approve": "Approve the design",
+      "request_change": "Send the change request"
+    },
+    "change_sent": "Your change request reached the shop. They will send you the new design.",
+    "approved": "Approved by {{name}}. Thank you, the shop starts production."
   }
 }

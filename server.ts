@@ -628,6 +628,36 @@ app.post("/api/public/quote/:token/respond", asyncHandler(async (req, res) => {
   res.status(reply.status).json(reply.body);
 }));
 
+// seen-open-verticals-task.md, wave 3 (item 5): the design approval link --
+// the design photos (signed links) and the customer's answer. Rate-limited
+// like order tracking; the logic is src/server/publicDesign.ts.
+app.get("/api/public/design/:token", asyncHandler(async (req, res) => {
+  const { token } = req.params;
+  if (!TRACKING_TOKEN_RE.test(token)) return res.status(404).json({ error: 'Design not found' });
+  const { supabaseAdmin } = await import("./src/server/supabase-admin.ts");
+  const { allowed, recordFailure } = await checkTrackingRateLimit(supabaseAdmin, clientIp(req));
+  if (!allowed) return res.status(429).json({ error: 'محاولات كثيرة جداً. انتظر دقيقة ثم أعد المحاولة.' });
+  const { viewPublicDesign } = await import("./src/server/publicDesign.ts");
+  const reply = await viewPublicDesign((fn, args) => supabaseAdmin.rpc(fn, args) as any, async (paths) => {
+    const { data } = await supabaseAdmin.storage.from('order-images').createSignedUrls(paths, 3600);
+    return Object.fromEntries((data || []).filter((d: any) => d.signedUrl).map((d: any) => [d.path, d.signedUrl]));
+  }, token);
+  if (reply.status === 404) await recordFailure();
+  res.status(reply.status).json(reply.body);
+}));
+
+app.post("/api/public/design/:token/respond", asyncHandler(async (req, res) => {
+  const { token } = req.params;
+  if (!TRACKING_TOKEN_RE.test(token)) return res.status(404).json({ error: 'Design not found' });
+  const { supabaseAdmin } = await import("./src/server/supabase-admin.ts");
+  const { allowed, recordFailure } = await checkTrackingRateLimit(supabaseAdmin, clientIp(req));
+  if (!allowed) return res.status(429).json({ error: 'محاولات كثيرة جداً. انتظر دقيقة ثم أعد المحاولة.' });
+  const { respondPublicDesign } = await import("./src/server/publicDesign.ts");
+  const reply = await respondPublicDesign((fn, args) => supabaseAdmin.rpc(fn, args) as any, token, req.body);
+  if (reply.status === 404) await recordFailure();
+  res.status(reply.status).json(reply.body);
+}));
+
 app.post("/api/public/order-tracking/:token/subscribe", asyncHandler(async (req, res) => {
   const { token } = req.params;
   const fcmToken = (req.body || {}).fcmToken;
