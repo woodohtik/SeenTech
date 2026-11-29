@@ -54,3 +54,45 @@ test('specialty_clothing: the design approved from its link lets the order go on
   const after = await db().from('orders').update({ status: 'cutting', status_key: 'cutting' }).eq('id', orderId);
   expect(after.error).toBeNull();
 });
+
+// Wave 3 (item 6): two partial deliveries of a 10-piece order (S 4, M 6):
+// 5 first, then the rest -- nothing left.
+test('specialty_clothing: two partial deliveries by size', async ({ page }) => {
+  test.setTimeout(120_000);
+  const orderId = 'ab300000-0000-4000-8000-000000000003';
+  await db().from('orders').delete().eq('id', orderId);
+  const ins = await db().from('orders').insert({
+    id: orderId, tenant_id: shop.tenantId, customer_id: shop.customer.id, customer_name: shop.customer.name, order_number: 903,
+    delivery_date: new Date(Date.now() + 9 * 86400000).toISOString(), total_amount: 500, paid_amount: 500,
+    status: 'ready', status_key: 'ready', kind: 'tailoring', branch_id: shop.branchId, design_status: 'approved',
+  });
+  expect(ins.error).toBeNull();
+  await db().from('order_items').insert({
+    tenant_id: shop.tenantId, order_id: orderId, type: 'custom', name: 'قميص مدرسي', garment_type: 'قميص', quantity: 10, price: 50,
+    attributes: { size_matrix: [{ size: 'S', qty: 4, meters: 1 }, { size: 'M', qty: 6, meters: 1 }] },
+  });
+
+  await signInAs(page, shop.ownerEmail);
+  await page.goto('/orders', { waitUntil: 'domcontentloaded' });
+  await page.getByPlaceholder('ابحث برقم الطلب أو اسم العميل...').fill('903');
+  await page.getByRole('button', { name: 'التفاصيل' }).first().click();
+  const section = page.getByTestId('partial-deliveries');
+  await expect(section).toBeVisible({ timeout: 15_000 });
+  await expect(section.getByTestId('deliveries-left')).toContainText('10');
+
+  // First: S 2, M 3.
+  await section.getByRole('button', { name: 'سند تسليم جديد' }).click();
+  const dialog = page.getByRole('dialog', { name: 'سند تسليم جديد' });
+  await dialog.getByLabel(/قميص مدرسي S/).fill('2');
+  await dialog.getByLabel(/قميص مدرسي M/).fill('3');
+  await dialog.getByRole('button', { name: /سجّل التسليم/ }).click();
+  await expect(section.getByTestId('deliveries-left')).toContainText('5', { timeout: 15_000 });
+
+  // Then the rest.
+  await section.getByRole('button', { name: 'سند تسليم جديد' }).click();
+  await dialog.getByRole('button', { name: 'كل المتبقي' }).click();
+  await dialog.getByRole('button', { name: /سجّل التسليم/ }).click();
+  await expect(section.getByTestId('deliveries-left')).toContainText('تم تسليم كل القطع', { timeout: 15_000 });
+  const { count } = await db().from('order_deliveries').select('id', { count: 'exact', head: true }).eq('order_id', orderId);
+  expect(count).toBe(2);
+});

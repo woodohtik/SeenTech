@@ -1,4 +1,5 @@
 "use client";
+import { PartialDeliveries } from './orders/PartialDeliveries';
 import { DesignApproval } from './orders/DesignApproval';
 import { DeliveryReceipt } from './orders/DeliveryReceipt';
 import { OrderImageBeforeAfter } from './orders/OrderImageBeforeAfter';
@@ -1738,6 +1739,10 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             {vertical === 'specialty_clothing' && (
               <DesignApproval order={order as any} shopName={tenant?.name || ''} customerPhone={orderPhone(order)}
                 canEdit={canEdit || canCreate} canOverride={canEdit && ['owner', 'admin', 'manager'].includes(String(currentStaff?.role || ''))} />
+            )}
+            {/* Specialty: partial deliveries by size (seen-open-verticals-task.md, wave 3). */}
+            {vertical === 'specialty_clothing' && (
+              <PartialDeliveries order={order as any} shopName={tenant?.name || ''} canDeliver={canEdit || hasPermission('orders.update_status')} />
             )}
             {/* Furniture: the delivery receipt the customer signs (seen-open-verticals-task.md, wave 2). */}
             {vertical === 'furniture' && (

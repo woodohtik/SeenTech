@@ -2633,6 +2633,25 @@
       "overridden": "Approval passed by hand",
       "overridden_note": "A manager passed the approval; the order goes on.",
       "whatsapp": "Hello, this is the design of order No. {{n}} from {{shop}}. See it and approve it, or ask for a change, here: {{link}}"
+    },
+    "deliveries": {
+      "title": "Deliveries",
+      "new": "New delivery note",
+      "left_total": "Left to deliver: {{count}} pieces",
+      "all_delivered": "Every piece is delivered.",
+      "row": "Received by {{name}} — {{count}} pieces",
+      "print": "Print the delivery note",
+      "all_left": "Everything left",
+      "of_left": "{{count}} left",
+      "over": "A quantity is more than what is left.",
+      "save": "Record the delivery ({{count}} pieces)",
+      "saved": "Delivery recorded",
+      "print_title": "Delivery note No. {{number}} — order {{order}}",
+      "print_received": "Received by {{name}} — {{when}}",
+      "size": "Size",
+      "delivered": "Delivered",
+      "left": "Left",
+      "print_sign": "Receiver's signature:"
     }
   },
   "permissions": {
