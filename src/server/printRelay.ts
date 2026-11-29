@@ -141,8 +141,12 @@ const CONFIG = {
   offlineAfterMs: 45_000,
   /** أقصى مدة يبقى فيها طلب poll معلّقاً قبل إرجاع 204 */
   maxPollWaitMs: 25_000,
-  /** الفاصل بين كل محاولة استقصاء عن مهمة جديدة أثناء الانتظار */
-  pollIntervalMs: 1_200,
+  /** الفاصل بين كل محاولة استقصاء عن مهمة جديدة أثناء الانتظار.
+   *  4 ثوانٍ بدل 1.2 (seen-vercel-usage-print-agent-task.md، المرحلة 1): أول
+   *  فحص فوري، فمهمة موجودة ما تتأخر. والطلب نفسه يبقى 25 ثانية (الفخ). */
+  pollIntervalMs: 4_000,
+  /** «آخر ظهور» يتحدّث مرة كل 30 ثانية على الأكثر، لا مع كل طلب. */
+  lastSeenEveryMs: 30_000,
   /** أقصى عدد مهام في الطابور لكل محطة */
   maxQueuePerStation: 40,
   /** مدة الاحتفاظ بسجل المهمة بعد انتهائها (لقراءة الحالة من المتصفح) */
@@ -248,50 +252,13 @@ const fetchStationById = async (id: string): Promise<StationRow | null> => {
   return (data as StationRow) || null;
 };
 
-/* ==================== تنظيف دوري (أفضل جهد) ==================== */
+/* ==================== التنظيف الدوري ==================== */
 /*
- * على Vercel Functions لا يوجد ضمان أن تبقى نسخة الدالة حيّة طويلاً كفاية
- * ليعمل setInterval بانتظام — هذا تنظيف "أفضل جهد" فقط، غير حرج للصحة
- * الوظيفية (poll يتجاهل أصلاً المحطات غير المتصلة بناءً على last_seen_at،
- * والصفوف المنتهية تبقى مجرد سجلات قديمة غير مؤذية حتى تُحذف).
+ * انتقل إلى قاعدة البيانات: public.print_relay_sweep() يشغّلها pg_cron كل
+ * دقيقة (20270127000001_print_relay_sweep.sql)، بنفس القواعد. كان مؤقّتاً
+ * كل 30 ثانية داخل دالة Vercel يستعلم ما دامت حيّة
+ * (seen-vercel-usage-print-agent-task.md، المرحلة 1).
  */
-let sweeper: NodeJS.Timeout | null = null;
-
-const sweep = async () => {
-  try {
-    const jobCutoff = new Date(nowMs() - CONFIG.jobRetentionMs).toISOString();
-    await supabaseAdmin.from('print_jobs').delete().in('status', ['done', 'failed']).lt('updated_at', jobCutoff);
-
-    const stuckCutoff = new Date(nowMs() - 120_000).toISOString();
-    await supabaseAdmin
-      .from('print_jobs')
-      .update({
-        status: 'failed',
-        error: 'انقطع الاتصال بوسيط الطباعة قبل تأكيد الطباعة.',
-        updated_at: nowIso(),
-      })
-      .eq('status', 'sent')
-      .lt('updated_at', stuckCutoff);
-
-    const queuedCutoff = new Date(nowMs() - CONFIG.queuedJobTimeoutMs).toISOString();
-    await supabaseAdmin
-      .from('print_jobs')
-      .update({
-        status: 'failed',
-        error: 'لم يستلم وسيط الطباعة هذه المهمة خلال مدة معقولة (المحطة غير متصلة على الأرجح).',
-        updated_at: nowIso(),
-      })
-      .eq('status', 'queued')
-      .lt('created_at', queuedCutoff);
-
-    const stationCutoff = new Date(nowMs() - CONFIG.stationTtlMs).toISOString();
-    await supabaseAdmin.from('print_stations').delete().lt('last_seen_at', stationCutoff);
-
-    await supabaseAdmin.from('print_pair_attempts').delete().lt('reset_at', nowIso());
-  } catch (e: any) {
-    logger.warn({ err: e }, '[print-relay] فشل التنظيف الدوري');
-  }
-};
 
 /* ============================================================================
    الطباعة المباشرة على طابعة شبكة من السيرفر (مسار احتياطي)
@@ -358,12 +325,6 @@ export const sendRawToTcpPrinter = (
    ============================================================================ */
 
 export function registerPrintRelay(app: Express): void {
-  if (!sweeper) {
-    sweeper = setInterval(() => void sweep(), 30_000);
-    // لا نمنع إيقاف العملية بسبب هذا المؤقّت
-    if (typeof sweeper.unref === 'function') sweeper.unref();
-  }
-
   /* ======================================================================
      1) جانب الوسيط  (يعمل على جهاز الكاشير)
      ====================================================================== */
@@ -513,7 +474,11 @@ export function registerPrintRelay(app: Express): void {
         return res.status(409).json({ ok: false, error: 'المحطة غير مسجّلة. أعد التسجيل عبر /hello.' });
       }
 
-      await supabaseAdmin.from('print_stations').update({ last_seen_at: nowIso() }).eq('id', stationId);
+      // «آخر ظهور» مرة كل 30 ثانية على الأكثر (المحطة تُعتبر غير متصلة بعد 45).
+      if (nowMs() - new Date(station.last_seen_at).getTime() >= CONFIG.lastSeenEveryMs) {
+        await supabaseAdmin.from('print_stations').update({ last_seen_at: nowIso() })
+          .eq('id', stationId).lt('last_seen_at', new Date(nowMs() - CONFIG.lastSeenEveryMs).toISOString());
+      }
 
       let clientGone = false;
       req.on('close', () => {
@@ -551,8 +516,12 @@ export function registerPrintRelay(app: Express): void {
           continue;
         }
 
-        if (nowMs() >= deadline) break;
-        await new Promise((r) => setTimeout(r, CONFIG.pollIntervalMs));
+        // The last wait ends at the deadline, with no check after it: a job
+        // that arrives then is the agent's next poll's first (immediate) check.
+        const left = deadline - nowMs();
+        if (left <= 0) break;
+        await new Promise((r) => setTimeout(r, Math.min(CONFIG.pollIntervalMs, left)));
+        if (left <= CONFIG.pollIntervalMs) break;
       }
 
       if (!clientGone && !res.writableEnded) res.status(204).end();

@@ -48,7 +48,14 @@ for (const shop of VERTICAL_SHOPS) {
         await shot(page, dir, '04-orders', () => go(page, '/orders'));
         await shot(page, dir, '05-new-order', () => page.getByText('إنشاء طلب جديد').first().click());
         await page.keyboard.press('Escape').catch(() => {});
-        await shot(page, dir, '06-order-details', async () => { await go(page, '/orders'); await page.getByRole('button', { name: 'التفاصيل' }).first().click(); });
+        await shot(page, dir, '06-order-details', async () => {
+          await go(page, '/orders');
+          // A delivered order sits in the completed tab.
+          if (!(await page.getByRole('button', { name: 'التفاصيل' }).first().isVisible().catch(() => false))) {
+            await page.getByRole('button', { name: 'الطلبات المكتملة' }).first().click();
+          }
+          await page.getByRole('button', { name: 'التفاصيل' }).first().click();
+        });
         await page.keyboard.press('Escape').catch(() => {});
       }
       if (shop.vertical === 'furniture' || shop.vertical === 'specialty_clothing') {
