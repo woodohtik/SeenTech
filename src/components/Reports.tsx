@@ -1,8 +1,6 @@
-import { StatGrid } from './ui/StatGrid';
 import { countByPhase, isActiveOrder, isCompletedOrder, isDeliveredOrder } from '../utils/reportPhases';
 import { finishedStageKeys, getOrderPhase } from '../utils/orderStage';
 import React, { useState, useEffect, useMemo } from 'react';
-import { StatCard } from './ui/StatCard';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase/client';
 import { handleError, OperationType } from '../lib/appErrors';
@@ -28,47 +26,8 @@ interface ReportsData {
   shiftPayouts: { amount: number; occurred_at: string; reason: string }[];
   salesReturns: { refunded_amount: number; returned_at: string; order_id?: string | null }[];
 }
-import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  Legend, 
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  PieChart,
-  Pie,
-  Cell,
-  AreaChart,
-  Area
-} from 'recharts';
-import type { TooltipValueType } from 'recharts';
-import {
-  Download,
-  TrendingUp,
-  Users, 
-  ShoppingBag, 
-  DollarSign,
-  Filter,
-  Search,
-  ArrowUpDown,
-  FileSpreadsheet,
-  FileText,
-  ChevronRight,
-  Package,
-  Clock,
-  CheckCircle2,
-  AlertTriangle,
-  User,
-  X,
-  Calculator,
-  Scissors,
-  Truck,
-  Landmark
-} from 'lucide-react';
+import { LineChart, Line } from 'recharts';
+import { Download, TrendingUp, Users, ShoppingBag, DollarSign, Filter, Search, ArrowUpDown, FileSpreadsheet, FileText, ChevronRight, Package, AlertTriangle, X, Calculator, Scissors, Truck, Landmark } from 'lucide-react';
 import { PriceDisplay } from './PriceDisplay';
 import DateTimeDisplay from './DateTimeDisplay';
 import { cn } from '../lib/utils';
@@ -82,27 +41,25 @@ import { IconInput } from './ui/IconInput';
 import { useToast } from '../contexts/ToastContext';
 import { motion, AnimatePresence } from 'motion/react';
 import * as XLSX from 'xlsx';
-import ZReport from './ZReport';
-import ReportPrintDocument, { ReportKpiItem, ReportTableSection } from './ReportPrintDocument';
+import ReportPrintDocument from './ReportPrintDocument';
 import { downloadInvoicePDF } from '../utils/pdfGenerator';
 
 import { useStaff } from '../contexts/StaffContext';
 import { usePermissions } from '../hooks/usePermissions';
 import { useDirection } from '../lib/direction';
 import { getFriendlyErrorMessage } from '../lib/appErrors';
-
-// First four map to this app's semantic tokens (brand/success/warning/danger); the
-// remaining three are purely categorical (purple/pink/cyan) with no matching token --
-// kept as literal hues so a 7-series chart stays visually distinguishable.
-const COLORS = ['var(--brand)', 'var(--success)', 'var(--warning)', 'var(--danger)', '#8B5CF6', '#EC4899', '#06B6D4'];
-
-type ReportTab = 'general' | 'financial' | 'orders' | 'inventory' | 'staff' | 'zreports' | 'tailor_commissions' | 'profit_loss' | 'suppliers_purchases' | 'vat';
-
-interface DrillDownData {
-  title: string;
-  data: any[];
-  columns: { key: string; label: string; type?: 'currency' | 'date' | 'status' }[];
-}
+import ReportsGeneralTab from './reports/tabs/ReportsGeneralTab';
+import ReportsFinancialTab from './reports/tabs/ReportsFinancialTab';
+import ReportsProfitLossTab from './reports/tabs/ReportsProfitLossTab';
+import ReportsOrdersTab from './reports/tabs/ReportsOrdersTab';
+import ReportsInventoryTab from './reports/tabs/ReportsInventoryTab';
+import ReportsStaffTab from './reports/tabs/ReportsStaffTab';
+import ReportsSuppliersTab from './reports/tabs/ReportsSuppliersTab';
+import ReportsVatTab from './reports/tabs/ReportsVatTab';
+import ReportsZReportsTab from './reports/tabs/ReportsZReportsTab';
+import { DrillDownData } from './reports/drillDown';
+import { buildTabExport } from './reports/buildTabExport';
+import { ReportTab } from './reports/reportTab';
 
 export default function Reports({ tenantId }: { tenantId: string }) {
   const { t, dir, locale } = useDirection();
@@ -882,124 +839,10 @@ export default function Reports({ tenantId }: { tenantId: string }) {
   // and charts. Kept in one place so every tab's PDF export goes through
   // the exact same simple, dependable render-to-canvas pipeline used for
   // invoices and the Z-Report, rather than the browser's print dialog.
-  let printKpis: ReportKpiItem[] = [];
-  let printTables: ReportTableSection[] = [];
-
-  if (activeTab === 'general') {
-    printKpis = [
-      { label: t('dashboard.total_revenue'), value: financialStats.totalRevenue, isCurrency: true },
-      { label: t('dashboard.admin.total_sales'), value: financialStats.totalSales, isCurrency: true },
-      { label: t('dashboard.orders_count'), value: filteredOrders.length },
-      { label: t('reports.delayed_orders'), value: orderStats.delayedCount },
-    ];
-  } else if (activeTab === 'financial') {
-    printKpis = [
-      { label: t('reports.total_tax'), value: financialStats.totalTax, isCurrency: true },
-      { label: t('reports.net_profit'), value: financialStats.netProfit, isCurrency: true },
-      { label: t('reports.avg_order_value'), value: nonCancelledOrders.length > 0 ? financialStats.totalSales / nonCancelledOrders.length : 0, isCurrency: true },
-      { label: t('reports.total_returns_value'), value: financialStats.totalReturnsValue, isCurrency: true },
-    ];
-    printTables = [
-      {
-        title: t('reports.revenue_vs_sales'),
-        columns: [t('common.date'), t('common.sales'), t('reports.revenue')],
-        rows: (financialStats.trendChartData as any[]).map(r => [r.date, r.sales, r.revenue]),
-        currencyColumns: [1, 2],
-      },
-      {
-        title: t('reports.sales_by_payment_method'),
-        columns: [t('z_report.payment_method', 'طريقة الدفع'), t('common.amount')],
-        rows: financialStats.paymentChartData.map((r: any) => [r.name, r.value]),
-        currencyColumns: [1],
-      },
-    ];
-  } else if (activeTab === 'profit_loss') {
-    printKpis = [
-      { label: t('reports.pl_net_sales'), value: profitLossStats.netSalesExclVat, isCurrency: true },
-      { label: t('reports.pl_cogs'), value: profitLossStats.cogs, isCurrency: true },
-      { label: t('reports.pl_gross_profit'), value: profitLossStats.grossProfit, isCurrency: true },
-      { label: t('reports.pl_expenses'), value: profitLossStats.operatingExpenses, isCurrency: true },
-      { label: t('reports.pl_net_profit'), value: profitLossStats.netProfit, isCurrency: true },
-    ];
-  } else if (activeTab === 'orders') {
-    printKpis = [
-      { label: t('reports.completion_time'), value: t('reports.days_value', { n: orderStats.avgTime }) },
-      { label: t('reports.delayed_orders'), value: orderStats.delayedCount },
-    ];
-    printTables = [{
-      title: t('reports.current_order_statuses'),
-      columns: [t('common.status'), t('common.total')],
-      rows: orderStats.statusChartData.map((r: any) => [r.name, r.value]),
-    }];
-  } else if (activeTab === 'inventory') {
-    printTables = [
-      {
-        title: t('reports.low_stock_alerts'),
-        columns: [t('inventory.item'), t('reports.current_quantity'), t('common.unit', 'الوحدة')],
-        rows: inventoryStats.lowStockItems.map(i => [i.name, i.quantity, i.unit]),
-      },
-      {
-        title: t('reports.most_available_items'),
-        columns: [t('inventory.item'), t('common.quantity')],
-        rows: inventoryStats.topItems.map(i => [i.name, `${i.quantity} ${i.unit}`]),
-      },
-    ];
-  } else if (activeTab === 'staff') {
-    printKpis = [
-      { label: t('reports.new_customers'), value: customerStats.retentionChartData[0]?.value ?? 0 },
-      { label: t('reports.returning_customers'), value: customerStats.retentionChartData[1]?.value ?? 0 },
-    ];
-    printTables = [
-      {
-        title: t('reports.staff_performance_title'),
-        columns: [t('common.employee'), t('common.role'), t('staff.total_tasks'), t('staff.completed_tasks'), t('reports.completion_rate')],
-        rows: staffWithPerformance.map(s => [s.name, s.roleName, s.totalHandled, s.completed, `${s.rate}%`]),
-      },
-      {
-        title: t('reports.top_customers'),
-        columns: [t('common.customer'), t('dashboard.orders_count'), t('reports.total_purchases')],
-        rows: customerStats.topCustomers.map(c => [c.name, c.orderCount, c.totalSpent]),
-        currencyColumns: [2],
-      },
-    ];
-  } else if (activeTab === 'suppliers_purchases') {
-    printKpis = [
-      { label: t('reports.sp_total_purchases'), value: supplierStats.totalPurchases, isCurrency: true },
-      { label: t('reports.sp_total_returns'), value: supplierStats.totalPurchaseReturns, isCurrency: true },
-      { label: t('reports.sp_net_purchases'), value: supplierStats.totalPurchases - supplierStats.totalPurchaseReturns, isCurrency: true },
-      { label: t('reports.sp_outstanding_balance'), value: supplierStats.totalOutstandingBalance, isCurrency: true },
-    ];
-    printTables = [{
-      title: t('reports.sp_supplier_breakdown'),
-      columns: [t('procurement.po_supplier', 'المورد'), t('reports.sp_total_purchases'), t('reports.sp_total_returns'), t('reports.sp_net_purchases')],
-      rows: supplierStats.supplierBreakdown.map(s => [s.name, s.purchases, s.returns, s.net]),
-      currencyColumns: [1, 2, 3],
-    }];
-  } else if (activeTab === 'vat') {
-    printKpis = [
-      { label: t('reports.vat_output'), value: vatStats.outputVat, isCurrency: true },
-      { label: t('reports.vat_input'), value: vatStats.inputVat, isCurrency: true },
-      { label: t('reports.vat_net_due'), value: Math.abs(vatStats.netVatDue), isCurrency: true },
-    ];
-  } else if (activeTab === 'zreports') {
-    if (dailyZData) {
-      const totals = dailyZData.totals;
-      printKpis = [
-        { label: t('z_report.gross_sales', 'إجمالي المبيعات (Gross)'), value: totals.grossSales || totals.totalSales, isCurrency: true },
-        { label: t('z_report.net_sales', 'صافي المبيعات (Net)'), value: totals.totalSales, isCurrency: true },
-        { label: t('z_report.excel_total_vat', 'إجمالي الضريبة'), value: totals.taxes, isCurrency: true },
-        { label: t('z_report.order_count', 'عدد الفواتير'), value: totals.orderCount ?? t('z_report.data_unavailable', 'غير متوفر') },
-      ];
-      if (totals.productBreakdown?.length) {
-        printTables = [{
-          title: t('z_report.sales_details', 'تفاصيل الطلبات والمنتجات'),
-          columns: [t('z_report.product_name', 'المنتج / الصنف'), t('z_report.quantity_sold', 'الكمية المباعة'), t('pos.amount', 'المبلغ')],
-          rows: totals.productBreakdown.map((p: any) => [p.name, p.quantity, p.total]),
-          currencyColumns: [2],
-        }];
-      }
-    }
-  }
+  const { printKpis, printTables } = buildTabExport(activeTab, {
+    t, financialStats, filteredOrders, orderStats, nonCancelledOrders, profitLossStats,
+    inventoryStats, customerStats, staffWithPerformance, supplierStats, vatStats, dailyZData,
+  });
 
   return (
     <div className="space-y-4 main-640:space-y-8 text-right pb-20 px-2 main-640:px-0" dir={dir}>
@@ -1190,821 +1033,82 @@ export default function Reports({ tenantId }: { tenantId: string }) {
           {activeTab === 'general' && (
             // StatCard on an AutoGrid (seen-responsive-layout-task.md Phase 3): the
             // amounts used to be cut ("truncate") inside a fixed four-column row.
-            <StatGrid id="reports-general-grid">
-              {[
-                { label: t('dashboard.total_revenue'), value: financialStats.totalRevenue, icon: DollarSign, color: 'text-success', bg: 'bg-success/10', isCurrency: true },
-                { label: t('dashboard.admin.total_sales'), value: financialStats.totalSales, icon: TrendingUp, color: 'text-brand', bg: 'bg-brand/10', isCurrency: true },
-                { label: t('dashboard.orders_count'), value: filteredOrders.length, icon: ShoppingBag, color: 'text-warning', bg: 'bg-warning/10', isCurrency: false },
-                { label: t('reports.delayed_orders'), value: orderStats.delayedCount, icon: AlertTriangle, color: 'text-danger', bg: 'bg-danger/10', isCurrency: false },
-              ].map((stat) => (
-                <StatCard
-                  key={stat.label}
-                  label={stat.label}
-                  icon={<span aria-hidden="true" className={cn('flex h-12 w-12 items-center justify-center rounded-[12px]', stat.bg, stat.color)}><stat.icon size={24} /></span>}
-                  value={typeof stat.value === 'number' && stat.isCurrency
-                    ? <PriceDisplay amount={stat.value} />
-                    : stat.value.toLocaleString(locale)}
-                />
-              ))}
-            </StatGrid>
+            <ReportsGeneralTab
+              t={t}
+              financialStats={financialStats}
+              filteredOrders={filteredOrders}
+              orderStats={orderStats}
+              locale={locale}
+            />
           )}
 
           {activeTab === 'financial' && (
-            <div className="grid grid-cols-1 main-900:grid-cols-2 gap-4 main-640:gap-8">
-              {/* Revenue vs Sales Trend */}
-              <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                <div className="flex justify-between items-center mb-6 main-640:mb-8">
-                  <h3 className="text-sm main-640:text-lg font-black text-content">{t('reports.revenue_vs_sales')}</h3>
-                  <div className="flex gap-2 main-640:gap-4 text-sm font-bold">
-                    <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 main-640:w-3 main-640:h-3 bg-brand rounded-full" /><span>{t('common.sales')}</span></div>
-                    <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 main-640:w-3 main-640:h-3 bg-success rounded-full" /><span>{t('reports.revenue')}</span></div>
-                  </div>
-                </div>
-                <div className="h-64 main-640:h-80">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={financialStats.trendChartData}>
-                      <defs>
-                        <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="var(--brand)" stopOpacity={0.35}/>
-                          <stop offset="100%" stopColor="var(--brand)" stopOpacity={0.0}/>
-                        </linearGradient>
-                        <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="var(--success)" stopOpacity={0.4}/>
-                          <stop offset="100%" stopColor="var(--success)" stopOpacity={0.0}/>
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="var(--border)" opacity={0.5} />
-                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 14, fontWeight: 700, fill: 'var(--content-muted)' }} dy={6} />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 14, fontWeight: 700, fill: 'var(--content-muted)' }} />
-                      <Tooltip 
-                        cursor={{ stroke: 'var(--brand)', strokeWidth: 1.5, strokeDasharray: '4 4', opacity: 0.5 }}
-                        content={({ active, payload, label }) => {
-                          if (active && payload && payload.length) {
-                            const salesVal = payload.find(p => p.dataKey === 'sales')?.value as number || 0;
-                            const revVal = payload.find(p => p.dataKey === 'revenue')?.value as number || 0;
-                            return (
-                              <div className="bg-surface/95 backdrop-blur-md p-4 rounded-2xl shadow-2xl border border-border text-right min-w-[200px] animate-in fade-in zoom-in-95 duration-150">
-                                <div className="text-sm font-black text-content pb-2 mb-2 border-b border-border/60">{label}</div>
-                                <div className="space-y-2 text-sm font-bold">
-                                  <div className="flex items-center justify-between gap-4">
-                                    <span className="text-content-muted flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-brand" />{t('common.sales')}:</span>
-                                    <span className="font-black text-brand"><PriceDisplay amount={salesVal} /></span>
-                                  </div>
-                                  <div className="flex items-center justify-between gap-4">
-                                    <span className="text-content-muted flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-success" />{t('reports.revenue')}:</span>
-                                    <span className="font-black text-success"><PriceDisplay amount={revVal} /></span>
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          }
-                          return null;
-                        }}
-                      />
-                      <Area type="monotone" dataKey="sales" stroke="var(--brand)" strokeWidth={3} fillOpacity={1} fill="url(#colorSales)" activeDot={{ r: 6, strokeWidth: 2, stroke: 'var(--surface)' }} />
-                      <Area type="monotone" dataKey="revenue" stroke="var(--success)" strokeWidth={3} fillOpacity={1} fill="url(#colorRevenue)" activeDot={{ r: 6, strokeWidth: 2, stroke: 'var(--surface)' }} />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* Payment Methods */}
-              <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                <h3 className="text-sm main-640:text-lg font-black text-content mb-6 main-640:mb-8">{t('reports.sales_by_payment_method')}</h3>
-                <div className="h-64 main-640:h-80">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={financialStats.paymentChartData}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={55}
-                        outerRadius={85}
-                        paddingAngle={6}
-                        dataKey="value"
-                        label={({ percent }) => `${Math.round((percent || 0) * 100)}%`}
-                        labelLine={false}
-                      >
-                        {financialStats.paymentChartData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip 
-                        contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontWeight: 800, backgroundColor: 'var(--color-surface)', color: 'var(--color-content)', fontSize: 14 }}
-                        formatter={(value?: TooltipValueType) => <PriceDisplay amount={Number(value) || 0} />}
-                      />
-                      <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ fontSize: 14, fontWeight: 700 }} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* Tax, Profit & Returns Cards */}
-              <div className="main-900:col-span-2 grid grid-cols-2 main-720:grid-cols-4 gap-3 main-640:gap-6">
-                <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                  <p className="text-sm font-black text-content-muted uppercase">{t('reports.total_tax')}</p>
-                  <h3 className="text-base main-640:text-2xl font-black text-danger mt-1 main-640:mt-2"><PriceDisplay amount={financialStats.totalTax} /></h3>
-                  <p className="text-sm text-content-muted mt-0.5 main-640:mt-1 font-bold">{t('dashboard.admin.vat_15')}</p>
-                </div>
-                <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                  <p className="text-sm font-black text-content-muted uppercase">{t('reports.net_profit')}</p>
-                  <h3 className="text-base main-640:text-2xl font-black text-success mt-1 main-640:mt-2"><PriceDisplay amount={financialStats.netProfit} /></h3>
-                  <p className="text-sm text-content-muted mt-0.5 main-640:mt-1 font-bold">{t('reports.after_tax_deduction')}</p>
-                </div>
-                <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                  <p className="text-sm font-black text-content-muted uppercase">{t('reports.avg_order_value')}</p>
-                  <h3 className="text-base main-640:text-2xl font-black text-brand mt-1 main-640:mt-2">
-                    <PriceDisplay amount={nonCancelledOrders.length > 0 ? financialStats.totalSales / nonCancelledOrders.length : 0} />
-                  </h3>
-                  <p className="text-sm text-content-muted mt-0.5 main-640:mt-1 font-bold">{t('reports.based_on_orders', { n: nonCancelledOrders.length })}</p>
-                </div>
-                <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                  <p className="text-sm font-black text-content-muted uppercase">{t('reports.total_returns_value')}</p>
-                  <h3 className="text-base main-640:text-2xl font-black text-danger mt-1 main-640:mt-2"><PriceDisplay amount={financialStats.totalReturnsValue} /></h3>
-                  <p className="text-sm text-content-muted mt-0.5 main-640:mt-1 font-bold">{t('common.status_cancelled')}</p>
-                </div>
-              </div>
-            </div>
+            <ReportsFinancialTab
+              t={t}
+              financialStats={financialStats}
+              nonCancelledOrders={nonCancelledOrders}
+            />
           )}
 
           {activeTab === 'profit_loss' && (
-            <div className="space-y-4 main-640:space-y-8">
-              <div className="bg-[var(--seen-warning-bg)] border border-warning/15 text-warning rounded-2xl p-4 text-sm font-bold flex items-start gap-3">
-                <AlertTriangle size={18} className="shrink-0 mt-0.5" />
-                <span>{t('reports.pl_estimate_disclaimer')}</span>
-              </div>
-
-              <div className="grid grid-cols-2 main-900:grid-cols-5 gap-3 main-640:gap-6">
-                {[
-                  { label: t('reports.pl_net_sales'), value: profitLossStats.netSalesExclVat, color: 'text-brand', bg: 'bg-brand/10' },
-                  { label: t('reports.pl_cogs'), value: profitLossStats.cogs, color: 'text-warning', bg: 'bg-warning/10' },
-                  { label: t('reports.pl_gross_profit'), value: profitLossStats.grossProfit, color: 'text-success', bg: 'bg-success/10', sub: t('reports.pl_margin', { n: profitLossStats.grossMargin.toFixed(1) }) },
-                  { label: t('reports.pl_expenses'), value: profitLossStats.operatingExpenses, color: 'text-danger', bg: 'bg-danger/10' },
-                  { label: t('reports.pl_net_profit'), value: profitLossStats.netProfit, color: profitLossStats.netProfit >= 0 ? 'text-success' : 'text-danger', bg: profitLossStats.netProfit >= 0 ? 'bg-success/10' : 'bg-danger/10', sub: t('reports.pl_margin', { n: profitLossStats.netMargin.toFixed(1) }) },
-                ].map((card, i) => (
-                  <div key={i} className="bg-surface p-3 main-640:p-6 rounded-2xl border border-border shadow-sm">
-                    <p className="text-sm font-black text-content-muted uppercase truncate">{card.label}</p>
-                    <h3 className={cn("text-sm main-640:text-xl font-black mt-1 main-640:mt-2 truncate", card.color)}><PriceDisplay amount={card.value} /></h3>
-                    {card.sub && <p className="text-sm text-content-muted mt-0.5 main-640:mt-1 font-bold">{card.sub}</p>}
-                  </div>
-                ))}
-              </div>
-
-              <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                <h3 className="text-sm main-640:text-lg font-black text-content mb-6 main-640:mb-8">{t('reports.pl_breakdown_title')}</h3>
-                <div className="h-64 main-640:h-80">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={profitLossStats.chartData}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" className="text-border" />
-                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 14, fontWeight: 700, fill: 'currentColor' }} className="text-content-muted" />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 14, fontWeight: 700, fill: 'currentColor' }} className="text-content-muted" />
-                      <Tooltip
-                        cursor={{ fill: 'var(--color-surface-muted)' }}
-                        contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontWeight: 800, backgroundColor: 'var(--color-surface)', color: 'var(--color-content)', fontSize: 14 }}
-                        formatter={(value?: TooltipValueType) => <PriceDisplay amount={Number(value) || 0} />}
-                      />
-                      <Bar dataKey="value" radius={[6, 6, 0, 0]}>
-                        {profitLossStats.chartData.map((_, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            </div>
+            <ReportsProfitLossTab
+              t={t}
+              profitLossStats={profitLossStats}
+            />
           )}
 
           {activeTab === 'orders' && (
-            <div className="grid grid-cols-1 main-900:grid-cols-3 gap-4 main-640:gap-8">
-              {/* Order Status Bar Chart */}
-              <div className="main-900:col-span-2 bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                <h3 className="text-sm main-640:text-lg font-black text-content mb-6 main-640:mb-8">{t('reports.current_order_statuses')}</h3>
-                <div className="h-64 main-640:h-80">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={orderStats.statusChartData} margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" className="text-border" />
-                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 14, fontWeight: 700, fill: 'currentColor' }} className="text-content-muted" />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 14, fontWeight: 700, fill: 'currentColor' }} className="text-content-muted" />
-                      <Tooltip 
-                        cursor={{ fill: 'var(--color-surface-muted)' }}
-                        contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontWeight: 800, backgroundColor: 'var(--color-surface)', color: 'var(--color-content)', fontSize: 14 }}
-                      />
-                      <Bar
-                        dataKey="value"
-                        fill="var(--brand)"
-                        radius={[6, 6, 0, 0]}
-                        cursor="pointer"
-                        onClick={(data) => setDrillDown({
-                          title: t('reports.drilldown_orders_title', { name: data.name }),
-                          data: filteredOrders.filter(o => getOrderPhase(o as any, workflowStages) === data.key),
-                          columns: [
-                            { key: 'id', label: t('dashboard.cashier.col_order_number') },
-                            { key: 'customerName', label: t('common.customer') },
-                            { key: 'totalAmount', label: t('common.amount'), type: 'currency' },
-                            { key: 'orderDate', label: t('common.date'), type: 'date' },
-                            { key: 'status', label: t('common.status'), type: 'status' }
-                          ]
-                        })}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* KPIs */}
-              <div className="grid grid-cols-2 main-900:grid-cols-1 gap-3 main-640:gap-6">
-                <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border cursor-default flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center gap-2 main-640:gap-4 mb-2 main-640:mb-4">
-                      <div className="p-2 bg-[var(--seen-warning-bg)] text-warning rounded-lg main-640:rounded-xl shrink-0"><Clock size={16} className="main-640:w-6 main-640:h-6" /></div>
-                      <h4 className="font-black text-sm main-640:text-base text-content">{t('reports.completion_time')}</h4>
-                    </div>
-                    <h3 className="text-lg main-640:text-3xl font-black text-content">{t('reports.days_value', { n: orderStats.avgTime })}</h3>
-                  </div>
-                  <p className="text-sm text-content-muted font-bold mt-2">{t('reports.from_order_to_delivery')}</p>
-                </div>
-
-                <div 
-                  className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm cursor-pointer hover:border-danger/30 transition-all flex flex-col justify-between"
-                  onClick={() => setDrillDown({
-                    title: t('reports.delayed_orders_title'),
-                    data: orderStats.delayedOrders,
-                    columns: [
-                      { key: 'id', label: t('dashboard.cashier.col_order_number') },
-                      { key: 'customerName', label: t('common.customer') },
-                      { key: 'orderDate', label: t('reports.col_order_date'), type: 'date' },
-                      { key: 'status', label: t('reports.col_current_status'), type: 'status' }
-                    ]
-                  })}
-                >
-                  <div>
-                    <div className="flex items-center gap-2 main-640:gap-4 mb-2 main-640:mb-4">
-                      <div className="p-2 bg-[var(--seen-danger-bg)] text-danger rounded-lg main-640:rounded-xl shrink-0"><AlertTriangle size={16} className="main-640:w-6 main-640:h-6" /></div>
-                      <h4 className="font-black text-sm main-640:text-base text-content">{t('reports.delayed_orders')}</h4>
-                    </div>
-                    <h3 className="text-lg main-640:text-3xl font-black text-danger">{orderStats.delayedCount}</h3>
-                  </div>
-                  <p className="text-sm text-content-muted font-bold mt-2">{t('reports.over_seven_working_days')}</p>
-                </div>
-              </div>
-            </div>
+            <ReportsOrdersTab
+              t={t}
+              orderStats={orderStats}
+              setDrillDown={setDrillDown}
+              filteredOrders={filteredOrders}
+              workflowStages={workflowStages}
+            />
           )}
 
           {activeTab === 'inventory' && (
-            <div className="grid grid-cols-1 main-900:grid-cols-2 gap-4 main-640:gap-8">
-              {/* Low Stock Alerts */}
-              <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                <div className="flex items-center justify-between mb-6 main-640:mb-8">
-                  <h3 className="text-sm main-640:text-lg font-black text-content flex items-center gap-1.5 main-640:gap-2">
-                    <AlertTriangle className="text-danger shrink-0 main-640:w-5 main-640:h-5" size={18} />
-                    {t('reports.low_stock_alerts')}
-                  </h3>
-                  <span className="px-2.5 py-0.5 main-640:px-3 main-640:py-1 bg-[var(--seen-danger-bg)] text-danger rounded-full text-sm font-black">
-                    {t('reports.items_count', { n: inventoryStats.lowStockItems.length })}
-                  </span>
-                </div>
-                <div className="space-y-3 main-640:space-y-4 max-h-[320px] overflow-y-auto pr-1">
-                  {inventoryStats.lowStockItems.length > 0 ? (
-                    inventoryStats.lowStockItems.map(item => (
-                      <div key={item.id} className="flex items-center justify-between p-3 main-640:p-4 bg-surface-muted rounded-xl main-640:rounded-2xl">
-                        <div className="flex items-center gap-2 main-640:gap-3">
-                          <div className="w-8 h-8 main-640:w-10 main-640:h-10 bg-surface rounded-lg main-640:rounded-xl flex items-center justify-center text-danger shadow-sm shrink-0">
-                            <Package size={16} className="main-640:w-5 main-640:h-5" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-black text-content truncate max-w-[120px] main-640:max-w-none">{item.name}</p>
-                            <p className="text-sm text-content-muted font-bold">{t('reports.min_threshold_value', { value: item.minThreshold, unit: item.unit })}</p>
-                          </div>
-                        </div>
-                        <div className="text-left">
-                          <p className="text-sm font-black text-danger">{item.quantity} {item.unit}</p>
-                          <p className="text-sm text-content-muted font-bold">{t('reports.current_quantity')}</p>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-center py-12">
-                      <CheckCircle2 size={40} className="text-success/20 mx-auto mb-3 main-640:w-12 main-640:h-12" />
-                      <p className="text-content-muted font-bold text-sm">{t('reports.stock_healthy')}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Top Consumed Items */}
-              <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                <h3 className="text-sm main-640:text-lg font-black text-content mb-6 main-640:mb-8">{t('reports.most_available_items')}</h3>
-                <div className="h-64 main-640:h-80">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={inventoryStats.topItems} layout="vertical" margin={{ left: 10, right: 10 }}>
-                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="currentColor" className="text-border" />
-                      <XAxis type="number" axisLine={false} tickLine={false} tick={{ fontSize: 14, fontWeight: 700, fill: 'currentColor' }} className="text-content-muted" />
-                      <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fontSize: 14, fontWeight: 700, fill: 'currentColor' }} className="text-content-muted" width={90} />
-                      <Tooltip 
-                        cursor={{ fill: 'var(--color-surface-muted)' }}
-                        contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontWeight: 800, backgroundColor: 'var(--color-surface)', color: 'var(--color-content)', fontSize: 14 }}
-                      />
-                      <Bar dataKey="quantity" fill="var(--brand)" radius={[0, 6, 6, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            </div>
+            <ReportsInventoryTab
+              t={t}
+              inventoryStats={inventoryStats}
+            />
           )}
 
           {activeTab === 'staff' && (
-            <div className="space-y-4 main-640:space-y-8">
-              {/* Detailed Employee Performance Table */}
-              <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm space-y-6">
-                <div className="flex flex-col main-640:flex-row main-640:items-center justify-between gap-4">
-                  <div>
-                    <h3 className="text-base main-640:text-xl font-black text-content flex items-center gap-2">
-                      <TrendingUp className="text-brand shrink-0" size={22} />
-                      {t('reports.staff_performance_title')}
-                    </h3>
-                    <p className="text-sm font-medium text-content-muted mt-1">
-                      {t('reports.staff_performance_desc')}
-                    </p>
-                  </div>
-                  <span className="px-3.5 py-1.5 bg-brand/10 text-brand rounded-full text-sm font-black self-start main-640:self-auto">
-                    {t('reports.staff_count', { n: staffWithPerformance.length })}
-                  </span>
-                </div>
-
-                <div className="rounded-2xl border border-border overflow-hidden">
-                  <ResponsiveTable
-                    breakpoint="sm"
-                    cards={
-                      staffWithPerformance.length === 0 ? (
-                        <div className="text-center py-8 text-content-muted font-bold text-sm">
-                          {t('reports.no_staff_registered')}
-                        </div>
-                      ) : staffWithPerformance.map((member) => (
-                        <div key={member.id} className="p-4 space-y-3">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center text-brand font-black shrink-0">
-                              {member.name.charAt(0)}
-                            </div>
-                            <div className="min-w-0">
-                              <div className="font-bold text-content">{member.name}</div>
-                              <span className="text-sm font-bold text-content-muted bg-surface-muted px-2.5 py-0.5 rounded-full inline-block mt-1">
-                                {member.roleName}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="grid grid-cols-3 gap-2 text-sm">
-                            <div>
-                              <div className="text-content-muted font-bold">{t('staff.total_tasks')}</div>
-                              <div className="font-black text-content mt-0.5">{member.totalHandled}</div>
-                            </div>
-                            <div>
-                              <div className="text-content-muted font-bold">{t('staff.in_progress')}</div>
-                              <div className="font-black text-brand mt-0.5">{member.active}</div>
-                            </div>
-                            <div>
-                              <div className="text-content-muted font-bold">{t('staff.completed_tasks')}</div>
-                              <div className="font-black text-success mt-0.5">{member.completed}</div>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <div className="flex-1 h-2 bg-surface-muted rounded-full overflow-hidden">
-                              <div className="h-full bg-brand transition-all" style={{ width: `${member.rate}%` }} />
-                            </div>
-                            <span className="text-sm font-black text-brand">{member.rate}%</span>
-                          </div>
-                          <button
-                            onClick={() => setDrillDown({
-                              title: t('reports.staff_orders_title', { name: member.name }),
-                              data: member.ordersToCount,
-                              columns: [
-                                { key: 'orderNumber', label: t('dashboard.cashier.col_order_number') },
-                                { key: 'customerName', label: t('common.customer') },
-                                { key: 'totalAmount', label: t('common.amount'), type: 'currency' },
-                                { key: 'orderDate', label: t('common.date'), type: 'date' },
-                                { key: 'status', label: t('common.status'), type: 'status' }
-                              ]
-                            })}
-                            className="w-full min-h-[44px] bg-brand/10 text-brand hover:bg-brand/20 rounded-xl text-sm font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                          >
-                            <TrendingUp size={14} />
-                            <span>{t('permissions.items.orders.orders_view.name')}</span>
-                          </button>
-                        </div>
-                      ))
-                    }
-                    table={
-                      <table className="w-full text-right min-w-max">
-                        <thead>
-                          <tr className="bg-surface-muted border-b border-border">
-                            <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('common.employee')}</th>
-                            <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('common.role')}</th>
-                            <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('staff.total_tasks')}</th>
-                            <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('staff.in_progress')}</th>
-                            <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('staff.completed_tasks')}</th>
-                            <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('reports.completion_rate')}</th>
-                            <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('common.details')}</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border">
-                          {staffWithPerformance.map((member) => (
-                            <tr key={member.id} className="hover:bg-surface-muted/50 transition-colors">
-                              <td className="px-6 py-4">
-                                <div className="flex items-center gap-3">
-                                  <div className="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center text-brand font-black">
-                                    {member.name.charAt(0)}
-                                  </div>
-                                  <span className="font-bold text-content">{member.name}</span>
-                                </div>
-                              </td>
-                              <td className="px-6 py-4">
-                                <span className="text-sm font-bold text-content-muted bg-surface-muted px-2.5 py-1 rounded-full">
-                                  {member.roleName}
-                                </span>
-                              </td>
-                              <td className="px-6 py-4 font-black text-content">{member.totalHandled}</td>
-                              <td className="px-6 py-4 font-black text-brand">{member.active}</td>
-                              <td className="px-6 py-4 font-black text-success">{member.completed}</td>
-                              <td className="px-6 py-4">
-                                <div className="flex items-center gap-3 min-w-[140px]">
-                                  <div className="flex-1 h-2 bg-surface-muted rounded-full overflow-hidden">
-                                    <div className="h-full bg-brand transition-all" style={{ width: `${member.rate}%` }} />
-                                  </div>
-                                  <span className="text-sm font-black text-brand">{member.rate}%</span>
-                                </div>
-                              </td>
-                              <td className="px-6 py-4">
-                                <button
-                                  onClick={() => setDrillDown({
-                                    title: t('reports.staff_orders_title', { name: member.name }),
-                                    data: member.ordersToCount,
-                                    columns: [
-                                      { key: 'orderNumber', label: t('dashboard.cashier.col_order_number') },
-                                      { key: 'customerName', label: t('common.customer') },
-                                      { key: 'totalAmount', label: t('common.amount'), type: 'currency' },
-                                      { key: 'orderDate', label: t('common.date'), type: 'date' },
-                                      { key: 'status', label: t('common.status'), type: 'status' }
-                                    ]
-                                  })}
-                                  className="px-3 py-1.5 bg-brand/10 text-brand hover:bg-brand/20 rounded-xl text-sm font-black transition-all flex items-center gap-1.5 cursor-pointer"
-                                  title={t('reports.view_staff_orders')}
-                                >
-                                  <TrendingUp size={14} />
-                                  <span>{t('permissions.items.orders.orders_view.name')}</span>
-                                </button>
-                              </td>
-                            </tr>
-                          ))}
-                          {staffWithPerformance.length === 0 && (
-                            <tr>
-                              <td colSpan={7} className="text-center py-8 text-content-muted font-bold text-sm">
-                                {t('reports.no_staff_registered')}
-                              </td>
-                            </tr>
-                          )}
-                        </tbody>
-                      </table>
-                    }
-                  />
-                </div>
-              </div>
-
-              {/* Staff Section */}
-              <div className="grid grid-cols-1 main-900:grid-cols-2 gap-4 main-640:gap-8">
-                {/* Staff Productivity */}
-                <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                  <h3 className="text-sm main-640:text-lg font-black text-content mb-6 main-640:mb-8">{t('reports.staff_productivity')}</h3>
-                  <div className="h-64 main-640:h-80">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={staffStats.performance}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" className="text-border" />
-                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 14, fontWeight: 700, fill: 'currentColor' }} className="text-content-muted" />
-                        <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 14, fontWeight: 700, fill: 'currentColor' }} className="text-content-muted" />
-                        <Tooltip 
-                          cursor={{ fill: 'var(--color-surface-muted)' }}
-                          contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontWeight: 800, backgroundColor: 'var(--color-surface)', color: 'var(--color-content)', fontSize: 14 }}
-                        />
-                        <Bar dataKey="completed" fill="var(--success)" radius={[6, 6, 0, 0]} name={t('reports.delivered_orders')} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-
-                {/* Staff Sales */}
-                <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                  <h3 className="text-sm main-640:text-lg font-black text-content mb-6 main-640:mb-8">{t('reports.cashier_total_sales')}</h3>
-                  <div className="space-y-4 main-640:space-y-6">
-                    {staffStats.performance.filter(s => s.role === 'cashier' || s.role === 'owner' || s.role === 'admin').map((s, i) => (
-                      <div key={i} className="flex items-center gap-3 main-640:gap-4">
-                        <div className="w-10 h-10 main-640:w-12 main-640:h-12 bg-surface-muted rounded-xl main-640:rounded-2xl flex items-center justify-center text-content-muted shrink-0">
-                          <User size={20} className="main-640:w-6 main-640:h-6" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex justify-between items-center mb-1.5 main-640:mb-2">
-                            <span className="text-sm font-black text-content truncate">{s.name}</span>
-                            <span className="text-sm font-black text-brand shrink-0"><PriceDisplay amount={s.sales} /></span>
-                          </div>
-                          <div className="h-1.5 main-640:h-2 bg-surface-muted rounded-full overflow-hidden">
-                            <motion.div 
-                              initial={{ width: 0 }}
-                              animate={{ width: `${(s.sales / Math.max(...staffStats.performance.map(x => x.sales), 1)) * 100}%` }}
-                              className="h-full bg-brand rounded-full"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Customer Insights Section */}
-              <div className="grid grid-cols-1 main-900:grid-cols-2 gap-4 main-640:gap-8">
-                {/* Top Customers */}
-                <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                  <div className="flex items-center justify-between mb-6 main-640:mb-8">
-                    <h3 className="text-sm main-640:text-lg font-black text-content">{t('reports.top_customers')}</h3>
-                    <span className="px-2.5 py-0.5 main-640:px-3 main-640:py-1 bg-brand/10 text-brand rounded-full text-sm font-black">
-                      {t('reports.active_customers_count', { n: customerStats.totalActiveCustomers })}
-                    </span>
-                  </div>
-                  <div className="space-y-3 main-640:space-y-4">
-                    {customerStats.topCustomers.map((customer, index) => (
-                      <div key={customer.id} className="flex items-center justify-between p-3 main-640:p-4 bg-surface-muted rounded-xl main-640:rounded-2xl">
-                        <div className="flex items-center gap-2 main-640:gap-3">
-                          <div className="w-8 h-8 main-640:w-10 main-640:h-10 bg-brand text-white rounded-lg main-640:rounded-xl flex items-center justify-center font-black shadow-sm text-sm shrink-0">
-                            {index + 1}
-                          </div>
-                          <div>
-                            <p className="text-sm font-black text-content truncate max-w-[120px] main-640:max-w-none">{customer.name}</p>
-                            <p className="text-sm text-content-muted font-bold">{t('reports.customer_orders_count', { n: customer.orderCount })}</p>
-                          </div>
-                        </div>
-                        <div className="text-left">
-                          <p className="text-sm font-black text-brand"><PriceDisplay amount={customer.totalSpent} /></p>
-                          <p className="text-sm text-content-muted font-bold">{t('reports.total_purchases')}</p>
-                        </div>
-                      </div>
-                    ))}
-                    {customerStats.topCustomers.length === 0 && (
-                      <div className="text-center py-8 text-content-muted font-bold text-sm">
-                        {t('reports.no_customer_data')}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Customer Retention */}
-                <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                  <h3 className="text-sm main-640:text-lg font-black text-content mb-6 main-640:mb-8">{t('reports.customer_retention')}</h3>
-                  <div className="h-64 main-640:h-80">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={customerStats.retentionChartData}
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={55}
-                          outerRadius={85}
-                          paddingAngle={6}
-                          dataKey="value"
-                        >
-                          {customerStats.retentionChartData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={index === 0 ? 'var(--brand)' : 'var(--success)'} />
-                          ))}
-                        </Pie>
-                        <Tooltip 
-                          contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontWeight: 800, backgroundColor: 'var(--color-surface)', color: 'var(--color-content)', fontSize: 14 }}
-                        />
-                        <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ fontSize: 14, fontWeight: 700 }} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <ReportsStaffTab
+              t={t}
+              staffWithPerformance={staffWithPerformance}
+              setDrillDown={setDrillDown}
+              staffStats={staffStats}
+              customerStats={customerStats}
+            />
           )}
 
           {activeTab === 'suppliers_purchases' && (
-            <div className="space-y-4 main-640:space-y-8">
-              <div className="grid grid-cols-2 main-900:grid-cols-4 gap-3 main-640:gap-6">
-                {[
-                  { label: t('reports.sp_total_purchases'), value: supplierStats.totalPurchases, color: 'text-brand', bg: 'bg-brand/10' },
-                  { label: t('reports.sp_total_returns'), value: supplierStats.totalPurchaseReturns, color: 'text-danger', bg: 'bg-danger/10' },
-                  { label: t('reports.sp_net_purchases'), value: supplierStats.totalPurchases - supplierStats.totalPurchaseReturns, color: 'text-success', bg: 'bg-success/10' },
-                  { label: t('reports.sp_outstanding_balance'), value: supplierStats.totalOutstandingBalance, color: 'text-warning', bg: 'bg-warning/10' },
-                ].map((stat, i) => (
-                  <div key={i} className="bg-surface p-3 main-640:p-6 rounded-2xl border border-border shadow-sm">
-                    <p className="text-sm font-black text-content-muted uppercase truncate">{stat.label}</p>
-                    <h3 className={cn("text-sm main-640:text-xl font-black mt-1 main-640:mt-2 truncate", stat.color)}><PriceDisplay amount={stat.value} /></h3>
-                  </div>
-                ))}
-              </div>
-
-              <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                <h3 className="text-sm main-640:text-lg font-black text-content mb-6 main-640:mb-8">{t('reports.sp_purchases_trend')}</h3>
-                <div className="h-64 main-640:h-80">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={supplierStats.purchasesTrend}>
-                      <defs>
-                        <linearGradient id="colorPurchases" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="var(--brand)" stopOpacity={0.35}/>
-                          <stop offset="100%" stopColor="var(--brand)" stopOpacity={0.0}/>
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="var(--border)" opacity={0.5} />
-                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 14, fontWeight: 700, fill: 'var(--content-muted)' }} dy={6} />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 14, fontWeight: 700, fill: 'var(--content-muted)' }} />
-                      <Tooltip
-                        contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontWeight: 800, backgroundColor: 'var(--color-surface)', color: 'var(--color-content)', fontSize: 14 }}
-                        formatter={(value?: TooltipValueType) => <PriceDisplay amount={Number(value) || 0} />}
-                      />
-                      <Area type="monotone" dataKey="total" stroke="var(--brand)" strokeWidth={3} fillOpacity={1} fill="url(#colorPurchases)" />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                <h3 className="text-sm main-640:text-lg font-black text-content mb-6 main-640:mb-8">{t('reports.sp_supplier_breakdown')}</h3>
-                <div className="rounded-2xl border border-border overflow-hidden">
-                  <ResponsiveTable
-                    breakpoint="sm"
-                    cards={
-                      supplierStats.supplierBreakdown.length === 0 ? (
-                        <div className="text-center py-8 text-content-muted font-bold text-sm">
-                          {t('reports.sp_no_purchases')}
-                        </div>
-                      ) : supplierStats.supplierBreakdown.map((s) => (
-                        <div key={s.id} className="p-4 space-y-3">
-                          <div className="font-bold text-content">{s.name}</div>
-                          <div className="grid grid-cols-3 gap-2 text-sm">
-                            <div>
-                              <div className="text-content-muted font-bold">{t('reports.sp_total_purchases')}</div>
-                              <div className="font-black text-brand mt-0.5"><PriceDisplay amount={s.purchases} /></div>
-                            </div>
-                            <div>
-                              <div className="text-content-muted font-bold">{t('reports.sp_total_returns')}</div>
-                              <div className="font-black text-danger mt-0.5"><PriceDisplay amount={s.returns} /></div>
-                            </div>
-                            <div>
-                              <div className="text-content-muted font-bold">{t('reports.sp_net_purchases')}</div>
-                              <div className="font-black text-success mt-0.5"><PriceDisplay amount={s.net} /></div>
-                            </div>
-                          </div>
-                          <button
-                            onClick={() => setDrillDown({
-                              title: t('reports.sp_supplier_orders_title', { name: s.name }),
-                              data: [...supplierStats.purchasesOnly, ...supplierStats.returnsOnly].filter(po => (po.supplierId || (po as any).supplier_id) === s.id),
-                              columns: [
-                                { key: 'poNumber', label: t('procurement.po_number', 'رقم السند') },
-                                { key: 'orderDate', label: t('common.date'), type: 'date' },
-                                { key: 'totalAmount', label: t('common.amount'), type: 'currency' },
-                                { key: 'status', label: t('common.status'), type: 'status' }
-                              ]
-                            })}
-                            className="w-full min-h-[44px] bg-brand/10 text-brand hover:bg-brand/20 rounded-xl text-sm font-black transition-all cursor-pointer"
-                          >
-                            {t('common.details')}
-                          </button>
-                        </div>
-                      ))
-                    }
-                    table={
-                      <table className="w-full text-right min-w-max">
-                        <thead>
-                          <tr className="bg-surface-muted border-b border-border">
-                            <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('procurement.po_supplier', 'المورد')}</th>
-                            <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('reports.sp_total_purchases')}</th>
-                            <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('reports.sp_total_returns')}</th>
-                            <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('reports.sp_net_purchases')}</th>
-                            <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('common.details')}</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border">
-                          {supplierStats.supplierBreakdown.map((s) => (
-                            <tr key={s.id} className="hover:bg-surface-muted/50 transition-colors">
-                              <td className="px-6 py-4 font-bold text-content">{s.name}</td>
-                              <td className="px-6 py-4 font-black text-brand"><PriceDisplay amount={s.purchases} /></td>
-                              <td className="px-6 py-4 font-black text-danger"><PriceDisplay amount={s.returns} /></td>
-                              <td className="px-6 py-4 font-black text-success"><PriceDisplay amount={s.net} /></td>
-                              <td className="px-6 py-4">
-                                <button
-                                  onClick={() => setDrillDown({
-                                    title: t('reports.sp_supplier_orders_title', { name: s.name }),
-                                    data: [...supplierStats.purchasesOnly, ...supplierStats.returnsOnly].filter(po => (po.supplierId || (po as any).supplier_id) === s.id),
-                                    columns: [
-                                      { key: 'poNumber', label: t('procurement.po_number', 'رقم السند') },
-                                      { key: 'orderDate', label: t('common.date'), type: 'date' },
-                                      { key: 'totalAmount', label: t('common.amount'), type: 'currency' },
-                                      { key: 'status', label: t('common.status'), type: 'status' }
-                                    ]
-                                  })}
-                                  className="px-3 py-1.5 bg-brand/10 text-brand hover:bg-brand/20 rounded-xl text-sm font-black transition-all cursor-pointer"
-                                >
-                                  {t('common.details')}
-                                </button>
-                              </td>
-                            </tr>
-                          ))}
-                          {supplierStats.supplierBreakdown.length === 0 && (
-                            <tr>
-                              <td colSpan={5} className="text-center py-8 text-content-muted font-bold text-sm">
-                                {t('reports.sp_no_purchases')}
-                              </td>
-                            </tr>
-                          )}
-                        </tbody>
-                      </table>
-                    }
-                  />
-                </div>
-              </div>
-            </div>
+            <ReportsSuppliersTab
+              t={t}
+              supplierStats={supplierStats}
+              setDrillDown={setDrillDown}
+            />
           )}
 
           {activeTab === 'vat' && (
-            <div className="space-y-4 main-640:space-y-8">
-              <div className="bg-[var(--seen-warning-bg)] border border-warning/15 text-warning rounded-2xl p-4 text-sm font-bold flex items-start gap-3">
-                <AlertTriangle size={18} className="shrink-0 mt-0.5" />
-                <span>{t('reports.vat_estimate_disclaimer')}</span>
-              </div>
-
-              <div className="grid grid-cols-1 main-640:grid-cols-3 gap-3 main-640:gap-6">
-                <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                  <p className="text-sm font-black text-content-muted uppercase">{t('reports.vat_output')}</p>
-                  <h3 className="text-base main-640:text-2xl font-black text-brand mt-1 main-640:mt-2"><PriceDisplay amount={vatStats.outputVat} /></h3>
-                  <p className="text-sm text-content-muted mt-0.5 main-640:mt-1 font-bold">{t('reports.vat_output_desc')}</p>
-                </div>
-                <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                  <p className="text-sm font-black text-content-muted uppercase">{t('reports.vat_input')}</p>
-                  <h3 className="text-base main-640:text-2xl font-black text-warning mt-1 main-640:mt-2"><PriceDisplay amount={vatStats.inputVat} /></h3>
-                  <p className="text-sm text-content-muted mt-0.5 main-640:mt-1 font-bold">{t('reports.vat_input_desc')}</p>
-                  <p role="note" className="text-sm text-warning mt-1 font-black">{t('reports.vat_input_estimate_note')}</p>
-                </div>
-                <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-                  <p className="text-sm font-black text-content-muted uppercase">{t('reports.vat_net_due')}</p>
-                  <h3 className={cn("text-base main-640:text-2xl font-black mt-1 main-640:mt-2", vatStats.netVatDue >= 0 ? 'text-danger' : 'text-success')}>
-                    <PriceDisplay amount={Math.abs(vatStats.netVatDue)} />
-                  </h3>
-                  <p className="text-sm text-content-muted mt-0.5 main-640:mt-1 font-bold">
-                    {vatStats.netVatDue >= 0 ? t('reports.vat_payable') : t('reports.vat_refundable')}
-                  </p>
-                </div>
-              </div>
-            </div>
+            <ReportsVatTab
+              t={t}
+              vatStats={vatStats}
+            />
           )}
 
           {activeTab === 'zreports' && (
-            <div className="space-y-4 main-640:space-y-8">
-              <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm max-w-xl mx-auto text-center">
-                <div className="bg-brand/10 w-12 h-12 main-640:w-16 main-640:h-16 rounded-xl main-640:rounded-2xl flex items-center justify-center text-brand mx-auto mb-4 main-640:mb-6">
-                  <Calculator size={28} className="main-640:w-8 main-640:h-8" />
-                </div>
-                <h3 className="text-base main-640:text-xl font-black text-content mb-2">{t('reports.eod_title')}</h3>
-                <p className="text-content-muted font-bold mb-6 main-640:mb-8 text-sm px-4 main-640:px-8">{t('reports.eod_desc')}</p>
-                
-                <div className="flex flex-col gap-4 max-w-sm mx-auto">
-                  <div className="space-y-1.5 main-640:space-y-2 text-right">
-                    <label className="text-sm font-black text-content-muted uppercase mr-2">{t('reports.select_date')}</label>
-                    <DatePicker 
-                      id="report-date-input" 
-                      value={selectedZDate} 
-                      onChange={(val) => setSelectedZDate(val)} 
-                    />
-                  </div>
-                  <button 
-                    onClick={() => fetchDailyZReport(selectedZDate)}
-                    disabled={loadingZ || !selectedZDate}
-                    className="w-full bg-brand text-white py-3 main-640:py-4 rounded-2xl font-black text-sm main-640:text-lg shadow-xl shadow-brand/20 hover:bg-brand/90 transition-all disabled:opacity-50 flex items-center justify-center gap-3"
-                  >
-                    {loadingZ ? (
-                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                    ) : (
-                      <>
-                        <FileText size={18} className="main-640:w-5 main-640:h-5" />
-                        <span>{t('reports.generate_consolidated')}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {dailyZData && (
-                <div className="bg-white rounded-3xl border border-border shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-4">
-                  <ZReport 
-                    data={dailyZData} 
-                    onClose={() => setDailyZData(null)} 
-                  />
-                </div>
-              )}
-
-              {!dailyZData && !loadingZ && (
-                <div className="text-center py-12 text-content-muted font-bold text-sm">
-                  {t('reports.no_report_generated')}
-                </div>
-              )}
-            </div>
+            <ReportsZReportsTab
+              t={t}
+              selectedZDate={selectedZDate}
+              setSelectedZDate={setSelectedZDate}
+              fetchDailyZReport={fetchDailyZReport}
+              loadingZ={loadingZ}
+              dailyZData={dailyZData}
+              setDailyZData={setDailyZData}
+            />
           )}
 
           {activeTab === 'tailor_commissions' && (
