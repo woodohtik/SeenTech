@@ -114,6 +114,25 @@ export default function AdminBlogEditor(): React.JSX.Element {
     setTimeout(() => setToast(null), 3000);
   }, []);
 
+  // «انشر الآن» (seen-vercel-usage-round2-task.md, phase 3): one build for every saved post.
+  const [isPublishing, setIsPublishing] = useState(false);
+  const publishNow = useCallback(async () => {
+    setIsPublishing(true);
+    try {
+      const authHeader = await getAuthHeader();
+      const res = await fetch('/api/admin/blog/publish-now', { method: 'POST', headers: authHeader });
+      if (!res.ok) {
+        showToast(await extractErrorMessage(res, 'تعذر بدء النشر'));
+        return;
+      }
+      showToast('بدأ النشر: المقالات المحفوظة تنزل خلال دقائق', 'success');
+    } catch {
+      showToast('تعذر بدء النشر');
+    } finally {
+      setIsPublishing(false);
+    }
+  }, [showToast]);
+
   const loadArticles = useCallback(async () => {
     setIsLoadingList(true);
     try {
@@ -231,7 +250,8 @@ export default function AdminBlogEditor(): React.JSX.Element {
       const successMessage =
         new Date(publishIso) > new Date()
           ? `مجدولة لـ ${new Date(publishIso).toLocaleString('ar')}`
-          : 'نُشرت الآن';
+          // seen-vercel-usage-round2-task.md, phase 3: the next sweep builds it, with the others.
+          : 'حُفظ. ينزل خلال 15 دقيقة، أو اضغط «انشر الآن»';
 
       await loadArticles();
       setMode('list');
@@ -413,10 +433,16 @@ export default function AdminBlogEditor(): React.JSX.Element {
             naming an article whose title is itself just "مقالة", and it keeps
             the admin from navigating away mid-confirmation either way. */}
         {confirmingDeleteSlug === null && (
-          <Button type="button" variant="primary" onClick={openCreateForm}>
-            <Plus size={18} />
-            مقالة جديدة
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {/* The saved posts go up together with the sweep (15 minutes); this builds now. */}
+            <Button type="button" variant="secondary" onClick={() => void publishNow()} disabled={isPublishing}>
+              {isPublishing ? 'جارٍ النشر…' : 'انشر الآن'}
+            </Button>
+            <Button type="button" variant="primary" onClick={openCreateForm}>
+              <Plus size={18} />
+              مقالة جديدة
+            </Button>
+          </div>
         )}
       </header>
 

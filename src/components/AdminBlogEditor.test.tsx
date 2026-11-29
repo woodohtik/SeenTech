@@ -130,7 +130,9 @@ test('saving with a future publish date shows a "مجدولة لـ" confirmation
   expect(await screen.findByText(/مجدولة لـ/)).toBeInTheDocument();
 });
 
-test('saving with a past/now publish date shows "نُشرت الآن"', async () => {
+// seen-vercel-usage-round2-task.md, phase 3: a save no longer builds the site
+// at once -- it goes up with the next sweep (15 minutes), or «انشر الآن».
+test('saving with a past/now publish date says it goes up within 15 minutes, or «انشر الآن»', async () => {
   const fetchMock = vi.spyOn(global, 'fetch')
     .mockResolvedValueOnce({ ok: true, json: async () => ({ articles: [] }) } as any) // initial list load
     .mockResolvedValueOnce({ ok: true, json: async () => ({ slug: 'past-article' }) } as any) // save
@@ -142,7 +144,17 @@ test('saving with a past/now publish date shows "نُشرت الآن"', async ()
   fireEvent.change(screen.getByLabelText(/تاريخ النشر/), { target: { value: '2020-01-01T00:00' } });
   fireEvent.click(screen.getByRole('button', { name: /^حفظ/ }));
   await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/admin/blog/articles', expect.objectContaining({ method: 'POST' })));
-  expect(await screen.findByText('نُشرت الآن')).toBeInTheDocument();
+  expect(await screen.findByText('حُفظ. ينزل خلال 15 دقيقة، أو اضغط «انشر الآن»')).toBeInTheDocument();
+});
+
+test('«انشر الآن» asks the server to build the blog now', async () => {
+  const fetchMock = vi.spyOn(global, 'fetch')
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ articles: [] }) } as any) // initial list load
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ ok: true, rebuilt: true }) } as any); // publish now
+  render(<AdminBlogEditor />);
+  fireEvent.click(await screen.findByRole('button', { name: /انشر الآن/ }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/admin/blog/publish-now', expect.objectContaining({ method: 'POST' })));
+  expect(await screen.findByText(/بدأ النشر/)).toBeInTheDocument();
 });
 
 test('a failed fetch (404) when opening the edit form does not open a blank form', async () => {

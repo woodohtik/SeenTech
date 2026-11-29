@@ -152,3 +152,15 @@ export async function deleteBlogFile(filename: string, sha: string, message: str
     throw new BlogGitHubError(body?.message ?? `GitHub request failed (${res.status})`, res.status);
   }
 }
+
+/**
+ * The message of the blog branch's last commit (seen-vercel-usage-round2-task.md,
+ * phase 3): a save's message carries [blog-pending] until the sweep builds.
+ */
+export async function getBranchHeadMessage(): Promise<string> {
+  const { token, repo, branch } = requireBlogGitHubConfig();
+  const res = await fetch(`${GITHUB_API_BASE}/repos/${repo}/commits/${encodeURIComponent(branch)}`, { headers: authHeaders(token) });
+  if (!res.ok) throw new BlogGitHubError(`GitHub branch read failed: ${res.status}`, res.status);
+  const body = await res.json() as { commit?: { message?: string } };
+  return body.commit?.message || '';
+}

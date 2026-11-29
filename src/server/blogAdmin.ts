@@ -16,6 +16,8 @@
  * imports) so tests can `vi.spyOn(blogGitHub, 'getBlogFile')` etc. -- named
  * ESM bindings are live but read-only and `vi.spyOn` can't intercept them.
  */
+// A save waits for the sweep: one build for many posts (seen-vercel-usage-round2-task.md, phase 3).
+import { BLOG_PENDING_TAG } from './blogSweep';
 import matter from 'gray-matter';
 import { parseArticleFrontmatter, validateFrontmatter, type LoadedArticle } from '../../scripts/blog/frontmatter.ts';
 import { parseArticleSections } from '../../scripts/blog/parseArticleSections.ts';
@@ -241,7 +243,7 @@ export async function createArticle(req: any, res: any): Promise<void> {
 
   const fullMarkdown = buildMarkdown(fields, body);
   try {
-    await blogGitHub.createBlogFile(filename, fullMarkdown, `feat(blog): add ${title}`);
+    await blogGitHub.createBlogFile(filename, fullMarkdown, `feat(blog): add ${title} ${BLOG_PENDING_TAG}`);
   } catch (err) {
     respondWithGitHubError(res, err);
     return;
@@ -289,7 +291,7 @@ export async function updateArticle(req: any, res: any): Promise<void> {
 
   const fullMarkdown = buildMarkdown(fields, body);
   try {
-    await blogGitHub.updateBlogFile(filename, fullMarkdown, sha, `feat(blog): update ${title}`);
+    await blogGitHub.updateBlogFile(filename, fullMarkdown, sha, `feat(blog): update ${title} ${BLOG_PENDING_TAG}`);
   } catch (err) {
     respondWithGitHubError(res, err);
     return;
@@ -321,7 +323,7 @@ export async function deleteArticle(req: any, res: any): Promise<void> {
   }
 
   try {
-    await blogGitHub.deleteBlogFile(filename, sha, `feat(blog): delete ${slug}`);
+    await blogGitHub.deleteBlogFile(filename, sha, `feat(blog): delete ${slug} ${BLOG_PENDING_TAG}`);
   } catch (err) {
     respondWithGitHubError(res, err);
     return;
