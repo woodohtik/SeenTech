@@ -8,7 +8,7 @@
   "src/components/Reports.tsx": 2116,
   "src/components/DashboardOwner.tsx": 1807,
   "src/components/AdminTailors.tsx": 1667,
-  "src/components/SuperAdminDashboard.tsx": 1573,
+  "src/components/SuperAdminDashboard.tsx": 1099,
   "src/components/Settings.tsx": 1539,
   "src/utils/printManager.ts": 1493,
   "src/components/TailoringOrderForm.tsx": 1485,
