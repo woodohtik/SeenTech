@@ -8,10 +8,9 @@ import { DeliveryReceipt } from './orders/DeliveryReceipt';
 import { OrderImageBeforeAfter } from './orders/OrderImageBeforeAfter';
 import { OrderAppointments } from './orders/OrderAppointments';
 import { sortByOccasion } from '../utils/orderOccasion';
-import { OccasionBadges } from './orders/OccasionBadges';
 import { canSeeMeasurements } from '../utils/measurementPrivacy';
 import { contentReached } from '../lib/shellLayout';
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { fuzzyIncludes } from '../utils/fuzzySearch';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useMeasurementUnit } from '../hooks/useMeasurementUnit';
@@ -24,7 +23,6 @@ import { useGarmentComponents } from './cutting/useGarmentComponents';
 import { defaultComponentsFor, garmentTypesOf, isComponentsDue, type CuttingComponent } from '../utils/garmentComponents';
 import { saveGarmentComponentDefaults } from '../services/garmentComponentsService';
 import { OrderReadyPrompt, type ReadyOrder } from './orders/OrderReadyPrompt';
-import { customerTotalDue, orderBadgeDue } from '../utils/orderDues';
 import { isBackwardMove } from '../utils/stageMoves';
 import { OrderImageGallery, useOrderImageLinks } from './orders/OrderImageGallery';
 import { deleteOrderImageFolder } from '../lib/orderImages';
@@ -34,43 +32,7 @@ import { useRealtimeSync } from '../hooks/useRealtimeSync';
 import { decodeOrderRow, encodeOrderRow } from '../utils/orderHistoryHelper';
 import { getOpenShiftId } from '../utils/shiftHelper';
 import { useRouter, useRefreshCounter } from '../hooks/useRouter';
-import { 
-  Plus, 
-  Search, 
-  ShoppingBag,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  ChevronDown,
-  Trash2,
-  Printer,
-  ClipboardList,
-  Receipt,
-  QrCode,
-  Barcode,
-  Eye,
-  Share2,
-  MessageSquare,
-  CreditCard,
-  User,
-  X,
-  History,
-  Scissors,
-  CheckSquare,
-  Package,
-  Truck,
-  MoreHorizontal,
-  Info,
-  Filter,
-  Zap,
-  Ruler,
-  ChevronLeft,
-  Shield,
-  FileSpreadsheet,
-  FileText,
-  Phone
-} from 'lucide-react';
+import { Plus, ShoppingBag, CheckCircle2, Clock, Printer, ClipboardList, QrCode, Share2, MessageSquare, CreditCard, User, X, History, Scissors, CheckSquare, Package, Truck, MoreHorizontal, Info, Filter, Zap, Ruler, ChevronLeft, Shield, FileSpreadsheet, FileText, Phone } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase/client';
 import { resolveTaxSettings } from '../utils/taxSettings';
@@ -104,9 +66,6 @@ import WhatsAppPhoneModal from './ui/WhatsAppPhoneModal';
 import ScannerModal from './ScannerModal';
 import { SmartSelect } from './ui/SmartSelect';
 import { Pagination } from './ui/Pagination';
-import { DatePicker } from './ui/DatePicker';
-import { IconInput } from './ui/IconInput';
-import { VoiceMicButton } from './ui/VoiceMicButton';
 import { isSpeechRecognitionSupported } from '../hooks/useSpeechRecognition';
 import { useStaff } from '../contexts/StaffContext';
 import { analytics, AnalyticsEvent } from '../services/analyticsService';
@@ -120,6 +79,13 @@ import { isRtlLang, localeOf } from '../lib/direction';
 import { STATUS_CONFIG, getOrderStatusDisplay } from './orderStatusConfig';
 import { ownMessageOr } from '../lib/userFacingError';
 import OrderStepper from './orders/OrderStepper';
+import DueDetailsModal from './orders/DueDetailsModal';
+import CancelOrderModal from './orders/CancelOrderModal';
+import FabricShortageModal from './orders/FabricShortageModal';
+import OrdersList from './orders/OrdersList';
+import OrdersFilters from './orders/OrdersFilters';
+import OrderSummaryFallback from './orders/OrderSummaryFallback';
+import InvoiceViewModal from './orders/InvoiceViewModal';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -1428,31 +1394,11 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           screen opened it. */}
       <AnimatePresence>
         {viewingInvoice && (
-          <div className="fixed inset-0 z-[160] flex items-end main-900:items-center justify-center overflow-hidden">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-              onClick={() => setViewingInvoice(null)}
-            />
-            <motion.div
-              initial={{ y: '100%', x: '100%' }}
-              animate={{ y: 0, x: 0 }}
-              exit={{ y: '100%', x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="bg-surface w-full main-900:w-[450px] main-720:h-auto main-900:h-full h-[90vh] shadow-2xl relative z-10 flex flex-col main-900:rounded-none rounded-t-3xl border-t main-900:border-t-0 main-900:border-r border-border overflow-hidden main-900:mr-auto main-720:max-w-md main-720:rounded-3xl main-720:mb-10 main-900:max-w-none main-900:mb-0 main-900:ml-0"
-              dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'}
-            >
-              <div className="flex-1 overflow-y-auto p-4 main-900:p-6">
-                <TaxInvoiceDocument
-                  order={viewingInvoice.invoice}
-                  tenant={viewingInvoice.tenant}
-                  onClose={() => setViewingInvoice(null)}
-                />
-              </div>
-            </motion.div>
-          </div>
+          <InvoiceViewModal
+            setViewingInvoice={setViewingInvoice}
+            i18n={i18n}
+            viewingInvoice={viewingInvoice}
+          />
         )}
       </AnimatePresence>
       {/* Fallback for an order with no tax_invoices row at all -- created
@@ -1461,86 +1407,17 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           invoice (no QR, no invoice number) to avoid implying one exists. */}
       <AnimatePresence>
         {showOrderSummaryFallback && (
-          <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md overflow-y-auto font-sans">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              className="relative w-full max-w-sm rounded-3xl bg-surface shadow-2xl flex flex-col my-auto border border-border overflow-hidden text-start"
-              dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'}
-            >
-              <div className="flex items-center justify-between p-6 border-b border-border bg-brand/5 shrink-0">
-                <h2 className="text-lg font-black text-content">{t('orders.order_details')}</h2>
-                <button
-                  onClick={() => setShowOrderSummaryFallback(false)}
-                  aria-label={t('common.close')}
-                  className="p-2 hover:bg-surface-muted rounded-full transition-colors text-content-muted"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-              <div id={`order-summary-fallback-${order.id}`} className="p-6 space-y-3 text-sm">
-                <p className="text-sm font-bold text-content-muted bg-surface-muted/60 p-2.5 rounded-lg">
-                  {t('pos.no_invoice_fallback_notice')}
-                </p>
-                <div className="flex justify-between"><span className="text-content-muted">{t('pos.customer_name')}</span><span className="font-bold">{order.customerName}</span></div>
-                <div className="border-t border-border pt-3 flex justify-between items-center">
-                  <span className="text-content-muted">{t('orders.grand_total')}</span>
-                  <span className="font-black">{money(order.totalAmount)}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-content-muted">{t('pos.paid_amount')}</span>
-                  <span className="font-black text-success">{money(order.paidAmount)}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-content-muted">{t('orders.remaining_amount')}</span>
-                  <span className="font-black text-danger">{money(order.remainingAmount)}</span>
-                </div>
-              </div>
-              <div className="p-6 pt-0 flex flex-col gap-3">
-                {canIssueInvoice && (
-                  <button
-                    type="button"
-                    disabled={isIssuingInvoice}
-                    onClick={handleIssueInvoice}
-                    className="w-full py-3 bg-success text-white rounded-xl font-black text-sm hover:bg-success/90 transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
-                  >
-                    <Receipt size={18} />
-                    {isIssuingInvoice ? t('common.loading') : t('tax_invoices.issue_invoice', 'إصدار فاتورة ضريبية')}
-                  </button>
-                )}
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      try {
-                        const { printElementDetailed, getConfiguredPaperSize } = await import('../utils/printManager');
-                        const res = await printElementDetailed(`order-summary-fallback-${order.id}`, {
-                          paperSize: getConfiguredPaperSize('80mm'),
-                          title: t('orders.order_details'),
-                        });
-                        if (!res.ok) toastError(res);
-                      } catch (e) {
-                        console.error('[Orders] خطأ الطباعة:', e);
-                        window.print();
-                      }
-                    }}
-                    className="flex-1 py-3 bg-brand text-white rounded-xl font-black text-sm hover:bg-brand/90 transition-colors cursor-pointer flex items-center justify-center gap-2"
-                  >
-                    <Printer size={18} />
-                    {t('tax_invoices.print')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowOrderSummaryFallback(false)}
-                    className="px-5 py-3 bg-surface-muted text-content-muted rounded-xl font-bold text-sm hover:bg-border/60 transition-colors cursor-pointer"
-                  >
-                    {t('common.close')}
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </div>
+          <OrderSummaryFallback
+            i18n={i18n}
+            t={t}
+            setShowOrderSummaryFallback={setShowOrderSummaryFallback}
+            order={order}
+            money={money}
+            canIssueInvoice={canIssueInvoice}
+            isIssuingInvoice={isIssuingInvoice}
+            handleIssueInvoice={handleIssueInvoice}
+            toastError={toastError}
+          />
         )}
       </AnimatePresence>
       <div className="fixed inset-0 z-[60] flex items-end main-900:items-center justify-center main-900:justify-end overflow-hidden">
@@ -2288,572 +2165,49 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         </div>
       </Header>
 
-      <div className="flex flex-col main-720:flex-row gap-4">
-        <div id="tour-orders-search" data-tour="orders-search" className="flex-1">
-          <IconInput
-            type="text"
-            startIcon={Search}
-            endIcon={[
-              ...(voiceSupported ? [
-                <span key="mic" className="me-2 inline-flex">
-                  <VoiceMicButton onResult={setSearch} />
-                </span>,
-              ] : []),
-              <button
-                key="scan"
-                type="button"
-                onClick={() => setIsScannerOpen(true)}
-                aria-label={t('pos.scan_barcode')}
-                // A 44px tap box around the 18px icon, the layout unchanged (audit finding 16).
-                className="p-[13px] -m-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-full cursor-pointer"
-              >
-                <Barcode size={18} />
-              </button>,
-            ]}
-            placeholder={t('orders.search_placeholder')}
-            data-orders-search="true"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+      <OrdersFilters
+        voiceSupported={voiceSupported}
+        setSearch={setSearch}
+        setIsScannerOpen={setIsScannerOpen}
+        t={t}
+        search={search}
+        statusFilter={statusFilter}
+        setStatusFilter={setStatusFilter}
+        statusOptions={statusOptions}
+        workflowStages={workflowStages}
+        startDate={startDate}
+        setStartDate={setStartDate}
+        endDate={endDate}
+        setEndDate={setEndDate}
+        vertical={vertical}
+        sortMode={sortMode}
+        setSortMode={setSortMode}
+      />
 
-        {/* No card around the filters: they sit on the same line and at the
-            same 48px height as the search box (founder, 2026-11-20). The
-            padded card made this block 81px tall next to a 48px field. */}
-        <div className="flex flex-wrap items-center gap-2 main-640:gap-3">
-          <div className="flex items-center gap-2 flex-1 main-640:flex-none min-w-[140px] main-640:min-w-[180px]">
-            <SmartSelect
-              value={statusFilter}
-              onChange={(val) => setStatusFilter(val)}
-              options={[
-                { value: '', label: t('orders.all_statuses') },
-                ...statusOptions.map((status) => ({
-                  value: status,
-                  label: t(getOrderStatusDisplay(status, workflowStages).labelKey)
-                }))
-              ]}
-              // Same look as the search box beside it.
-              className="bg-surface rounded-xl shadow-none"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="min-w-[140px]">
-              <DatePicker value={startDate} onChange={setStartDate} placeholder={t('common.from', 'من')} triggerClassName="bg-surface hover:bg-surface border-border rounded-xl shadow-none" />
-            </div>
-            {/* One range «من — إلى»: the second field already says «إلى» (audit finding 09). */}
-            <span className="text-content-muted text-sm" aria-hidden="true">—</span>
-            <div className="min-w-[140px]">
-              <DatePicker value={endDate} onChange={setEndDate} placeholder={t('common.to', 'إلى')} triggerClassName="bg-surface hover:bg-surface border-border rounded-xl shadow-none" />
-            </div>
-          </div>
-
-          {vertical === 'womens_tailoring' && (
-            <button
-              type="button"
-              aria-pressed={sortMode === 'occasion'}
-              onClick={() => setSortMode(sortMode === 'occasion' ? 'recent' : 'occasion')}
-              className={cn('min-h-11 px-4 rounded-xl border text-sm font-bold', sortMode === 'occasion' ? 'bg-brand text-white border-brand' : 'bg-surface text-content border-border hover:border-brand')}
-            >
-              {t('orders.sort_occasion')}
-            </button>
-          )}
-
-          {(statusFilter || startDate || endDate) && (
-            <button
-              onClick={() => {
-                setStatusFilter('');
-                setStartDate('');
-                setEndDate('');
-              }}
-              className="p-2 text-danger hover:bg-danger/10 rounded-xl transition-all"
-              title={t('orders.clear_filters')}
-            >
-              <X size={18} />
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4">
-        {filteredOrders.length === 0 ? (
-          <div className="p-12 text-center bg-surface border border-border rounded-2xl shadow-sm flex flex-col items-center justify-center">
-            <div className="w-16 h-16 rounded-2xl bg-surface-muted border border-border flex items-center justify-center mb-4 text-content-muted/80">
-              <ShoppingBag size={32} />
-            </div>
-            <h3 className="text-lg font-black text-content mb-1">
-              {t('orders.no_orders_currently')}
-            </h3>
-            <p className="text-sm text-content-muted font-bold max-w-sm">
-              {t('orders.no_orders_desc')}
-            </p>
-          </div>
-        ) : (
-          pagedOrders.map((order, index) => {
-            const customerUnpaid = order.customerId ? (unpaidOrdersByCustomer.get(order.customerId) || []) : [];
-            // The badge: this order's own remainder; the customer's whole debt opens from it
-            // (seen-merchant-trial-test-2026-11-26.md, phase 3 item 9).
-            const totalUnpaid = customerTotalDue(customerUnpaid);
-            const orderDue = orderBadgeDue(order);
-            const statusDisplay = getOrderStatusDisplay(order.status, workflowStages);
-
-            return (
-              <motion.div
-                layout
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Math.min(index * 0.03, 0.3) }}
-                key={order.id}
-                className={cn(
-                  "p-3.5 main-640:p-4 main-900:p-6 rounded-2xl main-640:rounded-3xl border transition-all duration-200 group relative overflow-visible z-10 hover:z-30",
-                  // Selected: one brand-coloured border on the same white card,
-                  // not a grey fill with a ring and a heavy shadow (founder, 2026-11-20).
-                  selectedOrder?.id === order.id
-                    ? "bg-surface border-brand shadow-sm"
-                    : "bg-surface border-border shadow-sm hover:border-brand/30"
-                )}
-              >
-                {/* Selection indicator: a short bar inside the card's start edge.
-                    It used to run the full height at the physical right with
-                    square corners, so it stuck out past the rounded card. */}
-                {selectedOrder?.id === order.id && (
-                  <motion.div
-                    layoutId="selected-indicator"
-                    aria-hidden="true"
-                    className="absolute start-0 inset-y-4 w-1 rounded-e-full bg-brand"
-                  />
-                )}
-
-                {/* MOBILE & TABLET LAYOUT (< lg) */}
-                <div className="flex main-900:hidden flex-col gap-3">
-                  {/* Top Bar: Customer Name & Status / Main Actions */}
-                  <div className="flex items-center justify-between gap-2 border-b border-border/50 pb-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className={cn(
-                        "w-9 h-9 main-640:w-10 main-640:h-10 rounded-xl flex items-center justify-center shrink-0 shadow-inner",
-                        statusDisplay.bgColor,
-                        statusDisplay.color
-                      )}>
-                        {React.createElement(statusDisplay.icon, { size: 20 })}
-                      </div>
-
-                      <div className="min-w-0 flex flex-col justify-center cursor-pointer" onClick={() => openDetails(order)}>
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <h3 className="text-sm font-black text-content truncate hover:text-brand transition-colors">
-                            {order.customerName}
-                          </h3>
-                          <OccasionBadges order={order as any} />
-                          <span className="text-sm bg-surface-muted text-content-muted px-2 py-0.5 rounded-md font-bold shrink-0 border border-border/60">
-                            #{order.orderNumber || order.id.slice(-6).toUpperCase()}
-                          </span>
-                        </div>
-                        
-                        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                          {orderDue > 0 && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                const matchingCustomer = customers.find(c => c.id === order.customerId) || {
-                                  id: order.customerId,
-                                  name: order.customerName,
-                                  phone: order.customerPhone || ''
-                                } as Customer;
-                                setDueDetailsCustomer(matchingCustomer);
-                              }}
-                              className="flex items-center gap-1 bg-[var(--seen-danger-bg)] text-danger border border-danger/20 px-1.5 py-0.5 min-h-6 rounded-md text-sm font-black shrink-0 animate-pulse"
-                              title={t('orders.order_due_badge_title', { total: money(totalUnpaid) })}
-                            >
-                              <AlertCircle size={10} />
-                              {money(orderDue)}
-                            </button>
-                          )}
-                          {order.isTest && (
-                            <span className="text-sm bg-[var(--seen-danger-bg)] text-danger px-1.5 py-0.5 rounded-md font-black flex items-center gap-0.5 shrink-0">
-                              <Zap size={8} />
-                              {t('orders.test_data_badge')}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Status badge trigger on mobile header */}
-                    <div className="relative shrink-0">
-                      <button 
-                        type="button"
-                        disabled={order.status === 'delivered'}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setOpenStatusDropdownId(openStatusDropdownId === order.id ? null : order.id);
-                        }}
-                        className={cn(
-                          "px-2.5 py-1.5 rounded-xl text-sm font-black flex items-center gap-1.5 transition-all shadow-xs border border-border/60",
-                          statusDisplay.bgColor,
-                          statusDisplay.color
-                        )}
-                      >
-                        <span className={cn("w-1.5 h-1.5 rounded-full animate-pulse", statusDisplay.color.replace('text', 'bg'))} />
-                        <span>{t(statusDisplay.labelKey)}</span>
-                        {order.status !== 'delivered' && canUpdateStatus && <ChevronDown size={12} className="opacity-60" />}
-                      </button>
-
-                      {order.status !== 'delivered' && canUpdateStatus && openStatusDropdownId === order.id && (
-                        <div className={cn(
-                          "absolute top-full mt-2 w-48 bg-surface rounded-2xl shadow-2xl border border-border py-2 z-50 backdrop-blur-xl",
-                          isRtlLang(i18n.language) ? "left-0" : "right-0"
-                        )}>
-                          {statusOptions.map((status) => {
-                            const cfg = getOrderStatusDisplay(status, workflowStages);
-                            return (
-                              <button
-                                key={status}
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  updateStatus(order.id, status);
-                                }}
-                                className={cn(
-                                  "w-full px-3 py-2 text-sm font-bold hover:bg-brand/10 flex items-center justify-between",
-                                  isRtlLang(i18n.language) ? "text-right" : "text-left",
-                                  order.status === status ? cfg.color : "text-content-muted"
-                                )}
-                              >
-                                <span className="flex items-center gap-2">
-                                  <cfg.icon size={12} />
-                                  {t(cfg.labelKey)}
-                                </span>
-                                {order.status === status && <CheckCircle2 size={12} />}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* On a phone one line -- the total, what is left, the date -- instead of four
-                      boxes on two rows: three orders on the screen, not one and a half
-                      (seen-ui-responsive-alignment-audit-task.md, question 4). */}
-                  <div className="main-640:hidden flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                    <span className="font-black text-brand tabular-nums">{money(order.totalAmount)}</span>
-                    {Number(order.remainingAmount) > 0 && (
-                      <span className="font-bold text-danger tabular-nums">{t('orders.remaining_label')}: {money(order.remainingAmount)}</span>
-                    )}
-                    <DateTimeDisplay date={order.orderDate} showTime={true} inline size="xs" />
-                  </div>
-
-                  {/* Info Grid for Tablet and wider */}
-                  <div className="hidden main-640:grid grid-cols-2 main-640:grid-cols-4 gap-2 text-sm">
-                    {/* Box 1: Order Date */}
-                    <div className="bg-surface-muted/60 p-2.5 rounded-xl border border-border/40 flex flex-col gap-1 justify-center">
-                      <span className="text-sm font-bold text-content-muted flex items-center gap-1">
-                        <Calendar size={10} className="text-brand shrink-0" />
-                        {t('common.date')}
-                      </span>
-                      <DateTimeDisplay date={order.orderDate} showTime={true} size="xs" />
-                    </div>
-
-                    {/* Box 2: Payment Method */}
-                    <div className="bg-surface-muted/60 p-2.5 rounded-xl border border-border/40 flex flex-col gap-1 justify-center">
-                      <span className="text-sm font-bold text-content-muted flex items-center gap-1">
-                        <CreditCard size={10} className="text-brand shrink-0" />
-                        {t('orders.payment_method')}
-                      </span>
-                      <span className="font-bold text-content text-sm truncate">
-                        {(order.paymentMethod as any) === 'network' || (order.paymentMethod as any) === 'card' ? t('orders.payment_network_card') :
-                         order.paymentMethod === 'bank_transfer' ? t('pos.bank_transfer') :
-                         order.paymentMethod === 'partial' ? t('orders.payment_deferred_partial_short') :
-                         order.paymentMethod === 'cash_on_delivery' ? t('orders.payment_on_delivery_short') : t('common.payment_methods.cash')}
-                      </span>
-                    </div>
-
-                    {/* Box 3: Total Amount */}
-                    <div className="bg-surface-muted/60 p-2.5 rounded-xl border border-border/40 flex flex-col gap-1 justify-center">
-                      <span className="text-sm font-bold text-content-muted flex items-center gap-1">
-                        <ShoppingBag size={10} className="text-brand shrink-0" />
-                        {t('common.total')}
-                      </span>
-                      <span className="font-black text-brand text-sm">
-                        {money(order.totalAmount)}
-                      </span>
-                    </div>
-
-                    {/* Box 4: Balance / Remaining */}
-                    <div className="bg-surface-muted/60 p-2.5 rounded-xl border border-border/40 flex flex-col gap-1 justify-center">
-                      <span className="text-sm font-bold text-content-muted">
-                        {t('orders.remaining_label')}
-                      </span>
-                      <div>
-                        {order.remainingAmount > 0 ? (
-                          <span className="bg-[var(--seen-danger-bg)] text-danger border border-danger/20 px-2 py-0.5 rounded-md text-sm font-black inline-flex items-center gap-1 truncate">
-                            <span className="w-1.5 h-1.5 bg-danger rounded-full animate-pulse shrink-0" />
-                            {money(order.remainingAmount)}
-                          </span>
-                        ) : (
-                          <span className="bg-[var(--seen-success-bg)] text-success border border-success/20 px-2 py-0.5 rounded-md text-sm font-black inline-flex items-center gap-1 truncate">
-                            <span className="w-1.5 h-1.5 bg-success rounded-full shrink-0" />
-                            {t('orders.fully_paid')}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Footer Actions for Mobile & Tablet */}
-                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-border/40 text-sm">
-                    <div className="flex items-center gap-1.5">
-                      {canViewInvoice && (<>
-                      <button 
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openInvoiceView(order);
-                        }}
-                        className="px-2.5 py-1.5 bg-brand/10 text-brand hover:bg-brand hover:text-white rounded-xl transition-all flex items-center gap-1.5 font-bold text-sm"
-                      >
-                        <Eye size={14} />
-                        <span>{t('orders.invoice')}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          void handlePrintOrder(order);
-                        }}
-                        className="min-w-[40px] min-h-[40px] flex items-center justify-center text-content-muted hover:text-brand hover:bg-brand/10 rounded-xl transition-all border border-border/40"
-                        title={t('orders.quick_print')}
-                      >
-                        <Printer size={16} />
-                      </button>
-                      </>)}
-
-                      {canViewDetails && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openDetails(order);
-                        }}
-                        className="min-w-[40px] min-h-[40px] flex items-center justify-center text-content-muted hover:text-brand hover:bg-brand/10 rounded-xl transition-all border border-border/40"
-                        title={t('orders.details')}
-                      >
-                        <Info size={16} />
-                      </button>
-                      )}
-                    </div>
-
-                    {canDelete && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDelete(order.id, order.orderNumber?.toString() || order.id);
-                        }}
-                        disabled={order.status === 'delivered'}
-                        className={cn(
-                          "min-w-[40px] min-h-[40px] flex items-center justify-center ms-2 transition-all rounded-xl border border-border/40",
-                          order.status === 'delivered'
-                            ? "text-content-muted/20 cursor-not-allowed"
-                            : "text-content-muted hover:text-danger hover:bg-danger/10 hover:border-danger/20"
-                        )}
-                        title={t('orders.delete_order')}
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* DESKTOP LAYOUT (main-900:flex) */}
-                <div className="hidden main-900:flex main-900:items-center main-900:justify-between main-900:gap-6">
-                  <div className="flex items-center gap-5">
-                    <div className={cn(
-                      "w-16 h-16 rounded-2xl flex items-center justify-center transition-all duration-500 group-hover:scale-105 group-hover:rotate-3 shrink-0",
-                      statusDisplay.bgColor,
-                      statusDisplay.color
-                    )}>
-                      {React.createElement(statusDisplay.icon, { size: 32 })}
-                    </div>
-                    <div className="cursor-pointer" onClick={() => openDetails(order)}>
-                      <div className="flex items-center gap-3 flex-wrap">
-                        <h3 className="text-xl font-black text-content">
-                          {order.customerName}
-                        </h3>
-                        <OccasionBadges order={order as any} />
-                        {orderDue > 0 && (
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              const matchingCustomer = customers.find(c => c.id === order.customerId) || {
-                                id: order.customerId,
-                                name: order.customerName,
-                                phone: order.customerPhone || ''
-                              } as Customer;
-                              setDueDetailsCustomer(matchingCustomer);
-                            }}
-                            className="flex items-center gap-1 bg-[var(--seen-danger-bg)] hover:bg-danger/20 text-danger border border-danger/20 px-2.5 py-1 min-h-6 rounded-full text-sm font-black transition-all animate-pulse"
-                            title={t('orders.order_due_badge_title', { total: money(totalUnpaid) })}
-                          >
-                            <AlertCircle size={14} className="text-danger" />
-                            <span>{money(orderDue)}</span>
-                          </button>
-                        )}
-                        <span className="text-sm bg-surface-muted text-content-muted px-3 py-1 rounded-full font-black uppercase border border-border">
-                          #{order.orderNumber || order.id.slice(-6).toUpperCase()}
-                        </span>
-                        {order.isTest && (
-                          <span className="text-sm bg-[var(--seen-danger-bg)] text-danger px-2 py-0.5 rounded-full font-black uppercase flex items-center gap-1">
-                            <Zap size={10} />
-                            {t('orders.test_data_badge')}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap items-center gap-3 main-640:gap-4 mt-2 text-sm text-content-muted">
-                        <span className="flex items-center gap-1.5 font-bold">
-                          <Calendar size={16} className="text-brand shrink-0" />
-                          <DateTimeDisplay date={order.orderDate} showTime={true} size="xs" />
-                        </span>
-                        <div className="w-1 h-1 bg-border rounded-full hidden main-640:block" />
-                        <span className="text-sm font-bold bg-surface-muted px-2.5 py-1 rounded-lg border border-border flex items-center gap-1">
-                          <CreditCard size={12} className="text-brand" />
-                          {(order.paymentMethod as any) === 'network' || (order.paymentMethod as any) === 'card' ? t('orders.payment_network_card') :
-                           order.paymentMethod === 'bank_transfer' ? t('pos.bank_transfer') :
-                           order.paymentMethod === 'partial' ? t('orders.payment_deferred_partial') :
-                           order.paymentMethod === 'cash_on_delivery' ? t('common.payment_methods.cash_on_delivery') : t('common.payment_methods.cash')}
-                        </span>
-                        <div className="w-1 h-1 bg-border rounded-full hidden main-640:block" />
-                        <span className="font-black text-brand text-lg tabular-nums">
-                          {money(order.totalAmount)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-2 bg-surface-muted/50 p-1 rounded-2xl border border-border">
-                      {canViewInvoice && (<>
-                      <button
-                        onClick={() => {
-                          openInvoiceView(order);
-                        }}
-                        className="px-3 py-2 text-brand hover:bg-brand hover:text-white rounded-xl transition-all flex items-center gap-2 font-black text-sm"
-                        title={t('orders.view_invoice')}
-                      >
-                        <Eye size={16} />
-                        <span>{t('orders.invoice')}</span>
-                      </button>
-
-                      <button
-                        onClick={() => void handlePrintOrder(order)}
-                        className="p-2 text-content-muted hover:text-brand hover:bg-brand/10 rounded-xl transition-all"
-                        title={t('orders.quick_print')}
-                      >
-                        <Printer size={18} />
-                      </button>
-                      </>)}
-
-                      {canViewDetails && (
-                      <button 
-                        onClick={() => openDetails(order)}
-                        className="p-2 text-content-muted hover:text-brand hover:bg-brand/10 rounded-xl transition-all"
-                        title={t('orders.details')}
-                      >
-                        <Info size={18} />
-                      </button>
-                      )}
-                    </div>
-
-                    <div className="relative">
-                      {openStatusDropdownId === order.id && (
-                        <div 
-                          className="fixed inset-0 z-20 bg-transparent" 
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setOpenStatusDropdownId(null);
-                          }} 
-                        />
-                      )}
-                      <motion.button 
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        disabled={order.status === 'delivered'}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (openStatusDropdownId === order.id) {
-                            setOpenStatusDropdownId(null);
-                          } else {
-                            setOpenStatusDropdownId(order.id);
-                          }
-                        }}
-                        className={cn(
-                          // One width for every stage, so each row's buttons start at the same place (audit finding 11).
-                          "w-44 justify-between px-4 py-2.5 rounded-2xl text-sm font-black flex items-center gap-3 transition-all shadow-sm relative z-30",
-                          statusDisplay.bgColor,
-                          statusDisplay.color,
-                          order.status === 'delivered' ? "cursor-not-allowed opacity-80" : "hover:shadow-lg hover:shadow-brand/5 border border-brand/10 cursor-pointer"
-                        )}
-                      >
-                        <div className={cn("w-2 h-2 rounded-full animate-pulse", statusDisplay.color.replace('text', 'bg'))} />
-                        <span>{t(statusDisplay.labelKey)}</span>
-                        {order.status !== 'delivered' && canUpdateStatus && <ChevronDown size={14} className="opacity-50" />}
-                      </motion.button>
-
-                      {order.status !== 'delivered' && canUpdateStatus && openStatusDropdownId === order.id && (
-                        <div className={cn(
-                          "absolute top-full mt-2 w-56 bg-surface rounded-3xl shadow-2xl border border-border/50 py-3 z-30 animate-in fade-in zoom-in duration-200 backdrop-blur-xl",
-                          isRtlLang(i18n.language) ? "right-0" : "left-0"
-                        )}>
-                          <div className="px-4 py-2 mb-2 border-b border-border/50">
-                            <span className="text-sm font-black text-content-muted uppercase">{t('orders.update_status')}</span>
-                          </div>
-                          {statusOptions.map((status) => {
-                            const cfg = getOrderStatusDisplay(status, workflowStages);
-                            return (
-                              <button
-                                key={status}
-                                onClick={() => updateStatus(order.id, status)}
-                                className={cn(
-                                  "w-full px-4 py-2.5 text-sm font-black hover:bg-brand/5 transition-all flex items-center justify-between group/item",
-                                  isRtlLang(i18n.language) ? "text-right" : "text-left",
-                                  order.status === status ? cfg.color : "text-content-muted hover:text-brand"
-                                )}
-                              >
-                                <div className="flex items-center gap-3">
-                                  <cfg.icon size={14} className={cn("transition-transform group-hover/item:scale-110", order.status === status ? cfg.color : "text-content-muted/80")} />
-                                  {t(cfg.labelKey)}
-                                </div>
-                                {order.status === status && <CheckCircle2 size={12} />}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-
-                    {canDelete && (
-                      <button
-                        onClick={() => handleDelete(order.id, order.orderNumber?.toString() || order.id)}
-                        disabled={order.status === 'delivered'}
-                        className={cn(
-                          "p-2.5 transition-all rounded-2xl border border-transparent",
-                          order.status === 'delivered'
-                            ? "text-content-muted/20 cursor-not-allowed"
-                            : "text-content-muted hover:text-danger hover:bg-danger/10 hover:border-danger/20"
-                        )}
-                        title={t('orders.delete_order')}
-                      >
-                        <Trash2 size={18} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })
-        )}
-      </div>
+      <OrdersList
+        filteredOrders={filteredOrders}
+        t={t}
+        pagedOrders={pagedOrders}
+        unpaidOrdersByCustomer={unpaidOrdersByCustomer}
+        workflowStages={workflowStages}
+        selectedOrder={selectedOrder}
+        openDetails={openDetails}
+        customers={customers}
+        setDueDetailsCustomer={setDueDetailsCustomer}
+        money={money}
+        setOpenStatusDropdownId={setOpenStatusDropdownId}
+        openStatusDropdownId={openStatusDropdownId}
+        canUpdateStatus={canUpdateStatus}
+        i18n={i18n}
+        statusOptions={statusOptions}
+        updateStatus={updateStatus}
+        canViewInvoice={canViewInvoice}
+        openInvoiceView={openInvoiceView}
+        handlePrintOrder={handlePrintOrder}
+        canViewDetails={canViewDetails}
+        canDelete={canDelete}
+        handleDelete={handleDelete}
+      />
       <Pagination page={ordersPage} pageSize={ORDERS_PAGE_SIZE} total={filteredOrders.length} onPageChange={setOrdersPage} />
 
       {/* Modals */}
@@ -2894,31 +2248,18 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       )}
       {readyPrompt && <OrderReadyPrompt order={readyPrompt} onClose={() => setReadyPrompt(null)} />}
       {fabricShortage && (
-        <div className="fixed inset-0 z-[170] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="fabric-shortage-title">
-          <div className="w-full max-w-md rounded-3xl bg-surface p-6 shadow-2xl border border-border space-y-4" dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'}>
-            <h3 id="fabric-shortage-title" className="text-lg font-black text-content">{t('orders.fabric_shortage_title')}</h3>
-            <p className="text-sm font-bold text-content">{fabricShortage.message}</p>
-            <button type="button" onClick={() => { setFabricShortage(null); router.push('/inventory'); }}
-              className="w-full min-h-12 rounded-2xl bg-brand text-white font-bold">
-              {t('orders.fabric_shortage_receive')}
-            </button>
-            {canReconcileStock && (
-              <div className="space-y-2 border-t border-border pt-4">
-                <p className="text-sm font-bold text-content-muted">{t('orders.fabric_shortage_continue_hint')}</p>
-                <input value={shortageReason} onChange={(e) => setShortageReason(e.target.value)}
-                  placeholder={t('orders.fabric_shortage_reason')} aria-label={t('orders.fabric_shortage_reason')}
-                  className="w-full min-h-11 rounded-xl border border-border bg-surface-muted px-3 text-sm" />
-                <button type="button" onClick={() => void continueWithShortage()} disabled={shortageBusy || shortageReason.trim().length < 3}
-                  className="w-full min-h-12 rounded-2xl border border-warning text-warning font-bold disabled:opacity-50">
-                  {t('orders.fabric_shortage_continue')}
-                </button>
-              </div>
-            )}
-            <button type="button" onClick={() => setFabricShortage(null)} className="w-full min-h-11 rounded-2xl font-bold text-content-muted">
-              {t('orders.cancel_back')}
-            </button>
-          </div>
-        </div>
+        <FabricShortageModal
+          i18n={i18n}
+          t={t}
+          fabricShortage={fabricShortage}
+          setFabricShortage={setFabricShortage}
+          router={router}
+          canReconcileStock={canReconcileStock}
+          shortageReason={shortageReason}
+          setShortageReason={setShortageReason}
+          continueWithShortage={continueWithShortage}
+          shortageBusy={shortageBusy}
+        />
       )}
       {editOrderId && tenantId && (
         <OrderEditDialog
@@ -2929,47 +2270,16 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         />
       )}
       {cancelTarget && (
-        <div className="fixed inset-0 z-[170] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="cancel-order-title">
-          <div className="w-full max-w-md rounded-3xl bg-surface p-6 shadow-2xl border border-border space-y-4" dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'}>
-            <h3 id="cancel-order-title" className="text-lg font-black text-content">
-              {t('orders.cancel_title', { number: cancelTarget.orderNumber || cancelTarget.id.slice(-6).toUpperCase() })}
-            </h3>
-            {Number(cancelTarget.paidAmount) > 0 && (
-              <p className="rounded-2xl bg-warning/10 border border-warning/20 p-3 text-sm font-bold text-content">
-                {t('orders.cancel_refund_note', { amount: Number(cancelTarget.paidAmount).toFixed(2) })}
-              </p>
-            )}
-            <label className="block space-y-2">
-              <span className="text-sm font-bold text-content">{t('orders.cancel_reason_label')}</span>
-              <textarea
-                value={cancelReason}
-                onChange={(e) => setCancelReason(e.target.value)}
-                rows={3}
-                className="w-full rounded-2xl border border-border bg-surface-muted p-3 text-sm"
-                placeholder={t('orders.cancel_reason_placeholder')}
-                autoFocus
-              />
-            </label>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => void confirmCancel()}
-                disabled={isCancelling || cancelReason.trim().length < 3}
-                className="flex-1 min-h-12 rounded-2xl bg-danger text-white font-bold disabled:opacity-50"
-              >
-                {t('orders.cancel_confirm')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setCancelTarget(null)}
-                disabled={isCancelling}
-                className="flex-1 min-h-12 rounded-2xl border border-border font-bold text-content"
-              >
-                {t('orders.cancel_back')}
-              </button>
-            </div>
-          </div>
-        </div>
+        <CancelOrderModal
+          i18n={i18n}
+          t={t}
+          cancelTarget={cancelTarget}
+          cancelReason={cancelReason}
+          setCancelReason={setCancelReason}
+          confirmCancel={confirmCancel}
+          isCancelling={isCancelling}
+          setCancelTarget={setCancelTarget}
+        />
       )}
       {isPaymentModalOpen && selectedOrder && (
         <PaymentModal 
@@ -2983,114 +2293,16 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       {/* Customer Unpaid Balance Details Modal */}
       <AnimatePresence>
         {dueDetailsCustomer && typeof document !== 'undefined' && createPortal(
-          <div className="fixed inset-0 z-[100] flex items-end main-900:items-center justify-center main-900:p-4 overflow-hidden">
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setDueDetailsCustomer(null)}
-              className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-            />
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label={t('orders.due_details_title')}
-              initial={{ y: '100%', opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: '100%', opacity: 0 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="relative w-full max-w-lg rounded-t-3xl main-900:rounded-3xl shadow-2xl z-10 overflow-hidden bg-surface border border-border flex flex-col max-h-[85vh]"
-              dir={isRtlLang(i18n.language) ? "rtl" : "ltr"}
-            >
-              <div className="flex items-center justify-between p-6 border-b border-border bg-brand/5 shrink-0">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-danger text-white rounded-2xl shrink-0 shadow-sm animate-pulse">
-                    <AlertCircle size={20} />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-black text-content">
-                      {t('orders.due_details_title')}
-                    </h3>
-                    <p className="text-sm text-content-muted mt-0.5 font-bold">
-                      {dueDetailsCustomer.name}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setDueDetailsCustomer(null)}
-                  aria-label={t('common.close')}
-                  className="p-2 hover:bg-surface-muted rounded-full transition-colors shadow-sm text-content-muted"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-
-              <div className="flex-1 overflow-y-auto p-6 space-y-4">
-                <div className="p-4 bg-danger/10 border border-danger/20 rounded-2xl flex justify-between items-center">
-                  <span className="font-bold text-sm text-danger">{t('orders.total_customer_dues')}</span>
-                  <span className="font-mono font-black text-xl text-danger">
-                    {money(unpaidOrders.filter(o => o.customerId === dueDetailsCustomer.id).reduce((sum, o) => sum + (o.remainingAmount || 0), 0))}
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  <h4 className="font-black text-sm text-content-muted px-1">
-                    {t('orders.unpaid_orders_list')}
-                  </h4>
-
-                  <div className="space-y-2.5 max-h-[40vh] overflow-y-auto pr-1">
-                    {unpaidOrders.filter(o => o.customerId === dueDetailsCustomer.id).map(o => (
-                      <div 
-                        key={o.id} 
-                        onClick={() => {
-                          setDueDetailsCustomer(null);
-                          openDetails(o);
-                        }}
-                        className="p-4 bg-surface-muted border border-border rounded-2xl hover:border-brand/40 hover:bg-brand/5 cursor-pointer transition-all flex justify-between items-center gap-4"
-                      >
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="font-black text-sm text-content">
-                              #{o.orderNumber || o.id.slice(-6).toUpperCase()}
-                            </span>
-                            <span className="text-sm bg-brand/10 text-brand px-2 py-0.5 rounded-full font-bold">
-                              {t(getOrderStatusDisplay(o.status, workflowStages).labelKey)}
-                            </span>
-                          </div>
-                          <p className="text-sm text-content-muted font-bold">
-                            {new Date(o.orderDate).toLocaleDateString(localeOf(i18n.language))}
-                          </p>
-                        </div>
-
-                        <div className="text-left rtl:text-right space-y-0.5">
-                          <div className="text-sm text-content-muted font-bold">
-                            {t('orders.remaining_label')}
-                          </div>
-                          <div className="font-mono font-black text-base text-danger">
-                            {money(o.remainingAmount)}
-                          </div>
-                          <div className="text-sm text-content-muted font-bold">
-                            {t('common.total')}: {money(o.totalAmount)}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-6 border-t border-border bg-surface-muted flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => setDueDetailsCustomer(null)}
-                  className="px-5 py-2.5 bg-surface border border-border text-content-muted hover:bg-surface-muted rounded-xl transition-all font-black text-sm"
-                >
-                  {t('sales.close')}
-                </button>
-              </div>
-            </motion.div>
-          </div>,
+          <DueDetailsModal
+            setDueDetailsCustomer={setDueDetailsCustomer}
+            t={t}
+            i18n={i18n}
+            dueDetailsCustomer={dueDetailsCustomer}
+            money={money}
+            unpaidOrders={unpaidOrders}
+            openDetails={openDetails}
+            workflowStages={workflowStages}
+          />,
           document.body
         )}
       </AnimatePresence>
