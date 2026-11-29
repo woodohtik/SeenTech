@@ -1,8 +1,4 @@
-import { CustomerOrgFields } from './customers/CustomerOrgFields';
-import { CustomerPriceLevelFields } from './customers/CustomerPriceLevelFields';
 import { canSeeMeasurements } from '../utils/measurementPrivacy';
-import { MeasurementSelector } from './measurements/MeasurementSelector';
-import { DialogDiv } from './ui/DialogFrame';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useUnsavedWork } from '../lib/unsavedWork';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
@@ -15,7 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatSaudiPhone } from '../utils/phoneUtils';
 import { fuzzyIncludes } from '../utils/fuzzySearch';
-import { Plus, Search, MoreVertical, UserPlus, Users, Phone, Ruler, Trash2, Edit2, History, ShoppingBag, ChevronLeft, X, Info, ExternalLink, Zap, ArrowUpDown, Filter, ArrowLeftRight, User, FileText, AlertCircle, FileSpreadsheet, CheckSquare, Square, SlidersHorizontal, Building2, DollarSign, Upload, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { UserPlus, Users, ChevronLeft, ExternalLink, ArrowUpDown, ArrowLeftRight, FileSpreadsheet, SlidersHorizontal, Upload, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import * as XLSX from 'xlsx';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -23,18 +19,14 @@ import { supabase } from '../lib/supabase/client';
 import { handleFirestoreError, OperationType } from '../lib/appErrors';
 import { getCachedCustomers } from '../lib/offline/cacheSync';
 import { isNetworkFailure } from '../lib/offline/outbox';
-import { Customer, Measurements, Styles, Order, ThobeMeasurements } from '../types';
-import { motion, AnimatePresence } from 'motion/react';
+import { Customer, Styles, Order, ThobeMeasurements } from '../types';
+import { AnimatePresence } from 'motion/react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { customerSchema } from '../lib/validations';
-import { PriceDisplay } from './PriceDisplay';
 import PageSkeleton from "./PageSkeleton";
 import Header from './Header';
-import { IconInput } from './ui/IconInput';
-import { VoiceMicButton } from './ui/VoiceMicButton';
 import { isSpeechRecognitionSupported } from '../hooks/useSpeechRecognition';
-import VisualMeasurements from './VisualMeasurements';
 import { useStaff } from '../contexts/StaffContext';
 import { openWhatsApp, whatsappMessage } from '../utils/whatsapp';
 import { usePermissions } from '../hooks/usePermissions';
@@ -43,14 +35,17 @@ import { useConfirm } from '../contexts/ConfirmContext';
 import { useSafeMutation } from '../hooks/useSafeMutation';
 import { logEmployeeAction } from '../services/employeeAuditService';
 import { PermissionKey } from '../types';
-import { SmartSelect } from './ui/SmartSelect';
-import { Pagination } from './ui/Pagination';
 import { cn } from '../lib/utils';
 
 import { isRtlLang, localeOf } from '../lib/direction';
 import CustomerDetailsModal from './customers/CustomerDetailsModal';
 import CustomerStatementModal from './customers/CustomerStatementModal';
 import CustomerImportModal from './customers/CustomerImportModal';
+import CustomerFormModal from './customers/CustomerFormModal';
+import CustomersBulkDeleteModal from './customers/CustomersBulkDeleteModal';
+import CustomersBulkActionBar from './customers/CustomersBulkActionBar';
+import CustomersList from './customers/CustomersList';
+import CustomersFilters from './customers/CustomersFilters';
 
 interface CustomersProps {
   tenantId: string;
@@ -828,213 +823,21 @@ export default function Customers({ tenantId }: CustomersProps) {
         </div>
       </Header>
 
-      <div className="space-y-4">
-        <div className="flex flex-col main-900:flex-row gap-3">
-          {/* Search Box */}
-          <div id="tour-customers-search" data-tour="customers-search" className="flex-1">
-            <IconInput
-              type="text"
-              startIcon={Search}
-              endIcon={(() => {
-                const icons = [
-                  voiceSupported ? (
-                    <span key="mic" className="me-2 inline-flex">
-                      <VoiceMicButton onResult={setSearch} />
-                    </span>
-                  ) : null,
-                  search ? (
-                    <button
-                      key="clear"
-                      type="button"
-                      onClick={() => setSearch('')}
-                      className="text-content-muted hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded cursor-pointer"
-                    >
-                      <X size={16} />
-                    </button>
-                  ) : null,
-                ].filter(Boolean);
-                return icons.length > 0 ? icons : undefined;
-              })()}
-              placeholder={t('customers.search_placeholder')}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-
-          {/* Action & Filter Controls */}
-          <div className="flex flex-nowrap items-center gap-2 shrink-0">
-            {/* Advanced Filters Drawer Toggle Button */}
-            <button
-              onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-              className={cn(
-                "px-3 main-640:px-4 py-3 rounded-2xl border font-bold flex items-center gap-2 transition-all cursor-pointer text-sm shadow-sm relative shrink-0",
-                showAdvancedFilters || balanceFilter !== 'all' || filter === 'b2b' || filter === 'b2c'
-                  ? "bg-brand/10 text-brand border-brand/30"
-                  : "bg-surface text-content border-border hover:bg-surface-muted"
-              )}
-            >
-              <SlidersHorizontal size={18} />
-              <span>{t('customers.filters')}</span>
-              {(balanceFilter !== 'all' || filter === 'b2b' || filter === 'b2c') && (
-                <span className="w-2.5 h-2.5 rounded-full bg-brand animate-pulse" />
-              )}
-            </button>
-
-            {/* Sort Select Dropdown */}
-            <SmartSelect
-              value={sortBy}
-              onChange={(v) => setSortBy(v as any)}
-              className="w-auto min-w-[130px] main-640:min-w-[180px] rounded-2xl px-3 main-640:px-4 py-3 text-sm"
-              options={[
-                { value: 'date', label: t('customers.sort_recent') },
-                { value: 'date_asc', label: t('customers.sort_oldest') },
-                { value: 'name', label: t('customers.sort_name') },
-                { value: 'balance_desc', label: t('customers.sort_highest_debt') },
-              ]}
-            />
-          </div>
-        </div>
-
-        {/* Advanced Filters Panel Expansion */}
-        <AnimatePresence>
-          {showAdvancedFilters && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="overflow-hidden bg-surface p-4 main-640:p-6 rounded-3xl border border-border shadow-sm space-y-4"
-            >
-              <div className="flex items-center justify-between border-b border-border pb-3">
-                <h4 className="text-sm font-black text-content flex items-center gap-2">
-                  <Filter size={16} className="text-brand" />
-                  <span>{t('customers.advanced_filters')}</span>
-                </h4>
-                <button
-                  onClick={() => {
-                    setFilter('all');
-                    setBalanceFilter('all');
-                    setSearch('');
-                  }}
-                  className="text-sm font-bold text-brand hover:underline cursor-pointer"
-                >
-                  {t('customers.reset_all_filters')}
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 main-720:grid-cols-2 main-900:grid-cols-3 gap-4">
-                {/* Filter by Type */}
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-content-muted">{t('customers.filter_type_label')}</label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[
-                      { id: 'all', label: t('common.all') },
-                      { id: 'b2c', label: t('customers.filter_b2c') },
-                      { id: 'b2b', label: t('customers.filter_b2b') },
-                      { id: 'test', label: t('orders.test_data_badge') },
-                    ].map(typeItem => (
-                      <button
-                        key={typeItem.id}
-                        onClick={() => setFilter(typeItem.id as any)}
-                        className={cn(
-                          "px-3 py-1.5 rounded-xl text-sm font-bold border transition-all cursor-pointer",
-                          filter === typeItem.id
-                            ? "bg-brand text-white border-brand shadow-sm"
-                            : "bg-surface-muted text-content-muted border-border hover:text-content"
-                        )}
-                      >
-                        {typeItem.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Filter by Balance */}
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-content-muted">{t('customers.filter_balance_label')}</label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[
-                      { id: 'all', label: t('common.all') },
-                      { id: 'debtor', label: t('customers.balance_status_debtor') },
-                      { id: 'creditor', label: t('customers.balance_status_creditor') },
-                      { id: 'balanced', label: t('customers.filter_balanced_zero') },
-                    ].map(balItem => (
-                      <button
-                        key={balItem.id}
-                        onClick={() => setBalanceFilter(balItem.id as any)}
-                        className={cn(
-                          "px-3 py-1.5 rounded-xl text-sm font-bold border transition-all cursor-pointer",
-                          balanceFilter === balItem.id
-                            ? "bg-brand text-white border-brand shadow-sm"
-                            : "bg-surface-muted text-content-muted border-border hover:text-content"
-                        )}
-                      >
-                        {balItem.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Filter by Measurements */}
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-content-muted">{t('customers.filter_measurements_label')}</label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[
-                      { id: 'all', label: t('common.all') },
-                      { id: 'measurements', label: t('customers.filter_has_measurements') },
-                      { id: 'recent', label: t('customers.filter_registered_7_days') },
-                    ].map(mItem => (
-                      <button
-                        key={mItem.id}
-                        onClick={() => setFilter(mItem.id as any)}
-                        className={cn(
-                          "px-3 py-1.5 rounded-xl text-sm font-bold border transition-all cursor-pointer",
-                          filter === mItem.id
-                            ? "bg-brand text-white border-brand shadow-sm"
-                            : "bg-surface-muted text-content-muted border-border hover:text-content"
-                        )}
-                      >
-                        {mItem.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Filter Chips Bar */}
-        {/* The filters wrap from a tablet up instead of running off the edge ("بيانا…"). */}
-        <div className="flex overflow-x-auto main-640:overflow-visible main-640:flex-wrap pb-1.5 gap-2 scrollbar-hide select-none w-full items-center">
-          {[
-            { id: 'all', label: t('common.all'), icon: Users },
-            { id: 'measurements', label: t('customers.filter_measurements'), icon: Ruler },
-            { id: 'b2c', label: t('customers.chip_b2c'), icon: User },
-            { id: 'b2b', label: t('customers.chip_b2b'), icon: Building2 },
-            { id: 'recent', label: t('customers.filter_recent'), icon: History },
-            { id: 'test', label: t('common.test_data'), icon: Zap },
-          ].map((chip) => (
-            <button
-              key={chip.id}
-              onClick={() => setFilter(chip.id as any)}
-              className={cn(
-                "flex items-center gap-2 px-4 py-2 rounded-full text-sm font-black transition-all border shrink-0 whitespace-nowrap cursor-pointer",
-                filter === chip.id 
-                  ? "bg-brand border-brand text-white shadow-md shadow-brand/20 scale-102" 
-                  : "bg-surface border-border text-content-muted hover:border-brand/30 hover:text-brand"
-              )}
-            >
-              <chip.icon size={15} />
-              <span>{chip.label}</span>
-              {filter === chip.id && (
-                <span className="bg-white/20 px-2 py-0.5 rounded-full text-sm">
-                  {filteredCustomers.length}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
+      <CustomersFilters
+        voiceSupported={voiceSupported}
+        setSearch={setSearch}
+        search={search}
+        t={t}
+        setShowAdvancedFilters={setShowAdvancedFilters}
+        showAdvancedFilters={showAdvancedFilters}
+        balanceFilter={balanceFilter}
+        filter={filter}
+        sortBy={sortBy}
+        setSortBy={setSortBy}
+        setFilter={setFilter}
+        setBalanceFilter={setBalanceFilter}
+        filteredCustomers={filteredCustomers}
+      />
 
       {/* Customer Stats Summary Block. Four in a row only when each card has room
           for its title on one line: on a tablet "إجمالي / العملاء" broke
@@ -1088,937 +891,98 @@ export default function Customers({ tenantId }: CustomersProps) {
       )}
 
       {/* Customer Rows List */}
-      <div className="space-y-3">
-        {/* Row Header - Desktop only */}
-        {filteredCustomers.length > 0 && (
-          <div className="hidden main-900:grid grid-cols-12 gap-4 px-6 py-4 bg-surface rounded-2xl text-sm font-black text-content-muted border border-border/80 shadow-sm items-center">
-            <div className="col-span-1 flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleSelectAll();
-                }}
-                className={cn(
-                  "p-1.5 rounded-lg transition-all cursor-pointer flex items-center justify-center shrink-0 border",
-                  selectedCustomerIds.length > 0 && selectedCustomerIds.length === filteredCustomers.length
-                    ? "bg-brand border-brand text-white shadow-sm"
-                    : "bg-surface-muted/80 text-content-muted border-border hover:text-brand hover:border-brand/40 hover:bg-brand/5"
-                )}
-                title={selectedCustomerIds.length > 0 && selectedCustomerIds.length === filteredCustomers.length ? t('customers.deselect_all') : t('inventory.select_all')}
-              >
-                {selectedCustomerIds.length > 0 && selectedCustomerIds.length === filteredCustomers.length ? (
-                  <CheckSquare size={13} />
-                ) : (
-                  <Square size={13} />
-                )}
-              </button>
-            </div>
-            <div className="col-span-3">{t('common.customer')}</div>
-            <div className="col-span-2">{t('onboarding.fields.phone')}</div>
-            <div className="col-span-1">{t('dashboard.orders_count')}</div>
-            <div className="col-span-2">{t('customers.total_purchases')}</div>
-            <div className="col-span-2">{t('customers.balance')}</div>
-            <div className="col-span-1 text-end"></div>
-          </div>
-        )}
-
-        {pagedCustomers.length > 0 ? (
-          pagedCustomers.map((customer, index) => {
-            const isSelected = selectedCustomerIds.includes(customer.id);
-            const balance = customerBalances[customer.id] || 0;
-            return (
-              <motion.div
-                layout
-                key={customer.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                onClick={() => openDetails(customer)}
-                className={cn(
-                  "bg-surface rounded-2xl border transition-all group relative p-3 main-640:p-4 main-900:p-6 cursor-pointer select-none",
-                  activeMenuId === customer.id ? "z-40" : "z-10",
-                  isSelected
-                    ? "border-brand ring-2 ring-brand/30 bg-brand/5 shadow-md"
-                    : "border-border shadow-sm hover:shadow-lg hover:border-brand/40 hover:-translate-y-0.5 active:scale-[0.99]"
-                )}
-              >
-                {/* Desktop 12-col grid row vs Mobile/Tablet Card Layout */}
-                <div className="flex flex-col gap-3 main-900:grid main-900:grid-cols-12 main-900:gap-4 main-900:items-center">
-                  
-                  {/* MOBILE & TABLET HEADER (< lg) */}
-                  <div className="flex main-900:hidden items-center justify-between gap-3 border-b border-border/50 pb-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleSelectCustomer(customer.id);
-                        }}
-                        className={cn(
-                          "p-2 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0",
-                          isSelected
-                            ? "bg-brand text-white shadow-md shadow-brand/20 scale-105"
-                            : "bg-surface-muted/90 text-content-muted hover:text-brand hover:bg-brand/10 border border-border"
-                        )}
-                        title={isSelected ? t('customers.deselect_customer') : t('customers.select_customer')}
-                      >
-                        {isSelected ? <CheckSquare size={16} /> : <Square size={16} />}
-                      </button>
-
-                      <div className="w-9 h-9 bg-brand/10 text-brand rounded-xl flex items-center justify-center text-sm font-black shadow-inner shrink-0">
-                        {getInitials(customer.name)}
-                      </div>
-
-                      <div className="min-w-0">
-                        <h3 className="text-sm font-black text-content flex items-center gap-1.5 hover:text-brand transition-colors">
-                          <span className="truncate">{customer.name}</span>
-                          {customer.isB2B && (
-                            <span className="bg-brand/10 text-brand px-1.5 py-0.5 rounded-md text-sm font-black shrink-0">B2B</span>
-                          )}
-                        </h3>
-                        <span className="text-sm font-bold text-content-muted/80">
-                          #{String(index + 1).padStart(2, '0')}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      {customer.isTest && (
-                        <span className="bg-[var(--seen-warning-bg)] text-warning px-2 py-0.5 rounded-md text-sm font-black flex items-center gap-0.5">
-                          <Zap size={8} />
-                          {t('common.test_data')}
-                        </span>
-                      )}
-
-                      <div className="relative">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveMenuId(activeMenuId === customer.id ? null : customer.id);
-                          }}
-                          className={cn(
-                            "p-2 text-content-muted hover:text-brand hover:bg-brand/10 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0 border border-border/60 bg-surface-muted/30 hover:scale-105",
-                            activeMenuId === customer.id ? "bg-brand/10 text-brand border-brand/30" : ""
-                          )}
-                          title={t('common.actions')}
-                        >
-                          <MoreVertical size={16} />
-                        </button>
-
-                        <AnimatePresence>
-                          {activeMenuId === customer.id && (
-                            <>
-                              <div role="dialog" aria-modal="true" 
-                                className="fixed inset-0 z-30 cursor-default" 
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setActiveMenuId(null);
-                                }}
-                              />
-                              <motion.div
-                                initial={{ opacity: 0, scale: 0.95, y: -10 }}
-                                animate={{ opacity: 1, scale: 1, y: 0 }}
-                                exit={{ opacity: 0, scale: 0.95, y: -10 }}
-                                className={cn(
-                                  "absolute z-50 bg-surface/95 backdrop-blur-md border border-border shadow-2xl rounded-2xl p-2 min-w-[180px] main-640:min-w-[200px] flex flex-col gap-0.5 mt-1.5 top-full",
-                                  isRtl ? "left-0 origin-top-left" : "right-0 origin-top-right"
-                                )}
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <div className="px-2.5 py-1 text-sm font-black text-content-muted/80 uppercase text-start border-b border-border/40 mb-1">
-                                  {t('customers.customer_options')}
-                                </div>
-
-                                <button 
-                                  type="button"
-                                  onClick={() => {
-                                    setActiveMenuId(null);
-                                    openDetails(customer);
-                                  }}
-                                  className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-content-muted hover:text-brand hover:bg-brand/5 transition-all cursor-pointer group"
-                                >
-                                  <span className="truncate">{t('customers.view_full_profile')}</span>
-                                  <div className="w-6 h-6 rounded-lg bg-brand/5 flex items-center justify-center shrink-0 group-hover:bg-brand/15 text-brand transition-all">
-                                    <Info size={12} />
-                                  </div>
-                                </button>
-
-                                <button 
-                                  type="button"
-                                  onClick={() => {
-                                    setActiveMenuId(null);
-                                    openStatement(customer);
-                                  }}
-                                  className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-content-muted hover:text-brand hover:bg-brand/5 transition-all cursor-pointer group"
-                                >
-                                  <span className="truncate">{t('customers.account_statement')}</span>
-                                  <div className="w-6 h-6 rounded-lg bg-brand/5 flex items-center justify-center shrink-0 group-hover:bg-brand/15 text-brand transition-all">
-                                    <FileText size={12} />
-                                  </div>
-                                </button>
-
-                                <button 
-                                  type="button"
-                                  onClick={() => {
-                                    setActiveMenuId(null);
-                                    navigate(`/orders?customerId=${customer.id}`);
-                                  }}
-                                  className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-content-muted hover:text-brand hover:bg-brand/5 transition-all cursor-pointer group"
-                                >
-                                  <span className="truncate">{t('orders.create_new_order')}</span>
-                                  <div className="w-6 h-6 rounded-lg bg-brand/5 flex items-center justify-center shrink-0 group-hover:bg-brand/15 text-brand transition-all">
-                                    <Plus size={12} />
-                                  </div>
-                                </button>
-
-                                {/* Only for an activity that takes measurements (Phase 4). */}
-                                {hasBodyMeasurements && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setActiveMenuId(null);
-                                    sendMeasurementsLink(customer);
-                                  }}
-                                  className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-content-muted hover:text-brand hover:bg-brand/5 transition-all cursor-pointer group"
-                                >
-                                  <span className="truncate">{t('customers.send_measurements_link')}</span>
-                                  <div className="w-6 h-6 rounded-lg bg-brand/5 flex items-center justify-center shrink-0 group-hover:bg-brand/15 text-brand transition-all">
-                                    <Ruler size={12} />
-                                  </div>
-                                </button>
-                                )}
-
-                                {canEdit && (
-                                  <>
-                                    <div className="h-px bg-border/60 my-1" />
-                                    <button 
-                                      type="button"
-                                      onClick={() => {
-                                        setActiveMenuId(null);
-                                        openEditModal(customer);
-                                      }}
-                                      className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-content-muted hover:text-brand hover:bg-brand/5 transition-all cursor-pointer group"
-                                    >
-                                      <span className="truncate">{t('common.edit')}</span>
-                                      <div className="w-6 h-6 rounded-lg bg-brand/5 flex items-center justify-center shrink-0 group-hover:bg-brand/15 text-brand/80 transition-all">
-                                        <Edit2 size={12} />
-                                      </div>
-                                    </button>
-                                  </>
-                                )}
-
-                                {canDelete && (
-                                  <button 
-                                    type="button"
-                                    onClick={() => {
-                                      setActiveMenuId(null);
-                                      handleDelete(customer.id);
-                                    }}
-                                    className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-danger hover:text-danger/90 hover:bg-danger/5 transition-all cursor-pointer group"
-                                  >
-                                    <span className="truncate">{t('common.delete')}</span>
-                                    <div className="w-6 h-6 rounded-lg bg-[var(--seen-danger-bg)] flex items-center justify-center shrink-0 group-hover:bg-danger/15 text-danger transition-all">
-                                      <Trash2 size={12} />
-                                    </div>
-                                  </button>
-                                )}
-                              </motion.div>
-                            </>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* MOBILE & TABLET INFO GRID (< lg) */}
-                  <div className="grid main-900:hidden grid-cols-2 main-640:grid-cols-4 gap-2 text-sm">
-                    {/* Phone */}
-                    <div className="bg-surface-muted/60 p-2.5 rounded-xl border border-border/40 flex flex-col gap-1 justify-center">
-                      <span className="text-sm font-bold text-content-muted flex items-center gap-1">
-                        <Phone size={10} className="text-brand shrink-0" />
-                        {t('onboarding.fields.phone')}
-                      </span>
-                      <a 
-                        href={`tel:${customer.phone}`} 
-                        onClick={(e) => e.stopPropagation()}
-                        className="inline-flex min-h-11 items-center font-bold text-content hover:text-brand transition-colors dir-ltr text-right truncate text-sm"
-                      >
-                        {customer.phone}
-                      </a>
-                    </div>
-
-                    {/* Orders count */}
-                    <div className="bg-surface-muted/60 p-2.5 rounded-xl border border-border/40 flex flex-col gap-1 justify-center">
-                      <span className="text-sm font-bold text-content-muted flex items-center gap-1">
-                        <ShoppingBag size={10} className="text-brand shrink-0" />
-                        {t('dashboard.orders_count')}
-                      </span>
-                      <span className="font-black text-brand text-sm">
-                        {customerOrderCounts[customer.id] || 0}
-                      </span>
-                    </div>
-
-                    {/* Total purchases */}
-                    <div className="bg-surface-muted/60 p-2.5 rounded-xl border border-border/40 flex flex-col gap-1 justify-center">
-                      <span className="text-sm font-bold text-content-muted flex items-center gap-1">
-                        <DollarSign size={10} className="text-brand shrink-0" />
-                        {t('customers.total_purchases_short')}
-                      </span>
-                      <span className="font-black text-content text-sm">
-                        <PriceDisplay amount={customerTotalPurchases[customer.id] || 0} />
-                      </span>
-                    </div>
-
-                    {/* Balance */}
-                    <div className="bg-surface-muted/60 p-2.5 rounded-xl border border-border/40 flex flex-col gap-1 justify-center">
-                      <span className="text-sm font-bold text-content-muted">
-                        {t('customers.balance')}
-                      </span>
-                      <div className="flex items-center">
-                        {(() => {
-                          if (balance > 0) {
-                            return (
-                              <span className="bg-[var(--seen-danger-bg)] text-danger border border-danger/20 px-2 py-0.5 rounded-md text-sm font-black flex items-center gap-1 truncate">
-                                <span className="w-1.5 h-1.5 bg-danger rounded-full animate-pulse shrink-0" />
-                                <span>{t('customers.debtor')}:</span>
-                                <PriceDisplay amount={balance} />
-                              </span>
-                            );
-                          } else if (balance < 0) {
-                            return (
-                              <span className="bg-[var(--seen-success-bg)] text-success border border-success/20 px-2 py-0.5 rounded-md text-sm font-black flex items-center gap-1 truncate">
-                                <span className="w-1.5 h-1.5 bg-success rounded-full shrink-0" />
-                                <span>{t('customers.creditor')}:</span>
-                                <PriceDisplay amount={Math.abs(balance)} />
-                              </span>
-                            );
-                          } else {
-                            return (
-                              <span className="text-content-muted font-bold text-sm bg-surface-muted border border-border/50 px-2 py-0.5 rounded-md">
-                                0
-                              </span>
-                            );
-                          }
-                        })()}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* DESKTOP COLUMNS (main-900:grid main-900:grid-cols-12) */}
-                  
-                  {/* Col 1: Checkbox + Number (main-900:col-span-1) */}
-                  <div className="hidden main-900:flex col-span-1 items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleSelectCustomer(customer.id);
-                      }}
-                      className={cn(
-                        "p-2 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0",
-                        isSelected
-                          ? "bg-brand text-white shadow-md shadow-brand/20 scale-105"
-                          : "bg-surface-muted/90 text-content-muted hover:text-brand hover:bg-brand/10 border border-border"
-                      )}
-                      title={isSelected ? t('customers.deselect_customer') : t('customers.select_customer')}
-                    >
-                      {isSelected ? <CheckSquare size={16} /> : <Square size={16} />}
-                    </button>
-                    <span className="inline-flex items-center justify-center bg-surface-muted border border-border/60 text-sm font-black text-content-muted w-6.5 h-6.5 rounded-full shrink-0 shadow-inner">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                  </div>
-
-                  {/* Col 2: Name & Type & Initials (main-900:col-span-3) */}
-                  <div className="hidden main-900:flex col-span-3 items-center gap-3">
-                    <div className="w-10 h-10 bg-brand/10 text-brand rounded-xl flex items-center justify-center text-sm font-black shadow-inner shrink-0">
-                      {getInitials(customer.name)}
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-base font-black text-content flex items-center gap-1.5 hover:text-brand transition-colors">
-                        <span className="truncate">{customer.name}</span>
-                        {customer.isB2B && (
-                          <span className="bg-brand/10 text-brand px-1.5 py-0.5 rounded-md text-sm font-black shrink-0">B2B</span>
-                        )}
-                      </h3>
-                      {customer.isTest && (
-                        <span className="inline-flex bg-[var(--seen-warning-bg)] text-warning px-1.5 py-0.5 rounded-md text-sm font-black mt-0.5 items-center gap-0.5">
-                          <Zap size={8} />
-                          {t('common.test_data')}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Col 3: Phone Number (main-900:col-span-2) */}
-                  <div className="hidden main-900:flex col-span-2 items-center justify-start gap-2 text-sm text-content-muted">
-                    <a 
-                      href={`tel:${customer.phone}`} 
-                      onClick={(e) => e.stopPropagation()}
-                      className="text-sm text-content-muted font-bold flex min-h-11 items-center gap-1 hover:text-brand transition-colors"
-                    >
-                      <Phone size={12} className="text-brand shrink-0" />
-                      <span>{customer.phone}</span>
-                    </a>
-                  </div>
-
-                  {/* Col 4: Number of Orders (main-900:col-span-1) */}
-                  <div className="hidden main-900:flex col-span-1 items-center justify-start gap-2 text-sm text-content">
-                    <span className="bg-brand/10 text-brand px-2.5 py-0.5 rounded-lg text-sm font-black">
-                      {customerOrderCounts[customer.id] || 0}
-                    </span>
-                  </div>
-
-                  {/* Col 5: Total Purchase Amount (main-900:col-span-2) */}
-                  <div className="hidden main-900:flex col-span-2 items-center justify-start gap-2 text-sm text-content">
-                    <span className="font-bold text-content">
-                      <PriceDisplay amount={customerTotalPurchases[customer.id] || 0} />
-                    </span>
-                  </div>
-
-                  {/* Col 6: Financial Balance (main-900:col-span-2) */}
-                  <div className="hidden main-900:flex col-span-2 items-center justify-start gap-2">
-                    {(() => {
-                      if (balance > 0) {
-                        return (
-                          <span className="bg-[var(--seen-danger-bg)] text-danger border border-danger/20 px-2.5 py-1 rounded-full text-sm font-black whitespace-nowrap flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 bg-danger rounded-full animate-pulse shrink-0" />
-                            <span>{t('customers.debtor')}:</span>
-                            <PriceDisplay amount={balance} />
-                          </span>
-                        );
-                      } else if (balance < 0) {
-                        return (
-                          <span className="bg-[var(--seen-success-bg)] text-success border border-success/20 px-2.5 py-1 rounded-full text-sm font-black whitespace-nowrap flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 bg-success rounded-full shrink-0" />
-                            <span>{t('customers.creditor')}:</span>
-                            <PriceDisplay amount={Math.abs(balance)} />
-                          </span>
-                        );
-                      } else {
-                        return (
-                          <span className="text-content-muted font-bold text-sm bg-surface-muted/60 border border-border/50 px-2.5 py-1 rounded-full">
-                            0
-                          </span>
-                        );
-                      }
-                    })()}
-                  </div>
-
-                  {/* Col 7: Actions (Desktop only) */}
-                  <div className="hidden main-900:flex col-span-1 items-center justify-end">
-                    <div className="relative flex items-center justify-end">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveMenuId(activeMenuId === customer.id ? null : customer.id);
-                        }}
-                        className={cn(
-                          "p-2 text-content-muted hover:text-brand hover:bg-brand/10 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0 border border-border/60 bg-surface-muted/30 hover:scale-105",
-                          activeMenuId === customer.id ? "bg-brand/10 text-brand border-brand/30" : ""
-                        )}
-                        title={t('common.actions')}
-                      >
-                        <MoreVertical size={16} />
-                      </button>
-
-                      <AnimatePresence>
-                        {activeMenuId === customer.id && (
-                          <>
-                            {/* Overlay specifically to catch close clicks */}
-                            <div role="dialog" aria-modal="true" 
-                              className="fixed inset-0 z-30 cursor-default" 
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setActiveMenuId(null);
-                              }}
-                            />
-                            
-                            <motion.div
-                              initial={{ opacity: 0, scale: 0.95, y: -10 }}
-                              animate={{ opacity: 1, scale: 1, y: 0 }}
-                              exit={{ opacity: 0, scale: 0.95, y: -10 }}
-                              className={cn(
-                                "absolute z-50 bg-surface/95 backdrop-blur-md border border-border shadow-2xl rounded-2xl p-2 min-w-[180px] main-640:min-w-[200px] flex flex-col gap-0.5 mt-1.5 top-full",
-                                isRtl ? "left-0 origin-top-left" : "right-0 origin-top-right"
-                              )}
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <div className="px-2.5 py-1 text-sm font-black text-content-muted/80 uppercase text-start border-b border-border/40 mb-1">
-                                {t('customers.customer_options')}
-                              </div>
-
-                              {/* View Profile */}
-                              <button 
-                                type="button"
-                                onClick={() => {
-                                  setActiveMenuId(null);
-                                  openDetails(customer);
-                                }}
-                                className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-content-muted hover:text-brand hover:bg-brand/5 transition-all cursor-pointer group"
-                              >
-                                <span className="truncate">{t('customers.view_full_profile')}</span>
-                                <div className="w-6 h-6 rounded-lg bg-brand/5 flex items-center justify-center shrink-0 group-hover:bg-brand/15 text-brand transition-all">
-                                  <Info size={12} />
-                                </div>
-                              </button>
-
-                              {/* Account Statement */}
-                              <button 
-                                type="button"
-                                onClick={() => {
-                                  setActiveMenuId(null);
-                                  openStatement(customer);
-                                }}
-                                className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-content-muted hover:text-brand hover:bg-brand/5 transition-all cursor-pointer group"
-                              >
-                                <span className="truncate">{t('customers.account_statement')}</span>
-                                <div className="w-6 h-6 rounded-lg bg-brand/5 flex items-center justify-center shrink-0 group-hover:bg-brand/15 text-brand transition-all">
-                                  <FileText size={12} />
-                                </div>
-                              </button>
-
-                              {/* Create New Order */}
-                              <button 
-                                type="button"
-                                onClick={() => {
-                                  setActiveMenuId(null);
-                                  navigate(`/orders?customerId=${customer.id}`);
-                                }}
-                                className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-content-muted hover:text-brand hover:bg-brand/5 transition-all cursor-pointer group"
-                              >
-                                <span className="truncate">{t('orders.create_new_order')}</span>
-                                <div className="w-6 h-6 rounded-lg bg-brand/5 flex items-center justify-center shrink-0 group-hover:bg-brand/15 text-brand transition-all">
-                                  <Plus size={12} />
-                                </div>
-                              </button>
-
-                              {/* Send Measurements Link */}
-                              {/* Only for an activity that takes measurements (Phase 4). */}
-                              {hasBodyMeasurements && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setActiveMenuId(null);
-                                  sendMeasurementsLink(customer);
-                                }}
-                                className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-content-muted hover:text-brand hover:bg-brand/5 transition-all cursor-pointer group"
-                              >
-                                <span className="truncate">{t('customers.send_measurements_link')}</span>
-                                <div className="w-6 h-6 rounded-lg bg-brand/5 flex items-center justify-center shrink-0 group-hover:bg-brand/15 text-brand transition-all">
-                                  <Ruler size={12} />
-                                </div>
-                              </button>
-                              )}
-
-                              {canEdit && (
-                                <>
-                                  <div className="h-px bg-border/60 my-1" />
-                                  <button 
-                                    type="button"
-                                    onClick={() => {
-                                      setActiveMenuId(null);
-                                      openEditModal(customer);
-                                    }}
-                                    className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-content-muted hover:text-brand hover:bg-brand/5 transition-all cursor-pointer group"
-                                  >
-                                    <span className="truncate">{t('common.edit')}</span>
-                                    <div className="w-6 h-6 rounded-lg bg-brand/5 flex items-center justify-center shrink-0 group-hover:bg-brand/15 text-brand/80 transition-all">
-                                      <Edit2 size={12} />
-                                    </div>
-                                  </button>
-                                </>
-                              )}
-
-                              {canDelete && (
-                                <button 
-                                  type="button"
-                                  onClick={() => {
-                                    setActiveMenuId(null);
-                                    handleDelete(customer.id);
-                                  }}
-                                  className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-danger hover:text-danger/90 hover:bg-danger/5 transition-all cursor-pointer group"
-                                >
-                                  <span className="truncate">{t('common.delete')}</span>
-                                  <div className="w-6 h-6 rounded-lg bg-[var(--seen-danger-bg)] flex items-center justify-center shrink-0 group-hover:bg-danger/15 text-danger transition-all">
-                                    <Trash2 size={12} />
-                                  </div>
-                                </button>
-                              )}
-                            </motion.div>
-                          </>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  </div>
-
-                </div>
-              </motion.div>
-            );
-          })
-        ) : customers.length === 0 ? (
-          <div className="py-20 flex flex-col items-center justify-center bg-surface rounded-2xl border-2 border-dashed border-border text-content-muted">
-            <div className="p-6 bg-brand/10 text-brand rounded-full mb-4">
-              <UserPlus size={48} />
-            </div>
-            <h3 className="text-xl font-black text-content mb-2">{t('customers.no_customers_yet')}</h3>
-            <p className="text-sm font-bold">{t('customers.add_first_customer_desc')}</p>
-            {canCreate && (
-              <button 
-                onClick={() => { setEditingCustomer(null); reset({}); setIsModalOpen(true); }}
-                className="mt-6 bg-brand text-white px-6 py-3 rounded-2xl font-black hover:bg-brand/90 transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-brand/10"
-              >
-                <UserPlus size={18} />
-                <span>{t('customers.add_first_btn')}</span>
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="py-20 flex flex-col items-center justify-center bg-surface rounded-2xl border-2 border-dashed border-border text-content-muted">
-            <div className="p-6 bg-surface-muted rounded-full mb-4">
-              <Search size={48} className="opacity-20" />
-            </div>
-            <h3 className="text-xl font-black text-content mb-2">{t('customers.no_results')}</h3>
-            <p className="text-sm font-bold">{t('customers.no_results_desc')}</p>
-            <button 
-              onClick={() => { setSearch(''); setFilter('all'); setBalanceFilter('all'); }}
-              className="mt-6 text-brand font-black hover:underline cursor-pointer"
-            >
-              {t('customers.reset_search')}
-            </button>
-          </div>
-        )}
-        <Pagination page={customersPage} pageSize={CUSTOMERS_PAGE_SIZE} total={filteredCustomers.length} onPageChange={setCustomersPage} />
-      </div>
+      <CustomersList
+        filteredCustomers={filteredCustomers}
+        toggleSelectAll={toggleSelectAll}
+        selectedCustomerIds={selectedCustomerIds}
+        t={t}
+        pagedCustomers={pagedCustomers}
+        customerBalances={customerBalances}
+        openDetails={openDetails}
+        activeMenuId={activeMenuId}
+        toggleSelectCustomer={toggleSelectCustomer}
+        getInitials={getInitials}
+        setActiveMenuId={setActiveMenuId}
+        isRtl={isRtl}
+        openStatement={openStatement}
+        navigate={navigate}
+        hasBodyMeasurements={hasBodyMeasurements}
+        sendMeasurementsLink={sendMeasurementsLink}
+        canEdit={canEdit}
+        openEditModal={openEditModal}
+        canDelete={canDelete}
+        handleDelete={handleDelete}
+        customerOrderCounts={customerOrderCounts}
+        customerTotalPurchases={customerTotalPurchases}
+        customers={customers}
+        canCreate={canCreate}
+        setEditingCustomer={setEditingCustomer}
+        reset={reset}
+        setIsModalOpen={setIsModalOpen}
+        setSearch={setSearch}
+        setFilter={setFilter}
+        setBalanceFilter={setBalanceFilter}
+        customersPage={customersPage}
+        CUSTOMERS_PAGE_SIZE={CUSTOMERS_PAGE_SIZE}
+        setCustomersPage={setCustomersPage}
+      />
 
       {/* Floating Sticky Bulk Actions Bar */}
       <AnimatePresence>
         {selectedCustomerIds.length > 0 && (
-          <motion.div
-            initial={{ y: 80, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 80, opacity: 0 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] bg-slate-900/95 backdrop-blur-md text-white px-5 py-3.5 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.3)] border border-white/10 flex items-center gap-4 max-w-2xl w-[92vw] main-640:w-auto justify-between"
-          >
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="bg-brand text-white font-black px-2.5 py-1 rounded-xl text-sm animate-pulse">
-                {selectedCustomerIds.length}
-              </span>
-              <span className="text-sm font-black text-slate-200 truncate">
-                {t('customers.selected_for_actions')}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              {canExport && (
-              <button
-                onClick={() => handleExportExcel()}
-                className="bg-success hover:bg-success/90 text-white px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-all hover:scale-102 cursor-pointer border border-success/10 shadow-lg shadow-success/10"
-                title={t('customers.export_selected_excel')}
-              >
-                <FileSpreadsheet size={14} />
-                <span className="hidden main-640:inline">{t('customers.export_excel_short')}</span>
-              </button>
-              )}
-
-              {canDelete && (
-                <button
-                  onClick={() => setIsBulkDeleteModalOpen(true)}
-                  className="bg-danger hover:bg-danger/90 text-white px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-all hover:scale-102 cursor-pointer border border-danger/10 shadow-lg shadow-danger/10"
-                  title={t('customers.delete_selected_customers')}
-                >
-                  <Trash2 size={14} />
-                  <span className="hidden main-640:inline">{t('customers.delete_selected_short')}</span>
-                </button>
-              )}
-
-              <button
-                onClick={() => setSelectedCustomerIds([])}
-                className="p-2 hover:bg-white/10 rounded-xl text-slate-500 hover:text-white transition-colors cursor-pointer"
-                title={t('credit_notes.cancel_selection')}
-              >
-                <X size={16} />
-              </button>
-            </div>
-          </motion.div>
+          <CustomersBulkActionBar
+            selectedCustomerIds={selectedCustomerIds}
+            t={t}
+            canExport={canExport}
+            handleExportExcel={handleExportExcel}
+            canDelete={canDelete}
+            setIsBulkDeleteModalOpen={setIsBulkDeleteModalOpen}
+            setSelectedCustomerIds={setSelectedCustomerIds}
+          />
         )}
       </AnimatePresence>
 
       {/* Bulk Delete Modal */}
       <AnimatePresence>
         {isBulkDeleteModalOpen && (
-          <div role="dialog" aria-modal="true" className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-surface p-6 main-640:p-8 rounded-3xl border border-border shadow-2xl max-w-md w-full text-start space-y-6"
-              dir={isRtl ? "rtl" : "ltr"}
-            >
-              <div className="flex items-center gap-4 text-danger">
-                <div className="p-3 bg-danger/10 rounded-2xl">
-                  <AlertCircle size={32} />
-                </div>
-                <div>
-                  <h3 className="text-xl font-black text-content">{t('customers.bulk_delete_title')}</h3>
-                  <p className="text-sm text-content-muted mt-1 font-medium">{t('customers.irreversible_action')}</p>
-                </div>
-              </div>
-
-              <p className="text-sm font-bold text-content leading-relaxed">
-                {t('customers.bulk_delete_confirm', { count: selectedCustomerIds.length })}
-              </p>
-
-              <div className="flex gap-3 pt-2">
-                <button
-                  onClick={handleBulkDelete}
-                  className="flex-1 bg-danger hover:bg-danger/90 text-white py-3 rounded-xl font-bold text-sm transition-all shadow-lg shadow-danger/20 cursor-pointer"
-                >
-                  {t('customers.confirm_bulk_delete')}
-                </button>
-                <button
-                  onClick={() => setIsBulkDeleteModalOpen(false)}
-                  className="px-6 py-3 bg-surface-muted text-content font-bold text-sm hover:bg-surface border border-border rounded-xl transition-all cursor-pointer"
-                >
-                  {t('common.cancel')}
-                </button>
-              </div>
-            </motion.div>
-          </div>
+          <CustomersBulkDeleteModal
+            isRtl={isRtl}
+            t={t}
+            selectedCustomerIds={selectedCustomerIds}
+            handleBulkDelete={handleBulkDelete}
+            setIsBulkDeleteModalOpen={setIsBulkDeleteModalOpen}
+          />
         )}
       </AnimatePresence>
 
       {/* Modals */}
       <AnimatePresence>
         {isModalOpen && (
-          <DialogDiv onClose={() => setIsModalOpen(false)} aria-labelledby="customer-form-title" className="fixed inset-0 z-[150] flex items-end main-640:items-center justify-center p-0 main-640:p-4 bg-black/50 backdrop-blur-sm overflow-y-auto">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="relative w-full max-w-[clamp(320px,94vw,1100px)] max-h-[92vh] main-640:max-h-[90vh] rounded-t-3xl main-640:rounded-3xl bg-[var(--surface)] shadow-2xl flex flex-col my-auto border border-border z-10 overflow-hidden"
-              dir={isRtl ? "rtl" : "ltr"}
-            >
-              <form onSubmit={handleSubmit(onSubmit, onInvalidSubmit)} className="flex flex-col flex-1 max-h-[90vh] overflow-hidden">
-                {/* Header (Fixed) */}
-                <div className="sticky top-0 z-10 flex items-center justify-between p-4 main-640:p-6 border-b border-[var(--border)] bg-[var(--surface)] shrink-0 bg-brand/5">
-                  <h3 id="customer-form-title" className="text-base main-640:text-lg main-900:text-xl font-black text-content">
-                    {editingCustomer ? t('customers.edit_customer') : t('pos.add_new_customer')}
-                  </h3>
-                  <button type="button" onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-surface-muted rounded-full transition-colors text-content-muted">
-                    <X size={20} />
-                  </button>
-                </div>
-                
-                {/* Body (Scrollable) */}
-                <div className={cn("flex-1 overflow-y-auto p-4 main-640:p-6 space-y-6", isRtl ? "text-right" : "text-left")}>
-                
-                <div className="grid grid-cols-1 main-720:grid-cols-2 gap-6 mb-8">
-                  <div className="space-y-2">
-                    <label htmlFor="customer-name" className="text-sm font-bold text-content-muted">{t('login.full_name')} <span className="text-danger">*</span></label>
-                    <IconInput
-                      id="customer-name"
-                      {...register('name')}
-                      error={errors.name?.message}
-                      endIcon={voiceSupported ? <VoiceMicButton onResult={(text) => setValue('name', text)} /> : undefined}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="customer-phone" className="text-sm font-bold text-content-muted">{t('onboarding.fields.phone')} <span className="text-danger">*</span></label>
-                    <IconInput
-                      id="customer-phone"
-                      {...register('phone')}
-                      onBlur={(e) => {
-                        const formatted = formatSaudiPhone(e.target.value);
-                        setValue('phone', formatted);
-                      }}
-                      error={errors.phone?.message}
-                    />
-                  </div>
-                </div>
-
-                {hasBodyMeasurements && editingCustomer?.measurementsToken && (
-                  <button
-                    type="button"
-                    onClick={() => sendMeasurementsLink({ ...editingCustomer, phone: watch('phone'), name: watch('name') })}
-                    className="mb-8 px-4 py-2.5 bg-brand/10 text-brand font-bold text-sm rounded-xl hover:bg-brand/20 transition-all flex items-center gap-2 w-fit"
-                  >
-                    <Ruler size={16} />
-                    {t('customers.send_measurements_link')}
-                  </button>
-                )}
-                {hasBodyMeasurements && editingCustomer?.id && (
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const { error: revokeError } = await supabase.rpc('revoke_measurements_link', { p_customer_id: editingCustomer.id });
-                      if (revokeError) handleError(revokeError as any, t('customers.measurements_link_failed'));
-                      else toastSuccess(t('customers.measurements_link_revoked'));
-                    }}
-                    className="-mt-6 mb-8 px-4 py-2 text-content-muted font-bold text-sm rounded-xl hover:bg-surface-muted transition-all w-fit"
-                  >
-                    {t('customers.revoke_measurements_link')}
-                  </button>
-                )}
-
-                <h4 className="text-lg font-bold text-content mb-4 pt-4 border-t border-border flex items-center gap-2">
-                  <ShoppingBag size={20} className="text-brand" />
-                  {t('customers.b2b_data')}
-                </h4>
-
-                <div className="grid grid-cols-1 main-720:grid-cols-2 gap-6 mb-8 pb-8 border-b border-border">
-                  <div className="space-y-2">
-                    <label htmlFor="customer-company-name" className="text-sm font-bold text-content-muted">{t('customers.company_name_full')} <span className="opacity-70 text-sm">({t('common.optional')})</span></label>
-                    <IconInput
-                      id="customer-company-name"
-                      type="text"
-                      {...register('companyName' as any)}
-                      placeholder={t('customers.b2b_invoice_note')}
-                      error={errors.companyName?.message as string | undefined}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="customer-trn" className="text-sm font-bold text-content-muted">{t('customers.trn_company')} <span className="opacity-70 text-sm">({t('common.optional')})</span></label>
-                    <IconInput
-                      id="customer-trn"
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={15}
-                      {...register('trn' as any)}
-                      onChange={(e) => {
-                        const val = e.target.value.replace(/\D/g, '').slice(0, 15);
-                        setValue('trn' as any, val, { shouldValidate: true });
-                      }}
-                      dir="ltr"
-                      placeholder={t('common.trn_placeholder')}
-                      error={errors.trn?.message as string | undefined}
-                    />
-                  </div>
-                </div>
-
-                {/* Measurements: only for an activity that takes them -- thobe for
-                    men's tailoring, as before (seen-verticals-readiness-task.md Phase 4). */}
-                {hasBodyMeasurements && (
-                <>
-                <h4 className="text-lg font-bold text-content mb-4 flex items-center gap-2">
-                  <Zap size={20} className="text-brand" />
-                  {t('customers.visual_details_and_interactive_measurements')}
-                </h4>
-
-                <div className="mb-8">
-                  <VisualMeasurements 
-                    values={watchMeasurements || {}}
-                    onChange={(field, value) => setValue(`measurements.${field}` as any, value)}
-                  />
-                </div>
-
-                <div className="mb-8 pt-8 border-t border-border">
-                  <h3 className="text-sm font-black text-content flex items-center gap-2 mb-4">
-                    <div className="w-1.5 h-4 bg-brand rounded-full" />
-                    {t('customers.interactive_measurement_selector')}
-                  </h3>
-                  <MeasurementSelector set={verticalCapabilities.body_measurements}
-                    values={(watchMeasurements as Measurements) || {}}
-                    onChange={(newMeasurements) => {
-                      Object.entries(newMeasurements).forEach(([key, value]) => {
-                        setValue(`measurements.${key}` as any, value);
-                      });
-                    }}
-                    measurementUnit={measurementUnit}
-                    fabricEstimate={{ settings: fabricEstimateSettings }}
-                  />
-                </div>
-
-                </>
-                )}
-
-                {vertical === 'specialty_clothing' && (
-                  <div className="mt-8 pt-8 border-t border-border">
-                    <CustomerOrgFields
-                      value={{
-                        contactName: (watch('contactName' as any) as string) || '', contactPhone: (watch('contactPhone' as any) as string) || '',
-                        deliveryAddresses: (watch('deliveryAddresses' as any) as string[]) || [],
-                        depositPercent: (watch('paymentDepositPercent' as any) as number | '') ?? '', dueDays: (watch('paymentDueDays' as any) as number | '') ?? '',
-                      }}
-                      onChange={(next) => {
-                        if (next.contactName !== undefined) setValue('contactName' as any, next.contactName as any, { shouldDirty: true });
-                        if (next.contactPhone !== undefined) setValue('contactPhone' as any, next.contactPhone as any, { shouldDirty: true });
-                        if (next.deliveryAddresses !== undefined) setValue('deliveryAddresses' as any, next.deliveryAddresses as any, { shouldDirty: true });
-                        if (next.depositPercent !== undefined) setValue('paymentDepositPercent' as any, next.depositPercent as any, { shouldDirty: true });
-                        if (next.dueDays !== undefined) setValue('paymentDueDays' as any, next.dueDays as any, { shouldDirty: true });
-                      }}
-                    />
-                  </div>
-                )}
-
-                {vertical === 'fabric_store' && (
-                  <div className="mt-8 pt-8 border-t border-border">
-                    <CustomerPriceLevelFields
-                      priceLevel={(watch('priceLevel' as any) as 'retail' | 'wholesale') || 'retail'}
-                      creditLimit={watch('creditLimit' as any) as number | ''}
-                      onChange={(next) => {
-                        if (next.priceLevel !== undefined) setValue('priceLevel' as any, next.priceLevel as any, { shouldDirty: true });
-                        if (next.creditLimit !== undefined) setValue('creditLimit' as any, next.creditLimit as any, { shouldDirty: true });
-                      }}
-                    />
-                  </div>
-                )}
-
-                <div className="space-y-2 mb-8 mt-8 pt-8 border-t border-border">
-                  <label htmlFor="customer-notes" className="text-sm font-bold text-content-muted">{t('customers.additional_notes')}</label>
-                  <div className="relative">
-                    <textarea id="customer-notes" {...register('notes')} className={cn("w-full bg-surface border border-border rounded-xl p-3 pe-10 outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold h-24 text-content", isRtl ? "text-right" : "text-left")} />
-                    {voiceSupported && (
-                      <div className="absolute top-2 end-2">
-                        <VoiceMicButton onResult={(text) => setValue('notes', [getValues('notes'), text].filter(Boolean).join(' '))} />
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* isTest Flag */}
-                <div className="flex items-center gap-3 p-4 bg-warning/5 rounded-2xl border border-warning/10 mb-8">
-                  <input
-                    type="checkbox"
-                    id="isTest"
-                    {...register('isTest')}
-                    className="w-6 h-6 text-brand border-border rounded focus:ring-brand"
-                  />
-                  <label htmlFor="isTest" className="text-sm font-bold text-warning flex items-center gap-2">
-                    <Zap size={16} />
-                    {t('common.test_data')}
-                  </label>
-                </div>
-
-                </div>
-
-                {/* Footer (Fixed) */}
-                <div className="sticky bottom-0 z-10 shrink-0 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] main-640:px-6 main-640:pt-6 main-640:pb-[calc(1.5rem+env(safe-area-inset-bottom))] border-t border-[var(--border)] bg-[var(--surface)] flex items-center justify-between gap-3 shadow-md">
-                  <div>
-                    {Object.keys(errors).length > 0 && (
-                      <p className="text-sm text-danger font-bold flex items-center gap-1">
-                        <AlertCircle size={14} />
-                        <span>{t('customers.name_phone_required')}</span>
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <button type="button" onClick={() => setIsModalOpen(false)} className="px-6 py-2.5 main-640:px-8 main-640:py-3.5 text-content-muted font-bold hover:text-content transition-colors text-sm main-640:text-base">{t('common.cancel')}</button>
-                    <button 
-                      type="submit" 
-                      disabled={isSubmitting}
-                      className="bg-brand text-white px-8 py-2.5 main-640:px-12 main-640:py-3.5 rounded-xl font-bold hover:bg-brand/90 shadow-lg shadow-brand/20 transition-all hover:scale-102 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed text-sm main-640:text-base"
-                    >
-                      {isSubmitting ? t('common.saving') : t('common.save')}
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </motion.div>
-          </DialogDiv>
+          <CustomerFormModal
+            setIsModalOpen={setIsModalOpen}
+            isRtl={isRtl}
+            handleSubmit={handleSubmit}
+            onSubmit={onSubmit}
+            onInvalidSubmit={onInvalidSubmit}
+            editingCustomer={editingCustomer}
+            t={t}
+            register={register}
+            errors={errors}
+            voiceSupported={voiceSupported}
+            setValue={setValue}
+            hasBodyMeasurements={hasBodyMeasurements}
+            sendMeasurementsLink={sendMeasurementsLink}
+            watch={watch}
+            handleError={handleError}
+            toastSuccess={toastSuccess}
+            watchMeasurements={watchMeasurements}
+            verticalCapabilities={verticalCapabilities}
+            measurementUnit={measurementUnit}
+            fabricEstimateSettings={fabricEstimateSettings}
+            vertical={vertical}
+            getValues={getValues}
+            isSubmitting={isSubmitting}
+          />
         )}
       </AnimatePresence>
 

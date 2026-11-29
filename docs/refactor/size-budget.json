@@ -3,7 +3,7 @@
   "src/components/POS.tsx": 3444,
   "server.ts": 337,
   "src/components/Orders.tsx": 3110,
-  "src/components/Customers.tsx": 2067,
+  "src/components/Customers.tsx": 1031,
   "src/components/Staff.tsx": 2058,
   "src/components/Reports.tsx": 1220,
   "src/components/DashboardOwner.tsx": 1807,
@@ -65,5 +65,6 @@
   "src/server/routes/assistant.ts": 662,
   "src/server/routes/public.ts": 475,
   "src/components/Inventory/InventoryCatalogTable.tsx": 402,
-  "src/components/Inventory/InventoryCatalogCards.tsx": 407
+  "src/components/Inventory/InventoryCatalogCards.tsx": 407,
+  "src/components/customers/CustomersList.tsx": 655
 }
