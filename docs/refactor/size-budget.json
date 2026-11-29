@@ -1,7 +1,7 @@
 {
   "src/components/Inventory/InventoryManager.tsx": 1813,
   "src/components/POS.tsx": 3444,
-  "server.ts": 851,
+  "server.ts": 383,
   "src/components/Orders.tsx": 3110,
   "src/components/Customers.tsx": 2067,
   "src/components/Staff.tsx": 2490,
@@ -62,5 +62,6 @@
   "src/components/quotes/QuoteEditor.tsx": 403,
   "src/components/Inventory/AddItemModal.tsx": 498,
   "src/components/customers/CustomerStatementModal.tsx": 564,
-  "src/server/routes/assistant.ts": 662
+  "src/server/routes/assistant.ts": 662,
+  "src/server/routes/public.ts": 475
 }
