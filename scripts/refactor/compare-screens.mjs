@@ -21,9 +21,12 @@ import { fileURLToPath } from 'node:url';
 export const MASKS = [
   [/[0-9a-f]{7}-\d{12}/g, '<build>'],
   [/\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?/g, '<date>'],
-  [/\d{1,2}\/\d{1,2}\/\d{4}/g, '<date>'],
+  // 29/11/2026, also as Arabic dates write it, with the right-to-left mark: 29‏/11‏/2026.
+  [/\d{1,2}‏?\/\d{1,2}‏?\/\d{4}/g, '<date>'],
   [/\d{1,2}:\d{2}(:\d{2})?(\s?[صم]|\s?[AP]M)?/g, '<time>'],
-  [/\d{1,2} (يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر) \d{4}/g, '<date>'],
+  [/\d{1,2} (يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر)( \d{4})?/g, '<date>'],
+  // A run on another day: the weekday names move (a chart's days, the best day, a delivery date).
+  [/(الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)/g, '<day>'],
   [/(SKU|باركود|الباركود)(:?\s*)\d{6,}/g, '$1$2<sku>'],
   [/#[0-9A-F]{6}\b/g, '#<id>'],
   [/\b\d{8,}\b/g, '<code>'],

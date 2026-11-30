@@ -43,3 +43,15 @@ describe('compare-screens', () => {
       .toEqual(['360 dashboard warn target-under-44']);
   });
 });
+
+describe('compare-screens: a run on another day', () => {
+  it('masks dates written with the right-to-left mark, weekday names and a day and month without a year', () => {
+    expect(mask('cell "29‏/11‏/2026"')).toBe('cell "<date>"');
+    expect(mask('موعد التسليم: الثلاثاء، 8 ديسمبر')).toBe('موعد التسليم: <day>، <date>');
+    expect(mask('أعلى يوم مبيعات 157.50 (الأحد)')).toBe('أعلى يوم مبيعات 157.50 (<day>)');
+    expect(mask('paragraph: 29 نوفمبر، 11:57 ص')).toBe('paragraph: <date>، <time>');
+  });
+  it('keeps the amounts on the same line', () => {
+    expect(mask('إجمالي الفترة 157.50 المتوسط اليومي 23.00')).toBe('إجمالي الفترة 157.50 المتوسط اليومي 23.00');
+  });
+});
