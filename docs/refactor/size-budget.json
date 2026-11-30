@@ -1,6 +1,6 @@
 {
   "src/components/Inventory/InventoryManager.tsx": 966,
-  "src/components/POS.tsx": 3444,
+  "src/components/POS.tsx": 2269,
   "server.ts": 337,
   "src/components/Orders.tsx": 2322,
   "src/components/Customers.tsx": 1031,
@@ -67,5 +67,6 @@
   "src/components/Inventory/InventoryCatalogTable.tsx": 402,
   "src/components/Inventory/InventoryCatalogCards.tsx": 407,
   "src/components/customers/CustomersList.tsx": 655,
-  "src/components/orders/OrdersList.tsx": 524
+  "src/components/orders/OrdersList.tsx": 524,
+  "src/components/pos/PosPaymentSheet.tsx": 415
 }
