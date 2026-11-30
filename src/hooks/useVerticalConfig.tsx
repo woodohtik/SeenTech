@@ -47,6 +47,8 @@ export interface VerticalConfigValue {
   inventoryCategories: InventoryCategoryConfig[];
   /** ما زال الجلب الأول جارياً (لا تعتمد على القوائم أعلاه قبل أن تصبح false). */
   loading: boolean;
+  /** The shop these settings are for (null outside a shop): per-shop settings read by it (useMeasurementTemplate). */
+  tenantId?: string | null;
   /**
    * The shop's vertical is not men's tailoring and its settings could not be
    * loaded (no connection, nothing saved): do not create orders with defaults.
@@ -173,7 +175,7 @@ export function VerticalConfigProvider({
     setLengthCategories(state.inventoryCategories);
   }, [state.inventoryCategories]);
 
-  const value = useMemo(() => state, [state]);
+  const value = useMemo(() => ({ ...state, tenantId: tenantId && tenantId !== 'saas' ? tenantId : null }), [state, tenantId]);
 
   return (
     <VerticalConfigContext.Provider value={value}>

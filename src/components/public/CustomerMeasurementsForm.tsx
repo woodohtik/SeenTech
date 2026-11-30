@@ -29,6 +29,7 @@ import { BrandingContext } from '../../contexts/BrandingContext';
 import type { Measurements } from '../../types';
 import type { MeasurementUnit } from '../../utils/measurementUnits';
 import VisualMeasurements from '../VisualMeasurements';
+import type { TemplateField } from '../../constants/measurementTemplate';
 
 interface MeasurementsFormResponse {
   customer_name: string;
@@ -38,7 +39,17 @@ interface MeasurementsFormResponse {
   measurements: Measurements;
   /** The shop's measurement set (thobe / womens), seen-open-verticals-task.md wave 1. */
   measurement_set?: string | null;
+  /** The measurements the shop shows its customer (seen-measurement-templates-task.md, question 8). */
+  template?: PublicTemplateField[];
 }
+
+type PublicTemplateField = Pick<TemplateField, 'key' | 'storage' | 'labelKey' | 'labels' | 'tier' | 'column' | 'slot' | 'maxCm' | 'required'>;
+/** The link's fields as the views read them (they are all entered and shown to the customer). */
+const toTemplate = (fields: PublicTemplateField[] | undefined): TemplateField[] | undefined =>
+  fields?.map((f) => ({
+    ...f, kind: f.labels ? 'custom' : f.storage === 'custom' ? 'library' : 'builtin',
+    hidden: false, customerVisible: true, archived: false, zone: null, at: null,
+  }));
 
 // ThobeMeasurementSelector (reused unchanged, per spec) renders a <Branding>
 // badge internally, which calls useBranding() and throws without a
@@ -71,6 +82,7 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
   const [shopLogoUrl, setShopLogoUrl] = useState<string | null>(null);
   const [measurementUnit, setMeasurementUnit] = useState<MeasurementUnit>('inch');
   const [measurementSet, setMeasurementSet] = useState<string>('thobe');
+  const [template, setTemplate] = useState<TemplateField[] | undefined>(undefined);
   const [measurements, setMeasurements] = useState<Measurements>({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -100,6 +112,7 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
           setShopLogoUrl(data.shop_logo_url);
           setMeasurementUnit(data.measurement_unit);
           setMeasurementSet(data.measurement_set ?? 'thobe');
+          setTemplate(toTemplate(data.template));
           setMeasurements(data.measurements || {});
         }
       } catch {
@@ -191,6 +204,10 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
                   setTouched(true);
                 }}
                 measurementUnit={measurementUnit}
+                // The customer's own phone: the data view (the simplest), with
+                // the measurements the shop shows its customer.
+                template={template}
+                views={['data']}
                 // The customer's own phone: the advanced section starts closed
                 // unless a value is stored there; no choice is remembered.
                 rememberAdvanced={false}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown, Lightbulb, Mic } from 'lucide-react';
@@ -9,21 +9,17 @@ import VoiceMeasurementWizard from './VoiceMeasurementWizard';
 import { isSpeechRecognitionSupported } from '../hooks/useSpeechRecognition';
 import { MeasurementUnit, cmToDisplayUnit, displayUnitToCm, formatMeasurement, parseMeasurementInput, roundToQuarter, spokenMeasurement, unitLabelKey } from '../utils/measurementUnits';
 import { FractionPicker } from './ui/FractionPicker';
+import ThobeFigureArt from './measurements/ThobeFigureArt';
 import {
-  ADVANCED_MEASUREMENT_KEYS,
   FIELD_NOTE_MAX,
-  MEASUREMENT_FIELDS,
-  countAdvancedValues,
   fieldNoteOf,
-  fieldsInColumn,
-  hasAdvancedValues,
-  measurementRows,
   measurementHintKey,
-  measurementLabelKey,
   type MeasurementKey,
   type MeasurementZone,
 } from '../constants/measurementFields';
+import { fieldLabel, fieldValue, resolveMeasurementTemplate, withFieldValue, type TemplateField } from '../constants/measurementTemplate';
 import { estimateFabricMeters, fabricInputFromMeasurements, metersToYards, type FabricEstimateSettings } from '../utils/fabricEstimate';
+import { ZONE_LABEL_AT, thobeFieldAt } from './measurements/figurePositions';
 
 interface ThobeMeasurementSelectorProps {
   values: Measurements;
@@ -50,6 +46,12 @@ interface ThobeMeasurementSelectorProps {
    * own link: it neither shows nor sends the tailor's notes.
    */
   showNotes?: boolean;
+  /**
+   * The shop's measurement template (seen-measurement-templates-task.md):
+   * its order, numbers, columns and its own measurements. Left out: today's
+   * list, exactly.
+   */
+  template?: readonly TemplateField[];
 }
 
 /** This device's last choice for the advanced section. */
@@ -61,67 +63,45 @@ function writeShowAdvanced(show: boolean) {
   try { localStorage.setItem(SHOW_ADVANCED_KEY, show ? '1' : '0'); } catch { /* no storage: the choice lasts for this visit */ }
 }
 
-type ThobePart = MeasurementKey;
+// A measurement's key: the list's (MeasurementKey), or the shop template's own.
+type ThobePart = string;
 
-// Each side's fields, top of the thobe first (task file question 5): the body
-// on the right, the sleeve and cuff on the left. DOM order is the body side
-// down, then the sleeve side down, so Tab follows what the eye sees.
-const FIELD_OF = Object.fromEntries(MEASUREMENT_FIELDS.map((f) => [f.key, f])) as Record<ThobePart, (typeof MEASUREMENT_FIELDS)[number]>;
-// DOM, Tab and Enter follow the founder's list order (task file question 4);
-// only the wide layout places each card beside its part of the drawing.
-const LIST_ORDER: ThobePart[] = MEASUREMENT_FIELDS.map((f) => f.key);
-const FIRST_ADVANCED = ADVANCED_MEASUREMENT_KEYS[0];
-
-const ADVANCED = new Set<string>(ADVANCED_MEASUREMENT_KEYS);
-const ZONE_OF = Object.fromEntries(MEASUREMENT_FIELDS.map((f) => [f.key, f.zone])) as Record<ThobePart, MeasurementZone>;
-const ZONE_KEYS = MEASUREMENT_FIELDS.reduce((acc, f) => {
-  (acc[f.zone] ||= []).push(f.key);
-  return acc;
-}, {} as Record<MeasurementZone, ThobePart[]>);
-
-// Where a zone's value label sits on the 400x800 drawing.
-const ZONE_LABEL_AT: Record<MeasurementZone, { x: number; y: number }> = {
-  neck: { x: 200, y: 90 },
-  shoulder: { x: 200, y: 145 },
-  chest: { x: 200, y: 250 },
-  waist: { x: 200, y: 380 },
-  sleeve: { x: 63, y: 300 },
-  sleeveTop: { x: 62, y: 240 },
-  midSleeve: { x: 55, y: 356 },
-  wrist: { x: 35, y: 520 },
-  cuff: { x: 35, y: 440 },
-  cuffWidth: { x: 365, y: 520 },
-  length: { x: 240, y: 560 },
-  bottomWidth: { x: 200, y: 700 },
-  bottomHem: { x: 200, y: 752 },
-};
-
-// Where each measurement's number sits on the 400x800 drawing: beside its
-// part, clear of the value pill (ZONE_LABEL_AT) that shows while editing.
-const SLOT_AT: Record<ThobePart, { x: number; y: number }> = {
-  length: { x: 222, y: 610 },
-  shoulder: { x: 290, y: 128 },
-  sleeve: { x: 362, y: 320 },
-  chest: { x: 252, y: 252 },
-  neck: { x: 252, y: 92 },
-  handWidth: { x: 35, y: 548 },
-  midSleeveWidth: { x: 14, y: 356 },
-  cuffLength: { x: 40, y: 472 },
-  bottomWidth: { x: 252, y: 700 },
-  sleeveCuff: { x: 372, y: 388 },
-  sleeveTopWidth: { x: 326, y: 238 },
-  sleeveHem: { x: 360, y: 470 },
-  cuffWidth: { x: 386, y: 508 },
-  waist: { x: 148, y: 380 },
-  bottomHem: { x: 148, y: 748 },
-  neckFold: { x: 148, y: 92 },
-};
+/** Today's list, when the shop's template is not given. */
+const DEFAULT_TEMPLATE = resolveMeasurementTemplate([], 'thobe');
 
 export default function ThobeMeasurementSelector({
   values, onChange, readOnly = false, measurementUnit, fabricEstimate,
   showAdvanced: showAdvancedProp, onShowAdvancedChange, rememberAdvanced = true, showNotes = true,
+  template = DEFAULT_TEMPLATE,
 }: ThobeMeasurementSelectorProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // The shop's measurements in its order (seen-measurement-templates-task.md):
+  // a shop that changed nothing gets today's sixteen, with today's numbers.
+  const { FIELD_OF, LIST_ORDER, ADVANCED_KEYS, ADVANCED, ZONE_OF, ZONE_KEYS, slotAtOf, extended } = useMemo(() => {
+    const entered = template.filter((f) => f.slot > 0);
+    const fieldOf = Object.fromEntries(entered.map((f) => [f.key, f])) as Record<ThobePart, TemplateField>;
+    const advancedKeys = entered.filter((f) => f.tier === 'advanced').map((f) => f.key);
+    const zoneOf = Object.fromEntries(entered.filter((f) => f.zone).map((f) => [f.key, f.zone as MeasurementZone])) as Record<ThobePart, MeasurementZone>;
+    const zoneKeys = entered.reduce((acc, f) => {
+      if (f.zone) (acc[f.zone] ||= []).push(f.key);
+      return acc;
+    }, {} as Record<MeasurementZone, ThobePart[]>);
+    // Where a field's number sits (figurePositions.thobeFieldAt, shared with the figure view).
+    const slotAtOf = thobeFieldAt;
+    return {
+      FIELD_OF: fieldOf, LIST_ORDER: entered.map((f) => f.key), ADVANCED_KEYS: advancedKeys, ADVANCED: new Set<string>(advancedKeys),
+      ZONE_OF: zoneOf, ZONE_KEYS: zoneKeys, slotAtOf,
+      // More than today's list: the columns may outgrow the drawing (task phase 4).
+      extended: entered.length > 16 || entered.some((f) => f.kind !== 'builtin'),
+    };
+  }, [template]);
+  const FIRST_ADVANCED = ADVANCED_KEYS[0];
+  const storedOf = (part: ThobePart): number => (FIELD_OF[part] ? fieldValue(values, FIELD_OF[part]) : Number((values as Record<string, unknown>)[part]) || 0);
+  const labelOf = (part: ThobePart) => (FIELD_OF[part] ? fieldLabel(FIELD_OF[part], t, i18n.language) : part);
+  const fieldsInColumn = (column: 'start' | 'end', tier: 'basic' | 'advanced') =>
+    template.filter((f) => f.slot > 0 && f.column === column && f.tier === tier).map((f) => f.key);
+  const advancedHasValues = (): boolean =>
+    ADVANCED_KEYS.some((key) => storedOf(key) > 0 || fieldNoteOf(values, key as MeasurementKey) !== '');
   const highlightColor = "#0F6E96";
   const estimatedMeters = fabricEstimate && !readOnly
     ? estimateFabricMeters(
@@ -184,10 +164,10 @@ export default function ThobeMeasurementSelector({
   // person opened or closed it here, else when any advanced value is stored
   // (question 1: stored data is never out of sight) or this device last left
   // it open (question 2).
-  const advancedFilled = countAdvancedValues(values);
+  const advancedFilled = ADVANCED_KEYS.filter((key) => storedOf(key) > 0).length;
   const [rememberedOpen] = useState(() => (rememberAdvanced ? readShowAdvanced() : false));
   const [ownChoice, setOwnChoice] = useState<boolean | null>(null);
-  const showAdvanced = showAdvancedProp ?? ownChoice ?? (hasAdvancedValues(values) || rememberedOpen);
+  const showAdvanced = showAdvancedProp ?? ownChoice ?? (advancedHasValues() || rememberedOpen);
   const [focusAfterOpen, setFocusAfterOpen] = useState<ThobePart | null>(null);
   const setShowAdvanced = (show: boolean, focus?: ThobePart) => {
     if (showAdvancedProp === undefined) setOwnChoice(show);
@@ -204,7 +184,9 @@ export default function ThobeMeasurementSelector({
     setFocusAfterOpen(null);
   }, [focusAfterOpen, showAdvanced]);
   const isShown = (key: ThobePart) => showAdvanced || !ADVANCED.has(key);
-  const readOnlyNotes = readOnly ? measurementRows(values).filter((row) => row.note) : [];
+  const readOnlyNotes = readOnly
+    ? template.map((f) => ({ key: f.key, label: fieldLabel(f, t, i18n.language), note: fieldNoteOf(values, f.key as MeasurementKey) })).filter((row) => row.note)
+    : [];
 
   // A zone shared by two fields (the two sleeve lengths, the two neck widths)
   // sends focus to whichever of them is still empty.
@@ -217,7 +199,7 @@ export default function ThobeMeasurementSelector({
       setShowAdvanced(true, ZONE_KEYS[zone][0]);
       return;
     }
-    const target = shown.find((key) => !(values as any)[key]) ?? shown[0];
+    const target = shown.find((key) => !storedOf(key)) ?? shown[0];
     setActivePart(target);
     inputRefs.current[target]?.focus();
   };
@@ -230,8 +212,8 @@ export default function ThobeMeasurementSelector({
     // A shortcut on the drawing to its field in the list beside it (48px): the
     // equivalent control of WCAG 2.5.8, so a thin line here may stay thin.
     'data-equivalent-target': 'true',
-    'aria-label': ZONE_KEYS[zone].filter((key) => readOnly || isShown(key)).map((key) => t(measurementLabelKey(key))).join(' / ')
-      || ZONE_KEYS[zone].map((key) => t(measurementLabelKey(key))).join(' / '),
+    'aria-label': (ZONE_KEYS[zone] || []).filter((key) => readOnly || isShown(key)).map(labelOf).join(' / ')
+      || (ZONE_KEYS[zone] || []).map(labelOf).join(' / '),
     onClick: () => handleZoneClick(zone),
     animate: { opacity: activeZone && activeZone !== zone ? 0.3 : 1 },
   });
@@ -241,9 +223,11 @@ export default function ThobeMeasurementSelector({
 
   const storeValue = (part: ThobePart, displayValue: number) => {
     if (readOnly) return;
-    onChange({ ...values, [part]: displayUnitToCm(Math.max(0, displayValue), measurementUnit) });
+    const cm = displayUnitToCm(Math.max(0, displayValue), measurementUnit);
+    const field = FIELD_OF[part];
+    // A list key is written as it always was; the template's own go to measurements.custom.
+    onChange(field && field.storage === 'custom' ? withFieldValue(values, field, cm) : { ...values, [part]: cm });
   };
-  const storedOf = (part: ThobePart): number => Number((values as Record<string, unknown>)[part]) || 0;
 
   const handleFocus = (part: ThobePart) => {
     setActivePart(part);
@@ -317,14 +301,14 @@ export default function ThobeMeasurementSelector({
   // in both columns and on a phone. Number and name; a framed 48px box for
   // the value with its unit; the note under it, full width.
   const cardFor = (part: ThobePart) => {
-    const { tier, slot } = FIELD_OF[part];
+    const { tier, slot, required, kind } = FIELD_OF[part];
     const isActive = activePart === part;
     const valueFocused = isActive && activeTarget === 'value';
     const stored = storedOf(part);
-    const note = fieldNoteOf(values, part);
+    const note = fieldNoteOf(values, part as MeasurementKey);
     const hintOpen = isInstructionMode && activeHint === part;
     const hidden = !isShown(part);
-    const label = t(measurementLabelKey(part));
+    const label = labelOf(part);
     const shownText = draft?.part === part ? draft.text : formatMeasurement(stored, measurementUnit);
     const typedValue = draft?.part === part ? parseMeasurementInput(draft.text) : null;
     const isLast = part === navOrder[navOrder.length - 1];
@@ -354,9 +338,10 @@ export default function ThobeMeasurementSelector({
           </span>
           <label htmlFor={`thobe-part-${part}`} className="min-w-0 flex-1 break-words font-sans text-base font-medium leading-6 text-content">
             {label}
+            {required && <span aria-hidden="true" className="ms-1 text-danger">*</span>}
           </label>
           {stored > 0 && <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-brand" />}
-          {isInstructionMode && (
+          {isInstructionMode && kind === 'builtin' && (
             <button
               type="button"
               tabIndex={-1}
@@ -384,6 +369,7 @@ export default function ThobeMeasurementSelector({
             autoComplete="off"
             value={shownText}
             aria-description={stored > 0 && !valueFocused ? `${spokenMeasurement(stored, measurementUnit, fractionWords)} ${t(unitLabelKey(measurementUnit))}` : undefined}
+            aria-required={required || undefined}
             onChange={(e) => handleType(part, e.target.value)}
             onFocus={(e) => { handleFocus(part); placeStrip(e.currentTarget); }}
             onKeyDown={(e) => handleEnter(e, part)}
@@ -429,7 +415,7 @@ export default function ThobeMeasurementSelector({
           >
             {hintOpen && (
               <p className="w-56 max-w-full rounded-[8px] border border-warning/30 bg-surface p-2 text-sm font-medium leading-relaxed text-warning shadow-[var(--seen-shadow-float)]">
-                {t(measurementHintKey(part))}
+                {t(measurementHintKey(part as MeasurementKey))}
               </p>
             )}
             {valueFocused && (
@@ -497,198 +483,32 @@ export default function ThobeMeasurementSelector({
         // longer column and centred. Narrower: the drawing, then 1-9.
         className={cn(
           !readOnly && "grid grid-cols-1 gap-3 @min-[760px]:grid-cols-[minmax(260px,320px)_minmax(200px,1fr)_minmax(260px,320px)] @min-[760px]:gap-x-4",
+          // The drawing never narrower than 240px once the shop added measurements.
+          !readOnly && extended && "@min-[760px]:grid-cols-[minmax(260px,320px)_minmax(240px,1fr)_minmax(260px,320px)]",
           readOnly && "w-full"
         )}
       >
       {/* Interactive SVG Section */}
       <div className={cn(
         "relative w-full mx-auto flex flex-col items-center select-none touch-none",
-        readOnly ? "max-w-[400px]" : "@min-[760px]:col-start-2 @min-[760px]:row-start-1 @min-[760px]:h-full @min-[760px]:min-h-0 @min-[760px]:justify-center @min-[760px]:[contain:size]"
+        readOnly ? "max-w-[400px]" : "@min-[760px]:col-start-2 @min-[760px]:row-start-1 @min-[760px]:h-full @min-[760px]:min-h-0 @min-[760px]:justify-center @min-[760px]:[contain:size]",
+        // More fields than the drawing's height: the columns scroll by, the drawing stays (task phase 4).
+        extended && !readOnly && "@min-[760px]:sticky @min-[760px]:top-0 @min-[760px]:h-auto @min-[760px]:max-h-[80vh] @min-[760px]:self-start @min-[760px]:[contain:none]"
       )}>
-        <svg
-          viewBox="0 0 400 800"
+        <ThobeFigureArt
           className={cn("w-auto max-w-full h-auto", readOnly ? "max-h-[70vh]" : "max-h-[28vh] @min-[760px]:max-h-full @min-[760px]:min-h-0 @min-[760px]:flex-1")}
+          dim={!!activePart}
+          zoneProps={zoneProps}
+          isOn={isOn}
+          zoneFill={zoneFill}
+          zoneStroke={zoneStroke}
+          highlightColor={highlightColor}
         >
-          <defs>
-            <linearGradient id="thobeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#f8fafc" />
-            </linearGradient>
-            
-            <linearGradient id="collarGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#f1f5f9" />
-              <stop offset="100%" stopColor="#e2e8f0" />
-            </linearGradient>
-
-            <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-              <feDropShadow dx="0" dy="8" stdDeviation="12" floodOpacity="0.06" />
-            </filter>
-          </defs>
-
-          {/* Base Thobe Body */}
-          <motion.path
-            d="M200,80 C180,80 160,90 140,105 C120,130 90,170 70,210 L30,480 L80,500 L95,330 C95,330 75,500 50,750 C120,770 280,770 350,750 C325,500 305,330 305,330 L320,500 L370,480 L330,210 C310,170 280,130 260,105 C240,90 220,80 200,80 Z"
-            fill="url(#thobeGradient)"
-            stroke="#e2e8f0"
-            strokeWidth="1"
-            animate={{ 
-              opacity: activePart ? 0.7 : 1,
-            }}
-            transition={{ duration: 0.4 }}
-          />
-
-          {/* Detailed Placket (Front Opening) */}
-          <motion.g animate={{ opacity: activePart ? 0.4 : 1 }}>
-            <path
-              d="M195,110 L195,350 C195,355 197,358 200,358 C203,358 205,355 205,350 L205,110 Z"
-              fill="#ffffff"
-              stroke="#cbd5e1"
-              strokeWidth="0.5"
-            />
-            {/* Buttons */}
-            {[140, 185, 230, 275, 320].map((y) => (
-              <g key={y}>
-                <circle cx="200" cy={y} r="3.5" fill="#f8fafc" stroke="#94a3b8" strokeWidth="0.5" />
-                <circle cx="200" cy={y} r="1" fill="#64748b" fillOpacity="0.2" />
-              </g>
-            ))}
-            {/* Placket Stitching */}
-            <path d="M197,115 L197,345 M203,115 L203,345" stroke="#cbd5e1" strokeWidth="0.3" strokeDasharray="1,1" fill="none" />
-          </motion.g>
-
-          {/* Side Pockets (Subtle) */}
-          <motion.g animate={{ opacity: activePart ? 0.4 : 1 }}>
-            <path d="M85,400 L85,480" stroke="#cbd5e1" strokeWidth="1" strokeDasharray="2,2" />
-            <path d="M315,400 L315,480" stroke="#cbd5e1" strokeWidth="1" strokeDasharray="2,2" />
-          </motion.g>
-
-          {/* Interactive areas: one per zone. They are reached by pointer; the
-              keyboard goes through the fields themselves, in list order. */}
-
-          {/* Shoulders */}
-          <motion.path
-            {...zoneProps('shoulder')}
-            d="M140,105 C160,90 240,90 260,105 L280,140 L120,140 Z"
-            fill={zoneFill('shoulder')}
-            stroke={zoneStroke('shoulder', 'transparent')}
-            strokeWidth="3"
-          />
-
-          {/* Collar / neck: both neck widths */}
-          <motion.g {...zoneProps('neck')}>
-            <path
-              d="M165,80 C185,95 215,95 235,80 L235,110 C215,125 185,125 165,110 Z"
-              fill={isOn('neck') ? highlightColor : 'url(#collarGradient)'}
-              stroke={zoneStroke('neck')}
-              strokeWidth={isOn('neck') ? "3" : "1.5"}
-            />
-            <circle cx="200" cy="85" r="3" fill={isOn('neck') ? '#fff' : '#64748b'} />
-          </motion.g>
-
-          {/* Chest */}
-          <motion.path
-            {...zoneProps('chest')}
-            d="M85,190 L315,190 L325,310 L75,310 Z"
-            fill={zoneFill('chest')}
-            stroke={zoneStroke('chest', 'transparent')}
-            strokeWidth="3"
-          />
-
-          {/* Waist */}
-          <motion.path
-            {...zoneProps('waist')}
-            d="M93,350 L307,350 L311,410 L89,410 Z"
-            fill={zoneFill('waist')}
-            stroke={zoneStroke('waist', 'transparent')}
-            strokeWidth="3"
-          />
-
-          {/* Bottom width */}
-          <motion.path
-            {...zoneProps('bottomWidth')}
-            d="M57,670 L343,670 L348,728 L52,728 Z"
-            fill={zoneFill('bottomWidth')}
-            stroke={zoneStroke('bottomWidth', 'transparent')}
-            strokeWidth="3"
-          />
-
-          {/* Bottom hem */}
-          <motion.path
-            {...zoneProps('bottomHem')}
-            d="M52,734 L348,734 L350,750 C280,770 120,770 50,750 Z"
-            fill={zoneFill('bottomHem')}
-            stroke={zoneStroke('bottomHem', '#cbd5e1')}
-            strokeWidth={isOn('bottomHem') ? "3" : "0.5"}
-            strokeDasharray={isOn('bottomHem') ? "none" : "3,2"}
-          />
-
-          {/* Sleeves: both sleeve lengths */}
-          <motion.g {...zoneProps('sleeve')}>
-            <path
-              d="M70,180 L10,480 L60,500 L90,210 Z"
-              fill={zoneFill('sleeve')}
-              stroke={zoneStroke('sleeve')}
-              strokeWidth={isOn('sleeve') ? "3" : "0.5"}
-              strokeDasharray={isOn('sleeve') ? "none" : "4,2"}
-            />
-            <path
-              d="M330,180 L390,480 L340,500 L310,210 Z"
-              fill={zoneFill('sleeve')}
-              stroke={zoneStroke('sleeve')}
-              strokeWidth={isOn('sleeve') ? "3" : "0.5"}
-              strokeDasharray={isOn('sleeve') ? "none" : "4,2"}
-            />
-          </motion.g>
-
-          {/* Upper sleeve width */}
-          <motion.g {...zoneProps('sleeveTop')}>
-            <path d="M62,215 L92,228 L88,262 L55,250 Z" fill={zoneFill('sleeveTop')} stroke={zoneStroke('sleeveTop')} strokeWidth={isOn('sleeveTop') ? "3" : "1"} />
-            <path d="M338,215 L308,228 L312,262 L345,250 Z" fill={zoneFill('sleeveTop')} stroke={zoneStroke('sleeveTop')} strokeWidth={isOn('sleeveTop') ? "3" : "1"} />
-          </motion.g>
-
-          {/* Cuff: sleeve hem and cuff length */}
-          <motion.g {...zoneProps('cuff')}>
-            <path d="M18,440 L66,458 L60,500 L10,480 Z" fill={zoneFill('cuff')} stroke={zoneStroke('cuff')} strokeWidth={isOn('cuff') ? "3" : "1"} />
-            <path d="M382,440 L334,458 L340,500 L390,480 Z" fill={zoneFill('cuff')} stroke={zoneStroke('cuff')} strokeWidth={isOn('cuff') ? "3" : "1"} />
-          </motion.g>
-
-          {/* Cuff width: the open end of the cuff */}
-          <motion.g {...zoneProps('cuffWidth')}>
-            <path d="M10,480 L60,500" stroke={zoneStroke('cuffWidth')} strokeWidth={isOn('cuffWidth') ? "7" : "3"} strokeLinecap="round" fill="none" />
-            <path d="M390,480 L340,500" stroke={zoneStroke('cuffWidth')} strokeWidth={isOn('cuffWidth') ? "7" : "3"} strokeLinecap="round" fill="none" />
-            {/* Wider transparent hit area */}
-            <path d="M10,480 L60,500 M390,480 L340,500" stroke="transparent" strokeWidth="16" fill="none" />
-          </motion.g>
-
-          {/* Mid-sleeve width: a band across the middle of each sleeve, between its top and the wrist */}
-          <motion.g {...zoneProps('midSleeve')}>
-            <path d="M38,340 L77,340 L73,372 L32,370 Z" fill={zoneFill('midSleeve')} stroke={zoneStroke('midSleeve')} strokeWidth={isOn('midSleeve') ? "3" : "1"} />
-            <path d="M362,340 L323,340 L327,372 L368,370 Z" fill={zoneFill('midSleeve')} stroke={zoneStroke('midSleeve')} strokeWidth={isOn('midSleeve') ? "3" : "1"} />
-          </motion.g>
-
-          {/* Wrist width */}
-          <motion.g {...zoneProps('wrist')}>
-            <circle cx="35" cy="520" r="12" fill={zoneFill('wrist')} stroke={zoneStroke('wrist')} strokeWidth={isOn('wrist') ? "3" : "1"} />
-            <circle cx="365" cy="520" r="12" fill={zoneFill('wrist')} stroke={zoneStroke('wrist')} strokeWidth={isOn('wrist') ? "3" : "1"} />
-          </motion.g>
-
-          {/* Length line */}
-          <motion.g {...zoneProps('length')}>
-            <line
-              x1="200" y1="60" x2="200" y2="760"
-              stroke={zoneStroke('length')}
-              strokeWidth={isOn('length') ? "6" : "1"}
-              strokeDasharray={isOn('length') ? "none" : "10,5"}
-            />
-            <path d="M190,70 L200,60 L210,70 M190,750 L200,760 L210,750" fill="none" stroke={zoneStroke('length')} strokeWidth="2" />
-            {/* Wider transparent hit area */}
-            <line x1="200" y1="430" x2="200" y2="660" stroke="transparent" strokeWidth="18" />
-          </motion.g>
-
           {/* Each measurement's number beside its part (question 2): the box
               on screen and the place on the thobe carry the same number. */}
-          {!readOnly && MEASUREMENT_FIELDS.filter((f) => isShown(f.key)).map((f) => {
-            const at = SLOT_AT[f.key];
+          {!readOnly && template.filter((f) => f.slot > 0 && isShown(f.key)).map((f) => {
+            const at = slotAtOf(f);
+            if (!at) return null;
             const on = activePart === f.key;
             return (
               <g key={`slot-${f.key}`} aria-hidden="true" className="pointer-events-none">
@@ -704,11 +524,11 @@ export default function ThobeMeasurementSelector({
             {(readOnly
               ? (Object.keys(ZONE_KEYS) as MeasurementZone[]).map((zone) => ({
                   zone,
-                  key: ZONE_KEYS[zone].find((k) => Number((values as any)[k]) > 0),
+                  key: ZONE_KEYS[zone].find((k) => storedOf(k) > 0),
                 }))
               : [{ zone: activeZone, key: activePart }]
             ).map(({ zone, key }) => {
-              const val = key ? Number((values as any)[key]) : 0;
+              const val = key ? storedOf(key) : 0;
               if (!zone || !key || !(val > 0)) return null;
               const coords = ZONE_LABEL_AT[zone];
               return (
@@ -733,7 +553,7 @@ export default function ThobeMeasurementSelector({
               );
             })}
           </AnimatePresence>
-        </svg>
+        </ThobeFigureArt>
 
         {fabricEstimate && !readOnly && (
           <p role="status" className="mt-2 text-center text-sm font-black text-brand select-text" dir="auto">
@@ -770,7 +590,7 @@ export default function ThobeMeasurementSelector({
             type="button"
             ref={advancedButtonRef}
             aria-expanded={showAdvanced}
-            aria-controls={ADVANCED_MEASUREMENT_KEYS.map((key) => `thobe-field-${key}`).join(' ')}
+            aria-controls={ADVANCED_KEYS.map((key) => `thobe-field-${key}`).join(' ')}
             onClick={() => setShowAdvanced(!showAdvanced, showAdvanced ? undefined : FIRST_ADVANCED)}
             className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[8px] border border-[var(--seen-neutral-500)] bg-surface px-4 font-sans text-base font-semibold text-content hover:bg-surface-muted @min-[760px]:w-auto"
           >
@@ -778,7 +598,7 @@ export default function ThobeMeasurementSelector({
             {advancedFilled > 0 ? (
               <span className="rounded-full bg-[#DAF1FF] px-2 text-sm font-medium leading-6 text-brand">{t('measurements.advanced_filled', { count: advancedFilled })}</span>
             ) : (
-              <span className="rounded-full bg-surface-muted px-2 text-sm font-medium leading-6 text-content-muted tabular-nums">{ADVANCED_MEASUREMENT_KEYS.length}</span>
+              <span className="rounded-full bg-surface-muted px-2 text-sm font-medium leading-6 text-content-muted tabular-nums">{ADVANCED_KEYS.length}</span>
             )}
             <ChevronDown size={18} aria-hidden="true" className={cn('shrink-0 transition-transform duration-200 motion-reduce:transition-none', showAdvanced && 'rotate-180')} />
           </button>
@@ -809,7 +629,7 @@ export default function ThobeMeasurementSelector({
         <ul className="mt-4 w-full space-y-1 text-sm">
           {readOnlyNotes.map((row) => (
             <li key={row.key} className="flex gap-2">
-              <span className="shrink-0 font-medium text-content">{t(row.labelKey)}:</span>
+              <span className="shrink-0 font-medium text-content">{row.label}:</span>
               <span className="min-w-0 break-words text-content-muted">{row.note}</span>
             </li>
           ))}

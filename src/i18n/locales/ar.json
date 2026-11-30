@@ -2204,7 +2204,31 @@
     "womens_figure": "رسم المقاسات النسائية",
     "womens_advanced": "مقاسات متقدمة",
     "womens_hide_advanced": "إخفاء المقاسات المتقدمة",
-    "field_note_placeholder_short": "ملاحظة"
+    "field_note_placeholder_short": "ملاحظة",
+    "views_label": "طريقة إدخال المقاسات",
+    "view_data": "بيانات",
+    "view_figure": "رسومي",
+    "view_data_drawing": "بيانات ورسم",
+    "figure_prev": "المقاس السابق",
+    "figure_next": "المقاس التالي",
+    "figure_extra": "مقاسات إضافية",
+    "library": {
+      "shoulderDropRight": "نزول الكتف يمين",
+      "shoulderDropLeft": "نزول الكتف يسار",
+      "fullChest": "الصدر كامل",
+      "armhole": "فتحة الإبط",
+      "backLength": "طول خلف",
+      "takaleesLength": "طول التكاليس",
+      "takaleesWidth": "عرض التكاليس",
+      "neckFront": "الرقبة أمام",
+      "neckBack": "الرقبة خلف",
+      "neckOpening": "فتحة الرقبة",
+      "pocketDrop": "نزول الجيب",
+      "pocketWidth": "عرض الجيب",
+      "pocketLength": "طول الجيب",
+      "jabzorLength": "طول الجبزور",
+      "jabzorWidth": "عرض الجبزور"
+    }
   },
   "onboarding": {
     "categories": {

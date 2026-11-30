@@ -2204,7 +2204,31 @@
     "womens_figure": "خواتین کے ناپ کا خاکہ",
     "womens_advanced": "مزید ناپ",
     "womens_hide_advanced": "مزید ناپ چھپائیں",
-    "field_note_placeholder_short": "نوٹ"
+    "field_note_placeholder_short": "نوٹ",
+    "views_label": "ناپ درج کرنے کا طریقہ",
+    "view_data": "ڈیٹا",
+    "view_figure": "خاکہ",
+    "view_data_drawing": "ڈیٹا اور خاکہ",
+    "figure_prev": "پچھلا ناپ",
+    "figure_next": "اگلا ناپ",
+    "figure_extra": "مزید ناپ",
+    "library": {
+      "shoulderDropRight": "دایاں کندھا ڈھلان",
+      "shoulderDropLeft": "بایاں کندھا ڈھلان",
+      "fullChest": "پورا سینہ",
+      "armhole": "بغل",
+      "backLength": "پچھلی لمبائی",
+      "takaleesLength": "تکالیس لمبائی",
+      "takaleesWidth": "تکالیس چوڑائی",
+      "neckFront": "گلا سامنے",
+      "neckBack": "گلا پیچھے",
+      "neckOpening": "گلے کا کھلا حصہ",
+      "pocketDrop": "جیب کی اونچائی",
+      "pocketWidth": "جیب چوڑائی",
+      "pocketLength": "جیب لمبائی",
+      "jabzorLength": "جبزور لمبائی",
+      "jabzorWidth": "جبزور چوڑائی"
+    }
   },
   "onboarding": {
     "categories": {

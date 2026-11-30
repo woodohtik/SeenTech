@@ -2204,7 +2204,31 @@
     "womens_figure": "Women's measurement drawing",
     "womens_advanced": "Advanced measurements",
     "womens_hide_advanced": "Hide advanced measurements",
-    "field_note_placeholder_short": "Note"
+    "field_note_placeholder_short": "Note",
+    "views_label": "How to enter measurements",
+    "view_data": "Data",
+    "view_figure": "Figure",
+    "view_data_drawing": "Data and drawing",
+    "figure_prev": "Previous measurement",
+    "figure_next": "Next measurement",
+    "figure_extra": "More measurements",
+    "library": {
+      "shoulderDropRight": "Right shoulder drop",
+      "shoulderDropLeft": "Left shoulder drop",
+      "fullChest": "Full chest",
+      "armhole": "Armhole",
+      "backLength": "Back length",
+      "takaleesLength": "Takalees length",
+      "takaleesWidth": "Takalees width",
+      "neckFront": "Neck front",
+      "neckBack": "Neck back",
+      "neckOpening": "Neck opening",
+      "pocketDrop": "Pocket drop",
+      "pocketWidth": "Pocket width",
+      "pocketLength": "Pocket length",
+      "jabzorLength": "Jabzor length",
+      "jabzorWidth": "Jabzor width"
+    }
   },
   "onboarding": {
     "categories": {

@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import type { Measurements } from '../../types';
-import {
-  FIELD_NOTE_MAX, WOMENS_MEASUREMENT_FIELDS, measurementLabelKey, womensFieldsInColumn, type WomensMeasurementKey,
-} from '../../constants/measurementFields';
+import { FIELD_NOTE_MAX } from '../../constants/measurementFields';
+import { fieldLabel, fieldValue, resolveMeasurementTemplate, withFieldValue, type TemplateField } from '../../constants/measurementTemplate';
+import DressArt, { DRESS_AT } from './DressArt';
 import { cmToDisplayUnit, displayUnitToCm, parseMeasurementInput, unitLabelKey, type MeasurementUnit } from '../../utils/measurementUnits';
 
 /**
@@ -26,23 +26,34 @@ export interface WomensMeasurementSelectorProps {
   onShowAdvancedChange?: (show: boolean) => void;
   rememberAdvanced?: boolean;
   showNotes?: boolean;
+  /** The shop's measurement template (seen-measurement-templates-task.md); left out: today's list. */
+  template?: readonly TemplateField[];
 }
 
 const SHOW_ADVANCED_KEY = 'seen.measurements.womens.showAdvanced';
-const ADVANCED_KEYS = WOMENS_MEASUREMENT_FIELDS.filter((f) => f.tier === 'advanced').map((f) => f.key);
-const ORDER = WOMENS_MEASUREMENT_FIELDS.slice().sort((a, b) => a.slot - b.slot).map((f) => f.key);
-const FIELD_OF = Object.fromEntries(WOMENS_MEASUREMENT_FIELDS.map((f) => [f.key, f])) as Record<WomensMeasurementKey, (typeof WOMENS_MEASUREMENT_FIELDS)[number]>;
-
-const valueOf = (values: Measurements, key: WomensMeasurementKey) => {
-  const n = Number((values as Record<string, unknown>)[key]);
-  return Number.isFinite(n) && n > 0 ? n : 0;
-};
+/** A measurement's key: the list's, or the shop template's own. */
+type WomensMeasurementKey = string;
+/** Today's list, when the shop's template is not given. */
+const DEFAULT_TEMPLATE = resolveMeasurementTemplate([], 'womens');
 
 export function WomensMeasurementSelector({
   values, onChange, readOnly = false, measurementUnit, showAdvanced, onShowAdvancedChange, rememberAdvanced = true, showNotes = false,
+  template = DEFAULT_TEMPLATE,
 }: WomensMeasurementSelectorProps) {
-  const { t } = useTranslation();
-  const label = (key: WomensMeasurementKey) => t(measurementLabelKey(key, 'womens'));
+  const { t, i18n } = useTranslation();
+  // The shop's measurements in its order (seen-measurement-templates-task.md).
+  const { ADVANCED_KEYS, ORDER, FIELD_OF } = useMemo(() => {
+    const entered = template.filter((f) => f.slot > 0);
+    return {
+      ADVANCED_KEYS: entered.filter((f) => f.tier === 'advanced').map((f) => f.key),
+      ORDER: entered.map((f) => f.key),
+      FIELD_OF: Object.fromEntries(entered.map((f) => [f.key, f])) as Record<string, TemplateField>,
+    };
+  }, [template]);
+  const valueOf = (_values: Measurements, key: WomensMeasurementKey) => (FIELD_OF[key] ? fieldValue(_values, FIELD_OF[key]) : 0);
+  const womensFieldsInColumn = (column: 'start' | 'end', tier: 'basic' | 'advanced') =>
+    template.filter((f) => f.slot > 0 && f.column === column && f.tier === tier).map((f) => f.key);
+  const label = (key: WomensMeasurementKey) => (FIELD_OF[key] ? fieldLabel(FIELD_OF[key], t, i18n.language) : key);
   const hasAdvancedValue = ADVANCED_KEYS.some((k) => valueOf(values, k) > 0 || !!values.fieldNotes?.[k]);
   const [ownAdvanced, setOwnAdvanced] = useState<boolean>(() => {
     if (hasAdvancedValue) return true;
@@ -63,7 +74,7 @@ export function WomensMeasurementSelector({
     if (focusNext && inputs.current[focusNext]) { inputs.current[focusNext]!.focus(); setFocusNext(null); }
   }, [focusNext, advancedOpen]);
 
-  const shown = useMemo(() => ORDER.filter((k) => advancedOpen || !ADVANCED_KEYS.includes(k)), [advancedOpen]);
+  const shown = useMemo(() => ORDER.filter((k) => advancedOpen || !ADVANCED_KEYS.includes(k)), [advancedOpen, ORDER, ADVANCED_KEYS]);
   const unit = t(unitLabelKey(measurementUnit));
 
   const display = (key: WomensMeasurementKey) => {
@@ -79,9 +90,7 @@ export function WomensMeasurementSelector({
     setDrafts((d) => { const n = { ...d }; delete n[key]; return n; });
     if (parsed === null) return; // not a measurement: keep the stored value
     const cm = parsed > 0 ? Math.min(displayUnitToCm(parsed, measurementUnit), FIELD_OF[key].maxCm) : 0;
-    const next: Record<string, unknown> = { ...values };
-    if (cm > 0) next[key] = cm; else delete next[key];
-    onChange(next as Measurements);
+    onChange(withFieldValue(values, FIELD_OF[key], cm));
   };
 
   const move = (key: WomensMeasurementKey, step: 1 | -1) => {
@@ -107,7 +116,10 @@ export function WomensMeasurementSelector({
         <div className="flex min-w-0 items-start gap-2">
           <span aria-hidden="true" className={cn('mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full font-heading text-sm font-bold tabular-nums',
             active === key ? 'bg-brand text-white' : 'bg-[#EBEDEF] text-content')}>{f.slot}</span>
-          <label htmlFor={id} className="min-w-0 flex-1 break-words text-base font-medium leading-6 text-content">{label(key)}</label>
+          <label htmlFor={id} className="min-w-0 flex-1 break-words text-base font-medium leading-6 text-content">
+            {label(key)}
+            {f.required && <span aria-hidden="true" className="ms-1 text-danger">*</span>}
+          </label>
         </div>
         <div className="flex items-center gap-2">
           <input
@@ -118,6 +130,7 @@ export function WomensMeasurementSelector({
             dir="ltr"
             autoComplete="off"
             readOnly={readOnly}
+            aria-required={f.required || undefined}
             value={display(key)}
             onFocus={() => setActive(key)}
             onChange={(e) => setDrafts((d) => ({ ...d, [key]: e.target.value }))}
@@ -160,7 +173,7 @@ export function WomensMeasurementSelector({
       <div className="grid grid-cols-1 gap-4 @[760px]:grid-cols-[1fr_220px_1fr]">
         <div className="order-2 @[760px]:order-1">{column('start')}</div>
         <figure className="order-1 @[760px]:order-2 m-0 mx-auto w-full max-w-[220px]" aria-label={t('measurements.womens_figure')}>
-          <DressFigure active={active} shown={shown} />
+          <DressFigure active={active} shown={shown} slotOf={(key) => FIELD_OF[key]?.slot ?? 0} />
         </figure>
         <div className="order-3">{column('end')}</div>
       </div>
@@ -179,21 +192,19 @@ export function WomensMeasurementSelector({
 }
 
 /** A simple dress, the same line style as the thobe's drawing; each field's number on it. */
-function DressFigure({ active, shown }: { active: WomensMeasurementKey | null; shown: WomensMeasurementKey[] }) {
+function DressFigure({ active, shown, slotOf }: { active: WomensMeasurementKey | null; shown: WomensMeasurementKey[]; slotOf: (key: string) => number }) {
   return (
     <svg viewBox="0 0 100 100" className="w-full h-auto text-content-muted" aria-hidden="true">
-      <path
-        d="M42,4 Q50,9 58,4 L70,10 L86,44 L80,47 L68,24 L66,40 Q64,46 68,52 L82,98 L18,98 L32,52 Q36,46 34,40 L32,24 L20,47 L14,44 L30,10 Z"
-        fill="var(--surface-muted, #f1f3f5)" stroke="currentColor" strokeWidth="0.8" strokeLinejoin="round"
-      />
-      <path d="M34,40 Q50,44 66,40" fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="1.5,1.5" />
+      <DressArt />
       {shown.map((key) => {
-        const f = WOMENS_MEASUREMENT_FIELDS.find((x) => x.key === key)!;
+        // A list key has its place on the dress; a shop's own has none (seen-measurement-templates-task.md).
+        const at = DRESS_AT[key];
+        if (!at) return null;
         const on = active === key;
         return (
           <g key={key}>
-            <circle cx={f.at.x} cy={f.at.y} r={on ? 4.2 : 3.4} fill={on ? 'var(--brand, #1F6FEB)' : '#fff'} stroke={on ? 'none' : 'currentColor'} strokeWidth="0.5" />
-            <text x={f.at.x} y={f.at.y + 1.3} textAnchor="middle" fontSize="3.6" fontWeight="700" fill={on ? '#fff' : '#1b1f24'}>{f.slot}</text>
+            <circle cx={at.x} cy={at.y} r={on ? 4.2 : 3.4} fill={on ? 'var(--brand, #1F6FEB)' : '#fff'} stroke={on ? 'none' : 'currentColor'} strokeWidth="0.5" />
+            <text x={at.x} y={at.y + 1.3} textAnchor="middle" fontSize="3.6" fontWeight="700" fill={on ? '#fff' : '#1b1f24'}>{slotOf(key)}</text>
           </g>
         );
       })}
