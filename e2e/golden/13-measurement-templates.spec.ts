@@ -61,7 +61,8 @@ test('the shop\'s own measurements: the template, the three views, the order, th
 
   // 2. The customer: values in «بيانات», found again in «رسومي» and «بيانات ورسم».
   await page.goto('/customers');
-  await page.getByText(CUSTOMER.name).first().click();
+  // The name is also in a copy hidden at this width: the visible one.
+  await page.getByText(CUSTOMER.name).filter({ visible: true }).first().click();
   await page.getByRole('button', { name: 'تعديل البيانات' }).click();
   const form = page.getByRole('dialog', { name: 'تعديل بيانات العميل' });
   await form.getByRole('tab', { name: 'بيانات', exact: true }).click();
@@ -84,7 +85,7 @@ test('the shop\'s own measurements: the template, the three views, the order, th
 
   // 3. An order for the customer shows them in its details.
   await page.goto('/orders');
-  await page.getByText('إنشاء طلب جديد').first().click();
+  await page.getByText('إنشاء طلب جديد').filter({ visible: true }).first().click();
   const orderForm = page.getByRole('dialog', { name: 'إنشاء طلب جديد' });
   await orderForm.getByRole('button', { name: 'اختر عميل...' }).click();
   await page.getByRole('option', { name: CUSTOMER.name }).click();
@@ -102,8 +103,8 @@ test('the shop\'s own measurements: the template, the three views, the order, th
   await page.getByPlaceholder('ابحث برقم الطلب أو اسم العميل...').fill(String(orders![0].order_number));
   await page.getByRole('button', { name: 'التفاصيل' }).first().click();
   const details = page.getByRole('dialog', { name: 'تفاصيل الطلب' });
-  await expect(details.getByText(OWN).first()).toBeVisible();
-  await expect(details.getByText(LIBRARY).first()).toBeVisible();
+  await expect(details.getByText(OWN).filter({ visible: true }).first()).toBeVisible();
+  await expect(details.getByText(LIBRARY).filter({ visible: true }).first()).toBeVisible();
 
   // 4. The measurement sheet, downloaded: مقاسات-<the customer>.pdf.
   const [download] = await Promise.all([
