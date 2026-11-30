@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatSaudiPhone } from '../utils/phoneUtils';
-import { Store, MapPin, Globe, Bell, Shield, CreditCard, MessageSquare, CheckCircle2, AlertCircle, AlertTriangle, ChevronRight, ExternalLink, Zap, X as CloseIcon, Database, ShieldCheck, Palette, FileText, Layout, Printer, Hash, Search } from 'lucide-react';
+import { Store, MapPin, Globe, Bell, Shield, CreditCard, MessageSquare, CheckCircle2, AlertCircle, AlertTriangle, ChevronRight, ExternalLink, Zap, X as CloseIcon, Database, ShieldCheck, Palette, FileText, Layout, Printer, Hash, Search, Ruler } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { resolveTaxSettings } from '../utils/taxSettings';
 import { handleError, OperationType } from '../lib/appErrors';
@@ -50,14 +50,15 @@ import SettingsTaxTab from './settings/tabs/SettingsTaxTab';
 import SettingsAppearanceTab from './settings/tabs/SettingsAppearanceTab';
 import SettingsProfileTab from './settings/tabs/SettingsProfileTab';
 import SettingsDataTab from './settings/tabs/SettingsDataTab';
+import { TabType } from './settings/settingsTabType';
+import SettingsTabBar from './settings/SettingsTabBar';
+import MeasurementTemplatesSetting from './settings/MeasurementTemplatesSetting';
 // P6 (SECURITY-11): the owner sees every support session in the shop.
 const TenantSupportHistory = React.lazy(() => import('./TenantSupportHistory'));
 
 interface SettingsProps {
   tenantId: string;
 }
-
-type TabType = 'profile' | 'appearance' | 'invoice' | 'printer' | 'tax' | 'zatca' | 'categories' | 'branches' | 'staff' | 'whatsapp' | 'billing' | 'notifications' | 'data';
 
 interface SettingsData {
   name: string;
@@ -552,6 +553,7 @@ export default function Settings({ tenantId }: SettingsProps) {
     { id: 'tax', label: t('settings_page.tabs.tax', 'الإعدادات الضريبية'), icon: FileText, visible: hasPermission('settings.tax'), group: 'business' },
     { id: 'zatca', label: t('settings_page.tabs.zatca', 'ربط زاتكا'), icon: ShieldCheck, visible: hasPermission('settings.tax'), group: 'business' },
     { id: 'categories', label: t('settings_page.tabs.categories', 'فئات المخزون والموردين'), icon: Hash, visible: canEdit, group: 'business' },
+    { id: 'measurements', label: t('settings_page.tabs.measurements', 'قوالب المقاسات'), icon: Ruler, visible: !!verticalCapabilities.body_measurements, group: 'business' },
     { id: 'branches', label: t('settings_page.tabs.branches', 'الفروع والمواقع'), icon: MapPin, visible: hasPermission('branches.manage'), group: 'business' },
     
     { id: 'appearance', label: t('settings_page.tabs.appearance', 'المظهر والسمات'), icon: Palette, visible: true, group: 'system' },
@@ -603,36 +605,13 @@ export default function Settings({ tenantId }: SettingsProps) {
       </div>
 
       {/* Horizontal Scrollable Tabs Selector */}
-      <div className="relative hidden main-900:block">
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-surface to-transparent z-10" />
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-surface to-transparent z-10" />
-        <div ref={tabsContainerRef} className="flex gap-2 overflow-x-auto pb-3 pt-1 scrollbar-none">
-        {TABS.filter(tab => tab.visible).map(tab => {
-          const TabIcon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              aria-current={isActive ? 'page' : undefined}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-black whitespace-nowrap transition-all duration-300 border shrink-0 cursor-pointer",
-                isActive
-                  ? cn(
-                      "bg-brand text-white border-brand shadow-md shadow-brand/15",
-                      highlightActiveTab && "ring-4 ring-brand/40 scale-105 shadow-xl bg-brand/90"
-                    )
-                  : "bg-surface text-content-muted border-border hover:bg-surface-muted hover:text-content"
-              )}
-            >
-              <TabIcon size={16} />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-        </div>
-      </div>
+      <SettingsTabBar
+        tabsContainerRef={tabsContainerRef}
+        TABS={TABS}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        highlightActiveTab={highlightActiveTab}
+      />
 
       <div className="w-full">
         {/* Main Content Area */}
@@ -726,6 +705,7 @@ export default function Settings({ tenantId }: SettingsProps) {
               {activeTab === 'categories' && canEdit && (
                 <CategoriesSettings tenantId={tenantId} />
               )}
+              {activeTab === 'measurements' && <MeasurementTemplatesSetting tenantId={tenantId} canEdit={canEdit} />}
 
               {activeTab === 'printer' && (
                 <PrinterSettings />

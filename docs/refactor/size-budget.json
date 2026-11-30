@@ -9,7 +9,7 @@
   "src/components/DashboardOwner.tsx": 1807,
   "src/components/AdminTailors.tsx": 1667,
   "src/components/SuperAdminDashboard.tsx": 1099,
-  "src/components/Settings.tsx": 1000,
+  "src/components/Settings.tsx": 980,
   "src/utils/printManager.ts": 1493,
   "src/components/TailoringOrderForm.tsx": 1204,
   "src/components/Suppliers.tsx": 1129,
