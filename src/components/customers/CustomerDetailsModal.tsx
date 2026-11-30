@@ -9,6 +9,7 @@ import { Customer, Measurements, Order } from '../../types';
 import { motion, AnimatePresence } from 'motion/react';
 import { CustomerStylePreferences } from './CustomerStylePreferences';
 import { CustomerStyleCards } from './CustomerStyleCards';
+import MeasurementSheetButtons from '../measurements/MeasurementSheetButtons';
 import { CustomerOrderHistory } from './CustomerOrderHistory';
 import { CustomerMeasurementsGrid } from './CustomerMeasurementsGrid';
 import { cn } from '../../lib/utils';
@@ -131,6 +132,8 @@ const CustomerDetailsModal = ({
           {/* Measurements Section */}
           <DetailSection title={t('customers.current_measurements')} icon={Ruler}>
             {/* seen-merchant-trial-test-2026-11-26.md: filled ones as cards, empty ones on one line. */}
+            {/* The sheet with the customer's measurements (seen-measurement-templates-task.md, phase 6). */}
+            <MeasurementSheetButtons kind="filled" values={customer.measurements} customerName={customer.name} unit={measurementUnit} className="mb-3" />
             <CustomerMeasurementsGrid measurements={customer.measurements} unit={measurementUnit} />
           </DetailSection>
           </>

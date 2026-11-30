@@ -12,6 +12,8 @@ import type { Measurements } from '../../types';
 import MeasurementSelector from '../measurements/MeasurementSelector';
 import MeasurementTemplateRow, { itemLabel } from './MeasurementTemplateRow';
 import CustomMeasurementDialog from './CustomMeasurementDialog';
+import MeasurementSheetButtons from '../measurements/MeasurementSheetButtons';
+import { useMeasurementUnit } from '../../hooks/useMeasurementUnit';
 import {
   addCustomItem, addLibraryItem, archiveItem, draftFrom, draftToRows, moveItemTo, resetPlan, updateItem,
   type CustomInput, type DraftItem,
@@ -30,6 +32,7 @@ const VIEW_LABEL: Record<TemplateView, string> = {
 };
 
 export default function MeasurementTemplatesSetting({ tenantId, canEdit }: { tenantId: string; canEdit: boolean }) {
+  const unit = useMeasurementUnit(tenantId);
   const { t, i18n } = useTranslation();
   const { success, handleError } = useToast();
   const { confirm } = useConfirm();
@@ -119,6 +122,8 @@ export default function MeasurementTemplatesSetting({ tenantId, canEdit }: { ten
 
   return (
     <div className="@container space-y-6">
+      {/* A blank sheet in the shop's order and names (seen-measurement-templates-task.md, phase 6). */}
+      <MeasurementSheetButtons kind="blank" unit={unit} />
       <div className="grid grid-cols-1 gap-6 @min-[1024px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section aria-labelledby="mt-list" className="space-y-3">
           <h3 id="mt-list" className="text-base font-bold text-content">{t('settings_page.measurement_templates.list_title')}</h3>

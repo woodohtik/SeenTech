@@ -6577,5 +6577,22 @@
     },
     "change_sent": "Your change request reached the shop. They will send you the new design.",
     "approved": "Approved by {{name}}. Thank you, the shop starts production."
+  },
+  "measurement_sheet": {
+    "title": "Measurement sheet",
+    "customer": "Customer",
+    "order": "Order no.",
+    "date": "Date",
+    "unit": "Unit",
+    "notes": "Notes",
+    "options": "Tailoring options",
+    "extra": "More measurements",
+    "file_prefix": "measurements",
+    "button": "Measurement sheet",
+    "download": "Download PDF",
+    "print": "Print",
+    "blank_button": "Blank measurement sheet",
+    "preparing": "Preparing the sheet…",
+    "failed": "The measurement sheet could not be prepared. Try again."
   }
 }
