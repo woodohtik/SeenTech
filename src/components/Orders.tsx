@@ -32,7 +32,7 @@ import { useRealtimeSync } from '../hooks/useRealtimeSync';
 import { decodeOrderRow, encodeOrderRow } from '../utils/orderHistoryHelper';
 import { getOpenShiftId } from '../utils/shiftHelper';
 import { useRouter, useRefreshCounter } from '../hooks/useRouter';
-import { Plus, ShoppingBag, CheckCircle2, Clock, Printer, ClipboardList, QrCode, Share2, MessageSquare, CreditCard, User, X, History, Scissors, CheckSquare, Package, Truck, MoreHorizontal, Info, Filter, Zap, Ruler, ChevronLeft, Shield, FileSpreadsheet, FileText, Phone } from 'lucide-react';
+import { Plus, ShoppingBag, CheckCircle2, Clock, Printer, ClipboardList, QrCode, Share2, MessageSquare, CreditCard, User, X, History, Scissors, CheckSquare, Package, Truck, MoreHorizontal, Info, Filter, Ruler, ChevronLeft, Shield, FileSpreadsheet, FileText, Phone } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase/client';
 import { resolveTaxSettings } from '../utils/taxSettings';
@@ -86,6 +86,7 @@ import OrdersList from './orders/OrdersList';
 import OrdersFilters from './orders/OrdersFilters';
 import OrderSummaryFallback from './orders/OrderSummaryFallback';
 import InvoiceViewModal from './orders/InvoiceViewModal';
+import OrderLineTailoring from './orders/OrderLineTailoring';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -1758,20 +1759,10 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                     {/* Fabric / additions / embroidery: the tailoring block, hidden
                         for a vertical that uses no fabric (Phase 3). */}
                     {capabilities.fabric_consumption && (
-                    <div className="grid grid-cols-1 gap-2 text-sm text-content-muted font-bold relative z-10">
-                      <div className="flex items-center gap-2">
-                        <div className="w-1.5 h-1.5 rounded-full bg-brand/30" />
-                        <span>{t('orders.fabric')}: <span className="text-content">{item.fabric === 'custom' ? t('orders.external_fabric') : (item.fabric || t('orders.not_specified'))}</span></span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-1.5 h-1.5 rounded-full bg-brand/30" />
-                        <span>{t('orders.additions')}: <span className="text-content">{item.additions || t('orders.none')}</span></span>
-                      </div>
-                      <div className="flex items-center gap-2 text-brand">
-                        <Zap size={12} />
-                        <span>{t('orders.embroidery')}: <span className="font-black">{item.embroidery || t('orders.none')}</span></span>
-                      </div>
-                    </div>
+                    <OrderLineTailoring
+                      t={t}
+                      item={item}
+                    />
                     )}
                     {/* The vertical's own specs of the line (wood type, dimensions,
                         logo placement...) -- saved by the order form, shown here
