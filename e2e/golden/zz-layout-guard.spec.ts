@@ -45,6 +45,11 @@ const SCREENS: Array<{ name: string; url: string; open?: (p: Page) => Promise<un
   { name: 'modal-add-customer', url: '/customers', open: (p) => p.getByRole('button', { name: 'إضافة عميل جديد' }).first().click() },
   { name: 'modal-add-supplier', url: '/suppliers', open: (p) => p.getByRole('button', { name: /إضافة مورد/ }).first().click() },
   { name: 'modal-add-staff', url: '/settings?tab=staff', open: (p) => p.getByRole('button', { name: 'إضافة موظف' }).first().click() },
+  // seen-measurement-templates-task.md, phase 7: the new screens -- the measurement templates and
+  // tailoring options, the shop-option window, and the views tablist in the customer form.
+  { name: 'settings-measurements', url: '/settings?tab=measurements' },
+  { name: 'modal-new-style-option', url: '/settings?tab=measurements', open: (p) => p.getByRole('button', { name: 'إضافة خيار' }).first().click() },
+  { name: 'modal-new-measurement', url: '/settings?tab=measurements', open: (p) => p.getByRole('button', { name: 'مقاس جديد', exact: true }).first().click() },
 ];
 
 /** Runs in the page: the measurements (appendix A of the task, and the rest of phase 0). */
