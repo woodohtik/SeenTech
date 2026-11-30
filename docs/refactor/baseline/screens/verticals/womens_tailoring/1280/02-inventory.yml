@@ -1,0 +1,114 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "مشغل الاختبار النسائي" [level=1]
+- complementary:
+  - button "طي القائمة الجانبية" [expanded]
+  - img "Seen Logo"
+  - button "المالك مدير"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- main:
+  - heading "إدارة المخزون" [level=2]
+  - paragraph: لوحة التحكم الرئيسية للمخزون والمنتجات
+  - button "نقل مخزون / تحويل"
+  - button "استيراد منتجات"
+  - button "إضافة منتج"
+  - button "قائمة المنتجات (المخزون)"
+  - button "تحويلات المخزون"
+  - button "تقارير المخزون"
+  - button "جرد المخزون"
+  - paragraph: إجمالي المنتجات
+  - paragraph: "3"
+  - paragraph: المستودعات
+  - paragraph: "0"
+  - paragraph: الفروع
+  - paragraph: "1"
+  - paragraph: نواقص المخزون
+  - paragraph: "1"
+  - textbox "البحث في المخزون (بالاسم أو الباركود)..."
+  - button "إدخال صوتي"
+  - button "كافة التصنيفات"
+  - 'button "تنبيه: نواقص المخزون يوجد 1 أصناف بحد النواقص - انقر للتصفية ر"':
+    - 'heading "تنبيه: نواقص المخزون" [level=4]'
+    - paragraph: يوجد 1 أصناف بحد النواقص - انقر للتصفية
+    - text: ر
+  - table:
+    - rowgroup:
+      - row "اختر... اسم المنتج التصنيف مستوى المخزون سعر البيع الظهور في POS الحالة الإجراءات":
+        - columnheader "اختر...":
+          - checkbox "اختر..."
+        - columnheader "اسم المنتج"
+        - columnheader "التصنيف"
+        - columnheader "مستوى المخزون"
+        - columnheader "سعر البيع"
+        - columnheader "الظهور في POS"
+        - columnheader "الحالة"
+        - columnheader "الإجراءات"
+    - rowgroup:
+      - 'row "اختر... شيفون الاختبار SKU: GV-womens_tailoring-L قماش 50 متر 30 SAR ظاهر جيد الإجراءات"':
+        - cell "اختر...":
+          - checkbox "اختر..."
+        - 'cell "شيفون الاختبار SKU: GV-womens_tailoring-L"':
+          - paragraph: شيفون الاختبار
+          - paragraph: "SKU: GV-womens_tailoring-L"
+        - cell "قماش"
+        - cell "50 متر":
+          - paragraph: "50"
+          - paragraph: متر
+        - cell "30 SAR"
+        - cell "ظاهر"
+        - cell "جيد"
+        - cell "الإجراءات":
+          - button "تعديل"
+          - button "الإجراءات"
+      - 'row "اختر... رسوم استعجال SKU: GOLD-URG أخرى 0 قطعة 50 SAR ظاهر منخفض الإجراءات"':
+        - cell "اختر...":
+          - checkbox "اختر..."
+        - 'cell "رسوم استعجال SKU: GOLD-URG"':
+          - paragraph: رسوم استعجال
+          - paragraph: "SKU: GOLD-URG"
+        - cell "أخرى"
+        - cell "0 قطعة":
+          - paragraph: "0"
+          - paragraph: قطعة
+        - cell "50 SAR"
+        - cell "ظاهر"
+        - cell "منخفض"
+        - cell "الإجراءات":
+          - button "تعديل"
+          - button "الإجراءات"
+      - 'row "اختر... عباية جاهزة الاختبار SKU: GV-womens_tailoring-P جاهز 4 قطعة 250 SAR ظاهر جيد الإجراءات"':
+        - cell "اختر...":
+          - checkbox "اختر..."
+        - 'cell "عباية جاهزة الاختبار SKU: GV-womens_tailoring-P"':
+          - paragraph: عباية جاهزة الاختبار
+          - paragraph: "SKU: GV-womens_tailoring-P"
+        - cell "جاهز"
+        - cell "4 قطعة":
+          - paragraph: "4"
+          - paragraph: قطعة
+        - cell "250 SAR"
+        - cell "ظاهر"
+        - cell "جيد"
+        - cell "الإجراءات":
+          - button "تعديل"
+          - button "الإجراءات"

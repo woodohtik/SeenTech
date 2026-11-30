@@ -1,0 +1,74 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "مصنع الاختبار للزي" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "عروض الأسعار":
+      - /url: /quotes
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م مصنع الاختبار للزي نشط المالك مدير
+  - button "قائمة الحساب"
+- main:
+  - heading "عروض الأسعار" [level=2]
+  - button "عرض سعر جديد"
+  - paragraph: ما فيه عروض أسعار بعد. سوّ عرضاً لعميل وأرسل له الرابط ليعتمد.
+  - list
+- dialog "عرض سعر جديد":
+  - heading "عرض سعر جديد" [level=2]
+  - button "إغلاق"
+  - text: العميل العميل
+  - button "اختر العميل"
+  - text: صالح حتى
+  - textbox "صالح حتى": 2026-12-06
+  - text: العربون (٪)
+  - spinbutton "العربون (٪)": "30"
+  - text: الخيارات
+  - button "خيار"
+  - list:
+    - listitem:
+      - text: نوع السطر
+      - button "قطعة" [pressed]
+      - button "خدمة" [disabled]
+      - text: الوصف
+      - textbox "الوصف"
+      - text: القماش القماش
+      - button "بدون قماش من المخزون"
+      - text: الأمتار
+      - spinbutton "الأمتار" [disabled]
+      - text: الكمية
+      - spinbutton "الكمية": "1"
+      - text: سعر القطعة
+      - spinbutton "سعر القطعة": "0"
+      - text: خصم الكمية ٪
+      - spinbutton "خصم الكمية ٪"
+  - button "سطر جديد"
+  - paragraph: الإجمالي 0.00
+  - paragraph: العربون 30٪ 0.00
+  - text: ملاحظات للعميل
+  - textbox "ملاحظات للعميل"
+  - button "احفظ" [disabled]
+  - button "أرسل للعميل بالواتساب" [disabled]
+  - button "اطبع (PDF)" [disabled]

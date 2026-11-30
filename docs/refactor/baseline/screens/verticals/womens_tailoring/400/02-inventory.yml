@@ -1,0 +1,86 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "مشغل الاختبار النسائي" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م مشغل الاختبار النسائي نشط
+  - button "قائمة الحساب"
+- main:
+  - heading "إدارة المخزون" [level=2]
+  - paragraph: لوحة التحكم الرئيسية للمخزون والمنتجات
+  - button "نقل مخزون / تحويل"
+  - button "استيراد منتجات"
+  - button "إضافة منتج"
+  - button "قائمة المنتجات (المخزون)"
+  - button "تحويلات المخزون"
+  - button "تقارير المخزون"
+  - button "جرد المخزون"
+  - paragraph: إجمالي المنتجات
+  - paragraph: "3"
+  - paragraph: المستودعات
+  - paragraph: "0"
+  - paragraph: الفروع
+  - paragraph: "1"
+  - paragraph: نواقص المخزون
+  - paragraph: "1"
+  - textbox "البحث في المخزون (بالاسم أو الباركود)..."
+  - button "إدخال صوتي"
+  - button "كافة التصنيفات"
+  - 'button "تنبيه: نواقص المخزون يوجد 1 أصناف بحد النواقص - انقر للتصفية"':
+    - 'heading "تنبيه: نواقص المخزون" [level=4]'
+    - paragraph: يوجد 1 أصناف بحد النواقص - انقر للتصفية
+  - button "تحديد الكل"
+  - checkbox "اختر..."
+  - paragraph: شيفون الاختبار
+  - paragraph: "SKU: GV-womens_tailoring-L"
+  - text: مستوى المخزون
+  - paragraph: 50 متر
+  - text: سعر البيع
+  - paragraph: "30.00"
+  - text: الظهور في POS ظاهر
+  - button
+  - button "الإجراءات"
+  - checkbox "اختر..."
+  - paragraph: رسوم استعجال
+  - paragraph: "SKU: GOLD-URG"
+  - text: مستوى المخزون
+  - paragraph: 0 قطعة
+  - text: سعر البيع
+  - paragraph: "50.00"
+  - text: الظهور في POS ظاهر
+  - button
+  - button "الإجراءات"
+  - checkbox "اختر..."
+  - paragraph: عباية جاهزة الاختبار
+  - paragraph: "SKU: GV-womens_tailoring-P"
+  - text: مستوى المخزون
+  - paragraph: 4 قطعة
+  - text: سعر البيع
+  - paragraph: "250.00"
+  - text: الظهور في POS ظاهر
+  - button
+  - button "الإجراءات"

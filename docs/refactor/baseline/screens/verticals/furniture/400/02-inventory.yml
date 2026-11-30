@@ -1,0 +1,75 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل تنجيد الاختبار" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "عروض الأسعار":
+      - /url: /quotes
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م محل تنجيد الاختبار نشط
+  - button "قائمة الحساب"
+- main:
+  - heading "إدارة المخزون" [level=2]
+  - paragraph: لوحة التحكم الرئيسية للمخزون والمنتجات
+  - button "نقل مخزون / تحويل"
+  - button "استيراد منتجات"
+  - button "إضافة منتج"
+  - button "قائمة المنتجات (المخزون)"
+  - button "تحويلات المخزون"
+  - button "تقارير المخزون"
+  - button "جرد المخزون"
+  - paragraph: إجمالي المنتجات
+  - paragraph: "2"
+  - paragraph: المستودعات
+  - paragraph: "0"
+  - paragraph: الفروع
+  - paragraph: "1"
+  - paragraph: نواقص المخزون
+  - paragraph: "0"
+  - textbox "البحث في المخزون (بالاسم أو الباركود)..."
+  - button "إدخال صوتي"
+  - button "كافة التصنيفات"
+  - button "تحديد الكل"
+  - checkbox "اختر..."
+  - paragraph: إسفنج الاختبار
+  - paragraph: "SKU: GV-furniture-P"
+  - text: مستوى المخزون
+  - paragraph: 19 قطعة
+  - text: سعر البيع
+  - paragraph: "60.00"
+  - text: الظهور في POS ظاهر
+  - button
+  - button "الإجراءات"
+  - checkbox "اختر..."
+  - paragraph: قماش تنجيد الاختبار
+  - paragraph: "SKU: GV-furniture-L"
+  - text: مستوى المخزون
+  - paragraph: 80 متر
+  - text: سعر البيع
+  - paragraph: "45.00"
+  - text: الظهور في POS ظاهر
+  - button
+  - button "الإجراءات"

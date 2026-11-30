@@ -1,0 +1,120 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل الاختبار الآلي" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م محل الاختبار الآلي نشط صاحب المحل مدير
+  - button "قائمة الحساب"
+- status:
+  - text: تنتهي الفترة التجريبية خلال 6 يوم.
+  - link "جدّد الآن":
+    - /url: /settings?tab=billing
+- main:
+  - heading "العملاء" [level=2]
+  - paragraph: إدارة بيانات العملاء وقياساتهم
+  - button "تصدير قائمة العملاء إلى ملف إكسل"
+  - button "استيراد Excel"
+  - button "إضافة عميل جديد"
+  - textbox "ابحث باسم العميل، رقم الهاتف، اسم الشركة، المدينة..."
+  - button "إدخال صوتي"
+  - button "فلاتر متقدمة"
+  - button "الأحدث تسجيلاً"
+  - button "الكل 1"
+  - button "بقياسات"
+  - button "أفراد B2C"
+  - button "شركات B2B"
+  - button "أضيف حديثاً"
+  - button "بيانات تجريبية"
+  - text: إجمالي العملاء 1 نتائج التصفية 1 عليهم مديونيات 1 أرصدة دائنة 0
+  - button "تحديد العميل"
+  - text: عا
+  - heading "عميل الاختبار" [level=3]
+  - text: "#01"
+  - button "الإجراءات"
+  - text: رقم الهاتف
+  - link "0501111111":
+    - /url: tel:0501111111
+  - text: "عدد الطلبات 4 إجمالي الشراء 862.50 الرصيد المالي مدين: 762.50"
+  - dialog:
+    - heading "عميل الاختبار" [level=2]
+    - paragraph: "0501111111"
+    - button "إغلاق"
+    - button "القياسات الحالية":
+      - heading "القياسات الحالية" [level=3]
+    - paragraph: الطول
+    - paragraph: 57إنش
+    - paragraph: الكتف
+    - paragraph: 18إنش
+    - paragraph: طول الكم سادة
+    - paragraph: 24 ½إنش
+    - paragraph: وسع الصدر
+    - paragraph: 41إنش
+    - paragraph: وسع الرقبة سادة
+    - paragraph: 15 ¾إنش
+    - paragraph: "مقاسات غير معبّاة: وسع اليد، وسط الكم، طول الكبك، وسع أسفل، طول الكم كبك، المفصل، كفة الكم سادة، عرض الكبك، وسع الوسط، كفة أسفل، وسع الرقبة قلاب"
+    - button "مخطط التفصيل البصري":
+      - heading "مخطط التفصيل البصري" [level=3]
+    - paragraph: الياقة
+    - paragraph: كلاسيك
+    - paragraph: نوع القبة
+    - paragraph: الكبك
+    - paragraph: غير محدد
+    - paragraph: نهاية الكم
+    - paragraph: الجيب
+    - paragraph: مخفي
+    - paragraph: نوع الجيب
+    - paragraph: الصدر
+    - paragraph: غير محدد
+    - paragraph: شكل الصدر
+    - paragraph: الكتف
+    - paragraph: غير محدد
+    - paragraph: قصة الكتف
+    - button "المخطط الهندسي للثوب":
+      - heading "المخطط الهندسي للثوب" [level=3]
+    - img:
+      - button "الكتف"
+      - button "وسع الرقبة سادة / وسع الرقبة قلاب"
+      - button "وسع الصدر"
+      - button "وسع الوسط"
+      - button "وسع أسفل"
+      - button "كفة أسفل"
+      - button "طول الكم سادة / طول الكم كبك"
+      - button "المفصل"
+      - button "طول الكبك / كفة الكم سادة"
+      - button "عرض الكبك"
+      - button "وسط الكم"
+      - button "وسع اليد"
+      - button "الطول"
+      - text: ⁦57⁩ ⁦18⁩ ⁦24 ½⁩ ⁦41⁩ ⁦15 ¾⁩
+    - link "Powered By Seen":
+      - /url: "#"
+    - button "تفضيلات التصميم":
+      - heading "تفضيلات التصميم" [level=3]
+    - button "سجل الطلبات":
+      - heading "سجل الطلبات" [level=3]
+    - button "تعديل البيانات"
+    - button "إنشاء طلب جديد"

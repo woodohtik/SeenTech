@@ -1,0 +1,103 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل الاختبار الآلي" [level=1]
+- complementary:
+  - button "طي القائمة الجانبية" [expanded]
+  - img "Seen Logo"
+  - button "صاحب المحل مدير"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- status:
+  - text: تنتهي الفترة التجريبية خلال 6 يوم.
+  - link "جدّد الآن":
+    - /url: /settings?tab=billing
+- main:
+  - heading "الإعدادات" [level=2]
+  - paragraph: تخصيص تجربة متجرك وإدارة اشتراكك
+  - button "الملف الشخصي"
+  - button "الإعدادات الضريبية"
+  - button "ربط زاتكا"
+  - button "فئات المخزون والموردين"
+  - button "الفروع والمواقع"
+  - button "المظهر والسمات"
+  - button "تخطيط الفاتورة"
+  - button "إعدادات الطابعة"
+  - button "التنبيهات"
+  - button "تكامل واتساب"
+  - button "طاقم الموظفين"
+  - button "الاشتراك والمدفوعات"
+  - button "إدارة البيانات"
+  - main:
+    - heading "إدارة الموظفين" [level=2]
+    - paragraph: قم بإضافة الموظفين وتعيين الفروع والأدوار الوظيفية لهم في النظام.
+    - button "القائمة"
+    - button "الصلاحيات"
+    - button "نشاط الموظفين"
+    - button "إضافة موظف"
+    - textbox "بحث في الموظفين..."
+    - button "جميع الأدوار"
+    - button "جميع الفروع"
+    - button "جميع الحالات"
+    - text: ص
+    - heading "صاحب المحل" [level=3]
+    - text: صاحب العمل (Owner) owner@golden.test الفرع الرئيسي نشط
+    - button "الإجراءات"
+    - text: ا
+    - heading "الكاشير" [level=3]
+    - text: الكاشير (Cashier) cashier@golden.test الفرع الرئيسي نشط
+    - button "الإجراءات"
+    - text: ا
+    - heading "الخياط" [level=3]
+    - text: الخياط / الفني (Tailor) tailor@golden.test الفرع الرئيسي نشط
+    - button "الإجراءات"
+    - text: خ
+    - heading "خياط جديد" [level=3]
+    - text: الخياط / الفني (Tailor) new.tailor@golden.test 0500000009 الفرع الرئيسي نشط
+    - button "الإجراءات"
+    - text: خ
+    - heading "خياط بالرمز" [level=3]
+    - text: الخياط / الفني (Tailor) 0500000007 الفرع الرئيسي 4826 نشط
+    - button "الإجراءات"
+    - dialog "إضافة موظف جديد":
+      - heading "إضافة موظف جديد" [level=2]
+      - button "إغلاق"
+      - text: الاسم الكامل
+      - textbox "الاسم الكامل"
+      - button "إدخال صوتي"
+      - text: الدور الوظيفي
+      - button "اختر الدور..."
+      - text: الفرع
+      - button "اختر الفرع..."
+      - text: البريد الإلكتروني (إجباري)
+      - textbox "البريد الإلكتروني (إجباري)":
+        - /placeholder: user@example.com
+      - text: كلمة المرور (إجباري)
+      - textbox "كلمة المرور (إجباري)":
+        - /placeholder: ••••••••
+      - button "إظهار كلمة المرور"
+      - text: رقم الهاتف
+      - textbox "رقم الهاتف":
+        - /placeholder: "+966500000000"
+      - text: تعيين رمز دخول سريع للموظف
+      - switch
+      - button "تأكيد الإضافة"
+  - paragraph: "رقم النسخة: c37c5a5-202611291142"

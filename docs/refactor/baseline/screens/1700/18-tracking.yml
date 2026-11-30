@@ -1,0 +1,23 @@
+- group "Language / اللغة / زبان":
+  - button "العربية" [pressed]
+  - button "English"
+  - button "اردو"
+- text: سِين تتبّع طلبك
+- heading "محل الاختبار الآلي" [level=2]
+- paragraph: "طلب رقم #7"
+- list:
+  - listitem: تم استلام الطلب
+  - listitem: قص القماش
+  - listitem: قيد الخياطة
+  - listitem: التجهيز والتغليف
+  - listitem: جاهز للاستلام
+- paragraph: متبقّي 9 أيام للتسليم
+- paragraph: "موعد التسليم: الثلاثاء، 8 ديسمبر"
+- paragraph: "المبلغ المتبقي: 65 ر.س"
+- link "اتصل بالمحل":
+  - /url: tel:0110000000
+- link "موقع المحل":
+  - /url: https://www.google.com/maps/search/?api=1&query=%D8%AD%D9%8A%20%D8%A7%D9%84%D9%86%D8%AE%D9%8A%D9%84%D8%8C%20%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6
+- paragraph: حي النخيل، الرياض
+- button "فعّل إشعارات حالة الطلب"
+- text: مدعوم بنظام «سين» لإدارة محلات التفصيل

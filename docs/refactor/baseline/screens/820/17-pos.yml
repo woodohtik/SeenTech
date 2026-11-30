@@ -1,0 +1,51 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل الاختبار الآلي" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م محل الاختبار الآلي نشط صاحب المحل مدير
+  - button "قائمة الحساب"
+- status:
+  - text: تنتهي الفترة التجريبية خلال 6 يوم.
+  - link "جدّد الآن":
+    - /url: /settings?tab=billing
+- main:
+  - heading "لوحة عمليات المبيعات" [level=2]
+  - button "نقطة البيع (POS)"
+  - button "المرتجعات"
+  - button "الورديات"
+  - button "بيع جديد"
+  - button "سجل المبيعات"
+  - button "الإشعارات الدائنة"
+  - dialog "فتح وردية جديدة":
+    - heading "فتح وردية جديدة" [level=2]
+    - paragraph: يجب تسجيل الرصيد الافتتاحي للبدء في عمليات المبيعات
+    - text: "الموظف الحالي: صاحب المحل وقت البدء: 29‏/11‏/2026، 11:59 ص رصيد الصندوق الافتتاحي (كاش)"
+    - spinbutton "0"
+    - text: ﷼
+    - paragraph: "* يمكنك إبقاء القيمة 0 إذا كان الدرج فارغاً تماماً في بداية الوردية."
+    - button "تأكيد وفتح الوردية"

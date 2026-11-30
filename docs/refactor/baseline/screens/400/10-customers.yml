@@ -1,0 +1,61 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل الاختبار الآلي" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م محل الاختبار الآلي نشط
+  - button "قائمة الحساب"
+- status:
+  - text: تنتهي الفترة التجريبية خلال 6 يوم.
+  - link "جدّد الآن":
+    - /url: /settings?tab=billing
+- main:
+  - heading "العملاء" [level=2]
+  - paragraph: إدارة بيانات العملاء وقياساتهم
+  - button "تصدير قائمة العملاء إلى ملف إكسل"
+  - button "استيراد قائمة عملاء من ملف إكسل"
+  - button "إضافة عميل جديد"
+  - textbox "ابحث باسم العميل، رقم الهاتف، اسم الشركة، المدينة..."
+  - button "إدخال صوتي"
+  - button "فلاتر متقدمة"
+  - button "الأحدث تسجيلاً"
+  - button "الكل 1"
+  - button "بقياسات"
+  - button "أفراد B2C"
+  - button "شركات B2B"
+  - button "أضيف حديثاً"
+  - button "بيانات تجريبية"
+  - text: إجمالي العملاء 1 نتائج التصفية 1 عليهم مديونيات 1 أرصدة دائنة 0
+  - button "تحديد العميل"
+  - text: عا
+  - heading "عميل الاختبار" [level=3]
+  - text: "#01"
+  - button "الإجراءات"
+  - text: رقم الهاتف
+  - link "0501111111":
+    - /url: tel:0501111111
+  - text: "عدد الطلبات 4 إجمالي الشراء 862.50 الرصيد المالي مدين: 762.50"

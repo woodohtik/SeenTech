@@ -1,17 +1,11 @@
-import { StarterKitSetting } from './settings/StarterKitSetting';
-import { SizeSettingsSetting } from './settings/SizeSettingsSetting';
-import { CurtainHemsSetting } from './settings/CurtainHemsSetting';
-import { GarmentFabricDefaultsSetting } from './settings/GarmentFabricDefaultsSetting';
-import { PosLengthStepSetting } from './settings/PosLengthStepSetting';
 import { SmartSelect } from './ui/SmartSelect';
 import React, { useState, useEffect, useRef } from 'react';
 import BuildStamp from './BuildStamp';
-import { FormGrid } from './ui/FormGrid';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatSaudiPhone } from '../utils/phoneUtils';
-import { Store, MapPin, Phone, Globe, Bell, Shield, CreditCard, MessageSquare, CheckCircle2, AlertCircle, AlertTriangle, ChevronRight, ExternalLink, Zap, Upload, X as CloseIcon, Database, Trash2, ShieldCheck, Palette, FileText, HelpCircle, Layout, Mail, Printer, Hash, Search } from 'lucide-react';
+import { Store, MapPin, Globe, Bell, Shield, CreditCard, MessageSquare, CheckCircle2, AlertCircle, AlertTriangle, ChevronRight, ExternalLink, Zap, X as CloseIcon, Database, Trash2, ShieldCheck, Palette, FileText, Layout, Printer, Hash, Search } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { resolveTaxSettings } from '../utils/taxSettings';
 import { handleError, OperationType } from '../lib/appErrors';
@@ -26,7 +20,6 @@ import { settingsSchema } from '../lib/validations';
 import Header from './Header';
 import { useStaff } from '../contexts/StaffContext';
 import { usePermissions } from '../hooks/usePermissions';
-import ThemeSwitcher from './ThemeSwitcher';
 import { IconInput } from './ui/IconInput';
 import LocationPickerModal from './ui/LocationPickerModal';
 
@@ -52,6 +45,10 @@ import { DEFAULT_FABRIC_ESTIMATE_SETTINGS, normalizeFabricEstimateSettings } fro
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
 import { measurementSetFor } from '../constants/measurementFields';
 import { explainOr } from '../lib/userFacingError';
+import SettingsNotificationsTab from './settings/tabs/SettingsNotificationsTab';
+import SettingsTaxTab from './settings/tabs/SettingsTaxTab';
+import SettingsAppearanceTab from './settings/tabs/SettingsAppearanceTab';
+import SettingsProfileTab from './settings/tabs/SettingsProfileTab';
 // P6 (SECURITY-11): the owner sees every support session in the shop.
 const TenantSupportHistory = React.lazy(() => import('./TenantSupportHistory'));
 
@@ -649,272 +646,28 @@ export default function Settings({ tenantId }: SettingsProps) {
               className="w-full"
             >
               {activeTab === 'profile' && (
-                <form onSubmit={handleSubmit(onSave)} className="bg-surface p-4 main-640:p-6 main-900:p-8 rounded-2xl main-900:rounded-3xl border border-border shadow-xl shadow-brand/5 space-y-6 main-900:space-y-8 w-full">
-                  <div className="flex flex-col main-640:flex-row items-center main-640:items-start gap-5 main-900:gap-8 border-b border-border pb-6">
-                    <div className="relative group shrink-0">
-                      <div className="w-28 h-28 main-640:w-36 main-640:h-36 bg-surface-muted rounded-2xl main-640:rounded-3xl border-2 border-dashed border-border flex items-center justify-center overflow-hidden transition-all group-hover:border-brand/40 group-hover:bg-brand/5">
-                        {logoPreview ? (
-                          <img src={logoPreview} alt="Logo" className="w-full h-full object-cover" />
-                        ) : (
-                          <Store size={40} className="text-content-muted/30" />
-                        )}
-                      </div>
-                      <label className="absolute -bottom-2 -right-2 p-3 bg-brand text-white rounded-xl shadow-xl cursor-pointer hover:bg-brand/90 transition-all hover:scale-110 active:scale-95">
-                        <Upload size={18} />
-                        <input type="file" className="hidden" accept="image/*" onChange={handleLogoChange} />
-                      </label>
-                      {logoPreview && (
-                        <button
-                          type="button"
-                          onClick={() => { setLogoPreview(null); setValue('logoUrl', ''); }}
-                          aria-label={t('common.delete')}
-                          className="absolute -top-2 -right-2 min-w-[40px] min-h-[40px] flex items-center justify-center bg-danger text-white rounded-lg shadow-xl hover:bg-danger/90 transition-all hover:scale-110"
-                        >
-                          <CloseIcon size={16} />
-                        </button>
-                      )}
-                    </div>
-                    <div className={cn("text-center py-1 space-y-1.5 flex-1", isRtl ? "main-640:text-right" : "main-640:text-left")}>
-                      <h3 className="text-xl main-640:text-2xl font-black text-content">{t('settings_page.profile.store_identity', 'هوية المتجر')}</h3>
-                      <p className="text-sm text-content-muted font-medium leading-relaxed max-w-sm">
-                        {t('settings_page.profile.store_identity_desc', 'قم بتحميل شعار متجرك وتعديل المعلومات الأساسية التي تظهر لعملائك في النظام وعلى الفواتير الضريبية.')}
-                      </p>
-                      <div className="flex flex-wrap justify-center main-640:justify-start gap-2 pt-1">
-                         {/* Was two fixed English tags ("Base64 Support", "Bilingual Print"); the first meant nothing to a shop (ux-ui-audit B5). */}
-                         <span className="px-2.5 py-0.5 bg-surface rounded-full text-sm font-bold text-brand border border-brand/20">{t('settings_page.profile.bilingual_print')}</span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* The shop profile: one column, two from 640px of the FORM's width (FormGrid). */}
-                  <FormGrid columns={2}>
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between px-1">
-                        <label htmlFor="settings-profile-store-name" className="text-sm font-black text-content-muted">{t('settings_page.profile.store_name', 'اسم المنشأة التجاري')} <span className="text-danger">*</span></label>
-                        <HelpCircle size={14} className="text-content-muted/80 cursor-help" />
-                      </div>
-                      <IconInput id="settings-profile-store-name" 
-                        type="text" 
-                        {...register('name')}
-                        startIcon={Store}
-                        error={errors.name?.message}
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between px-1">
-                        <label htmlFor="settings-profile-phone" className="text-sm font-black text-content-muted">{t('settings_page.profile.phone', 'رقم التواصل الموحد')}</label>
-                        <HelpCircle size={14} className="text-content-muted/80 cursor-help" />
-                      </div>
-                      {/* A phone number reads left to right (+966... was shown reversed); the phone keypad on mobiles. */}
-                      <IconInput id="settings-profile-phone"
-                        type="tel"
-                        inputMode="tel"
-                        dir="ltr"
-                        autoComplete="tel"
-                        {...register('phone')}
-                        placeholder="05XXXXXXXX / 9200XXXXX"
-                        startIcon={Phone}
-                        error={errors.phone?.message}
-                      />
-                    </div>
-                    <div className="main-640:col-span-2 space-y-1.5">
-                      <div className="flex flex-wrap items-center justify-between gap-1 px-1">
-                        <label htmlFor="settings-profile-email-protected" className="text-sm font-black text-content-muted">{t('settings_page.profile.email_protected', 'البريد الإلكتروني (غير قابل للتعديل)')}</label>
-                        <span className="text-sm text-content-muted font-black bg-surface-muted rounded px-2 py-0.5 select-none shrink-0" dir={isRtl ? "rtl" : "ltr"}>{t('settings_page.profile.official_protected', 'رسمي ومحمي')}</span>
-                      </div>
-                      <IconInput id="settings-profile-email-protected"
-                        type="email"
-                        value={userEmail || ''}
-                        readOnly
-                        disabled
-                        startIcon={Mail}
-                        placeholder={t('settings_page.profile.no_email', 'لا يوجد بريد إلكتروني')}
-                      />
-                    </div>
-                    <div className="main-640:col-span-2 space-y-1.5">
-                      <div className="flex items-center justify-between px-1">
-                        <label htmlFor="settings-profile-address" className="text-sm font-black text-content-muted">{t('settings_page.profile.address', 'العنوان التفصيلي')} <span className="text-danger">*</span></label>
-                        <HelpCircle size={14} className="text-content-muted/80 cursor-help" />
-                      </div>
-                      <IconInput id="settings-profile-address"
-                        type="text"
-                        {...register('address')}
-                        placeholder={t('settings_page.profile.address_placeholder', 'الحي، الشارع، رقم المبنى')}
-                        startIcon={MapPin}
-                        error={errors.address?.message}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setIsLocationPickerOpen(true)}
-                        className="text-sm font-bold text-brand hover:text-brand/80 transition-colors flex items-center gap-1.5 px-1 min-h-11 -my-3"
-                      >
-                        <MapPin size={13} />
-                        {t('settings_page.profile.pick_on_map', 'تحديد على الخريطة')}
-                      </button>
-                    </div>
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between px-1">
-                        <label htmlFor="settings-profile-city" className="text-sm font-black text-content-muted">{t('settings_page.profile.city', 'المدينة')}</label>
-                        <HelpCircle size={14} className="text-content-muted/80 cursor-help" />
-                      </div>
-                      <IconInput id="settings-profile-city"
-                        type="text"
-                        {...register('city')}
-                        startIcon={MapPin}
-                        error={errors.city?.message}
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between px-1">
-                        <label htmlFor="settings-profile-postal-code" className="text-sm font-black text-content-muted">{t('settings_page.profile.postal_code', 'الرمز البريدي')}</label>
-                        <HelpCircle size={14} className="text-content-muted/80 cursor-help" />
-                      </div>
-                      <IconInput id="settings-profile-postal-code"
-                        type="text"
-                        {...register('postalCode')}
-                        startIcon={Hash}
-                        error={errors.postalCode?.message}
-                        dir="ltr"
-                      />
-                    </div>
-                    <div className="main-640:col-span-2 space-y-1.5">
-                      <div className="flex items-center justify-between px-1">
-                        <label htmlFor="settings-profile-commercial-register" className="text-sm font-black text-content-muted">{t('settings_page.profile.commercial_register', 'رقم السجل التجاري (CR)')} <span className="text-danger">*</span></label>
-                        <HelpCircle size={14} className="text-content-muted/80 cursor-help" />
-                      </div>
-                      <IconInput id="settings-profile-commercial-register"
-                        type="text"
-                        {...register('commercialRegister')}
-                        startIcon={FileText}
-                        error={errors.commercialRegister?.message}
-                        placeholder="1234567890"
-                        maxLength={10}
-                        dir="ltr"
-                      />
-                    </div>
-                    {/* Only for an activity that takes body measurements (Phase 6). */}
-                    {hasBodyMeasurements && (
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between px-1">
-                        <label className="text-sm font-black text-content-muted">{t('settings_page.profile.measurement_unit', 'وحدة القياس الافتراضية للمقاسات')}</label>
-                        <HelpCircle size={14} className="text-content-muted/80 cursor-help" />
-                      </div>
-                      <select
-                        {...register('measurementUnit')}
-                        className="w-full h-11 px-3 rounded-xl border border-border bg-surface text-sm font-bold text-content focus:outline-none focus:ring-2 focus:ring-brand/30"
-                      >
-                        <option value="cm">{t('measurements.unit_cm', 'سم')}</option>
-                        <option value="inch">{t('measurements.unit_inch', 'إنش')}</option>
-                      </select>
-                    </div>
-                    )}
-                  </FormGrid>
-
-                  {/* The fabric estimate is the thobe formula: only for an activity that uses it (Phase 6). */}
-                  {/* A shop that sells by length sets its POS ± step (seen-open-verticals-task.md, wave 1). */}
-                  {verticalCapabilities.sells_by_length && (
-                    <div className="pt-5 border-t border-border">
-                      <PosLengthStepSetting tenantId={tenantId} />
-                    </div>
-                  )}
-
-                  {/* The vertical's starter kit (seen-open-verticals-task.md, phase 5). */}
-                  {verticalKey && verticalKey !== 'mens_tailoring' && (
-                    <div className="pt-5 border-t border-border">
-                      <StarterKitSetting vertical={verticalKey} />
-                    </div>
-                  )}
-
-                  {/* The shop's sizes for the size matrix (seen-open-verticals-task.md, wave 3). */}
-                  {verticalKey === 'specialty_clothing' && (
-                    <div className="pt-5 border-t border-border">
-                      <SizeSettingsSetting tenantId={tenantId} />
-                    </div>
-                  )}
-
-                  {/* The curtain calculator's hems (seen-open-verticals-task.md, wave 2). */}
-                  {verticalKey === 'furniture' && (
-                    <div className="pt-5 border-t border-border">
-                      <CurtainHemsSetting tenantId={tenantId} />
-                    </div>
-                  )}
-
-                  {/* A garment's default fabric, set by the shop (seen-open-verticals-task.md, wave 1). */}
-                  {!estimatesFabric && (verticalCapabilities.body_measurements || verticalCapabilities.order_dimensions) && (
-                    <div className="pt-5 border-t border-border">
-                      <GarmentFabricDefaultsSetting tenantId={tenantId} />
-                    </div>
-                  )}
-
-                  {estimatesFabric && (
-                  <div className="pt-5 border-t border-border space-y-3">
-                    <div className="px-1">
-                      <h4 className="text-sm font-black text-content">{t('settings_page.fabric_estimate.title')}</h4>
-                      <p className="text-sm text-content-muted font-bold mt-1">{t('settings_page.fabric_estimate.desc')}</p>
-                    </div>
-                    <div className="grid grid-cols-1 main-640:grid-cols-3 gap-4">
-                      {([
-                        ['wasteCm', 'settings_page.fabric_estimate.waste_cm'],
-                        ['defaultWidthCm', 'settings_page.fabric_estimate.default_width_cm'],
-                        ['narrowWidthCm', 'settings_page.fabric_estimate.narrow_width_cm'],
-                      ] as const).map(([field, labelKey]) => (
-                        // One row for the labels, one for the inputs (subgrid): a wrapped label no longer drops its input.
-                        <div key={field} className="grid grid-rows-subgrid row-span-2 gap-y-1.5">
-                          <label htmlFor={`fabric-estimate-${field}`} className="block px-1 text-sm font-black text-content-muted">
-                            {t(labelKey)}
-                          </label>
-                          <input
-                            id={`fabric-estimate-${field}`}
-                            type="number"
-                            step="any"
-                            min="0"
-                            inputMode="decimal"
-                            dir="ltr"
-                            aria-invalid={!!(errors as any).fabricEstimate?.[field]}
-                            {...register(`fabricEstimate.${field}` as const)}
-                            className={cn(
-                              "w-full h-12 px-3 rounded-xl border border-border bg-surface text-sm font-bold text-content focus:outline-none focus:ring-2 focus:ring-brand/30",
-                              (errors as any).fabricEstimate?.[field] && "border-danger ring-2 ring-danger/30"
-                            )}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  )}
-
-                  <div className="pt-5 border-t border-border flex flex-col main-640:flex-row justify-end items-stretch main-640:items-center gap-3 w-full">
-                    {saveSuccess && (
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.9 }}
-                        className="flex items-center gap-2 px-3.5 py-2 bg-[var(--seen-success-bg)] text-success border border-success/20 rounded-xl text-sm font-bold"
-                      >
-                        <CheckCircle2 size={16} />
-                        <span>{t('settings_page.profile.save_success', 'تم حفظ البيانات بنجاح')}</span>
-                      </motion.div>
-                    )}
-                    <p className={cn("text-sm text-content-muted font-bold hidden main-720:block", isRtl ? "text-right" : "text-left")}>{t('settings_page.profile.save_notice', 'يتم حفظ هذه البيانات تلقائياً وتنعكس على جميع فروع المتجر')}</p>
-                    {canEdit && (
-                      <button 
-                        type="submit"
-                        disabled={isSubmitting}
-                        className={cn(
-                          "px-6 main-640:px-8 py-3 rounded-xl font-black transition-all shadow-lg disabled:opacity-50 hover:scale-102 active:scale-98 flex items-center justify-center gap-2 text-white cursor-pointer text-sm",
-                          saveSuccess ? "bg-success shadow-success/20" : "bg-brand hover:bg-brand/90 shadow-brand/20"
-                        )}
-                      >
-                        {isSubmitting ? (
-                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        ) : saveSuccess ? (
-                          <CheckCircle2 size={18} />
-                        ) : null}
-                        <span>{isSubmitting ? t('settings_page.profile.saving', 'جاري الحفظ...') : saveSuccess ? t('settings_page.profile.save_success', 'تم الحفظ بنجاح') : t('settings_page.profile.save_store', 'حفظ إعدادات المنشأة')}</span>
-                      </button>
-                    )}
-                  </div>
-                </form>
+                <SettingsProfileTab
+                  handleSubmit={handleSubmit}
+                  onSave={onSave}
+                  logoPreview={logoPreview}
+                  handleLogoChange={handleLogoChange}
+                  setLogoPreview={setLogoPreview}
+                  setValue={setValue}
+                  t={t}
+                  isRtl={isRtl}
+                  register={register}
+                  errors={errors}
+                  userEmail={userEmail}
+                  setIsLocationPickerOpen={setIsLocationPickerOpen}
+                  hasBodyMeasurements={hasBodyMeasurements}
+                  verticalCapabilities={verticalCapabilities}
+                  tenantId={tenantId}
+                  verticalKey={verticalKey}
+                  estimatesFabric={estimatesFabric}
+                  saveSuccess={saveSuccess}
+                  canEdit={canEdit}
+                  isSubmitting={isSubmitting}
+                />
               )}
 
               {activeTab === 'branches' && hasPermission('branches.manage') && (
@@ -936,48 +689,9 @@ export default function Settings({ tenantId }: SettingsProps) {
               )}
 
               {activeTab === 'appearance' && (
-                <div className="bg-surface p-4 main-640:p-6 main-900:p-8 rounded-2xl main-900:rounded-3xl border border-border shadow-xl shadow-brand/5 space-y-6 main-640:space-y-8">
-                  <div className="flex items-center gap-4 border-b border-border pb-6">
-                    <div className="p-3 bg-brand/10 text-brand rounded-2xl shadow-inner shrink-0">
-                      <Palette size={28} />
-                    </div>
-                    <div>
-                      <h3 className="text-xl main-640:text-2xl font-black text-content">{t('settings_page.appearance.title', 'هوية النظام البصرية')}</h3>
-                      <p className="text-sm text-content-muted font-medium mt-0.5">{t('settings_page.appearance.subtitle', 'خصص ألوان الواجهة والخطوط لتناسب العلامة التجارية لمتجرك')}</p>
-                    </div>
-                  </div>
-                  
-                  <div className="grid grid-cols-1 main-720:grid-cols-2 gap-4 main-640:gap-6">
-                    <div className="bg-surface-muted/30 p-4 main-640:p-6 rounded-2xl border border-border space-y-4">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-brand text-white rounded-lg">
-                          <Palette size={18} />
-                        </div>
-                        <h4 className="font-black text-content uppercase text-sm">{t('settings_page.appearance.theme_title', 'ثيم الواجهة (Themes)')}</h4>
-                      </div>
-                      <p className="text-sm text-content-muted font-medium px-1">{t('settings_page.appearance.theme_desc', 'اختر الثيم الذي يرتاح له موظفوك أثناء العمل الطويل على النظام.')}</p>
-                      <ThemeSwitcher />
-                    </div>
-
-                    <div className="bg-surface-muted/30 p-4 main-640:p-6 rounded-2xl border border-border space-y-4">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-brand text-white rounded-lg">
-                          <HelpCircle size={18} />
-                        </div>
-                        <h4 className="font-black text-content uppercase text-sm">{t('settings_page.appearance.tour_title', 'الجولة الإرشادية التفاعلية')}</h4>
-                      </div>
-                      <p className="text-sm text-content-muted font-medium">{t('settings_page.appearance.tour_desc', 'إذا كنت بحاجة لإعادة استكشاف وظائف النظام وتدريب الموظفين الجدد، يمكنك إعادة تشغيل الجولة الإرشادية في أي وقت.')}</p>
-                      <button
-                        type="button"
-                        onClick={() => window.dispatchEvent(new CustomEvent('start_onboarding_tour'))}
-                        className="w-full bg-brand text-white font-black py-3 px-5 rounded-xl shadow-lg shadow-brand/20 hover:bg-brand/90 active:scale-95 transition-all flex items-center justify-center gap-2 text-sm cursor-pointer"
-                      >
-                        <HelpCircle size={18} />
-                        <span>{t('settings_page.appearance.restart_tour', 'إعادة تشغيل الجولة الإرشادية')}</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                <SettingsAppearanceTab
+                  t={t}
+                />
               )}
 
               {activeTab === 'invoice' && (
@@ -985,167 +699,20 @@ export default function Settings({ tenantId }: SettingsProps) {
               )}
 
               {activeTab === 'tax' && hasPermission('settings.tax') && (
-                <form onSubmit={handleSubmit(onSave)} className="bg-surface p-4 main-640:p-6 main-900:p-8 rounded-2xl main-900:rounded-3xl border border-border shadow-xl shadow-brand/5 space-y-6 w-full">
-                  <div className={cn("flex flex-col main-640:flex-row items-center main-640:items-start gap-4 border-b border-border pb-6 text-center", isRtl ? "main-640:text-right" : "main-640:text-left")}>
-                    <div className="p-3 bg-brand/10 text-brand rounded-2xl shadow-inner shrink-0">
-                      <FileText size={28} />
-                    </div>
-                    <div>
-                      <h3 className="text-xl main-640:text-2xl font-black text-content">{t('settings_page.tax.title', 'الامتثال الضريبي')}</h3>
-                      <p className="text-sm text-content-muted font-medium mt-0.5">{t('settings_page.tax.subtitle', 'إدارة معايير هيئة الزكاة والضريبة والجمارك (ZATCA)')}</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-6 w-full">
-                    <label className={cn(
-                      "flex flex-col main-640:flex-row items-stretch main-640:items-center justify-between p-4 main-640:p-6 rounded-2xl border-2 cursor-pointer transition-all gap-4 group",
-                      taxEnabled ? "border-brand bg-brand/5 shadow-md shadow-brand/5" : "border-border hover:border-brand/20 bg-surface-muted/30"
-                    )}>
-                      <div className={cn("max-w-xl", isRtl ? "text-right" : "text-left")}>
-                        <h4 className="text-base main-640:text-lg font-black text-content flex items-center gap-2 main-640:gap-3">
-                          {t('settings_page.tax.enabled', 'وضع الفوترة الإلكترونية المتقدمة')}
-                          {taxEnabled && (
-                            <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="bg-success text-white p-1 rounded-full">
-                              <ShieldCheck size={14} />
-                            </motion.span>
-                          )}
-                        </h4>
-                        <p className="text-sm text-content-muted mt-1.5 font-medium leading-relaxed">{t('settings_page.tax.enabled_desc', 'تفعيل الضريبة يضمن توافق متجرك مع متطلبات المرحلة الثانية من الفوترة الإلكترونية، بما في ذلك التوقيع الرقمي ورمز الاستجابة السريع المحمي.')}</p>
-                      </div>
-                      <div className="relative flex justify-end main-640:justify-start shrink-0">
-                        <input type="checkbox" {...register('taxSettings.enabled')} className="sr-only" />
-                        <div className={cn(
-                          "w-14 h-7.5 rounded-full transition-all relative overflow-hidden",
-                          taxEnabled ? "bg-brand" : "bg-surface-muted"
-                        )}>
-                          <div className={cn(
-                            "absolute top-1 w-5.5 h-5.5 rounded-full bg-white transition-all shadow-md",
-                            taxEnabled ? "left-1" : "right-1 text-content-muted flex items-center justify-center text-sm"
-                          )} />
-                        </div>
-                      </div>
-                    </label>
-
-                    <AnimatePresence>
-                      {taxEnabled && (
-                        <motion.div 
-                          initial={{ opacity: 0, scale: 0.98 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          exit={{ opacity: 0, scale: 0.98 }}
-                          className="grid grid-cols-1 main-640:grid-cols-2 gap-4 main-640:gap-6 bg-surface-muted/30 p-4 main-640:p-6 rounded-2xl border border-border/50"
-                        >
-                          <IconInput
-                            type="text"
-                            maxLength={15}
-                            placeholder={t('common.trn_placeholder')}
-                            required
-                            label={t('settings_page.tax.trn', 'الرقم الضريبي (TRN - 15 خانة)')}
-                            {...register('taxSettings.trn')}
-                            onChange={(e) => {
-                              const val = e.target.value.replace(/\D/g, '').slice(0, 15);
-                              setValue('taxSettings.trn', val, { shouldValidate: true });
-                            }}
-                            className="text-left"
-                            error={errors.taxSettings?.trn?.message}
-                            dir="ltr"
-                          />
-                          <IconInput
-                            type="text"
-                            required
-                            label={t('settings_page.tax.legal_name', 'اسم المكلف القانوني')}
-                            {...register('taxSettings.legalName')}
-                            placeholder={t('settings_page.tax.legal_name_placeholder', 'الاسم المسجل في الشهادة الضريبية')}
-                            error={errors.taxSettings?.legalName?.message}
-                          />
-                          <div className="space-y-1.5 main-640:col-span-2">
-                             <div className="flex flex-wrap items-center justify-between gap-1.5 px-1">
-                                <label htmlFor="settings-tax-vat-rate" className="text-sm font-black text-content-muted">{t('settings_page.tax.vat_rate', 'نسبة الضريبة القياسية')}</label>
-                                <span className="text-sm font-black text-brand bg-brand/10 px-2 py-0.5 rounded-full shrink-0">{t('settings_page.tax.saudi_vat_note', 'المملكة العربية السعودية: 15%')}</span>
-                             </div>
-                            <IconInput id="settings-tax-vat-rate"
-                              type="number"
-                              {...register('taxSettings.vatRate')}
-                              endIcon={<span className="font-black text-content-muted">%</span>}
-                              error={errors.taxSettings?.vatRate?.message}
-                              min="0.01" max="100" step="any"
-                            />
-                            <p className="text-sm text-content-muted font-bold px-1">{t('settings_page.tax.vat_rate_hint')}</p>
-                          </div>
-
-                          <div className="space-y-3 main-640:col-span-2 border-t border-border/50 pt-4">
-                            <label className="text-sm font-black text-content-muted px-1">{t('settings_page.tax.calculation_method', 'طريقة احتساب ضريبة الأصناف المخصصة')}</label>
-                            <div className="grid grid-cols-1 main-640:grid-cols-3 gap-3">
-                              {[
-                                { id: 'inclusive', label: t('settings_page.tax.inclusive', 'شامل الضريبة'), desc: t('settings_page.tax.inclusive_desc', 'سعر الصنف شامل لضريبة القيمة المضافة') },
-                                { id: 'exclusive', label: t('settings_page.tax.exclusive', 'غير شامل الضريبة'), desc: t('settings_page.tax.exclusive_desc', 'يتم احتساب الضريبة بشكل إضافي فوق سعر الصنف') },
-                                { id: 'exempt', label: t('settings_page.tax.exempt', 'معفي من الضريبة'), desc: t('settings_page.tax.exempt_desc', 'لا يتم احتساب أي ضريبة على الأصناف المخصصة') }
-                              ].map((option) => (
-                                <div
-                                  key={option.id}
-                                  onClick={() => setValue('taxSettings.tailoringTaxType', option.id as any)}
-                                  className={cn(
-                                    "flex flex-col p-3.5 rounded-xl border-2 cursor-pointer transition-all gap-1",
-                                    isRtl ? "text-right" : "text-left",
-                                    tailoringTaxType === option.id
-                                      ? "border-brand bg-brand/5 shadow-md shadow-brand/5"
-                                      : "border-border hover:border-brand/20 bg-surface"
-                                  )}
-                                >
-                                  <span className="text-sm font-black text-content">{option.label}</span>
-                                  <span className="text-sm text-content-muted font-medium">{option.desc}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-
-                    {/* Overall Form Errors */}
-                    {Object.keys(errors).length > 0 && (
-                      <div className="p-3.5 bg-[var(--seen-danger-bg)] border border-danger/10 rounded-xl flex items-center gap-3 text-danger">
-                        <AlertCircle size={18} className="shrink-0" />
-                        <div className="text-sm font-bold">
-                          {t('settings_page.tax.form_errors', 'يوجد أخطاء في البيانات المدخلة. يرجى التأكد من ملء جميع الحقول المطلوبة (بما في ذلك الاسم والعنوان في تبويب الملف الشخصي).')}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="pt-5 border-t border-border flex flex-col main-640:flex-row justify-end items-stretch main-640:items-center gap-3 w-full">
-                    {saveSuccess && (
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.9 }}
-                        className="flex items-center gap-2 px-3.5 py-2 bg-[var(--seen-success-bg)] text-success border border-success/20 rounded-xl text-sm font-bold"
-                      >
-                        <CheckCircle2 size={16} />
-                        <span>{t('settings_page.tax.save_success', 'تم حفظ البيانات الضريبية بنجاح')}</span>
-                      </motion.div>
-                    )}
-                     <p className={cn("text-sm text-warning font-bold max-w-xs leading-tight hidden main-720:block", isRtl ? "text-right" : "text-left")}>
-                        {t('settings_page.tax.saudi_trn_warning', 'تأكد من صحة الرقم الضريبي؛ أي خطأ قد يؤدي إلى رفض الفاتورة من قبل منصة فاتورة.')}
-                     </p>
-                    {canEdit && (
-                      <button 
-                        type="submit"
-                        disabled={isSubmitting}
-                        className={cn(
-                          "px-6 main-640:px-8 py-3 rounded-xl font-black transition-all shadow-lg disabled:opacity-50 hover:scale-102 active:scale-98 flex items-center justify-center gap-2 text-white cursor-pointer text-sm",
-                          saveSuccess ? "bg-success shadow-success/20" : "bg-brand hover:bg-brand/90 shadow-brand/20"
-                        )}
-                      >
-                        {isSubmitting ? (
-                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        ) : saveSuccess ? (
-                          <CheckCircle2 size={18} />
-                        ) : null}
-                        <span>{isSubmitting ? t('settings_page.tax.syncing', 'جاري المزامنة...') : saveSuccess ? t('settings_page.tax.save_success', 'تم الحفظ بنجاح') : t('settings_page.tax.save_tax', 'حفظ بيانات التكليف')}</span>
-                      </button>
-                    )}
-                  </div>
-                </form>
+                <SettingsTaxTab
+                  handleSubmit={handleSubmit}
+                  onSave={onSave}
+                  isRtl={isRtl}
+                  t={t}
+                  taxEnabled={taxEnabled}
+                  register={register}
+                  setValue={setValue}
+                  errors={errors}
+                  tailoringTaxType={tailoringTaxType}
+                  saveSuccess={saveSuccess}
+                  canEdit={canEdit}
+                  isSubmitting={isSubmitting}
+                />
               )}
 
               {activeTab === 'zatca' && hasPermission('settings.tax') && (
@@ -1172,75 +739,16 @@ export default function Settings({ tenantId }: SettingsProps) {
               )}
 
               {activeTab === 'notifications' && canViewNotifications && (
-                <form onSubmit={handleSubmit(onSave)} className="bg-surface p-5 main-640:p-8 main-720:p-10 rounded-2xl border border-border shadow-xl shadow-brand/5 space-y-6 main-720:space-y-10 w-full">
-                   <div className={cn("flex flex-col main-640:flex-row items-center main-640:items-start gap-4 border-b border-border pb-6 main-640:pb-8 text-center", isRtl ? "main-640:text-right" : "main-640:text-left")}>
-                      <div className="p-4 bg-[var(--seen-warning-bg)] text-warning rounded-2xl shadow-inner">
-                        <Bell size={32} />
-                      </div>
-                      <div>
-                        <h3 className="text-2xl font-black text-content">{t('settings_page.notifications.title', 'إشعارات النظام والبريد')}</h3>
-                        <p className="text-sm text-content-muted font-medium mt-1 uppercase">{t('settings_page.notifications.subtitle', 'تحكم في تنبيهات المتصفح وإشعارات الجوال')}</p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-4 w-full">
-                      {[
-                        { field: 'notificationSettings.lowStock', title: t('settings_page.notifications.low_stock_title', 'تحذيرات المخزون المنخفض'), desc: t('settings_page.notifications.low_stock_desc', 'سيتم تنبيهك عندما تصل كمية أحد أصناف المخزون للحد الأدنى.'), icon: Database, color: 'text-danger' },
-                        { field: 'notificationSettings.newOrder', title: t('settings_page.notifications.new_order_title', 'إشعارات الطلبات الجديدة'), desc: t('settings_page.notifications.new_order_desc', 'إشعار فوري عند قيام أي موظف بإنشاء فاتورة بيع جديدة.'), icon: Store, color: 'text-brand' },
-                        { field: 'notificationSettings.dailyClose', title: t('settings_page.notifications.daily_close_title', 'تقارير الإغلاق اليومية'), desc: t('settings_page.notifications.daily_close_desc', 'ملخص بالأرباح والخسائر والمبيعات فور إغلاق الوردية.'), icon: FileText, color: 'text-success' },
-                        { field: 'notificationSettings.tomorrowDelivery', title: t('settings_page.notifications.tomorrow_delivery_title', 'مواعيد تسليم الغد'), desc: t('settings_page.notifications.tomorrow_delivery_desc', 'تنبيه لقائمة العملاء الذين يجب تسليم طلباتهم في اليوم التالي.'), icon: Bell, color: 'text-warning' },
-                      ].map((item) => (
-                        <label key={item.title} className="flex flex-col main-640:flex-row items-stretch main-640:items-center justify-between p-5 main-640:p-8 bg-surface-muted/30 hover:bg-surface border-2 border-transparent hover:border-border rounded-2xl transition-all group gap-4 cursor-pointer">
-                          <div className={cn("flex flex-col main-640:flex-row items-center main-640:items-start gap-4 text-center", isRtl ? "main-640:text-right" : "main-640:text-left")}>
-                            <div className={cn("p-4 bg-white rounded-2xl shadow-sm transition-transform group-hover:scale-110 shrink-0", item.color)}>
-                              <item.icon size={26} />
-                            </div>
-                            <div className="space-y-1">
-                              <p className="text-lg font-black text-content">{item.title}</p>
-                              <p className="text-sm text-content-muted font-medium leading-relaxed max-w-md">{item.desc}</p>
-                            </div>
-                          </div>
-                          <div className="flex justify-end main-640:justify-start">
-                            <span className="relative inline-flex items-center">
-                              <input type="checkbox" className="sr-only peer" {...register(item.field as any)} />
-                              <div className="w-14 h-7 bg-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:start-[3px] after:bg-white after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand"></div>
-                            </span>
-                          </div>
-                        </label>
-                      ))}
-                    </div>
-
-                    {canEdit && (
-                      <div className="pt-5 border-t border-border flex flex-col main-640:flex-row justify-end items-stretch main-640:items-center gap-3 w-full">
-                        {saveSuccess && (
-                          <motion.div
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.9 }}
-                            className="flex items-center gap-2 px-3.5 py-2 bg-[var(--seen-success-bg)] text-success border border-success/20 rounded-xl text-sm font-bold"
-                          >
-                            <CheckCircle2 size={16} />
-                            <span>{t('settings_page.notifications.save_success', 'تم حفظ إعدادات التنبيهات بنجاح')}</span>
-                          </motion.div>
-                        )}
-                        <button 
-                          type="submit"
-                          disabled={isSubmitting}
-                          className={cn(
-                            "px-6 main-640:px-8 py-3 rounded-xl font-black transition-all shadow-lg disabled:opacity-50 hover:scale-102 active:scale-98 flex items-center justify-center gap-2 text-white cursor-pointer text-sm",
-                            saveSuccess ? "bg-success shadow-success/20" : "bg-brand hover:bg-brand/90 shadow-brand/20"
-                          )}
-                        >
-                          {isSubmitting ? (
-                            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                          ) : saveSuccess ? (
-                            <CheckCircle2 size={18} />
-                          ) : null}
-                          <span>{isSubmitting ? t('settings_page.notifications.saving', 'جاري الحفظ...') : saveSuccess ? t('settings_page.notifications.save_success', 'تم الحفظ بنجاح') : t('settings_page.notifications.save_btn', 'حفظ إعدادات التنبيهات')}</span>
-                        </button>
-                      </div>
-                    )}
-                </form>
+                <SettingsNotificationsTab
+                  handleSubmit={handleSubmit}
+                  onSave={onSave}
+                  isRtl={isRtl}
+                  t={t}
+                  register={register}
+                  canEdit={canEdit}
+                  saveSuccess={saveSuccess}
+                  isSubmitting={isSubmitting}
+                />
               )}
 
               {activeTab === 'data' && (currentStaff?.role === 'owner' || currentStaff?.role === 'super_admin') && tenantId && (

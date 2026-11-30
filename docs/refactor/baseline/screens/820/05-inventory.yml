@@ -1,0 +1,107 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل الاختبار الآلي" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م محل الاختبار الآلي نشط صاحب المحل مدير
+  - button "قائمة الحساب"
+- status:
+  - text: تنتهي الفترة التجريبية خلال 6 يوم.
+  - link "جدّد الآن":
+    - /url: /settings?tab=billing
+- main:
+  - heading "إدارة المخزون" [level=2]
+  - paragraph: لوحة التحكم الرئيسية للمخزون والمنتجات
+  - button "نقل مخزون / تحويل"
+  - button "استيراد منتجات"
+  - button "إضافة منتج"
+  - button "قائمة المنتجات (المخزون)"
+  - button "تحويلات المخزون"
+  - button "تقارير المخزون"
+  - button "جرد المخزون"
+  - paragraph: إجمالي المنتجات
+  - paragraph: "5"
+  - paragraph: المستودعات
+  - paragraph: "0"
+  - paragraph: الفروع
+  - paragraph: "1"
+  - paragraph: نواقص المخزون
+  - paragraph: "0"
+  - textbox "البحث في المخزون (بالاسم أو الباركود)..."
+  - button "إدخال صوتي"
+  - button "كافة التصنيفات"
+  - button "تحديد الكل"
+  - checkbox "اختر..."
+  - paragraph: قطن الاختبار
+  - paragraph: "SKU: GOLDEN-COTTON"
+  - text: مستوى المخزون
+  - paragraph: 96.2 متر
+  - text: سعر البيع
+  - paragraph: "20.00"
+  - text: الظهور في POS ظاهر
+  - button
+  - button "الإجراءات"
+  - checkbox "اختر..."
+  - paragraph: ثوب سمات الاختبار 4 سمات
+  - paragraph: "SKU: 34045314"
+  - text: مستوى المخزون
+  - paragraph: 11 قطعة
+  - text: سعر البيع
+  - paragraph: "200.00"
+  - text: الظهور في POS ظاهر
+  - button
+  - button "الإجراءات"
+  - checkbox "اختر..."
+  - paragraph: ياباني أبيض
+  - paragraph: "SKU: 54723532"
+  - text: مستوى المخزون
+  - paragraph: 54.864 متر
+  - text: 2 طاقة سعر البيع
+  - paragraph: "20.00"
+  - text: الظهور في POS ظاهر
+  - button
+  - button "الإجراءات"
+  - checkbox "اختر..."
+  - paragraph: شماغ الاختبار
+  - paragraph: "SKU: GOLDEN-SHEMAGH"
+  - text: مستوى المخزون
+  - paragraph: 10 قطعة
+  - text: سعر البيع
+  - paragraph: "50.00"
+  - text: الظهور في POS ظاهر
+  - button
+  - button "الإجراءات"
+  - checkbox "اختر..."
+  - paragraph: أزرار الاختبار
+  - paragraph: "SKU: GOLDEN-BUTTONS"
+  - text: مستوى المخزون
+  - paragraph: 195 قطعة
+  - text: سعر البيع
+  - paragraph: "1.00"
+  - text: الظهور في POS ظاهر
+  - button
+  - button "الإجراءات"

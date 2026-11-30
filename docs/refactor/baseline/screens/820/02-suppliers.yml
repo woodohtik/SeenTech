@@ -1,0 +1,72 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل الاختبار الآلي" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م محل الاختبار الآلي نشط صاحب المحل مدير
+  - button "قائمة الحساب"
+- status:
+  - text: تنتهي الفترة التجريبية خلال 6 يوم.
+  - link "جدّد الآن":
+    - /url: /settings?tab=billing
+- main:
+  - heading "الموردين والمشتريات" [level=2]
+  - paragraph: إدارة الموردين، أوامر الشراء، والمرتجعات
+  - button "استيراد موردين"
+  - button "إضافة مورد"
+  - button "سجل الموردين"
+  - button "المشتريات والمرتجعات"
+  - button "الكل"
+  - button "أقمشة"
+  - button "إكسسوارات"
+  - button "خيوط"
+  - button "أزرار"
+  - button "بطانات"
+  - textbox "بحث عن مورد بسجل المحاسبة..."
+  - heading "بيانات المديونيات وأرصدة الموردين" [level=2]
+  - paragraph: تتبع إجمالي المشتريات والمبالغ المسددة وأرصدة الذمم والديون القائمة
+  - heading "مؤسسة الحرير للأقمشة" [level=3]
+  - paragraph: "| 0500000077"
+  - text: مخلص بالكامل المشتريات 0.00 المدفوع 0.00 الرصيد المستحق 0.00
+  - button "كشف حساب"
+  - button "سند صرف"
+  - button "تعديل مورد"
+  - button "حذف"
+  - heading "مورد السمات" [level=3]
+  - paragraph: "| 0500000067"
+  - text: مستحق للمورد المشتريات 65.00 المدفوع 0.00 الرصيد المستحق 65.00
+  - button "كشف حساب"
+  - button "سند صرف"
+  - button "تعديل مورد"
+  - button "حذف"
+  - heading "مؤسسة الحرير للأقمشة" [level=3]
+  - paragraph: "| 0500000066"
+  - text: مخلص بالكامل المشتريات 0.00 المدفوع 0.00 الرصيد المستحق 0.00
+  - button "كشف حساب"
+  - button "سند صرف"
+  - button "تعديل مورد"
+  - button "حذف"

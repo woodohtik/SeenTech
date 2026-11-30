@@ -9,6 +9,7 @@ import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
+import fs from 'node:fs';
 
 const SCREEN_CALLS = '/^(toastError|toastWarning|showError|setError)$/';
 const RAW_FIELDS = '/^(message|error|details)$/';
@@ -20,6 +21,12 @@ export const RAW_ERROR_TO_SCREEN = [
   { selector: `CallExpression[callee.name=${SCREEN_CALLS}] > ChainExpression.arguments > MemberExpression[property.name=${RAW_FIELDS}]`, message: RAW_MESSAGE },
   { selector: `CallExpression[callee.name=${SCREEN_CALLS}] > LogicalExpression.arguments > ChainExpression.left > MemberExpression[property.name=${RAW_FIELDS}]`, message: RAW_MESSAGE },
 ];
+
+// seen-split-large-files-task.md, phase 0: a new file stays small. The files
+// already over 400 lines are named in docs/refactor/size-budget.json and held
+// there by a cap that only goes down (scripts/check-file-sizes.mjs, in CI);
+// each leaves this exemption as it is split below 400.
+const SIZE_CAPPED = Object.keys(JSON.parse(fs.readFileSync(new URL('./docs/refactor/size-budget.json', import.meta.url), 'utf8')));
 
 export default tseslint.config(
   {
@@ -98,6 +105,13 @@ export default tseslint.config(
     ignores: ['**/*.test.{ts,tsx}', 'src/server/**', 'src/lib/userFacingError.ts', 'src/utils/authErrorUtils.ts'],
     rules: {
       'no-restricted-syntax': ['error', ...RAW_ERROR_TO_SCREEN],
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}', 'server.ts'],
+    ignores: ['**/*.test.{ts,tsx}', ...SIZE_CAPPED],
+    rules: {
+      'max-lines': ['warn', { max: 400, skipBlankLines: true, skipComments: true }],
     },
   },
 );

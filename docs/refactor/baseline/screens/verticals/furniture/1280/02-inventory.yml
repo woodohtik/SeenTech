@@ -1,0 +1,96 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل تنجيد الاختبار" [level=1]
+- complementary:
+  - button "طي القائمة الجانبية" [expanded]
+  - img "Seen Logo"
+  - button "المالك مدير"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "عروض الأسعار":
+      - /url: /quotes
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- main:
+  - heading "إدارة المخزون" [level=2]
+  - paragraph: لوحة التحكم الرئيسية للمخزون والمنتجات
+  - button "نقل مخزون / تحويل"
+  - button "استيراد منتجات"
+  - button "إضافة منتج"
+  - button "قائمة المنتجات (المخزون)"
+  - button "تحويلات المخزون"
+  - button "تقارير المخزون"
+  - button "جرد المخزون"
+  - paragraph: إجمالي المنتجات
+  - paragraph: "2"
+  - paragraph: المستودعات
+  - paragraph: "0"
+  - paragraph: الفروع
+  - paragraph: "1"
+  - paragraph: نواقص المخزون
+  - paragraph: "0"
+  - textbox "البحث في المخزون (بالاسم أو الباركود)..."
+  - button "إدخال صوتي"
+  - button "كافة التصنيفات"
+  - table:
+    - rowgroup:
+      - row "اختر... اسم المنتج التصنيف مستوى المخزون سعر البيع الظهور في POS الحالة الإجراءات":
+        - columnheader "اختر...":
+          - checkbox "اختر..."
+        - columnheader "اسم المنتج"
+        - columnheader "التصنيف"
+        - columnheader "مستوى المخزون"
+        - columnheader "سعر البيع"
+        - columnheader "الظهور في POS"
+        - columnheader "الحالة"
+        - columnheader "الإجراءات"
+    - rowgroup:
+      - 'row "اختر... إسفنج الاختبار SKU: GV-furniture-P إسفنج 19 قطعة 60 SAR ظاهر جيد الإجراءات"':
+        - cell "اختر...":
+          - checkbox "اختر..."
+        - 'cell "إسفنج الاختبار SKU: GV-furniture-P"':
+          - paragraph: إسفنج الاختبار
+          - paragraph: "SKU: GV-furniture-P"
+        - cell "إسفنج"
+        - cell "19 قطعة":
+          - paragraph: "19"
+          - paragraph: قطعة
+        - cell "60 SAR"
+        - cell "ظاهر"
+        - cell "جيد"
+        - cell "الإجراءات":
+          - button "تعديل"
+          - button "الإجراءات"
+      - 'row "اختر... قماش تنجيد الاختبار SKU: GV-furniture-L قماش تنجيد 80 متر 45 SAR ظاهر جيد الإجراءات"':
+        - cell "اختر...":
+          - checkbox "اختر..."
+        - 'cell "قماش تنجيد الاختبار SKU: GV-furniture-L"':
+          - paragraph: قماش تنجيد الاختبار
+          - paragraph: "SKU: GV-furniture-L"
+        - cell "قماش تنجيد"
+        - cell "80 متر":
+          - paragraph: "80"
+          - paragraph: متر
+        - cell "45 SAR"
+        - cell "ظاهر"
+        - cell "جيد"
+        - cell "الإجراءات":
+          - button "تعديل"
+          - button "الإجراءات"

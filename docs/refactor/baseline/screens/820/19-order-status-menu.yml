@@ -1,0 +1,13 @@
+- main:
+  - dialog "تفاصيل الطلب":
+    - button "خياطة" [expanded]
+- listbox "خياطة":
+  - option "أخذ المقاسات"
+  - option "قص القماش"
+  - option "خياطة" [selected]
+  - option "تطريز"
+  - option "كوي وتغليف"
+  - option "جاهز للاستلام"
+  - option "تسليم جزئي"
+  - option "تم التسليم"
+  - option "ملغي"

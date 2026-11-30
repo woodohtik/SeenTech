@@ -1,0 +1,97 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل تنجيد الاختبار" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "عروض الأسعار":
+      - /url: /quotes
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م محل تنجيد الاختبار نشط
+  - button "قائمة الحساب"
+- main:
+  - heading "الطلبات" [level=2]
+  - text: "تجربة: متبقي 14 يوم"
+  - paragraph: إدارة الطلبات والمواعيد
+  - button "تصدير Excel"
+  - button "الطلبات النشطة"
+  - button "الطلبات المكتملة"
+  - button "إنشاء طلب جديد"
+  - textbox "ابحث برقم الطلب أو اسم العميل..."
+  - button "إدخال صوتي"
+  - button "مسح الباركود"
+  - combobox "كل الحالات"
+  - button
+  - button "من"
+  - button "إلى"
+  - heading "عميل التنجيد" [level=3]
+  - text: "#22"
+  - button "3,450.00"
+  - button "استلام الطلب"
+  - text: "3,450.00 المتبقي:: 3,450.00 29/11/2026 11:48 ص"
+  - button "الفاتورة"
+  - button "طباعة سريعة"
+  - button "التفاصيل"
+  - button "حذف الطلب"
+  - dialog "تفاصيل الطلب":
+    - 'heading "تفاصيل الطلب #22" [level=2]'
+    - paragraph: عميل التنجيد
+    - button "إغلاق"
+    - paragraph: العميل
+    - paragraph: عميل التنجيد
+    - paragraph: الجوال
+    - link "0505555551":
+      - /url: tel:0505555551
+    - paragraph: تاريخ الطلب
+    - paragraph: 29‏/11‏/2026
+    - paragraph: تاريخ التسليم المتوقع
+    - paragraph: 29‏/11‏/2026
+    - text: استلام الطلب اعتماد التصميم تجهيز الهيكل تنجيد تشطيب فحص الجودة جاهز للتسليم تركيب تم التسليم
+    - heading "تحديث الحالة" [level=3]
+    - button "استلام الطلب"
+    - heading "المواعيد" [level=3]
+    - button "موعد جديد"
+    - paragraph: لا مواعيد لهذا الطلب بعد.
+    - list
+    - button "كرر الطلب"
+    - heading "سند التسليم" [level=3]
+    - paragraph: ما انوقّع سند التسليم بعد.
+    - button "وقّع سند التسليم"
+    - heading "حالة الدفع" [level=3]
+    - text: "متبقي رصيد الإجمالي: 3,450.00 المبلغ المدفوع: 0.00 المتبقي:: 3,450.00"
+    - button "تسديد المتبقي"
+    - heading "سجل الحالة" [level=3]
+    - text: أخذ المقاسات المالك(موظف) 29/11/2026 11:48 ص
+    - paragraph: من عرض السعر رقم 1
+    - heading "الأصناف" [level=3]
+    - text: "1"
+    - paragraph: كنب
+    - text: "x1 القماش: غير محدد الإضافات: لا يوجد التطريز: لا يوجد"
+    - button "تعديل الطلب"
+    - button "طباعة بطاقة العمل"
+    - button "طباعة"
+    - button "واتساب"
+    - button "عرض الفاتورة"
+    - button "إرسال رابط التتبّع"

@@ -1,0 +1,103 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل الاختبار الآلي" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م محل الاختبار الآلي نشط صاحب المحل مدير
+  - button "قائمة الحساب"
+- status:
+  - text: تنتهي الفترة التجريبية خلال 6 يوم.
+  - link "جدّد الآن":
+    - /url: /settings?tab=billing
+- main:
+  - heading "الموردين والمشتريات" [level=2]
+  - paragraph: إدارة الموردين، أوامر الشراء، والمرتجعات
+  - button "سجل الموردين"
+  - button "المشتريات والمرتجعات"
+  - heading "حركة المشتريات والمرتجعات" [level=2]
+  - paragraph: تتبع وإدارة فواتير المشتريات المباشرة ومرتجعات الموردين مع التزامن الآلي للمخازن وحسابات الموردين.
+  - button "إنشاء أمر شراء"
+  - button "أمر إرجاع بضاعة"
+  - textbox "بحث برقم السند أو اسم المورد..."
+  - button "الكل"
+  - button "المشتريات"
+  - button "المرتجعات"
+  - 'button "الحالة: الكل"'
+  - button "مسودة"
+  - button "مؤكد"
+  - table:
+    - rowgroup:
+      - row "نوع السند رقم السند المورد مبلغ السند التاريخ الحالة":
+        - columnheader "نوع السند"
+        - columnheader "رقم السند"
+        - columnheader "المورد"
+        - columnheader "مبلغ السند"
+        - columnheader "التاريخ"
+        - columnheader "الحالة"
+        - columnheader
+    - rowgroup:
+      - row "أمر شراء PO-0001 مؤسسة الحرير للأقمشة 12.00 29‏/11‏/2026 مسودة":
+        - cell "أمر شراء"
+        - cell "PO-0001"
+        - cell "مؤسسة الحرير للأقمشة"
+        - cell "12.00"
+        - cell "29‏/11‏/2026"
+        - cell "مسودة"
+        - cell:
+          - button "عرض تفاصيل المستند"
+      - row "أمر شراء PO-0002 مورد السمات 65.00 29‏/11‏/2026 مؤكد ومرحل":
+        - cell "أمر شراء"
+        - cell "PO-0002"
+        - cell "مورد السمات"
+        - cell "65.00"
+        - cell "29‏/11‏/2026"
+        - cell "مؤكد ومرحل"
+        - cell:
+          - button "إرجاع بضاعة"
+          - button "عرض تفاصيل المستند"
+- dialog "تسجيل أمر شراء جديد":
+  - heading "تسجيل أمر شراء جديد" [level=2]
+  - paragraph: قم باختيار المورد وتحديد قائمة الأصناف والأسعار لبناء فاتورة.
+  - button "إغلاق"
+  - text: المورد
+  - button "اختر المورد المسؤول..."
+  - heading "إضافة أصناف لقائمة الفاتورة" [level=3]
+  - text: الصنف
+  - button "الصنف": اختر صنف المخزن...
+  - text: الكمية
+  - spinbutton "الكمية": "1"
+  - text: السعر / وحدة
+  - spinbutton "السعر / وحدة"
+  - button "أضف الصنف لقائمة المستند" [disabled]
+  - text: ملاحظات المستند
+  - textbox "ملاحظات المستند":
+    - /placeholder: ملاحظات تفصيلية حول السند أو سبب الارتجاع إن وجد...
+  - text: "إجمالي القائمة: 0.00"
+  - paragraph: "قبل الضريبة: 0.00"
+  - paragraph: "ضريبة المدخلات (15%): 0.00"
+  - button "حفظ كمسودة (بدون ترحيل)" [disabled]
+  - button "حفظ وتأكيد السند (ترحيل آلي)" [disabled]

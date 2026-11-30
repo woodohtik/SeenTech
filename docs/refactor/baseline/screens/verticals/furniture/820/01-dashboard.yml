@@ -1,0 +1,159 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل تنجيد الاختبار" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "عروض الأسعار":
+      - /url: /quotes
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م محل تنجيد الاختبار نشط المالك مدير
+  - button "قائمة الحساب"
+- main:
+  - heading "لوحة التحكم" [level=2]
+  - text: "تجربة: متبقي 14 يوم"
+  - paragraph: مرحباً بك في محل تنجيد الاختبار
+  - button "جميع الفروع"
+  - button "كامل القراءات"
+  - button "حذف البيانات التجريبية"
+  - paragraph: معدل النمو (الشهر الماضي)
+  - paragraph: +100%
+  - text: "(السابق: 0.00 )"
+  - button "التنبيهات"
+  - button "الكل"
+  - button "القادمة"
+  - button "تم التسليم"
+  - button "معلق"
+  - button "عاجل"
+  - button "نشط تنفيذ الطلبات 1 طلب قيد التنفيذ":
+    - text: نشط
+    - paragraph: تنفيذ الطلبات
+    - paragraph: 1 طلب قيد التنفيذ
+  - button "نشط مواعيد القياس 1 مواعيد اليوم":
+    - text: نشط
+    - paragraph: مواعيد القياس
+    - paragraph: 1 مواعيد اليوم
+  - button "إدارة المخزون 0 مواد ناقصة":
+    - paragraph: إدارة المخزون
+    - paragraph: 0 مواد ناقصة
+  - 'button "التقارير المالية الدخل: 184.00"':
+    - paragraph: التقارير المالية
+    - paragraph: "الدخل: 184.00"
+  - button "+100% إجمالي العملاء 1 مقارنة بالشهر الماضي 0 عميل":
+    - text: +100%
+    - paragraph: إجمالي العملاء
+    - paragraph: "1"
+    - text: مقارنة بالشهر الماضي 0 عميل
+  - button "+100% إجمالي الإيرادات 184.00 مقارنة بالشهر الماضي 0.00":
+    - text: +100%
+    - paragraph: إجمالي الإيرادات
+    - paragraph: "184.00"
+    - text: مقارنة بالشهر الماضي 0.00
+  - button "تحصيل مستحقات متبقية 3,450.00":
+    - text: تحصيل
+    - paragraph: مستحقات متبقية
+    - paragraph: 3,450.00
+  - button "+100% طلبات نشطة 1 مقارنة بالشهر الماضي 0 طلب":
+    - text: +100%
+    - paragraph: طلبات نشطة
+    - paragraph: "1"
+    - text: مقارنة بالشهر الماضي 0 طلب
+  - button "أداء متوسط وقت الإنجاز 0.0 ساعة":
+    - text: أداء
+    - paragraph: متوسط وقت الإنجاز
+    - paragraph: 0.0 ساعة
+  - button "تفاعل العملاء النشطون 2":
+    - text: تفاعل
+    - paragraph: العملاء النشطون
+    - paragraph: "2"
+  - button "ولاء معدل الاحتفاظ 100.0%":
+    - text: ولاء
+    - paragraph: معدل الاحتفاظ
+    - paragraph: 100.0%
+  - button "مستقر تنبيهات المخزون 0":
+    - text: مستقر
+    - paragraph: تنبيهات المخزون
+    - paragraph: "0"
+  - heading "تحليل الإيرادات" [level=3]
+  - paragraph: مقارنة الدخل خلال الفترة المختارة
+  - button "الكل"
+  - button "المبيعات"
+  - button "الطلبات"
+  - button "7 أيام"
+  - button "30 يوم"
+  - text: إجمالي الفترة 184.00 المتوسط اليومي 26.00 أعلى يوم مبيعات 184.00 (الأحد) الطلبات الإجمالية 3 طلب
+  - heading "توزيع الحالات" [level=3]
+  - paragraph: مراحل العمل الحالية في المشغل
+  - text: استلام الطلب 1 طلب اعتماد التصميم 0 طلب تجهيز الهيكل 0 طلب تنجيد 0 طلب تشطيب 0 طلب فحص الجودة 0 طلب جاهز للتسليم 0 طلب تركيب 0 طلب
+  - paragraph: قيد التنفيذ
+  - paragraph: "1"
+  - paragraph: جاهز
+  - paragraph: "0"
+  - heading "آخر الطلبات" [level=3]
+  - button "عرض الكل"
+  - table:
+    - rowgroup:
+      - row "العميل الحالة المبلغ التاريخ":
+        - columnheader "العميل"
+        - columnheader "الحالة"
+        - columnheader "المبلغ"
+        - columnheader "التاريخ"
+    - rowgroup:
+      - 'row "ع عميل التنجيد #236E5B أخذ المقاسات 3,450.00 مدفوع: 0.00 29 نوفمبر 2026"':
+        - 'cell "ع عميل التنجيد #236E5B"':
+          - text: ع
+          - paragraph: عميل التنجيد
+          - paragraph: "#236E5B"
+        - cell "أخذ المقاسات"
+        - 'cell "3,450.00 مدفوع: 0.00"':
+          - paragraph: 3,450.00
+          - paragraph: "مدفوع: 0.00"
+        - cell "29 نوفمبر 2026"
+      - 'row "ع عميل نقدي #37AEE3 تم التسليم 69.00 مدفوع: 69.00 29 نوفمبر 2026"':
+        - 'cell "ع عميل نقدي #37AEE3"':
+          - text: ع
+          - paragraph: عميل نقدي
+          - paragraph: "#37AEE3"
+        - cell "تم التسليم"
+        - 'cell "69.00 مدفوع: 69.00"':
+          - paragraph: "69.00"
+          - paragraph: "مدفوع: 69.00"
+        - cell "29 نوفمبر 2026"
+      - 'row "ع عميل التنجيد #0000D1 تم التسليم 115.00 مدفوع: 115.00 29 نوفمبر 2026"':
+        - 'cell "ع عميل التنجيد #0000D1"':
+          - text: ع
+          - paragraph: عميل التنجيد
+          - paragraph: "#0000D1"
+        - cell "تم التسليم"
+        - 'cell "115.00 مدفوع: 115.00"':
+          - paragraph: "115.00"
+          - paragraph: "مدفوع: 115.00"
+        - cell "29 نوفمبر 2026"
+  - heading "التنبيهات" [level=3]
+  - text: نشط
+  - paragraph: لا توجد تنبيهات جديدة
+  - heading "المخزون" [level=4]
+  - paragraph: هناك 0 مواد تحتاج لإعادة طلب
+  - button "إدارة المخزون"

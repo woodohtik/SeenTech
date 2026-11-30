@@ -1,0 +1,201 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل الاختبار الآلي" [level=1]
+- complementary:
+  - button "طي القائمة الجانبية" [expanded]
+  - img "Seen Logo"
+  - button "صاحب المحل مدير"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- status:
+  - text: تنتهي الفترة التجريبية خلال 6 يوم.
+  - link "جدّد الآن":
+    - /url: /settings?tab=billing
+- main:
+  - heading "إدارة المخزون" [level=2]
+  - paragraph: لوحة التحكم الرئيسية للمخزون والمنتجات
+  - button "نقل مخزون / تحويل"
+  - button "استيراد منتجات"
+  - button "إضافة منتج"
+  - button "قائمة المنتجات (المخزون)"
+  - button "تحويلات المخزون"
+  - button "تقارير المخزون"
+  - button "جرد المخزون"
+  - paragraph: إجمالي المنتجات
+  - paragraph: "5"
+  - paragraph: المستودعات
+  - paragraph: "0"
+  - paragraph: الفروع
+  - paragraph: "1"
+  - paragraph: نواقص المخزون
+  - paragraph: "0"
+  - textbox "البحث في المخزون (بالاسم أو الباركود)..."
+  - button "إدخال صوتي"
+  - button "كافة التصنيفات"
+  - table:
+    - rowgroup:
+      - row "اختر... اسم المنتج التصنيف مستوى المخزون سعر البيع الظهور في POS الحالة الإجراءات":
+        - columnheader "اختر...":
+          - checkbox "اختر..."
+        - columnheader "اسم المنتج"
+        - columnheader "التصنيف"
+        - columnheader "مستوى المخزون"
+        - columnheader "سعر البيع"
+        - columnheader "الظهور في POS"
+        - columnheader "الحالة"
+        - columnheader "الإجراءات"
+    - rowgroup:
+      - 'row "اختر... قطن الاختبار SKU: GOLDEN-COTTON أقمشة 96.2 متر 20 SAR ظاهر جيد الإجراءات"':
+        - cell "اختر...":
+          - checkbox "اختر..."
+        - 'cell "قطن الاختبار SKU: GOLDEN-COTTON"':
+          - paragraph: قطن الاختبار
+          - paragraph: "SKU: GOLDEN-COTTON"
+        - cell "أقمشة"
+        - cell "96.2 متر":
+          - paragraph: "96.2"
+          - paragraph: متر
+        - cell "20 SAR"
+        - cell "ظاهر"
+        - cell "جيد"
+        - cell "الإجراءات":
+          - button "تعديل"
+          - button "الإجراءات"
+      - 'row "اختر... ثوب سمات الاختبار 4 سمات SKU: 34045314 أخرى 11 قطعة 200 SAR ظاهر جيد الإجراءات"':
+        - cell "اختر...":
+          - checkbox "اختر..."
+        - 'cell "ثوب سمات الاختبار 4 سمات SKU: 34045314"':
+          - paragraph: ثوب سمات الاختبار 4 سمات
+          - paragraph: "SKU: 34045314"
+        - cell "أخرى"
+        - cell "11 قطعة":
+          - paragraph: "11"
+          - paragraph: قطعة
+        - cell "200 SAR"
+        - cell "ظاهر"
+        - cell "جيد"
+        - cell "الإجراءات":
+          - button "تعديل"
+          - button "الإجراءات"
+      - 'row "اختر... ياباني أبيض SKU: 54723532 قماش 54.864 متر 2 طاقة 20 SAR ظاهر جيد الإجراءات"':
+        - cell "اختر...":
+          - checkbox "اختر..."
+        - 'cell "ياباني أبيض SKU: 54723532"':
+          - paragraph: ياباني أبيض
+          - paragraph: "SKU: 54723532"
+        - cell "قماش"
+        - cell "54.864 متر 2 طاقة":
+          - paragraph: "54.864"
+          - paragraph: متر
+          - text: 2 طاقة
+        - cell "20 SAR"
+        - cell "ظاهر"
+        - cell "جيد"
+        - cell "الإجراءات":
+          - button "تعديل"
+          - button "الإجراءات"
+      - 'row "اختر... شماغ الاختبار SKU: GOLDEN-SHEMAGH إكسسوارات 10 قطعة 50 SAR ظاهر جيد الإجراءات"':
+        - cell "اختر...":
+          - checkbox "اختر..."
+        - 'cell "شماغ الاختبار SKU: GOLDEN-SHEMAGH"':
+          - paragraph: شماغ الاختبار
+          - paragraph: "SKU: GOLDEN-SHEMAGH"
+        - cell "إكسسوارات"
+        - cell "10 قطعة":
+          - paragraph: "10"
+          - paragraph: قطعة
+        - cell "50 SAR"
+        - cell "ظاهر"
+        - cell "جيد"
+        - cell "الإجراءات":
+          - button "تعديل"
+          - button "الإجراءات"
+      - 'row "اختر... أزرار الاختبار SKU: GOLDEN-BUTTONS إكسسوارات 195 قطعة 1 SAR ظاهر جيد الإجراءات"':
+        - cell "اختر...":
+          - checkbox "اختر..."
+        - 'cell "أزرار الاختبار SKU: GOLDEN-BUTTONS"':
+          - paragraph: أزرار الاختبار
+          - paragraph: "SKU: GOLDEN-BUTTONS"
+        - cell "إكسسوارات"
+        - cell "195 قطعة":
+          - paragraph: "195"
+          - paragraph: قطعة
+        - cell "1 SAR"
+        - cell "ظاهر"
+        - cell "جيد"
+        - cell "الإجراءات":
+          - button "تعديل"
+          - button "الإجراءات"
+  - dialog "إضافة منتج":
+    - heading "إضافة منتج" [level=2]
+    - paragraph: دليل المنتجات
+    - button "إغلاق"
+    - button "منتج بسيط"
+    - button "منتج متقدم (له سمات)"
+    - text: صورة المنتج
+    - paragraph: اسحب وأفلت صورة المنتج هنا
+    - paragraph: أو انقر للاختيار من جهازك
+    - paragraph: "تنسيقات مدعومة: JPG, PNG. سيتم ضغط الصورة تلقائياً لسرعة التحميل."
+    - text: اسم المنتج*
+    - textbox "اسم المنتج*":
+      - /placeholder: "مثلاً: قماش قطن ياباني أبيض"
+    - button "إدخال صوتي"
+    - text: التصنيف
+    - button "اختر..."
+    - text: الوصف
+    - textbox "الوصف":
+      - /placeholder: تفاصيل ووصف إضافي للمنتج...
+    - text: وحدة القياس
+    - button "طاقة"
+    - text: محتوى الطاقة*
+    - spinbutton "محتوى الطاقة*"
+    - button "ياردة" [pressed]
+    - button "متر"
+    - text: الحد الأدنى للطلب
+    - spinbutton "الحد الأدنى للطلب": "10"
+    - text: عرض القماش (سم)
+    - spinbutton "عرض القماش (سم)"
+    - paragraph: اختياري. يُستعمل لحساب قماش الثوب، وإن تُرك فارغاً يُؤخذ العرض الافتراضي من الإعدادات.
+    - text: سعر الشراء (التكلفة) للمتر*
+    - spinbutton "سعر الشراء (التكلفة) للمتر*"
+    - text: سعر البيع للمتر*
+    - spinbutton "سعر البيع للمتر*"
+    - text: الحالة الضريبية للمنتج
+    - button "شامل الضريبة 15% ضمن السعر"
+    - button "غير شامل +15% فوق السعر"
+    - button "معفى من الضريبة بدون ضريبة"
+    - text: المورد
+    - button "اختر مورد..."
+    - text: الرصيد الافتتاحي
+    - spinbutton "الرصيد الافتتاحي"
+    - paragraph: الموجود عندك اليوم، بوحدة الصنف. يُسجَّل مرة وحدة كرصيد افتتاحي.
+    - text: الرقم المرجعي (SKU)
+    - textbox "الرقم المرجعي (SKU)":
+      - /placeholder: رقمي فقط (توليد آلي إن تُرك فارغاً)
+    - text: الباركود
+    - textbox "الباركود":
+      - /placeholder: امسح باركود المصنع، أو اضغط «توليد»
+    - button "توليد"
+    - heading "الظهور في POS" [level=4]
+    - paragraph: إذا تم تفعيله، سيتمكن الكاشير من بيع هذا المنتج مباشرة من شاشة البيع
+    - button
+    - button "حفظ المنتج"

@@ -1,0 +1,191 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل الاختبار الآلي" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م محل الاختبار الآلي نشط
+  - button "قائمة الحساب"
+- status:
+  - text: تنتهي الفترة التجريبية خلال 6 يوم.
+  - link "جدّد الآن":
+    - /url: /settings?tab=billing
+- main:
+  - heading "العملاء" [level=2]
+  - paragraph: إدارة بيانات العملاء وقياساتهم
+  - button "تصدير قائمة العملاء إلى ملف إكسل"
+  - button "استيراد قائمة عملاء من ملف إكسل"
+  - button "إضافة عميل جديد"
+  - textbox "ابحث باسم العميل، رقم الهاتف، اسم الشركة، المدينة..."
+  - button "إدخال صوتي"
+  - button "فلاتر متقدمة"
+  - button "الأحدث تسجيلاً"
+  - button "الكل 1"
+  - button "بقياسات"
+  - button "أفراد B2C"
+  - button "شركات B2B"
+  - button "أضيف حديثاً"
+  - button "بيانات تجريبية"
+  - text: إجمالي العملاء 1 نتائج التصفية 1 عليهم مديونيات 1 أرصدة دائنة 0
+  - button "تحديد العميل"
+  - text: عا
+  - heading "عميل الاختبار" [level=3]
+  - text: "#01"
+  - button "الإجراءات"
+  - text: رقم الهاتف
+  - link "0501111111":
+    - /url: tel:0501111111
+  - text: "عدد الطلبات 4 إجمالي الشراء 862.50 الرصيد المالي مدين: 762.50"
+  - dialog "إضافة عميل جديد":
+    - heading "إضافة عميل جديد" [level=3]
+    - button
+    - text: الاسم الكامل *
+    - textbox "الاسم الكامل *"
+    - button "إدخال صوتي"
+    - text: رقم الهاتف *
+    - textbox "رقم الهاتف *"
+    - heading "بيانات الشركات (B2B)" [level=4]
+    - text: اسم الشركة / المؤسسة (اختياري)
+    - textbox "اسم الشركة / المؤسسة (اختياري)":
+      - /placeholder: لإصدار فواتير ضريبية B2B
+    - text: الرقم الضريبي للشركة (TRN) (اختياري)
+    - textbox "الرقم الضريبي للشركة (TRN) (اختياري)":
+      - /placeholder: 15 رقم يبدأ وينتهي بـ 3
+    - heading "التفاصيل البصرية والمقاسات التفاعلية" [level=4]
+    - heading "نوع الياقة" [level=3]
+    - button "كلاسيك" [pressed]
+    - button "صيني"
+    - heading "نوع الكبك" [level=3]
+    - button "مربع" [pressed]
+    - button "دائري"
+    - heading "نوع الجيب" [level=3]
+    - button "مخفي" [pressed]
+    - button "ظاهر"
+    - heading "تصميم الصدر" [level=3]
+    - button "سادة" [pressed]
+    - button "كسرات"
+    - heading "تصميم الكتف" [level=3]
+    - button "سادة" [pressed]
+    - button "حشوة"
+    - button "دبل"
+    - heading "نوع التفصيل" [level=3]
+    - button "سعودي"
+    - button "كويتي"
+    - button "عماني"
+    - button "إماراتي"
+    - heading "نوع الحشو (الياقة)" [level=3]
+    - button "قاسي"
+    - button "لين"
+    - heading "نوع الإغلاق" [level=3]
+    - button "أزرار"
+    - button "سحاب"
+    - heading "ظهور الإغلاق" [level=3]
+    - button "ظاهر"
+    - button "مخفي"
+    - heading "مُحدد المقاسات البصري التفاعلي" [level=3]
+    - heading "مُحدد المقاسات البصري" [level=2]
+    - paragraph: أدخل المقاسات بدقة للمراجعة الفورية
+    - button
+    - button "وضع التعليمات"
+    - img:
+      - button "الكتف"
+      - button "وسع الرقبة سادة"
+      - button "وسع الصدر"
+      - button "وسع الوسط"
+      - button "وسع أسفل"
+      - button "كفة أسفل"
+      - button "طول الكم سادة"
+      - button "المفصل"
+      - button "طول الكبك"
+      - button "عرض الكبك"
+      - button "وسط الكم"
+      - button "وسع اليد"
+      - button "الطول"
+    - status: أدخل الطول وطول الكم لحساب القماش
+    - link "Powered By Seen":
+      - /url: "#"
+    - text: الطول
+    - textbox "الطول":
+      - /placeholder: —
+    - text: إنش
+    - textbox "ملاحظة على الطول":
+      - /placeholder: ملاحظة (اختياري)
+    - text: الكتف
+    - textbox "الكتف":
+      - /placeholder: —
+    - text: إنش
+    - textbox "ملاحظة على الكتف":
+      - /placeholder: ملاحظة (اختياري)
+    - text: طول الكم سادة
+    - textbox "طول الكم سادة":
+      - /placeholder: —
+    - text: إنش
+    - textbox "ملاحظة على طول الكم سادة":
+      - /placeholder: ملاحظة (اختياري)
+    - text: وسع الصدر
+    - textbox "وسع الصدر":
+      - /placeholder: —
+    - text: إنش
+    - textbox "ملاحظة على وسع الصدر":
+      - /placeholder: ملاحظة (اختياري)
+    - text: وسع الرقبة سادة
+    - textbox "وسع الرقبة سادة":
+      - /placeholder: —
+    - text: إنش
+    - textbox "ملاحظة على وسع الرقبة سادة":
+      - /placeholder: ملاحظة (اختياري)
+    - text: وسع اليد
+    - textbox "وسع اليد":
+      - /placeholder: —
+    - text: إنش
+    - textbox "ملاحظة على وسع اليد":
+      - /placeholder: ملاحظة (اختياري)
+    - text: وسط الكم
+    - textbox "وسط الكم":
+      - /placeholder: —
+    - text: إنش
+    - textbox "ملاحظة على وسط الكم":
+      - /placeholder: ملاحظة (اختياري)
+    - text: طول الكبك
+    - textbox "طول الكبك":
+      - /placeholder: —
+    - text: إنش
+    - textbox "ملاحظة على طول الكبك":
+      - /placeholder: ملاحظة (اختياري)
+    - text: وسع أسفل
+    - textbox "وسع أسفل":
+      - /placeholder: —
+    - text: إنش
+    - textbox "ملاحظة على وسع أسفل":
+      - /placeholder: ملاحظة (اختياري)
+    - button "مقاسات متقدمة 7"
+    - text: ملاحظات إضافية
+    - textbox "ملاحظات إضافية"
+    - button "إدخال صوتي"
+    - checkbox "بيانات تجريبية"
+    - text: بيانات تجريبية
+    - button "إلغاء"
+    - button "حفظ"

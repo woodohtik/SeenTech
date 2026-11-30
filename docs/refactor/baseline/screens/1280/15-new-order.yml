@@ -1,0 +1,159 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل الاختبار الآلي" [level=1]
+- complementary:
+  - button "طي القائمة الجانبية" [expanded]
+  - img "Seen Logo"
+  - button "صاحب المحل مدير"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- status:
+  - text: تنتهي الفترة التجريبية خلال 6 يوم.
+  - link "جدّد الآن":
+    - /url: /settings?tab=billing
+- main:
+  - heading "الطلبات" [level=2]
+  - paragraph: إدارة الطلبات والمواعيد
+  - button "تصدير Excel"
+  - button "الطلبات النشطة"
+  - button "الطلبات المكتملة"
+  - button "إنشاء طلب جديد"
+  - textbox "ابحث برقم الطلب أو اسم العميل..."
+  - button "إدخال صوتي"
+  - button "مسح الباركود"
+  - button "كل الحالات"
+  - button "من"
+  - button "إلى"
+  - heading "عميل الاختبار" [level=3]
+  - button "65.00"
+  - text: "#7 29/11/2026 11:57 ص نقدي 115.00"
+  - button "الفاتورة"
+  - button "طباعة سريعة"
+  - button "التفاصيل"
+  - button "خياطة"
+  - button "حذف الطلب"
+  - heading "عميل الاختبار" [level=3]
+  - button "345.00"
+  - text: "#63 29/11/2026 11:45 ص نقدي 345.00"
+  - button "الفاتورة"
+  - button "طباعة سريعة"
+  - button "التفاصيل"
+  - button "أخذ المقاسات"
+  - button "حذف الطلب"
+  - heading "عميل الاختبار" [level=3]
+  - button "287.50"
+  - text: "#22 29/11/2026 11:44 ص نقدي 287.50"
+  - button "الفاتورة"
+  - button "طباعة سريعة"
+  - button "التفاصيل"
+  - button "جاهز للاستلام"
+  - button "حذف الطلب"
+  - heading "عميل الاختبار" [level=3]
+  - button "65.00"
+  - text: "#44 29/11/2026 11:44 ص نقدي 115.00"
+  - button "الفاتورة"
+  - button "طباعة سريعة"
+  - button "التفاصيل"
+  - button "جاهز للاستلام"
+  - button "حذف الطلب"
+- dialog "إنشاء طلب جديد":
+  - heading "إنشاء طلب جديد" [level=3]
+  - button "إغلاق"
+  - text: العميل
+  - button "اختر عميل..."
+  - button "إضافة عميل جديد"
+  - text: تاريخ التسليم المتوقع
+  - button "اختر التاريخ"
+  - text: الخياط المسؤول
+  - button "إضافة خياط"
+  - button "بلا تعيين"
+  - heading "الأصناف المطلوبة" [level=4]
+  - button "إضافة صنف"
+  - text: نوع القطعة
+  - textbox "نوع القطعة":
+    - /placeholder: "مثلاً: ثوب، قميص..."
+    - text: ثوب
+  - text: القماش
+  - button "اختر قماش..."
+  - text: الكمية (قطعة)
+  - button "إنقاص قطعة" [disabled]
+  - spinbutton "الكمية (قطعة)": "1"
+  - button "زيادة قطعة"
+  - text: سعر القطعة
+  - spinbutton "سعر القطعة": "0"
+  - heading "نوع الياقة" [level=3]
+  - button "كلاسيك"
+  - button "صيني"
+  - heading "نوع الكبك" [level=3]
+  - button "مربع"
+  - button "دائري"
+  - heading "نوع الجيب" [level=3]
+  - button "مخفي"
+  - button "ظاهر"
+  - heading "تصميم الصدر" [level=3]
+  - button "سادة" [pressed]
+  - button "كسرات"
+  - heading "تصميم الكتف" [level=3]
+  - button "سادة"
+  - button "حشوة"
+  - button "دبل"
+  - heading "نوع التفصيل" [level=3]
+  - button "سعودي"
+  - button "كويتي"
+  - button "عماني"
+  - button "إماراتي"
+  - heading "نوع الحشو (الياقة)" [level=3]
+  - button "قاسي"
+  - button "لين" [pressed]
+  - heading "نوع الإغلاق" [level=3]
+  - button "أزرار" [pressed]
+  - button "سحاب"
+  - heading "ظهور الإغلاق" [level=3]
+  - button "ظاهر" [pressed]
+  - button "مخفي"
+  - text: إضافات أخرى
+  - textbox "إضافات أخرى":
+    - /placeholder: "مثلاً: جيب إضافي..."
+  - text: التطريز
+  - textbox "التطريز":
+    - /placeholder: نوع التطريز...
+  - text: الإجمالي الخاضع للضريبة 0.00 ضريبة القيمة المضافة (15%) 0.00 الإجمالي الكلي 0.00 الخصم
+  - spinbutton "الخصم": "0"
+  - text: طريقة الدفع
+  - button "نقدي" [pressed]
+  - button "شبكة"
+  - button "الدفع عند الاستلام"
+  - button "دفع جزئي"
+  - text: المبلغ المدفوع
+  - spinbutton "المبلغ المدفوع": "0"
+  - text: "المتبقي: 0.00 ملاحظات عامة"
+  - textbox "ملاحظات عامة":
+    - /placeholder: أي تعليمات إضافية...
+  - button "إدخال صوتي"
+  - heading "صور توضيحية / تصاميم" [level=4]
+  - button "تصوير"
+  - button "من المعرض/الملفات"
+  - paragraph: حتى 6 صور. تقدر تسحبها هنا أو تلصقها.
+  - checkbox "بيانات تجريبية"
+  - text: بيانات تجريبية
+  - button "إلغاء"
+  - button "تأكيد وإنشاء الطلب"

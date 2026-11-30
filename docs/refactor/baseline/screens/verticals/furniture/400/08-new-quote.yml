@@ -1,0 +1,75 @@
+- link "تخطٍّ إلى المحتوى":
+  - /url: "#tour-dashboard-container"
+- heading "محل تنجيد الاختبار" [level=1]
+- complementary:
+  - img "Seen Logo"
+  - button "إغلاق"
+  - navigation:
+    - link "لوحة التحكم":
+      - /url: /dashboard
+    - link "المبيعات":
+      - /url: /sales
+    - link "الطلبات":
+      - /url: /orders
+    - link "عروض الأسعار":
+      - /url: /quotes
+    - link "العملاء":
+      - /url: /customers
+    - link "المخزون":
+      - /url: /inventory
+    - link "الموردين والمشتريات":
+      - /url: /suppliers
+    - link "التقارير":
+      - /url: /reports
+    - link "الإعدادات":
+      - /url: /settings
+    - link "برنامج الإحالة":
+      - /url: /referral
+      - img
+      - text: برنامج الإحالة
+- banner:
+  - button "القائمة"
+  - text: م محل تنجيد الاختبار نشط
+  - button "قائمة الحساب"
+- main:
+  - heading "عروض الأسعار" [level=2]
+  - button "عرض سعر جديد"
+  - list:
+    - listitem:
+      - button "#1 عميل التنجيد صار طلباً 29‏/11‏/2026"
+- dialog "عرض سعر جديد":
+  - heading "عرض سعر جديد" [level=2]
+  - button "إغلاق"
+  - text: العميل العميل
+  - button "اختر العميل"
+  - text: صالح حتى
+  - textbox "صالح حتى": 2026-12-06
+  - text: العربون (٪)
+  - spinbutton "العربون (٪)": "30"
+  - text: الخيارات
+  - button "خيار"
+  - list:
+    - listitem:
+      - text: نوع السطر
+      - button "قطعة" [pressed]
+      - button "خدمة" [disabled]
+      - text: نوع القطعة نوع القطعة
+      - button "اختر..."
+      - text: الوصف
+      - textbox "الوصف"
+      - text: القماش القماش
+      - button "بدون قماش من المخزون"
+      - text: الأمتار
+      - spinbutton "الأمتار" [disabled]
+      - text: الكمية
+      - spinbutton "الكمية": "1"
+      - text: سعر القطعة
+      - spinbutton "سعر القطعة": "0"
+  - button "سطر جديد"
+  - paragraph: الإجمالي 0.00
+  - paragraph: العربون 30٪ 0.00
+  - text: ملاحظات للعميل
+  - textbox "ملاحظات للعميل"
+  - button "احفظ" [disabled]
+  - button "أرسل للعميل بالواتساب" [disabled]
+  - button "اطبع (PDF)" [disabled]
