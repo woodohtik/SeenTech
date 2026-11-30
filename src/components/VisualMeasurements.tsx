@@ -1,60 +1,18 @@
 import React from 'react';
-import {
-  Scissors,
-  Shield,
-  Feather,
-} from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useDirection } from '../lib/direction';
+import { useStyleOptions } from '../hooks/useStyleOptions';
+import type { StyleGroup, StyleOption, StyleOptionRow } from '../constants/styleOptions';
+import { StyleDrawing } from './measurements/styleDrawings';
 
 interface VisualMeasurementsProps {
-  values: {
-    collarType?: string;
-    cuffType?: string;
-    pocketType?: string;
-    chestStyle?: string;
-    shoulderStyle?: string;
-    cuttingType?: string;
-    collarPadding?: 'hard' | 'soft';
-    closureType?: 'zipper' | 'buttons';
-    closureVisibility?: 'hidden' | 'visible';
-  };
+  /** The customer's or the order line's style fields (collarType, closureType ...). */
+  values: object;
   onChange: (field: string, value: any) => void;
   readOnly?: boolean;
+  /** The customer's link: the shop's options it received (nothing is read there). */
+  styleRows?: readonly StyleOptionRow[];
 }
-
-const COLLAR_TYPES = [
-  { id: 'classic', labelKey: 'customers.visual_classic', icon: () => <div className="w-8 h-4 border-2 border-current rounded-t-lg" /> },
-  { id: 'mandarin', labelKey: 'customers.visual_mandarin', icon: () => <div className="w-8 h-2 border-2 border-current rounded-t-sm" /> },
-];
-
-const CUFF_TYPES = [
-  { id: 'square', labelKey: 'customers.visual_square', icon: () => <div className="w-6 h-6 border-2 border-current" /> },
-  { id: 'round', labelKey: 'customers.visual_round', icon: () => <div className="w-6 h-6 border-2 border-current rounded-full" /> },
-];
-
-const POCKET_TYPES = [
-  { id: 'hidden', labelKey: 'inventory.pocket_hidden', icon: () => <div className="w-6 h-6 border-2 border-dashed border-current" /> },
-  { id: 'visible', labelKey: 'inventory.status_visible', icon: () => <div className="w-6 h-6 border-2 border-current rounded-b-lg" /> },
-];
-
-const CHEST_STYLES = [
-  { id: 'plain', labelKey: 'inventory.chest_plain', icon: () => <div className="w-8 h-8 border-2 border-current" /> },
-  { id: 'pleated', labelKey: 'customers.visual_pleated', icon: () => <div className="w-8 h-8 border-2 border-current flex gap-1 px-1 justify-center"><div className="w-px h-full bg-current"/><div className="w-px h-full bg-current"/></div> },
-];
-
-const SHOULDER_STYLES = [
-  { id: 'plain', labelKey: 'inventory.chest_plain', icon: () => <div className="w-8 h-8 border-2 border-current" /> },
-  { id: 'padded', labelKey: 'customers.visual_padded', icon: () => <div className="w-8 h-8 border-2 border-current flex items-center justify-center"><div className="w-6 h-2 bg-current opacity-20"/></div> },
-  { id: 'double', labelKey: 'customers.visual_double', icon: () => <div className="w-8 h-8 border-2 border-current flex flex-col gap-1 p-1 justify-center"><div className="h-px w-full bg-current"/><div className="h-px w-full bg-current"/></div> },
-];
-
-const CUTTING_TYPES = [
-  { id: 'saudi', labelKey: 'customers.cutting_saudi', icon: Scissors },
-  { id: 'kuwaiti', labelKey: 'customers.cutting_kuwaiti', icon: Scissors },
-  { id: 'omani', labelKey: 'customers.cutting_omani', icon: Scissors },
-  { id: 'emirati', labelKey: 'customers.cutting_emirati', icon: Scissors },
-];
 
 // One look for every choice in the form, compact (three to a row on a phone):
 // the cards with a tick and the filled buttons were two styles side by side
@@ -62,142 +20,60 @@ const CUTTING_TYPES = [
 const OPTION_BASE = "flex flex-col items-center justify-center gap-1 min-h-11 px-2 py-2.5 rounded-xl border-2 font-bold text-sm text-center leading-tight transition-all";
 const OPTION_ON = "border-brand bg-brand text-white shadow-md shadow-brand/20";
 const OPTION_OFF = "border-border bg-surface text-content-muted hover:border-brand/30";
-// seen-ui-responsive-alignment-audit-task.md, phase 1: padding / closure /
-// visibility share one row -- the options with an icon (hard, soft) set the
-// height for all of them, so the row lines up.
-const ROW_OPTION = "flex-1 min-h-14";
 
-export default function VisualMeasurements({ values, onChange, readOnly }: VisualMeasurementsProps) {
+/**
+ * The tailoring options (seen-measurement-templates-task.md, phase 5): every
+ * group of the task's table, from data -- the shop's order, its hidden ones
+ * left out, its own with their picture -- each option with its drawing.
+ * A stored value no longer offered (hidden, or from before) still shows,
+ * chosen, by its name.
+ */
+export default function VisualMeasurements({ values, onChange, readOnly, styleRows }: VisualMeasurementsProps) {
   const { t, dir } = useDirection();
-  const Section = ({ title, field, options }: { title: string, field: string, options: any[] }) => (
-    <div className="space-y-4">
-      <h3 className="text-sm font-black text-content flex items-center gap-2">
-        <div className="w-1.5 h-4 bg-brand rounded-full" />
-        {title}
-      </h3>
-      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-        {options.map((opt) => {
-          const isSelected = values[field as keyof typeof values] === opt.id;
-          return (
-            <button
-              type="button"
-              key={opt.id}
-              disabled={readOnly}
-              aria-pressed={isSelected}
-              onClick={() => onChange(field, opt.id)}
-              className={cn(OPTION_BASE, isSelected ? OPTION_ON : OPTION_OFF)}
-            >
-              <opt.icon size={18} aria-hidden="true" />
-              <span>{t(opt.labelKey)}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
+  const { groups } = useStyleOptions(styleRows);
+  const current = values as Record<string, unknown>;
+
+  const optionsOf = (g: StyleGroup): StyleOption[] => {
+    const value = current[g.key];
+    if (typeof value !== 'string' || !value || g.options.some((o) => o.id === value)) return g.options;
+    const known = g.all.find((o) => o.id === value);
+    return [...g.options, known ?? { id: value, kind: 'custom', label: value, imageUrl: null, hidden: true }];
+  };
 
   return (
-    <div className="space-y-6 md:space-y-8 p-4 md:p-6 bg-surface rounded-2xl border border-border shadow-sm" dir={dir}>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <Section title={t('inventory.collar_type')} field="collarType" options={COLLAR_TYPES} />
-        <Section title={t('inventory.cuff_type')} field="cuffType" options={CUFF_TYPES} />
-        <Section title={t('inventory.pocket_type')} field="pocketType" options={POCKET_TYPES} />
-        <Section title={t('measurements.chest_design')} field="chestStyle" options={CHEST_STYLES} />
-        <Section title={t('measurements.shoulder_design')} field="shoulderStyle" options={SHOULDER_STYLES} />
-        <Section title={t('measurements.cutting_type')} field="cuttingType" options={CUTTING_TYPES} />
-      </div>
-
-      <div className="pt-6 border-t border-border grid grid-cols-1 md:grid-cols-3 gap-8">
-        {/* Collar Padding */}
-        <div className="space-y-4">
-          <h3 className="text-sm font-black text-content flex items-center gap-2">
-            <div className="w-1.5 h-4 bg-brand rounded-full" />
-            {t('orders.padding_type')}
-          </h3>
-          <div className="flex gap-3">
-            {[
-              { id: 'hard', labelKey: 'orders.padding_hard', icon: Shield },
-              { id: 'soft', labelKey: 'orders.padding_soft', icon: Feather },
-            ].map((opt) => (
-              <button
-                type="button"
-                key={opt.id}
-                disabled={readOnly}
-                aria-pressed={values.collarPadding === opt.id}
-                onClick={() => onChange('collarPadding', opt.id)}
-                className={cn(
-                  OPTION_BASE, ROW_OPTION,
-                  values.collarPadding === opt.id
-                    ? OPTION_ON
-                    : OPTION_OFF
-                )}
-              >
-                <opt.icon size={18} />
-                {t(opt.labelKey)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Closure Type */}
-        <div className="space-y-4">
-          <h3 className="text-sm font-black text-content flex items-center gap-2">
-            <div className="w-1.5 h-4 bg-brand rounded-full" />
-            {t('measurements.closure_type')}
-          </h3>
-          <div className="flex gap-3">
-            {[
-              { id: 'buttons', labelKey: 'inventory.button' },
-              { id: 'zipper', labelKey: 'measurements.zipper' }
-            ].map((opt) => (
-              <button
-                type="button"
-                key={opt.id}
-                disabled={readOnly}
-                aria-pressed={values.closureType === opt.id}
-                onClick={() => onChange('closureType', opt.id)}
-                className={cn(
-                  OPTION_BASE, ROW_OPTION,
-                  values.closureType === opt.id 
-                    ? OPTION_ON
-                    : OPTION_OFF
-                )}
-              >
-                {t(opt.labelKey)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Closure Visibility */}
-        <div className="space-y-4">
-          <h3 className="text-sm font-black text-content flex items-center gap-2">
-            <div className="w-1.5 h-4 bg-brand rounded-full" />
-            {t('measurements.closure_visibility')}
-          </h3>
-          <div className="flex gap-3">
-            {[
-              { id: 'visible', labelKey: 'inventory.status_visible' },
-              { id: 'hidden', labelKey: 'inventory.pocket_hidden' }
-            ].map((opt) => (
-              <button
-                type="button"
-                key={opt.id}
-                disabled={readOnly}
-                aria-pressed={values.closureVisibility === opt.id}
-                onClick={() => onChange('closureVisibility', opt.id)}
-                className={cn(
-                  OPTION_BASE, ROW_OPTION,
-                  values.closureVisibility === opt.id 
-                    ? OPTION_ON
-                    : OPTION_OFF
-                )}
-              >
-                {t(opt.labelKey)}
-              </button>
-            ))}
-          </div>
-        </div>
+    <div className="p-4 md:p-6 bg-surface rounded-2xl border border-border shadow-sm" dir={dir}>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+        {groups.map((g) => {
+          const titleId = `style-group-${g.key}`;
+          return (
+            <div key={g.key} role="group" aria-labelledby={titleId} className="space-y-4">
+              <h3 id={titleId} className="text-sm font-black text-content flex items-center gap-2">
+                <div className="w-1.5 h-4 bg-brand rounded-full" />
+                {t(g.labelKey)}
+              </h3>
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                {optionsOf(g).map((opt) => {
+                  const isSelected = current[g.key] === opt.id;
+                  const label = opt.label ?? t(opt.labelKey!);
+                  return (
+                    <button
+                      type="button"
+                      key={opt.id}
+                      disabled={readOnly}
+                      aria-pressed={isSelected}
+                      aria-label={label}
+                      onClick={() => onChange(g.key, opt.id)}
+                      className={cn(OPTION_BASE, isSelected ? OPTION_ON : OPTION_OFF)}
+                    >
+                      <StyleDrawing group={g.key} option={opt} size={28} />
+                      <span aria-hidden="true" className="break-words">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

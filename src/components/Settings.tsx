@@ -52,7 +52,7 @@ import SettingsProfileTab from './settings/tabs/SettingsProfileTab';
 import SettingsDataTab from './settings/tabs/SettingsDataTab';
 import { TabType } from './settings/settingsTabType';
 import SettingsTabBar from './settings/SettingsTabBar';
-import MeasurementTemplatesSetting from './settings/MeasurementTemplatesSetting';
+import MeasurementTemplatesSetting from './settings/MeasurementTemplatesSetting'; import StyleOptionsSetting from './settings/StyleOptionsSetting';
 // P6 (SECURITY-11): the owner sees every support session in the shop.
 const TenantSupportHistory = React.lazy(() => import('./TenantSupportHistory'));
 
@@ -705,7 +705,7 @@ export default function Settings({ tenantId }: SettingsProps) {
               {activeTab === 'categories' && canEdit && (
                 <CategoriesSettings tenantId={tenantId} />
               )}
-              {activeTab === 'measurements' && <MeasurementTemplatesSetting tenantId={tenantId} canEdit={canEdit} />}
+              {activeTab === 'measurements' && <><MeasurementTemplatesSetting tenantId={tenantId} canEdit={canEdit} /><StyleOptionsSetting tenantId={tenantId} canEdit={canEdit} /></>}
 
               {activeTab === 'printer' && (
                 <PrinterSettings />

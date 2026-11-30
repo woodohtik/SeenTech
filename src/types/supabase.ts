@@ -67,7 +67,7 @@ export type OrderStatus =
     | 'cancelled';
 
 export type OrderItemType        = 'custom' | 'ready_made';
-export type ClosureType          = 'zipper' | 'buttons';
+export type ClosureType          = 'zipper' | 'buttons' | 'snaps';
 export type ClosureVisibility    = 'hidden' | 'visible';
 export type CollarPadding        = 'hard' | 'soft';
 

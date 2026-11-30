@@ -10,6 +10,8 @@
 export const STYLE_PREF_KEYS = [
   'collarType', 'cuffType', 'pocketType', 'chestStyle', 'shoulderStyle',
   'cuttingType', 'collarPadding', 'closureType', 'closureVisibility',
+  // seen-measurement-templates-task.md, phase 5: the new groups (the order line keeps them in attributes).
+  'collarTip', 'pocketShape', 'cuffStyle', 'jabzorShape',
 ] as const;
 
 export type StylePrefKey = typeof STYLE_PREF_KEYS[number];

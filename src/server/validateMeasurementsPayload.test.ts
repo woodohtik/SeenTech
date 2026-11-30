@@ -75,3 +75,10 @@ describe('validateMeasurementsPayload: the shop template', () => {
     expect(validateMeasurementsPayload({ length: 140, chest: 110 })).toEqual({ ok: true, value: { length: 140, chest: 110 } });
   });
 });
+
+describe('validateMeasurementsPayload: the new tailoring options (seen-measurement-templates-task.md, phase 5)', () => {
+  it('accepts snaps and the four new groups from the public link', () => {
+    const r = validateMeasurementsPayload({ closureType: 'snaps', collarTip: 'round', pocketShape: 'pointed', cuffStyle: 'plain', jabzorShape: 'square' });
+    expect(r.ok).toBe(true);
+  });
+});

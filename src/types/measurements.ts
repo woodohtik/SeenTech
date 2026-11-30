@@ -39,6 +39,11 @@ export interface Measurements {
   collarPadding?: 'hard' | 'soft'; // الحشوة
   thobeMeasurements?: ThobeMeasurements;
   // New fields for customization
-  closureType?: 'zipper' | 'buttons'; // سحاب/أزرار
+  closureType?: 'zipper' | 'buttons' | 'snaps';
+  /** seen-measurement-templates-task.md, phase 5: the new style groups (an option id or the shop's c_ one). */
+  collarTip?: string;
+  pocketShape?: string;
+  cuffStyle?: string;
+  jabzorShape?: string; // سحاب/أزرار
   closureVisibility?: 'hidden' | 'visible'; // مخفي/ظاهر
 }

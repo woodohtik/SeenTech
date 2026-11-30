@@ -92,8 +92,13 @@ export const customerSchema = z.object({
     // form's own write path.
     cuttingType: z.string().max(40).optional(),
     collarPadding: z.enum(['hard', 'soft']).optional(),
-    closureType: z.enum(['zipper', 'buttons']).optional(),
+    closureType: z.enum(['zipper', 'buttons', 'snaps']).optional(),
     closureVisibility: z.enum(['hidden', 'visible']).optional(),
+    // seen-measurement-templates-task.md, phase 5: the four new style groups.
+    collarTip: z.string().max(40).optional(),
+    pocketShape: z.string().max(40).optional(),
+    cuffStyle: z.string().max(40).optional(),
+    jabzorShape: z.string().max(40).optional(),
     thobeMeasurements: z.object({
       collar: z.coerce.number().min(0).optional(),
       chest: z.coerce.number().min(0).optional(),
@@ -112,6 +117,11 @@ export const customerSchema = z.object({
   isTest: z.boolean().optional().default(false),
 });
 
+/** The customer form's values as react-hook-form holds them (the schema's input): one name for the extracted form pieces. */
+export type CustomerFormValues = z.input<typeof customerSchema>;
+/** ...and as a valid submit hands them on (the schema's output). */
+export type CustomerFormOutput = z.output<typeof customerSchema>;
+
 export const orderSchema = z.object({
   customerId: z.string().min(1, t('validation.required')),
   items: z.array(z.object({
@@ -129,7 +139,7 @@ export const orderSchema = z.object({
     // The staff member typed that total instead of taking the estimate.
     fabricManual: z.boolean().optional(),
     price: z.coerce.number().min(0, t('validation.required')),
-    closureType: z.enum(['zipper', 'buttons']).optional(),
+    closureType: z.enum(['zipper', 'buttons', 'snaps']).optional(),
     closureVisibility: z.enum(['hidden', 'visible']).optional(),
     collarType: z.string().optional(),
     cuffType: z.string().optional(),
@@ -140,6 +150,11 @@ export const orderSchema = z.object({
     shoulderStyle: z.string().max(40).optional(),
     cuttingType: z.string().max(40).optional(),
     collarPadding: z.enum(['hard', 'soft']).optional(),
+    // seen-measurement-templates-task.md, phase 5: the four new style groups.
+    collarTip: z.string().max(40).optional(),
+    pocketShape: z.string().max(40).optional(),
+    cuffStyle: z.string().max(40).optional(),
+    jabzorShape: z.string().max(40).optional(),
     additions: z.string().optional(),
     embroidery: z.string().optional(),
     // حقول التخصيص الديناميكية لأي نشاط غير mens_tailoring — بلا zod يُسقطها zodResolver صامتاً.

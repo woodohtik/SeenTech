@@ -35,3 +35,15 @@ describe('the link\'s template', () => {
     expect(publicMeasurementsView({ length: 140, custom: { c_staff1: 9 } }, publicTemplate([], 'thobe'))).toEqual({ length: 140 });
   });
 });
+
+// seen-measurement-templates-task.md, phase 5: the link offers the shop's tailoring options.
+describe('publicStyleOptions', () => {
+  it('passes the shop\'s rows on, only the option columns, and drops a malformed one', async () => {
+    const { publicStyleOptions } = await import('./publicMeasurementTemplate');
+    const rows = publicStyleOptions([
+      { group_key: 'collarType', option_key: 'c_ab12cd', kind: 'custom', label_ar: 'ياقة', label_en: null, label_ur: null, image_url: 'https://x/y.webp', sort: 1, hidden: false, tenant_id: 't1', id: 'r1' },
+      { group_key: 'sleeves', option_key: 'x', kind: 'custom', label_ar: 'x', label_en: null, label_ur: null, image_url: null, sort: 0, hidden: false },
+    ]);
+    expect(rows).toEqual([{ group_key: 'collarType', option_key: 'c_ab12cd', kind: 'custom', label_ar: 'ياقة', label_en: null, label_ur: null, image_url: 'https://x/y.webp', sort: 1, hidden: false }]);
+  });
+});

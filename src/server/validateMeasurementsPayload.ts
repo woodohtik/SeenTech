@@ -11,10 +11,12 @@ const THOBE_NUMERIC_FIELDS = [
 
 const FREE_TEXT_FIELDS = [
   'collarType', 'cuffType', 'pocketType', 'chestStyle', 'shoulderStyle', 'cuttingType',
+  // seen-measurement-templates-task.md, phase 5.
+  'collarTip', 'pocketShape', 'cuffStyle', 'jabzorShape',
 ] as const;
 
 const COLLAR_PADDING_VALUES = ['hard', 'soft'] as const;
-const CLOSURE_TYPE_VALUES = ['zipper', 'buttons'] as const;
+const CLOSURE_TYPE_VALUES = ['zipper', 'buttons', 'snaps'] as const;
 const CLOSURE_VISIBILITY_VALUES = ['hidden', 'visible'] as const;
 
 const ALLOWED_TOP_LEVEL_KEYS = new Set<string>([

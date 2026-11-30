@@ -2229,7 +2229,48 @@
       "jabzorLength": "Jabzor length",
       "jabzorWidth": "Jabzor width"
     },
-    "required_missing": "Enter the required measurements first: {{names}}"
+    "required_missing": "Enter the required measurements first: {{names}}",
+    "style": {
+      "collarType": {
+        "mandarin2": "Double mandarin"
+      },
+      "collarTip": {
+        "square": "Square",
+        "round": "Round",
+        "angled": "Angled"
+      },
+      "pocketShape": {
+        "pointed": "Pointed",
+        "square": "Square",
+        "round": "Round",
+        "flap": "With flap"
+      },
+      "pocketType": {
+        "none": "No pocket"
+      },
+      "cuffStyle": {
+        "plain": "Plain",
+        "button": "Button",
+        "cufflink": "Cufflink"
+      },
+      "cuffType": {
+        "angled": "Angled"
+      },
+      "jabzorShape": {
+        "pointed": "Pointed",
+        "square": "Square",
+        "round": "Round"
+      },
+      "closureType": {
+        "snaps": "Snaps"
+      }
+    },
+    "style_group": {
+      "collarTip": "Collar tip",
+      "pocketShape": "Pocket shape",
+      "cuffStyle": "Cuff style",
+      "jabzorShape": "Placket shape"
+    }
   },
   "onboarding": {
     "categories": {
@@ -5658,6 +5699,27 @@
       "reset": "Back to the default",
       "reset_confirm": "Bring back the default measurement list? Customers' saved measurements stay as they are.",
       "reset_done": "The default list is back."
+    },
+    "style_options": {
+      "title": "Tailoring options",
+      "description": "Order the collar, cuff, pocket and other options as you offer them, hide the ones you do not, and add your own with a picture. A hidden option still shows by name on old orders.",
+      "group": "Group",
+      "up": "Move “{{name}}” up",
+      "down": "Move “{{name}}” down",
+      "hide": "Hide “{{name}}”",
+      "show": "Show “{{name}}”",
+      "hidden": "Hidden",
+      "own": "Shop option",
+      "add": "Add option",
+      "new_title": "New option: {{name}}",
+      "picture": "Option picture (optional)",
+      "picture_hint": "PNG, JPG or WebP. Without one, the group drawing shows.",
+      "picture_failed": "The picture could not be uploaded. Try another one, or add the option without a picture.",
+      "save_failed": "The change could not be saved. Try again.",
+      "enum_note": "This group's options are fixed by the system: you can only order and hide them.",
+      "error_name_required": "Enter the option's Arabic name.",
+      "error_limit": "Limit reached: {{count}} options per group.",
+      "error_enum_group": "This group takes no shop options."
     }
   },
   "shift_closing": {

@@ -14,6 +14,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FieldSchema, WorkflowStage } from '../../types/expansion';
 import { attributeEntries } from './OrderItemAttributes';
+import { activeStyleOptions, styleEntries, type StyleGroupKey } from '../../constants/styleOptions';
 import { getStageLabel } from '../../utils/orderStage';
 
 import { localeOf } from '../../lib/direction';
@@ -29,7 +30,7 @@ export interface WorkCardOrder {
   items: Array<{
     garmentType?: string; name?: string; quantity?: number; fabric?: string;
     attributes?: Record<string, unknown> | null;
-  }>;
+  } & Partial<Record<StyleGroupKey, string>>>;
 }
 
 /** One body measurement on the card: its name, its value as printed (to the quarter), and the tailor's note. */
@@ -74,6 +75,10 @@ export default function OrderWorkCard({
             )}
             {entries.map((e) => (
               <div key={e.key}><b>{e.label}:</b> {e.value}</div>
+            ))}
+            {/* Its tailoring options (seen-measurement-templates-task.md, phase 5). */}
+            {styleEntries(item, activeStyleOptions(), t).map((e) => (
+              <div key={e.group}><b>{e.groupLabel}:</b> {e.label}</div>
             ))}
           </div>
         );

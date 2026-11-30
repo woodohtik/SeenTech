@@ -1,6 +1,7 @@
 import { resolveTaxSettings } from './taxSettings';
 import { computeTaxDocument } from '../shared/taxEngine';
 import { contentToMeters, metersToContent, type ContentUnit } from './fabricUomConverter';
+import { STYLE_ATTRIBUTE_KEYS } from '../constants/styleOptions';
 
 /** Pure helpers behind the tailoring order form: tax, totals, and each line's fabric. */
 
@@ -150,6 +151,11 @@ export function lineToServerItem(line: Record<string, any>): Record<string, unkn
     },
   };
   for (const [key, column] of LINE_STYLE_COLUMNS) item[column] = line[key] ?? '';
+  // The new style groups have no column: they ride in attributes (seen-measurement-templates-task.md, phase 5).
+  const attrs = item.attributes as Record<string, unknown>;
+  for (const key of STYLE_ATTRIBUTE_KEYS) {
+    if (typeof line[key] === 'string' && line[key]) attrs[key] = line[key]; else delete attrs[key];
+  }
   return item;
 }
 
@@ -178,6 +184,9 @@ export function orderItemRowToLine(row: Record<string, any>): Record<string, any
   };
   for (const [key, column] of LINE_STYLE_COLUMNS) {
     if (row[column] !== null && row[column] !== undefined) line[key] = row[column];
+  }
+  for (const key of STYLE_ATTRIBUTE_KEYS) {
+    if (typeof attributes[key] === 'string' && attributes[key]) line[key] = attributes[key];
   }
   return line;
 }

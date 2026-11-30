@@ -479,7 +479,7 @@ export interface OrderItem {
   calculated_commission?: number;
   
   // Customization fields
-  closureType?: 'zipper' | 'buttons';
+  closureType?: 'zipper' | 'buttons' | 'snaps';
   closureVisibility?: 'hidden' | 'visible';
   collarType?: string;
   cuffType?: string;

@@ -1,7 +1,8 @@
 import { Zap } from 'lucide-react';
+import StyleChoices from '../measurements/StyleChoices';
 import type { TFunction } from 'i18next';
 
-/** seen-split-large-files-task.md, wave C: moved as it was from src/components/Orders.tsx. */
+/** An order line's tailoring block, moved from src/components/Orders.tsx; its options since seen-measurement-templates-task.md, phase 5. */
 interface OrderLineTailoringProps {
   t: TFunction<"translation", undefined>;
   item: any;
@@ -22,6 +23,8 @@ export default function OrderLineTailoring({ t, item }: OrderLineTailoringProps)
         <Zap size={12} />
         <span>{t('orders.embroidery')}: <span className="font-black">{item.embroidery || t('orders.none')}</span></span>
       </div>
+      {/* The line's tailoring options (seen-measurement-templates-task.md, phase 5). */}
+      <StyleChoices values={item} />
     </div>
   );
 }

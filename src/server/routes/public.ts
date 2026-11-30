@@ -5,7 +5,7 @@ import { isValidMeasurementUnit } from "../../utils/measurementUnits.ts";
 import { validateMeasurementsPayload } from "../validateMeasurementsPayload.ts";
 import { asyncHandler, clientIp, internalError } from '../http';
 import { checkTrackingRateLimit } from '../rateLimits';
-import { linkTemplate, linkMeasurementSet, publicTemplateView, publicMeasurementsView, publicCustomKeys } from '../publicMeasurementTemplate.ts';
+import { linkTemplate, linkMeasurementSet, linkStyleOptions, publicTemplateView, publicMeasurementsView, publicCustomKeys } from '../publicMeasurementTemplate.ts';
 
 // صفحة تتبّع الطلب العامة (/track/:token في الواجهة) -- بلا مصادقة، رمز
 // عشوائي غير قابل للتخمين (orders.tracking_token). نفس نمط
@@ -401,7 +401,7 @@ export function registerPublicRoutes(app: express.Express) {
     // The shop's measurement set, from its vertical (seen-open-verticals-task.md, wave 1),
     // and the measurements its template shows the customer.
     const measurementSet = await linkMeasurementSet(supabaseAdmin, tenantData?.vertical);
-    const templateFields = await linkTemplate(supabaseAdmin, (customerData as any).tenant_id, measurementSet);
+    const [templateFields, styleOptions] = await Promise.all([linkTemplate(supabaseAdmin, (customerData as any).tenant_id, measurementSet), linkStyleOptions(supabaseAdmin, (customerData as any).tenant_id)]);
 
     res.json({
       customer_name: customerData.name,
@@ -412,7 +412,7 @@ export function registerPublicRoutes(app: express.Express) {
       // The tailor's notes (fieldNotes) are for the staff only: never sent to
       // the customer's link (seen-measurements-basic-advanced-task.md q. 6).
       measurements: publicMeasurementsView(customerData.measurements, templateFields),
-      template: publicTemplateView(templateFields),
+      template: publicTemplateView(templateFields), style_options: styleOptions, // + its tailoring options (phase 5)
     });
   }));
   app.post("/api/public/measurements/:token", asyncHandler(async (req, res) => {

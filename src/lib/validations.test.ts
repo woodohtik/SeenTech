@@ -143,3 +143,19 @@ describe('customerSchema measurements: a shop template\'s values', () => {
     expect(customerSchema.safeParse({ ...base, measurements: { custom: { armhole: 900 } } }).success).toBe(false);
   });
 });
+
+// seen-measurement-templates-task.md, phase 5: «طقطق» and the four new style groups.
+describe('the new tailoring options', () => {
+  const base = { name: 'Test Customer', phone: '0501234567' };
+  it('a customer keeps snaps and the new groups', () => {
+    const r = customerSchema.parse({ ...base, measurements: { closureType: 'snaps', collarTip: 'round', pocketShape: 'flap', cuffStyle: 'cufflink', jabzorShape: 'c_ab12cd' } });
+    expect(r.measurements).toMatchObject({ closureType: 'snaps', collarTip: 'round', pocketShape: 'flap', cuffStyle: 'cufflink', jabzorShape: 'c_ab12cd' });
+  });
+  it('an order line keeps snaps and the new groups', () => {
+    const parsed = orderSchemaForStyles.parse({
+      customerId: 'c1', deliveryDate: '2026-12-01', paidAmount: 0, paymentMethod: 'cash', status: 'measurements_taken',
+      items: [{ garmentType: 'ثوب', fabric: 'قطن', quantity: 1, price: 250, closureType: 'snaps', collarTip: 'angled', cuffStyle: 'button' }],
+    });
+    expect(parsed.items[0]).toMatchObject({ closureType: 'snaps', collarTip: 'angled', cuffStyle: 'button' });
+  });
+});

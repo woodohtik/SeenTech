@@ -8,6 +8,7 @@ import { Plus, UserPlus, Ruler, Edit2, History, ShoppingBag, ChevronDown, X, Inf
 import { Customer, Measurements, Order } from '../../types';
 import { motion, AnimatePresence } from 'motion/react';
 import { CustomerStylePreferences } from './CustomerStylePreferences';
+import { CustomerStyleCards } from './CustomerStyleCards';
 import { CustomerOrderHistory } from './CustomerOrderHistory';
 import { CustomerMeasurementsGrid } from './CustomerMeasurementsGrid';
 import { cn } from '../../lib/utils';
@@ -57,8 +58,6 @@ const CustomerDetailsModal = ({
   onEdit,
   orders,
   onNewOrder,
-  visualLabels,
-  visualIcons,
   measurementUnit,
   showMeasurements = true
 }: {
@@ -67,8 +66,6 @@ const CustomerDetailsModal = ({
   onEdit: () => void,
   orders: Order[],
   onNewOrder: () => void,
-  visualLabels: Record<string, string>,
-  visualIcons: Record<string, React.ReactNode>,
   measurementUnit: MeasurementUnit,
   /** False without «عرض مقاسات العملاء» in a women's shop. */
   showMeasurements?: boolean
@@ -141,26 +138,8 @@ const CustomerDetailsModal = ({
 
           {/* Visual Details Section */}
           <DetailSection title={t('customers.visual_details_chart')} icon={Zap}>
-            <div className="grid grid-cols-2 main-720:grid-cols-3 main-900:grid-cols-5 gap-3 main-640:gap-4">
-              {[
-                { label: t('customers.collar'), value: customer.measurements?.collarType, desc: t('customers.collar_desc') },
-                { label: t('customers.cuff'), value: customer.measurements?.cuffType, desc: t('customers.cuff_desc') },
-                { label: t('customers.pocket'), value: customer.measurements?.pocketType, desc: t('inventory.pocket_type') },
-                { label: t('customers.chest_style'), value: customer.measurements?.chestStyle, desc: t('inventory.chest_style') },
-                { label: t('customers.shoulder_style'), value: customer.measurements?.shoulderStyle, desc: t('customers.shoulder_style_desc') },
-              ].map((v) => (
-                <div key={v.label} className="bg-surface p-3 main-640:p-4 rounded-2xl main-640:rounded-3xl border border-border flex flex-col items-center text-center group hover:border-brand/40 transition-all shadow-sm">
-                  <div className="w-12 h-12 main-640:w-16 main-640:h-16 bg-brand/5 text-brand rounded-xl main-640:rounded-2xl flex items-center justify-center mb-2 main-640:mb-3 group-hover:scale-110 transition-transform shadow-inner">
-                    {v.value ? visualIcons[v.value] : <Info size={20} className="opacity-20 main-640:w-6 main-640:h-6" />}
-                  </div>
-                  <p className="text-sm text-brand/60 font-black uppercase mb-1">{v.label}</p>
-                  <p className="text-sm font-black text-content truncate w-full">
-                    {v.value ? visualLabels[v.value] : t('orders.not_specified')}
-                  </p>
-                  <p className="text-sm text-content-muted font-bold mt-0.5">{v.desc}</p>
-                </div>
-              ))}
-            </div>
+            {/* Each style group's choice, from the shop's options (seen-measurement-templates-task.md, phase 5). */}
+            <CustomerStyleCards measurements={customer.measurements} />
           </DetailSection>
 
           {/* Garment Blueprint Section */}

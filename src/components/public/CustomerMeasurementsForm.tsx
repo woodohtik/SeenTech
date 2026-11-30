@@ -29,6 +29,7 @@ import { BrandingContext } from '../../contexts/BrandingContext';
 import type { Measurements } from '../../types';
 import type { MeasurementUnit } from '../../utils/measurementUnits';
 import VisualMeasurements from '../VisualMeasurements';
+import type { StyleOptionRow } from '../../constants/styleOptions';
 import type { TemplateField } from '../../constants/measurementTemplate';
 
 interface MeasurementsFormResponse {
@@ -41,6 +42,8 @@ interface MeasurementsFormResponse {
   measurement_set?: string | null;
   /** The measurements the shop shows its customer (seen-measurement-templates-task.md, question 8). */
   template?: PublicTemplateField[];
+  /** The shop's tailoring options (phase 5). */
+  style_options?: StyleOptionRow[];
 }
 
 type PublicTemplateField = Pick<TemplateField, 'key' | 'storage' | 'labelKey' | 'labels' | 'tier' | 'column' | 'slot' | 'maxCm' | 'required'>;
@@ -83,6 +86,7 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
   const [measurementUnit, setMeasurementUnit] = useState<MeasurementUnit>('inch');
   const [measurementSet, setMeasurementSet] = useState<string>('thobe');
   const [template, setTemplate] = useState<TemplateField[] | undefined>(undefined);
+  const [styleRows, setStyleRows] = useState<StyleOptionRow[]>([]);
   const [measurements, setMeasurements] = useState<Measurements>({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -113,6 +117,7 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
           setMeasurementUnit(data.measurement_unit);
           setMeasurementSet(data.measurement_set ?? 'thobe');
           setTemplate(toTemplate(data.template));
+          setStyleRows(data.style_options ?? []);
           setMeasurements(data.measurements || {});
         }
       } catch {
@@ -189,6 +194,7 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
 
             <div style={styles.formWrap}>
               <VisualMeasurements
+                styleRows={styleRows}
                 values={measurements}
                 onChange={(field, value) => {
                   setMeasurements((m) => ({ ...m, [field]: value }));

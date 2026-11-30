@@ -33,6 +33,8 @@ import type {
 } from '../types/expansion';
 import { loadMeasurementTemplate, publishActiveTemplate } from '../lib/measurementTemplateLoad';
 import { clearActiveMeasurementTemplates } from '../constants/activeMeasurementTemplate';
+import { loadStyleOptions } from '../lib/styleOptionsLoad';
+import { setActiveStyleOptions } from '../constants/styleOptions';
 
 export interface VerticalConfigValue {
   vertical: VerticalKey;
@@ -183,12 +185,15 @@ export function VerticalConfigProvider({
   const bodyMeasurements = state.capabilities.body_measurements;
   useEffect(() => {
     clearActiveMeasurementTemplates();
+    setActiveStyleOptions([]);
     if (!tenantId || tenantId === 'saas' || !bodyMeasurements) return;
     const set = bodyMeasurements === 'womens' ? 'womens' : 'thobe';
     let live = true;
     loadMeasurementTemplate(tenantId, set)
       .then((r) => { if (live) publishActiveTemplate(set, r.rows); })
       .catch(() => { /* today's rows */ });
+    // ...and its tailoring options (phase 5), for the same displays.
+    loadStyleOptions(tenantId).catch(() => { /* the built-in options */ });
     return () => { live = false; };
   }, [tenantId, bodyMeasurements]);
 

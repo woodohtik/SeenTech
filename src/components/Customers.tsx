@@ -543,32 +543,6 @@ export default function Customers({ tenantId }: CustomersProps) {
     return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
   };
 
-  const VISUAL_LABELS: Record<string, string> = {
-    'classic': t('customers.visual_classic'),
-    'mandarin': t('customers.visual_mandarin'),
-    'square': t('customers.visual_square'),
-    'round': t('customers.visual_round'),
-    'hidden': t('inventory.status_hidden'),
-    'visible': t('inventory.status_visible'),
-    'plain': t('inventory.chest_plain'),
-    'pleated': t('customers.visual_pleated'),
-    'padded': t('customers.visual_padded'),
-    'double': t('customers.visual_double')
-  };
-
-  const VISUAL_ICONS: Record<string, React.ReactNode> = {
-    'classic': <div className="w-10 h-5 border-2 border-current rounded-t-xl" />,
-    'mandarin': <div className="w-10 h-3 border-2 border-current rounded-t-md" />,
-    'square': <div className="w-8 h-8 border-2 border-current" />,
-    'round': <div className="w-8 h-8 border-2 border-current rounded-full" />,
-    'hidden': <div className="w-8 h-8 border-2 border-dashed border-current opacity-50" />,
-    'visible': <div className="w-8 h-8 border-2 border-current rounded-b-xl" />,
-    'plain': <div className="w-10 h-10 border-2 border-current" />,
-    'pleated': <div className="w-10 h-10 border-2 border-current flex gap-1.5 px-1.5"><div className="w-0.5 h-full bg-current"/><div className="w-0.5 h-full bg-current"/><div className="w-0.5 h-full bg-current"/></div>,
-    'padded': <div className="w-10 h-10 border-2 border-current flex items-center justify-center"><div className="w-8 h-3 bg-current opacity-20"/></div>,
-    'double': <div className="w-10 h-10 border-2 border-current flex flex-col gap-1.5 p-1.5"><div className="h-0.5 w-full bg-current"/><div className="h-0.5 w-full bg-current"/></div>
-  };
-
   // Selection Helper Handlers
   const toggleSelectCustomer = (id: string) => {
     setSelectedCustomerIds(prev => 
@@ -994,8 +968,6 @@ export default function Customers({ tenantId }: CustomersProps) {
             onEdit={() => { setIsDetailsOpen(false); openEditModal(selectedCustomer); }}
             orders={customerOrders}
             onNewOrder={() => navigate(`/orders?customerId=${selectedCustomer.id}`)}
-            visualLabels={VISUAL_LABELS}
-            visualIcons={VISUAL_ICONS}
             measurementUnit={measurementUnit}
             showMeasurements={hasBodyMeasurements}
           />

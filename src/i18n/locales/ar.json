@@ -2229,7 +2229,48 @@
       "jabzorLength": "طول الجبزور",
       "jabzorWidth": "عرض الجبزور"
     },
-    "required_missing": "أدخل المقاسات الإلزامية أولاً: {{names}}"
+    "required_missing": "أدخل المقاسات الإلزامية أولاً: {{names}}",
+    "style": {
+      "collarType": {
+        "mandarin2": "صيني مزدوج"
+      },
+      "collarTip": {
+        "square": "مربع",
+        "round": "دائري",
+        "angled": "مائل"
+      },
+      "pocketShape": {
+        "pointed": "مدبب",
+        "square": "مربع",
+        "round": "دائري",
+        "flap": "بغطاء"
+      },
+      "pocketType": {
+        "none": "بدون جيب"
+      },
+      "cuffStyle": {
+        "plain": "سادة",
+        "button": "بزر",
+        "cufflink": "كبك"
+      },
+      "cuffType": {
+        "angled": "مائل"
+      },
+      "jabzorShape": {
+        "pointed": "مدبب",
+        "square": "مربع",
+        "round": "دائري"
+      },
+      "closureType": {
+        "snaps": "طقطق"
+      }
+    },
+    "style_group": {
+      "collarTip": "طرف الياقة",
+      "pocketShape": "شكل الجيب",
+      "cuffStyle": "نوع الكبك",
+      "jabzorShape": "شكل الجبزور"
+    }
   },
   "onboarding": {
     "categories": {
@@ -5753,6 +5794,27 @@
       "reset": "رجّع الافتراضي",
       "reset_confirm": "ترجع قائمة المقاسات كما كانت؟ مقاسات العملاء المحفوظة ما تتغير.",
       "reset_done": "رجعت القائمة الافتراضية."
+    },
+    "style_options": {
+      "title": "خيارات التفصيل",
+      "description": "رتّب خيارات الياقة والكبك والجيب وغيرها كما تعرضها لعملائك، أخفِ ما لا تقدّمه، وأضف خياراتك بصورة. المخفي يبقى اسمه ظاهراً في الطلبات القديمة.",
+      "group": "المجموعة",
+      "up": "تقديم «{{name}}»",
+      "down": "تأخير «{{name}}»",
+      "hide": "إخفاء «{{name}}»",
+      "show": "إظهار «{{name}}»",
+      "hidden": "مخفي",
+      "own": "من خيارات المحل",
+      "add": "إضافة خيار",
+      "new_title": "خيار جديد: {{name}}",
+      "picture": "صورة الخيار (اختيارية)",
+      "picture_hint": "PNG أو JPG أو WebP. بدون صورة يظهر رسم المجموعة.",
+      "picture_failed": "تعذّر رفع الصورة. جرّب صورة أخرى أو أضف الخيار بدون صورة.",
+      "save_failed": "تعذّر حفظ التغيير. حاول مرة أخرى.",
+      "enum_note": "هذه المجموعة خياراتها ثابتة في النظام: يمكنك ترتيبها وإخفاؤها فقط.",
+      "error_name_required": "اكتب اسم الخيار بالعربية.",
+      "error_limit": "وصلت الحد: {{count}} خياراً لكل مجموعة.",
+      "error_enum_group": "هذه المجموعة لا تقبل خيارات المحل."
     }
   },
   "shift_closing": {

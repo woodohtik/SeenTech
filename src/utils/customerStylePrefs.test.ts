@@ -35,5 +35,10 @@ test("after an order, the customer's preferences are the order's choices; measur
 });
 
 test('the keys are the order line style fields', () => {
-  expect(STYLE_PREF_KEYS).toEqual(['collarType', 'cuffType', 'pocketType', 'chestStyle', 'shoulderStyle', 'cuttingType', 'collarPadding', 'closureType', 'closureVisibility']);
+  expect(STYLE_PREF_KEYS).toEqual(['collarType', 'cuffType', 'pocketType', 'chestStyle', 'shoulderStyle', 'cuttingType', 'collarPadding', 'closureType', 'closureVisibility', 'collarTip', 'pocketShape', 'cuffStyle', 'jabzorShape']);
+});
+
+test('the four new groups are preferences too (seen-measurement-templates-task.md, phase 5)', () => {
+  expect(STYLE_PREF_KEYS).toEqual(expect.arrayContaining(['collarTip', 'pocketShape', 'cuffStyle', 'jabzorShape']));
+  expect(stylePrefsOf({ collarTip: 'round', length: 140 })).toEqual({ collarTip: 'round' });
 });
