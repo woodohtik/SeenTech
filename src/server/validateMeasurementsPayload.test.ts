@@ -52,3 +52,26 @@ describe('validateMeasurementsPayload', () => {
     expect(validateMeasurementsPayload({}).ok).toBe(true);
   });
 });
+
+// seen-measurement-templates-task.md, phase 1: the customer's link accepts,
+// in measurements.custom, only the shop's measurements shown to the customer.
+describe('validateMeasurementsPayload: the shop template', () => {
+  const shown = new Set(['armhole', 'c_tk1abc']);
+  it('accepts custom values the link shows', () => {
+    expect(validateMeasurementsPayload({ length: 140, custom: { armhole: 24.5 } }, { customKeys: shown }))
+      .toEqual({ ok: true, value: { length: 140, custom: { armhole: 24.5 } } });
+  });
+  it('refuses one it does not show', () => {
+    expect(validateMeasurementsPayload({ custom: { backLength: 120 } }, { customKeys: shown }))
+      .toEqual({ ok: false, error: 'unknown field: custom.backLength' });
+  });
+  it('refuses any custom value when the shop shows none (no template given)', () => {
+    expect(validateMeasurementsPayload({ custom: { armhole: 1 } })).toEqual({ ok: false, error: 'unknown field: custom.armhole' });
+  });
+  it('refuses a value that is not a measurement', () => {
+    expect(validateMeasurementsPayload({ custom: { armhole: 'x' } }, { customKeys: shown })).toEqual({ ok: false, error: 'invalid value for custom.armhole' });
+  });
+  it('today\'s payload is unchanged (no custom)', () => {
+    expect(validateMeasurementsPayload({ length: 140, chest: 110 })).toEqual({ ok: true, value: { length: 140, chest: 110 } });
+  });
+});

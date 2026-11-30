@@ -127,3 +127,19 @@ it('an order line keeps every style the form offers', () => {
   });
   expect(parsed.items[0]).toMatchObject({ cuttingType: 'saudi', shoulderStyle: 'padded', collarPadding: 'hard', pocketType: 'visible' });
 });
+
+// seen-measurement-templates-task.md, phase 1: the shop's own and library
+// measurements live in measurements.custom; a save from any screen keeps them.
+describe('customerSchema measurements: a shop template\'s values', () => {
+  const base = { name: 'Test Customer', phone: '0501234567' };
+  it('keeps measurements.custom (library and own keys)', () => {
+    const r = customerSchema.parse({ ...base, measurements: { length: 140, custom: { armhole: 24.5, c_tk1abc: 5 } } });
+    expect(r.measurements?.custom).toEqual({ armhole: 24.5, c_tk1abc: 5 });
+  });
+  it('refuses a custom key that is neither (it would never show anywhere)', () => {
+    expect(customerSchema.safeParse({ ...base, measurements: { custom: { 'chest x': 1 } } }).success).toBe(false);
+  });
+  it('refuses a value outside 0-300 cm', () => {
+    expect(customerSchema.safeParse({ ...base, measurements: { custom: { armhole: 900 } } }).success).toBe(false);
+  });
+});

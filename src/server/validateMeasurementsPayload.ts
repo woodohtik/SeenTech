@@ -26,6 +26,9 @@ const ALLOWED_TOP_LEVEL_KEYS = new Set<string>([
   'closureVisibility',
   // A note per measurement (staff only; the public link never sends it).
   'fieldNotes',
+  // The shop template's library and own measurements shown to the customer
+  // (seen-measurement-templates-task.md): checked key by key below.
+  'custom',
 ]);
 
 const MAX_MEASUREMENT_CM = 300;
@@ -43,7 +46,12 @@ function isValidNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= MAX_MEASUREMENT_CM;
 }
 
-export function validateMeasurementsPayload(input: unknown): ValidateMeasurementsResult {
+export interface ValidateMeasurementsOptions {
+  /** The shop's measurements stored in `custom` that its link shows (its template); none when left out. */
+  customKeys?: ReadonlySet<string>;
+}
+
+export function validateMeasurementsPayload(input: unknown, options: ValidateMeasurementsOptions = {}): ValidateMeasurementsResult {
   if (!isPlainObject(input)) {
     return { ok: false, error: 'measurements must be an object' };
   }
@@ -115,6 +123,21 @@ export function validateMeasurementsPayload(input: unknown): ValidateMeasurement
       thobeValue[field] = raw;
     }
     value.thobeMeasurements = thobeValue;
+  }
+
+  if (input.custom !== undefined && input.custom !== null) {
+    if (!isPlainObject(input.custom)) {
+      return { ok: false, error: 'invalid custom' };
+    }
+    const allowed = options.customKeys ?? new Set<string>();
+    const customValue: Record<string, number> = {};
+    for (const [key, raw] of Object.entries(input.custom)) {
+      if (!allowed.has(key)) return { ok: false, error: `unknown field: custom.${key}` };
+      if (raw === undefined || raw === null) continue;
+      if (!isValidNumber(raw)) return { ok: false, error: `invalid value for custom.${key}` };
+      customValue[key] = raw;
+    }
+    if (Object.keys(customValue).length) value.custom = customValue;
   }
 
   const notes = validateFieldNotes(input.fieldNotes);

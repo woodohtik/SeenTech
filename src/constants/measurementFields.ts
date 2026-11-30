@@ -19,6 +19,8 @@
  * server validator rejects them, so a hand-kept copy that falls behind either
  * erases saved measurements or blocks the customer link.
  */
+import { isCustomValueKey } from './measurementLibrary';
+
 export type MeasurementKey =
   | 'length'
   | 'shoulder'
@@ -290,7 +292,9 @@ export function validateFieldNotes(input: unknown):
   const allowed = new Set<string>(ALL_NUMERIC_MEASUREMENT_KEYS);
   const value: FieldNotes = {};
   for (const [key, raw] of Object.entries(input as Record<string, unknown>)) {
-    if (!allowed.has(key)) return { ok: false, error: 'unknown_key', key };
+    // The list's keys, and a shop's template keys (seen-measurement-templates-task.md):
+    // the library's and its own, whose values live in measurements.custom.
+    if (!allowed.has(key) && !isCustomValueKey(key)) return { ok: false, error: 'unknown_key', key };
     if (typeof raw !== 'string') return { ok: false, error: 'not_text', key };
     const text = raw.trim();
     if (text.length > FIELD_NOTE_MAX) return { ok: false, error: 'too_long', key };

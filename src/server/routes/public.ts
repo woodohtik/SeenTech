@@ -5,6 +5,7 @@ import { isValidMeasurementUnit } from "../../utils/measurementUnits.ts";
 import { validateMeasurementsPayload } from "../validateMeasurementsPayload.ts";
 import { asyncHandler, clientIp, internalError } from '../http';
 import { checkTrackingRateLimit } from '../rateLimits';
+import { linkTemplate, linkMeasurementSet, publicTemplateView, publicMeasurementsView, publicCustomKeys } from '../publicMeasurementTemplate.ts';
 
 // صفحة تتبّع الطلب العامة (/track/:token في الواجهة) -- بلا مصادقة، رمز
 // عشوائي غير قابل للتخمين (orders.tracking_token). نفس نمط
@@ -68,13 +69,6 @@ const ORDER_LOOKUP_FAILURES_PER_HOUR = 10;
 function measurementsTokenDigest(token: string): string {
   const hex = createHash('sha256').update(token.toLowerCase()).digest('hex').slice(0, 32);
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
-}
-
-/** A customer's stored measurements as their own link may see them: without the staff notes. */
-function publicMeasurementsView(measurements: unknown): Record<string, unknown> {
-  if (!measurements || typeof measurements !== 'object' || Array.isArray(measurements)) return {};
-  const { fieldNotes: _notes, ...rest } = measurements as Record<string, unknown>;
-  return rest;
 }
 
 export function registerPublicInvoiceRoutes(app: express.Express) {
@@ -381,7 +375,7 @@ export function registerPublicRoutes(app: express.Express) {
 
     const { data: customerData } = await supabaseAdmin
       .from('customers')
-      .select('name, measurements, measurements_token_expires_at, tenant:tenants(name, logo_url, measurement_unit, vertical, status, trashed_at, subscription_status, subscription_end_date, trial_ends_at)')
+      .select('name, tenant_id, measurements, measurements_token_expires_at, tenant:tenants(name, logo_url, measurement_unit, vertical, status, trashed_at, subscription_status, subscription_end_date, trial_ends_at)')
       .eq('measurements_token', measurementsTokenDigest(token))
       .maybeSingle();
 
@@ -404,9 +398,10 @@ export function registerPublicRoutes(app: express.Express) {
       return res.status(410).json({ error: 'Link unavailable' });
     }
 
-    // The shop's measurement set, from its vertical (seen-open-verticals-task.md, wave 1).
-    const { data: verticalRow } = await supabaseAdmin.from('verticals').select('capabilities').eq('key', tenantData?.vertical || 'mens_tailoring').maybeSingle();
-    const measurementSet = (verticalRow?.capabilities as { body_measurements?: string | null } | null)?.body_measurements ?? 'thobe';
+    // The shop's measurement set, from its vertical (seen-open-verticals-task.md, wave 1),
+    // and the measurements its template shows the customer.
+    const measurementSet = await linkMeasurementSet(supabaseAdmin, tenantData?.vertical);
+    const templateFields = await linkTemplate(supabaseAdmin, (customerData as any).tenant_id, measurementSet);
 
     res.json({
       customer_name: customerData.name,
@@ -416,7 +411,8 @@ export function registerPublicRoutes(app: express.Express) {
       measurement_unit: isValidMeasurementUnit(tenantData?.measurement_unit) ? tenantData.measurement_unit : 'inch',
       // The tailor's notes (fieldNotes) are for the staff only: never sent to
       // the customer's link (seen-measurements-basic-advanced-task.md q. 6).
-      measurements: publicMeasurementsView(customerData.measurements),
+      measurements: publicMeasurementsView(customerData.measurements, templateFields),
+      template: publicTemplateView(templateFields),
     });
   }));
   app.post("/api/public/measurements/:token", asyncHandler(async (req, res) => {
@@ -432,17 +428,9 @@ export function registerPublicRoutes(app: express.Express) {
       return res.status(429).json({ error: 'محاولات كثيرة جداً. انتظر دقيقة ثم أعد المحاولة.' });
     }
 
-    const result = validateMeasurementsPayload((req.body || {}).measurements);
-    if (result.ok === false) {
-      return res.status(400).json({ error: result.error });
-    }
-    // The customer's link never writes notes; the save function keeps the
-    // tailor's notes already stored (save_public_measurements).
-    delete (result.value as { fieldNotes?: unknown }).fieldNotes;
-
     const { data: customerData } = await supabaseAdmin
       .from('customers')
-      .select('id, tenant:tenants(status, trashed_at, subscription_status, subscription_end_date, trial_ends_at)')
+      .select('id, tenant_id, tenant:tenants(vertical, status, trashed_at, subscription_status, subscription_end_date, trial_ends_at)')
       .eq('measurements_token', measurementsTokenDigest(token))
       .maybeSingle();
 
@@ -457,6 +445,17 @@ export function registerPublicRoutes(app: express.Express) {
         return res.status(410).json({ error: 'Link unavailable' });
       }
     }
+
+    // Checked against the shop's template: in `custom`, only the measurements
+    // its link shows (seen-measurement-templates-task.md).
+    const templateFields = await linkTemplate(supabaseAdmin, (customerData as any).tenant_id, await linkMeasurementSet(supabaseAdmin, (customerData as any).tenant?.vertical));
+    const result = validateMeasurementsPayload((req.body || {}).measurements, { customKeys: publicCustomKeys(templateFields) });
+    if (result.ok === false) {
+      return res.status(400).json({ error: result.error });
+    }
+    // The customer's link never writes notes; the save function keeps the
+    // tailor's notes already stored (save_public_measurements).
+    delete (result.value as { fieldNotes?: unknown }).fieldNotes;
 
     // P4 (OPERATIONS-16 / SECURITY-10): refused after expiry; the previous
     // measurements are kept and the shop is told.

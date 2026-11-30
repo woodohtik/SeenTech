@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { MEASUREMENT_FIELDS, WOMENS_MEASUREMENT_FIELDS, validateFieldNotes } from './measurementFields';
+import {
+  MEASUREMENT_LIBRARY, isStoredInCustom, resolveMeasurementTemplate, fieldValue, withFieldValue, newCustomFieldKey,
+  type TemplateRow,
+} from './measurementTemplate';
+
+// seen-measurement-templates-task.md, phase 1.
+const row = (over: Partial<TemplateRow> & Pick<TemplateRow, 'field_key' | 'kind'>): TemplateRow => ({
+  label_ar: null, label_en: null, label_ur: null, sort: 0, tier: 'basic', column_side: 'end',
+  required: false, hidden: false, customer_visible: false, archived: false, zone: null, max_cm: 200, ...over,
+});
+
+describe('resolveMeasurementTemplate', () => {
+  it('a shop that changed nothing gets today\'s list: the same keys, numbers, columns and tiers (thobe)', () => {
+    const t = resolveMeasurementTemplate([], 'thobe');
+    expect(t.map((f) => [f.key, f.slot, f.column, f.tier, f.maxCm])).toEqual(MEASUREMENT_FIELDS.map((f) => [f.key, f.slot, f.column, f.tier, f.maxCm]));
+    expect(t.every((f) => f.kind === 'builtin' && f.storage === 'top' && !f.required && !f.hidden)).toBe(true);
+  });
+
+  it('and the women\'s', () => {
+    const t = resolveMeasurementTemplate(undefined, 'womens');
+    expect(t.map((f) => [f.key, f.slot, f.column, f.tier])).toEqual(WOMENS_MEASUREMENT_FIELDS.map((f) => [f.key, f.slot, f.column, f.tier]));
+  });
+
+  it('the nine basic ones are shown to the customer by default, the advanced ones not', () => {
+    const t = resolveMeasurementTemplate([], 'thobe');
+    expect(t.filter((f) => f.customerVisible).map((f) => f.key)).toEqual(MEASUREMENT_FIELDS.filter((f) => f.tier === 'basic').map((f) => f.key));
+  });
+
+  it('a measurement added from the library takes the next number (17), stored in custom', () => {
+    const t = resolveMeasurementTemplate([row({ field_key: 'armhole', kind: 'library', sort: 17 })], 'thobe');
+    const armhole = t.find((f) => f.key === 'armhole')!;
+    expect(armhole.slot).toBe(17);
+    expect(armhole.storage).toBe('custom');
+    expect(armhole.labelKey).toBe('measurements.library.armhole');
+    expect(t.slice(0, 16).map((f) => f.slot)).toEqual(MEASUREMENT_FIELDS.map((f) => f.slot));
+  });
+
+  it('the old hips value comes back through the library, where it was stored (top level)', () => {
+    const hips = resolveMeasurementTemplate([row({ field_key: 'hips', kind: 'library', sort: 17 })], 'thobe').find((f) => f.key === 'hips')!;
+    expect(hips.storage).toBe('top');
+    expect(isStoredInCustom('hips')).toBe(false);
+  });
+
+  it('the shop\'s own measurement, by its name, after the others', () => {
+    const t = resolveMeasurementTemplate([row({ field_key: 'c_tk1abc', kind: 'custom', label_ar: 'طول التكة', label_en: 'Tikka', sort: 18 })], 'thobe');
+    const own = t.find((f) => f.key === 'c_tk1abc')!;
+    expect(own.labels).toEqual({ ar: 'طول التكة', en: 'Tikka', ur: null });
+    expect(own.slot).toBe(17);
+  });
+
+  it('a reordered list numbers the fields in the new order; a hidden one keeps its value but has no number', () => {
+    const rows = MEASUREMENT_FIELDS.map((f, i) => row({ field_key: f.key, kind: 'builtin', sort: 16 - i, tier: f.tier, column_side: f.column, hidden: f.key === 'neck' }));
+    const t = resolveMeasurementTemplate(rows, 'thobe');
+    const entered = t.filter((f) => f.slot > 0);
+    expect(entered[0].key).toBe('neckFold');
+    expect(entered.map((f) => f.slot)).toEqual([...Array(15)].map((_, i) => i + 1));
+    expect(t.find((f) => f.key === 'neck')).toMatchObject({ hidden: true, slot: 0 });
+  });
+
+  it('an archived own measurement stays in the list (its values keep their name), not entered', () => {
+    const t = resolveMeasurementTemplate([row({ field_key: 'c_old123', kind: 'custom', label_ar: 'قديم', archived: true, sort: 17 })], 'thobe');
+    expect(t.find((f) => f.key === 'c_old123')).toMatchObject({ archived: true, slot: 0 });
+  });
+
+  it('a library key that no longer exists, or an own field without a name, is skipped', () => {
+    const t = resolveMeasurementTemplate([row({ field_key: 'gone', kind: 'library' }), row({ field_key: 'c_noname', kind: 'custom' })], 'thobe');
+    expect(t).toHaveLength(16);
+  });
+});
+
+describe('values', () => {
+  const tpl = resolveMeasurementTemplate([row({ field_key: 'armhole', kind: 'library', sort: 17 })], 'thobe');
+  const armhole = tpl.find((f) => f.key === 'armhole')!;
+  const chest = tpl.find((f) => f.key === 'chest')!;
+  it('a built-in value at the top, a library one in custom', () => {
+    const v = withFieldValue(withFieldValue({ length: 140 }, chest, 110), armhole, 24.5);
+    expect(v).toEqual({ length: 140, chest: 110, custom: { armhole: 24.5 } });
+    expect(fieldValue(v, armhole)).toBe(24.5);
+    expect(fieldValue(v, chest)).toBe(110);
+  });
+  it('clearing a value removes its key, and an empty custom', () => {
+    expect(withFieldValue({ custom: { armhole: 24.5 } }, armhole, 0)).toEqual({});
+  });
+});
+
+describe('keys', () => {
+  it('a new own key has the shape the database accepts', () => {
+    expect(newCustomFieldKey()).toMatch(/^c_[a-z0-9]{3,16}$/);
+  });
+  it('the library has the sixteen of the tailor\'s sheet', () => {
+    expect(MEASUREMENT_LIBRARY).toHaveLength(16);
+  });
+  it('notes accept the library and own keys, still not anything else', () => {
+    expect(validateFieldNotes({ armhole: 'ضيق', c_tk1abc: 'x' })).toEqual({ ok: true, value: { armhole: 'ضيق', c_tk1abc: 'x' } });
+    expect(validateFieldNotes({ 'chest x': 'x' })).toMatchObject({ ok: false, error: 'unknown_key' });
+  });
+});
