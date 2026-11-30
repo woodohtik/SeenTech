@@ -67,7 +67,7 @@
   - button "الإجراءات"
   - checkbox "اختر..."
   - paragraph: ثوب سمات الاختبار 4 سمات
-  - paragraph: "SKU: 34045314"
+  - paragraph: "SKU: 96318978"
   - text: مستوى المخزون
   - paragraph: 11 قطعة
   - text: سعر البيع
@@ -77,7 +77,7 @@
   - button "الإجراءات"
   - checkbox "اختر..."
   - paragraph: ياباني أبيض
-  - paragraph: "SKU: 54723532"
+  - paragraph: "SKU: 47195544"
   - text: مستوى المخزون
   - paragraph: 54.864 متر
   - text: 2 طاقة سعر البيع
@@ -184,14 +184,14 @@
     - text: أبيض
     - button "حذف"
     - text: SKU
-    - textbox: "34706991"
+    - textbox: "90141050"
     - text: السعر
     - spinbutton "السعر": "0"
     - button "صورة أسود"
     - text: أسود
     - button "حذف"
     - text: SKU
-    - textbox: "90067324"
+    - textbox: "54941383"
     - text: السعر
     - spinbutton "السعر": "0"
     - button "تم ✓"
