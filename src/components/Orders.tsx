@@ -14,7 +14,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { fuzzyIncludes } from '../utils/fuzzySearch';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useMeasurementUnit } from '../hooks/useMeasurementUnit';
-import { formatMeasurement, measurementText, unitLabelKey } from '../utils/measurementUnits';
+import { measurementText, unitLabelKey } from '../utils/measurementUnits';
 import { measurementRows, measurementSetFor } from '../constants/measurementFields';
 import { orderItemRowToLine, cuttingFabricLines, isFabricDeductionDue, isFabricReviewOffered, type CuttingFabricLine } from '../utils/tailoringOrder';
 import CuttingFabricDialog from './CuttingFabricDialog';
@@ -32,7 +32,7 @@ import { useRealtimeSync } from '../hooks/useRealtimeSync';
 import { decodeOrderRow, encodeOrderRow } from '../utils/orderHistoryHelper';
 import { getOpenShiftId } from '../utils/shiftHelper';
 import { useRouter, useRefreshCounter } from '../hooks/useRouter';
-import { Plus, ShoppingBag, CheckCircle2, Clock, Printer, ClipboardList, QrCode, Share2, MessageSquare, CreditCard, User, X, History, Scissors, CheckSquare, Package, Truck, MoreHorizontal, Info, Filter, Ruler, ChevronLeft, Shield, FileSpreadsheet, FileText, Phone } from 'lucide-react';
+import { Plus, ShoppingBag, CheckCircle2, Clock, Printer, ClipboardList, QrCode, Share2, MessageSquare, CreditCard, User, X, History, Scissors, CheckSquare, Package, Truck, MoreHorizontal, Info, Filter, ChevronLeft, Shield, FileSpreadsheet, FileText, Phone } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase/client';
 import { resolveTaxSettings } from '../utils/taxSettings';
@@ -87,6 +87,7 @@ import OrdersFilters from './orders/OrdersFilters';
 import OrderSummaryFallback from './orders/OrderSummaryFallback';
 import InvoiceViewModal from './orders/InvoiceViewModal';
 import OrderLineTailoring from './orders/OrderLineTailoring';
+import OrderMeasurementsSection from './orders/OrderMeasurementsSection';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -1708,26 +1709,13 @@ export default function Orders({ tenantId }: { tenantId: string }) {
 
             {/* Customer Measurements -- only for an activity that takes them (Phase 4). */}
             {measurementSetFor(capabilities.body_measurements).length > 0 && canSeeMeasurements(capabilities.body_measurements, hasPermission) && orderMeasurements(order) && (
-              <section className="space-y-4">
-                <h3 className="text-sm font-black text-content-muted uppercase flex items-center gap-2">
-                  <Ruler size={14} />
-                  {t('orders.customer_measurements')}
-                </h3>
-                <div className="bg-brand/5 p-6 rounded-3xl border border-brand/10">
-                  <div className="grid grid-cols-3 gap-4">
-                    {measurementRows(orderMeasurements(order), false, (capabilities.body_measurements === 'womens' ? 'womens' : 'thobe')).map((row) => ({ label: row.label ?? t(row.labelKey), value: row.value, note: row.note })).map((m, i) => {
-                      const displayValue = typeof m.value === 'number' ? formatMeasurement(m.value, measurementUnit) : m.value;
-                      return (
-                        <div key={i} className="text-center">
-                          <span className="block text-sm text-content-muted font-bold mb-1">{m.label}</span>
-                          <span className="text-lg font-black text-brand"><bdi dir="ltr" className="tabular-nums">{displayValue || '-'}</bdi> <span className="text-sm text-content-muted font-bold">{t(unitLabelKey(measurementUnit))}</span></span>
-                          {m.note && <span className="block mt-0.5 text-sm text-content-muted break-words">{m.note}</span>}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </section>
+              <OrderMeasurementsSection
+                t={t}
+                orderMeasurements={orderMeasurements}
+                order={order}
+                capabilities={capabilities}
+                measurementUnit={measurementUnit}
+              />
             )}
 
             {/* Items */}
