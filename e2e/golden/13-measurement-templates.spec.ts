@@ -66,15 +66,15 @@ test('the shop\'s own measurements: the template, the three views, the order, th
   await page.getByRole('button', { name: 'تعديل البيانات' }).click();
   const form = page.getByRole('dialog', { name: 'تعديل بيانات العميل' });
   await form.getByRole('tab', { name: 'بيانات', exact: true }).click();
-  await form.getByRole('textbox', { name: LIBRARY }).fill('24');
-  await form.getByRole('textbox', { name: OWN }).fill('5');
+  await form.getByRole('textbox', { name: LIBRARY, exact: true }).fill('24');
+  await form.getByRole('textbox', { name: OWN, exact: true }).fill('5');
   await form.getByRole('tab', { name: 'رسومي' }).click();
   // At this width the drawing has its cards around it (not the phone's bar).
-  await expect(form.getByRole('textbox', { name: LIBRARY })).toHaveValue('24');
-  await expect(form.getByRole('textbox', { name: OWN })).toHaveValue('5');
+  await expect(form.getByRole('textbox', { name: LIBRARY, exact: true })).toHaveValue('24');
+  await expect(form.getByRole('textbox', { name: OWN, exact: true })).toHaveValue('5');
   await form.getByRole('tab', { name: 'بيانات ورسم' }).click();
-  await expect(form.getByRole('textbox', { name: OWN })).toHaveValue('5');
-  await expect(form.getByRole('textbox', { name: LIBRARY })).toHaveValue('24');
+  await expect(form.getByRole('textbox', { name: OWN, exact: true })).toHaveValue('5');
+  await expect(form.getByRole('textbox', { name: LIBRARY, exact: true })).toHaveValue('24');
   await form.getByRole('button', { name: 'حفظ', exact: true }).click();
   await expect(form).toBeHidden({ timeout: 20_000 });
 
