@@ -188,3 +188,12 @@ export function newCustomFieldKey(): string {
 
 /** Whether a measurements key is stored in measurements.custom (a library or own key). */
 export const isStoredInCustom = (key: string) => isCustomValueKey(key);
+
+/**
+ * The required measurements (entered, not hidden) with no value: saving stops
+ * and names them (seen-measurement-templates-task.md, phase 2, item 7). A shop
+ * that changed nothing requires nothing, as today.
+ */
+export function missingRequired(template: readonly TemplateField[], values: unknown): TemplateField[] {
+  return template.filter((f) => f.slot > 0 && f.required && fieldValue(values, f) <= 0);
+}

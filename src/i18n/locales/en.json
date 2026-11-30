@@ -2228,7 +2228,8 @@
       "pocketLength": "Pocket length",
       "jabzorLength": "Jabzor length",
       "jabzorWidth": "Jabzor width"
-    }
+    },
+    "required_missing": "Enter the required measurements first: {{names}}"
   },
   "onboarding": {
     "categories": {

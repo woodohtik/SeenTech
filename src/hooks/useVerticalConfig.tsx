@@ -31,6 +31,8 @@ import { setLengthCategories } from '../utils/itemUnits';
 import type {
   VerticalKey, ModuleKey, WorkflowStage, FieldSchema, InventoryCategoryConfig, VerticalCapabilities, Vertical,
 } from '../types/expansion';
+import { loadMeasurementTemplate, publishActiveTemplate } from '../lib/measurementTemplateLoad';
+import { clearActiveMeasurementTemplates } from '../constants/activeMeasurementTemplate';
 
 export interface VerticalConfigValue {
   vertical: VerticalKey;
@@ -174,6 +176,21 @@ export function VerticalConfigProvider({
   useEffect(() => {
     setLengthCategories(state.inventoryCategories);
   }, [state.inventoryCategories]);
+
+  // The shop's measurement template, for the plain display helpers -- the
+  // order's details, the work card, printing, export (seen-measurement-templates-task.md).
+  // Not loaded or failed: they show today's rows.
+  const bodyMeasurements = state.capabilities.body_measurements;
+  useEffect(() => {
+    clearActiveMeasurementTemplates();
+    if (!tenantId || tenantId === 'saas' || !bodyMeasurements) return;
+    const set = bodyMeasurements === 'womens' ? 'womens' : 'thobe';
+    let live = true;
+    loadMeasurementTemplate(tenantId, set)
+      .then((r) => { if (live) publishActiveTemplate(set, r.rows); })
+      .catch(() => { /* today's rows */ });
+    return () => { live = false; };
+  }, [tenantId, bodyMeasurements]);
 
   const value = useMemo(() => ({ ...state, tenantId: tenantId && tenantId !== 'saas' ? tenantId : null }), [state, tenantId]);
 

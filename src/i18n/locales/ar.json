@@ -2228,7 +2228,8 @@
       "pocketLength": "طول الجيب",
       "jabzorLength": "طول الجبزور",
       "jabzorWidth": "عرض الجبزور"
-    }
+    },
+    "required_missing": "أدخل المقاسات الإلزامية أولاً: {{names}}"
   },
   "onboarding": {
     "categories": {

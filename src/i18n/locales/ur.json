@@ -2228,7 +2228,8 @@
       "pocketLength": "جیب لمبائی",
       "jabzorLength": "جبزور لمبائی",
       "jabzorWidth": "جبزور چوڑائی"
-    }
+    },
+    "required_missing": "پہلے لازمی ناپ درج کریں: {{names}}"
   },
   "onboarding": {
     "categories": {

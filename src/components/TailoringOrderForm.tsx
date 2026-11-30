@@ -15,10 +15,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  AlertCircle, Check, CheckCircle2, Clock, CreditCard, Edit2, Image as ImageIcon, Loader2, Minus, Plus,
-  Printer, RotateCcw, Ruler, ShoppingBag, Trash2, Truck, UserPlus, X, Zap,
-} from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, Edit2, Image as ImageIcon, Loader2, Minus, Plus, Printer, RotateCcw, Ruler, ShoppingBag, Trash2, UserPlus, X, Zap } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { handleFirestoreError, OperationType } from '../lib/appErrors';
 import { cn } from '../lib/utils';
@@ -60,6 +57,8 @@ import FabricTotalInput from './orders/form/FabricTotalInput';
 import { inputClass, smallLabelClass, sectionLabelClass } from './orders/form/formClasses';
 import DynamicOrderItemFields from './orders/form/DynamicOrderItemFields';
 import QuickAddCustomerModal from './orders/form/QuickAddCustomerModal';
+import { PAYMENT_METHODS } from './orders/form/paymentMethods';
+import { useRequiredMeasurements } from './measurements/useRequiredMeasurements';
 
 /**
  * The one form for a new tailoring order. Orders, the customer buttons and POS
@@ -82,13 +81,6 @@ export interface TailoringOrderFormProps {
   showReceipt?: boolean;
   onCreated?: (order: Record<string, any>, meta: { queuedOffline: boolean }) => void;
 }
-
-const PAYMENT_METHODS = [
-  { id: 'cash', labelKey: 'common.payment_methods.cash', icon: ShoppingBag },
-  { id: 'network', labelKey: 'common.payment_methods.network', icon: CreditCard },
-  { id: 'cash_on_delivery', labelKey: 'common.payment_methods.cash_on_delivery', icon: Truck },
-  { id: 'partial', labelKey: 'common.payment_methods.partial', icon: Clock },
-];
 
 const EXTERNAL_FABRIC = 'custom';
 
@@ -160,6 +152,7 @@ function TailoringOrderFormBody({
   const { user: currentAuthUser } = useAuth();
   const { hasPermission } = usePermissions(currentStaff);
   const { workflowStages, orderItemFields, isLegacyVertical, capabilities, vertical } = useVerticalConfig();
+  const requiredMeasurements = useRequiredMeasurements(capabilities.body_measurements);
   const tv = useVerticalTerms();
   // Phase 4 of seen-verticals-readiness-task.md: the activity's own
   // measurement set (thobe for men's tailoring, as before; none -- the
@@ -490,7 +483,8 @@ function TailoringOrderFormBody({
   };
 
   const saveMeasurements = async () => {
-    if (!selectedCustomer) return;
+    // The shop's required measurements stop the save, by name (seen-measurement-templates-task.md).
+    if (!selectedCustomer || !requiredMeasurements.ok(tempMeasurements)) return;
     setIsSavingMeasurements(true);
     try {
       // seen-permissions-fix-task.md Phase 3: allowed to whoever may create an
@@ -761,7 +755,7 @@ function TailoringOrderFormBody({
                   <div className="grid grid-cols-3 main-640:grid-cols-5 gap-2">
                     {measurementRows(selectedCustomer.measurements, true, (capabilities.body_measurements === 'womens' ? 'womens' : 'thobe')).map((row) => (
                       <div key={row.key} className="bg-surface p-2 rounded-xl border border-brand/10 text-center">
-                        <p className="text-sm leading-5 text-content-muted font-bold break-words">{t(row.labelKey)}</p>
+                        <p className="text-sm leading-5 text-content-muted font-bold break-words">{row.label ?? t(row.labelKey)}</p>
                         <p className="text-sm font-black text-brand">
                           {row.value
                             ? <><bdi dir="ltr" className="tabular-nums">{formatMeasurement(row.value, measurementUnit)}</bdi> <span className="text-sm text-content-muted font-bold">{t(unitLabelKey(measurementUnit))}</span></>

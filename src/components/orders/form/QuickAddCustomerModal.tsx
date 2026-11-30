@@ -17,6 +17,7 @@ import { useVerticalConfig } from '../../../hooks/useVerticalConfig';
 import { formatSaudiPhone } from '../../../utils/phoneUtils';
 import VisualMeasurements from '../../VisualMeasurements';
 import { inputClass, sectionLabelClass } from './formClasses';
+import { useRequiredMeasurements } from '../../measurements/useRequiredMeasurements';
 
 function QuickAddCustomerModal({
   tenantId, onClose, onAdded,
@@ -27,6 +28,7 @@ function QuickAddCustomerModal({
 }) {
   const { t, i18n } = useTranslation();
   const { capabilities } = useVerticalConfig();
+  const requiredMeasurements = useRequiredMeasurements(capabilities.body_measurements);
   const { error: toastError, success: toastSuccess } = useToast();
   const measurementUnit = useMeasurementUnit(tenantId);
   const fabricEstimateSettings = useFabricEstimateSettings(tenantId);
@@ -114,7 +116,8 @@ function QuickAddCustomerModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="flex-1 overflow-y-auto p-4 main-640:p-6 space-y-6">
+        {/* The shop's required measurements stop the save, by name (seen-measurement-templates-task.md). */}
+        <form onSubmit={handleSubmit((data: any) => (requiredMeasurements.ok(data.measurements) ? onSubmit(data) : undefined), onInvalid)} className="flex-1 overflow-y-auto p-4 main-640:p-6 space-y-6">
           <div className="grid grid-cols-1 main-720:grid-cols-2 gap-6">
             <div className="space-y-1">
               <label htmlFor="quick-customer-name" className="text-sm font-bold text-content-muted">{t('login.full_name')}</label>

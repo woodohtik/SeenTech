@@ -27,7 +27,7 @@ export function CustomerMeasurementsGrid({ measurements, unit }: { measurements:
             <div key={row.key} className="bg-surface p-3 main-640:p-4 rounded-xl main-640:rounded-2xl border border-border hover:border-brand/20 transition-all shadow-sm min-w-0">
               <div className="flex items-center gap-1.5 main-640:gap-2 mb-1.5 main-640:mb-2 min-w-0">
                 <div className="p-1.5 rounded-lg bg-brand/10 text-brand shrink-0"><Ruler size={14} aria-hidden="true" /></div>
-                <p className="text-sm text-content-muted font-black leading-tight">{t(row.labelKey)}</p>
+                <p className="text-sm text-content-muted font-black leading-tight">{row.label ?? t(row.labelKey)}</p>
               </div>
               {row.value > 0 && (
                 <p className="text-base main-640:text-xl font-black text-content">
@@ -44,7 +44,7 @@ export function CustomerMeasurementsGrid({ measurements, unit }: { measurements:
       )}
       {empty.length > 0 && filled.length > 0 && (
         <p className="text-sm font-bold text-content-muted">
-          {t('customers.measurements_not_filled')}: {empty.map((r) => t(r.labelKey)).join('، ')}
+          {t('customers.measurements_not_filled')}: {empty.map((r) => r.label ?? t(r.labelKey)).join('، ')}
         </p>
       )}
     </div>

@@ -18,6 +18,7 @@ import type { TFunction } from 'i18next';
 import type { VerticalCapabilities } from '../../types/expansion';
 import type { MeasurementUnit } from '../../utils/measurementUnits';
 import type { FabricEstimateSettings } from '../../utils/fabricEstimate';
+import { useRequiredMeasurements } from '../measurements/useRequiredMeasurements';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Customers.tsx. */
 interface CustomerFormModalProps {
@@ -47,6 +48,7 @@ interface CustomerFormModalProps {
 }
 
 export default function CustomerFormModal({ setIsModalOpen, isRtl, handleSubmit, onSubmit, onInvalidSubmit, editingCustomer, t, register, errors, voiceSupported, setValue, hasBodyMeasurements, sendMeasurementsLink, watch, handleError, toastSuccess, watchMeasurements, verticalCapabilities, measurementUnit, fabricEstimateSettings, vertical, getValues, isSubmitting }: CustomerFormModalProps) {
+  const requiredMeasurements = useRequiredMeasurements(hasBodyMeasurements ? verticalCapabilities.body_measurements : null);
   return (
     <DialogDiv onClose={() => setIsModalOpen(false)} aria-labelledby="customer-form-title" className="fixed inset-0 z-[150] flex items-end main-640:items-center justify-center p-0 main-640:p-4 bg-black/50 backdrop-blur-sm overflow-y-auto">
       <motion.div
@@ -57,7 +59,8 @@ export default function CustomerFormModal({ setIsModalOpen, isRtl, handleSubmit,
         className="relative w-full max-w-[clamp(320px,94vw,1100px)] max-h-[92vh] main-640:max-h-[90vh] rounded-t-3xl main-640:rounded-3xl bg-[var(--surface)] shadow-2xl flex flex-col my-auto border border-border z-10 overflow-hidden"
         dir={isRtl ? "rtl" : "ltr"}
       >
-        <form onSubmit={handleSubmit(onSubmit, onInvalidSubmit)} className="flex flex-col flex-1 max-h-[90vh] overflow-hidden">
+        {/* The shop's required measurements stop the save, by name (seen-measurement-templates-task.md). */}
+        <form onSubmit={handleSubmit((data) => (requiredMeasurements.ok(data.measurements) ? onSubmit(data) : undefined), onInvalidSubmit)} className="flex flex-col flex-1 max-h-[90vh] overflow-hidden">
           {/* Header (Fixed) */}
           <div className="sticky top-0 z-10 flex items-center justify-between p-4 main-640:p-6 border-b border-[var(--border)] bg-[var(--surface)] shrink-0 bg-brand/5">
             <h3 id="customer-form-title" className="text-base main-640:text-lg main-900:text-xl font-black text-content">

@@ -626,7 +626,7 @@ export default function Customers({ tenantId }: CustomersProps) {
           ])),
           // The tailor's notes on the measurements, in one column.
           [t('measurements.notes_title')]: measurementRows(c.measurements, false, exportSet).filter((row) => row.note)
-            .map((row) => `${t(row.labelKey)}: ${row.note}`).join('؛ ') || '-',
+            .map((row) => `${row.label ?? t(row.labelKey)}: ${row.note}`).join('؛ ') || '-',
           [t('common.notes')]: c.notes || '-',
           [t('saas.tenants.registration_date')]: c.createdAt ? new Date(c.createdAt).toLocaleDateString(localeOf(i18n.language)) : '-'
         };

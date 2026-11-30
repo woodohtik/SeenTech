@@ -97,3 +97,46 @@ describe('keys', () => {
     expect(validateFieldNotes({ 'chest x': 'x' })).toMatchObject({ ok: false, error: 'unknown_key' });
   });
 });
+
+describe('missingRequired', () => {
+  it('names each required measurement with no value; a hidden or archived one never blocks', async () => {
+    const { missingRequired } = await import('./measurementTemplate');
+    const tpl = resolveMeasurementTemplate([
+      row({ field_key: 'chest', kind: 'builtin', sort: 4, required: true }),
+      row({ field_key: 'neck', kind: 'builtin', sort: 5, required: true, hidden: true }),
+      row({ field_key: 'c_tk1abc', kind: 'custom', label_ar: 'طول التكة', sort: 17, required: true }),
+    ], 'thobe');
+    expect(missingRequired(tpl, { length: 140 }).map((f) => f.key)).toEqual(['chest', 'c_tk1abc']);
+    expect(missingRequired(tpl, { chest: 110, custom: { c_tk1abc: 5 } })).toEqual([]);
+  });
+  it('a shop that changed nothing requires nothing (today\'s behaviour)', async () => {
+    const { missingRequired } = await import('./measurementTemplate');
+    expect(missingRequired(resolveMeasurementTemplate([], 'thobe'), {})).toEqual([]);
+  });
+});
+
+describe('measurementRows with the shop\'s template', () => {
+  it('a shop that changed nothing: today\'s rows (the old hips value included)', async () => {
+    const { measurementRows } = await import('./measurementFields');
+    const { setActiveMeasurementTemplate } = await import('./activeMeasurementTemplate');
+    setActiveMeasurementTemplate('thobe', undefined);
+    expect(measurementRows({ length: 140, hips: 90 }).map((r) => r.key)).toEqual(['length', 'hips']);
+  });
+  it('a shop with its own measurements: its order, its own values by name, notes included', async () => {
+    const { measurementRows } = await import('./measurementFields');
+    const { setActiveMeasurementTemplate } = await import('./activeMeasurementTemplate');
+    const tpl = resolveMeasurementTemplate([
+      row({ field_key: 'armhole', kind: 'library', sort: 0 }),
+      row({ field_key: 'c_tk1abc', kind: 'custom', label_ar: 'طول التكة', sort: 18 }),
+    ], 'thobe');
+    setActiveMeasurementTemplate('thobe', tpl);
+    try {
+      const rows = measurementRows({ length: 140, custom: { armhole: 24, c_tk1abc: 5 }, fieldNotes: { c_tk1abc: 'ضيق' } });
+      expect(rows.map((r) => [r.key, r.value])).toEqual([['armhole', 24], ['length', 140], ['c_tk1abc', 5]]);
+      expect(rows.find((r) => r.key === 'armhole')?.labelKey).toBe('measurements.library.armhole');
+      expect(rows.find((r) => r.key === 'c_tk1abc')).toMatchObject({ label: 'طول التكة', note: 'ضيق' });
+    } finally {
+      setActiveMeasurementTemplate('thobe', undefined);
+    }
+  });
+});
