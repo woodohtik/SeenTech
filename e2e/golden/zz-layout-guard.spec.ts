@@ -100,12 +100,16 @@ function measure(width: number) {
   }
 
   const ctrls = [...root.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]),select,[role=combobox],[data-field-control]')].filter(vis);
-  const rows: Array<{ t: number; b: number; items: Array<{ r: DOMRect; e: Element }> }> = [];
+  // A row is the fields at one height in the same column: side-by-side
+  // columns marked data-layout-column (a list beside its preview) each keep
+  // their own rows, every field still checked against its neighbours.
+  const rows: Array<{ t: number; b: number; col: Element | null; items: Array<{ r: DOMRect; e: Element }> }> = [];
   for (const c of ctrls) {
     const r = c.getBoundingClientRect();
-    const row = rows.find((g) => r.top < g.b && r.bottom > g.t);
+    const col = c.closest('[data-layout-column]');
+    const row = rows.find((g) => g.col === col && r.top < g.b && r.bottom > g.t);
     if (row) { row.items.push({ r, e: c }); row.t = Math.min(row.t, r.top); row.b = Math.max(row.b, r.bottom); }
-    else rows.push({ t: r.top, b: r.bottom, items: [{ r, e: c }] });
+    else rows.push({ t: r.top, b: r.bottom, col, items: [{ r, e: c }] });
   }
   for (const g of rows.filter((x) => x.items.length > 1)) {
     const tops = g.items.map((i) => i.r.top);

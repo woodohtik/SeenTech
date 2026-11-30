@@ -125,7 +125,7 @@ export default function MeasurementTemplatesSetting({ tenantId, canEdit }: { ten
       {/* A blank sheet in the shop's order and names (seen-measurement-templates-task.md, phase 6). */}
       <MeasurementSheetButtons kind="blank" unit={unit} />
       <div className="grid grid-cols-1 gap-6 @min-[1024px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <section aria-labelledby="mt-list" className="space-y-3">
+        <section aria-labelledby="mt-list" data-layout-column className="space-y-3">
           <h3 id="mt-list" className="text-base font-bold text-content">{t('settings_page.measurement_templates.list_title')}</h3>
           <p className="text-sm text-content-muted">{t('settings_page.measurement_templates.list_help')}</p>
           <p aria-live="polite" className="sr-only">{announce}</p>
@@ -160,7 +160,7 @@ export default function MeasurementTemplatesSetting({ tenantId, canEdit }: { ten
             </div>
           )}
         </section>
-        <section aria-labelledby="mt-preview" className="space-y-3">
+        <section aria-labelledby="mt-preview" data-layout-column className="space-y-3">
           <h3 id="mt-preview" className="text-base font-bold text-content">{t('settings_page.measurement_templates.preview')}</h3>
           <MeasurementSelector set={setKey} template={previewTemplate} views={views.enabledViews} values={preview} onChange={setPreview}
             measurementUnit="cm" rememberAdvanced={false} showNotes={false} />
