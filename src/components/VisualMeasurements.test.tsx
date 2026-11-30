@@ -58,3 +58,11 @@ describe('VisualMeasurements', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 });
+
+it('a shop option without a picture shows by its name only, no drawing', () => {
+  render(<VisualMeasurements values={{}} onChange={() => {}} styleRows={[
+    { group_key: 'collarType', option_key: 'c_ab12cd', kind: 'custom', label_ar: 'ياقة المحل', label_en: null, label_ur: null, image_url: null, sort: 0, hidden: false },
+  ]} />);
+  const button = screen.getByRole('button', { name: 'ياقة المحل' });
+  expect(button.querySelector('svg, img')).toBeNull();
+});

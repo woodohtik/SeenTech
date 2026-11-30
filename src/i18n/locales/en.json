@@ -2232,7 +2232,7 @@
     "required_missing": "Enter the required measurements first: {{names}}",
     "style": {
       "collarType": {
-        "mandarin2": "Double mandarin"
+        "mandarin2": "Two-piece mandarin"
       },
       "collarTip": {
         "square": "Square",
@@ -2249,9 +2249,9 @@
         "none": "No pocket"
       },
       "cuffStyle": {
-        "plain": "Plain",
-        "button": "Button",
-        "cufflink": "Cufflink"
+        "plain": "Plain, no cuff",
+        "button": "Button cuff",
+        "cufflink": "Cufflink cuff"
       },
       "cuffType": {
         "angled": "Angled"
@@ -2266,9 +2266,9 @@
       }
     },
     "style_group": {
-      "collarTip": "Collar tip",
+      "collarTip": "Neck tip",
       "pocketShape": "Pocket shape",
-      "cuffStyle": "Cuff style",
+      "cuffStyle": "Cuff",
       "jabzorShape": "Placket shape"
     }
   },
@@ -5713,7 +5713,7 @@
       "add": "Add option",
       "new_title": "New option: {{name}}",
       "picture": "Option picture (optional)",
-      "picture_hint": "PNG, JPG or WebP. Without one, the group drawing shows.",
+      "picture_hint": "PNG, JPG or WebP. Without one, the option shows by its name.",
       "picture_failed": "The picture could not be uploaded. Try another one, or add the option without a picture.",
       "save_failed": "The change could not be saved. Try again.",
       "enum_note": "This group's options are fixed by the system: you can only order and hide them.",

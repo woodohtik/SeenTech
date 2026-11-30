@@ -5,7 +5,7 @@ import type { StyleOption } from '../../constants/styleOptions';
  * A drawing for every built-in tailoring option (seen-measurement-templates-task.md,
  * phase 5): simple line art in the current colour (so it follows the theme and
  * the selected button's white), 40x40. A shop's own option shows its picture;
- * without one, the group's outline.
+ * without one, nothing: it shows by its name.
  */
 type Art = React.ReactNode;
 
@@ -98,10 +98,12 @@ export function StyleDrawing({ group, option, size = 32, className }: {
   if (option.imageUrl) {
     return <img src={option.imageUrl} alt="" width={size} height={size} loading="lazy" className={`object-cover rounded-md ${className ?? ''}`} style={{ width: size, height: size }} />;
   }
-  const art = DRAWINGS[group]?.[option.id] ?? Object.values(DRAWINGS[group] ?? {})[0];
+  // The shop's own option without a picture, or an old value: by its name only (the task, phase 5 item 4).
+  const art = DRAWINGS[group]?.[option.id];
+  if (!art) return null;
   return (
     <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true" className={className} {...S}>
-      {art ?? <circle cx="20" cy="20" r="10" />}
+      {art}
     </svg>
   );
 }

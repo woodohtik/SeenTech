@@ -2232,26 +2232,26 @@
     "required_missing": "أدخل المقاسات الإلزامية أولاً: {{names}}",
     "style": {
       "collarType": {
-        "mandarin2": "صيني مزدوج"
+        "mandarin2": "صيني حبتين"
       },
       "collarTip": {
         "square": "مربع",
-        "round": "دائري",
+        "round": "مدوّر",
         "angled": "مائل"
       },
       "pocketShape": {
         "pointed": "مدبب",
         "square": "مربع",
-        "round": "دائري",
+        "round": "مدوّر",
         "flap": "بغطاء"
       },
       "pocketType": {
         "none": "بدون جيب"
       },
       "cuffStyle": {
-        "plain": "سادة",
-        "button": "بزر",
-        "cufflink": "كبك"
+        "plain": "سادة بدون كبك",
+        "button": "كبك زر",
+        "cufflink": "كبك أزرار (كفلنك)"
       },
       "cuffType": {
         "angled": "مائل"
@@ -2259,16 +2259,16 @@
       "jabzorShape": {
         "pointed": "مدبب",
         "square": "مربع",
-        "round": "دائري"
+        "round": "مدوّر"
       },
       "closureType": {
         "snaps": "طقطق"
       }
     },
     "style_group": {
-      "collarTip": "طرف الياقة",
+      "collarTip": "طرف الرقبة",
       "pocketShape": "شكل الجيب",
-      "cuffStyle": "نوع الكبك",
+      "cuffStyle": "الكبك",
       "jabzorShape": "شكل الجبزور"
     }
   },
@@ -5808,7 +5808,7 @@
       "add": "إضافة خيار",
       "new_title": "خيار جديد: {{name}}",
       "picture": "صورة الخيار (اختيارية)",
-      "picture_hint": "PNG أو JPG أو WebP. بدون صورة يظهر رسم المجموعة.",
+      "picture_hint": "PNG أو JPG أو WebP. بدون صورة يظهر الخيار باسمه.",
       "picture_failed": "تعذّر رفع الصورة. جرّب صورة أخرى أو أضف الخيار بدون صورة.",
       "save_failed": "تعذّر حفظ التغيير. حاول مرة أخرى.",
       "enum_note": "هذه المجموعة خياراتها ثابتة في النظام: يمكنك ترتيبها وإخفاؤها فقط.",
