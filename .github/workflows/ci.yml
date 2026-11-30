@@ -112,7 +112,9 @@ jobs:
   # annotations, with screenshots and the server log as artifacts.
   golden:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 28.6 of 30 minutes in run 46434137076; golden path 13 and three more
+    # screens in the layout guard (seen-measurement-templates-task.md) went over.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
