@@ -154,7 +154,7 @@ function main() {
   const toDir = path.dirname(toPath);
   // A dynamic import("./src/server/x.ts") is relative to the file it sits in: re-point it
   // from the new folder, or it breaks when the route runs. The only text a move changes.
-  const repointDynamic = (t: string) => t.replace(/\bimport\((['"])(\.[^'"]+)\1\)/g, (_m, q, spec) => `import(${q}${repoint(spec, fromDir, toDir)}${q})`);
+  const repointDynamic = (t: string) => t.replace(/\bimport\((\s*)(['"])(\.[^'"]+)\2(\s*)\)/g, (_m, a, q, spec, b) => `import(${a}${q}${repoint(spec, fromDir, toDir)}${q}${b})`);
   const piece = (s: ts.Statement) => repointDynamic(text.slice(s.getFullStart(), s.getEnd()).replace(/^\n+/, ''));
 
   // The module: imports (merged with the existing file's), the helpers, the register functions.

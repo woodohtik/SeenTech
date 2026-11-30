@@ -113,7 +113,7 @@ function main() {
     .map((imp) => pruneImport(imp, (n) => movedUses.has(n), repoint((imp.moduleSpecifier as ts.StringLiteral).text, fromDir, toDir), src))
     .filter((x): x is string => !!x);
   // A dynamic import("./x") is relative to the file it sits in: re-point it from the new folder.
-  const repointDynamic = (t: string) => t.replace(/\bimport\((['"])(\.[^'"]+)\1\)/g, (_m, q, spec) => `import(${q}${repoint(spec, path.dirname(fromPath), path.dirname(toPath))}${q})`);
+  const repointDynamic = (t: string) => t.replace(/\bimport\((\s*)(['"])(\.[^'"]+)\2(\s*)\)/g, (_m, a, q, spec, b) => `import(${a}${q}${repoint(spec, path.dirname(fromPath), path.dirname(toPath))}${q}${b})`);
   const movedText = moving.map((s) => repointDynamic(text.slice(s.getFullStart(), s.getEnd()).replace(/^\n+/, ''))).join('\n');
   const isTypeDecl = (n: string) => moving.some((s) => (ts.isInterfaceDeclaration(s) || ts.isTypeAliasDeclaration(s)) && declaredNames(s).includes(n));
   const exportNames = names.filter((n) => n !== defaultName && !isTypeDecl(n));

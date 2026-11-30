@@ -19,7 +19,10 @@ import { fileURLToPath } from 'node:url';
 
 // A move re-points a relative dynamic import("./x") from its new folder; that path is
 // compared by the bundle build (esbuild fails on one that does not resolve), not here.
-const norm = (line) => line.trim().replace(/\bimport\((['"])\.[^'"]*\1\)/g, 'import(<relative path>)');
+const norm = (line) => line.trim()
+  .replace(/\bimport\((\s*)(['"])\.[^'"]*\2(\s*)\)/g, 'import(<relative path>)')
+  // The path alone on its line: a dynamic import written over three lines.
+  .replace(/^(['"])\.\.?\/[^'"]*\1,?$/, '<relative path>');
 const isTrivial = (l) => l === '' || /^[{}()[\];,]*$/.test(l) || l.startsWith('//') || l.startsWith('*') || l.startsWith('/*');
 export const isImportExport = (l) => /^(import\b|export\b|} from ['"])/.test(l) || /^(type\s+)?\w+(\s+as\s+\w+)?,?$/.test(l)
   // `const { x } = await import("./path")`: a move re-points the path, nothing else.

@@ -61,3 +61,10 @@ describe('check-moved: a re-pointed dynamic import anywhere in a line', () => {
     expect(r.lost).toHaveLength(1);
   });
 });
+
+describe('check-moved: a dynamic import over three lines', () => {
+  it('the path alone on its line matches its re-pointed self', () => {
+    const r = unmatched(parseDiff(diff(["'../utils/printManager'"], ["'../../utils/printManager'"])));
+    expect(r.lost).toEqual([]);
+  });
+});
