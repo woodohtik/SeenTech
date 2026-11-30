@@ -2,7 +2,7 @@ import React from 'react';
 import { Info } from 'lucide-react';
 import { useDirection } from '../../lib/direction';
 import { useStyleOptions } from '../../hooks/useStyleOptions';
-import { styleOptionLabel, type StyleOptionRow } from '../../constants/styleOptions';
+import { isUnsetStyleValue, styleOptionLabel, type StyleOptionRow } from '../../constants/styleOptions';
 import { StyleDrawing } from '../measurements/styleDrawings';
 import { PREFERENCE_GROUPS } from './CustomerStylePreferences';
 
@@ -23,7 +23,7 @@ export function CustomerStyleCards({ measurements, styleRows }: {
   return (
     <ul className="grid grid-cols-2 main-720:grid-cols-3 main-900:grid-cols-5 gap-3 main-640:gap-4">
       {groups.filter((g) => !PREFERENCE_GROUPS.includes(g.key)).map((g) => {
-        const value = typeof values[g.key] === 'string' && values[g.key] ? String(values[g.key]) : '';
+        const value = typeof values[g.key] === 'string' && values[g.key] && !isUnsetStyleValue(g.key, values[g.key]) ? String(values[g.key]) : '';
         const option = g.all.find((o) => o.id === value) ?? { id: value, imageUrl: null };
         return (
           <li key={g.key} className="bg-surface p-3 main-640:p-4 rounded-2xl main-640:rounded-3xl border border-border flex flex-col items-center text-center shadow-sm">

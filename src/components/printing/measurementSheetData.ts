@@ -1,6 +1,6 @@
 import type { MeasurementSetKey } from '../../constants/measurementFields';
 import { fieldValue, type TemplateField } from '../../constants/measurementTemplate';
-import type { StyleGroup, StyleGroupKey, StyleOption } from '../../constants/styleOptions';
+import { isUnsetStyleValue, type StyleGroup, type StyleGroupKey, type StyleOption } from '../../constants/styleOptions';
 import { formatMeasurement, type MeasurementUnit } from '../../utils/measurementUnits';
 import { thobeFieldAt } from '../measurements/figurePositions';
 import { DRESS_AT } from '../measurements/DressArt';
@@ -95,7 +95,7 @@ export function buildMeasurementSheet(input: MeasurementSheetInput): Measurement
     ? { ar: o.labels?.ar ?? o.label ?? o.id, second: o.labels?.[secondLang] ?? null }
     : both(o.labelKey!));
   const groups = input.groups.map((g): SheetGroup => {
-    const chosen = typeof values[g.key] === 'string' ? String(values[g.key]) : '';
+    const chosen = typeof values[g.key] === 'string' && !isUnsetStyleValue(g.key, values[g.key]) ? String(values[g.key]) : '';
     const shown = g.all.filter((o) => !o.hidden || o.id === chosen);
     return {
       key: g.key,

@@ -114,6 +114,15 @@ export function resolveStyleOptions(rows: readonly StyleOptionRow[] | null | und
   });
 }
 
+/**
+ * The order form's old defaults, which match no option -- collar and cuff
+ * 'plain', pocket 'single' -- saved on orders where nothing was picked: read
+ * as not chosen (no chip, nothing ticked, nothing pressed).
+ */
+const UNSET_VALUES: Partial<Record<StyleGroupKey, readonly string[]>> = { collarType: ['plain'], cuffType: ['plain'], pocketType: ['single'] };
+export const isUnsetStyleValue = (group: string, value: unknown): boolean =>
+  typeof value === 'string' && !!UNSET_VALUES[group as StyleGroupKey]?.includes(value);
+
 /** A stored value's name: the option's, a shop option's own (even hidden), or the value itself -- never «unknown». */
 export function styleOptionLabel(group: string, value: string, groups: readonly StyleGroup[], t: (key: string) => string): string {
   const opt = groups.find((g) => g.key === group)?.all.find((x) => x.id === value);
@@ -151,7 +160,7 @@ export function styleEntries(
   for (const g of groups) {
     if (only && !only.includes(g.key)) continue;
     const value = source[g.key];
-    if (typeof value !== 'string' || !value.trim()) continue;
+    if (typeof value !== 'string' || !value.trim() || isUnsetStyleValue(g.key, value)) continue;
     const opt = g.all.find((x) => x.id === value);
     out.push({ group: g.key, groupLabel: t(g.labelKey), value, label: styleOptionLabel(g.key, value, groups, t), option: opt ?? { id: value, imageUrl: null } });
   }

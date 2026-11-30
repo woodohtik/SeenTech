@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '../lib/utils';
 import { useDirection } from '../lib/direction';
 import { useStyleOptions } from '../hooks/useStyleOptions';
-import type { StyleGroup, StyleOption, StyleOptionRow } from '../constants/styleOptions';
+import { isUnsetStyleValue, type StyleGroup, type StyleOption, type StyleOptionRow } from '../constants/styleOptions';
 import { StyleDrawing } from './measurements/styleDrawings';
 
 interface VisualMeasurementsProps {
@@ -35,7 +35,7 @@ export default function VisualMeasurements({ values, onChange, readOnly, styleRo
 
   const optionsOf = (g: StyleGroup): StyleOption[] => {
     const value = current[g.key];
-    if (typeof value !== 'string' || !value || g.options.some((o) => o.id === value)) return g.options;
+    if (typeof value !== 'string' || !value || isUnsetStyleValue(g.key, value) || g.options.some((o) => o.id === value)) return g.options;
     const known = g.all.find((o) => o.id === value);
     return [...g.options, known ?? { id: value, kind: 'custom', label: value, imageUrl: null, hidden: true }];
   };

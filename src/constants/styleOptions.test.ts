@@ -81,3 +81,15 @@ describe('styleEntries', () => {
     expect(styleEntries({ collarType: 'classic', cuttingType: 'saudi' }, resolveStyleOptions([]), t, ['cuttingType']).map((e) => e.group)).toEqual(['cuttingType']);
   });
 });
+
+describe('the order form\'s old placeholder values', () => {
+  // collarType/cuffType 'plain' and pocketType 'single' were the order form's
+  // defaults and match no option: saved on orders where nothing was picked.
+  it('read as not chosen -- no entry, no name', async () => {
+    const { styleEntries, isUnsetStyleValue } = await import('./styleOptions');
+    expect(isUnsetStyleValue('collarType', 'plain')).toBe(true);
+    expect(isUnsetStyleValue('pocketType', 'single')).toBe(true);
+    expect(isUnsetStyleValue('chestStyle', 'plain')).toBe(false);
+    expect(styleEntries({ collarType: 'plain', cuffType: 'plain', pocketType: 'single', chestStyle: 'plain' }, resolveStyleOptions([]), (k) => k).map((e) => e.group)).toEqual(['chestStyle']);
+  });
+});

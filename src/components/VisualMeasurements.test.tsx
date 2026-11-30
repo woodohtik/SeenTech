@@ -66,3 +66,9 @@ it('a shop option without a picture shows by its name only, no drawing', () => {
   const button = screen.getByRole('button', { name: 'ياقة المحل' });
   expect(button.querySelector('svg, img')).toBeNull();
 });
+
+it('the old placeholder «plain» collar is not offered or pressed', () => {
+  render(<VisualMeasurements values={{ collarType: 'plain', pocketType: 'single' }} onChange={() => {}} styleRows={[]} />);
+  expect(screen.queryByRole('button', { name: 'plain' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'single' })).toBeNull();
+});
