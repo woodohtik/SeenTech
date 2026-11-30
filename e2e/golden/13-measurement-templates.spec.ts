@@ -80,8 +80,9 @@ test('the shop\'s own measurements: the template, the three views, the order, th
 
   const { data: saved } = await db().from('customers').select('measurements').eq('id', CUSTOMER.id).single();
   const custom = (saved?.measurements as { custom?: Record<string, number> } | null)?.custom ?? {};
-  expect(custom.armhole, 'the library value is kept').toBe(24);
-  expect(custom[ownKey], 'the shop\'s own value is kept').toBe(5);
+  // Kept in centimetres whatever the shop types in (the test shop measures in inches).
+  expect(custom.armhole, 'the library value is kept').toBeCloseTo(24 * 2.54, 2);
+  expect(custom[ownKey], 'the shop\'s own value is kept').toBeCloseTo(5 * 2.54, 2);
 
   // 3. An order for the customer shows them in its details.
   await page.goto('/orders');
