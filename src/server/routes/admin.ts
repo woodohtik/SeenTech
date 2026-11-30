@@ -3,6 +3,7 @@ import { authenticate, authorize } from "../middleware/authMiddleware.ts";
 import { listArticles, getArticle, createArticle, updateArticle, deleteArticle, previewArticle } from "../blogAdmin.ts";
 import { asyncHandler } from '../http';
 import { sweepBlog } from "./cron.ts";
+import { blogWritesAllowed, refuseBlogWrite } from '../blogWrites.ts';
 
 export function registerAdminRoutes(app: express.Express) {
   // Example Protected Route: Only accessible by Super Admin
@@ -24,6 +25,7 @@ export function registerAdminRoutes(app: express.Express) {
 export function registerBlogPublishNowRoutes(app: express.Express) {
   // «انشر الآن» in the blog admin: the sweep, now (the blog's own permission).
   app.post("/api/admin/blog/publish-now", authenticate, authorize(['super_admin']), asyncHandler(async (_req: any, res) => {
+    if (!blogWritesAllowed()) return refuseBlogWrite(res);
     const result = await sweepBlog(true);
     res.status(200).json({ ok: true, rebuilt: result.rebuilt });
   }));

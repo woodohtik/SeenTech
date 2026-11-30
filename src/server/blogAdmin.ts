@@ -32,6 +32,7 @@ import * as blogGitHub from './blogGitHub.ts';
 // function declaration and bypass any spy on the exports object.
 import * as thisModule from './blogAdmin.ts';
 import { SITE_ORIGIN } from '../../scripts/blog/siteOrigin.ts';
+import { blogWritesAllowed, refuseBlogWrite } from './blogWrites.ts';
 
 const WORDS_PER_MINUTE = 180;
 const MIN_READ_TIME_MINUTES = 2;
@@ -205,6 +206,7 @@ export async function getArticle(req: any, res: any): Promise<void> {
 
 /** POST /api/admin/blog/articles */
 export async function createArticle(req: any, res: any): Promise<void> {
+  if (!blogWritesAllowed()) return refuseBlogWrite(res);
   const { title, metaDescription, cluster, publishDate, related, body } = req.body;
   const fields: ArticleInputFields = { title, metaDescription, cluster, publishDate, related };
 
@@ -254,6 +256,7 @@ export async function createArticle(req: any, res: any): Promise<void> {
 
 /** PUT /api/admin/blog/articles/:slug */
 export async function updateArticle(req: any, res: any): Promise<void> {
+  if (!blogWritesAllowed()) return refuseBlogWrite(res);
   const { slug } = req.params;
   if (!isValidSlug(slug)) {
     res.status(400).json({ error: 'invalid slug' });
@@ -302,6 +305,7 @@ export async function updateArticle(req: any, res: any): Promise<void> {
 
 /** DELETE /api/admin/blog/articles/:slug */
 export async function deleteArticle(req: any, res: any): Promise<void> {
+  if (!blogWritesAllowed()) return refuseBlogWrite(res);
   const { slug } = req.params;
   if (!isValidSlug(slug)) {
     res.status(400).json({ error: 'invalid slug' });

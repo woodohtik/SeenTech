@@ -4,6 +4,7 @@ import { logger } from "../logger.ts";
 import { fetchAllArticles } from "../blogAdmin.ts";
 import { asyncHandler, internalError } from '../http';
 import { ZatcaSendResult, zatcaSendInvoice, zatcaSendCreditNote } from '../zatcaSend';
+import { blogWritesAllowed } from '../blogWrites.ts';
 
 // =============================================================================
 // seen-ai-assistant-zatca-cr-task.md, ZATCA #2: مراقبة انتهاء صلاحية شهادات
@@ -17,6 +18,8 @@ import { ZatcaSendResult, zatcaSendInvoice, zatcaSendCreditNote } from '../zatca
 const ZATCA_CERT_EXPIRY_ALERT_WINDOW_DAYS = 30;
 
 async function sweepBlog(force: boolean) {
+  // Staging writes nothing to git (blogWrites.ts): no rebuild marker there.
+  if (!blogWritesAllowed()) return { rebuilt: false, reason: 'production-only' as const };
   const { supabaseAdmin } = await import("../supabase-admin.ts");
   const { runBlogSweep } = await import("../blogSweep.ts");
   const { getBranchHeadMessage } = await import("../blogGitHub.ts");
