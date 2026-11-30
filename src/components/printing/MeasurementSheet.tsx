@@ -35,7 +35,7 @@ const FIGURE_CSS = `
 
 function Both({ label, strong, size = 15 }: { label: SheetLabel; strong?: boolean; size?: number }) {
   return (
-    <span style={{ display: 'inline-flex', flexDirection: 'column', fontWeight: strong ? 800 : 600, fontSize: size }}>
+    <span style={{ display: 'inline-flex', flexDirection: 'column', fontWeight: strong ? 800 : 600, fontSize: size, whiteSpace: 'nowrap' }}>
       <span>{label.ar}</span>
       {label.second && label.second !== label.ar && <span dir="auto" style={{ fontWeight: 500, fontSize: Math.max(15, size - 3) }}>{label.second}</span>}
     </span>
@@ -51,7 +51,7 @@ function Header({ data, compact }: { data: MeasurementSheetData; compact?: boole
     [data.text.customer, data.customerName, 220],
     [data.text.order, data.orderNumber, 90],
     [data.text.date, data.date, 110],
-    [data.text.unit, `${data.unit.ar}${data.unit.second && data.unit.second !== data.unit.ar ? ` / ${data.unit.second}` : ''}`, 90],
+    [data.text.unit, `${data.unit.ar}${data.unit.second && data.unit.second !== data.unit.ar ? ` (${data.unit.second})` : ''}`, 90],
   ];
   return (
     <header style={{ borderBottom: '2px solid #000', paddingBottom: 10, marginBottom: 14 }}>
@@ -60,12 +60,12 @@ function Header({ data, compact }: { data: MeasurementSheetData; compact?: boole
         <div style={{ flex: 1, fontSize: 22, fontWeight: 800 }}>{data.shopName}</div>
         <Both label={data.text.title} strong size={compact ? 18 : 22} />
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: compact ? '1fr' : '1.6fr 1fr 1fr 1fr', gap: 10, marginTop: 10 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 28, rowGap: 10, marginTop: 10 }}>
         {(compact ? info.slice(0, 1) : info).map(([label, value, width]) => (
           <div key={label.ar} style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
             <Both label={label} />
             <span style={{ fontWeight: 800 }}>:</span>
-            {value ? <span dir="auto" style={{ fontWeight: 800 }}>{value}</span> : <Blank width={width} />}
+            {value ? <span style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>{value}</span> : <Blank width={width} />}
           </div>
         ))}
       </div>
@@ -112,8 +112,8 @@ export default function MeasurementSheet({ data, margin = MARGIN }: { data: Meas
                   {f.note && <span style={{ display: 'block', fontStyle: 'italic' }}>{f.note}</span>}
                 </span>
                 {f.value
-                  ? <span dir="ltr" style={{ minWidth: 90, textAlign: 'center', fontSize: 18, fontWeight: 800, border: line, padding: '2px 6px' }}>{f.value}</span>
-                  : <span style={{ minWidth: 90, height: 28, border: line }} />}
+                  ? <span dir="ltr" style={{ width: 100, boxSizing: 'border-box', textAlign: 'center', fontSize: 18, fontWeight: 800, border: line, padding: '2px 6px' }}>{f.value}</span>
+                  : <span style={{ width: 100, boxSizing: 'border-box', height: 30, border: line }} />}
               </li>
             ))}
           </ol>
