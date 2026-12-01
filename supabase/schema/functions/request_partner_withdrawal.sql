@@ -8,14 +8,21 @@ CREATE OR REPLACE FUNCTION public.request_partner_withdrawal(p_partner uuid, p_a
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-DECLARE v_balance numeric; v_id uuid;
+DECLARE
+  v_balance  numeric;
+  v_id       uuid;
+  v_settings jsonb;
+  v_min      numeric;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM referral_partners WHERE id = p_partner AND uid = auth.uid() AND status = 'active') THEN
     RAISE EXCEPTION 'Forbidden: can only withdraw from your own active partner wallet';
   END IF;
+  SELECT value INTO v_settings FROM public.saas_settings WHERE key = 'partner_referral_program';
+  v_min := COALESCE((v_settings->>'minWithdrawal')::numeric, 1000);
   SELECT balance INTO v_balance FROM partner_wallets WHERE partner_id = p_partner FOR UPDATE;
-  IF v_balance IS NULL OR v_balance <= 1000 THEN RAISE EXCEPTION 'الحد الأدنى للسحب أكثر من 1000 ر.س'; END IF;
-  IF p_amount <= 1000 OR p_amount > v_balance THEN RAISE EXCEPTION 'مبلغ غير صالح'; END IF;
+  -- Question 3: the minimum itself may be withdrawn.
+  IF v_balance IS NULL OR v_balance < v_min THEN RAISE EXCEPTION 'الحد الأدنى للسحب % ر.س', v_min; END IF;
+  IF p_amount < v_min OR p_amount > v_balance THEN RAISE EXCEPTION 'مبلغ غير صالح'; END IF;
   UPDATE partner_wallets SET balance = balance - p_amount, updated_at = now() WHERE partner_id = p_partner;
   INSERT INTO partner_withdrawal_requests(partner_id, amount, iban, beneficiary, status)
     VALUES (p_partner, p_amount, p_iban, p_beneficiary, 'pending') RETURNING id INTO v_id;

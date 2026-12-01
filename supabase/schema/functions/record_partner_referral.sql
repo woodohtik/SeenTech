@@ -8,17 +8,33 @@ CREATE OR REPLACE FUNCTION public.record_partner_referral(p_ref_code text, p_ref
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-DECLARE v_partner uuid;
+DECLARE
+  v_partner  referral_partners%ROWTYPE;
+  v_settings jsonb;
+  v_reward   numeric;
+  v_shop     record;
 BEGIN
   IF p_referred_tenant IS DISTINCT FROM app_current_tenant_id() THEN
     RAISE EXCEPTION 'Forbidden: can only record a referral for your own tenant';
   END IF;
   IF p_ref_code IS NULL OR p_ref_code = '' THEN RETURN; END IF;
+  -- The program's own settings (the admin's screen writes them).
+  SELECT value INTO v_settings FROM public.saas_settings WHERE key = 'partner_referral_program';
+  IF v_settings IS NOT NULL AND (v_settings->>'enabled') = 'false' THEN RETURN; END IF;
+  v_reward := COALESCE((v_settings->>'rewardPerReferral')::numeric, 300);
   -- شريك معلَّق (status != 'active') لا يُحسَب له إحالات جديدة عبر رابطه.
-  SELECT id INTO v_partner FROM referral_partners WHERE referral_code = p_ref_code AND status = 'active';
-  IF v_partner IS NULL THEN RETURN; END IF;
+  SELECT * INTO v_partner FROM referral_partners WHERE referral_code = p_ref_code AND status = 'active';
+  IF NOT FOUND THEN RETURN; END IF;
+  -- Not for the partner's own shop: the same sign-in, email or phone.
+  SELECT t.owner_uid, t.owner_email, t.phone INTO v_shop FROM public.tenants t WHERE t.id = p_referred_tenant;
+  IF v_shop.owner_uid IS NOT NULL AND v_shop.owner_uid = v_partner.uid::text THEN RETURN; END IF;
+  IF v_partner.email IS NOT NULL AND lower(v_shop.owner_email) = lower(v_partner.email) THEN RETURN; END IF;
+  IF v_partner.phone IS NOT NULL AND length(regexp_replace(v_partner.phone, '\D', '', 'g')) >= 9
+     AND right(regexp_replace(coalesce(v_shop.phone, ''), '\D', '', 'g'), 9) = right(regexp_replace(v_partner.phone, '\D', '', 'g'), 9) THEN
+    RETURN;
+  END IF;
   IF EXISTS (SELECT 1 FROM referrals WHERE referred_tenant_id = p_referred_tenant) THEN RETURN; END IF;
   IF EXISTS (SELECT 1 FROM partner_referrals WHERE referred_tenant_id = p_referred_tenant) THEN RETURN; END IF;
   INSERT INTO partner_referrals(partner_id, referred_tenant_id, reward_amount, status, qualified_until)
-    VALUES (v_partner, p_referred_tenant, 300, 'pending', now() + interval '30 days');
+    VALUES (v_partner.id, p_referred_tenant, v_reward, 'pending', now() + interval '30 days');
 END; $function$;

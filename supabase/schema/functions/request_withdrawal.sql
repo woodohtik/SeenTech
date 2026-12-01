@@ -21,18 +21,16 @@ BEGIN
   IF NOT coalesce(app_has_permission('settings.billing'), false) THEN
     RAISE EXCEPTION 'لا تملك صلاحية سحب رصيد الإحالة' USING ERRCODE = '42501';
   END IF;
-
   SELECT value INTO v_settings FROM public.saas_settings WHERE key = 'referral_program';
   v_min := COALESCE((v_settings->>'minWithdrawal')::numeric, 1000);
-
   SELECT balance INTO v_balance FROM public.referral_wallets WHERE tenant_id = p_tenant FOR UPDATE;
-  IF v_balance IS NULL OR v_balance <= v_min THEN
-    RAISE EXCEPTION 'الحد الأدنى للسحب أكثر من % ر.س', v_min;
+  -- Question 3: the minimum itself may be withdrawn.
+  IF v_balance IS NULL OR v_balance < v_min THEN
+    RAISE EXCEPTION 'الحد الأدنى للسحب % ر.س', v_min;
   END IF;
-  IF p_amount <= v_min OR p_amount > v_balance THEN
+  IF p_amount < v_min OR p_amount > v_balance THEN
     RAISE EXCEPTION 'مبلغ غير صالح';
   END IF;
-
   UPDATE public.referral_wallets SET balance = balance - p_amount, updated_at = now() WHERE tenant_id = p_tenant;
   INSERT INTO public.withdrawal_requests (tenant_id, amount, iban, beneficiary, status)
     VALUES (p_tenant, p_amount, p_iban, p_beneficiary, 'pending') RETURNING id INTO v_id;
