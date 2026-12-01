@@ -57,7 +57,7 @@ import { inputClass, smallLabelClass, sectionLabelClass } from './orders/form/fo
 import DynamicOrderItemFields from './orders/form/DynamicOrderItemFields';
 import QuickAddCustomerModal from './orders/form/QuickAddCustomerModal';
 import { OrderCustomerField, customerQueryPrefill } from './orders/form/OrderCustomerField';
-import { OrderTailorField } from './orders/form/OrderTailorField';
+import { OrderTailorField, OrderTailorWindow } from './orders/form/OrderTailorField';
 import { PAYMENT_METHODS } from './orders/form/paymentMethods';
 import { useRequiredMeasurements } from './measurements/useRequiredMeasurements';
 
@@ -191,6 +191,8 @@ function TailoringOrderFormBody({
   const [tax, setTax] = useState<TailoringTax>({ enabled: false, vatRatePercentage: 15, taxType: 'exclusive' });
   const [strategy, setStrategy] = useState<'centralized' | 'decentralized'>('centralized');
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
+  const [isAddingTailor, setIsAddingTailor] = useState(false);
+  const chooseTailor = (id: string) => setValue('assignedTailorId' as any, id, { shouldDirty: true });
   const [quickAddQuery, setQuickAddQuery] = useState('');
   const [isEditingMeasurements, setIsEditingMeasurements] = useState(false);
   const [tempMeasurements, setTempMeasurements] = useState<Measurements>({});
@@ -659,12 +661,9 @@ function TailoringOrderFormBody({
               {/* One tailor per order: the commission trigger works at order level. */}
               <OrderTailorField
                 value={watch('assignedTailorId' as any) || ''}
-                onChange={(v) => setValue('assignedTailorId' as any, v, { shouldDirty: true })}
+                onChange={chooseTailor}
                 tailors={tailors}
-                canAdd={hasPermission('staff.create')}
-                tenantId={tenantId}
-                currentStaffEmail={currentStaff?.email}
-                onReload={reloadTailors}
+                onAdd={hasPermission('staff.create') ? () => setIsAddingTailor(true) : undefined}
                 label={tv('orders.assigned_tailor')}
               />
             </div>
@@ -1164,6 +1163,7 @@ function TailoringOrderFormBody({
         )}
       </motion.div>
 
+      <OrderTailorWindow open={isAddingTailor} onClose={() => setIsAddingTailor(false)} tailors={tailors} onReload={reloadTailors} onChoose={chooseTailor} tenantId={tenantId} currentStaffEmail={currentStaff?.email} />
       {isQuickAddOpen && (
         <QuickAddCustomerModal
           tenantId={tenantId}

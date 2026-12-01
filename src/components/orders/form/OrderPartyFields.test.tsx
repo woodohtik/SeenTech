@@ -9,11 +9,11 @@ vi.mock('react-i18next', () => ({
 vi.mock('../../../lib/direction', () => ({ useDirection: () => ({ t: (k: string) => k, dir: 'rtl' }) }));
 // The tailor form itself (its own tests): here, a stand-in that "adds" one.
 vi.mock('../../staff/QuickAddTailor', () => ({
-  QuickAddTailor: ({ open, onAdded }: { open: boolean; onAdded: () => void }) => (open ? <button type="button" onClick={onAdded}>stub-save-tailor</button> : null),
+  QuickAddTailor: ({ open, onAdded }: { open: boolean; onAdded: () => void }) => (open ? <form onSubmit={(e) => { e.preventDefault(); onAdded(); }}><button type="submit">stub-save-tailor</button></form> : null),
 }));
 
 import { OrderCustomerField, customerQueryPrefill } from './OrderCustomerField';
-import { OrderTailorField } from './OrderTailorField';
+import { OrderTailorField, OrderTailorWindow } from './OrderTailorField';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 afterEach(() => cleanup());
@@ -63,12 +63,19 @@ describe('the order customer field', () => {
 });
 
 describe('the order tailor field', () => {
-  function Harness({ canAdd, reload }: { canAdd: boolean; reload: () => Promise<{ id: string; name: string }[]> }) {
+  // The window is the parent's to place: outside the order's <form> -- inside
+  // it, saving the tailor submitted the page (the order lost, the fields in
+  // the address bar). Golden path 5 found it.
+  function Harness({ canAdd, reload, onOrderSubmit }: { canAdd: boolean; reload: () => Promise<{ id: string; name: string }[]>; onOrderSubmit?: () => void }) {
     const [value, setValue] = useState('');
+    const [adding, setAdding] = useState(false);
     const [tailors, setTailors] = useState([{ id: 't1', name: 'خياط أول' }]);
     return (
       <>
-        <OrderTailorField value={value} onChange={setValue} tailors={tailors} canAdd={canAdd} tenantId="tn"
+        <form onSubmit={(e) => { e.preventDefault(); onOrderSubmit?.(); }}>
+          <OrderTailorField value={value} onChange={setValue} tailors={tailors} onAdd={canAdd ? () => setAdding(true) : undefined} />
+        </form>
+        <OrderTailorWindow open={adding} onClose={() => setAdding(false)} tailors={tailors} onChoose={setValue} tenantId="tn"
           onReload={async () => { const next = await reload(); setTailors(next); return next; }} />
         <output data-testid="chosen">{value}</output>
       </>
@@ -91,14 +98,18 @@ describe('the order tailor field', () => {
     expect(rows.map((r) => r.textContent).join('|')).not.toContain('orders.add_tailor');
   });
 
-  it('the tailor just added is chosen for the order', async () => {
+  it('the tailor just added is chosen for the order -- and the order itself is not submitted', async () => {
     const reload = vi.fn(async () => [{ id: 't1', name: 'خياط أول' }, { id: 't2', name: 'خياط جديد' }]);
-    render(<Harness canAdd reload={reload} />);
+    const onOrderSubmit = vi.fn();
+    const { container } = render(<Harness canAdd reload={reload} onOrderSubmit={onOrderSubmit} />);
     fireEvent.click(screen.getByRole('button', { name: 'orders.assigned_tailor_none' }));
     fireEvent.click((await screen.findAllByRole('option'))[0]);
-    fireEvent.click(await screen.findByRole('button', { name: 'stub-save-tailor' }));
+    const save = await screen.findByRole('button', { name: 'stub-save-tailor' });
+    expect(container.querySelector('form')!.contains(save), 'the window is outside the order form').toBe(false);
+    fireEvent.click(save);
     await tick();
     expect(reload).toHaveBeenCalled();
     expect(screen.getByTestId('chosen').textContent).toBe('t2');
+    expect(onOrderSubmit).not.toHaveBeenCalled();
   });
 });
