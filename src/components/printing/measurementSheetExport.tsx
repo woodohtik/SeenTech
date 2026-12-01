@@ -62,7 +62,8 @@ async function renderPages(data: MeasurementSheetData, margin: number): Promise<
     const pages = Array.from(host.querySelectorAll<HTMLElement>('[data-sheet-page]'));
     const shots: string[] = [];
     for (const el of pages) {
-      const options = { pixelRatio: 2, backgroundColor: '#ffffff', cacheBust: true };
+      // 3x: about 290 dpi on A4 -- the thobe's lines stay sharp on paper (the page is an image so Arabic stays joined).
+      const options = { pixelRatio: 3, backgroundColor: '#ffffff', cacheBust: true };
       try {
         shots.push(await toPng(el, options));
       } catch {

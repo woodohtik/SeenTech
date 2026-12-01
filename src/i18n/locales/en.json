@@ -1949,6 +1949,8 @@
     "no_account": "Don't have an account?",
     "no_staff_match": "No employee account was found matching this login",
     "or_with": "Or with",
+    "or": "Or",
+    "use_other_email": "Use another email",
     "password": "Password",
     "password_login_desc": "Enter your account email and password",
     "password_login_title": "Sign in with password",
@@ -2050,6 +2052,7 @@
     "portal": "Partner portal"
   },
   "measurements": {
+    "style_group_hidden": "Hidden",
     "advanced_show": "Advanced measurements",
     "advanced_hide": "Hide advanced",
     "advanced_filled": "{{count}} filled",
@@ -2232,7 +2235,8 @@
       "pocketShape": "Pocket shape",
       "cuffStyle": "Cuff",
       "jabzorShape": "Placket shape"
-    }
+    },
+    "figure_unit": "Unit: {{unit}}"
   },
   "onboarding": {
     "categories": {
@@ -2318,6 +2322,8 @@
     "active_orders": "Active Orders",
     "add_item": "Add Item",
     "add_new_customer": "Add New Customer",
+    "create_customer": "Create a new customer",
+    "create_customer_named": "Create customer: {{name}}",
     "additional_instructions": "Any additional instructions...",
     "additions": "Additions",
     "all_statuses": "All Statuses",
@@ -5625,6 +5631,9 @@
       "reset_done": "The default list is back."
     },
     "style_options": {
+      "group_shown": "Show this group on orders",
+      "group_hidden_suffix": "(hidden)",
+      "group_hidden_note": "This group is hidden and will not show on new orders.",
       "title": "Tailoring options",
       "description": "Order the collar, cuff, pocket and other options as you offer them, hide the ones you do not, and add your own with a picture. A hidden option still shows by name on old orders.",
       "group": "Group",

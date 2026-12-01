@@ -159,3 +159,16 @@ describe('the new tailoring options', () => {
     expect(parsed.items[0]).toMatchObject({ closureType: 'snaps', collarTip: 'angled', cuffStyle: 'button' });
   });
 });
+
+// Golden path 5 (seen-splash-pickers-style-groups-google-signup-task.md, phase 6):
+// the order form showed the tailor chosen, and the order saved without one --
+// the order schema did not list assignedTailorId, so zod dropped it.
+it('an order keeps its assigned tailor; none chosen stays empty', () => {
+  const base = {
+    customerId: 'c1', deliveryDate: '2026-12-01', paidAmount: 0, paymentMethod: 'cash', status: 'measurements_taken',
+    items: [{ garmentType: 'thobe', fabric: 'cotton', quantity: 1, price: 250 }],
+  };
+  expect(orderSchemaForStyles.parse({ ...base, assignedTailorId: 't1' }).assignedTailorId).toBe('t1');
+  expect(orderSchemaForStyles.parse({ ...base, assignedTailorId: '' }).assignedTailorId).toBe('');
+  expect(orderSchemaForStyles.safeParse(base).success).toBe(true);
+});

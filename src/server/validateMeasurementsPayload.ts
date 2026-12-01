@@ -51,12 +51,20 @@ function isValidNumber(value: unknown): value is number {
 export interface ValidateMeasurementsOptions {
   /** The shop's measurements stored in `custom` that its link shows (its template); none when left out. */
   customKeys?: ReadonlySet<string>;
+  /**
+   * The tailoring groups the shop hid (seen-splash-pickers-style-groups-google-signup-task.md,
+   * phase 4): their values are left out -- not refused -- and the route keeps
+   * what the customer had (keepHiddenStyleValues).
+   */
+  hiddenStyleGroups?: ReadonlySet<string>;
 }
 
-export function validateMeasurementsPayload(input: unknown, options: ValidateMeasurementsOptions = {}): ValidateMeasurementsResult {
-  if (!isPlainObject(input)) {
+export function validateMeasurementsPayload(raw: unknown, options: ValidateMeasurementsOptions = {}): ValidateMeasurementsResult {
+  if (!isPlainObject(raw)) {
     return { ok: false, error: 'measurements must be an object' };
   }
+  const hidden = options.hiddenStyleGroups;
+  const input = hidden?.size ? Object.fromEntries(Object.entries(raw).filter(([k]) => !hidden.has(k))) : raw;
 
   for (const key of Object.keys(input)) {
     if (!ALLOWED_TOP_LEVEL_KEYS.has(key)) {

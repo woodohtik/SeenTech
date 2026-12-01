@@ -159,17 +159,21 @@ describe('ThobeMeasurementSelector: basic and advanced', () => {
     expect(shownInputs()).toEqual(BASIC_DOWN);
   });
 
-  it('pressing an advanced-only zone on the drawing opens the section and focuses its field', () => {
+  // seen-figure-template-thobe-redesign-task.md, phase 5: the new thobe --
+  // a measurement's line or number picks it; no zones light up any more.
+  it("pressing a measurement's line on the drawing goes to its field", () => {
     render(<Harness />);
-    fireEvent.click(document.getElementById('part-waist')!);
-    expect(advancedButton().getAttribute('aria-expanded')).toBe('true');
-    expect(document.activeElement?.id).toBe('thobe-part-waist');
+    const hit = document.querySelector<SVGPathElement>('[data-dim="midSleeveWidth"] path[style*="transparent"]')!;
+    fireEvent.click(hit);
+    expect(document.activeElement?.id).toBe('thobe-part-midSleeveWidth');
   });
 
-  it('the mid-sleeve width has its own zone on the drawing', () => {
+  it('pressing a number on the drawing goes to its field; its line turns blue', () => {
     render(<Harness />);
-    fireEvent.click(document.getElementById('part-midSleeve')!);
-    expect(document.activeElement?.id).toBe('thobe-part-midSleeveWidth');
+    const numbers = [...document.querySelectorAll<SVGGElement>('g[data-equivalent-target]')];
+    fireEvent.click(numbers.find((g) => g.textContent === '4')!);
+    expect(document.activeElement?.id).toBe('thobe-part-chest');
+    expect(document.querySelector('[data-dim="chest"]')!.getAttribute('data-dim-on')).toBe('true');
   });
 
   it('keeps all sixteen stored values through an edit made with the section closed', () => {

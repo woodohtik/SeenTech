@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { STYLE_PREF_KEYS, applyStylePrefs, mergeStylePrefs, stylePrefsOf } from './customerStylePrefs';
+import { STYLE_PREF_KEYS, applyStylePrefs, mergeStylePrefs, offeredStylePrefs, stylePrefsOf } from './customerStylePrefs';
 
 // seen-merchant-trial-test-2026-11-26.md, phase 2 item 3 (question 4's
 // default): one place for a customer's preferences -- the same fields as an
@@ -41,4 +41,13 @@ test('the keys are the order line style fields', () => {
 test('the four new groups are preferences too (seen-measurement-templates-task.md, phase 5)', () => {
   expect(STYLE_PREF_KEYS).toEqual(expect.arrayContaining(['collarTip', 'pocketShape', 'cuffStyle', 'jabzorShape']));
   expect(stylePrefsOf({ collarTip: 'round', length: 140 })).toEqual({ collarTip: 'round' });
+});
+
+// seen-splash-pickers-style-groups-google-signup-task.md, question 5: a group
+// the shop hid is not filled into a new order from the customer's preferences.
+test("a hidden group's preference is not filled in; the others are", () => {
+  expect(offeredStylePrefs(stylePrefsOf(SAVED), new Set(['collarType', 'closureType']))).toEqual({
+    pocketType: 'visible', cuttingType: 'saudi', collarPadding: 'hard', closureVisibility: 'hidden',
+  });
+  expect(offeredStylePrefs(stylePrefsOf(SAVED), new Set())).toEqual(stylePrefsOf(SAVED));
 });

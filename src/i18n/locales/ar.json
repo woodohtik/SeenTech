@@ -1949,6 +1949,8 @@
     "no_account": "ليس لديك حساب؟",
     "no_staff_match": "لم يتم العثور على حساب موظف مرتبط بهذا الدخول",
     "or_with": "أو بواسطة",
+    "or": "أو",
+    "use_other_email": "استخدم بريداً آخر",
     "password": "كلمة المرور",
     "password_login_desc": "أدخل البريد الإلكتروني وكلمة المرور الخاصة بحسابك",
     "password_login_title": "تسجيل الدخول بكلمة المرور",
@@ -2050,6 +2052,7 @@
     "portal": "بوابة الشركاء"
   },
   "measurements": {
+    "style_group_hidden": "مخفية",
     "advanced_show": "مقاسات متقدمة",
     "advanced_hide": "إخفاء المتقدمة",
     "advanced_filled": "{{count}} مُدخلة",
@@ -2232,7 +2235,8 @@
       "pocketShape": "شكل الجيب",
       "cuffStyle": "الكبك",
       "jabzorShape": "شكل الجبزور"
-    }
+    },
+    "figure_unit": "الوحدة: {{unit}}"
   },
   "onboarding": {
     "categories": {
@@ -2318,6 +2322,8 @@
     "active_orders": "الطلبات النشطة",
     "add_item": "إضافة صنف",
     "add_new_customer": "إضافة عميل جديد",
+    "create_customer": "إنشاء عميل جديد",
+    "create_customer_named": "إنشاء عميل: {{name}}",
     "additional_instructions": "أي تعليمات إضافية...",
     "additions": "الإضافات",
     "all_statuses": "كل الحالات",
@@ -5720,6 +5726,9 @@
       "reset_done": "رجعت القائمة الافتراضية."
     },
     "style_options": {
+      "group_shown": "إظهار هذه المجموعة في الطلبات",
+      "group_hidden_suffix": "(مخفية)",
+      "group_hidden_note": "هذه المجموعة مخفية ولن تظهر في الطلبات الجديدة.",
       "title": "خيارات التفصيل",
       "description": "رتّب خيارات الياقة والكبك والجيب وغيرها كما تعرضها لعملائك، أخفِ ما لا تقدّمه، وأضف خياراتك بصورة. المخفي يبقى اسمه ظاهراً في الطلبات القديمة.",
       "group": "المجموعة",

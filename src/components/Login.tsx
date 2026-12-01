@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import BuildStamp from './BuildStamp';
 import { endActingSession } from '../lib/actingSession';
 import { PRIVACY_VERSION, TERMS_VERSION } from '../legal/legalVersions';
@@ -40,6 +40,7 @@ import { SUPPORT_EMAIL, SUPPORT_WHATSAPP } from '../constants/support';
 import { openWhatsApp } from '../utils/whatsapp';
 import { captureReferralCode } from '../lib/referralCode';
 import { recordPendingReferral } from '../lib/referralSignup';
+import { GoogleButton, OrDivider } from './auth/GoogleButton';
 
 type ViewMode = 'login' | 'register' | 'forgot-password' | 'reset-sent';
 
@@ -241,71 +242,19 @@ export default function Login() {
     }
   }, [handleGoogleAuthedUser, setError, showAuthError]);
 
-  const googleButtonRef = useRef<HTMLDivElement>(null);
-
-  // Loads Google Identity Services and renders its own "Sign in with Google"
-  // button into googleButtonRef. Has to be Google's real button (not a
-  // custom-styled trigger) -- GIS renders it inside a cross-origin iframe,
-  // which can't be clicked programmatically from our own button for
-  // security reasons.
-  useEffect(() => {
-    if (view !== 'login') return;
-    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-    if (!clientId) return;
-
-    let cancelled = false;
-    const renderGoogleButton = () => {
-      if (cancelled) return;
-      const google = (window as any).google;
-      if (!google?.accounts?.id || !googleButtonRef.current) return;
-      google.accounts.id.initialize({
-        client_id: clientId,
-        callback: handleGoogleCredentialResponse,
-      });
-      googleButtonRef.current.innerHTML = '';
-      google.accounts.id.renderButton(googleButtonRef.current, {
-        theme: 'outline',
-        size: 'large',
-        width: 336,
-        shape: 'pill',
-        text: 'continue_with',
-        logo_alignment: 'center',
-      });
-    };
-
-    if ((window as any).google?.accounts?.id) {
-      renderGoogleButton();
-      return () => { cancelled = true; };
+  // Leaving the Google account half-way (sign-up not finished): the session
+  // ends, and the form is as it was. Shared by «تسجيل الدخول» and «استخدم بريداً آخر».
+  const leaveGoogleAccount = async () => {
+    localStorage.removeItem('is_registering');
+    setGoogleUser(null);
+    try {
+      // S-35 (audit 2026-11-22): the PIN session ends with the sign-in, on the server too.
+      await endActingSession();
+      await supabase.auth.signOut();
+    } catch (e) {
+      console.error(e);
     }
-
-    const existing = document.getElementById('google-identity-script') as HTMLScriptElement | null;
-    if (existing) {
-      existing.addEventListener('load', renderGoogleButton, { once: true });
-      return () => { cancelled = true; };
-    }
-
-    // seen-performance-first-open-login-task.md Phase 1: fetched once the
-    // form is on screen and the browser is idle, so the Google script does
-    // not compete with the form's own first paint (the button area keeps its
-    // space meanwhile, so nothing shifts when it appears).
-    const loadScript = () => {
-      if (cancelled || document.getElementById('google-identity-script')) return;
-      const script = document.createElement('script');
-      script.id = 'google-identity-script';
-      script.src = 'https://accounts.google.com/gsi/client';
-      script.async = true;
-      script.defer = true;
-      script.onload = renderGoogleButton;
-      document.body.appendChild(script);
-    };
-    const idle = (window as any).requestIdleCallback as ((cb: () => void, opts?: { timeout: number }) => number) | undefined;
-    const handle = idle ? idle(loadScript, { timeout: 1500 }) : window.setTimeout(loadScript, 300);
-
-    return () => {
-      cancelled = true;
-      if (idle) (window as any).cancelIdleCallback?.(handle); else window.clearTimeout(handle);
-    };
-  }, [view, handleGoogleCredentialResponse]);
+  };
 
   // Phone Formatting Logic
   const validatePhone = (phone: string) => {
@@ -780,12 +729,9 @@ export default function Login() {
                   {t('login.login_button')}
                 </Button>
 
-                <div className="relative py-4">
-                  <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border"></div></div>
-                  <div className="relative flex justify-center text-sm uppercase"><span className="bg-surface-muted px-2 text-content-muted font-bold">{t('login.or_with')}</span></div>
-                </div>
+                <OrDivider label={t('login.or_with')} />
 
-                <div ref={googleButtonRef} className="w-full flex justify-center" />
+                <GoogleButton clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID} text="continue_with" locale={i18n.language} onCredential={handleGoogleCredentialResponse} />
                 {!import.meta.env.VITE_GOOGLE_CLIENT_ID && (
                   <p className="text-sm text-danger font-bold text-center">{t('login.google_unconfigured')}</p>
                 )}
@@ -807,6 +753,13 @@ export default function Login() {
                 onSubmit={handleRegister}
                 className="seen-enter-rise space-y-4"
               >
+                {/* Google first: no name, email or password to type (seen-splash-pickers-style-groups-google-signup-task.md, phase 5). */}
+                {!googleUser && import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+                  <>
+                    <GoogleButton clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID} text="signup_with" locale={i18n.language} onCredential={handleGoogleCredentialResponse} />
+                    <OrDivider label={t('login.or')} />
+                  </>
+                )}
                 <IconInput
                   required
                   type="text"
@@ -853,6 +806,12 @@ export default function Login() {
                     </span>
                   )}
                 </div>
+                {googleUser && (
+                  <button type="button" className="text-sm font-bold text-brand hover:underline py-1.5"
+                    onClick={async () => { await leaveGoogleAccount(); setFullName(''); setRegEmail(''); setRegPhone(''); }}>
+                    {t('login.use_other_email')}
+                  </button>
+                )}
 
                 {!googleUser && (
                   <>
@@ -892,18 +851,7 @@ export default function Login() {
                   {t('login.have_account')}{' '}
                   <button
                     type="button"
-                    onClick={async () => {
-                      localStorage.removeItem('is_registering');
-                      setGoogleUser(null);
-                      try {
-                        // S-35 (audit 2026-11-22): the PIN session ends with the sign-in, on the server too.
-                        await endActingSession();
-                        await supabase.auth.signOut();
-                      } catch (e) {
-                        console.error(e);
-                      }
-                      setView('login');
-                    }}
+                    onClick={async () => { await leaveGoogleAccount(); setView('login'); }}
                     className="text-brand font-bold hover:underline"
                   >
                     {t('login.login_button')}

@@ -56,6 +56,18 @@ describe('buildMeasurementSheet', () => {
     const blank = buildMeasurementSheet({ ...base, kind: 'blank', template: resolveMeasurementTemplate([], 'thobe'), groups });
     expect(blank.groups.find((g) => g.key === 'collarType')!.options.some((o) => o.id === 'mandarin2')).toBe(false);
   });
+  // seen-splash-pickers-style-groups-google-signup-task.md, phase 4.
+  it('a group the shop hid: not on a blank sheet; on a filled one only with the value chosen', () => {
+    const groups = resolveStyleOptions([], [{ group_key: 'collarType', hidden: true }]);
+    const template = resolveMeasurementTemplate([], 'thobe');
+    const blank = buildMeasurementSheet({ ...base, kind: 'blank', template, groups });
+    expect(blank.groups.map((g) => g.key)).not.toContain('collarType');
+    expect(blank.groups).toHaveLength(12);
+    const none = buildMeasurementSheet({ ...base, kind: 'filled', template, groups, values: {} });
+    expect(none.groups.map((g) => g.key)).not.toContain('collarType');
+    const chose = buildMeasurementSheet({ ...base, kind: 'filled', template, groups, values: { collarType: 'classic' } });
+    expect(chose.groups.find((g) => g.key === 'collarType')!.options.find((o) => o.id === 'classic')!.chosen).toBe(true);
+  });
 });
 
 describe('lookup and the file name', () => {

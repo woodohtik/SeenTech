@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '../lib/utils';
 import { useDirection } from '../lib/direction';
 import { useStyleOptions } from '../hooks/useStyleOptions';
-import { isUnsetStyleValue, type StyleGroup, type StyleOption, type StyleOptionRow } from '../constants/styleOptions';
+import { isUnsetStyleValue, type StyleGroup, type StyleGroupRow, type StyleOption, type StyleOptionRow } from '../constants/styleOptions';
 import { StyleDrawing } from './measurements/styleDrawings';
 
 interface VisualMeasurementsProps {
@@ -12,6 +12,17 @@ interface VisualMeasurementsProps {
   readOnly?: boolean;
   /** The customer's link: the shop's options it received (nothing is read there). */
   styleRows?: readonly StyleOptionRow[];
+  /** The customer's link: the groups the shop hid, received with the options. */
+  styleGroups?: readonly StyleGroupRow[];
+  /**
+   * The stored values of the line or customer being edited: a group the shop
+   * hid that has one here still shows, marked «مخفية» -- editing an old order
+   * doesn't hide its value. A new order or customer passes none (the form's
+   * pre-filled defaults are not stored values).
+   */
+  saved?: object | null;
+  /** Drawn above the groups -- and left out with them when no group is offered. */
+  heading?: React.ReactNode;
 }
 
 // One look for every choice in the form, compact (three to a row on a phone):
@@ -28,10 +39,16 @@ const OPTION_OFF = "border-border bg-surface text-content-muted hover:border-bra
  * A stored value no longer offered (hidden, or from before) still shows,
  * chosen, by its name.
  */
-export default function VisualMeasurements({ values, onChange, readOnly, styleRows }: VisualMeasurementsProps) {
+export default function VisualMeasurements({ values, onChange, readOnly, styleRows, styleGroups, saved, heading }: VisualMeasurementsProps) {
   const { t, dir } = useDirection();
-  const { groups } = useStyleOptions(styleRows);
+  const { groups } = useStyleOptions(styleRows, styleGroups);
   const current = values as Record<string, unknown>;
+  const stored = (saved || {}) as Record<string, unknown>;
+  const hasStored = (key: string) => typeof stored[key] === 'string' && stored[key] !== '' && !isUnsetStyleValue(key, stored[key]);
+  // The groups the shop offers, and a hidden one only where a value is stored
+  // (seen-splash-pickers-style-groups-google-signup-task.md, phase 4).
+  const shown = groups.filter((g) => !g.hidden || hasStored(g.key));
+  if (shown.length === 0) return null;
 
   const optionsOf = (g: StyleGroup): StyleOption[] => {
     const value = current[g.key];
@@ -40,16 +57,19 @@ export default function VisualMeasurements({ values, onChange, readOnly, styleRo
     return [...g.options, known ?? { id: value, kind: 'custom', label: value, imageUrl: null, hidden: true }];
   };
 
-  return (
+  const box = (
     <div className="p-4 md:p-6 bg-surface rounded-2xl border border-border shadow-sm" dir={dir}>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-        {groups.map((g) => {
+        {shown.map((g) => {
           const titleId = `style-group-${g.key}`;
           return (
             <div key={g.key} role="group" aria-labelledby={titleId} className="space-y-4">
               <h3 id={titleId} className="text-sm font-black text-content flex items-center gap-2">
                 <div className="w-1.5 h-4 bg-brand rounded-full" />
                 {t(g.labelKey)}
+                {g.hidden && (
+                  <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-surface-muted text-content-muted border border-border">{t('measurements.style_group_hidden')}</span>
+                )}
               </h3>
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                 {optionsOf(g).map((opt) => {
@@ -77,4 +97,5 @@ export default function VisualMeasurements({ values, onChange, readOnly, styleRo
       </div>
     </div>
   );
+  return heading ? <>{heading}{box}</> : box;
 }

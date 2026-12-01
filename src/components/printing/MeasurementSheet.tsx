@@ -1,5 +1,5 @@
 import React from 'react';
-import ThobeFigureArt from '../measurements/ThobeFigureArt';
+import ThobeFigureBoard from '../measurements/ThobeFigureBoard';
 import DressArt from '../measurements/DressArt';
 import { StyleDrawing } from '../measurements/styleDrawings';
 import type { MeasurementSheetData, SheetLabel } from './measurementSheetData';
@@ -76,9 +76,7 @@ function Header({ data, compact }: { data: MeasurementSheetData; compact?: boole
 function Figure({ data }: { data: MeasurementSheetData }) {
   return (
     <div className="seen-sheet-figure" style={{ position: 'relative', width: 230 }}>
-      {data.set === 'womens' ? <DressArt /> : (
-        <ThobeFigureArt dim={false} zoneProps={() => ({})} isOn={() => false} zoneFill={() => 'none'} zoneStroke={() => '#000'} highlightColor="#000" />
-      )}
+      <DressArt />
       {data.fields.filter((f) => f.at).map((f) => (
         <span key={f.key} style={{
           position: 'absolute', left: `${f.at!.x * 100}%`, top: `${f.at!.y * 100}%`, transform: 'translate(-50%, -50%)',
@@ -90,40 +88,90 @@ function Figure({ data }: { data: MeasurementSheetData }) {
   );
 }
 
+/** On paper: black ink on white, the measuring lines a 60% grey (the tokens the drawing reads, set here). */
+const PAPER_TOKENS = {
+  '--seen-ink-900': '#000000', '--seen-neutral-50': '#FFFFFF', '--seen-neutral-200': '#BDBDBD',
+  '--seen-neutral-500': '#666666', '--seen-neutral-600': '#666666', '--seen-wash': '#EEEEEE', '--surface': '#FFFFFF', '--content': '#000000',
+} as React.CSSProperties;
+
+/** The thobe with every value on its part (seen-figure-template-thobe-redesign-task.md, phase 4): a blank sheet's boxes empty to write in. */
+function ThobeOnPaper({ data, width }: { data: MeasurementSheetData; width: number }) {
+  return (
+    <div style={PAPER_TOKENS} data-sheet-thobe="">
+      <ThobeFigureBoard
+        width={width}
+        readOnly
+        emptyText={data.kind === 'blank' ? '' : '—'}
+        idPrefix="sheet"
+        fields={data.fields.filter((f) => f.at).map((f) => ({ field: f.field, label: f.label.ar, value: f.value, filled: !!f.value }))}
+      />
+    </div>
+  );
+}
+
+function FieldList({ data }: { data: MeasurementSheetData }) {
+  return (
+    <ol style={{ flex: 1, listStyle: 'none', margin: 0, padding: 0 }}>
+      {data.fields.map((f) => (
+        <li key={f.key} data-field={f.key} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '5px 0', borderBottom: '1px dotted #000' }}>
+          <span style={{ width: 26, fontWeight: 800 }}>{f.n}.</span>
+          <span style={{ flex: 1 }}>
+            <Both label={f.label} />
+            {f.note && <span style={{ display: 'block', fontStyle: 'italic' }}>{f.note}</span>}
+          </span>
+          {f.value
+            ? <span dir="ltr" style={{ width: 100, boxSizing: 'border-box', textAlign: 'center', fontSize: 18, fontWeight: 800, border: line, padding: '2px 6px' }}>{f.value}</span>
+            : <span style={{ width: 100, boxSizing: 'border-box', height: 30, border: line }} />}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Notes({ data }: { data: MeasurementSheetData }) {
+  return (
+    <div style={{ marginTop: 16 }}>
+      <Both label={data.text.notes} strong />
+      <div style={{ border: line, height: 110, marginTop: 6 }} />
+    </div>
+  );
+}
+
 /**
  * `margin`: the page's own 12 mm (the PDF), or 0 when printing -- the A4
  * print document adds its 6 mm page margin and 6 mm padding itself.
+ * The thobe: page one the drawing with the values on it, page two the list
+ * (both languages, the notes), page three the options. The dress: page one
+ * the drawing with numbers beside the list, page two the options.
  */
 export default function MeasurementSheet({ data, margin = MARGIN }: { data: MeasurementSheetData; margin?: number }) {
   const page = pageStyle(margin);
   return (
     <div dir="rtl" lang="ar">
       <style>{FIGURE_CSS}</style>
-      <section data-sheet-page="1" style={page}>
-        <Header data={data} />
-        <div style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>
-          <Figure data={data} />
-          <ol style={{ flex: 1, listStyle: 'none', margin: 0, padding: 0 }}>
-            {data.fields.map((f) => (
-              <li key={f.key} data-field={f.key} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '5px 0', borderBottom: '1px dotted #000' }}>
-                <span style={{ width: 26, fontWeight: 800 }}>{f.n}.</span>
-                <span style={{ flex: 1 }}>
-                  <Both label={f.label} />
-                  {f.note && <span style={{ display: 'block', fontStyle: 'italic' }}>{f.note}</span>}
-                </span>
-                {f.value
-                  ? <span dir="ltr" style={{ width: 100, boxSizing: 'border-box', textAlign: 'center', fontSize: 18, fontWeight: 800, border: line, padding: '2px 6px' }}>{f.value}</span>
-                  : <span style={{ width: 100, boxSizing: 'border-box', height: 30, border: line }} />}
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div style={{ marginTop: 16 }}>
-          <Both label={data.text.notes} strong />
-          <div style={{ border: line, height: 110, marginTop: 6 }} />
-        </div>
-      </section>
-      <section data-sheet-page="2" style={page}>
+      {data.set === 'womens' ? (
+        <section data-sheet-page="1" style={page}>
+          <Header data={data} />
+          <div style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>
+            <Figure data={data} />
+            <FieldList data={data} />
+          </div>
+          <Notes data={data} />
+        </section>
+      ) : (
+        <>
+          <section data-sheet-page="1" style={page}>
+            <Header data={data} />
+            <ThobeOnPaper data={data} width={SHEET_PAGE_WIDTH - 2 * MARGIN} />
+          </section>
+          <section data-sheet-page="2" style={page}>
+            <Header data={data} compact />
+            <FieldList data={data} />
+            <Notes data={data} />
+          </section>
+        </>
+      )}
+      <section data-sheet-page={data.set === 'womens' ? '2' : '3'} style={page}>
         <Header data={data} compact />
         <h2 style={{ margin: '0 0 10px', fontSize: 18 }}><Both label={data.text.options} strong size={18} /></h2>
         <div style={{ columnCount: 2, columnGap: 22 }}>

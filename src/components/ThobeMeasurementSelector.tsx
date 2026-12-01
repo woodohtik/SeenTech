@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown, Lightbulb, Mic } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Measurements } from '../types';
@@ -15,11 +14,11 @@ import {
   fieldNoteOf,
   measurementHintKey,
   type MeasurementKey,
-  type MeasurementZone,
 } from '../constants/measurementFields';
 import { fieldLabel, fieldValue, resolveMeasurementTemplate, withFieldValue, type TemplateField } from '../constants/measurementTemplate';
 import { estimateFabricMeters, fabricInputFromMeasurements, metersToYards, type FabricEstimateSettings } from '../utils/fabricEstimate';
-import { ZONE_LABEL_AT, thobeFieldAt } from './measurements/figurePositions';
+import { thobeFieldAt, thobeFieldGeometry } from './measurements/figureGeometry';
+import FigureDims from './measurements/FigureDims';
 
 interface ThobeMeasurementSelectorProps {
   values: Measurements;
@@ -77,20 +76,15 @@ export default function ThobeMeasurementSelector({
   const { t, i18n } = useTranslation();
   // The shop's measurements in its order (seen-measurement-templates-task.md):
   // a shop that changed nothing gets today's sixteen, with today's numbers.
-  const { FIELD_OF, LIST_ORDER, ADVANCED_KEYS, ADVANCED, ZONE_OF, ZONE_KEYS, slotAtOf, extended } = useMemo(() => {
+  const { FIELD_OF, LIST_ORDER, ADVANCED_KEYS, ADVANCED, slotAtOf, extended } = useMemo(() => {
     const entered = template.filter((f) => f.slot > 0);
     const fieldOf = Object.fromEntries(entered.map((f) => [f.key, f])) as Record<ThobePart, TemplateField>;
     const advancedKeys = entered.filter((f) => f.tier === 'advanced').map((f) => f.key);
-    const zoneOf = Object.fromEntries(entered.filter((f) => f.zone).map((f) => [f.key, f.zone as MeasurementZone])) as Record<ThobePart, MeasurementZone>;
-    const zoneKeys = entered.reduce((acc, f) => {
-      if (f.zone) (acc[f.zone] ||= []).push(f.key);
-      return acc;
-    }, {} as Record<MeasurementZone, ThobePart[]>);
-    // Where a field's number sits (figurePositions.thobeFieldAt, shared with the figure view).
+    // Where a field's number sits (figureGeometry.thobeFieldAt, shared with the figure view and the sheet).
     const slotAtOf = thobeFieldAt;
     return {
       FIELD_OF: fieldOf, LIST_ORDER: entered.map((f) => f.key), ADVANCED_KEYS: advancedKeys, ADVANCED: new Set<string>(advancedKeys),
-      ZONE_OF: zoneOf, ZONE_KEYS: zoneKeys, slotAtOf,
+      slotAtOf,
       // More than today's list: the columns may outgrow the drawing (task phase 4).
       extended: entered.length > 16 || entered.some((f) => f.kind !== 'builtin'),
     };
@@ -141,7 +135,6 @@ export default function ThobeMeasurementSelector({
   const advancedButtonRef = useRef<HTMLButtonElement | null>(null);
   // Which input of the active card has focus: the fraction strip is for the value only.
   const [activeTarget, setActiveTarget] = useState<'value' | 'note'>('value');
-  const activeZone = activePart ? ZONE_OF[activePart] : null;
   // What the person is typing in the focused field, as typed ("20 3/4"); the
   // stored value follows every readable keystroke. dirty: typed in, so on
   // leaving the field the value is rounded to the nearest quarter. An old
@@ -188,38 +181,15 @@ export default function ThobeMeasurementSelector({
     ? template.map((f) => ({ key: f.key, label: fieldLabel(f, t, i18n.language), note: fieldNoteOf(values, f.key as MeasurementKey) })).filter((row) => row.note)
     : [];
 
-  // A zone shared by two fields (the two sleeve lengths, the two neck widths)
-  // sends focus to whichever of them is still empty.
-  const handleZoneClick = (zone: MeasurementZone) => {
+  // Pressing a measurement's line or number on the drawing goes to its field
+  // (seen-figure-template-thobe-redesign-task.md, phase 5); a hidden advanced
+  // one opens the section first.
+  const pickPart = (part: ThobePart) => {
     if (readOnly) return;
-    const shown = ZONE_KEYS[zone].filter(isShown);
-    // A zone whose fields are all advanced, while they are hidden: open the
-    // section and go to its field.
-    if (shown.length === 0) {
-      setShowAdvanced(true, ZONE_KEYS[zone][0]);
-      return;
-    }
-    const target = shown.find((key) => !storedOf(key)) ?? shown[0];
-    setActivePart(target);
-    inputRefs.current[target]?.focus();
+    if (!isShown(part)) { setShowAdvanced(true, part); return; }
+    setActivePart(part);
+    inputRefs.current[part]?.focus();
   };
-
-  const zoneProps = (zone: MeasurementZone) => ({
-    id: `part-${zone}`,
-    className: "cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand",
-    role: "button",
-    tabIndex: -1,
-    // A shortcut on the drawing to its field in the list beside it (48px): the
-    // equivalent control of WCAG 2.5.8, so a thin line here may stay thin.
-    'data-equivalent-target': 'true',
-    'aria-label': (ZONE_KEYS[zone] || []).filter((key) => readOnly || isShown(key)).map(labelOf).join(' / ')
-      || (ZONE_KEYS[zone] || []).map(labelOf).join(' / '),
-    onClick: () => handleZoneClick(zone),
-    animate: { opacity: activeZone && activeZone !== zone ? 0.3 : 1 },
-  });
-  const isOn = (zone: MeasurementZone) => activeZone === zone;
-  const zoneFill = (zone: MeasurementZone) => (isOn(zone) ? `${highlightColor}33` : 'transparent');
-  const zoneStroke = (zone: MeasurementZone, idle = '#94a3b8') => (isOn(zone) ? highlightColor : idle);
 
   const storeValue = (part: ThobePart, displayValue: number) => {
     if (readOnly) return;
@@ -497,62 +467,42 @@ export default function ThobeMeasurementSelector({
       )}>
         <ThobeFigureArt
           className={cn("w-auto max-w-full h-auto", readOnly ? "max-h-[70vh]" : "max-h-[28vh] @min-[760px]:max-h-full @min-[760px]:min-h-0 @min-[760px]:flex-1")}
-          dim={!!activePart}
-          zoneProps={zoneProps}
-          isOn={isOn}
-          zoneFill={zoneFill}
-          zoneStroke={zoneStroke}
-          highlightColor={highlightColor}
+          dimmed={!!activePart}
         >
-          {/* Each measurement's number beside its part (question 2): the box
-              on screen and the place on the thobe carry the same number. */}
+          {/* Each shown measurement's line; the active one in blue (no zones lit any more). */}
+          <FigureDims activeKey={readOnly ? null : activePart} readOnly={readOnly} showLeads={false} onPick={(key) => pickPart(key as ThobePart)}
+            items={template.filter((f) => f.slot > 0 && (readOnly || isShown(f.key))).flatMap((f) => {
+              const g = thobeFieldGeometry(f);
+              return g ? [{ key: f.key, geometry: g, filled: storedOf(f.key as ThobePart) > 0 }] : [];
+            })} />
+          {/* Each measurement's number on its part (question 2): the box on screen
+              and the place on the thobe carry the same number; pressing it goes to the box. */}
           {!readOnly && template.filter((f) => f.slot > 0 && isShown(f.key)).map((f) => {
             const at = slotAtOf(f);
             if (!at) return null;
             const on = activePart === f.key;
             return (
-              <g key={`slot-${f.key}`} aria-hidden="true" className="pointer-events-none">
-                <circle cx={at.x} cy={at.y} r="10" fill={on ? highlightColor : '#FFFFFF'} stroke={on ? highlightColor : '#0E2A42'} strokeWidth="1.5" />
-                <text x={at.x} y={at.y + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill={on ? '#FFFFFF' : '#0E2A42'} style={{ fontVariantNumeric: 'tabular-nums' }}>{f.slot}</text>
+              <g key={`slot-${f.key}`} aria-hidden="true" className="cursor-pointer" data-equivalent-target="true" onClick={() => pickPart(f.key as ThobePart)}>
+                <circle cx={at.x} cy={at.y} r="16" fill={on ? highlightColor : '#FFFFFF'} stroke={on ? highlightColor : '#0E2A42'} strokeWidth="2" />
+                <text x={at.x} y={at.y + 6} textAnchor="middle" fontSize="17" fontWeight="700" fill={on ? '#FFFFFF' : '#0E2A42'} style={{ fontVariantNumeric: 'tabular-nums' }}>{f.slot}</text>
               </g>
             );
           })}
-
-          {/* Value labels. While editing, only the active field's; sixteen at
-              once would bury the drawing. Read-only shows one per zone. */}
-          <AnimatePresence>
-            {(readOnly
-              ? (Object.keys(ZONE_KEYS) as MeasurementZone[]).map((zone) => ({
-                  zone,
-                  key: ZONE_KEYS[zone].find((k) => storedOf(k) > 0),
-                }))
-              : [{ zone: activeZone, key: activePart }]
-            ).map(({ zone, key }) => {
-              const val = key ? storedOf(key) : 0;
-              if (!zone || !key || !(val > 0)) return null;
-              const coords = ZONE_LABEL_AT[zone];
-              return (
-                <motion.g
-                  key={`label-${zone}`}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  className="pointer-events-none"
-                >
-                  <rect
-                    x={coords.x - 30} y={coords.y - 15}
-                    width="60" height="30" rx="15"
-                    fill={highlightColor}
-                    style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.1))' }}
-                  />
-                  <text x={coords.x} y={coords.y + 5} textAnchor="middle" fill="white" fontSize="16" fontWeight="700" direction="ltr" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                    {/* Isolated left-to-right, so ¾ stays after the 20 in Arabic. */}
-                    {`\u2066${formatMeasurement(val, measurementUnit)}\u2069`}
-                  </text>
-                </motion.g>
-              );
-            })}
-          </AnimatePresence>
+          {/* Values on their places: the active one while editing (sixteen at
+              once would bury the drawing); read only, every one -- the paper. */}
+          {template.filter((f) => f.slot > 0 && (readOnly ? storedOf(f.key as ThobePart) > 0 : f.key === activePart && storedOf(f.key as ThobePart) > 0)).map((f) => {
+            const at = slotAtOf(f)!;
+            if (!at) return null;
+            return (
+              <g key={`value-${f.key}`} className="pointer-events-none" transform={`translate(${at.x},${at.y + (readOnly ? 0 : 34)})`}>
+                <rect x={-46} y={-18} width={92} height={36} rx={18} fill={readOnly ? '#FFFFFF' : highlightColor} stroke={readOnly ? '#0E2A42' : 'none'} />
+                {/* Isolated left-to-right, so ¾ stays after the 20 in Arabic. */}
+                <text y={7} textAnchor="middle" fill={readOnly ? '#0E2A42' : 'white'} fontSize="20" fontWeight="700" direction="ltr" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  {`\u2066${formatMeasurement(storedOf(f.key as ThobePart), measurementUnit)}\u2069`}
+                </text>
+              </g>
+            );
+          })}
         </ThobeFigureArt>
 
         {fabricEstimate && !readOnly && (

@@ -1949,6 +1949,8 @@
     "no_account": "کوئی اکاؤنٹ نہیں ہے؟",
     "no_staff_match": "اس لاگ ان سے منسلک کوئی ملازم اکاؤنٹ نہیں ملا",
     "or_with": "یا اس کے ذریعے",
+    "or": "یا",
+    "use_other_email": "دوسرا ای میل استعمال کریں",
     "password": "پاس ورڈ",
     "password_login_desc": "اپنے اکاؤنٹ کا ای میل اور پاس ورڈ درج کریں",
     "password_login_title": "پاس ورڈ سے لاگ ان کریں",
@@ -2050,6 +2052,7 @@
     "portal": "پارٹنر پورٹل"
   },
   "measurements": {
+    "style_group_hidden": "پوشیدہ",
     "advanced_show": "اضافی پیمائشیں",
     "advanced_hide": "اضافی چھپائیں",
     "advanced_filled": "{{count}} درج",
@@ -2232,7 +2235,8 @@
       "pocketShape": "جیب کی شکل",
       "cuffStyle": "کف",
       "jabzorShape": "پٹی کی شکل"
-    }
+    },
+    "figure_unit": "اکائی: {{unit}}"
   },
   "onboarding": {
     "categories": {
@@ -2318,6 +2322,8 @@
     "active_orders": "فعال آرڈرز",
     "add_item": "آئٹم شامل کریں",
     "add_new_customer": "نیا گاہک شامل کریں",
+    "create_customer": "نیا گاہک بنائیں",
+    "create_customer_named": "گاہک بنائیں: {{name}}",
     "additional_instructions": "کوئی اضافی ہدایات...",
     "additions": "اضافے",
     "all_statuses": "تمام حالات",
@@ -5614,6 +5620,9 @@
       "reset_done": "پہلے والی فہرست واپس آ گئی۔"
     },
     "style_options": {
+      "group_shown": "اس گروپ کو آرڈرز میں دکھائیں",
+      "group_hidden_suffix": "(پوشیدہ)",
+      "group_hidden_note": "یہ گروپ پوشیدہ ہے اور نئے آرڈرز میں نظر نہیں آئے گا۔",
       "title": "سلائی کے اختیارات",
       "description": "کالر، کف، جیب اور دیگر اختیارات کو اپنی ترتیب میں رکھیں، جو پیش نہیں کرتے انہیں چھپائیں، اور تصویر کے ساتھ اپنے اختیارات شامل کریں۔ چھپا ہوا اختیار پرانے آرڈرز میں نام سے نظر آتا ہے۔",
       "group": "گروپ",

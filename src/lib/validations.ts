@@ -172,6 +172,8 @@ export const orderSchema = z.object({
   // seen-open-verticals-task.md, wave 1: the occasion and the urgent mark (women's tailoring).
   occasionDate: z.string().optional().or(z.literal('')),
   isUrgent: z.boolean().optional(),
+  // The order's tailor ('' = unassigned). Not listed, zod dropped it and the order saved without one.
+  assignedTailorId: z.string().optional().or(z.literal('')),
   createdBy: z.string().optional(),
   // enum ثابت لمستأجري mens_tailoring، أو stage_key حر لأي نشاط آخر (انظر Orders.tsx: defaultOrderValues/onSubmit).
   status: z.string().min(1, t('validation.required')),

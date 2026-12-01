@@ -29,7 +29,7 @@ import { BrandingContext } from '../../contexts/BrandingContext';
 import type { Measurements } from '../../types';
 import type { MeasurementUnit } from '../../utils/measurementUnits';
 import VisualMeasurements from '../VisualMeasurements';
-import type { StyleOptionRow } from '../../constants/styleOptions';
+import type { StyleGroupRow, StyleOptionRow } from '../../constants/styleOptions';
 import type { TemplateField } from '../../constants/measurementTemplate';
 
 interface MeasurementsFormResponse {
@@ -44,6 +44,7 @@ interface MeasurementsFormResponse {
   template?: PublicTemplateField[];
   /** The shop's tailoring options (phase 5). */
   style_options?: StyleOptionRow[];
+  hidden_style_groups?: string[];
 }
 
 type PublicTemplateField = Pick<TemplateField, 'key' | 'storage' | 'labelKey' | 'labels' | 'tier' | 'column' | 'slot' | 'maxCm' | 'required'>;
@@ -91,6 +92,8 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
   const [measurementSet, setMeasurementSet] = useState<string>('thobe');
   const [template, setTemplate] = useState<TemplateField[] | undefined>(undefined);
   const [styleRows, setStyleRows] = useState<StyleOptionRow[]>([]);
+  // The groups the shop hid: not offered here (seen-splash-pickers-style-groups-google-signup-task.md, phase 4).
+  const [styleGroups, setStyleGroups] = useState<StyleGroupRow[]>([]);
   const [measurements, setMeasurements] = useState<Measurements>({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -122,6 +125,7 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
           setMeasurementSet(data.measurement_set ?? 'thobe');
           setTemplate(toTemplate(data.template));
           setStyleRows(data.style_options ?? []);
+          setStyleGroups((data.hidden_style_groups ?? []).map((key) => ({ group_key: key, hidden: true })));
           setMeasurements(data.measurements || {});
         }
       } catch {
@@ -199,6 +203,7 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
             <div style={styles.formWrap}>
               <VisualMeasurements
                 styleRows={styleRows}
+                styleGroups={styleGroups}
                 values={measurements}
                 onChange={(field, value) => {
                   setMeasurements((m) => ({ ...m, [field]: value }));

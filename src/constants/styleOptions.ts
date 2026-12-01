@@ -74,6 +74,15 @@ export interface StyleOptionRow {
   hidden: boolean;
 }
 
+/**
+ * A row of public.tenant_style_groups: a whole group hidden by the shop
+ * (seen-splash-pickers-style-groups-google-signup-task.md, phase 4). No row: shown.
+ */
+export interface StyleGroupRow {
+  group_key: string;
+  hidden: boolean;
+}
+
 export interface StyleOption {
   id: string;
   kind: 'builtin' | 'custom';
@@ -85,13 +94,20 @@ export interface StyleOption {
   hidden: boolean;
 }
 
-export interface StyleGroup { key: StyleGroupKey; labelKey: string; storage: 'column' | 'attribute'; enumType: boolean; options: StyleOption[]; all: StyleOption[] }
+export interface StyleGroup {
+  key: StyleGroupKey; labelKey: string; storage: 'column' | 'attribute'; enumType: boolean; options: StyleOption[]; all: StyleOption[];
+  /** The shop hid the whole group: not offered on a new order or customer (its stored values still named). */
+  hidden: boolean;
+}
 
 /**
  * The groups as the shop has them: `options` to choose from (in its order,
- * not hidden), `all` to name a stored value (hidden ones included).
+ * not hidden), `all` to name a stored value (hidden ones included). Always
+ * the 13 groups -- a group the shop hid is marked `hidden` (an old value
+ * still needs its group's name); offeredStyleGroups leaves those out.
  */
-export function resolveStyleOptions(rows: readonly StyleOptionRow[] | null | undefined): StyleGroup[] {
+export function resolveStyleOptions(rows: readonly StyleOptionRow[] | null | undefined, groupRows?: readonly StyleGroupRow[] | null): StyleGroup[] {
+  const hiddenGroups = new Set((groupRows || []).filter((r) => r.hidden).map((r) => r.group_key));
   return STYLE_GROUPS.map((g) => {
     const mine = (rows || []).filter((r) => r.group_key === g.key);
     const byKey = new Map(mine.map((r) => [r.option_key, r]));
@@ -110,9 +126,14 @@ export function resolveStyleOptions(rows: readonly StyleOptionRow[] | null | und
     }
     items.sort((a, b) => a.order - b.order);
     const all = items.map((i) => i.opt);
-    return { key: g.key, labelKey: g.labelKey, storage: g.storage, enumType: g.enumType, all, options: all.filter((x) => !x.hidden) };
+    return { key: g.key, labelKey: g.labelKey, storage: g.storage, enumType: g.enumType, all, options: all.filter((x) => !x.hidden), hidden: hiddenGroups.has(g.key) };
   });
 }
+
+/** The groups a new order or customer offers: the ones the shop did not hide. */
+export const offeredStyleGroups = (groups: readonly StyleGroup[]): StyleGroup[] => groups.filter((g) => !g.hidden);
+
+export const STYLE_GROUP_COLUMNS = 'group_key, hidden';
 
 /**
  * The order form's old defaults, which match no option -- collar and cuff
@@ -137,8 +158,8 @@ export const STYLE_OPTION_COLUMNS = 'group_key, option_key, kind, label_ar, labe
 // Unset: the built-in options.
 let active: StyleGroup[] = resolveStyleOptions([]);
 
-export function setActiveStyleOptions(rows: readonly StyleOptionRow[] | null | undefined) {
-  active = resolveStyleOptions(rows);
+export function setActiveStyleOptions(rows: readonly StyleOptionRow[] | null | undefined, groupRows?: readonly StyleGroupRow[] | null) {
+  active = resolveStyleOptions(rows, groupRows);
 }
 
 export function activeStyleOptions(): StyleGroup[] {

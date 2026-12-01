@@ -20,11 +20,15 @@ import { inputClass, sectionLabelClass } from './formClasses';
 import { useRequiredMeasurements } from '../../measurements/useRequiredMeasurements';
 
 function QuickAddCustomerModal({
-  tenantId, onClose, onAdded,
+  tenantId, onClose, onAdded, initialName = '', initialPhone = '',
 }: {
   tenantId: string;
   onClose: () => void;
   onAdded: (customer: Customer) => void;
+  /** What was typed in the order's customer search
+   *  (seen-splash-pickers-style-groups-google-signup-task.md, question 3). */
+  initialName?: string;
+  initialPhone?: string;
 }) {
   const { t, i18n } = useTranslation();
   const { capabilities } = useVerticalConfig();
@@ -35,7 +39,7 @@ function QuickAddCustomerModal({
   const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(customerSchema),
     defaultValues: {
-      name: '', phone: '', email: '', companyName: '', trn: '', notes: '',
+      name: initialName, phone: initialPhone, email: '', companyName: '', trn: '', notes: '',
       isTest: false, isB2B: false, address: '', city: '',
       measurements: {
         collarType: 'classic', cuffType: 'square', pocketType: 'hidden', chestStyle: 'plain', shoulderStyle: 'plain',
@@ -160,12 +164,14 @@ function QuickAddCustomerModal({
             measurementUnit={measurementUnit}
             fabricEstimate={{ settings: fabricEstimateSettings }}
           />
-          <div className="space-y-4">
-            <h4 className={cn(sectionLabelClass, "flex items-center gap-2")}>
-              <Zap size={16} />
-              {t('orders.visual_details_title')}
-            </h4>
+          <div className="space-y-4 empty:hidden">
             <VisualMeasurements
+              heading={(
+                <h4 className={cn(sectionLabelClass, "flex items-center gap-2")}>
+                  <Zap size={16} />
+                  {t('orders.visual_details_title')}
+                </h4>
+              )}
               values={measurements || {}}
               onChange={(field, val) => setValue(`measurements.${field}` as any, val)}
             />

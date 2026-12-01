@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { act, render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
 vi.mock('../../lib/direction', () => ({ useDirection: () => ({ t: (k: string) => k, dir: 'rtl' }) }));
@@ -8,6 +8,9 @@ vi.mock('../../lib/direction', () => ({ useDirection: () => ({ t: (k: string) =>
 import { SmartSelect } from './SmartSelect';
 
 afterEach(() => cleanup());
+
+// Headless UI watches the list's position when it closes; jsdom has no ResizeObserver.
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
 // seen-verticals-readiness-task.md Phase 0: a vertical that is not ready is
 // listed with «قريباً» and cannot be chosen.
@@ -56,4 +59,95 @@ test('typing a name finds it', async () => {
 test('a chosen customer shows their name', () => {
   render(<SmartSelect value="c7" onChange={() => {}} options={many} />);
   expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('فيصل');
+});
+
+// seen-splash-pickers-style-groups-google-signup-task.md, phase 2: an action
+// row ("+ إنشاء عميل جديد") first in the list -- it calls its own handler and
+// never changes the value. (Headless UI settles on the next tick; in jsdom a
+// long list's rows are chosen by the keyboard -- a click doesn't reach them.)
+const tick = () => act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+const key = async (k: string) => { fireEvent.keyDown(document.activeElement!, { key: k }); await tick(); };
+
+const few = [
+  { value: '', label: 'بلا تعيين' },
+  { value: 't1', label: 'خياط أول' },
+];
+
+test('a short list: the action is the first row, and choosing it does not choose a value', async () => {
+  const onChange = vi.fn(); const onSelect = vi.fn();
+  render(<SmartSelect value="" onChange={onChange} options={few} action={{ label: 'إضافة خياط', onSelect }} />);
+  fireEvent.click(screen.getByRole('button'));
+  const rows = await screen.findAllByRole('option');
+  expect(rows[0].textContent).toContain('إضافة خياط');
+  expect(rows[1].textContent).toContain('بلا تعيين');
+  fireEvent.click(rows[0]);
+  expect(onSelect).toHaveBeenCalledWith('');
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+test('a short list: the arrow keys and Enter reach the action like any row', async () => {
+  const onChange = vi.fn(); const onSelect = vi.fn();
+  render(<SmartSelect value="t1" onChange={onChange} options={few} action={{ label: 'إضافة خياط', onSelect }} />);
+  fireEvent.keyDown(screen.getByRole('button'), { key: 'ArrowDown' });
+  await tick();
+  await key('Home');
+  await key('Enter');
+  expect(onSelect).toHaveBeenCalledWith('');
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+test('a long list: the action stays first whatever is typed, and gets the typed text', async () => {
+  const onChange = vi.fn(); const onSelect = vi.fn();
+  render(<SmartSelect value="" onChange={onChange} options={many} action={{ label: 'إنشاء عميل جديد', onSelect }} />);
+  const input = screen.getByRole('combobox');
+  input.focus();
+  fireEvent.change(input, { target: { value: 'فيصل' } });
+  await tick();
+  const rows = screen.getAllByRole('option');
+  expect(rows[0].textContent).toContain('إنشاء عميل جديد');
+  expect(rows[1].textContent).toContain('فيصل');
+  await key('Home');
+  await key('Enter');
+  expect(onSelect).toHaveBeenCalledWith('فيصل');
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+test('a long list: typing a name and pressing Enter picks the name found, not the action', async () => {
+  const onChange = vi.fn(); const onSelect = vi.fn();
+  render(<SmartSelect value="" onChange={onChange} options={many} action={{ label: 'إنشاء عميل جديد', onSelect }} />);
+  const input = screen.getByRole('combobox');
+  input.focus();
+  fireEvent.change(input, { target: { value: 'فيصل' } });
+  await tick();
+  // The name found is the one lit, not the action above it.
+  expect(screen.getAllByRole('option')[1].className).toContain('bg-brand/10');
+  expect(screen.getAllByRole('option')[0].className).not.toContain('bg-brand/10');
+  await key('Enter');
+  expect(onChange).toHaveBeenCalledWith('c7');
+  expect(onSelect).not.toHaveBeenCalled();
+});
+
+test('a long list, nothing found: a second row «create: <the text>» passes the text on', async () => {
+  const onChange = vi.fn(); const onSelect = vi.fn();
+  render(
+    <SmartSelect value="" onChange={onChange} options={many}
+      action={{ label: 'إنشاء عميل جديد', onSelect, emptyLabel: (q) => `إنشاء عميل: ${q}` }} />,
+  );
+  const input = screen.getByRole('combobox');
+  input.focus();
+  fireEvent.change(input, { target: { value: 'سلمان' } });
+  await tick();
+  const rows = screen.getAllByRole('option');
+  expect(rows[0].textContent).toContain('إنشاء عميل جديد');
+  expect(rows[1].textContent).toContain('إنشاء عميل: سلمان');
+  await key('End');
+  await key('Enter');
+  expect(onSelect).toHaveBeenCalledWith('سلمان');
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+test('without an action, the list is exactly as before (no extra row)', async () => {
+  render(<SmartSelect value="" onChange={() => {}} options={few} />);
+  fireEvent.click(screen.getByRole('button'));
+  expect(await screen.findAllByRole('option')).toHaveLength(2);
 });

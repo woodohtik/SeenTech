@@ -30,6 +30,18 @@ export function stylePrefsOf(measurements: Record<string, unknown> | null | unde
 }
 
 /** An order line with the customer's preferences over its defaults. */
+/**
+ * The preferences a new order is filled with: not those of a group the shop
+ * hid (seen-splash-pickers-style-groups-google-signup-task.md, question 5).
+ */
+export function offeredStylePrefs(prefs: StylePrefs, hiddenGroups: ReadonlySet<string>): StylePrefs {
+  const out: StylePrefs = {};
+  for (const [key, value] of Object.entries(prefs) as [keyof StylePrefs, string][]) {
+    if (!hiddenGroups.has(key)) out[key] = value;
+  }
+  return out;
+}
+
 export function applyStylePrefs<T extends Record<string, unknown>>(line: T, prefs: StylePrefs): T {
   return { ...line, ...prefs };
 }

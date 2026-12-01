@@ -1,5 +1,4 @@
 import React from 'react';
-import { Scissors } from 'lucide-react';
 import ReferralDashboardSkeleton from './referral/ReferralDashboardSkeleton';
 
 export default function MainSkeleton() {
@@ -16,11 +15,10 @@ export default function MainSkeleton() {
     <div className="flex h-screen bg-surface-muted font-sans overflow-hidden animate-pulse">
       {/* Sidebar Skeleton */}
       <aside className="w-64 bg-surface border-l border-border flex flex-col z-30">
-        <div className="p-6 flex items-center gap-3 border-b border-border">
-          <div className="bg-border p-2 rounded-lg text-white">
-            <Scissors size={24} className="opacity-20" />
-          </div>
-          <div className="h-6 w-32 bg-border rounded-lg"></div>
+        {/* The sidebar's own logo, where and as big as Layout shows it, so it
+            doesn't change when the screen arrives. */}
+        <div className="p-4 flex items-center justify-center border-b border-border min-h-[5.5rem]">
+          <img src="/Logo.svg" alt="" className="w-[120px] h-[80px] object-contain shrink-0" />
         </div>
         
         <div className="flex-1 p-4 space-y-4">

@@ -2,10 +2,9 @@ import type express from 'express';
 import { createHash } from 'node:crypto';
 import { logger } from "../logger.ts";
 import { isValidMeasurementUnit } from "../../utils/measurementUnits.ts";
-import { validateMeasurementsPayload } from "../validateMeasurementsPayload.ts";
 import { asyncHandler, clientIp, internalError } from '../http';
 import { checkTrackingRateLimit } from '../rateLimits';
-import { linkTemplate, linkMeasurementSet, linkStyleOptions, publicTemplateView, publicMeasurementsView, publicCustomKeys } from '../publicMeasurementTemplate.ts';
+import { linkTemplate, linkMeasurementSet, linkStyleOptions, linkHiddenStyleGroups, linkMeasurementsToSave, publicTemplateView, publicMeasurementsView } from '../publicMeasurementTemplate.ts';
 
 // صفحة تتبّع الطلب العامة (/track/:token في الواجهة) -- بلا مصادقة، رمز
 // عشوائي غير قابل للتخمين (orders.tracking_token). نفس نمط
@@ -401,7 +400,8 @@ export function registerPublicRoutes(app: express.Express) {
     // The shop's measurement set, from its vertical (seen-open-verticals-task.md, wave 1),
     // and the measurements its template shows the customer.
     const measurementSet = await linkMeasurementSet(supabaseAdmin, tenantData?.vertical);
-    const [templateFields, styleOptions] = await Promise.all([linkTemplate(supabaseAdmin, (customerData as any).tenant_id, measurementSet), linkStyleOptions(supabaseAdmin, (customerData as any).tenant_id)]);
+    // + the groups the shop hid, not offered here (seen-splash-pickers-style-groups-google-signup-task.md, phase 4).
+    const [templateFields, styleOptions, hiddenStyleGroups] = await Promise.all([linkTemplate(supabaseAdmin, (customerData as any).tenant_id, measurementSet), linkStyleOptions(supabaseAdmin, (customerData as any).tenant_id), linkHiddenStyleGroups(supabaseAdmin, (customerData as any).tenant_id)]);
 
     res.json({
       customer_name: customerData.name,
@@ -413,6 +413,7 @@ export function registerPublicRoutes(app: express.Express) {
       // the customer's link (seen-measurements-basic-advanced-task.md q. 6).
       measurements: publicMeasurementsView(customerData.measurements, templateFields),
       template: publicTemplateView(templateFields), style_options: styleOptions, // + its tailoring options (phase 5)
+      hidden_style_groups: hiddenStyleGroups,
     });
   }));
   app.post("/api/public/measurements/:token", asyncHandler(async (req, res) => {
@@ -430,7 +431,7 @@ export function registerPublicRoutes(app: express.Express) {
 
     const { data: customerData } = await supabaseAdmin
       .from('customers')
-      .select('id, tenant_id, tenant:tenants(vertical, status, trashed_at, subscription_status, subscription_end_date, trial_ends_at)')
+      .select('id, tenant_id, measurements, tenant:tenants(vertical, status, trashed_at, subscription_status, subscription_end_date, trial_ends_at)')
       .eq('measurements_token', measurementsTokenDigest(token))
       .maybeSingle();
 
@@ -446,10 +447,9 @@ export function registerPublicRoutes(app: express.Express) {
       }
     }
 
-    // Checked against the shop's template: in `custom`, only the measurements
-    // its link shows (seen-measurement-templates-task.md).
-    const templateFields = await linkTemplate(supabaseAdmin, (customerData as any).tenant_id, await linkMeasurementSet(supabaseAdmin, (customerData as any).tenant?.vertical));
-    const result = validateMeasurementsPayload((req.body || {}).measurements, { customKeys: publicCustomKeys(templateFields) });
+    // Checked against the shop's template (seen-measurement-templates-task.md) and
+    // the groups it hid (seen-splash-pickers-style-groups-google-signup-task.md).
+    const result = await linkMeasurementsToSave(supabaseAdmin, customerData as any, (req.body || {}).measurements);
     if (result.ok === false) {
       return res.status(400).json({ error: result.error });
     }

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase/client';
-import { STYLE_PREF_KEYS, mergeStylePrefs, stylePrefsOf, type StylePrefs } from '../../utils/customerStylePrefs';
+import { STYLE_PREF_KEYS, mergeStylePrefs, offeredStylePrefs, stylePrefsOf, type StylePrefs } from '../../utils/customerStylePrefs';
+import { useStyleOptions } from '../../hooks/useStyleOptions';
 
 /**
  * seen-merchant-trial-test-2026-11-26.md, phase 2 item 3 (question 4's
@@ -15,10 +16,14 @@ export function useCustomerStylePrefill(opts: {
 }) {
   const { customer, lineCount, setLineValue } = opts;
   const prefsRef = useRef<StylePrefs>({});
+  // A group the shop hid is not filled in (seen-splash-pickers-style-groups-google-signup-task.md, question 5).
+  const { groups } = useStyleOptions();
+  const hiddenKey = groups.filter((g) => g.hidden).map((g) => g.key).join(',');
+  const hiddenGroups = useMemo(() => new Set(hiddenKey ? hiddenKey.split(',') : []), [hiddenKey]);
   const [filledFor, setFilledFor] = useState<string | null>(null);
 
   useEffect(() => {
-    const prefs = stylePrefsOf(customer?.measurements as Record<string, unknown> | null);
+    const prefs = offeredStylePrefs(stylePrefsOf(customer?.measurements as Record<string, unknown> | null), hiddenGroups);
     prefsRef.current = prefs;
     if (!customer || Object.keys(prefs).length === 0) { setFilledFor(null); return; }
     for (let i = 0; i < lineCount; i++) {
