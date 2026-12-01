@@ -79,6 +79,10 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
   const { dir } = useDirection();
 
   const [loading, setLoading] = useState(true);
+  // The messages are kept as their keys and translated where shown, so a
+  // language switch translates them -- and loading depends on the link only:
+  // it once hung on `t` too, and a switch asked the server again and put back
+  // the saved values over what the customer had typed.
   const [error, setError] = useState<string | null>(null);
   const [customerName, setCustomerName] = useState('');
   const [shopName, setShopName] = useState('');
@@ -104,11 +108,11 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
         const response = await fetch(apiUrl(`/api/public/measurements/${token}`));
         if (!alive) return;
         if (response.status === 429) {
-          setError(t('public_measurements.rate_limited'));
+          setError('public_measurements.rate_limited');
         } else if (response.status === 410) {
-          setError(t('public_measurements.link_expired'));
+          setError('public_measurements.link_expired');
         } else if (!response.ok) {
-          setError(t('public_measurements.not_found'));
+          setError('public_measurements.not_found');
         } else {
           const data = (await response.json()) as MeasurementsFormResponse;
           setCustomerName(data.customer_name);
@@ -121,13 +125,13 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
           setMeasurements(data.measurements || {});
         }
       } catch {
-        if (alive) setError(t('public_measurements.load_failed'));
+        if (alive) setError('public_measurements.load_failed');
       } finally {
         if (alive) setLoading(false);
       }
     })();
     return () => { alive = false; };
-  }, [token, t]);
+  }, [token]);
 
   const handleSave = async () => {
     setSaving(true);
@@ -139,16 +143,16 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
         body: JSON.stringify({ measurements }),
       });
       if (response.status === 429) {
-        setSaveError(t('public_measurements.rate_limited'));
+        setSaveError('public_measurements.rate_limited');
       } else if (response.status === 410) {
-        setSaveError(t('public_measurements.link_expired'));
+        setSaveError('public_measurements.link_expired');
       } else if (!response.ok) {
-        setSaveError(t('public_measurements.save_failed'));
+        setSaveError('public_measurements.save_failed');
       } else {
         setSaved(true);
       }
     } catch {
-      setSaveError(t('public_measurements.save_failed'));
+      setSaveError('public_measurements.save_failed');
     } finally {
       setSaving(false);
     }
@@ -180,7 +184,7 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
         {error && !loading && (
           <div style={styles.errorBox}>
             <XCircle size={32} color={customerColors.dangerText} />
-            <p style={styles.error}>{error}</p>
+            <p style={styles.error}>{t(error)}</p>
           </div>
         )}
 
@@ -222,7 +226,7 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
               />
             </div>
 
-            {saveError && <p style={styles.error}>{saveError}</p>}
+            {saveError && <p style={styles.error}>{t(saveError)}</p>}
 
             {saved ? (
               <p style={styles.notifySuccess}>{t('public_measurements.save_success')}</p>
