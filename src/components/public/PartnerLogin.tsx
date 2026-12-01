@@ -120,7 +120,7 @@ export default function PartnerLogin() {
 
   const eye = (
     <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={t('common.show_password')} aria-pressed={showPassword}
-      className="text-content-muted hover:text-content flex items-center justify-center p-1 focus:outline-none">
+      className="w-6 h-6 text-content-muted hover:text-content flex items-center justify-center focus:outline-none">
       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
     </button>
   );

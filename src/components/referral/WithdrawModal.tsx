@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal } from '../ui/Modal';
+import { DialogFrame } from '../ui/DialogFrame';
 import { Button } from '../ui/Button';
 import { ownMessageOr } from '../../lib/userFacingError';
 import { normalizeIban, validateWithdrawal } from './referralDashboardModel';
 
 /**
- * The transfer request (ui/Modal): the beneficiary, the IBAN (left to right,
+ * The transfer request (ui/DialogFrame -- the shared window: focus moves in,
+ * Esc closes; ui/Modal left focus on its panel, outside the window the layout
+ * guard measures): the beneficiary, the IBAN (left to right,
  * pasted with spaces is fine) and the amount, from the minimum to the
  * balance -- the database checks the same.
  */
@@ -41,7 +43,11 @@ export default function WithdrawModal({ isOpen, balance, minWithdrawal, onClose,
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={t('referral_dashboard.withdraw_modal_title')} maxWidth="md">
+    isOpen ? (
+    <DialogFrame onClose={onClose} labelledBy="withdraw-title"
+      overlayClassName="flex items-center justify-center p-4"
+      panelClassName="w-full max-w-md rounded-2xl bg-surface p-5 space-y-4">
+      <h2 id="withdraw-title" className="text-lg font-bold text-content">{t('referral_dashboard.withdraw_modal_title')}</h2>
       <form onSubmit={submit} className="space-y-4" noValidate>
         <p className="text-sm text-content-muted">{t('referral_dashboard.withdraw_modal_subtitle')}</p>
         <label className="block space-y-1 text-sm font-bold text-content">
@@ -66,6 +72,7 @@ export default function WithdrawModal({ isOpen, balance, minWithdrawal, onClose,
           <Button type="button" variant="ghost" onClick={onClose} className="h-12 w-full">{t('common.cancel')}</Button>
         </div>
       </form>
-    </Modal>
+    </DialogFrame>
+    ) : null
   );
 }

@@ -15,9 +15,9 @@ export function AcceptLegalCheckbox({ checked, onChange }: { checked: boolean; o
       />
       <span>
         {t('login.accept_terms_prefix')}{' '}
-        <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-brand underline">{t('login.terms_link')}</a>
+        <a href="/terms" target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 text-brand underline">{t('login.terms_link')}</a>
         {' '}{t('login.accept_terms_and')}{' '}
-        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-brand underline">{t('login.privacy_link')}</a>
+        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 text-brand underline">{t('login.privacy_link')}</a>
       </span>
     </label>
   );
