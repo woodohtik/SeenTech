@@ -18,18 +18,23 @@ test.use({ viewport: { width: 1440, height: 1000 } });
 
 const OWN = 'طول التكة';
 const LIBRARY = 'فتحة الإبط';
-let originalMeasurements: unknown = null;
+let original: { measurements: unknown; phone: unknown } | null = null;
 let orderId: string | null = null;
+let pathStartedAt = '';
 
 test.beforeAll(async () => {
-  const { data } = await db().from('customers').select('measurements').eq('id', CUSTOMER.id).single();
-  originalMeasurements = data?.measurements ?? null;
+  pathStartedAt = new Date().toISOString();
+  // Saving the customer in the form also rewrites the phone (+966...): both are put back.
+  const { data } = await db().from('customers').select('measurements, phone').eq('id', CUSTOMER.id).single();
+  original = { measurements: data?.measurements ?? null, phone: data?.phone ?? null };
 });
 
 test.afterAll(async () => {
   const sb = db();
   if (orderId) await sb.from('orders').delete().eq('id', orderId);
-  await sb.from('customers').update({ measurements: originalMeasurements }).eq('id', CUSTOMER.id);
+  // The order's «فاتورة جديدة» notification too (the dashboard's screen counts them).
+  if (pathStartedAt) await sb.from('notifications').delete().eq('tenant_id', SHOP.tenantId).gte('created_at', pathStartedAt);
+  if (original) await sb.from('customers').update(original).eq('id', CUSTOMER.id);
   await sb.from('tenant_measurement_fields').delete().eq('tenant_id', SHOP.tenantId);
   await sb.from('tenant_measurement_settings').delete().eq('tenant_id', SHOP.tenantId);
   await sb.from('tenant_style_options').delete().eq('tenant_id', SHOP.tenantId);
