@@ -1949,6 +1949,8 @@
     "no_account": "Don't have an account?",
     "no_staff_match": "No employee account was found matching this login",
     "or_with": "Or with",
+    "or": "Or",
+    "use_other_email": "Use another email",
     "password": "Password",
     "password_login_desc": "Enter your account email and password",
     "password_login_title": "Sign in with password",
