@@ -39,7 +39,9 @@ SELECT is((SELECT count(*)::int FROM storage.objects WHERE bucket_id = 'order-im
 SET LOCAL storage.allow_delete_query = 'true';  -- storage blocks direct deletes otherwise
 DELETE FROM storage.objects WHERE bucket_id = 'order-images';
 RESET ROLE;
-SELECT is((SELECT count(*)::int FROM storage.objects WHERE bucket_id = 'order-images'), 1, 'nor can it delete it');
+-- Its own image only: the bucket may hold real images of other shops.
+SELECT is((SELECT count(*)::int FROM storage.objects WHERE bucket_id = 'order-images'
+            AND name LIKE 'ac000000-0000-4000-8000-000000000001/%'), 1, 'nor can it delete it');
 
 SET LOCAL ROLE anon;
 SELECT is((SELECT count(*)::int FROM storage.objects WHERE bucket_id = 'order-images'), 0, 'nothing without signing in');
