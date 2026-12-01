@@ -55,6 +55,11 @@ const SCREENS: Array<{ name: string; url: string; open?: (p: Page) => Promise<un
   // seen-referral-program-fix-unify-task.md, phase 5: the partner's sign-up (a
   // shop owner signed in still sees it) and the transfer request (it opens at
   // a balance of the minimum: set here, the guard runs last).
+  // seen-figure-template-thobe-redesign-task.md, phase 6: the figure view (the boxes on the thobe).
+  { name: 'modal-customer-figure', url: '/customers', open: async (p) => {
+    await p.getByRole('button', { name: 'إضافة عميل جديد' }).first().click();
+    await p.getByRole('tab', { name: 'رسومي' }).first().click();
+  } },
   { name: 'partner-login', url: '/partner/login', open: (p) => p.getByRole('button', { name: 'إنشاء حساب جديد' }).click() },
   { name: 'modal-withdraw', url: '/referral', open: async (p) => {
     await db().from('referral_wallets').upsert({ tenant_id: SHOP.tenantId, balance: 1000, total_earned: 1000 });
@@ -110,7 +115,10 @@ function measure(width: number) {
     }
   }
 
-  const ctrls = [...root.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]),select,[role=combobox],[data-field-control]')].filter(vis);
+  // A measurement's box on the thobe (seen-figure-template-thobe-redesign-task.md): its field is
+  // the box's value line; the 55px box is the target -- checked for overlap below instead.
+  const ctrls = [...root.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]),select,[role=combobox],[data-field-control]')]
+    .filter(vis).filter((c) => !c.closest('[data-figure-chip]'));
   // A row is the fields at one height in the same column: side-by-side
   // columns marked data-layout-column (a list beside its preview) each keep
   // their own rows, every field still checked against its neighbours.
@@ -155,6 +163,16 @@ function measure(width: number) {
     if (s.textOverflow === 'ellipsis' && (e as HTMLElement).scrollWidth > (e as HTMLElement).clientWidth + 1 && vis(e)) cut.push(label(e));
   }
   if (cut.length) out.push({ level: 'warn', check: 'cut-text', detail: `${cut.length}: ${cut.slice(0, 6).map((c) => `«${c}»`).join(' ')}` });
+  // No measurement box on the thobe lies on another.
+  const chips = [...root.querySelectorAll('[data-figure-chip]')].filter(vis).map((c) => ({ k: (c as HTMLElement).dataset.field, r: c.getBoundingClientRect() }));
+  for (let i = 0; i < chips.length; i++) {
+    for (let j = i + 1; j < chips.length; j++) {
+      const a = chips[i].r; const b = chips[j].r;
+      if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) {
+        out.push({ level: 'fail', check: 'figure-chip-overlap', detail: `${chips[i].k} / ${chips[j].k}` });
+      }
+    }
+  }
   return out;
 }
 
