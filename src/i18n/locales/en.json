@@ -2232,7 +2232,8 @@
       "pocketShape": "Pocket shape",
       "cuffStyle": "Cuff",
       "jabzorShape": "Placket shape"
-    }
+    },
+    "figure_unit": "Unit: {{unit}}"
   },
   "onboarding": {
     "categories": {

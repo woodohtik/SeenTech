@@ -18,10 +18,12 @@ const sheet = (kind: 'blank' | 'filled') => buildMeasurementSheet({
   dicts: { ar, second: en }, secondLang: 'en', shopName: 'محل', logoUrl: null, customerName: 'أحمد', orderNumber: 7, date: new Date('2026-11-30'),
 });
 
-it('filled: two pages, the value and note, the chosen option ticked, both names', () => {
+it('filled: the thobe with the values on it, the list with the notes, the options ticked, both names', () => {
   const { container } = render(<MeasurementSheet data={sheet('filled')} />);
-  expect(container.querySelectorAll('[data-sheet-page]')).toHaveLength(2);
-  const length = container.querySelector('[data-field="length"]')!;
+  // seen-figure-template-thobe-redesign-task.md, phase 4: page one the thobe, two the list, three the options.
+  expect(container.querySelectorAll('[data-sheet-page]')).toHaveLength(3);
+  expect(container.querySelector('[data-sheet-thobe] [data-figure-chip][data-field="length"]')!.textContent).toContain('140');
+  const length = container.querySelector('li[data-field="length"]')!;
   expect(length.textContent).toContain('140');
   expect(length.textContent).toContain('قصير');
   expect(length.textContent).toContain(en.measurements.length);
@@ -31,7 +33,9 @@ it('filled: two pages, the value and note, the chosen option ticked, both names'
 
 it('blank: no values, nothing ticked, no customer', () => {
   const { container } = render(<MeasurementSheet data={sheet('blank')} />);
-  expect(container.querySelector('[data-field="length"]')!.textContent).not.toContain('140');
+  expect(container.querySelector('li[data-field="length"]')!.textContent).not.toContain('140');
+  // A blank paper's boxes on the thobe are empty, to write in.
+  expect(container.querySelector('[data-sheet-thobe] [data-figure-chip][data-field="length"] output')!.textContent).toBe('');
   expect(container.querySelectorAll('[data-chosen]')).toHaveLength(0);
   expect(container.textContent).not.toContain('أحمد');
 });

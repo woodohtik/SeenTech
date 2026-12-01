@@ -2232,7 +2232,8 @@
       "pocketShape": "جیب کی شکل",
       "cuffStyle": "کف",
       "jabzorShape": "پٹی کی شکل"
-    }
+    },
+    "figure_unit": "اکائی: {{unit}}"
   },
   "onboarding": {
     "categories": {

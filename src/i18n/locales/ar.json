@@ -2232,7 +2232,8 @@
       "pocketShape": "شكل الجيب",
       "cuffStyle": "الكبك",
       "jabzorShape": "شكل الجبزور"
-    }
+    },
+    "figure_unit": "الوحدة: {{unit}}"
   },
   "onboarding": {
     "categories": {

@@ -2,7 +2,7 @@ import type { MeasurementSetKey } from '../../constants/measurementFields';
 import { fieldValue, type TemplateField } from '../../constants/measurementTemplate';
 import { isUnsetStyleValue, type StyleGroup, type StyleGroupKey, type StyleOption } from '../../constants/styleOptions';
 import { formatMeasurement, type MeasurementUnit } from '../../utils/measurementUnits';
-import { thobeFieldAt } from '../measurements/figurePositions';
+import { THOBE_VIEW, thobeFieldAt } from '../measurements/figureGeometry';
 import { DRESS_AT } from '../measurements/DressArt';
 
 /**
@@ -22,6 +22,8 @@ export interface SheetField {
   note: string;
   /** Where its number sits on the drawing, as a fraction of its width and height; none: under the drawing. */
   at: { x: number; y: number } | null;
+  /** The template's field: the thobe's board places its box from it (figureGeometry). */
+  field: TemplateField;
 }
 export interface SheetOption { id: string; label: SheetLabel; chosen: boolean; imageUrl: string | null }
 export interface SheetGroup { key: StyleGroupKey; label: SheetLabel; options: SheetOption[] }
@@ -87,8 +89,8 @@ export function buildMeasurementSheet(input: MeasurementSheetInput): Measurement
     const v = filled ? fieldValue(values, f) : 0;
     const note = filled && typeof notes[f.key] === 'string' ? String(notes[f.key]).trim() : '';
     const raw = input.set === 'womens' ? DRESS_AT[f.key] ?? null : thobeFieldAt(f);
-    const at = raw ? (input.set === 'womens' ? { x: raw.x / 100, y: raw.y / 100 } : { x: raw.x / 400, y: raw.y / 800 }) : null;
-    return { n: i + 1, key: f.key, label, value: v > 0 ? formatMeasurement(v, input.unit) : '', note, at };
+    const at = raw ? (input.set === 'womens' ? { x: raw.x / 100, y: raw.y / 100 } : { x: raw.x / THOBE_VIEW.w, y: raw.y / THOBE_VIEW.h }) : null;
+    return { n: i + 1, key: f.key, label, value: v > 0 ? formatMeasurement(v, input.unit) : '', note, at, field: f };
   });
 
   const optionLabel = (o: StyleOption): SheetLabel => (o.kind === 'custom'
