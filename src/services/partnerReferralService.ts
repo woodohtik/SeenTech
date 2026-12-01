@@ -65,10 +65,17 @@ export async function listPartnerReferrals(partnerId: string): Promise<PartnerRe
 }
 
 /** يُستدعى من تدفّق تسجيل تاجر جديد عند وجود ?ref=CODE (يسجّل إحالة «معلّقة» عبر نظام الشركاء -- تُحتسب عند اشتراك المُحال). */
-export async function recordReferralOnPartnerSignup(refCode: string, referredTenantId: string): Promise<void> {
-  if (!refCode) return;
+/** True once answered (recorded, or nothing to record); false on an error -- lib/referralSignup.ts keeps the code and tries again. */
+/** The trade name of each shop this partner referred (question 4): the name only, their own referrals only. */
+export async function listPartnerReferralShopNames(): Promise<Record<string, string>> {
+  const { data } = await supabase.rpc('my_partner_referral_shop_names');
+  return Object.fromEntries(((data || []) as { referred_tenant_id: string; shop_name: string }[]).map((r) => [r.referred_tenant_id, r.shop_name]));
+}
+
+export async function recordReferralOnPartnerSignup(refCode: string, referredTenantId: string): Promise<boolean> {
+  if (!refCode) return true;
   const { error } = await supabase.rpc('record_partner_referral', { p_ref_code: refCode, p_referred_tenant: referredTenantId });
-  if (error) console.warn('[partner-referral] record failed:', error.message);
+  return !error;
 }
 
 /** طلب سحب (يتطلّب رصيد > 1000). */

@@ -6,10 +6,18 @@ document.addEventListener('click', function(e) {
     // static /blog pages, which aren't SPA routes at all. Intercepting it
     // into navigate() anyway sent it through React Router instead, which
     // has no matching route and fell through to the login redirect.
+    //
+    // seen-referral-program-fix-unify-task.md: such a link that stays on this
+    // site (href "/...") is still told to the parent, marked `hard`, so the
+    // parent can put the referral code on it and then load it as a real page
+    // -- the register buttons are _parent links, and leaving straight away
+    // dropped ?ref=. Other sites' links and _blank stay the browser's.
     const target = link.getAttribute('target');
-    if (target && target !== '_self') return;
     const href = link.getAttribute('href');
-    if (href && href.startsWith('/')) {
+    if (!href || !href.startsWith('/') || href.startsWith('//')) return;
+    if (target && target !== '_self' && target !== '_parent' && target !== '_top') return;
+    const hard = target === '_parent' || target === '_top';
+    {
       e.preventDefault();
       // NOTE: srcDoc documents report location.origin as the literal string
       // "null" (about:srcdoc quirk in Chromium-based browsers), which would
@@ -18,7 +26,7 @@ document.addEventListener('click', function(e) {
       // is just a relative in-app path (no sensitive data), and the
       // parent-side listener already verifies event.source is this exact
       // iframe before acting on it.
-      window.parent.postMessage({ type: 'NAVIGATE', path: href }, '*');
+      window.parent.postMessage({ type: 'NAVIGATE', path: href, hard: hard }, '*');
     }
   }
 });

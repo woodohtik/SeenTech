@@ -1,7 +1,17 @@
 import React from 'react';
 import { Scissors } from 'lucide-react';
+import ReferralDashboardSkeleton from './referral/ReferralDashboardSkeleton';
 
 export default function MainSkeleton() {
+  // The partner portal has no sidebar: its own page's shape while signing in
+  // (seen-referral-program-fix-unify-task.md, ن7).
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/partner')) {
+    return (
+      <div className="@container min-h-screen bg-surface-muted px-4 py-8">
+        <div className="mx-auto w-full max-w-[960px]"><ReferralDashboardSkeleton /></div>
+      </div>
+    );
+  }
   return (
     <div className="flex h-screen bg-surface-muted font-sans overflow-hidden animate-pulse">
       {/* Sidebar Skeleton */}

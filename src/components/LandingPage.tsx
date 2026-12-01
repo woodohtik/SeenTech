@@ -2,6 +2,22 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import htmlContent from './LandingPage.html?raw';
 import { isUpdateAvailable, onUpdateAvailable, applyPendingUpdate } from '../lib/pwaUpdate';
+import { captureReferralCode } from '../lib/referralCode';
+
+/**
+ * Where a landing page link goes (seen-referral-program-fix-unify-task.md):
+ * only this site ("//x" and "/\x" resolve to another one); a register link
+ * carries the kept referral code; a target="_parent" link (the static blog,
+ * the register buttons) is a real page load, as before, and the rest go
+ * through the app's router.
+ */
+export function resolveLandingNavigation(raw: string, hard: boolean, origin: string, ref: string | null): { kind: 'none' | 'router' | 'page'; path: string } {
+  let url: URL;
+  try { url = new URL(raw, origin); } catch { return { kind: 'none', path: '' }; }
+  if (url.origin !== origin) return { kind: 'none', path: '' };
+  if (ref && url.searchParams.get('view') === 'register' && !url.searchParams.has('ref')) url.searchParams.set('ref', ref);
+  return { kind: hard ? 'page' : 'router', path: url.pathname + url.search + url.hash };
+}
 
 export default function LandingPage() {
   const navigate = useNavigate();
@@ -24,6 +40,9 @@ export default function LandingPage() {
   // for the full explanation).
   const [iframeHeight, setIframeHeight] = useState<number | null>(null);
 
+  // Keep ?ref= the moment the page opens (lib/referralCode.ts).
+  useEffect(() => { captureReferralCode(); }, []);
+
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       // SECURITY: only accept messages from this exact iframe (srcDoc
@@ -34,21 +53,15 @@ export default function LandingPage() {
       if (event.origin !== window.location.origin) return;
       if (event.source !== iframeRef.current?.contentWindow) return;
       if (event.data?.type === 'NAVIGATE' && typeof event.data.path === 'string' && event.data.path.startsWith('/')) {
-        // seen-fields-categories-referral-task.md #5 -- carry ?ref=CODE from
-        // this landing page's own URL onto the "ابدأ الآن" register link, so
-        // Login.tsx can record the referral once the new tenant signs up.
+        // seen-fields-categories-referral-task.md #5 -- carry the referral
+        // code onto the "ابدأ الآن" register link, so Login.tsx can record it.
         // The iframe is srcDoc (no real location/query of its own), so this
-        // has to happen here on the parent side, not in landing-bridge.js.
-        const ref = new URLSearchParams(window.location.search).get('ref');
-        let path = event.data.path;
-        if (ref) {
-          const url = new URL(path, window.location.origin);
-          if (url.searchParams.get('view') === 'register' && !url.searchParams.has('ref')) {
-            url.searchParams.set('ref', ref);
-            path = url.pathname + url.search;
-          }
-        }
-        navigate(path);
+        // happens here on the parent side. The code is also kept in this
+        // browser (lib/referralCode.ts), which is what survives a visitor who
+        // browses first (seen-referral-program-fix-unify-task.md).
+        const go = resolveLandingNavigation(event.data.path, event.data.hard === true, window.location.origin, captureReferralCode());
+        if (go.kind === 'page') window.location.assign(go.path);
+        else if (go.kind === 'router') navigate(go.path);
       } else if (event.data?.type === 'RESIZE' && typeof event.data.height === 'number' && event.data.height > 0) {
         setIframeHeight(event.data.height);
       }

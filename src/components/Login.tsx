@@ -32,11 +32,14 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import Branding from './Branding';
 import { IconInput } from './ui/IconInput';
 import { Button } from './ui/Button';
+import { PasswordStrengthMeter } from './auth/PasswordStrengthMeter';
+import { AcceptLegalCheckbox } from './auth/AcceptLegalCheckbox';
+import { isAcceptablePassword } from '../lib/passwordRules';
 import { AuthKindError, classifyAuthError, describeAuthError } from '../utils/authErrorUtils';
 import { SUPPORT_EMAIL, SUPPORT_WHATSAPP } from '../constants/support';
 import { openWhatsApp } from '../utils/whatsapp';
-import { recordReferralOnSignup } from '../services/referralService';
-import { recordReferralOnPartnerSignup } from '../services/partnerReferralService';
+import { captureReferralCode } from '../lib/referralCode';
+import { recordPendingReferral } from '../lib/referralSignup';
 
 type ViewMode = 'login' | 'register' | 'forgot-password' | 'reset-sent';
 
@@ -44,6 +47,8 @@ export default function Login() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  // Keep ?ref= as soon as the page opens: Google sign-up rewrites this URL (seen-referral-program-fix-unify-task.md).
+  useEffect(() => { captureReferralCode(); }, []);
   const [view, setView] = useState<ViewMode>(() => {
     const mode = searchParams.get('view');
     if (mode === 'register') return 'register';
@@ -308,26 +313,6 @@ export default function Login() {
   };
 
   // Password Strength Logic
-  const isAcceptablePassword = (pass: string) => pass.length >= 8 && /\p{L}/u.test(pass) && /[0-9]/.test(pass);
-
-  const getPasswordStrength = (pass: string) => {
-    if (!pass) return 0;
-    let strength = 0;
-    if (pass.length >= 8) strength += 1;
-    if (/[A-Z]/.test(pass)) strength += 1;
-    if (/[0-9]/.test(pass)) strength += 1;
-    if (/[^A-Za-z0-9]/.test(pass)) strength += 1;
-    return strength;
-  };
-
-  const strength = getPasswordStrength(regPassword);
-  const strengthLabels = [
-    t('login.strength.weak'),
-    t('login.strength.medium'),
-    t('login.strength.good'),
-    t('login.strength.strong')
-  ];
-  const strengthColors = ['bg-danger', 'bg-warning', 'bg-brand', 'bg-success'];
 
   const contactSupport = (code: string) => {
     const message = t('login.error_help.support_message', { code });
@@ -501,15 +486,13 @@ export default function Login() {
         if (tenantError) throw tenantError;
         const tenantId = tenantData.id;
 
-        // seen-fields-categories-referral-task.md #5 -- the referral link
-        // (LandingPage.tsx) carries ?ref=CODE onto this page. Best-effort:
-        // never block signup on it, recordReferralOnSignup already swallows
-        // its own RPC errors.
-        const refCode = searchParams.get('ref');
-        if (refCode) {
-          recordReferralOnSignup(refCode, tenantId).catch(() => {});
-          recordReferralOnPartnerSignup(refCode, tenantId).catch(() => {});
-        }
+        // The referral code kept since the link was opened (lib/referralCode.ts:
+        // the landing page's buttons, Google sign-up and browsing first all
+        // keep it -- seen-referral-program-fix-unify-task.md). Never waits
+        // on it: a failure keeps the code, reaches Sentry, and is tried again
+        // at the owner's next sign-in.
+        captureReferralCode(searchParams.toString());
+        void recordPendingReferral(tenantId);
 
         // Step 2: Create initial Branch
         const { data: branchData, error: branchError } = await supabase
@@ -893,44 +876,12 @@ export default function Login() {
                         </button>
                       }
                     />
-                    {/* Strength Indicator */}
-                    <div className="px-1 pt-2">
-                      <div className="flex justify-between text-sm font-bold mb-1">
-                        <span className="text-content-muted uppercase">{t('login.password_strength')}</span>
-                        <span className={cn("uppercase", strength > 0 ? "text-brand" : "text-content-muted")}>
-                          {regPassword ? strengthLabels[strength - 1] : ''}
-                        </span>
-                      </div>
-                      <div className="flex gap-1 h-1">
-                        {[1, 2, 3, 4].map((i) => (
-                          <div
-                            key={i}
-                            className={cn(
-                              "flex-1 rounded-full transition-all duration-500",
-                              strength >= i ? strengthColors[strength - 1] : "bg-surface-muted"
-                            )}
-                          />
-                        ))}
-                      </div>
-                    </div>
+                    {/* Strength Indicator (shared with the partner's sign-up) */}
+                    <PasswordStrengthMeter password={regPassword} />
                   </>
                 )}
 
-                <label className="flex items-start gap-3 text-sm font-bold text-content mt-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={acceptedLegal}
-                    onChange={(e) => setAcceptedLegal(e.target.checked)}
-                    className="mt-1 w-5 h-5 shrink-0 accent-brand"
-                    required
-                  />
-                  <span>
-                    {t('login.accept_terms_prefix')}{' '}
-                    <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-brand underline">{t('login.terms_link')}</a>
-                    {' '}{t('login.accept_terms_and')}{' '}
-                    <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-brand underline">{t('login.privacy_link')}</a>
-                  </span>
-                </label>
+                <AcceptLegalCheckbox checked={acceptedLegal} onChange={setAcceptedLegal} />
 
                 <Button type="submit" loading={loading} className="w-full h-14 text-lg mt-4">
                   {!loading && <Send size={20} />}

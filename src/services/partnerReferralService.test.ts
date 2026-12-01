@@ -30,9 +30,9 @@ test('requestPartnerWithdrawal throws when the RPC returns an error (e.g. below 
   await expect(requestPartnerWithdrawal('partner-1', 500, 'SA0', 'فلان')).rejects.toBeTruthy();
 });
 
-test('recordReferralOnPartnerSignup calls record_partner_referral with the code and tenant id, and swallows RPC errors', async () => {
+test('recordReferralOnPartnerSignup calls record_partner_referral with the code and tenant id; an RPC error is false, not thrown (lib/referralSignup.ts keeps the code)', async () => {
   rpcMock.mockResolvedValue({ data: null, error: { message: 'boom' } });
-  await expect(recordReferralOnPartnerSignup('P1A2B3', 'tenant-9')).resolves.toBeUndefined();
+  await expect(recordReferralOnPartnerSignup('P1A2B3', 'tenant-9')).resolves.toBe(false);
   expect(rpcMock).toHaveBeenCalledWith('record_partner_referral', { p_ref_code: 'P1A2B3', p_referred_tenant: 'tenant-9' });
 });
 

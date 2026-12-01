@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { test, expect, vi, afterEach, beforeAll } from 'vitest';
-import { fullReady as ready } from '../../i18n/config';
+import i18n, { fullReady as ready } from '../../i18n/config';
 import CustomerMeasurementsForm from './CustomerMeasurementsForm';
 
 // react-i18next needs an initialized i18next instance before any `t()` call
@@ -57,4 +57,25 @@ test('an expired link tells the customer to ask the shop for a new one', async (
   vi.spyOn(global, 'fetch').mockResolvedValueOnce({ ok: false, status: 410, json: async () => ({}) } as any);
   render(<CustomerMeasurementsForm token="old-token" />);
   expect(await screen.findByText('انتهت صلاحية هذا الرابط. اطلب من المحل رابطاً جديداً.')).toBeInTheDocument();
+});
+
+// The customer switched language after typing: the link asked the server
+// again and put back what was saved, losing what was typed
+// (seen-founder-todo-2026-12-01.md, «صلّح رابط المقاسات»).
+test('switching the language keeps what the customer chose, with no second request', async () => {
+  const fetchMock = vi.spyOn(global, 'fetch').mockResolvedValue({ ok: true, json: async () => GET_RESPONSE } as any);
+  try {
+    render(<CustomerMeasurementsForm token="lang-token" />);
+    await screen.findByText('حفظ المقاسات');
+    fireEvent.click(screen.getByText('صيني'));
+    expect(screen.getByRole('button', { name: 'صيني' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'English' }));
+    await waitFor(() => expect(screen.queryByText('حفظ المقاسات')).toBeNull());
+    expect(screen.getByRole('button', { name: 'Mandarin' }).getAttribute('aria-pressed')).toBe('true');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  } finally {
+    cleanup();
+    fetchMock.mockRestore();
+    await i18n.changeLanguage('ar');
+  }
 });

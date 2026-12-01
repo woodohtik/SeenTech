@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Calendar } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { PageHeader } from './ui/PageHeader';
+import { useReferralRetry } from '../hooks/useReferralRetry';
 
 interface HeaderProps {
   tenantId: string;
@@ -16,6 +17,8 @@ interface HeaderProps {
 }
 
 export default function Header({ tenantId, title, subtitle, children }: HeaderProps) {
+  // A referral code that failed at sign-up: one more try at the owner's sign-in.
+  useReferralRetry();
   const [tenant, setTenant] = useState<Tenant | null>(null);
   const { t } = useTranslation();
   const [trialDays, setTrialDays] = useState<number | null>(null);

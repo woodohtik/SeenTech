@@ -31,16 +31,29 @@ function stubParentPostMessage() {
   return postMessage;
 }
 
-test('a link marked target="_parent" (a real top-level navigation, e.g. the static /blog pages) is left alone', () => {
+// seen-referral-program-fix-unify-task.md: a target="_parent" link on this
+// site (the static /blog pages, the register buttons) is told to the parent
+// marked `hard` -- the parent puts the referral code on it and loads it as a
+// real page; another site's link and _blank stay the browser's.
+test('a target="_parent" link on this site goes to the parent marked hard (a real page load there)', () => {
   const postMessage = stubParentPostMessage();
-  const event = clickLink('/blog', '_parent');
+  const event = clickLink('/login?view=register', '_parent');
+  expect(postMessage).toHaveBeenCalledWith({ type: 'NAVIGATE', path: '/login?view=register', hard: true }, '*');
+  expect(event.defaultPrevented).toBe(true);
+});
+
+test("another site's link, a //host link and a _blank link are left to the browser", () => {
+  const postMessage = stubParentPostMessage();
+  for (const [href, target] of [['https://wa.me/966500000000', '_blank'], ['//evil.example/x', '_parent'], ['/terms', '_blank']] as const) {
+    const event = clickLink(href, target);
+    expect(event.defaultPrevented).toBe(false);
+  }
   expect(postMessage).not.toHaveBeenCalled();
-  expect(event.defaultPrevented).toBe(false);
 });
 
 test('a plain same-SPA link with no target is still intercepted and routed through postMessage NAVIGATE', () => {
   const postMessage = stubParentPostMessage();
   const event = clickLink('/?view=register');
-  expect(postMessage).toHaveBeenCalledWith({ type: 'NAVIGATE', path: '/?view=register' }, '*');
+  expect(postMessage).toHaveBeenCalledWith({ type: 'NAVIGATE', path: '/?view=register', hard: false }, '*');
   expect(event.defaultPrevented).toBe(true);
 });

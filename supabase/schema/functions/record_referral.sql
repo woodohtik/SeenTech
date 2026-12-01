@@ -19,21 +19,23 @@ BEGIN
   IF p_ref_code IS NULL OR p_ref_code = '' THEN
     RETURN;
   END IF;
-
   SELECT value INTO v_settings FROM public.saas_settings WHERE key = 'referral_program';
   IF v_settings IS NOT NULL AND (v_settings->>'enabled') = 'false' THEN
     RETURN;
   END IF;
   v_reward := COALESCE((v_settings->>'rewardPerReferral')::numeric, 300);
-
   SELECT id INTO v_referrer FROM public.tenants WHERE referral_code = p_ref_code;
   IF v_referrer IS NULL OR v_referrer = p_referred_tenant THEN
+    RETURN;
+  END IF;
+  -- Not for the referrer's own other shop (the same owner).
+  IF EXISTS (SELECT 1 FROM public.tenants a JOIN public.tenants b ON b.id = p_referred_tenant
+              WHERE a.id = v_referrer AND a.owner_uid IS NOT NULL AND a.owner_uid = b.owner_uid) THEN
     RETURN;
   END IF;
   IF EXISTS (SELECT 1 FROM public.referrals WHERE referred_tenant_id = p_referred_tenant) THEN
     RETURN;
   END IF;
-
   INSERT INTO public.referrals (referrer_tenant_id, referred_tenant_id, reward_amount, status, qualified_until)
     VALUES (v_referrer, p_referred_tenant, v_reward, 'pending', now() + interval '30 days');
   UPDATE public.tenants SET referred_by = v_referrer WHERE id = p_referred_tenant;

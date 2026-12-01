@@ -18,7 +18,7 @@ import { PUBLIC_SITE_URL } from '../constants/site';
  * يبقيان فقط كقيمة افتراضية تُعرَض قبل اكتمال التحميل الأول.
  */
 export const REWARD_PER_REFERRAL = 300;
-export const MIN_WITHDRAWAL = 1000;   // السحب متاح عند تجاوز هذا المبلغ (فوق 1000)
+export const MIN_WITHDRAWAL = 1000;   // السحب متاح من هذا المبلغ فأكثر (1000 أو أكثر)
 /** The public site (constants/site.ts): referral links point here. */
 export const SITE = PUBLIC_SITE_URL;
 
@@ -59,13 +59,20 @@ export async function listReferrals(tenantId: string): Promise<ReferralRow[]> {
 }
 
 /** يُستدعى من تدفّق التسجيل عند وجود ?ref=CODE (يسجّل إحالة «معلّقة» — تُحتسب عند اشتراك المُحال). */
-export async function recordReferralOnSignup(refCode: string, referredTenantId: string): Promise<void> {
-  if (!refCode) return;
-  const { error } = await supabase.rpc('record_referral', { p_ref_code: refCode, p_referred_tenant: referredTenantId });
-  if (error) console.warn('[referral] record failed:', error.message);
+/** True once answered (recorded, or nothing to record); false on an error -- lib/referralSignup.ts keeps the code and tries again. */
+/** The trade name of each shop this shop referred (question 4): the name only, its own referrals only. */
+export async function listReferralShopNames(): Promise<Record<string, string>> {
+  const { data } = await supabase.rpc('my_referral_shop_names');
+  return Object.fromEntries(((data || []) as { referred_tenant_id: string; shop_name: string }[]).map((r) => [r.referred_tenant_id, r.shop_name]));
 }
 
-/** طلب سحب (يتطلّب رصيد ≥ 1500). */
+export async function recordReferralOnSignup(refCode: string, referredTenantId: string): Promise<boolean> {
+  if (!refCode) return true;
+  const { error } = await supabase.rpc('record_referral', { p_ref_code: refCode, p_referred_tenant: referredTenantId });
+  return !error;
+}
+
+/** طلب سحب (الحد الأدنى من إعدادات البرنامج، minWithdrawal). */
 export async function requestWithdrawal(tenantId: string, amount: number, iban: string, beneficiary: string): Promise<string> {
   const { data, error } = await supabase.rpc('request_withdrawal', { p_tenant: tenantId, p_amount: amount, p_iban: iban, p_beneficiary: beneficiary });
   if (error) throw error;
