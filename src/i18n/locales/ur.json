@@ -2319,6 +2319,8 @@
     "active_orders": "فعال آرڈرز",
     "add_item": "آئٹم شامل کریں",
     "add_new_customer": "نیا گاہک شامل کریں",
+    "create_customer": "نیا گاہک بنائیں",
+    "create_customer_named": "گاہک بنائیں: {{name}}",
     "additional_instructions": "کوئی اضافی ہدایات...",
     "additions": "اضافے",
     "all_statuses": "تمام حالات",

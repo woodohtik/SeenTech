@@ -2319,6 +2319,8 @@
     "active_orders": "الطلبات النشطة",
     "add_item": "إضافة صنف",
     "add_new_customer": "إضافة عميل جديد",
+    "create_customer": "إنشاء عميل جديد",
+    "create_customer_named": "إنشاء عميل: {{name}}",
     "additional_instructions": "أي تعليمات إضافية...",
     "additions": "الإضافات",
     "all_statuses": "كل الحالات",

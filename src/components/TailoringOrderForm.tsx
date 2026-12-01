@@ -15,7 +15,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Check, CheckCircle2, Edit2, Image as ImageIcon, Loader2, Minus, Plus, Printer, RotateCcw, Ruler, ShoppingBag, Trash2, UserPlus, X, Zap } from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, Edit2, Image as ImageIcon, Loader2, Minus, Plus, Printer, RotateCcw, Ruler, ShoppingBag, Trash2, X, Zap } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { handleFirestoreError, OperationType } from '../lib/appErrors';
 import { cn } from '../lib/utils';
@@ -46,7 +46,6 @@ import {
 import { PriceDisplay } from './PriceDisplay';
 import VisualMeasurements from './VisualMeasurements';
 import { SmartSelect } from './ui/SmartSelect';
-import { QuickAddTailor } from './staff/QuickAddTailor';
 import { OrderImagesField } from './orders/OrderImagesField';
 import { deleteOrderImage } from '../lib/orderImages';
 import { useCustomerStylePrefill, rememberCustomerStylePrefs } from './orders/useCustomerStylePrefill';
@@ -57,6 +56,8 @@ import FabricTotalInput from './orders/form/FabricTotalInput';
 import { inputClass, smallLabelClass, sectionLabelClass } from './orders/form/formClasses';
 import DynamicOrderItemFields from './orders/form/DynamicOrderItemFields';
 import QuickAddCustomerModal from './orders/form/QuickAddCustomerModal';
+import { OrderCustomerField, customerQueryPrefill } from './orders/form/OrderCustomerField';
+import { OrderTailorField } from './orders/form/OrderTailorField';
 import { PAYMENT_METHODS } from './orders/form/paymentMethods';
 import { useRequiredMeasurements } from './measurements/useRequiredMeasurements';
 
@@ -180,14 +181,18 @@ function TailoringOrderFormBody({
   /** Real stock of the branch this order draws from, in meters, by fabric id. */
   const [branchStock, setBranchStock] = useState<Record<string, number> | null>(null);
   const [tailors, setTailors] = useState<{ id: string; name: string }[]>([]);
-  // After "+ add tailor": the list again, so the new one can be picked.
+  // After «إضافة خياط»: the list again, returned so the new one is chosen.
   const reloadTailors = useCallback(async () => {
     const { data } = await supabase.from('staff').select('id, name').eq('tenant_id', tenantId).eq('role', 'tailor').eq('status', 'active');
-    setTailors((data || []).map((s: any) => ({ id: s.id, name: s.name })));
+    const next = (data || []).map((s: any) => ({ id: s.id as string, name: s.name as string }));
+    setTailors(next);
+    return next;
   }, [tenantId]);
   const [tax, setTax] = useState<TailoringTax>({ enabled: false, vatRatePercentage: 15, taxType: 'exclusive' });
   const [strategy, setStrategy] = useState<'centralized' | 'decentralized'>('centralized');
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
+  // What was typed in the customer search when «إنشاء عميل» was chosen.
+  const [quickAddQuery, setQuickAddQuery] = useState('');
   const [isEditingMeasurements, setIsEditingMeasurements] = useState(false);
   const [tempMeasurements, setTempMeasurements] = useState<Measurements>({});
   const [isSavingMeasurements, setIsSavingMeasurements] = useState(false);
@@ -621,42 +626,25 @@ function TailoringOrderFormBody({
 
             {/* Customer, delivery, tailor */}
             <div className="grid grid-cols-1 main-720:grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <div className="flex items-center h-6"><label className={sectionLabelClass}>{t('common.customer')}</label></div>
-                <div className="flex items-center gap-2">
-                  <div className="flex-1 min-w-0" aria-invalid={!!errors.customerId}>
-                    <Controller
-                      name={'customerId' as any}
-                      control={control}
-                      render={({ field }) => (
-                        <SmartSelect
-                          value={field.value}
-                          onChange={field.onChange}
-                          options={[
-                            { value: '', label: isLoading ? t('common.loading') : t('orders.choose_customer') },
-                            ...customers.map((c) => ({ value: c.id, label: c.name })),
-                          ]}
-                          error={!!errors.customerId}
-                          className=""
-                        />
-                      )}
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsQuickAddOpen(true)}
-                    title={t('orders.add_new_customer')}
-                    aria-label={t('orders.add_new_customer')}
-                    className="w-12 h-12 bg-brand text-white rounded-2xl flex items-center justify-center hover:bg-brand/90 transition-all shrink-0 shadow-sm active:scale-95"
+              {/* «إنشاء عميل جديد» in the list itself (seen-splash-pickers-style-groups-google-signup-task.md, phase 3). */}
+              <Controller
+                name={'customerId' as any}
+                control={control}
+                render={({ field }) => (
+                  <OrderCustomerField
+                    value={field.value}
+                    onChange={field.onChange}
+                    customers={customers}
+                    loading={isLoading}
+                    error={errors.customerId ? String(errors.customerId.message) : undefined}
+                    onCreate={(query) => { setQuickAddQuery(query); setIsQuickAddOpen(true); }}
                   >
-                    <UserPlus size={20} />
-                  </button>
-                </div>
-                {errors.customerId && <p className="text-sm text-danger font-bold">{String(errors.customerId.message)}</p>}
-                {stylePrefill.filledFor && (
-                  <p role="status" className="text-sm font-bold text-brand">{t('orders.customer_prefs_filled', { name: stylePrefill.filledFor })}</p>
+                    {stylePrefill.filledFor && (
+                      <p role="status" className="text-sm font-bold text-brand">{t('orders.customer_prefs_filled', { name: stylePrefill.filledFor })}</p>
+                    )}
+                  </OrderCustomerField>
                 )}
-              </div>
+              />
 
               <div className="space-y-2" aria-invalid={!!errors.deliveryDate}>
                 <div className="flex items-center h-6"><label className={sectionLabelClass}>{t('orders.expected_delivery_date')}</label></div>
@@ -670,22 +658,16 @@ function TailoringOrderFormBody({
               </div>
 
               {/* One tailor per order: the commission trigger works at order level. */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2 h-6">
-                  <label className={sectionLabelClass}>{tv('orders.assigned_tailor')}</label>
-                  {hasPermission('staff.create') && (
-                    <QuickAddTailor tenantId={tenantId} currentStaffEmail={currentStaff?.email} onAdded={reloadTailors} />
-                  )}
-                </div>
-                <SmartSelect
-                  value={watch('assignedTailorId' as any) || ''}
-                  onChange={(v) => setValue('assignedTailorId' as any, v, { shouldDirty: true })}
-                  options={[
-                    { value: '', label: t('orders.assigned_tailor_none') },
-                    ...tailors.map((s) => ({ value: s.id, label: s.name })),
-                  ]}
-                />
-              </div>
+              <OrderTailorField
+                value={watch('assignedTailorId' as any) || ''}
+                onChange={(v) => setValue('assignedTailorId' as any, v, { shouldDirty: true })}
+                tailors={tailors}
+                canAdd={hasPermission('staff.create')}
+                tenantId={tenantId}
+                currentStaffEmail={currentStaff?.email}
+                onReload={reloadTailors}
+                label={tv('orders.assigned_tailor')}
+              />
             </div>
 
             {/* The occasion and «مستعجل» -- women's tailoring (seen-open-verticals-task.md, wave 1). */}
@@ -1185,6 +1167,7 @@ function TailoringOrderFormBody({
       {isQuickAddOpen && (
         <QuickAddCustomerModal
           tenantId={tenantId}
+          {...customerQueryPrefill(quickAddQuery)}
           onClose={() => setIsQuickAddOpen(false)}
           onAdded={(customer) => {
             setCustomers((prev) => [customer, ...prev]);

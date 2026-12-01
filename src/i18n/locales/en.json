@@ -2319,6 +2319,8 @@
     "active_orders": "Active Orders",
     "add_item": "Add Item",
     "add_new_customer": "Add New Customer",
+    "create_customer": "Create a new customer",
+    "create_customer_named": "Create customer: {{name}}",
     "additional_instructions": "Any additional instructions...",
     "additions": "Additions",
     "all_statuses": "All Statuses",
