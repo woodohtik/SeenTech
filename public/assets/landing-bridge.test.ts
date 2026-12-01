@@ -42,7 +42,7 @@ test('a target="_parent" link on this site goes to the parent marked hard (a rea
   expect(event.defaultPrevented).toBe(true);
 });
 
-test('another site's link, a //host link and a _blank link are left to the browser', () => {
+test("another site's link, a //host link and a _blank link are left to the browser", () => {
   const postMessage = stubParentPostMessage();
   for (const [href, target] of [['https://wa.me/966500000000', '_blank'], ['//evil.example/x', '_parent'], ['/terms', '_blank']] as const) {
     const event = clickLink(href, target);
