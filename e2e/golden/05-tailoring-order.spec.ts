@@ -86,3 +86,79 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   await expect(page.getByRole('dialog', { name: 'الطلب جاهز' })).toBeVisible({ timeout: 20_000 });
   expect(await buttonsStock(), 'the buttons are taken once only').toBe(before - 5);
 });
+
+// seen-splash-pickers-style-groups-google-signup-task.md, phase 6: a new
+// customer and a new tailor, each from its own list -- «إنشاء عميل جديد» and
+// «إضافة خياط» are rows of the lists now, not buttons beside them -- both
+// chosen for the order. Everything made here is removed afterwards, so the
+// screens that follow (zz-screens) still match the shop as seeded.
+const NEW_CUSTOMER = { name: 'عميل من القائمة', phone: '0502223344' };
+const NEW_TAILOR = { name: 'خياط من القائمة', email: 'list-tailor@golden.test' };
+let listPathStartedAt = '';
+
+test.afterAll(async () => {
+  const sb = db();
+  if (!listPathStartedAt) return;
+  const { data: customers } = await sb.from('customers').select('id').eq('tenant_id', SHOP.tenantId).eq('name', NEW_CUSTOMER.name);
+  for (const c of customers ?? []) await sb.from('orders').delete().eq('customer_id', c.id);
+  await sb.from('customers').delete().eq('tenant_id', SHOP.tenantId).eq('name', NEW_CUSTOMER.name);
+  await sb.from('notifications').delete().eq('tenant_id', SHOP.tenantId).gte('created_at', listPathStartedAt);
+  const { data: staff } = await sb.from('staff').select('id, uid').eq('tenant_id', SHOP.tenantId).eq('email', NEW_TAILOR.email);
+  await sb.from('staff').delete().eq('tenant_id', SHOP.tenantId).eq('email', NEW_TAILOR.email);
+  for (const s of staff ?? []) {
+    if (!s.uid) continue;
+    await sb.from('users').delete().eq('id', s.uid);
+    await sb.auth.admin.deleteUser(s.uid);
+  }
+});
+
+test('a new customer and a new tailor, each from its list, both on the order', async ({ page }) => {
+  test.setTimeout(150_000);
+  listPathStartedAt = new Date().toISOString();
+  await signIn(page, 'owner');
+  await page.goto('/orders');
+  await page.getByText('إنشاء طلب جديد').first().click();
+  const form = page.getByRole('dialog', { name: 'إنشاء طلب جديد' });
+  await expect(form.getByRole('button', { name: 'إضافة عميل جديد' }), 'no add button beside the list').toHaveCount(0);
+
+  // The customer: «إنشاء عميل جديد», the first row of the list.
+  await form.getByRole('button', { name: 'اختر عميل...' }).click();
+  await expect(page.getByRole('option').first()).toHaveText(/إنشاء عميل جديد/);
+  await page.getByRole('option', { name: 'إنشاء عميل جديد' }).click();
+  const quick = page.getByRole('dialog', { name: 'إضافة عميل جديد' });
+  await quick.getByLabel('الاسم الكامل').fill(NEW_CUSTOMER.name);
+  await quick.getByLabel('رقم الهاتف').fill(NEW_CUSTOMER.phone);
+  await quick.getByRole('button', { name: 'تأكيد وإضافة العميل' }).click();
+  await expect(quick).toBeHidden({ timeout: 20_000 });
+  await expect(form.getByRole('button', { name: NEW_CUSTOMER.name }), 'the new customer is chosen').toBeVisible();
+
+  // The tailor: «إضافة خياط», the first row of its list (no link above it).
+  await expect(form.getByRole('button', { name: 'إضافة خياط' }), 'no link above the list').toHaveCount(0);
+  await form.getByRole('button', { name: 'بلا تعيين' }).click();
+  await expect(page.getByRole('option').first()).toHaveText(/إضافة خياط/);
+  await page.getByRole('option', { name: 'إضافة خياط' }).click();
+  const employee = page.getByRole('dialog', { name: 'إضافة موظف جديد' });
+  await employee.getByLabel('الاسم الكامل').fill(NEW_TAILOR.name);
+  await employee.getByLabel('البريد الإلكتروني (اختياري للخياط)').fill(NEW_TAILOR.email);
+  await employee.getByLabel('كلمة المرور (اختيارية للخياط)').fill('Golden-Path-Tailor-1');
+  await employee.getByRole('button', { name: 'اختر الفرع...' }).click();
+  await page.getByRole('option', { name: 'الفرع الرئيسي' }).click();
+  await employee.getByRole('button', { name: 'تأكيد الإضافة' }).click();
+  await expect(employee).toBeHidden({ timeout: 30_000 });
+  await expect(form.getByRole('button', { name: NEW_TAILOR.name }), 'the new tailor is chosen').toBeVisible({ timeout: 20_000 });
+
+  await form.getByRole('button', { name: /اختر التاريخ/ }).click();
+  await page.getByRole('button', { name: 'اليوم' }).click();
+  await form.getByRole('button', { name: 'اختر قماش...' }).click();
+  await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
+  await form.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('220');
+  await form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
+  await expect(form).toBeHidden({ timeout: 20_000 });
+
+  const { data: customer } = await db().from('customers').select('id').eq('tenant_id', SHOP.tenantId).eq('name', NEW_CUSTOMER.name).single();
+  const { data: tailor } = await db().from('staff').select('id, role').eq('tenant_id', SHOP.tenantId).eq('email', NEW_TAILOR.email).single();
+  expect(tailor?.role, 'added as a tailor').toBe('tailor');
+  const { data: orders } = await db().from('orders').select('customer_id, assigned_tailor_id').eq('tenant_id', SHOP.tenantId).gte('created_at', listPathStartedAt);
+  expect(orders, 'one order').toHaveLength(1);
+  expect(orders![0]).toMatchObject({ customer_id: customer!.id, assigned_tailor_id: tailor!.id });
+});
