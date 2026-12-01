@@ -28,4 +28,5 @@ select
   count(*) filter (where in_window and assigned_tailor_id is null and status = 'delivered') as without_tailor_delivered,
   count(distinct tenant_id) filter (where in_window and assigned_tailor_id is null)        as shops_with_such_orders,
   count(*) filter (where not in_window)                                                    as before_orders,
-  count(*) filter (where not in_window and assigned_tailor_id is null)                     as before_without_tailor;
+  count(*) filter (where not in_window and assigned_tailor_id is null)                     as before_without_tailor
+from o;
