@@ -34,7 +34,7 @@ import { hashPin } from '../services/staffService';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { onboardingSchema } from '../lib/validations';
-import { formatSaudiPhone } from '../utils/phoneUtils';
+import { completeOnboarding, vatNumberMissing } from '../services/onboardingService';
 import { cn } from '../lib/utils';
 import { analytics, AnalyticsEvent } from '../services/analyticsService';
 import { logEmployeeAction } from '../services/employeeAuditService';
@@ -121,6 +121,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
     handleSubmit, 
     trigger, 
     setValue,
+    setError,
     watch,
     control,
     formState: { errors, isValid } 
@@ -250,6 +251,11 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
     setLoading(true);
     try {
       const isStepValid = await trigger(fieldsToValidate);
+      // M1: «مسجل» needs its VAT number before the next step.
+      if (currentStep === 1 && vatNumberMissing(formData)) {
+        setError('taxNumber', { type: 'required', message: t('validation.tax_number_format') });
+        return;
+      }
       if (isStepValid) {
         setCurrentStep((prev) => (prev as number + 1) as Step);
         window.scrollTo(0, 0);
@@ -270,183 +276,10 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
       const user = session?.user;
       if (!user) throw new Error("No authenticated user found. Please login again.");
 
-      // Ensure user exists in users table to satisfy foreign key constraints
-      console.log("[Onboarding] Ensuring user exists...");
-      const { error: userError } = await supabase.from('users').upsert({
-        id: user.id,
-        email: user.email,
-        display_name: user.user_metadata?.full_name || 'Owner',
-        phone: user.phone || ''
-      });
-
-      if (userError) {
-         if (userError.message?.includes('row-level security') || userError.code === '42501') {
-            throw new Error(t('onboarding.messages.rls_permission_error'));
-         }
-         throw new Error(`Failed to initialize global user profile: ${userError.message}`);
-      }
-
-      // 1. Get Existing Tenant
-      console.log("[Onboarding] Fetching existing tenant...");
-      const { data: existingTenant } = await supabase
-        .from('tenants')
-        .select('id')
-        .eq('owner_uid', user.id)
-        .maybeSingle();
-
-      let tenantId = existingTenant?.id;
-
-      /*
-       * لا متجر مرتبط بهذا الحساب على الإطلاق — يحدث لحسابات سُجِّلت في وقت
-       * كانت فيه صلاحية إنشاء المتجر الذاتي (tenants_onboarding_insert)
-       * مفقودة، فوصل التسجيل لصفحة التهيئة بلا أي متجر خلفه، وكانت هذه
-       * الصفحة تتوقف هنا برسالة "لم يتم العثور على المتجر" بعد أن يملأ
-       * المستخدم النموذج كاملاً. الآن، بدل رفض المستخدم في اللحظة الأخيرة،
-       * نُنشئ المتجر والفرع وسجل الموظف من الصفر هنا مباشرة — بنفس ما كان
-       * يُفترض أن يحدث أصلاً عند التسجيل — ثم نُكمل بقية الحفظ كالمعتاد.
-       */
-      if (!tenantId) {
-        console.log("[Onboarding] No tenant found for this account — creating one now.");
-        const { data: newTenant, error: createTenantError } = await supabase
-          .from('tenants')
-          .insert({
-            name: data.shopName || user.user_metadata?.full_name || 'متجري',
-            owner_email: user.email,
-            owner_uid: user.id,
-            phone: user.phone || '',
-            status: 'active',
-            plan_id: 'free',
-            inventory_strategy: data.inventoryStrategy || 'centralized',
-          })
-          .select('id')
-          .single();
-
-        if (createTenantError || !newTenant) {
-          throw new Error(t('onboarding.messages.tenant_not_found'));
-        }
-        tenantId = newTenant.id;
-
-        const { data: newBranch, error: createBranchError } = await supabase
-          .from('branches')
-          .insert({
-            tenant_id: tenantId,
-            name: t('common.branches.main_branch'),
-            location: data.address || '',
-            phone: user.phone || '',
-            type: 'store',
-            is_main: true,
-          })
-          .select('id')
-          .single();
-        if (createBranchError) throw new Error(`Failed to create branch: ${createBranchError.message}`);
-
-        // لا قيد UNIQUE حقيقياً على staff.uid / tailor_requests.uid في قاعدة
-        // البيانات (upsert بـ onConflict يفشل بدونه) — نتحقق من الوجود يدوياً
-        // بدلاً من ذلك، تحسّباً لحالة جزئية نادرة (staff موجود بلا tenant مثلاً).
-        const { data: existingStaff } = await supabase.from('staff').select('id').eq('uid', user.id).maybeSingle();
-        if (!existingStaff) {
-          const { error: createStaffError } = await supabase.from('staff').insert({
-            tenant_id: tenantId,
-            uid: user.id,
-            name: user.user_metadata?.full_name || 'Owner',
-            email: user.email,
-            phone: user.phone || '',
-            role: 'owner',
-            status: 'active',
-            branch_id: newBranch.id,
-            must_change_pin: true,
-          });
-          if (createStaffError) throw new Error(`Failed to create staff: ${createStaffError.message}`);
-        }
-
-        try {
-          const { data: existingRequest } = await supabase.from('tailor_requests').select('id').eq('uid', user.id).maybeSingle();
-          if (!existingRequest) {
-            await supabase.from('tailor_requests').insert({
-              name: user.user_metadata?.full_name || 'Owner',
-              phone: user.phone || '',
-              email: user.email,
-              uid: user.id,
-              tenant_id: tenantId,
-              status: 'approved',
-              onboarding_step: 1,
-            });
-          }
-        } catch (err) {
-          console.warn('[Onboarding] Failed to create tailor_requests row:', err);
-        }
-      }
-
-      // 2. Update Tenant
-      console.log("[Onboarding] Updating tenant...");
-      const isTaxRegistered = data.taxStatus === 'registered' || Boolean(data.taxNumber && data.taxNumber.trim().length > 0);
-      const taxSettingsObj = {
-        enabled: isTaxRegistered,
-        trn: data.taxNumber?.trim() || '',
-        legalName: data.shopName?.trim() || '',
-        vatRate: 15,
-        tailoringTaxType: 'exclusive'
-      };
-
-      const storePhone = data.phone ? formatSaudiPhone(data.phone) : (user.phone || '');
-
-      const { error: tenantError } = await supabase.from('tenants').update({
-        name: data.shopName,
-        address: data.address,
-        phone: storePhone,
-        inventory_strategy: data.inventoryStrategy,
-        status: 'active',
-        vat_number: data.taxNumber || '',
-        is_tax_enabled: isTaxRegistered,
-        default_tax_rate: 15,
-        logo_url: data.logoUrl || '',
-        default_layout: data.defaultLayout || 'sidebar',
-        vertical: data.vertical || DEFAULT_VERTICAL
-      }).eq('id', tenantId);
-
-      if (tenantError) throw new Error(`Failed to update tenant: ${tenantError.message}`);
+      // One database function saves the user, the shop, its main branch and
+      // its owner -- all of it or none of it (services/onboardingService.ts).
+      const tenantId = await completeOnboarding(data, t('common.branches.main_branch'));
       markSetup(tenantId).catch(() => {}); // Reforge: Setup Moment
-
-      // 3. Update Default Branch
-      console.log("[Onboarding] Updating branch...");
-      const { data: existingBranch, error: fetchBranchError } = await supabase
-        .from('branches')
-        .select('id')
-        .eq('tenant_id', tenantId)
-        .eq('is_main', true)
-        .limit(1)
-        .single();
-
-      let branchId;
-      if (existingBranch && !fetchBranchError) {
-        branchId = existingBranch.id;
-        await supabase.from('branches').update({
-          location: data.address,
-          phone: storePhone
-        }).eq('id', branchId);
-      } else {
-         const { data: branchData, error: branchError } = await supabase.from('branches').insert({
-          tenant_id: tenantId,
-          name: t('common.branches.main_branch'),
-          location: data.address,
-          phone: storePhone,
-          type: 'store',
-          is_main: true
-        }).select('id').single();
-        if (branchError) throw new Error(`Failed to create branch: ${branchError.message}`);
-        branchId = branchData.id;
-      }
-
-      // 4. Update Owner Staff record
-      console.log("[Onboarding] Updating owner staff branch...");
-      const { error: staffError } = await supabase.from('staff').update({
-        name: data.shopName,
-        branch_id: branchId,
-        must_change_pin: true
-      }).eq('tenant_id', tenantId).eq('uid', user.id);
-
-      if (staffError) throw new Error(`Failed to update staff: ${staffError.message}`);
-      console.log("[Onboarding] Staff updated successfully.");
 
       // The vertical's starter kit, if chosen: never blocks the sign-up (settings can add it later).
       if (starterKit && data.vertical && data.vertical !== 'mens_tailoring') {
@@ -455,16 +288,6 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
         } catch (err) {
           console.warn('[Onboarding] Starter kit failed:', err);
         }
-      }
-
-      // Update tailor_requests onboarding_step to 4 to mark completion durably
-      try {
-        await supabase
-          .from('tailor_requests')
-          .update({ onboarding_step: 4 })
-          .eq('uid', user.id);
-      } catch (err) {
-        console.warn("Failed to update tailor_requests onboarding step:", err);
       }
 
       // 4. Analytics & Logging (Backgrounded)

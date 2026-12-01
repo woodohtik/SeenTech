@@ -19,7 +19,7 @@
   "src/App.tsx": 1157,
   "src/server/printRelay.ts": 1059,
   "src/components/Login.tsx": 927,
-  "src/components/Onboarding.tsx": 968,
+  "src/components/Onboarding.tsx": 791,
   "src/components/BillingSettings.tsx": 931,
   "src/components/RolePermissionsSettings.tsx": 927,
   "src/utils/printerDiscovery.ts": 902,
