@@ -93,7 +93,7 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
 // chosen for the order. Everything made here is removed afterwards, so the
 // screens that follow (zz-screens) still match the shop as seeded.
 const NEW_CUSTOMER = { name: 'عميل من القائمة', phone: '0502223344' };
-const NEW_TAILOR = { name: 'خياط من القائمة', email: 'list-tailor@golden.test' };
+const NEW_TAILOR = { name: 'خياط من القائمة', email: 'list-tailor@golden.test', phone: '0503334455' };
 let listPathStartedAt = '';
 
 test.afterAll(async () => {
@@ -139,8 +139,9 @@ test('a new customer and a new tailor, each from its list, both on the order', a
   await page.getByRole('option', { name: 'إضافة خياط' }).click();
   const employee = page.getByRole('dialog', { name: 'إضافة موظف جديد' });
   await employee.getByLabel('الاسم الكامل').fill(NEW_TAILOR.name);
-  await employee.getByLabel('البريد الإلكتروني (اختياري للخياط)').fill(NEW_TAILOR.email);
-  await employee.getByLabel('كلمة المرور (اختيارية للخياط)').fill('Golden-Path-Tailor-1');
+  await employee.getByPlaceholder('user@example.com').fill(NEW_TAILOR.email);
+  await employee.getByPlaceholder('••••••••').last().fill('Golden-Path-Tailor-1');
+  await employee.getByPlaceholder('+966500000000').fill(NEW_TAILOR.phone);
   await employee.getByRole('button', { name: 'اختر الفرع...' }).click();
   await page.getByRole('option', { name: 'الفرع الرئيسي' }).click();
   await employee.getByRole('button', { name: 'تأكيد الإضافة' }).click();
