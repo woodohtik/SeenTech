@@ -12,6 +12,7 @@
          injected only when the language is Urdu or English
          (src/lib/direction.ts ensureLanguageFonts). -->
     <link rel="preload" href="/fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" href="/icon-192.png" />
     <!-- seen-search-appearance-task.md: /favicon.ico first (where Bing and older
          browsers look), the SVG for modern browsers, a 96px PNG for Google, the
          touch icon for iOS. ?v=2 gets past icons browsers kept from the old logo. -->
@@ -37,7 +38,7 @@
          page, replaced by React's first render. Plain CSS, no web font. -->
     <style>
       #seen-splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#EBEDEF;color:#0F6E96;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-      #seen-splash .mark{width:72px;height:72px;border-radius:20px;background:#0F6E96;display:flex;align-items:center;justify-content:center}
+      #seen-splash img{display:block;width:72px;height:72px}
       #seen-splash .name{font-size:22px;font-weight:700;color:#0E2A42}
       #seen-splash .bar{width:120px;height:4px;border-radius:4px;background:rgba(15,110,150,.15);overflow:hidden}
       #seen-splash .bar i{display:block;width:40%;height:100%;border-radius:4px;background:#0F6E96;animation:seen-splash 1.1s ease-in-out infinite}
@@ -53,7 +54,7 @@
     </script>
   </head>
   <body class="min-h-screen overflow-x-hidden antialiased flex flex-col w-full">
-    <div id="root"><div id="seen-splash" role="status" aria-label="جاري تحميل نظام سين"><div class="mark"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 25c4 5 10 6 15 3 4-2 6-6 5-10-1-3-4-5-7-4-3 1-4 4-3 7 1 4 6 6 10 4 3-1 5-4 6-7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="name">سِين</div><div class="bar"><i></i></div></div><p class="seen-static-desc"><strong>سين</strong> سين نظام لإدارة محلات تفصيل الثياب: طلبات التفصيل والمقاسات ونقطة البيع والفواتير الإلكترونية المربوطة مع زاتكا.</p></div>
+    <div id="root"><div id="seen-splash" role="status" aria-label="جاري تحميل نظام سين"><img src="/icon-192.png" width="72" height="72" alt=""><div class="name">سِين</div><div class="bar"><i></i></div></div><p class="seen-static-desc"><strong>سين</strong> سين نظام لإدارة محلات تفصيل الثياب: طلبات التفصيل والمقاسات ونقطة البيع والفواتير الإلكترونية المربوطة مع زاتكا.</p></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
