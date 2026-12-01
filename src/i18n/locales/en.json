@@ -2044,48 +2044,10 @@
     }
   },
   "partner_referral": {
-    "amount_range": "Amount must be more than {{min}} and up to {{max}} SAR.",
-    "amount_sar": "Amount (SAR)",
-    "beneficiary_name": "Beneficiary name",
-    "enter_beneficiary_name": "Enter the beneficiary name.",
-    "iban": "IBAN",
-    "invalid_iban": "Enter a valid Saudi IBAN (SA + 22 digits).",
-    "link_hint": "Copied ✓",
-    "load_failed": "Could not load referral program data",
-    "loading": "Loading…",
-    "logout": "Log out",
-    "no_referrals": "No referrals yet — share your link and start earning.",
-    "program_disabled_notice": "The partner referral program is temporarily not accepting new referrals -- you can still withdraw your current balance as usual.",
-    "ready_to_withdraw": "Ready to withdraw ✓",
-    "remaining_to_withdraw": "{{amount}} SAR remaining to withdraw (above {{min}})",
-    "request_transfer": "Request transfer",
-    "send_request": "Send request",
-    "sending": "Sending…",
-    "share_whatsapp": "Share via WhatsApp",
-    "status": {
-      "credited_text": "Subscribed — reward added",
-      "expired_label": "Expired",
-      "expired_text": "Did not subscribe within a month",
-      "pending_label": "Awaiting subscription",
-      "pending_text": "Registered — reward on subscription",
-      "rejected_text": "Ineligible referral"
-    },
-    "submit_failed": "Could not send the request.",
-    "subtitle": "Invite new merchants to subscribe to Seen — earn {{reward}} SAR for every merchant who subscribes through your link.",
-    "summary_title": "Referrals summary",
-    "title": "Partner Referral Program",
-    "total_earned": "Total earned: {{amount}} SAR · {{refs}} referrals",
-    "wallet_balance": "Your wallet balance",
-    "whatsapp_share_text": "Try \"Seen\" — a tailoring shop management system. Sign up from my link: {{link}}",
-    "withdraw_modal_subtitle": "Your request reaches the Seen team, and we transfer the amount within 3-5 business days after confirmation.",
-    "withdraw_modal_title": "Request transfer",
-    "withdrawal": {
-      "approved": "Rejected",
-      "paid": "Transferred ✓",
-      "pending": "Under review"
-    },
-    "your_link": "Your referral link",
-    "your_referrals": "Your referrals ({{n}})"
+    "title": "Partner referral program",
+    "subtitle": "Invite shops to Seen and get {{reward}} SAR for every shop that subscribes from your link.",
+    "logout": "Sign out",
+    "portal": "Partner portal"
   },
   "measurements": {
     "advanced_show": "Advanced measurements",
@@ -3903,46 +3865,8 @@
     "update_quantity": "Update Quantity"
   },
   "referral": {
-    "amount_range": "Amount must be more than {{min}} and up to {{max}} ﷼.",
-    "amount_sar": "Amount (﷼)",
-    "beneficiary_name": "Beneficiary Name",
-    "enter_beneficiary_name": "Enter the beneficiary name.",
-    "iban": "IBAN",
-    "invalid_iban": "Enter a valid Saudi IBAN (SA + 22 digits).",
-    "link_hint": "Copied ✓",
-    "loading": "Loading…",
-    "no_referrals": "No referrals yet — share your link and start earning.",
-    "ready_to_withdraw": "Ready to withdraw ✓",
-    "remaining_to_withdraw": "{{amount}} ﷼ left to withdraw (above {{min}})",
-    "request_transfer": "Request Transfer",
-    "send_request": "Send Request",
-    "sending": "Sending…",
-    "share_whatsapp": "Share via WhatsApp",
-    "status": {
-      "credited_text": "Subscribed — reward credited",
-      "expired_label": "Expired",
-      "expired_text": "Didn't subscribe within a month",
-      "pending_label": "Awaiting Subscription",
-      "pending_text": "Signed up — reward on subscription",
-      "rejected_text": "Ineligible referral"
-    },
-    "submit_failed": "Couldn't send the request.",
-    "subtitle": "Invite other tailoring shops to Seen — you earn {{reward}} SR for every shop that subscribes through your link.",
-    "title": "Referral Program",
-    "total_earned": "Total earned: {{amount}} SR · {{refs}} referrals",
-    "wallet_balance": "Your Wallet Balance",
-    "whatsapp_share_text": "Try Seen — the tailoring shop management system. Sign up with my link: {{link}}",
-    "withdraw_modal_subtitle": "Your request reaches the Seen team, and we'll transfer the amount within 3–5 business days after verification.",
-    "withdraw_modal_title": "Request Transfer",
-    "withdrawal": {
-      "approved": "Rejected",
-      "paid": "Transferred ✓",
-      "pending": "Under Review"
-    },
-    "your_link": "Your Referral Link",
-    "your_referrals": "Your Referrals ({{n}})",
-    "load_failed": "The referral programme could not be loaded",
-    "program_disabled_notice": "The referral programme is paused for new referrals -- you can still withdraw your current balance as usual."
+    "title": "Referral program",
+    "subtitle": "Invite other shops to Seen and get {{reward}} SAR for every shop that subscribes from your link."
   },
   "reports": {
     "access_denied_desc": "Please contact the system administrator to get reports viewing permissions.",
@@ -5953,7 +5877,9 @@
       "requested_plan": "Requested Plan",
       "search_placeholder": "Search by store name, email, reference...",
       "status_approved_active": "Approved & Active",
-      "view_proof": "View Payment Proof"
+      "view_proof": "View Payment Proof",
+      "status_pending": "Under review",
+      "status_rejected": "Rejected"
     },
     "secure_payment_terms": "Payment is secure and encrypted · By subscribing you agree to the Terms of Service",
     "start_date_label": "Start Date:",
@@ -6594,5 +6520,54 @@
     "blank_button": "Blank measurement sheet",
     "preparing": "Preparing the sheet…",
     "failed": "The measurement sheet could not be prepared. Try again."
+  },
+  "referral_dashboard": {
+    "wallet_balance": "Your wallet balance",
+    "ready_to_withdraw": "Your balance is ready to withdraw",
+    "remaining_to_withdraw": "{{amount}} more and you can withdraw",
+    "request_transfer": "Request a transfer",
+    "total_earned": "Earned so far: {{amount}} from {{refs}} referrals",
+    "your_link": "Your link",
+    "copy": "Copy",
+    "copied": "Copied ✓",
+    "share_whatsapp": "Share on WhatsApp",
+    "link_hint": "You get {{reward}} SAR for every shop that subscribes from your link",
+    "whatsapp_share_text": "I run my shop on Seen: orders, customers, stock and invoices in one place, with a free trial. Sign up from my link: {{link}}",
+    "summary_title": "Referral summary",
+    "subscribed": "Subscribed",
+    "waiting": "Waiting to subscribe",
+    "your_referrals": "Your referrals ({{n}})",
+    "no_referrals": "No referrals yet. Share your link to start.",
+    "loading": "Loading…",
+    "program_disabled_notice": "The program has paused new referrals for now. You can still withdraw your current balance as usual.",
+    "load_failed": "The referral program could not be loaded",
+    "withdrawals_title": "Withdrawal requests",
+    "unnamed_shop": "Shop",
+    "status": {
+      "credited": "Subscribed",
+      "credited_text": "Reward added",
+      "pending": "Waiting to subscribe",
+      "pending_text": "Reward when they subscribe",
+      "expired": "Expired",
+      "expired_text": "Did not subscribe within 30 days",
+      "rejected": "Not eligible",
+      "rejected_text": "Referral not eligible"
+    },
+    "withdrawal": {
+      "pending": "Under review",
+      "paid": "Transferred",
+      "rejected": "Rejected"
+    },
+    "withdraw_modal_title": "Request a transfer",
+    "withdraw_modal_subtitle": "Your request reaches the Seen team; we transfer the amount within 3 to 5 working days after checking.",
+    "beneficiary_name": "Beneficiary name",
+    "iban": "IBAN",
+    "amount_sar": "Amount (SAR)",
+    "invalid_iban": "Enter a valid Saudi IBAN: SA and 22 digits.",
+    "enter_beneficiary_name": "Enter the beneficiary name.",
+    "amount_range": "The amount is from {{min}} to {{max}} SAR.",
+    "send_request": "Send request",
+    "sending": "Sending…",
+    "submit_failed": "The request could not be sent."
   }
 }

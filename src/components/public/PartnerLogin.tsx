@@ -181,7 +181,7 @@ export default function PartnerLogin() {
                   </button>
                 </div>
               </div>
-              <button type="submit" className="pl-submit" disabled={loading}>{loading ? t('partner_referral.loading') : t('partner_login.login_button')}</button>
+              <button type="submit" className="pl-submit" disabled={loading}>{loading ? t('referral_dashboard.loading') : t('partner_login.login_button')}</button>
               <p className="pl-switch">
                 {t('partner_login.no_account')}{' '}
                 <button type="button" onClick={() => setView('register')}>{t('partner_login.create_account')}</button>
@@ -220,7 +220,7 @@ export default function PartnerLogin() {
                   </button>
                 </div>
               </div>
-              <button type="submit" className="pl-submit" disabled={loading}>{loading ? t('partner_referral.sending') : t('partner_login.register_button')}</button>
+              <button type="submit" className="pl-submit" disabled={loading}>{loading ? t('referral_dashboard.sending') : t('partner_login.register_button')}</button>
               <p className="pl-switch">
                 {t('partner_login.have_account')}{' '}
                 <button type="button" onClick={() => setView('login')}>{t('partner_login.login_button')}</button>

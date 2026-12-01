@@ -271,7 +271,7 @@ export default function SubscriptionRequestsAdminManager() {
                     {req.status === 'pending' && (
                       <span className="px-3 py-1 bg-[var(--seen-warning-bg)] text-warning border border-warning/20 rounded-full text-sm font-black flex items-center gap-1.5 animate-pulse">
                         <Clock size={12} />
-                        {t('referral.withdrawal.pending')}
+                        {t('subscription.requests.status_pending')}
                       </span>
                     )}
                     {req.status === 'approved' && (
@@ -283,7 +283,7 @@ export default function SubscriptionRequestsAdminManager() {
                     {req.status === 'rejected' && (
                       <span className="px-3 py-1 bg-[var(--seen-danger-bg)] text-danger border border-danger/20 rounded-full text-sm font-black flex items-center gap-1.5">
                         <XCircle size={12} />
-                        {t('referral.withdrawal.approved')}
+                        {t('subscription.requests.status_rejected')}
                       </span>
                     )}
                   </div>

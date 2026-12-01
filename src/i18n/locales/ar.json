@@ -2044,48 +2044,10 @@
     }
   },
   "partner_referral": {
-    "amount_range": "المبلغ أكثر من {{min}} وحتى {{max}} ﷼.",
-    "amount_sar": "المبلغ (﷼)",
-    "beneficiary_name": "اسم المستفيد",
-    "enter_beneficiary_name": "أدخل اسم المستفيد.",
-    "iban": "رقم الآيبان (IBAN)",
-    "invalid_iban": "أدخل رقم آيبان سعودي صحيح (SA + 22 رقم).",
-    "link_hint": "تم النسخ ✓",
-    "load_failed": "تعذّر تحميل بيانات برنامج الإحالة",
-    "loading": "جارٍ التحميل…",
-    "logout": "تسجيل خروج",
-    "no_referrals": "لا إحالات بعد — شارك رابطك وابدأ الكسب.",
-    "program_disabled_notice": "برنامج إحالة الشركاء متوقف مؤقتاً عن استقبال إحالات جديدة -- يمكنك متابعة سحب رصيدك الحالي كالمعتاد.",
-    "ready_to_withdraw": "جاهز للسحب ✓",
-    "remaining_to_withdraw": "باقي {{amount}} ﷼ للسحب (فوق {{min}})",
-    "request_transfer": "اطلب تحويل المبلغ",
-    "send_request": "إرسال الطلب",
-    "sending": "جارٍ الإرسال…",
-    "share_whatsapp": "شارك عبر واتساب",
-    "status": {
-      "credited_text": "اشترك — أُضيفت المكافأة",
-      "expired_label": "انتهت المهلة",
-      "expired_text": "لم يشترك خلال شهر",
-      "pending_label": "بانتظار الاشتراك",
-      "pending_text": "سجّل — المكافأة عند اشتراكه",
-      "rejected_text": "إحالة غير مؤهّلة"
-    },
-    "submit_failed": "تعذّر إرسال الطلب.",
-    "subtitle": "ادعُ تجاراً جدداً للاشتراك في سِين — لك {{reward}} ﷼ عن كل تاجر يشترك عبر رابطك.",
-    "summary_title": "ملخص الإحالات",
     "title": "برنامج إحالة الشركاء",
-    "total_earned": "إجمالي ما كسبته: {{amount}} ﷼ · {{refs}} إحالة",
-    "wallet_balance": "رصيد محفظتك",
-    "whatsapp_share_text": "جرّب «سين» — نظام إدارة محلات الخياطة. سجّل من رابطي: {{link}}",
-    "withdraw_modal_subtitle": "يصل طلبك لفريق سين، ونحوّل المبلغ خلال 3–5 أيام عمل بعد التأكّد.",
-    "withdraw_modal_title": "طلب تحويل المبلغ",
-    "withdrawal": {
-      "approved": "مرفوض",
-      "paid": "تم التحويل ✓",
-      "pending": "قيد المراجعة"
-    },
-    "your_link": "رابط الإحالة الخاص بك",
-    "your_referrals": "إحالاتك ({{n}})"
+    "subtitle": "ادعُ محلات لسين، ولك {{reward}} ﷼ عن كل محل يشترك من رابطك.",
+    "logout": "تسجيل خروج",
+    "portal": "بوابة الشركاء"
   },
   "measurements": {
     "advanced_show": "مقاسات متقدمة",
@@ -3906,46 +3868,8 @@
     "update_quantity": "تحديث الكمية"
   },
   "referral": {
-    "amount_range": "المبلغ أكثر من {{min}} وحتى {{max}} ﷼.",
-    "amount_sar": "المبلغ (﷼)",
-    "beneficiary_name": "اسم المستفيد",
-    "enter_beneficiary_name": "أدخل اسم المستفيد.",
-    "iban": "رقم الآيبان (IBAN)",
-    "invalid_iban": "أدخل رقم آيبان سعودي صحيح (SA + 22 رقم).",
-    "link_hint": "تم النسخ ✓",
-    "loading": "جارٍ التحميل…",
-    "no_referrals": "لا إحالات بعد — شارك رابطك وابدأ الكسب.",
-    "ready_to_withdraw": "جاهز للسحب ✓",
-    "remaining_to_withdraw": "باقي {{amount}} ﷼ للسحب (فوق {{min}})",
-    "request_transfer": "اطلب تحويل المبلغ",
-    "send_request": "إرسال الطلب",
-    "sending": "جارٍ الإرسال…",
-    "share_whatsapp": "شارك عبر واتساب",
-    "status": {
-      "credited_text": "اشترك — أُضيفت المكافأة",
-      "expired_label": "انتهت المهلة",
-      "expired_text": "لم يشترك خلال شهر",
-      "pending_label": "بانتظار الاشتراك",
-      "pending_text": "سجّل — المكافأة عند اشتراكه",
-      "rejected_text": "إحالة غير مؤهّلة"
-    },
-    "submit_failed": "تعذّر إرسال الطلب.",
-    "subtitle": "ادعُ محلات خياطة أخرى لسين — لك {{reward}} ﷼ عن كل محل يشترك عبر رابطك.",
     "title": "برنامج الإحالة",
-    "total_earned": "إجمالي ما كسبته: {{amount}} ﷼ · {{refs}} إحالة",
-    "wallet_balance": "رصيد محفظتك",
-    "whatsapp_share_text": "جرّب «سين» — نظام إدارة محلات الخياطة. سجّل من رابطي: {{link}}",
-    "withdraw_modal_subtitle": "يصل طلبك لفريق سين، ونحوّل المبلغ خلال 3–5 أيام عمل بعد التأكّد.",
-    "withdraw_modal_title": "طلب تحويل المبلغ",
-    "withdrawal": {
-      "approved": "مرفوض",
-      "paid": "تم التحويل ✓",
-      "pending": "قيد المراجعة"
-    },
-    "your_link": "رابط الإحالة الخاص بك",
-    "your_referrals": "إحالاتك ({{n}})",
-    "load_failed": "تعذّر تحميل بيانات برنامج الإحالة",
-    "program_disabled_notice": "برنامج الإحالة متوقف مؤقتاً عن استقبال إحالات جديدة -- يمكنك متابعة سحب رصيدك الحالي كالمعتاد."
+    "subtitle": "ادعُ محلات ثانية لسين، ولك {{reward}} ﷼ عن كل محل يشترك من رابطك."
   },
   "reports": {
     "access_denied_desc": "يرجى التواصل مع مدير النظام للحصول على صلاحيات عرض التقارير.",
@@ -6048,7 +5972,9 @@
       "requested_plan": "الباقة المطلوبة",
       "search_placeholder": "البحث باسم المحل، البريد، المرجع...",
       "status_approved_active": "مقبول ومفعّل",
-      "view_proof": "معاينة إثبات الدفع"
+      "view_proof": "معاينة إثبات الدفع",
+      "status_pending": "قيد المراجعة",
+      "status_rejected": "مرفوض"
     },
     "secure_payment_terms": "الدفع آمن ومشفّر · بالاشتراك أنت توافق على شروط الخدمة",
     "start_date_label": "تاريخ البداية:",
@@ -6689,5 +6615,54 @@
     "blank_button": "ورقة مقاسات فاضية",
     "preparing": "جاري تجهيز الورقة…",
     "failed": "تعذّر تجهيز ورقة المقاسات. حاول مرة أخرى."
+  },
+  "referral_dashboard": {
+    "wallet_balance": "رصيد محفظتك",
+    "ready_to_withdraw": "رصيدك جاهز للسحب",
+    "remaining_to_withdraw": "باقي لك {{amount}} وتقدر تسحب",
+    "request_transfer": "اطلب تحويل المبلغ",
+    "total_earned": "كسبت حتى الآن {{amount}} من {{refs}} إحالة",
+    "your_link": "رابطك",
+    "copy": "نسخ",
+    "copied": "تم النسخ ✓",
+    "share_whatsapp": "شارك عبر واتساب",
+    "link_hint": "لك {{reward}} ﷼ عن كل محل يشترك من رابطك",
+    "whatsapp_share_text": "أستخدم «سين» لإدارة محلي: الطلبات والعملاء والمخزون والفواتير في مكان واحد، وتجربته مجانية. سجّل من رابطي: {{link}}",
+    "summary_title": "ملخص الإحالات",
+    "subscribed": "اشتركوا",
+    "waiting": "بانتظار الاشتراك",
+    "your_referrals": "إحالاتك ({{n}})",
+    "no_referrals": "ما فيه إحالات بعد. شارك رابطك وابدأ.",
+    "loading": "جارٍ التحميل…",
+    "program_disabled_notice": "البرنامج موقوف مؤقتاً عن استقبال إحالات جديدة، وتقدر تسحب رصيدك الحالي كالمعتاد.",
+    "load_failed": "تعذّر تحميل بيانات برنامج الإحالة",
+    "withdrawals_title": "طلبات السحب",
+    "unnamed_shop": "محل",
+    "status": {
+      "credited": "اشترك",
+      "credited_text": "أُضيفت المكافأة",
+      "pending": "بانتظار الاشتراك",
+      "pending_text": "المكافأة عند اشتراكه",
+      "expired": "انتهت المهلة",
+      "expired_text": "ما اشترك خلال 30 يوماً",
+      "rejected": "غير مؤهلة",
+      "rejected_text": "إحالة غير مؤهلة"
+    },
+    "withdrawal": {
+      "pending": "قيد المراجعة",
+      "paid": "تم التحويل",
+      "rejected": "مرفوض"
+    },
+    "withdraw_modal_title": "طلب تحويل المبلغ",
+    "withdraw_modal_subtitle": "يصل طلبك لفريق سين، ونحوّل المبلغ خلال 3 إلى 5 أيام عمل بعد التأكد.",
+    "beneficiary_name": "اسم المستفيد",
+    "iban": "رقم الآيبان (IBAN)",
+    "amount_sar": "المبلغ (﷼)",
+    "invalid_iban": "أدخل رقم آيبان سعودي صحيح: SA و22 رقماً.",
+    "enter_beneficiary_name": "أدخل اسم المستفيد.",
+    "amount_range": "المبلغ من {{min}} إلى {{max}} ﷼.",
+    "send_request": "إرسال الطلب",
+    "sending": "جارٍ الإرسال…",
+    "submit_failed": "تعذّر إرسال الطلب."
   }
 }
