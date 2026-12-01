@@ -7,6 +7,7 @@ import type { StyleGroupKey, StyleOption } from '../../constants/styleOptions';
 import { StyleDrawing } from '../measurements/styleDrawings';
 import { addCustomOption, groupRows, moveOption, toggleHidden, STYLE_CUSTOM_LIMIT, type StyleOptionNames } from './styleOptionsEditor';
 import CustomStyleOptionDialog from './CustomStyleOptionDialog';
+import { StyleGroupVisibility } from './StyleGroupVisibility';
 
 /**
  * «خيارات التفصيل» (seen-measurement-templates-task.md, phase 5): per group,
@@ -61,10 +62,12 @@ export default function StyleOptionsSetting({ tenantId, canEdit }: { tenantId: s
           value={group.key}
           onChange={(e) => { setGroupKey(e.target.value as StyleGroupKey); setError(null); }}
         >
-          {groups.map((g) => <option key={g.key} value={g.key}>{t(g.labelKey)}</option>)}
+          {groups.map((g) => <option key={g.key} value={g.key}>{t(g.labelKey)}{g.hidden ? ` ${t('settings_page.style_options.group_hidden_suffix')}` : ''}</option>)}
         </select>
       </label>
-      <ul className="divide-y divide-border rounded-xl border border-border">
+      <StyleGroupVisibility tenantId={tenantId} group={group} canEdit={canEdit} onSaved={reload} />
+      {/* A hidden group's options stay editable, faded. */}
+      <ul className={`divide-y divide-border rounded-xl border border-border${group.hidden ? ' opacity-60' : ''}`}>
         {group.all.map((o, i) => {
           const name = nameOf(o);
           return (

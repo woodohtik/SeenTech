@@ -164,12 +164,14 @@ function QuickAddCustomerModal({
             measurementUnit={measurementUnit}
             fabricEstimate={{ settings: fabricEstimateSettings }}
           />
-          <div className="space-y-4">
-            <h4 className={cn(sectionLabelClass, "flex items-center gap-2")}>
-              <Zap size={16} />
-              {t('orders.visual_details_title')}
-            </h4>
+          <div className="space-y-4 empty:hidden">
             <VisualMeasurements
+              heading={(
+                <h4 className={cn(sectionLabelClass, "flex items-center gap-2")}>
+                  <Zap size={16} />
+                  {t('orders.visual_details_title')}
+                </h4>
+              )}
               values={measurements || {}}
               onChange={(field, val) => setValue(`measurements.${field}` as any, val)}
             />

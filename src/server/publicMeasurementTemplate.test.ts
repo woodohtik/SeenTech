@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { publicTemplate, publicMeasurementsView, publicCustomKeys } from './publicMeasurementTemplate.ts';
+import { publicTemplate, publicMeasurementsView, publicCustomKeys, publicHiddenStyleGroups, keepHiddenStyleValues, linkMeasurementsToSave } from './publicMeasurementTemplate.ts';
 import type { TemplateRow } from '../constants/measurementTemplate.ts';
 
 // seen-measurement-templates-task.md, phase 1 (question 8): the customer's
@@ -45,5 +45,43 @@ describe('publicStyleOptions', () => {
       { group_key: 'sleeves', option_key: 'x', kind: 'custom', label_ar: 'x', label_en: null, label_ur: null, image_url: null, sort: 0, hidden: false },
     ]);
     expect(rows).toEqual([{ group_key: 'collarType', option_key: 'c_ab12cd', kind: 'custom', label_ar: 'ياقة', label_en: null, label_ur: null, image_url: 'https://x/y.webp', sort: 1, hidden: false }]);
+  });
+});
+
+// seen-splash-pickers-style-groups-google-signup-task.md, phase 4.
+describe('the link and the groups the shop hid', () => {
+  it('publicHiddenStyleGroups: the hidden ones of the known groups', () => {
+    expect(publicHiddenStyleGroups([
+      { group_key: 'collarType', hidden: true }, { group_key: 'cuffType', hidden: false }, { group_key: 'sleeves', hidden: true },
+    ])).toEqual(['collarType']);
+    expect(publicHiddenStyleGroups(null)).toEqual([]);
+  });
+
+  it("keepHiddenStyleValues: the customer's stored value in a hidden group stays -- nothing is erased", () => {
+    const saved = keepHiddenStyleValues({ length: 140, pocketType: 'visible' }, { collarType: 'mandarin', length: 130 }, ['collarType', 'cuffType']);
+    expect(saved).toEqual({ length: 140, pocketType: 'visible', collarType: 'mandarin' });
+  });
+});
+
+describe('linkMeasurementsToSave', () => {
+  // A stand-in database: each table's rows, whatever the filters.
+  const fakeDb = (tables: Record<string, unknown>) => {
+    const query = (data: unknown) => {
+      const q: any = { select: () => q, eq: () => q, maybeSingle: async () => ({ data }), then: (ok: (v: unknown) => unknown) => ok({ data }) };
+      return q;
+    };
+    return { from: (t: string) => query(tables[t] ?? null) };
+  };
+
+  it("the shop hid «نوع الرقبة»: the link's collar is ignored, the customer's own kept, the rest saved", async () => {
+    const db = fakeDb({ tenant_measurement_fields: [], verticals: { capabilities: { body_measurements: 'thobe' } }, tenant_style_groups: [{ group_key: 'collarType', hidden: true }] });
+    const result = await linkMeasurementsToSave(db, { tenant_id: 't', measurements: { collarType: 'mandarin', length: 130 }, tenant: { vertical: 'mens_tailoring' } },
+      { length: 140, collarType: 'classic', pocketType: 'visible' });
+    expect(result).toEqual({ ok: true, value: { length: 140, pocketType: 'visible', collarType: 'mandarin' } });
+  });
+
+  it('nothing hidden: checked as before', async () => {
+    const db = fakeDb({ tenant_measurement_fields: [], verticals: null, tenant_style_groups: [] });
+    expect((await linkMeasurementsToSave(db, { tenant_id: 't' }, { closureType: 'not-a-closure' })).ok).toBe(false);
   });
 });

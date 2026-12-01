@@ -1,6 +1,7 @@
 import { resolveMeasurementTemplate, type TemplateField, type TemplateRow } from '../constants/measurementTemplate.ts';
 import type { MeasurementSetKey } from '../constants/measurementFields.ts';
 import { STYLE_GROUPS, STYLE_OPTION_COLUMNS, type StyleOptionRow } from '../constants/styleOptions.ts';
+import { validateMeasurementsPayload, type ValidateMeasurementsResult } from './validateMeasurementsPayload.ts';
 
 /**
  * The customer's own measurements link and the shop's template
@@ -63,4 +64,49 @@ export function publicStyleOptions(rows: readonly Record<string, unknown>[] | nu
 export async function linkStyleOptions(supabaseAdmin: any, tenantId: string): Promise<StyleOptionRow[]> {
   const { data } = await supabaseAdmin.from('tenant_style_options').select(STYLE_OPTION_COLUMNS).eq('tenant_id', tenantId);
   return publicStyleOptions(data);
+}
+
+/**
+ * The groups the shop hid (seen-splash-pickers-style-groups-google-signup-task.md,
+ * phase 4): the link doesn't offer them, and ignores a value sent for one.
+ */
+export function publicHiddenStyleGroups(rows: readonly Record<string, unknown>[] | null | undefined): string[] {
+  const groups = new Set<string>(STYLE_GROUPS.map((g) => g.key));
+  return (rows || []).filter((r) => r.hidden === true && groups.has(String(r.group_key))).map((r) => String(r.group_key));
+}
+export async function linkHiddenStyleGroups(supabaseAdmin: any, tenantId: string): Promise<string[]> {
+  const { data } = await supabaseAdmin.from('tenant_style_groups').select('group_key, hidden').eq('tenant_id', tenantId).eq('hidden', true);
+  return publicHiddenStyleGroups(data);
+}
+
+/**
+ * The link's save replaces the customer's measurements: a value they had in a
+ * group the shop hid is put back, so nothing is erased.
+ */
+export function keepHiddenStyleValues<T extends object>(value: T, stored: Record<string, unknown> | null | undefined, hidden: readonly string[]): T {
+  const out: Record<string, unknown> = { ...(value as Record<string, unknown>) };
+  for (const key of hidden) {
+    if (stored && stored[key] !== undefined && stored[key] !== null) out[key] = stored[key];
+  }
+  return out as T;
+}
+
+/**
+ * The link's save, checked (moved out of routes/public.ts): against the
+ * shop's template -- in `custom`, only the measurements its link shows
+ * (seen-measurement-templates-task.md) -- a value in a group the shop hid
+ * ignored, not refused, and the one the customer had kept.
+ */
+export async function linkMeasurementsToSave(
+  supabaseAdmin: any,
+  customer: { tenant_id: string; measurements?: Record<string, unknown> | null; tenant?: { vertical?: string | null } | null },
+  payload: unknown,
+): Promise<ValidateMeasurementsResult> {
+  const [templateFields, hidden] = await Promise.all([
+    linkTemplate(supabaseAdmin, customer.tenant_id, await linkMeasurementSet(supabaseAdmin, customer.tenant?.vertical)),
+    linkHiddenStyleGroups(supabaseAdmin, customer.tenant_id),
+  ]);
+  const result = validateMeasurementsPayload(payload, { customKeys: publicCustomKeys(templateFields), hiddenStyleGroups: new Set(hidden) });
+  if (result.ok) result.value = keepHiddenStyleValues(result.value, customer.measurements, hidden);
+  return result;
 }

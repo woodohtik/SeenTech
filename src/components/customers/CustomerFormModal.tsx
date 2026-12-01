@@ -167,7 +167,8 @@ export default function CustomerFormModal({ setIsModalOpen, isRtl, handleSubmit,
           </h4>
     
           <div className="mb-8">
-            <VisualMeasurements 
+            <VisualMeasurements
+              saved={editingCustomer?.measurements}
               values={watchMeasurements || {}}
               onChange={(field, value) => setValue(`measurements.${field}` as any, value)}
             />

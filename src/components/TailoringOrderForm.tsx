@@ -191,7 +191,6 @@ function TailoringOrderFormBody({
   const [tax, setTax] = useState<TailoringTax>({ enabled: false, vatRatePercentage: 15, taxType: 'exclusive' });
   const [strategy, setStrategy] = useState<'centralized' | 'decentralized'>('centralized');
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
-  // What was typed in the customer search when «إنشاء عميل» was chosen.
   const [quickAddQuery, setQuickAddQuery] = useState('');
   const [isEditingMeasurements, setIsEditingMeasurements] = useState(false);
   const [tempMeasurements, setTempMeasurements] = useState<Measurements>({});
@@ -755,9 +754,10 @@ function TailoringOrderFormBody({
                       measurementUnit={measurementUnit}
                       fabricEstimate={{ settings: fabricEstimateSettings }}
                     />
-                    <p className="text-sm font-bold text-content-muted pt-2 border-t border-brand/10">{t('orders.edit_style_details')}</p>
                     <VisualMeasurements
+                      heading={<p className="text-sm font-bold text-content-muted pt-2 border-t border-brand/10">{t('orders.edit_style_details')}</p>}
                       values={tempMeasurements as any}
+                      saved={selectedCustomer?.measurements}
                       onChange={(field, val) => setTempMeasurements((prev) => ({ ...prev, [field]: val }))}
                     />
                   </div>

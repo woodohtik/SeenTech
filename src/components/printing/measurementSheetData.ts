@@ -96,8 +96,11 @@ export function buildMeasurementSheet(input: MeasurementSheetInput): Measurement
   const optionLabel = (o: StyleOption): SheetLabel => (o.kind === 'custom'
     ? { ar: o.labels?.ar ?? o.label ?? o.id, second: o.labels?.[secondLang] ?? null }
     : both(o.labelKey!));
-  const groups = input.groups.map((g): SheetGroup => {
-    const chosen = typeof values[g.key] === 'string' && !isUnsetStyleValue(g.key, values[g.key]) ? String(values[g.key]) : '';
+  const chosenOf = (key: string) => (typeof values[key] === 'string' && !isUnsetStyleValue(key, values[key]) ? String(values[key]) : '');
+  // A group the shop hid: not on a blank sheet; on a filled one only with its
+  // value chosen (seen-splash-pickers-style-groups-google-signup-task.md, phase 4).
+  const groups = input.groups.filter((g) => !g.hidden || (filled && !!chosenOf(g.key))).map((g): SheetGroup => {
+    const chosen = chosenOf(g.key);
     const shown = g.all.filter((o) => !o.hidden || o.id === chosen);
     return {
       key: g.key,

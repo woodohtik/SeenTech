@@ -82,3 +82,19 @@ describe('validateMeasurementsPayload: the new tailoring options (seen-measureme
     expect(r.ok).toBe(true);
   });
 });
+
+// seen-splash-pickers-style-groups-google-signup-task.md, phase 4: a group
+// the shop hid is ignored -- not refused -- when the link sends it.
+describe('validateMeasurementsPayload, a hidden style group', () => {
+  it("its value is left out, and doesn't refuse the rest", () => {
+    const result = validateMeasurementsPayload(
+      { length: 140, collarType: 'classic', closureType: 'not-a-closure', pocketType: 'visible' },
+      { hiddenStyleGroups: new Set(['collarType', 'closureType']) },
+    );
+    expect(result).toEqual({ ok: true, value: { length: 140, pocketType: 'visible' } });
+  });
+
+  it('not hidden: checked as before', () => {
+    expect(validateMeasurementsPayload({ closureType: 'not-a-closure' }).ok).toBe(false);
+  });
+});

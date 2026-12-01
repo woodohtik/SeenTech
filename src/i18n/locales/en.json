@@ -2050,6 +2050,7 @@
     "portal": "Partner portal"
   },
   "measurements": {
+    "style_group_hidden": "Hidden",
     "advanced_show": "Advanced measurements",
     "advanced_hide": "Hide advanced",
     "advanced_filled": "{{count}} filled",
@@ -5628,6 +5629,9 @@
       "reset_done": "The default list is back."
     },
     "style_options": {
+      "group_shown": "Show this group on orders",
+      "group_hidden_suffix": "(hidden)",
+      "group_hidden_note": "This group is hidden and will not show on new orders.",
       "title": "Tailoring options",
       "description": "Order the collar, cuff, pocket and other options as you offer them, hide the ones you do not, and add your own with a picture. A hidden option still shows by name on old orders.",
       "group": "Group",

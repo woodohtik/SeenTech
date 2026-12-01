@@ -72,3 +72,39 @@ it('the old placeholder «plain» collar is not offered or pressed', () => {
   expect(screen.queryByRole('button', { name: 'plain' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'single' })).toBeNull();
 });
+
+// seen-splash-pickers-style-groups-google-signup-task.md, phase 4: a whole group hidden.
+describe('VisualMeasurements, a group the shop hid', () => {
+  const collarHidden = [{ group_key: 'collarType', hidden: true }];
+
+  it('is not offered on a new order or customer -- not even with a default value pre-filled', () => {
+    render(<VisualMeasurements values={{ collarType: 'classic' }} onChange={() => {}} styleRows={[]} styleGroups={collarHidden} />);
+    expect(screen.getAllByRole('group')).toHaveLength(STYLE_GROUPS.length - 1);
+    expect(screen.queryByRole('group', { name: 'inventory.collar_type' })).toBeNull();
+  });
+
+  it('a stored value keeps it on the line or customer being edited, marked «مخفية»', () => {
+    render(<VisualMeasurements values={{ collarType: 'classic' }} saved={{ collarType: 'classic' }} onChange={() => {}} styleRows={[]} styleGroups={collarHidden} />);
+    expect(screen.getAllByRole('group')).toHaveLength(STYLE_GROUPS.length);
+    expect(screen.getByRole('button', { name: 'customers.visual_classic' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('measurements.style_group_hidden')).toBeTruthy();
+  });
+
+  it('the old «not chosen» placeholder is not a stored value', () => {
+    render(<VisualMeasurements values={{}} saved={{ collarType: 'plain' }} onChange={() => {}} styleRows={[]} styleGroups={collarHidden} />);
+    expect(screen.getAllByRole('group')).toHaveLength(STYLE_GROUPS.length - 1);
+  });
+
+  it('every group hidden: nothing drawn, its heading neither', () => {
+    const { container } = render(
+      <VisualMeasurements values={{}} onChange={() => {}} styleRows={[]} heading={<h4>the heading</h4>}
+        styleGroups={STYLE_GROUPS.map((g) => ({ group_key: g.key, hidden: true }))} />,
+    );
+    expect(container.innerHTML).toBe('');
+  });
+
+  it('a heading given is drawn above the groups', () => {
+    render(<VisualMeasurements values={{}} onChange={() => {}} styleRows={[]} heading={<h4>the heading</h4>} />);
+    expect(screen.getByRole('heading', { name: 'the heading' })).toBeTruthy();
+  });
+});

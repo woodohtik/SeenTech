@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  offeredStyleGroups,
   STYLE_GROUPS, STYLE_ATTRIBUTE_KEYS, resolveStyleOptions, styleOptionLabel, isEnumStyleGroup, type StyleOptionRow,
 } from './styleOptions';
 
@@ -91,5 +92,33 @@ describe('the order form\'s old placeholder values', () => {
     expect(isUnsetStyleValue('pocketType', 'single')).toBe(true);
     expect(isUnsetStyleValue('chestStyle', 'plain')).toBe(false);
     expect(styleEntries({ collarType: 'plain', cuffType: 'plain', pocketType: 'single', chestStyle: 'plain' }, resolveStyleOptions([]), (k) => k).map((e) => e.group)).toEqual(['chestStyle']);
+  });
+});
+
+// seen-splash-pickers-style-groups-google-signup-task.md, phase 4: a whole group hidden.
+describe('a hidden group', () => {
+  it('no rows: the 13 groups, all offered', () => {
+    const groups = resolveStyleOptions([], []);
+    expect(groups).toHaveLength(13);
+    expect(groups.every((g) => g.hidden === false)).toBe(true);
+    expect(offeredStyleGroups(groups)).toHaveLength(13);
+  });
+
+  it('«نوع الرقبة» hidden: still resolved (old values keep their names), not offered', () => {
+    const groups = resolveStyleOptions([], [{ group_key: 'collarType', hidden: true }, { group_key: 'cuffType', hidden: false }]);
+    expect(groups).toHaveLength(13);
+    expect(groups.find((g) => g.key === 'collarType')?.hidden).toBe(true);
+    expect(groups.find((g) => g.key === 'cuffType')?.hidden).toBe(false);
+    expect(offeredStyleGroups(groups).map((g) => g.key)).not.toContain('collarType');
+    expect(offeredStyleGroups(groups)).toHaveLength(12);
+  });
+
+  it('every group hidden: none offered', () => {
+    const groups = resolveStyleOptions([], STYLE_GROUPS.map((g) => ({ group_key: g.key, hidden: true })));
+    expect(offeredStyleGroups(groups)).toEqual([]);
+  });
+
+  it('an unknown group key in the rows is ignored', () => {
+    expect(resolveStyleOptions([], [{ group_key: 'sleeves', hidden: true }]).every((g) => !g.hidden)).toBe(true);
   });
 });
