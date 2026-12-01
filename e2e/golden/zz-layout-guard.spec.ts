@@ -2,6 +2,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { signIn } from './helpers';
+import { db } from './db';
+import { SHOP } from './fixtures';
 
 /**
  * The layout guard (seen-ui-responsive-alignment-audit-task.md, phase 0):
@@ -50,6 +52,15 @@ const SCREENS: Array<{ name: string; url: string; open?: (p: Page) => Promise<un
   { name: 'settings-measurements', url: '/settings?tab=measurements' },
   { name: 'modal-new-style-option', url: '/settings?tab=measurements', open: (p) => p.getByRole('button', { name: 'إضافة خيار' }).first().click() },
   { name: 'modal-new-measurement', url: '/settings?tab=measurements', open: (p) => p.getByRole('button', { name: 'مقاس جديد', exact: true }).first().click() },
+  // seen-referral-program-fix-unify-task.md, phase 5: the partner's sign-up (a
+  // shop owner signed in still sees it) and the transfer request (it opens at
+  // a balance of the minimum: set here, the guard runs last).
+  { name: 'partner-login', url: '/partner/login', open: (p) => p.getByRole('button', { name: 'إنشاء حساب جديد' }).click() },
+  { name: 'modal-withdraw', url: '/referral', open: async (p) => {
+    await db().from('referral_wallets').upsert({ tenant_id: SHOP.tenantId, balance: 1000, total_earned: 1000 });
+    await p.reload();
+    await p.getByRole('button', { name: /اطلب تحويل المبلغ/ }).click();
+  } },
 ];
 
 /** Runs in the page: the measurements (appendix A of the task, and the rest of phase 0). */
