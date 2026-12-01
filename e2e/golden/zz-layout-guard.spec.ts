@@ -45,6 +45,11 @@ const SCREENS: Array<{ name: string; url: string; open?: (p: Page) => Promise<un
   { name: 'modal-add-customer', url: '/customers', open: (p) => p.getByRole('button', { name: 'إضافة عميل جديد' }).first().click() },
   { name: 'modal-add-supplier', url: '/suppliers', open: (p) => p.getByRole('button', { name: /إضافة مورد/ }).first().click() },
   { name: 'modal-add-staff', url: '/settings?tab=staff', open: (p) => p.getByRole('button', { name: 'إضافة موظف' }).first().click() },
+  // seen-measurement-templates-task.md, phase 7: the new screens -- the measurement templates and
+  // tailoring options, the shop-option window, and the views tablist in the customer form.
+  { name: 'settings-measurements', url: '/settings?tab=measurements' },
+  { name: 'modal-new-style-option', url: '/settings?tab=measurements', open: (p) => p.getByRole('button', { name: 'إضافة خيار' }).first().click() },
+  { name: 'modal-new-measurement', url: '/settings?tab=measurements', open: (p) => p.getByRole('button', { name: 'مقاس جديد', exact: true }).first().click() },
 ];
 
 /** Runs in the page: the measurements (appendix A of the task, and the rest of phase 0). */
@@ -95,12 +100,16 @@ function measure(width: number) {
   }
 
   const ctrls = [...root.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]),select,[role=combobox],[data-field-control]')].filter(vis);
-  const rows: Array<{ t: number; b: number; items: Array<{ r: DOMRect; e: Element }> }> = [];
+  // A row is the fields at one height in the same column: side-by-side
+  // columns marked data-layout-column (a list beside its preview) each keep
+  // their own rows, every field still checked against its neighbours.
+  const rows: Array<{ t: number; b: number; col: Element | null; items: Array<{ r: DOMRect; e: Element }> }> = [];
   for (const c of ctrls) {
     const r = c.getBoundingClientRect();
-    const row = rows.find((g) => r.top < g.b && r.bottom > g.t);
+    const col = c.closest('[data-layout-column]');
+    const row = rows.find((g) => g.col === col && r.top < g.b && r.bottom > g.t);
     if (row) { row.items.push({ r, e: c }); row.t = Math.min(row.t, r.top); row.b = Math.max(row.b, r.bottom); }
-    else rows.push({ t: r.top, b: r.bottom, items: [{ r, e: c }] });
+    else rows.push({ t: r.top, b: r.bottom, col, items: [{ r, e: c }] });
   }
   for (const g of rows.filter((x) => x.items.length > 1)) {
     const tops = g.items.map((i) => i.r.top);

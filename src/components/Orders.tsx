@@ -14,7 +14,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { fuzzyIncludes } from '../utils/fuzzySearch';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useMeasurementUnit } from '../hooks/useMeasurementUnit';
-import { formatMeasurement, measurementText, unitLabelKey } from '../utils/measurementUnits';
+import { measurementText, unitLabelKey } from '../utils/measurementUnits';
 import { measurementRows, measurementSetFor } from '../constants/measurementFields';
 import { orderItemRowToLine, cuttingFabricLines, isFabricDeductionDue, isFabricReviewOffered, type CuttingFabricLine } from '../utils/tailoringOrder';
 import CuttingFabricDialog from './CuttingFabricDialog';
@@ -32,7 +32,7 @@ import { useRealtimeSync } from '../hooks/useRealtimeSync';
 import { decodeOrderRow, encodeOrderRow } from '../utils/orderHistoryHelper';
 import { getOpenShiftId } from '../utils/shiftHelper';
 import { useRouter, useRefreshCounter } from '../hooks/useRouter';
-import { Plus, ShoppingBag, CheckCircle2, Clock, Printer, ClipboardList, QrCode, Share2, MessageSquare, CreditCard, User, X, History, Scissors, CheckSquare, Package, Truck, MoreHorizontal, Info, Filter, Zap, Ruler, ChevronLeft, Shield, FileSpreadsheet, FileText, Phone } from 'lucide-react';
+import { Plus, ShoppingBag, CheckCircle2, Clock, Printer, ClipboardList, QrCode, Share2, MessageSquare, CreditCard, User, X, History, Scissors, CheckSquare, Package, Truck, MoreHorizontal, Info, Filter, ChevronLeft, Shield, FileSpreadsheet, FileText, Phone } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase/client';
 import { resolveTaxSettings } from '../utils/taxSettings';
@@ -86,6 +86,8 @@ import OrdersList from './orders/OrdersList';
 import OrdersFilters from './orders/OrdersFilters';
 import OrderSummaryFallback from './orders/OrderSummaryFallback';
 import InvoiceViewModal from './orders/InvoiceViewModal';
+import OrderLineTailoring from './orders/OrderLineTailoring';
+import OrderMeasurementsSection from './orders/OrderMeasurementsSection';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -266,7 +268,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     const unitLabel = t(unitLabelKey(measurementUnit));
     return measurementRows(orderMeasurements(order), false, (capabilities.body_measurements === 'womens' ? 'womens' : 'thobe')).map((row) => ({
       key: row.key,
-      label: t(row.labelKey),
+      label: row.label ?? t(row.labelKey),
       value: row.value > 0 ? measurementText(row.value, measurementUnit, unitLabel) : '-',
       note: row.note,
     }));
@@ -1707,26 +1709,13 @@ export default function Orders({ tenantId }: { tenantId: string }) {
 
             {/* Customer Measurements -- only for an activity that takes them (Phase 4). */}
             {measurementSetFor(capabilities.body_measurements).length > 0 && canSeeMeasurements(capabilities.body_measurements, hasPermission) && orderMeasurements(order) && (
-              <section className="space-y-4">
-                <h3 className="text-sm font-black text-content-muted uppercase flex items-center gap-2">
-                  <Ruler size={14} />
-                  {t('orders.customer_measurements')}
-                </h3>
-                <div className="bg-brand/5 p-6 rounded-3xl border border-brand/10">
-                  <div className="grid grid-cols-3 gap-4">
-                    {measurementRows(orderMeasurements(order), false, (capabilities.body_measurements === 'womens' ? 'womens' : 'thobe')).map((row) => ({ label: t(row.labelKey), value: row.value, note: row.note })).map((m, i) => {
-                      const displayValue = typeof m.value === 'number' ? formatMeasurement(m.value, measurementUnit) : m.value;
-                      return (
-                        <div key={i} className="text-center">
-                          <span className="block text-sm text-content-muted font-bold mb-1">{m.label}</span>
-                          <span className="text-lg font-black text-brand"><bdi dir="ltr" className="tabular-nums">{displayValue || '-'}</bdi> <span className="text-sm text-content-muted font-bold">{t(unitLabelKey(measurementUnit))}</span></span>
-                          {m.note && <span className="block mt-0.5 text-sm text-content-muted break-words">{m.note}</span>}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </section>
+              <OrderMeasurementsSection
+                t={t}
+                orderMeasurements={orderMeasurements}
+                order={order}
+                capabilities={capabilities}
+                measurementUnit={measurementUnit}
+              />
             )}
 
             {/* Items */}
@@ -1758,20 +1747,10 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                     {/* Fabric / additions / embroidery: the tailoring block, hidden
                         for a vertical that uses no fabric (Phase 3). */}
                     {capabilities.fabric_consumption && (
-                    <div className="grid grid-cols-1 gap-2 text-sm text-content-muted font-bold relative z-10">
-                      <div className="flex items-center gap-2">
-                        <div className="w-1.5 h-1.5 rounded-full bg-brand/30" />
-                        <span>{t('orders.fabric')}: <span className="text-content">{item.fabric === 'custom' ? t('orders.external_fabric') : (item.fabric || t('orders.not_specified'))}</span></span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-1.5 h-1.5 rounded-full bg-brand/30" />
-                        <span>{t('orders.additions')}: <span className="text-content">{item.additions || t('orders.none')}</span></span>
-                      </div>
-                      <div className="flex items-center gap-2 text-brand">
-                        <Zap size={12} />
-                        <span>{t('orders.embroidery')}: <span className="font-black">{item.embroidery || t('orders.none')}</span></span>
-                      </div>
-                    </div>
+                    <OrderLineTailoring
+                      t={t}
+                      item={item}
+                    />
                     )}
                     {/* The vertical's own specs of the line (wood type, dimensions,
                         logo placement...) -- saved by the order form, shown here

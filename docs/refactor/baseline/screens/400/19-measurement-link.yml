@@ -1,0 +1,93 @@
+- group "Language / اللغة / زبان":
+  - button "العربية" [pressed]
+  - button "English"
+  - button "اردو"
+- text: سِين مقاساتك
+- heading "محل الاختبار الآلي" [level=2]
+- paragraph: عميل الاختبار
+- heading "نوع الياقة" [level=3]
+- button "كلاسيك" [pressed]
+- button "صيني"
+- heading "نوع الكبك" [level=3]
+- button "مربع"
+- button "دائري"
+- heading "نوع الجيب" [level=3]
+- button "مخفي" [pressed]
+- button "ظاهر"
+- heading "تصميم الصدر" [level=3]
+- button "سادة"
+- button "كسرات"
+- heading "تصميم الكتف" [level=3]
+- button "سادة"
+- button "حشوة"
+- button "دبل"
+- heading "نوع التفصيل" [level=3]
+- button "سعودي" [pressed]
+- button "كويتي"
+- button "عماني"
+- button "إماراتي"
+- heading "نوع الحشو (الياقة)" [level=3]
+- button "قاسي" [pressed]
+- button "لين"
+- heading "نوع الإغلاق" [level=3]
+- button "أزرار" [pressed]
+- button "سحاب"
+- heading "ظهور الإغلاق" [level=3]
+- button "ظاهر"
+- button "مخفي"
+- heading "مُحدد المقاسات البصري" [level=2]
+- paragraph: أدخل المقاسات بدقة للمراجعة الفورية
+- button
+- button "وضع التعليمات"
+- img:
+  - button "الكتف"
+  - button "وسع الرقبة سادة"
+  - button "وسع الصدر"
+  - button "وسع الوسط"
+  - button "وسع أسفل"
+  - button "كفة أسفل"
+  - button "طول الكم سادة"
+  - button "المفصل"
+  - button "طول الكبك"
+  - button "عرض الكبك"
+  - button "وسط الكم"
+  - button "وسع اليد"
+  - button "الطول"
+- link "Powered By Seen":
+  - /url: "#"
+- text: الطول
+- textbox "الطول":
+  - /placeholder: —
+  - text: "57"
+- text: إنش الكتف
+- textbox "الكتف":
+  - /placeholder: —
+  - text: "18"
+- text: إنش طول الكم سادة
+- textbox "طول الكم سادة":
+  - /placeholder: —
+  - text: 24 ½
+- text: إنش وسع الصدر
+- textbox "وسع الصدر":
+  - /placeholder: —
+  - text: "41"
+- text: إنش وسع الرقبة سادة
+- textbox "وسع الرقبة سادة":
+  - /placeholder: —
+  - text: 15 ¾
+- text: إنش وسع اليد
+- textbox "وسع اليد":
+  - /placeholder: —
+- text: إنش وسط الكم
+- textbox "وسط الكم":
+  - /placeholder: —
+- text: إنش طول الكبك
+- textbox "طول الكبك":
+  - /placeholder: —
+- text: إنش وسع أسفل
+- textbox "وسع أسفل":
+  - /placeholder: —
+- text: إنش
+- button "مقاسات متقدمة 7"
+- button "حفظ المقاسات"
+- text: مدعوم بنظام «سين» لإدارة محلات التفصيل

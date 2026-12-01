@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatSaudiPhone } from '../utils/phoneUtils';
-import { Store, MapPin, Globe, Bell, Shield, CreditCard, MessageSquare, CheckCircle2, AlertCircle, AlertTriangle, ChevronRight, ExternalLink, Zap, X as CloseIcon, Database, Trash2, ShieldCheck, Palette, FileText, Layout, Printer, Hash, Search } from 'lucide-react';
+import { Store, MapPin, Globe, Bell, Shield, CreditCard, MessageSquare, CheckCircle2, AlertCircle, AlertTriangle, ChevronRight, ExternalLink, Zap, X as CloseIcon, Database, ShieldCheck, Palette, FileText, Layout, Printer, Hash, Search, Ruler } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { resolveTaxSettings } from '../utils/taxSettings';
 import { handleError, OperationType } from '../lib/appErrors';
@@ -49,14 +49,16 @@ import SettingsNotificationsTab from './settings/tabs/SettingsNotificationsTab';
 import SettingsTaxTab from './settings/tabs/SettingsTaxTab';
 import SettingsAppearanceTab from './settings/tabs/SettingsAppearanceTab';
 import SettingsProfileTab from './settings/tabs/SettingsProfileTab';
+import SettingsDataTab from './settings/tabs/SettingsDataTab';
+import { TabType } from './settings/settingsTabType';
+import SettingsTabBar from './settings/SettingsTabBar';
+import MeasurementTemplatesSetting from './settings/MeasurementTemplatesSetting'; import StyleOptionsSetting from './settings/StyleOptionsSetting';
 // P6 (SECURITY-11): the owner sees every support session in the shop.
 const TenantSupportHistory = React.lazy(() => import('./TenantSupportHistory'));
 
 interface SettingsProps {
   tenantId: string;
 }
-
-type TabType = 'profile' | 'appearance' | 'invoice' | 'printer' | 'tax' | 'zatca' | 'categories' | 'branches' | 'staff' | 'whatsapp' | 'billing' | 'notifications' | 'data';
 
 interface SettingsData {
   name: string;
@@ -551,6 +553,7 @@ export default function Settings({ tenantId }: SettingsProps) {
     { id: 'tax', label: t('settings_page.tabs.tax', 'الإعدادات الضريبية'), icon: FileText, visible: hasPermission('settings.tax'), group: 'business' },
     { id: 'zatca', label: t('settings_page.tabs.zatca', 'ربط زاتكا'), icon: ShieldCheck, visible: hasPermission('settings.tax'), group: 'business' },
     { id: 'categories', label: t('settings_page.tabs.categories', 'فئات المخزون والموردين'), icon: Hash, visible: canEdit, group: 'business' },
+    { id: 'measurements', label: t('settings_page.tabs.measurements', 'قوالب المقاسات'), icon: Ruler, visible: !!verticalCapabilities.body_measurements, group: 'business' },
     { id: 'branches', label: t('settings_page.tabs.branches', 'الفروع والمواقع'), icon: MapPin, visible: hasPermission('branches.manage'), group: 'business' },
     
     { id: 'appearance', label: t('settings_page.tabs.appearance', 'المظهر والسمات'), icon: Palette, visible: true, group: 'system' },
@@ -602,36 +605,13 @@ export default function Settings({ tenantId }: SettingsProps) {
       </div>
 
       {/* Horizontal Scrollable Tabs Selector */}
-      <div className="relative hidden main-900:block">
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-surface to-transparent z-10" />
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-surface to-transparent z-10" />
-        <div ref={tabsContainerRef} className="flex gap-2 overflow-x-auto pb-3 pt-1 scrollbar-none">
-        {TABS.filter(tab => tab.visible).map(tab => {
-          const TabIcon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              aria-current={isActive ? 'page' : undefined}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-black whitespace-nowrap transition-all duration-300 border shrink-0 cursor-pointer",
-                isActive
-                  ? cn(
-                      "bg-brand text-white border-brand shadow-md shadow-brand/15",
-                      highlightActiveTab && "ring-4 ring-brand/40 scale-105 shadow-xl bg-brand/90"
-                    )
-                  : "bg-surface text-content-muted border-border hover:bg-surface-muted hover:text-content"
-              )}
-            >
-              <TabIcon size={16} />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-        </div>
-      </div>
+      <SettingsTabBar
+        tabsContainerRef={tabsContainerRef}
+        TABS={TABS}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        highlightActiveTab={highlightActiveTab}
+      />
 
       <div className="w-full">
         {/* Main Content Area */}
@@ -725,6 +705,7 @@ export default function Settings({ tenantId }: SettingsProps) {
               {activeTab === 'categories' && canEdit && (
                 <CategoriesSettings tenantId={tenantId} />
               )}
+              {activeTab === 'measurements' && <><MeasurementTemplatesSetting tenantId={tenantId} canEdit={canEdit} /><StyleOptionsSetting tenantId={tenantId} canEdit={canEdit} /></>}
 
               {activeTab === 'printer' && (
                 <PrinterSettings />
@@ -757,61 +738,13 @@ export default function Settings({ tenantId }: SettingsProps) {
                 </React.Suspense>
               )}
               {activeTab === 'data' && (currentStaff?.role === 'owner' || currentStaff?.role === 'super_admin') && (
-                <div className="bg-surface p-5 main-640:p-8 main-720:p-10 rounded-2xl border border-border shadow-xl shadow-brand/5 space-y-6 main-720:space-y-10 w-full">
-                   <div className={cn("flex flex-col main-640:flex-row items-center main-640:items-start gap-4 border-b border-border pb-6 main-640:pb-8 text-center", isRtl ? "main-640:text-right" : "main-640:text-left")}>
-                      <div className="p-4 bg-[var(--seen-danger-bg)] text-danger rounded-2xl shadow-inner">
-                        <Database size={32} />
-                      </div>
-                      <div>
-                        <h3 className="text-2xl font-black text-content">{t('settings_page.data.title', 'إدارة البيانات وسرية المعلومات')}</h3>
-                        <p className="text-sm text-content-muted font-medium mt-1 uppercase">{t('settings_page.data.subtitle', 'التحكم في سجلات النظام والبيانات المؤرشفة')}</p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-6 main-720:space-y-8 w-full">
-                      <div className={cn("p-5 main-640:p-10 bg-danger/5 rounded-2xl border-2 border-dashed border-danger/20 space-y-6", isRtl ? "text-right" : "text-left")}>
-                        <div className={cn("flex flex-col main-640:flex-row items-center gap-4 text-danger text-center", isRtl ? "main-640:text-right" : "main-640:text-left")}>
-                          <div className="p-3 bg-danger text-white rounded-2xl shadow-lg shadow-danger/20">
-                            <AlertCircle size={28} />
-                          </div>
-                          <h4 className="text-lg main-640:text-2xl font-black">{t('settings_page.data.critical_zone', 'المنطقة الخطرة (Critical Zone)')}</h4>
-                        </div>
-                        <p className={cn("text-sm main-640:text-base text-danger/80 font-bold leading-relaxed max-w-2xl text-center", isRtl ? "main-640:text-right" : "main-640:text-left")}>
-                          {t('settings_page.data.critical_desc', 'حذف البيانات التجريبية سيمسح جميع السجلات التي تم تمييزها كـ "بيانات اختبار". هذا الإجراء مفيد جداً قبل الانتقال لبيئة التشغيل الفعلية (Go-Live) لتصفير عداد الطلبات والعملاء الوهميين.')}
-                        </p>
-                        <div className="pt-2 flex justify-center main-640:justify-start">
-                          <button
-                            onClick={() => setShowResetConfirm(true)}
-                            disabled={isDeletingTestData}
-                            className="flex items-center justify-center gap-2 main-640:gap-3 bg-danger text-white w-full main-640:w-auto px-5 main-640:px-6 py-3.5 main-640:py-4 rounded-xl font-black hover:bg-danger/90 transition-all shadow-xl shadow-danger/20 disabled:opacity-50 hover:scale-[1.02] active:scale-[0.98]"
-                          >
-                            {isDeletingTestData ? (
-                              <div className="w-5 h-5 main-640:w-6 main-640:h-6 border-4 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
-                            ) : (
-                              <Trash2 size={20} className="shrink-0" />
-                            )}
-                            <span className="text-sm main-640:text-lg">{t('settings_page.data.reset_system', 'تصفير النظام وحذف البيانات التجريبية')}</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={() => setShowAuditModal(true)}
-                        className={cn(
-                          "w-full flex items-center gap-5 p-5 main-640:p-8 bg-surface rounded-2xl border-2 border-border border-dashed hover:border-success/40 hover:bg-success/5 transition-all group cursor-pointer",
-                          isRtl ? "text-right" : "text-left"
-                        )}
-                      >
-                        <div className="p-4 bg-surface-muted rounded-2xl shrink-0 group-hover:scale-110 transition-transform">
-                          <FileText size={28} className="text-success" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-black text-content">{t('settings_page.data.audit_title', 'سجلات تدقيق العمليات (Audit)')}</p>
-                          <p className="text-sm text-content-muted font-bold mt-1">{t('settings_page.data.audit_desc', 'اضغط لفتح وعرض سجلات الموظفين والعمليات الحساسة')}</p>
-                        </div>
-                      </button>
-                    </div>
-                </div>
+                <SettingsDataTab
+                  isRtl={isRtl}
+                  t={t}
+                  setShowResetConfirm={setShowResetConfirm}
+                  isDeletingTestData={isDeletingTestData}
+                  setShowAuditModal={setShowAuditModal}
+                />
               )}
             </motion.div>
           </AnimatePresence>

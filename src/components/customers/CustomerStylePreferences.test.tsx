@@ -26,3 +26,10 @@ test('nothing saved reads "not specified", never an invented default', () => {
   render(<CustomerStylePreferences measurements={{}} />);
   expect(screen.getAllByText(ar.orders.not_specified)).toHaveLength(4);
 });
+
+// seen-measurement-templates-task.md, phase 5: the new «طقطق» and the shop's own options by name.
+test('snaps by its name, an old value by itself', () => {
+  render(<CustomerStylePreferences measurements={{ closureType: 'snaps', cuttingType: 'oldcut' }} />);
+  expect(screen.getByText(ar.measurements.style.closureType.snaps)).toBeTruthy();
+  expect(screen.getByText('oldcut')).toBeTruthy();
+});

@@ -2204,7 +2204,73 @@
     "womens_figure": "رسم المقاسات النسائية",
     "womens_advanced": "مقاسات متقدمة",
     "womens_hide_advanced": "إخفاء المقاسات المتقدمة",
-    "field_note_placeholder_short": "ملاحظة"
+    "field_note_placeholder_short": "ملاحظة",
+    "views_label": "طريقة إدخال المقاسات",
+    "view_data": "بيانات",
+    "view_figure": "رسومي",
+    "view_data_drawing": "بيانات ورسم",
+    "figure_prev": "المقاس السابق",
+    "figure_next": "المقاس التالي",
+    "figure_extra": "مقاسات إضافية",
+    "library": {
+      "shoulderDropRight": "نزول الكتف يمين",
+      "shoulderDropLeft": "نزول الكتف يسار",
+      "fullChest": "الصدر كامل",
+      "armhole": "فتحة الإبط",
+      "backLength": "طول خلف",
+      "takaleesLength": "طول التكاليس",
+      "takaleesWidth": "عرض التكاليس",
+      "neckFront": "الرقبة أمام",
+      "neckBack": "الرقبة خلف",
+      "neckOpening": "فتحة الرقبة",
+      "pocketDrop": "نزول الجيب",
+      "pocketWidth": "عرض الجيب",
+      "pocketLength": "طول الجيب",
+      "jabzorLength": "طول الجبزور",
+      "jabzorWidth": "عرض الجبزور"
+    },
+    "required_missing": "أدخل المقاسات الإلزامية أولاً: {{names}}",
+    "style": {
+      "collarType": {
+        "mandarin2": "صيني حبتين"
+      },
+      "collarTip": {
+        "square": "مربع",
+        "round": "مدوّر",
+        "angled": "مائل"
+      },
+      "pocketShape": {
+        "pointed": "مدبب",
+        "square": "مربع",
+        "round": "مدوّر",
+        "flap": "بغطاء"
+      },
+      "pocketType": {
+        "none": "بدون جيب"
+      },
+      "cuffStyle": {
+        "plain": "سادة بدون كبك",
+        "button": "كبك زر",
+        "cufflink": "كبك أزرار (كفلنك)"
+      },
+      "cuffType": {
+        "angled": "مائل"
+      },
+      "jabzorShape": {
+        "pointed": "مدبب",
+        "square": "مربع",
+        "round": "مدوّر"
+      },
+      "closureType": {
+        "snaps": "طقطق"
+      }
+    },
+    "style_group": {
+      "collarTip": "طرف الرقبة",
+      "pocketShape": "شكل الجيب",
+      "cuffStyle": "الكبك",
+      "jabzorShape": "شكل الجبزور"
+    }
   },
   "onboarding": {
     "categories": {
@@ -5552,7 +5618,8 @@
       "staff": "طاقم الموظفين",
       "tax": "الإعدادات الضريبية",
       "whatsapp": "تكامل واتساب",
-      "zatca": "ربط زاتكا"
+      "zatca": "ربط زاتكا",
+      "measurements": "قوالب المقاسات"
     },
     "tax": {
       "calculation_method": "طريقة احتساب ضريبة الأصناف المخصصة",
@@ -5688,6 +5755,66 @@
       "saved": "تم حفظ الخطوة",
       "cm": "سم",
       "m": "م"
+    },
+    "measurement_templates": {
+      "none": "نشاط محلك ما يستخدم مقاسات جسم.",
+      "list_title": "المقاسات وترتيبها",
+      "list_help": "الترتيب هنا هو ترتيب الإدخال في الطرق الثلاث. اسحب الصف، أو استخدم السهمين.",
+      "moved": "نُقل «{{name}}» إلى الموضع {{place}}",
+      "from_library": "من المكتبة",
+      "own": "خاص بالمحل",
+      "move_up": "انقل «{{name}}» لأعلى",
+      "move_down": "انقل «{{name}}» لأسفل",
+      "shown": "يظهر",
+      "required": "إلزامي",
+      "customer_visible": "يظهر للعميل",
+      "tier": "النوع",
+      "basic": "أساسي",
+      "advanced": "متقدم",
+      "column": "العمود",
+      "column_start": "الأول",
+      "column_end": "الثاني",
+      "remove": "احذف",
+      "library_title": "أضف من المكتبة",
+      "new": "مقاس جديد",
+      "new_title": "مقاس جديد للمحل",
+      "name_ar": "الاسم بالعربي",
+      "name_en": "الاسم بالإنجليزي",
+      "name_ur": "الاسم بالأوردو",
+      "max_cm": "الحد الأعلى (سم)",
+      "add": "أضف",
+      "name_required": "اكتب اسم المقاس بالعربي.",
+      "limit": "وصلت للحد: 20 مقاساً خاصاً بالمحل.",
+      "preview": "معاينة",
+      "views_title": "طرق الإدخال",
+      "default_view": "الطريقة الافتراضية",
+      "sheet_language": "اللغة الثانية في ورقة المقاسات",
+      "save": "احفظ القالب",
+      "saved": "تم حفظ قالب المقاسات.",
+      "reset": "رجّع الافتراضي",
+      "reset_confirm": "ترجع قائمة المقاسات كما كانت؟ مقاسات العملاء المحفوظة ما تتغير.",
+      "reset_done": "رجعت القائمة الافتراضية."
+    },
+    "style_options": {
+      "title": "خيارات التفصيل",
+      "description": "رتّب خيارات الياقة والكبك والجيب وغيرها كما تعرضها لعملائك، أخفِ ما لا تقدّمه، وأضف خياراتك بصورة. المخفي يبقى اسمه ظاهراً في الطلبات القديمة.",
+      "group": "المجموعة",
+      "up": "تقديم «{{name}}»",
+      "down": "تأخير «{{name}}»",
+      "hide": "إخفاء «{{name}}»",
+      "show": "إظهار «{{name}}»",
+      "hidden": "مخفي",
+      "own": "من خيارات المحل",
+      "add": "إضافة خيار",
+      "new_title": "خيار جديد: {{name}}",
+      "picture": "صورة الخيار (اختيارية)",
+      "picture_hint": "PNG أو JPG أو WebP. بدون صورة يظهر الخيار باسمه.",
+      "picture_failed": "تعذّر رفع الصورة. جرّب صورة أخرى أو أضف الخيار بدون صورة.",
+      "save_failed": "تعذّر حفظ التغيير. حاول مرة أخرى.",
+      "enum_note": "هذه المجموعة خياراتها ثابتة في النظام: يمكنك ترتيبها وإخفاؤها فقط.",
+      "error_name_required": "اكتب اسم الخيار بالعربية.",
+      "error_limit": "وصلت الحد: {{count}} خياراً لكل مجموعة.",
+      "error_enum_group": "هذه المجموعة لا تقبل خيارات المحل."
     }
   },
   "shift_closing": {
@@ -6545,5 +6672,22 @@
     },
     "change_sent": "وصل طلب التعديل. المحل بيرسل لك التصميم المعدّل.",
     "approved": "اعتمده {{name}}. شكراً لك، المحل يبدأ الإنتاج."
+  },
+  "measurement_sheet": {
+    "title": "ورقة المقاسات",
+    "customer": "العميل",
+    "order": "رقم الطلب",
+    "date": "التاريخ",
+    "unit": "وحدة القياس",
+    "notes": "ملاحظات",
+    "options": "خيارات التفصيل",
+    "extra": "مقاسات إضافية",
+    "file_prefix": "مقاسات",
+    "button": "ورقة المقاسات",
+    "download": "تحميل PDF",
+    "print": "طباعة",
+    "blank_button": "ورقة مقاسات فاضية",
+    "preparing": "جاري تجهيز الورقة…",
+    "failed": "تعذّر تجهيز ورقة المقاسات. حاول مرة أخرى."
   }
 }

@@ -23,6 +23,13 @@ BEGIN
   IF jsonb_typeof(v_c.measurements -> 'fieldNotes') = 'object' THEN
     v_new := v_new || jsonb_build_object('fieldNotes', v_c.measurements -> 'fieldNotes');
   END IF;
+  -- seen-measurement-templates-task.md: the link shows only the shop's
+  -- measurements marked for the customer; the others stored in `custom` stay.
+  IF jsonb_typeof(v_c.measurements -> 'custom') = 'object' THEN
+    v_new := v_new || jsonb_build_object('custom',
+      (v_c.measurements -> 'custom')
+      || CASE WHEN jsonb_typeof(v_new -> 'custom') = 'object' THEN v_new -> 'custom' ELSE '{}'::jsonb END);
+  END IF;
   INSERT INTO public.customer_measurement_changes (tenant_id, customer_id, previous, new)
   VALUES (v_c.tenant_id, v_c.id, v_c.measurements, v_new);
   UPDATE public.customers SET measurements = v_new WHERE id = v_c.id;

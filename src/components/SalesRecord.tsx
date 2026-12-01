@@ -533,7 +533,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                 // snapshot); shown when the shop's layout prints measurements.
                 measurements: item.type === 'custom' && item.measurements
                   ? measurementRows(item.measurements, false, capabilities.body_measurements === 'womens' ? 'womens' : 'thobe').filter((row) => row.value > 0).map((row) => ({
-                      label: t(row.labelKey),
+                      label: row.label ?? t(row.labelKey),
                       value: measurementText(row.value, measurementUnit, t(unitLabelKey(measurementUnit))),
                     }))
                   : undefined,

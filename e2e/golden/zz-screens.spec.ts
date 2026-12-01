@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { test, type Page } from '@playwright/test';
 import { db } from './db';
@@ -19,6 +20,13 @@ const WIDTHS = [400, 820, 1280, 1700] as const;
 const HEIGHT: Record<number, number> = { 400: 860, 820: 1180, 1280: 800, 1700: 950 };
 const ORDER_ID = '0e000000-0000-4000-8000-0000000000d1';
 const TRACK = '0e000000-0000-4000-8000-0000000000e1';
+// The customer's own measurements link (seen-measurement-templates-task.md, phase 0):
+// stored as the server stores it -- a digest of the token (routes/public.ts).
+const MLINK = '0e000000-0000-4000-8000-0000000000f1';
+const tokenDigest = (token: string) => {
+  const hex = createHash('sha256').update(token.toLowerCase()).digest('hex').slice(0, 32);
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+};
 
 test.beforeAll(async () => {
   const sb = db();
@@ -32,6 +40,7 @@ test.beforeAll(async () => {
     status: 'sewing', status_key: 'sewing', kind: 'tailoring', tracking_token: TRACK, branch_id: SHOP.branchId,
   });
   if (orderError) console.log(`[screens] order seed: ${orderError.message}`);
+  await sb.from('customers').update({ measurements_token: tokenDigest(MLINK), measurements_token_expires_at: new Date(Date.now() + 6 * 86400000).toISOString() }).eq('id', CUSTOMER.id);
   // No PINs here: with one, an email sign-in lands on the PIN screen (golden path 10 covers it).
   await sb.from('staff').update({ pin_hash: null }).in('id', [STAFF.owner.staffId, STAFF.cashier.staffId]);
 });
@@ -101,6 +110,7 @@ for (const width of WIDTHS) {
       if (await open.isVisible().catch(() => false)) await open.click();
     });
     await shot(page, width, '18-tracking', () => go(page, `/track/${TRACK}`));
+    await shot(page, width, '19-measurement-link', () => go(page, `/measurements/${MLINK}`));
     if (width === 1280) {
       // For golden paths 7-10: returns, closing a shift, the lock/PIN screen.
       await shot(page, width, '21-returns', async () => {

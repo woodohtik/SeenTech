@@ -1,0 +1,74 @@
+// @vitest-environment jsdom
+import React from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import VisualMeasurements from './VisualMeasurements';
+import { STYLE_GROUPS, type StyleOptionRow } from '../constants/styleOptions';
+import { hasStyleDrawing } from './measurements/styleDrawings';
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'ar', dir: () => 'rtl' } }),
+}));
+
+// seen-measurement-templates-task.md, phase 5: the options from data, each
+// with its drawing; the shop's own with its picture; an old value by name.
+afterEach(cleanup);
+
+const row = (over: Partial<StyleOptionRow> & Pick<StyleOptionRow, 'group_key' | 'option_key' | 'kind'>): StyleOptionRow => ({
+  label_ar: null, label_en: null, label_ur: null, image_url: null, sort: 0, hidden: false, ...over,
+});
+
+const group = (labelKey: string) => screen.getByRole('group', { name: labelKey });
+
+describe('VisualMeasurements', () => {
+  it('every built-in option has its drawing', () => {
+    const missing = STYLE_GROUPS.flatMap((g) => g.options.filter((o) => !hasStyleDrawing(g.key, o.id)).map((o) => `${g.key}.${o.id}`));
+    expect(missing).toEqual([]);
+  });
+
+  it('shows every group of the table, a choice calls onChange with its id', () => {
+    const onChange = vi.fn();
+    render(<VisualMeasurements values={{ collarType: 'classic' }} onChange={onChange} styleRows={[]} />);
+    expect(screen.getAllByRole('group')).toHaveLength(STYLE_GROUPS.length);
+    expect(screen.getByRole('button', { name: 'customers.visual_classic' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'measurements.style.closureType.snaps' }));
+    expect(onChange).toHaveBeenCalledWith('closureType', 'snaps');
+  });
+
+  it('the shop\'s own option with its picture; a hidden one is not offered', () => {
+    render(<VisualMeasurements values={{}} onChange={() => {}} styleRows={[
+      row({ group_key: 'collarType', option_key: 'mandarin2', kind: 'builtin', hidden: true }),
+      row({ group_key: 'collarType', option_key: 'c_ab12cd', kind: 'custom', label_ar: 'ياقة المحل', image_url: 'https://example.invalid/y.webp' }),
+    ]} />);
+    const collar = group('inventory.collar_type');
+    const mine = collar.querySelector('button[aria-label="ياقة المحل"]') ?? screen.getByRole('button', { name: 'ياقة المحل' });
+    expect(mine.querySelector('img')?.getAttribute('src')).toBe('https://example.invalid/y.webp');
+    expect(screen.queryByRole('button', { name: 'measurements.style.collarType.mandarin2' })).toBeNull();
+  });
+
+  it('a stored value no longer offered is still shown, chosen, by its name', () => {
+    render(<VisualMeasurements values={{ cuffType: 'oldcut' }} onChange={() => {}} styleRows={[]} />);
+    expect(screen.getByRole('button', { name: 'oldcut' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('read only: nothing can be chosen', () => {
+    const onChange = vi.fn();
+    render(<VisualMeasurements values={{}} onChange={onChange} readOnly styleRows={[]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'customers.visual_classic' }));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+it('a shop option without a picture shows by its name only, no drawing', () => {
+  render(<VisualMeasurements values={{}} onChange={() => {}} styleRows={[
+    { group_key: 'collarType', option_key: 'c_ab12cd', kind: 'custom', label_ar: 'ياقة المحل', label_en: null, label_ur: null, image_url: null, sort: 0, hidden: false },
+  ]} />);
+  const button = screen.getByRole('button', { name: 'ياقة المحل' });
+  expect(button.querySelector('svg, img')).toBeNull();
+});
+
+it('the old placeholder «plain» collar is not offered or pressed', () => {
+  render(<VisualMeasurements values={{ collarType: 'plain', pocketType: 'single' }} onChange={() => {}} styleRows={[]} />);
+  expect(screen.queryByRole('button', { name: 'plain' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'single' })).toBeNull();
+});

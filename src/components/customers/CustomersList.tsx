@@ -6,7 +6,7 @@ import { cn } from '../../lib/utils';
 import type { Customer } from '../../types';
 import type { TFunction } from 'i18next';
 import type { NavigateFunction } from 'react-router';
-import type { UseFormReset } from 'react-hook-form';
+import type { CustomerFormValues } from '../../lib/validations';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Customers.tsx. */
 interface CustomersListProps {
@@ -35,7 +35,7 @@ interface CustomersListProps {
   customers: Customer[];
   canCreate: boolean;
   setEditingCustomer: React.Dispatch<React.SetStateAction<Customer | null>>;
-  reset: UseFormReset<{ name: string; phone: string; email?: string | null | undefined; companyName?: string | null | undefined; trn?: string | null | undefined; isB2B?: boolean | undefined; priceLevel?: "wholesale" | "retail" | undefined; creditLimit?: unknown; contactName?: string | null | undefined; contactPhone?: string | null | undefined; deliveryAddresses?: string[] | undefined; paymentDepositPercent?: unknown; paymentDueDays?: unknown; address?: string | undefined; city?: string | undefined; latitude?: number | undefined; longitude?: number | undefined; measurements?: { fieldNotes?: unknown; collarType?: string | undefined; cuffType?: string | undefined; pocketType?: string | undefined; chestStyle?: string | undefined; shoulderStyle?: string | undefined; cuttingType?: string | undefined; collarPadding?: "hard" | "soft" | undefined; closureType?: "zipper" | "buttons" | undefined; closureVisibility?: "hidden" | "visible" | undefined; thobeMeasurements?: { collar?: unknown; chest?: unknown; shoulders?: unknown; sleeves?: unknown; length?: unknown; bottomWidth?: unknown; } | undefined; length?: number | undefined; shoulder?: number | undefined; chest?: number | undefined; waist?: number | undefined; hips?: number | undefined; sleeve?: number | undefined; neck?: number | undefined; handWidth?: number | undefined; midSleeveWidth?: number | undefined; cuffLength?: number | undefined; bottomWidth?: number | undefined; sleeveCuff?: number | undefined; sleeveTopWidth?: number | undefined; sleeveHem?: number | undefined; cuffWidth?: number | undefined; bottomHem?: number | undefined; neckFold?: number | undefined; underBust?: number | undefined; backLength?: number | undefined; backWidth?: number | undefined; bustPointLength?: number | undefined; sideLength?: number | undefined; frontWaistLength?: number | undefined; } | undefined; styles?: { neckShape?: string | undefined; sleeveStyle?: string | undefined; pocketType?: string | undefined; } | undefined; notes?: string | null | undefined; isTest?: boolean | undefined; }>;
+  reset: (values?: Partial<CustomerFormValues>) => void;
   setIsModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setSearch: React.Dispatch<React.SetStateAction<string>>;
   setFilter: React.Dispatch<React.SetStateAction<"all" | "measurements" | "recent" | "test" | "b2b" | "b2c">>;

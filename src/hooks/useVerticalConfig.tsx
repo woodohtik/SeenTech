@@ -31,6 +31,10 @@ import { setLengthCategories } from '../utils/itemUnits';
 import type {
   VerticalKey, ModuleKey, WorkflowStage, FieldSchema, InventoryCategoryConfig, VerticalCapabilities, Vertical,
 } from '../types/expansion';
+import { loadMeasurementTemplate, publishActiveTemplate } from '../lib/measurementTemplateLoad';
+import { clearActiveMeasurementTemplates } from '../constants/activeMeasurementTemplate';
+import { loadStyleOptions } from '../lib/styleOptionsLoad';
+import { setActiveStyleOptions } from '../constants/styleOptions';
 
 export interface VerticalConfigValue {
   vertical: VerticalKey;
@@ -47,6 +51,8 @@ export interface VerticalConfigValue {
   inventoryCategories: InventoryCategoryConfig[];
   /** ما زال الجلب الأول جارياً (لا تعتمد على القوائم أعلاه قبل أن تصبح false). */
   loading: boolean;
+  /** The shop these settings are for (null outside a shop): per-shop settings read by it (useMeasurementTemplate). */
+  tenantId?: string | null;
   /**
    * The shop's vertical is not men's tailoring and its settings could not be
    * loaded (no connection, nothing saved): do not create orders with defaults.
@@ -173,7 +179,25 @@ export function VerticalConfigProvider({
     setLengthCategories(state.inventoryCategories);
   }, [state.inventoryCategories]);
 
-  const value = useMemo(() => state, [state]);
+  // The shop's measurement template, for the plain display helpers -- the
+  // order's details, the work card, printing, export (seen-measurement-templates-task.md).
+  // Not loaded or failed: they show today's rows.
+  const bodyMeasurements = state.capabilities.body_measurements;
+  useEffect(() => {
+    clearActiveMeasurementTemplates();
+    setActiveStyleOptions([]);
+    if (!tenantId || tenantId === 'saas' || !bodyMeasurements) return;
+    const set = bodyMeasurements === 'womens' ? 'womens' : 'thobe';
+    let live = true;
+    loadMeasurementTemplate(tenantId, set)
+      .then((r) => { if (live) publishActiveTemplate(set, r.rows); })
+      .catch(() => { /* today's rows */ });
+    // ...and its tailoring options (phase 5), for the same displays.
+    loadStyleOptions(tenantId).catch(() => { /* the built-in options */ });
+    return () => { live = false; };
+  }, [tenantId, bodyMeasurements]);
+
+  const value = useMemo(() => ({ ...state, tenantId: tenantId && tenantId !== 'saas' ? tenantId : null }), [state, tenantId]);
 
   return (
     <VerticalConfigContext.Provider value={value}>

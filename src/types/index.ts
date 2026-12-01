@@ -1,49 +1,5 @@
 import type { FabricAttributes } from './fabricAttributes';
 
-export interface ThobeMeasurements {
-  collar: number;
-  chest: number;
-  shoulders: number;
-  sleeves: number;
-  length: number;
-  bottomWidth: number;
-}
-
-export interface Measurements {
-  length?: number;
-  shoulder?: number;
-  chest?: number;
-  waist?: number;
-  hips?: number;
-  sleeve?: number;
-  neck?: number;
-  bottomWidth?: number;
-  handWidth?: number;
-  midSleeveWidth?: number;
-  cuffLength?: number;
-  // Added with the approved fifteen-measurement list (constants/measurementFields.ts)
-  sleeveCuff?: number;
-  sleeveTopWidth?: number;
-  sleeveHem?: number;
-  cuffWidth?: number;
-  bottomHem?: number;
-  neckFold?: number;
-  /** A note per measurement, staff only (constants/measurementFields.ts FieldNotes). */
-  fieldNotes?: Partial<Record<string, string>>;
-  // Visual/Sector specific fields
-  collarType?: string; // الياقة
-  cuffType?: string;   // الكبك
-  pocketType?: string; // الجيب
-  chestStyle?: string; // الصدر
-  shoulderStyle?: string; // الكتف
-  cuttingType?: string; // نوع التفصيل (قصّة إقليمية)
-  collarPadding?: 'hard' | 'soft'; // الحشوة
-  thobeMeasurements?: ThobeMeasurements;
-  // New fields for customization
-  closureType?: 'zipper' | 'buttons'; // سحاب/أزرار
-  closureVisibility?: 'hidden' | 'visible'; // مخفي/ظاهر
-}
-
 export interface Styles {
   neckShape?: 'round' | 'v-neck' | 'square';
   sleeveStyle?: 'normal' | 'cuff' | 'wide';
@@ -206,6 +162,8 @@ export interface Shift {
 
 // P6 (CODEHEALTH-07): derived from the permissions matrix -- see src/shared/permissionKeys.ts.
 import type { PermissionKey } from '../shared/permissionKeys';
+import type { Measurements } from './measurements';
+export type { Measurements, ThobeMeasurements } from './measurements';
 export type { PermissionKey };
 
 export type PermissionsMap = Record<PermissionKey, boolean>;
@@ -521,7 +479,7 @@ export interface OrderItem {
   calculated_commission?: number;
   
   // Customization fields
-  closureType?: 'zipper' | 'buttons';
+  closureType?: 'zipper' | 'buttons' | 'snaps';
   closureVisibility?: 'hidden' | 'visible';
   collarType?: string;
   cuffType?: string;

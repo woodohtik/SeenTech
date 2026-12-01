@@ -19,6 +19,10 @@
  * server validator rejects them, so a hand-kept copy that falls behind either
  * erases saved measurements or blocks the customer link.
  */
+import { isCustomValueKey } from './measurementLibrary';
+import { activeMeasurementTemplate } from './activeMeasurementTemplate';
+import type { TemplateField } from './measurementTemplate';
+
 export type MeasurementKey =
   | 'length'
   | 'shoulder'
@@ -239,8 +243,13 @@ export const measurementLabelKey = (key: string, set: MeasurementSetKey = 'thobe
 export const measurementHintKey = (key: MeasurementKey): string => `measurements.part_hint.${key}`;
 
 export interface MeasurementRow {
-  key: MeasurementKey | LegacyMeasurementKey | WomensOnlyMeasurementKey;
+  /** A list key, or a shop template's own (seen-measurement-templates-task.md). */
+  key: string;
   labelKey: string;
+  /** The shop's own measurement's name (its Arabic one), when it has no i18n key: show it as is. */
+  label?: string;
+  /** Its names in each language (the printed sheet). */
+  labels?: { ar: string; en: string | null; ur: string | null };
   /** Stored value in cm. */
   value: number;
   /** The tailor's note on this measurement ('' when none). Staff only. */
@@ -252,8 +261,33 @@ export interface MeasurementRow {
  * and export. `includeEmpty` keeps the sixteen approved ones even when unset
  * (value 0); legacy values come last and only when present.
  */
-export function measurementRows(measurements: unknown, includeEmpty = false, set: MeasurementSetKey = 'thobe'): MeasurementRow[] {
+export function measurementRows(
+  measurements: unknown, includeEmpty = false, set: MeasurementSetKey = 'thobe',
+  template: readonly TemplateField[] | undefined = activeMeasurementTemplate(set),
+): MeasurementRow[] {
   const source = (measurements && typeof measurements === 'object' ? measurements : {}) as Record<string, unknown>;
+  // The shop's own list (seen-measurement-templates-task.md): its order, its
+  // library and own measurements (in measurements.custom), a hidden or
+  // removed one's stored value still shown. None: today's rows below.
+  if (template) {
+    const custom = (source.custom && typeof source.custom === 'object' ? source.custom : {}) as Record<string, unknown>;
+    const rows: MeasurementRow[] = [];
+    for (const f of template) {
+      const raw = Number(f.storage === 'custom' ? custom[f.key] : source[f.key]);
+      const value = Number.isFinite(raw) && raw > 0 ? raw : 0;
+      const note = fieldNoteOf(source, f.key as MeasurementKey);
+      if (value > 0 || note || (includeEmpty && f.slot > 0)) {
+        rows.push({ key: f.key, labelKey: f.labelKey ?? '', label: f.labels?.ar, labels: f.labels, value, note });
+      }
+    }
+    // A value the template does not list (the old hips): last, as before.
+    for (const key of LEGACY_MEASUREMENT_KEYS) {
+      if (template.some((f) => f.key === key)) continue;
+      const raw = Number(source[key]);
+      if (Number.isFinite(raw) && raw > 0) rows.push({ key, labelKey: measurementLabelKey(key, set), value: raw, note: fieldNoteOf(source, key) });
+    }
+    return rows;
+  }
   const rows: MeasurementRow[] = [];
   // A women's shop: its sixteen in slot order, with its labels. Otherwise the thobe's rows, unchanged.
   const keys: readonly string[] = set === 'womens' ? WOMENS_MEASUREMENT_FIELDS.map((f) => f.key) : THOBE_ROW_KEYS;
@@ -290,7 +324,9 @@ export function validateFieldNotes(input: unknown):
   const allowed = new Set<string>(ALL_NUMERIC_MEASUREMENT_KEYS);
   const value: FieldNotes = {};
   for (const [key, raw] of Object.entries(input as Record<string, unknown>)) {
-    if (!allowed.has(key)) return { ok: false, error: 'unknown_key', key };
+    // The list's keys, and a shop's template keys (seen-measurement-templates-task.md):
+    // the library's and its own, whose values live in measurements.custom.
+    if (!allowed.has(key) && !isCustomValueKey(key)) return { ok: false, error: 'unknown_key', key };
     if (typeof raw !== 'string') return { ok: false, error: 'not_text', key };
     const text = raw.trim();
     if (text.length > FIELD_NOTE_MAX) return { ok: false, error: 'too_long', key };

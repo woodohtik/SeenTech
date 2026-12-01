@@ -116,8 +116,11 @@ function main() {
   const repointDynamic = (t: string) => t.replace(/\bimport\((\s*)(['"])(\.[^'"]+)\2(\s*)\)/g, (_m, a, q, spec, b) => `import(${a}${q}${repoint(spec, path.dirname(fromPath), path.dirname(toPath))}${q}${b})`);
   const movedText = moving.map((s) => repointDynamic(text.slice(s.getFullStart(), s.getEnd()).replace(/^\n+/, ''))).join('\n');
   const isTypeDecl = (n: string) => moving.some((s) => (ts.isInterfaceDeclaration(s) || ts.isTypeAliasDeclaration(s)) && declaredNames(s).includes(n));
-  const exportNames = names.filter((n) => n !== defaultName && !isTypeDecl(n));
-  const exportTypes = names.filter((n) => n !== defaultName && isTypeDecl(n));
+  // A declaration already written `export interface ...` carries its own export.
+  const alreadyExported = (n: string) => moving.some((s) => declaredNames(s).includes(n)
+    && (ts.canHaveModifiers(s) ? ts.getModifiers(s) : undefined)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword));
+  const exportNames = names.filter((n) => n !== defaultName && !isTypeDecl(n) && !alreadyExported(n));
+  const exportTypes = names.filter((n) => n !== defaultName && isTypeDecl(n) && !alreadyExported(n));
   const exportLines = [
     ...(exportTypes.length ? [`export type { ${exportTypes.join(', ')} };`] : []),
     ...(exportNames.length ? [`export { ${exportNames.join(', ')} };`] : []),

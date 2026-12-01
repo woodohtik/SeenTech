@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isCustomValueKey } from '../constants/measurementLibrary';
 import { MEASUREMENT_FIELDS, LEGACY_MEASUREMENT_FIELDS, WOMENS_MEASUREMENT_FIELDS, WOMENS_ONLY_MEASUREMENT_KEYS, FIELD_NOTE_MAX, validateFieldNotes, type MeasurementKey, type LegacyMeasurementKey, type WomensOnlyMeasurementKey } from '../constants/measurementFields';
 import i18n from '../i18n/config';
 import { formatSaudiPhone } from '../utils/phoneUtils';
@@ -54,6 +55,13 @@ export const customerSchema = z.object({
     // constants/measurementFields.ts. zod strips unknown keys, so a key
     // missing here is erased from the customer on the next save (CM-01 below).
     ...numericMeasurementShape,
+    // A shop template's library and own measurements (seen-measurement-templates-task.md):
+    // kept on every save, like the list's keys above; a key of neither shape is refused.
+    custom: z.record(z.string(), z.coerce.number().min(0).max(300)).optional().superRefine((custom, ctx) => {
+      for (const key of Object.keys(custom || {})) {
+        if (!isCustomValueKey(key)) ctx.addIssue({ code: 'custom', message: t('measurements.field_note_invalid'), path: [key] });
+      }
+    }),
     // A note per measurement (seen-measurements-basic-advanced-task.md 2).
     fieldNotes: z.unknown().optional().transform((raw, ctx) => {
       const notes = validateFieldNotes(raw);
@@ -84,8 +92,13 @@ export const customerSchema = z.object({
     // form's own write path.
     cuttingType: z.string().max(40).optional(),
     collarPadding: z.enum(['hard', 'soft']).optional(),
-    closureType: z.enum(['zipper', 'buttons']).optional(),
+    closureType: z.enum(['zipper', 'buttons', 'snaps']).optional(),
     closureVisibility: z.enum(['hidden', 'visible']).optional(),
+    // seen-measurement-templates-task.md, phase 5: the four new style groups.
+    collarTip: z.string().max(40).optional(),
+    pocketShape: z.string().max(40).optional(),
+    cuffStyle: z.string().max(40).optional(),
+    jabzorShape: z.string().max(40).optional(),
     thobeMeasurements: z.object({
       collar: z.coerce.number().min(0).optional(),
       chest: z.coerce.number().min(0).optional(),
@@ -104,6 +117,11 @@ export const customerSchema = z.object({
   isTest: z.boolean().optional().default(false),
 });
 
+/** The customer form's values as react-hook-form holds them (the schema's input): one name for the extracted form pieces. */
+export type CustomerFormValues = z.input<typeof customerSchema>;
+/** ...and as a valid submit hands them on (the schema's output). */
+export type CustomerFormOutput = z.output<typeof customerSchema>;
+
 export const orderSchema = z.object({
   customerId: z.string().min(1, t('validation.required')),
   items: z.array(z.object({
@@ -121,7 +139,7 @@ export const orderSchema = z.object({
     // The staff member typed that total instead of taking the estimate.
     fabricManual: z.boolean().optional(),
     price: z.coerce.number().min(0, t('validation.required')),
-    closureType: z.enum(['zipper', 'buttons']).optional(),
+    closureType: z.enum(['zipper', 'buttons', 'snaps']).optional(),
     closureVisibility: z.enum(['hidden', 'visible']).optional(),
     collarType: z.string().optional(),
     cuffType: z.string().optional(),
@@ -132,6 +150,11 @@ export const orderSchema = z.object({
     shoulderStyle: z.string().max(40).optional(),
     cuttingType: z.string().max(40).optional(),
     collarPadding: z.enum(['hard', 'soft']).optional(),
+    // seen-measurement-templates-task.md, phase 5: the four new style groups.
+    collarTip: z.string().max(40).optional(),
+    pocketShape: z.string().max(40).optional(),
+    cuffStyle: z.string().max(40).optional(),
+    jabzorShape: z.string().max(40).optional(),
     additions: z.string().optional(),
     embroidery: z.string().optional(),
     // حقول التخصيص الديناميكية لأي نشاط غير mens_tailoring — بلا zod يُسقطها zodResolver صامتاً.

@@ -91,7 +91,7 @@ function buildInvoiceMeasurements(
   if (set === 'womens') return undefined;
   // The customer's receipt: values only, never the tailor's notes.
   const list = measurementRows(customer.measurements, false, set).filter((row) => row.value > 0).map((row) => ({
-    label: t(row.labelKey),
+    label: row.label ?? t(row.labelKey),
     value: measurementText(row.value, measurementUnit, t(unitLabelKey(measurementUnit))),
   }));
   return list.length > 0 ? list : undefined;

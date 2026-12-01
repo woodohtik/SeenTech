@@ -219,3 +219,18 @@ describe('a thobe sold from the POS, at cutting', () => {
     expect(cuttingFabricLines([line])[0]).toMatchObject({ lineKey: 'l1', meters: 3.5, takenMeters: 3.5 });
   });
 });
+
+describe('the new style groups on an order line (seen-measurement-templates-task.md, phase 5)', () => {
+  it('ride in attributes, and read back as the line\'s own keys', () => {
+    const item = lineToServerItem({ garmentType: 'ثوب', fabric: 'قطن', quantity: 1, price: 100, collarTip: 'round', jabzorShape: 'c_ab12cd', closureType: 'snaps' });
+    expect(item.attributes).toMatchObject({ collarTip: 'round', jabzorShape: 'c_ab12cd' });
+    expect(item.closure_type).toBe('snaps');
+    expect(item).not.toHaveProperty('collarTip');
+    const line = orderItemRowToLine({ id: 'i1', garment_type: 'ثوب', quantity: 1, price: 100, attributes: item.attributes, closure_type: 'snaps' });
+    expect(line).toMatchObject({ collarTip: 'round', jabzorShape: 'c_ab12cd', closureType: 'snaps' });
+  });
+  it('an empty choice is not stored', () => {
+    const item = lineToServerItem({ garmentType: 'ثوب', fabric: 'قطن', quantity: 1, price: 100, collarTip: '' });
+    expect(item.attributes).not.toHaveProperty('collarTip');
+  });
+});
