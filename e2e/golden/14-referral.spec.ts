@@ -93,9 +93,12 @@ test('a shop\'s link: the landing page\'s button keeps the code; signed up, paid
   await dialog.getByLabel('رقم الآيبان (IBAN)').fill('SA03 8000 0000 6080 1016 7519');
   await dialog.getByRole('button', { name: 'إرسال الطلب' }).click();
   await expect(dialog).toBeHidden({ timeout: 20_000 });
-  const { data: rows, error } = await db().from('withdrawal_requests').select('amount, status, iban').eq('tenant_id', SHOP.tenantId);
-  expect(error, 'the request can be read back').toBeNull();
-  expect(rows?.map((r) => ({ amount: Number(r.amount), status: r.status, iban: r.iban }))).toEqual([{ amount: 1000, status: 'pending', iban: 'SA0380000000608010167519' }]);
+  // The page lists the request once it is in; read it back the same way.
+  await expect(owner.getByText('قيد المراجعة')).toBeVisible({ timeout: 20_000 });
+  await expect.poll(async () => {
+    const { data: rows } = await db().from('withdrawal_requests').select('amount, status, iban').eq('tenant_id', SHOP.tenantId);
+    return (rows || []).map((r) => ({ amount: Number(r.amount), status: r.status, iban: r.iban }));
+  }, { timeout: 20_000 }).toEqual([{ amount: 1000, status: 'pending', iban: 'SA0380000000608010167519' }]);
   await owner.close();
 });
 
