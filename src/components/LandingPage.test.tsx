@@ -51,3 +51,29 @@ describe('LandingPage auto-update', () => {
     expect(mocks.applyPendingUpdate).not.toHaveBeenCalled();
   });
 });
+
+// seen-referral-program-fix-unify-task.md, phase 1: the landing page's
+// buttons (target="_parent") are real page loads that now carry ?ref=, and
+// nothing leaves the site.
+describe('resolveLandingNavigation', () => {
+  const O = 'https://seentech.io';
+  test('a register button carries the kept code, as a real page load', async () => {
+    const { resolveLandingNavigation } = await import('./LandingPage');
+    expect(resolveLandingNavigation('/login?view=register', true, O, 'S4D5F40')).toEqual({ kind: 'page', path: '/login?view=register&ref=S4D5F40' });
+  });
+  test('an in-app link goes through the router; another page is left alone', async () => {
+    const { resolveLandingNavigation } = await import('./LandingPage');
+    expect(resolveLandingNavigation('/pricing', false, O, 'S4D5F40')).toEqual({ kind: 'router', path: '/pricing' });
+    expect(resolveLandingNavigation('/blog/x#top', true, O, 'S4D5F40')).toEqual({ kind: 'page', path: '/blog/x#top' });
+  });
+  test('a code already on the link is kept as it is', async () => {
+    const { resolveLandingNavigation } = await import('./LandingPage');
+    expect(resolveLandingNavigation('/login?view=register&ref=P13672C', true, O, 'S4D5F40').path).toBe('/login?view=register&ref=P13672C');
+  });
+  test('nothing that resolves to another site', async () => {
+    const { resolveLandingNavigation } = await import('./LandingPage');
+    for (const p of ['//evil.example/x', '/\\evil.example', 'https://evil.example/']) {
+      expect(resolveLandingNavigation(p, true, O, null)).toEqual({ kind: 'none', path: '' });
+    }
+  });
+});

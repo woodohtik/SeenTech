@@ -35,8 +35,8 @@ import { Button } from './ui/Button';
 import { AuthKindError, classifyAuthError, describeAuthError } from '../utils/authErrorUtils';
 import { SUPPORT_EMAIL, SUPPORT_WHATSAPP } from '../constants/support';
 import { openWhatsApp } from '../utils/whatsapp';
-import { recordReferralOnSignup } from '../services/referralService';
-import { recordReferralOnPartnerSignup } from '../services/partnerReferralService';
+import { captureReferralCode } from '../lib/referralCode';
+import { recordPendingReferral } from '../lib/referralSignup';
 
 type ViewMode = 'login' | 'register' | 'forgot-password' | 'reset-sent';
 
@@ -44,6 +44,8 @@ export default function Login() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  // Keep ?ref= as soon as the page opens: Google sign-up rewrites this URL (seen-referral-program-fix-unify-task.md).
+  useEffect(() => { captureReferralCode(); }, []);
   const [view, setView] = useState<ViewMode>(() => {
     const mode = searchParams.get('view');
     if (mode === 'register') return 'register';
@@ -501,15 +503,13 @@ export default function Login() {
         if (tenantError) throw tenantError;
         const tenantId = tenantData.id;
 
-        // seen-fields-categories-referral-task.md #5 -- the referral link
-        // (LandingPage.tsx) carries ?ref=CODE onto this page. Best-effort:
-        // never block signup on it, recordReferralOnSignup already swallows
-        // its own RPC errors.
-        const refCode = searchParams.get('ref');
-        if (refCode) {
-          recordReferralOnSignup(refCode, tenantId).catch(() => {});
-          recordReferralOnPartnerSignup(refCode, tenantId).catch(() => {});
-        }
+        // The referral code kept since the link was opened (lib/referralCode.ts:
+        // the landing page's buttons, Google sign-up and browsing first all
+        // keep it -- seen-referral-program-fix-unify-task.md). Never waits
+        // on it: a failure keeps the code, reaches Sentry, and is tried again
+        // at the owner's next sign-in.
+        captureReferralCode(searchParams.toString());
+        void recordPendingReferral(tenantId);
 
         // Step 2: Create initial Branch
         const { data: branchData, error: branchError } = await supabase
