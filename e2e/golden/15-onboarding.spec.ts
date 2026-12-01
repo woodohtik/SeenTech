@@ -8,8 +8,10 @@ import { TEST_PASSWORD } from './fixtures';
 // The second used to fail -- "duplicate key value violates unique constraint
 // tenants_legacy_id_key" -- and stay locked in the setup screen: the database
 // wrote the same settings text into a unique column for every such shop.
-// Also here: «مسجل» needs its VAT number (M1), the city is saved (M2), and the
-// owner keeps their own name (M3).
+// Also here: «مسجل» needs its VAT number (M1), the city is saved (M2), the
+// owner keeps their own name (M3), a refresh keeps what was typed and the
+// step (M4), the fields of a row and the two footer buttons are 48 high
+// (T1, T2), and the screen is Seen's own (T12).
 
 test.use({ viewport: { width: 1280, height: 900 } });
 
@@ -28,9 +30,23 @@ async function signUp(page: Page, email: string, ownerName: string) {
 }
 
 /** The setup screen, as a new owner fills it; the tax status left on its default. */
-async function finishSetup(page: Page, shopName: string, vatNumber: string, city: string, opts: { tryWithoutVat?: boolean } = {}) {
+async function finishSetup(page: Page, shopName: string, vatNumber: string, city: string, opts: { tryWithoutVat?: boolean; look?: boolean } = {}) {
   await page.locator('#onboarding-shopName').fill(shopName);
   const next = page.getByRole('button', { name: 'الخطوة التالية' });
+  const height = async (target: ReturnType<Page['locator']>) => Math.round((await target.boundingBox())!.height);
+  if (opts.look) {
+    // T12: Seen's logo, not a second identity.
+    await expect(page.locator('img[src="/Logo.svg"]')).toBeVisible();
+    await expect(page.getByText('Seen System')).toHaveCount(0);
+    // T1: the boxes of a row are the same height (they were 48 beside 54).
+    const boxes = [
+      page.locator('.group', { has: page.locator('#onboarding-shopName') }),
+      page.locator('.group', { has: page.locator('#onboarding-phone') }),
+      page.locator('.group', { has: page.locator('#onboarding-taxNumber') }),
+      page.getByRole('button', { name: 'مسجل في ضريبة القيمة المضافة' }),
+    ];
+    for (const box of boxes) expect(await height(box), 'a field of the first step').toBe(48);
+  }
   if (opts.tryWithoutVat) {
     // M1: registered (the default) and no number -- the step does not move on.
     await next.click();
@@ -42,12 +58,29 @@ async function finishSetup(page: Page, shopName: string, vatNumber: string, city
 
   await page.locator('#onboarding-address').fill('شارع العليا، مبنى 12');
   await page.locator('#onboarding-city').fill(city);
+  if (opts.look) {
+    await expect(page.locator('#onboarding-country')).toHaveValue('السعودية');
+    // The map claims nothing before it is touched.
+    await expect(page.getByTestId('onboarding-map-hint')).toBeVisible();
+    await expect(page.getByText('تم تحديد الموقع يدوياً')).toHaveCount(0);
+    // T2: «رجوع» is a button as tall as the primary one.
+    expect(await height(page.getByRole('button', { name: 'رجوع' })), '«رجوع»').toBe(48);
+    expect(await height(next), '«الخطوة التالية»').toBe(48);
+    // M4: a refresh keeps the step and what was typed.
+    await expect.poll(() => page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('seen.onboarding.draft.')
+      && (localStorage.getItem(k) || '').includes('مبنى 12')))).toBe(true);
+    await page.reload();
+    await expect(page.locator('#onboarding-address')).toHaveValue('شارع العليا، مبنى 12', { timeout: 40_000 });
+    await expect(page.locator('#onboarding-city')).toHaveValue(city);
+  }
   await next.click();
 
   await page.getByRole('button', { name: 'إتمام الإعداد' }).click();
   // Out of the setup screen, into the app.
   await expect(page.locator('#onboarding-shopName')).toHaveCount(0, { timeout: 40_000 });
   await expect(page.getByText('لوحة التحكم').first()).toBeVisible({ timeout: 40_000 });
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('seen.onboarding.draft.'))),
+    'a finished setup leaves no draft').toEqual([]);
 }
 
 async function shopOf(email: string) {
@@ -64,7 +97,7 @@ test('two new shops, both registered for VAT, both finish the setup and reach th
 
   const one = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   await signUp(one, firstEmail, 'سالم صاحب المحل');
-  await finishSetup(one, 'محل الإعداد الأول', '310000000000013', 'الرياض', { tryWithoutVat: true });
+  await finishSetup(one, 'محل الإعداد الأول', '310000000000013', 'الرياض', { tryWithoutVat: true, look: true });
 
   const two = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   const consoleErrors: string[] = [];

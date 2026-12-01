@@ -2245,7 +2245,7 @@
       "uniform": "Uniforms & Supplies"
     },
     "desc": {
-      "financial_tax": "Configure currency, inventory, and invoice preferences.",
+      "financial_tax": "Choose the system language and the message printed at the bottom of the invoice. You can change them later in Settings.",
       "identity": "Define your business identity, contact info, and tax data to get started.",
       "identity_location": "Define your business identity and select your location on the map.",
       "location": "Select your location on the map and register address details.",
@@ -2261,7 +2261,7 @@
       "city": "City",
       "city_placeholder": "e.g. Riyadh",
       "country": "Country",
-      "country_placeholder": "e.g. KSA",
+      "country_placeholder": "e.g. Saudi Arabia",
       "currency": "Default Currency",
       "decentralized": "Sub-Warehouses",
       "decentralized_desc": "Each branch has its own separate inventory, suitable for geographically dispersed shops.",
@@ -2269,6 +2269,7 @@
       "invoice_terms": "Default Invoice Terms & Message",
       "invoice_terms_placeholder": "e.g. Goods sold are non-refundable...",
       "language": "System Interface Language",
+      "location_hint": "Tap the map to mark the shop's location (optional)",
       "location_manual": "Location identified manually",
       "location_selected": "Location Selected",
       "logo": "Business Logo",
@@ -2301,7 +2302,7 @@
       "location": "Location",
       "location_desc": "Address and Map",
       "preferences": "System Preferences",
-      "preferences_desc": "Currency, inventory, and invoice terms"
+      "preferences_desc": "Language and invoice message"
     },
     "tax_status_options": {
       "registered": "VAT Registered",

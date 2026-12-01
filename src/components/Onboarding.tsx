@@ -1,28 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Coins, Globe, MapPin, Store, Phone, ArrowLeft, ArrowRight, Loader2, Navigation, Upload, ShieldCheck, CheckCircle, ChevronDown, CheckCircle2, Image as ImageIcon, Check, LogOut } from 'lucide-react';
+import { Coins, Globe, MapPin, Store, Phone, ArrowLeft, ArrowRight, Loader2, Upload, ShieldCheck, CheckCircle, ChevronDown, CheckCircle2, Image as ImageIcon, Check, LogOut } from 'lucide-react';
 import { Controller } from 'react-hook-form';
 import { SmartSelect } from './ui/SmartSelect';
-import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-
-// Fix for default marker icons in Leaflet with Vite
-import markerIcon from 'leaflet/dist/images/marker-icon.png';
-import markerIconRetina from 'leaflet/dist/images/marker-icon-2x.png';
-import markerShadow from 'leaflet/dist/images/marker-shadow.png';
-
-const DefaultIcon = L.icon({
-  iconUrl: markerIcon,
-  iconRetinaUrl: markerIconRetina,
-  shadowUrl: markerShadow,
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41]
-});
-
-L.Marker.prototype.options.icon = DefaultIcon;
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../contexts/ToastContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -35,6 +15,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { onboardingSchema } from '../lib/validations';
 import { completeOnboarding, vatNumberMissing } from '../services/onboardingService';
+import { clearOnboardingDraft, readOnboardingDraft, writeOnboardingDraft } from '../utils/onboardingDraft';
+import { Button } from './ui/Button';
+import { OnboardingMap } from './onboarding/OnboardingMap';
 import { cn } from '../lib/utils';
 import { analytics, AnalyticsEvent } from '../services/analyticsService';
 import { logEmployeeAction } from '../services/employeeAuditService';
@@ -47,52 +30,6 @@ type Step = 1 | 2 | 3;
 
 interface OnboardingProps {
   onComplete?: () => void;
-}
-
-function MapController({ center }: { center: [number, number] }) {
-  const map = useMap();
-  useEffect(() => {
-    map.setView(center, map.getZoom());
-  }, [center, map]);
-  return null;
-}
-
-function LocationMarker({ 
-  latitude, 
-  longitude, 
-  onLocationSelect 
-}: { 
-  latitude: number | undefined, 
-  longitude: number | undefined,
-  onLocationSelect: (lat: number, lng: number, address: string, city: string) => void
-}) {
-  const { i18n } = useTranslation();
-  const map = useMapEvents({
-    async click(e) {
-      try {
-        const response = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${e.latlng.lat}&lon=${e.latlng.lng}&accept-language=${i18n.language || 'ar'}`
-        );
-        const data = await response.json();
-        let address = '';
-        let city = '';
-        if (data && data.display_name) {
-          address = data.display_name;
-          if (data.address) {
-            city = data.address.city || data.address.town || data.address.village || data.address.state || '';
-          }
-        }
-        onLocationSelect(e.latlng.lat, e.latlng.lng, address, city);
-      } catch (error) {
-        console.warn('Reverse geocoding failed:', error);
-        onLocationSelect(e.latlng.lat, e.latlng.lng, '', '');
-      }
-    },
-  });
-
-  return latitude && longitude ? (
-    <Marker position={[latitude, longitude]} />
-  ) : null;
 }
 
 export default function Onboarding({ onComplete }: OnboardingProps) {
@@ -137,7 +74,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
       taxStatus: 'registered' as const,
       address: '',
       city: '',
-      country: 'KSA',
+      country: i18n.language === 'ar' ? 'السعودية' : 'Saudi Arabia',
       currency: 'SAR',
       language: 'ar' as const,
       inventoryStrategy: 'decentralized' as const,
@@ -151,6 +88,25 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   });
 
   const formData = watch();
+
+  // M4: what was typed and the step survive a refresh (this device, this account).
+  const [draftReady, setDraftReady] = useState(false);
+  const setupSaved = useRef(false);
+  // The map says a place is chosen only after the person chose one.
+  const [mapTouched, setMapTouched] = useState(false);
+  useEffect(() => {
+    if (draftReady || !authUser?.id) return;
+    const draft = readOnboardingDraft(authUser.id);
+    if (draft) {
+      for (const [k, v] of Object.entries(draft.values)) setValue(k as any, v as any);
+      setCurrentStep(draft.step);
+    }
+    setDraftReady(true);
+  }, [authUser?.id, draftReady, setValue]);
+  const draftText = JSON.stringify(formData);
+  useEffect(() => {
+    if (draftReady && !setupSaved.current) writeOnboardingDraft(authUser?.id, JSON.parse(draftText), currentStep);
+  }, [draftReady, draftText, currentStep, authUser?.id]);
 
   // Handle immediate language switcher update
   useEffect(() => {
@@ -280,6 +236,8 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
       // its owner -- all of it or none of it (services/onboardingService.ts).
       const tenantId = await completeOnboarding(data, t('common.branches.main_branch'));
       markSetup(tenantId).catch(() => {}); // Reforge: Setup Moment
+      setupSaved.current = true;
+      clearOnboardingDraft(user.id);
 
       // The vertical's starter kit, if chosen: never blocks the sign-up (settings can add it later).
       if (starterKit && data.vertical && data.vertical !== 'mens_tailoring') {
@@ -352,10 +310,8 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
         <div className="mb-14 sm:mb-16">
             {/* Logo/Branding Header */}
             <div className="flex items-center justify-center gap-3 mb-8 sm:mb-10">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-brand rounded-2xl flex items-center justify-center shadow-lg shadow-brand/20">
-                <ShieldCheck className="text-white sm:w-7 sm:h-7" size={24} />
-              </div>
-              <h1 className="text-xl sm:text-2xl font-black text-content">Seen System</h1>
+              <img src="/Logo.svg" alt="" className="w-[120px] h-[80px] object-contain" />
+              <h1 className="sr-only">{i18n.language === 'ar' ? 'سين' : 'Seen'}</h1>
             </div>
 
             {/* Form Stepper */}
@@ -417,11 +373,11 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                           {t('onboarding.fields.shop_name')}
                         </label>
                         <div className={cn(
-                          "group flex items-center bg-white border rounded-xl overflow-hidden focus-within:border-brand transition-all shadow-sm focus-within:ring-1 focus-within:ring-brand/30",
+                          "group flex items-center h-12 bg-white border rounded-xl overflow-hidden focus-within:border-brand transition-all shadow-sm focus-within:ring-1 focus-within:ring-brand/30",
                           errors.shopName ? "border-danger bg-danger/10/30" : "border-border"
                         )}>
                           <div className={cn(
-                            "flex items-center justify-center p-2.5 sm:p-3 border-e transition-colors shrink-0",
+                            "flex items-center justify-center self-stretch px-3 border-e transition-colors shrink-0",
                             errors.shopName ? "text-danger border-danger/20" : "text-content-muted border-border group-focus-within:border-brand/40 group-focus-within:text-brand"
                           )}>
                             <Store size={18} />
@@ -429,7 +385,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                           <input id="onboarding-shopName" 
                             {...register('shopName')}
                             placeholder={t('onboarding.fields.shop_name_placeholder')}
-                            className="flex-1 w-full bg-transparent border-none py-2.5 sm:py-3 px-3 text-sm sm:text-base font-bold outline-none ring-0 placeholder:text-content-muted text-content"
+                            className="flex-1 w-full bg-transparent border-none h-full min-h-0 px-3 text-sm sm:text-base font-bold outline-none ring-0 placeholder:text-content-muted text-content"
                           />
                         </div>
                         {errors.shopName && <p className="text-sm text-danger font-bold mt-1 ps-2">{errors.shopName.message as string}</p>}
@@ -440,11 +396,11 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                           {t('settings_page.profile.phone')}
                         </label>
                         <div className={cn(
-                          "group flex items-center bg-white border rounded-xl overflow-hidden focus-within:border-brand transition-all shadow-sm focus-within:ring-1 focus-within:ring-brand/30",
+                          "group flex items-center h-12 bg-white border rounded-xl overflow-hidden focus-within:border-brand transition-all shadow-sm focus-within:ring-1 focus-within:ring-brand/30",
                           errors.phone ? "border-danger bg-danger/10/30" : "border-border"
                         )}>
                           <div className={cn(
-                            "flex items-center justify-center p-2.5 sm:p-3 border-e transition-colors shrink-0",
+                            "flex items-center justify-center self-stretch px-3 border-e transition-colors shrink-0",
                             errors.phone ? "text-danger border-danger/20" : "text-content-muted border-border group-focus-within:border-brand/40 group-focus-within:text-brand"
                           )}>
                             <Phone size={18} />
@@ -452,7 +408,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                           <input id="onboarding-phone" 
                             {...register('phone')}
                             placeholder="05XXXXXXXX / 9200XXXXX"
-                            className="flex-1 w-full bg-transparent border-none py-2.5 sm:py-3 px-3 text-sm sm:text-base font-bold outline-none ring-0 placeholder:text-content-muted text-content"
+                            className="flex-1 w-full bg-transparent border-none h-full min-h-0 px-3 text-sm sm:text-base font-bold outline-none ring-0 placeholder:text-content-muted text-content"
                           />
                         </div>
                         {errors.phone && <p className="text-sm text-danger font-bold mt-1 ps-2">{errors.phone.message as string}</p>}
@@ -468,7 +424,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                           render={({ field }) => (
                             <SmartSelect
                               {...field}
-                              className="w-full bg-white border border-border focus-within:border-brand rounded-xl py-2.5 sm:py-3 px-3 text-sm sm:text-base font-bold outline-none transition-all shadow-sm"
+                              className="w-full bg-white border border-border focus-within:border-brand rounded-xl h-12 px-3 text-sm sm:text-base font-bold outline-none transition-all shadow-sm"
                               // Only a ready vertical can be chosen (Phase 0 of
                               // seen-verticals-readiness-task.md; the database
                               // refuses the others too). A list from an older
@@ -535,11 +491,11 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                           {t('onboarding.fields.tax_number')}
                         </label>
                         <div className={cn(
-                          "group flex items-center bg-white border rounded-xl overflow-hidden transition-all shadow-sm focus-within:ring-1 focus-within:ring-brand/30",
+                          "group flex items-center h-12 bg-white border rounded-xl overflow-hidden transition-all shadow-sm focus-within:ring-1 focus-within:ring-brand/30",
                           errors.taxNumber ? "border-danger bg-danger/10/30" : checkVatValid(watch('taxNumber')) ? "border-success" : "border-border focus-within:border-brand"
                         )}>
                           <div className={cn(
-                            "flex items-center justify-center p-2.5 sm:p-3 border-e transition-colors shrink-0",
+                            "flex items-center justify-center self-stretch px-3 border-e transition-colors shrink-0",
                             errors.taxNumber ? "text-danger border-danger/20" : checkVatValid(watch('taxNumber')) ? "text-success border-success/20" : "text-content-muted border-border group-focus-within:border-brand/40 group-focus-within:text-brand"
                           )}>
                             <ShieldCheck size={18} />
@@ -548,7 +504,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                             {...register('taxNumber')}
                             placeholder={t('onboarding.fields.tax_number_placeholder')}
                             maxLength={15}
-                            className="flex-1 min-w-0 bg-transparent border-none py-2.5 sm:py-3 px-3 text-sm sm:text-base font-bold outline-none ring-0 placeholder:text-content-muted text-content"
+                            className="flex-1 min-w-0 bg-transparent border-none h-full min-h-0 px-3 text-sm sm:text-base font-bold outline-none ring-0 placeholder:text-content-muted text-content"
                           />
                           {checkVatValid(watch('taxNumber')) && (
                             <div className="mx-2 bg-[var(--seen-success-bg)] text-success px-2.5 py-0.5 rounded-full text-sm font-black flex items-center gap-1 shrink-0">
@@ -570,7 +526,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                             <SmartSelect
                               {...field}
                               value={field.value || ''}
-                              className="w-full bg-white border border-border focus-within:border-brand rounded-xl py-2.5 sm:py-3 px-3 text-sm sm:text-base font-bold outline-none transition-all shadow-sm"
+                              className="w-full bg-white border border-border focus-within:border-brand rounded-xl h-12 px-3 text-sm sm:text-base font-bold outline-none transition-all shadow-sm"
                               options={[
                                 { value: 'registered', label: t('onboarding.tax_status_options.registered') },
                                 { value: 'unregistered', label: t('onboarding.tax_status_options.unregistered') }
@@ -602,11 +558,11 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                       <div className="md:col-span-2 space-y-2">
                         <label htmlFor="onboarding-address" className={cn("text-sm font-bold text-content uppercase", i18n.language === 'en' ? "ps-1" : "pe-1")}>{t('onboarding.fields.address')}</label>
                         <div className={cn(
-                          "group flex items-center bg-white border rounded-xl overflow-hidden focus-within:border-brand transition-all shadow-sm focus-within:ring-1 focus-within:ring-brand/30",
+                          "group flex items-center h-12 bg-white border rounded-xl overflow-hidden focus-within:border-brand transition-all shadow-sm focus-within:ring-1 focus-within:ring-brand/30",
                           errors.address ? "border-danger bg-danger/10/30" : "border-border"
                         )}>
                           <div className={cn(
-                            "flex items-center justify-center p-2.5 sm:p-3 border-e transition-colors shrink-0",
+                            "flex items-center justify-center self-stretch px-3 border-e transition-colors shrink-0",
                             errors.address ? "text-danger border-danger/20" : "text-content-muted border-border group-focus-within:border-brand/40 group-focus-within:text-brand"
                           )}>
                             <MapPin size={18} />
@@ -614,7 +570,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                           <input id="onboarding-address" 
                             {...register('address')}
                             placeholder={t('onboarding.fields.address_placeholder')}
-                            className="flex-1 w-full bg-transparent border-none py-2.5 sm:py-3 px-3 text-sm sm:text-base font-bold outline-none ring-0 placeholder:text-content-muted text-content"
+                            className="flex-1 w-full bg-transparent border-none h-full min-h-0 px-3 text-sm sm:text-base font-bold outline-none ring-0 placeholder:text-content-muted text-content"
                           />
                         </div>
                         {errors.address && <p className="text-sm text-danger font-bold mt-1 ps-2">{errors.address.message as string}</p>}
@@ -626,7 +582,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                           {...register('city')}
                           placeholder={t('onboarding.fields.city_placeholder')}
                           className={cn(
-                            "w-full bg-white border border-border outline-none transition-all shadow-sm focus:ring-2 focus:ring-brand/20 focus:border-brand rounded-xl py-2.5 sm:py-3 px-3.5 text-sm sm:text-base font-bold",
+                            "w-full bg-white border border-border outline-none transition-all shadow-sm focus:ring-2 focus:ring-brand/20 focus:border-brand rounded-xl h-12 px-3.5 text-sm sm:text-base font-bold",
                             errors.city && "border-danger bg-danger/10/30"
                           )}
                         />
@@ -639,7 +595,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                           {...register('country')}
                           placeholder={t('onboarding.fields.country_placeholder')}
                           className={cn(
-                            "w-full bg-white border border-border outline-none transition-all shadow-sm focus:ring-2 focus:ring-brand/20 focus:border-brand rounded-xl py-2.5 sm:py-3 px-3.5 text-sm sm:text-base font-bold",
+                            "w-full bg-white border border-border outline-none transition-all shadow-sm focus:ring-2 focus:ring-brand/20 focus:border-brand rounded-xl h-12 px-3.5 text-sm sm:text-base font-bold",
                             errors.country && "border-danger bg-danger/10/30"
                           )}
                         />
@@ -647,46 +603,19 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                       </div>
 
                       <div className="md:col-span-2 space-y-4 sm:space-y-6">
-                        <div className="h-[240px] sm:h-[320px] w-full rounded-2xl overflow-hidden border-2 border-white bg-white relative z-0 shadow-md group">
-                          <MapContainer 
-                            center={[formData.latitude || 24.7136, formData.longitude || 46.6753]} 
-                            zoom={13} 
-                            style={{ height: '100%', width: '100%', zIndex: 0 }}
-                            scrollWheelZoom={false}
-                          >
-                            <TileLayer
-                              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                            />
-                            <MapController center={[formData.latitude || 24.7136, formData.longitude || 46.6753]} />
-                            <LocationMarker 
-                              latitude={formData.latitude} 
-                              longitude={formData.longitude}
-                              onLocationSelect={(lat, lng, address, city) => {
-                                setValue('latitude', lat);
-                                setValue('longitude', lng);
-                                if (address) setValue('address', address);
-                                if (city) setValue('city', city);
-                              }} 
-                            />
-                          </MapContainer>
-                          
-                          <div className={cn(
-                            "absolute bottom-3 left-3 right-3 sm:bottom-4 z-[10] bg-white/90 backdrop-blur-md p-3 sm:p-4 rounded-xl border border-white shadow-lg space-y-3 sm:max-w-xs md:min-w-[240px]",
-                            i18n.language === 'en' ? "sm:right-4 sm:left-auto" : "sm:left-4 sm:right-auto"
-                          )}>
-                            <div className="flex items-start gap-3">
-                              <div className="w-8 h-8 bg-brand/10 text-brand rounded-lg flex items-center justify-center shrink-0">
-                                <Navigation size={16} />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm font-black text-content-muted mb-0.5">{t('onboarding.fields.location_selected')}</p>
-                                <p className="text-sm font-bold text-content line-clamp-2 leading-snug">
-                                  {formData.address || t('onboarding.fields.location_manual')}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+                        <OnboardingMap
+                          latitude={formData.latitude}
+                          longitude={formData.longitude}
+                          address={formData.address}
+                          touched={mapTouched}
+                          onSelect={(lat, lng, address, city) => {
+                            setMapTouched(true);
+                            setValue('latitude', lat);
+                            setValue('longitude', lng);
+                            if (address) setValue('address', address);
+                            if (city) setValue('city', city);
+                          }}
+                        />
                       </div>
                     </div>
                   </div>
@@ -718,7 +647,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                             <SmartSelect
                               {...field}
                               value={field.value || ''}
-                              className="w-full bg-white border border-border focus-within:border-brand rounded-xl py-2.5 sm:py-3 px-3 text-sm sm:text-base font-bold outline-none transition-all shadow-sm"
+                              className="w-full bg-white border border-border focus-within:border-brand rounded-xl h-12 px-3 text-sm sm:text-base font-bold outline-none transition-all shadow-sm"
                               options={[
                                 { value: 'ar', label: 'العربية' },
                                 { value: 'en', label: 'English' },
@@ -748,20 +677,17 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
               <div className="px-5 sm:px-8 md:px-14 py-5 sm:py-8 bg-surface-muted border-t border-border flex items-center justify-between font-sans">
                 <div>
                   {currentStep > 1 && (
-                    <button 
-                      onClick={handleBack}
-                      className="flex items-center gap-2 text-content-muted font-black hover:text-content transition-colors text-sm sm:text-base"
-                    >
+                    <Button type="button" variant="secondary" onClick={handleBack} className="h-12 rounded-xl">
                       {i18n.language === 'en' ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
                       <span>{t('common.back')}</span>
-                    </button>
+                    </Button>
                   )}
                 </div>
 
                 <button 
                   onClick={handleNext}
                   disabled={loading}
-                  className="px-6 sm:px-10 py-3.5 sm:py-5 bg-brand text-white rounded-xl font-black text-base sm:text-lg shadow-xl shadow-brand/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2 sm:gap-3 disabled:opacity-50 disabled:scale-100"
+                  className="h-12 px-6 sm:px-10 bg-brand text-white rounded-xl font-black text-base shadow-lg shadow-brand/20 hover:bg-brand/90 transition-colors flex items-center gap-2 sm:gap-3 disabled:opacity-50"
                 >
                   {loading ? (
                     <>
@@ -782,7 +708,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
         {/* Support Microcopy */}
         <div className="mt-10 text-center opacity-40">
           <p className="text-sm font-black text-content-muted" dir="ltr">
-            Powered by Seen System &copy; 2026
+            {i18n.language === 'ar' ? 'سين' : 'Seen'} &copy; 2026
           </p>
         </div>
       </div>
