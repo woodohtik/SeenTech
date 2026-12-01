@@ -93,13 +93,16 @@ test('a shop\'s link: the landing page\'s button keeps the code; signed up, paid
   await dialog.getByLabel('رقم الآيبان (IBAN)').fill('SA03 8000 0000 6080 1016 7519');
   await dialog.getByRole('button', { name: 'إرسال الطلب' }).click();
   await expect(dialog).toBeHidden({ timeout: 20_000 });
-  const { data: wd } = await db().from('withdrawal_requests').select('amount, status, iban').eq('tenant_id', SHOP.tenantId).single();
-  expect(wd).toMatchObject({ amount: 1000, status: 'pending', iban: 'SA0380000000608010167519' });
+  const { data: rows, error } = await db().from('withdrawal_requests').select('amount, status, iban').eq('tenant_id', SHOP.tenantId);
+  expect(error, 'the request can be read back').toBeNull();
+  expect(rows?.map((r) => ({ amount: Number(r.amount), status: r.status, iban: r.iban }))).toEqual([{ amount: 1000, status: 'pending', iban: 'SA0380000000608010167519' }]);
   await owner.close();
 });
 
 test('a visitor who browses first still signs up with the code', async ({ page }) => {
   await page.goto(`/?ref=${SHOP_CODE}`);
+  // The landing page keeps it once it has opened (as a visitor would see it).
+  await expect.poll(() => page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toContain(SHOP_CODE);
   await page.goto('/terms');
   await page.goto('/login?view=register');
   expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toContain(SHOP_CODE);
