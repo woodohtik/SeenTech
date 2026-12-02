@@ -20,3 +20,22 @@ describe('a new customer has no style preferences until someone chooses', () => 
     }
   });
 });
+
+// seen-measurements-default-view-fields-style-on-order-task.md, phase 2: the
+// customer screens no longer show the tailoring options; saving a customer
+// keeps the preferences its orders (or its own link) left, whatever the form held.
+import { withStylePrefsKept } from './customerStylePrefs';
+describe('saving a customer keeps its preferences', () => {
+  it('a renamed customer keeps the collar and the pocket its last order left', () => {
+    const saved = { length: 150, collarType: 'mandarin', pocketType: 'visible' };
+    const form = { length: 152, collarType: 'classic' };
+    expect(withStylePrefsKept(form, saved)).toEqual({ length: 152, collarType: 'mandarin', pocketType: 'visible' });
+  });
+  it('a new customer has none, whatever the form held', () => {
+    expect(withStylePrefsKept({ chest: 100, cuffType: 'square' }, undefined)).toEqual({ chest: 100 });
+  });
+  it('the measurements themselves, notes and the shop\'s own, are the form\'s', () => {
+    const form = { neck: 40, custom: { c_abc: 12 }, notes: { neck: 'واسع' } };
+    expect(withStylePrefsKept(form, { neck: 38 })).toEqual(form);
+  });
+});

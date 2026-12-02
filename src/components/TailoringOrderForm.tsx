@@ -753,12 +753,6 @@ function TailoringOrderFormBody({
                       measurementUnit={measurementUnit}
                       fabricEstimate={{ settings: fabricEstimateSettings }}
                     />
-                    <VisualMeasurements
-                      heading={<p className="text-sm font-bold text-content-muted pt-2 border-t border-brand/10">{t('orders.edit_style_details')}</p>}
-                      values={tempMeasurements as any}
-                      saved={selectedCustomer?.measurements}
-                      onChange={(field, val) => setTempMeasurements((prev) => ({ ...prev, [field]: val }))}
-                    />
                   </div>
                 )}
               </div>

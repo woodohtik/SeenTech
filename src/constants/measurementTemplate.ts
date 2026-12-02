@@ -49,6 +49,11 @@ export interface TemplateField {
   labelKey?: string;
   /** Its names, for the shop's own. */
   labels?: { ar: string; en: string | null; ur: string | null };
+  /**
+   * Always 'basic' once resolved: a measurement is shown or it is off, no third
+   * state behind a button (seen-measurements-default-view-fields-style-on-order-task.md,
+   * phase 3). The built-in tier only decides which start off.
+   */
   tier: 'basic' | 'advanced';
   column: 'start' | 'end';
   /** Its number on screen, in the shop's order; 0 when hidden or archived (not entered). */
@@ -79,8 +84,10 @@ function builtinFields(setKey: MeasurementSetKey): TemplateField[] {
     slot: f.slot,
     maxCm: f.maxCm,
     required: false,
-    hidden: false,
-    // Question 8: the link shows the basic ones by default.
+    // The nine basic ones on, the seven advanced ones off until the shop turns one on
+    // (seen-measurements-default-view-fields-style-on-order-task.md, questions 3 and 4).
+    hidden: f.tier === 'advanced',
+    // Question 8: the link shows what is shown.
     customerVisible: f.tier === 'basic',
     archived: false,
     zone: 'zone' in f ? (f as { zone: MeasurementZone }).zone : null,
@@ -91,7 +98,7 @@ function builtinFields(setKey: MeasurementSetKey): TemplateField[] {
 /** The shop's measurement list, in its order, with today's list when it changed nothing. */
 export function resolveMeasurementTemplate(rows: readonly TemplateRow[] | null | undefined, setKey: MeasurementSetKey): TemplateField[] {
   const base = builtinFields(setKey);
-  if (!rows || rows.length === 0) return base;
+  if (!rows || rows.length === 0) return numbered(base.map((field) => ({ field, order: field.slot })));
 
   const byKey = new Map(rows.map((r) => [r.field_key, r]));
   const fields: { field: TemplateField; order: number }[] = base.map((f) => {
@@ -138,9 +145,14 @@ export function resolveMeasurementTemplate(rows: readonly TemplateRow[] | null |
     }
   }
 
+  return numbered(fields);
+}
+
+/** In the shop's order, numbered on screen (hidden and archived: 0), every one shown alike. */
+function numbered(fields: { field: TemplateField; order: number }[]): TemplateField[] {
   fields.sort((a, b) => a.order - b.order);
   let slot = 0;
-  return fields.map(({ field }) => ({ ...field, slot: field.hidden || field.archived ? 0 : ++slot }));
+  return fields.map(({ field }) => ({ ...field, tier: 'basic' as const, slot: field.hidden || field.archived ? 0 : ++slot }));
 }
 
 /** The fields entered on screen (not hidden, not archived), in the shop's order. */

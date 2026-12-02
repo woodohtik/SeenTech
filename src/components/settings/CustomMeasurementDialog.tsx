@@ -43,13 +43,6 @@ export default function CustomMeasurementDialog({ onClose, onAdd, error }: {
               <option value="end">{t('settings_page.measurement_templates.column_end')}</option>
             </select>
           </label>
-          <label className="block space-y-1 text-sm font-medium text-content">
-            <span>{t('settings_page.measurement_templates.tier')}</span>
-            <select className={field} value={input.tier} onChange={(e) => setInput({ ...input, tier: e.target.value as CustomInput['tier'] })}>
-              <option value="basic">{t('settings_page.measurement_templates.basic')}</option>
-              <option value="advanced">{t('settings_page.measurement_templates.advanced')}</option>
-            </select>
-          </label>
         </div>
         <label className="block space-y-1 text-sm font-medium text-content">
           <span>{t('settings_page.measurement_templates.max_cm')}</span>

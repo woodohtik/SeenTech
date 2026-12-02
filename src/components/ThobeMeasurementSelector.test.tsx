@@ -6,13 +6,14 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import ar from '../i18n/locales/ar.json';
 import type { Measurements } from '../types';
-import { ADVANCED_MEASUREMENT_KEYS, BASIC_MEASUREMENT_KEYS, MEASUREMENT_KEYS } from '../constants/measurementFields';
+import { BASIC_MEASUREMENT_KEYS, MEASUREMENT_KEYS } from '../constants/measurementFields';
 import type { MeasurementUnit } from '../utils/measurementUnits';
 
 vi.mock('./Branding', () => ({ default: () => null }));
 vi.mock('../hooks/useSpeechRecognition', () => ({ isSpeechRecognitionSupported: () => false }));
 
-import ThobeMeasurementSelector, { SHOW_ADVANCED_KEY } from './ThobeMeasurementSelector';
+import ThobeMeasurementSelector from './ThobeMeasurementSelector';
+import { resolveMeasurementTemplate } from '../constants/measurementTemplate';
 
 // seen-measurements-basic-advanced-task.md (founder decision, 24 Nov 2026), acceptance 2-4.
 
@@ -22,13 +23,24 @@ beforeAll(async () => {
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
-function Harness({ initial = {}, onValues, unit = 'cm' }: { initial?: Measurements; onValues?: (v: Measurements) => void; unit?: MeasurementUnit }) {
+/**
+ * A shop that turned all sixteen on (seen-measurements-default-view-fields-style-on-order-task.md):
+ * no section, no button -- each in its column, in its order.
+ */
+const ALL_ON = resolveMeasurementTemplate(MEASUREMENT_KEYS.map((key, i) => ({
+  field_key: key, kind: 'builtin' as const, label_ar: null, label_en: null, label_ur: null, sort: i + 1,
+  tier: 'basic' as const, column_side: (i < 5 || (i >= 9 && i < 13) ? 'start' : 'end') as 'start' | 'end',
+  required: false, hidden: false, customer_visible: false, archived: false, zone: null, max_cm: 300,
+})), 'thobe');
+
+function Harness({ initial = {}, onValues, unit = 'cm', all = false }: { initial?: Measurements; onValues?: (v: Measurements) => void; unit?: MeasurementUnit; all?: boolean }) {
   const [values, setValues] = useState<Measurements>(initial);
   return (
     <ThobeMeasurementSelector
       values={values}
       onChange={(next) => { setValues(next); onValues?.(next); }}
       measurementUnit={unit}
+      {...(all ? { template: ALL_ON } : {})}
     />
   );
 }
@@ -41,37 +53,32 @@ const shownInputs = () =>
 
 const input = (key: string) => document.getElementById(`thobe-part-${key}`) as HTMLInputElement;
 const card = (key: string) => document.getElementById(`thobe-field-${key}`) as HTMLElement;
-const advancedButton = () => screen.getByRole('button', { name: /مقاسات متقدمة|إخفاء المتقدمة/ });
 
 // DOM (= Tab) order is the list order (task file question 4).
 const BASIC_DOWN = [...BASIC_MEASUREMENT_KEYS];
 const ALL_DOWN = [...MEASUREMENT_KEYS];
 
-describe('ThobeMeasurementSelector: basic and advanced', () => {
-  it('shows the nine basic measurements in list order, and one button', () => {
+describe('ThobeMeasurementSelector: what is shown', () => {
+  it('a shop that changed nothing: the nine basic measurements in list order, and no «مقاسات متقدمة» button', () => {
     render(<Harness />);
     expect(shownInputs()).toEqual(BASIC_DOWN);
     expect(BASIC_DOWN).toEqual(['length', 'shoulder', 'sleeve', 'chest', 'neck', 'handWidth', 'midSleeveWidth', 'cuffLength', 'bottomWidth']);
-    expect(screen.getAllByRole('button', { name: /مقاسات متقدمة/ })).toHaveLength(1);
-    expect(advancedButton().textContent).toContain('7');
-    expect(advancedButton().getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('button', { name: /مقاسات متقدمة|إخفاء المتقدمة/ })).toBeNull();
   });
 
-  it('shows all sixteen after the button, each beside its part, and back', () => {
-    render(<Harness />);
-    fireEvent.click(advancedButton());
-    expect(shownInputs()).toEqual(ALL_DOWN);
+  it('a shop that turned the seven on sees all sixteen at once, in its order', () => {
+    render(<Harness all />);
     expect(shownInputs()).toHaveLength(16);
-    expect(advancedButton().getAttribute('aria-expanded')).toBe('true');
-    expect(advancedButton().textContent).toContain('إخفاء المتقدمة');
-    // Focus goes to the first advanced field in list order.
-    expect(document.activeElement?.id).toBe('thobe-part-sleeveCuff');
-    fireEvent.click(advancedButton());
-    expect(shownInputs()).toEqual(BASIC_DOWN);
-    expect(advancedButton().getAttribute('aria-expanded')).toBe('false');
+    expect(new Set(shownInputs())).toEqual(new Set(ALL_DOWN));
+    expect(screen.queryByRole('button', { name: /مقاسات متقدمة/ })).toBeNull();
   });
 
-  // seen-measurements-layout-fix-task.md: the founder's order on screen.
+  it('the third measurement reads «طول الكم» and the fifth «وسع الرقبة»', () => {
+    render(<Harness />);
+    expect(card('sleeve').querySelector('label')!.textContent).toBe('طول الكم');
+    expect(card('neck').querySelector('label')!.textContent).toBe('وسع الرقبة');
+  });
+
   it('puts 1-5 in the start column and 6-9 in the end column, each from the top, numbered', () => {
     render(<Harness />);
     const column = (name: 'start' | 'end') => Array.from(document.querySelectorAll(`[data-column="${name}"]`))[0];
@@ -81,24 +88,6 @@ describe('ThobeMeasurementSelector: basic and advanced', () => {
     expect(card('neck').getAttribute('data-slot')).toBe('5');
     expect(card('handWidth').getAttribute('data-slot')).toBe('6');
     expect(card('length').textContent).toContain('1');
-  });
-
-  it('opening and closing the advanced section never moves a basic card', () => {
-    render(<Harness />);
-    const placeOf = (key: string) => {
-      const el = card(key);
-      return `${el.parentElement!.getAttribute('data-column')}:${Array.from(el.parentElement!.children).indexOf(el)}`;
-    };
-    const before = BASIC_MEASUREMENT_KEYS.map(placeOf);
-    fireEvent.click(advancedButton());
-    expect(BASIC_MEASUREMENT_KEYS.map(placeOf)).toEqual(before);
-    // The advanced ones sit in their own section: 10-13 at the start, 14-16 at the end.
-    const section = card('sleeveCuff').closest('section')!;
-    expect(section.hidden).toBe(false);
-    expect(Array.from(section.querySelectorAll('[data-column="start"] [id^="thobe-field-"]')).map((c) => c.id.replace('thobe-field-', ''))).toEqual(['sleeveCuff', 'sleeveTopWidth', 'sleeveHem', 'cuffWidth']);
-    expect(Array.from(section.querySelectorAll('[data-column="end"] [id^="thobe-field-"]')).map((c) => c.id.replace('thobe-field-', ''))).toEqual(['waist', 'bottomHem', 'neckFold']);
-    fireEvent.click(advancedButton());
-    expect(BASIC_MEASUREMENT_KEYS.map(placeOf)).toEqual(before);
   });
 
   it('the value box is framed, 48px tall, the number 22px; the note sits under it, full width, 16px', () => {
@@ -123,44 +112,6 @@ describe('ThobeMeasurementSelector: basic and advanced', () => {
     expect(document.activeElement?.id).toBe('thobe-part-handWidth');
   });
 
-  it('points the button at the seven advanced fields', () => {
-    render(<Harness />);
-    const controls = advancedButton().getAttribute('aria-controls')!.split(' ');
-    expect(controls).toEqual(ADVANCED_MEASUREMENT_KEYS.map((k) => `thobe-field-${k}`));
-    expect(controls).toHaveLength(7);
-    for (const id of controls) expect(document.getElementById(id)).not.toBeNull();
-  });
-
-  it('a customer with a stored waist starts with the section open', () => {
-    render(<Harness initial={{ waist: 90 } as Measurements} />);
-    expect(shownInputs()).toHaveLength(16);
-    expect(advancedButton().getAttribute('aria-expanded')).toBe('true');
-  });
-
-  it('counts the advanced values entered on the button', () => {
-    localStorage.setItem(SHOW_ADVANCED_KEY, '0');
-    render(<Harness initial={{ waist: 90, neckFold: 41, bottomHem: 5 } as Measurements} />);
-    fireEvent.click(advancedButton());
-    expect(advancedButton().textContent).toContain('3 مُدخلة');
-  });
-
-  it('remembers on this device that it was left open', () => {
-    const first = render(<Harness />);
-    fireEvent.click(advancedButton());
-    expect(localStorage.getItem(SHOW_ADVANCED_KEY)).toBe('1');
-    first.unmount();
-    render(<Harness />);
-    expect(shownInputs()).toHaveLength(16);
-  });
-
-  it('does not remember on the customer link (rememberAdvanced off)', () => {
-    localStorage.setItem(SHOW_ADVANCED_KEY, '1');
-    render(<ThobeMeasurementSelector values={{} as Measurements} onChange={() => {}} measurementUnit="cm" rememberAdvanced={false} />);
-    expect(shownInputs()).toEqual(BASIC_DOWN);
-  });
-
-  // seen-figure-template-thobe-redesign-task.md, phase 5: the new thobe --
-  // a measurement's line or number picks it; no zones light up any more.
   it("pressing a measurement's line on the drawing goes to its field", () => {
     render(<Harness />);
     const hit = document.querySelector<SVGPathElement>('[data-dim="midSleeveWidth"] path[style*="transparent"]')!;
@@ -176,12 +127,10 @@ describe('ThobeMeasurementSelector: basic and advanced', () => {
     expect(document.querySelector('[data-dim="chest"]')!.getAttribute('data-dim-on')).toBe('true');
   });
 
-  it('keeps all sixteen stored values through an edit made with the section closed', () => {
+  it('keeps all sixteen stored values through an edit, the seven turned off included', () => {
     const all = Object.fromEntries(MEASUREMENT_KEYS.map((k, i) => [k, 20 + i])) as unknown as Measurements;
-    localStorage.setItem(SHOW_ADVANCED_KEY, '0');
     const seen: Measurements[] = [];
     render(<Harness initial={all} onValues={(v) => seen.push(v)} />);
-    fireEvent.click(advancedButton());
     expect(shownInputs()).toEqual(BASIC_DOWN);
     fireEvent.focus(input('length'));
     fireEvent.change(input('length'), { target: { value: '150' } });
@@ -278,13 +227,12 @@ describe('ThobeMeasurementSelector: fractions', () => {
   });
 
   it('never cuts a name short', () => {
-    render(<Harness />);
-    fireEvent.click(advancedButton());
+    render(<Harness all />);
     for (const key of MEASUREMENT_KEYS) expect(card(key).querySelector('label')!.className).not.toContain('truncate');
   });
 
   it('uses the new names: المفصل, وسع اليد, وسع أسفل', () => {
-    render(<Harness />);
+    render(<Harness all />);
     expect(card('sleeveTopWidth').querySelector('label')!.textContent).toBe('المفصل');
     expect(card('bottomWidth').querySelector('label')!.textContent).toBe('وسع أسفل');
     expect(card('handWidth').querySelector('label')!.textContent).toBe('وسع اليد');
@@ -296,8 +244,7 @@ describe('ThobeMeasurementSelector: a note per measurement', () => {
   const noteOf = (key: string) => document.getElementById(`thobe-note-${key}`) as HTMLTextAreaElement | null;
 
   it('every measurement has a note field beside it, named for screen readers, one line of 80 at most', () => {
-    render(<Harness />);
-    fireEvent.click(advancedButton());
+    render(<Harness all />);
     for (const key of MEASUREMENT_KEYS) expect(noteOf(key)).not.toBeNull();
     expect(noteOf('shoulder')!.getAttribute('aria-label')).toBe('ملاحظة على الكتف');
     expect(noteOf('shoulder')!.maxLength).toBe(80);
@@ -312,12 +259,6 @@ describe('ThobeMeasurementSelector: a note per measurement', () => {
     expect((seen[seen.length - 1] as { fieldNotes?: Record<string, string> }).fieldNotes).toEqual({ shoulder: 'كتف مايل' });
     fireEvent.change(noteOf('shoulder')!, { target: { value: '' } });
     expect((seen[seen.length - 1] as { fieldNotes?: Record<string, string> }).fieldNotes).toBeUndefined();
-  });
-
-  it('a stored note on an advanced measurement opens the section', () => {
-    render(<Harness initial={{ fieldNotes: { waist: 'واسع' } } as Measurements} />);
-    expect(advancedButton().getAttribute('aria-expanded')).toBe('true');
-    expect(noteOf('waist')!.value).toBe('واسع');
   });
 
   it('the fraction strip is for the value only, not the note', () => {
@@ -353,8 +294,8 @@ describe('ThobeMeasurementSelector: Enter moves to the next measurement', () => 
     expect(onSubmit).not.toHaveBeenCalled();
     const last = seen[seen.length - 1] as unknown as Record<string, number>;
     order.forEach((key, i) => expect(last[key]).toBe(40 + i));
-    // After the last basic one (bottom width), the closed advanced button.
-    expect(document.activeElement).toBe(advancedButton());
+    // The last one: Enter stays there (no section to open).
+    expect(document.activeElement?.id).toBe('thobe-part-bottomWidth');
   });
 
   it('from length to shoulder, and from shoulder to the sleeve on the other side', () => {
@@ -375,14 +316,6 @@ describe('ThobeMeasurementSelector: Enter moves to the next measurement', () => 
     note.focus();
     enter(note);
     expect(document.activeElement?.id).toBe('thobe-part-chest');
-  });
-
-  it('with the section open, the last basic one leads to the first advanced one', () => {
-    render(<Harness />);
-    fireEvent.click(advancedButton());
-    input('bottomWidth').focus();
-    enter(input('bottomWidth'));
-    expect(document.activeElement?.id).toBe(`thobe-part-${ADVANCED_MEASUREMENT_KEYS[0]}`);
   });
 
   it('the phone keyboard says next, and done on the last field', () => {

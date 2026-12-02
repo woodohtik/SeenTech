@@ -27,7 +27,6 @@ function Harness({ template, start = {}, onValues }: { template?: ReturnType<typ
       onChange={(v) => { setValues(v); onValues?.(v); }}
       measurementUnit="cm"
       template={template ?? resolveMeasurementTemplate([], 'thobe')}
-      rememberAdvanced={false}
       showNotes
     />
   );
@@ -36,14 +35,20 @@ function Harness({ template, start = {}, onValues }: { template?: ReturnType<typ
 const field = (name: string) => screen.getByLabelText(new RegExp(`^${name}`)) as HTMLInputElement;
 
 describe('MeasurementDataForm', () => {
-  it('today\'s nine basic measurements in the founder\'s order; the advanced seven behind the button', () => {
+  // seen-measurements-default-view-fields-style-on-order-task.md: the seven others are off,
+  // and there is no «مقاسات متقدمة» button; one the shop turns on is shown like the rest.
+  it("today's nine basic measurements in the founder's order, no «مقاسات متقدمة» button", () => {
     render(<Harness />);
     // The value fields (the notes are text fields too).
     const values = [...document.querySelectorAll('input[inputmode="decimal"]')] as HTMLInputElement[];
     expect(values.map((i) => i.labels?.[0]?.textContent)).toEqual(
       ['length', 'shoulder', 'sleeve', 'chest', 'neck', 'handWidth', 'midSleeveWidth', 'cuffLength', 'bottomWidth'].map((k) => `measurements.part_label.${k}`));
     expect(screen.queryByLabelText(/^measurements.part_label.neckFold/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /measurements.advanced_show/ }));
+    expect(screen.queryByRole('button', { name: /measurements.advanced_show/ })).toBeNull();
+  });
+
+  it('a measurement the shop turned on is shown with the others', () => {
+    render(<Harness template={resolveMeasurementTemplate([row({ field_key: 'neckFold', kind: 'builtin', sort: 16, hidden: false })], 'thobe')} />);
     expect(field('measurements.part_label.neckFold')).toBeTruthy();
   });
 

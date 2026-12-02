@@ -15,9 +15,10 @@ test("womens_tailoring: the customer form takes the women's measurements", async
   await page.getByRole('button', { name: 'إضافة عميل جديد' }).first().click();
   await expect(page.getByLabel('الصدر (دوران)', { exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByLabel('الأرداف (الورك)', { exact: true })).toBeVisible();
+  // The others are off until the shop turns them on: no «مقاسات متقدمة» button
+  // (seen-measurements-default-view-fields-style-on-order-task.md).
   await expect(page.getByLabel('تحت الصدر', { exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: /مقاسات متقدمة/ }).click();
-  await expect(page.getByLabel('تحت الصدر', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /مقاسات متقدمة/ })).toHaveCount(0);
   // Not the thobe's.
   await expect(page.getByLabel('طول الكبك', { exact: true })).toHaveCount(0);
 });

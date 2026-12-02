@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Lightbulb, Mic } from 'lucide-react';
+import { Lightbulb, Mic } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Measurements } from '../types';
 import Branding from './Branding';
@@ -31,16 +31,6 @@ interface ThobeMeasurementSelectorProps {
    */
   fabricEstimate?: { settings: FabricEstimateSettings; fabricWidthCm?: number | null };
   /**
-   * Whether the seven advanced measurements are on screen
-   * (seen-measurements-basic-advanced-task.md). Leave both out and the
-   * selector decides by itself: open when any advanced value is stored, or
-   * when this device last left it open.
-   */
-  showAdvanced?: boolean;
-  onShowAdvancedChange?: (show: boolean) => void;
-  /** Remember the open/closed choice on this device. Off on the customer's own link. */
-  rememberAdvanced?: boolean;
-  /**
    * A note field beside each measurement (staff only). Off on the customer's
    * own link: it neither shows nor sends the tailor's notes.
    */
@@ -53,14 +43,12 @@ interface ThobeMeasurementSelectorProps {
   template?: readonly TemplateField[];
 }
 
-/** This device's last choice for the advanced section. */
-export const SHOW_ADVANCED_KEY = 'seen.measurements.showAdvanced';
-function readShowAdvanced(): boolean {
-  try { return localStorage.getItem(SHOW_ADVANCED_KEY) === '1'; } catch { return false; }
-}
-function writeShowAdvanced(show: boolean) {
-  try { localStorage.setItem(SHOW_ADVANCED_KEY, show ? '1' : '0'); } catch { /* no storage: the choice lasts for this visit */ }
-}
+/**
+ * No «مقاسات متقدمة» section any more: a measurement is shown or off
+ * (seen-measurements-default-view-fields-style-on-order-task.md, phase 3).
+ * The device's old memory of that section is cleared once.
+ */
+try { localStorage.removeItem('seen.measurements.showAdvanced'); localStorage.removeItem('seen.measurements.womens.showAdvanced'); } catch { /* nothing kept */ }
 
 // A measurement's key: the list's (MeasurementKey), or the shop template's own.
 type ThobePart = string;
@@ -70,32 +58,29 @@ const DEFAULT_TEMPLATE = resolveMeasurementTemplate([], 'thobe');
 
 export default function ThobeMeasurementSelector({
   values, onChange, readOnly = false, measurementUnit, fabricEstimate,
-  showAdvanced: showAdvancedProp, onShowAdvancedChange, rememberAdvanced = true, showNotes = true,
+  showNotes = true,
   template = DEFAULT_TEMPLATE,
 }: ThobeMeasurementSelectorProps) {
   const { t, i18n } = useTranslation();
   // The shop's measurements in its order (seen-measurement-templates-task.md):
   // a shop that changed nothing gets today's sixteen, with today's numbers.
-  const { FIELD_OF, LIST_ORDER, ADVANCED_KEYS, ADVANCED, slotAtOf, extended } = useMemo(() => {
+  const { FIELD_OF, LIST_ORDER, slotAtOf, extended } = useMemo(() => {
     const entered = template.filter((f) => f.slot > 0);
     const fieldOf = Object.fromEntries(entered.map((f) => [f.key, f])) as Record<ThobePart, TemplateField>;
-    const advancedKeys = entered.filter((f) => f.tier === 'advanced').map((f) => f.key);
     // Where a field's number sits (figureGeometry.thobeFieldAt, shared with the figure view and the sheet).
     const slotAtOf = thobeFieldAt;
     return {
-      FIELD_OF: fieldOf, LIST_ORDER: entered.map((f) => f.key), ADVANCED_KEYS: advancedKeys, ADVANCED: new Set<string>(advancedKeys),
+      FIELD_OF: fieldOf, LIST_ORDER: entered.map((f) => f.key),
       slotAtOf,
       // More than today's list: the columns may outgrow the drawing (task phase 4).
       extended: entered.length > 16 || entered.some((f) => f.kind !== 'builtin'),
     };
   }, [template]);
-  const FIRST_ADVANCED = ADVANCED_KEYS[0];
   const storedOf = (part: ThobePart): number => (FIELD_OF[part] ? fieldValue(values, FIELD_OF[part]) : Number((values as Record<string, unknown>)[part]) || 0);
   const labelOf = (part: ThobePart) => (FIELD_OF[part] ? fieldLabel(FIELD_OF[part], t, i18n.language) : part);
-  const fieldsInColumn = (column: 'start' | 'end', tier: 'basic' | 'advanced') =>
-    template.filter((f) => f.slot > 0 && f.column === column && f.tier === tier).map((f) => f.key);
-  const advancedHasValues = (): boolean =>
-    ADVANCED_KEYS.some((key) => storedOf(key) > 0 || fieldNoteOf(values, key as MeasurementKey) !== '');
+  // By column and order only: every shown measurement alike.
+  const fieldsInColumn = (column: 'start' | 'end') =>
+    template.filter((f) => f.slot > 0 && f.column === column).map((f) => f.key);
   const highlightColor = "#0F6E96";
   const estimatedMeters = fabricEstimate && !readOnly
     ? estimateFabricMeters(
@@ -132,7 +117,6 @@ export default function ThobeMeasurementSelector({
     el.style.height = 'auto';
     if (el.scrollHeight > 0) el.style.height = `${Math.min(el.scrollHeight, 64)}px`;
   };
-  const advancedButtonRef = useRef<HTMLButtonElement | null>(null);
   // Which input of the active card has focus: the fraction strip is for the value only.
   const [activeTarget, setActiveTarget] = useState<'value' | 'note'>('value');
   // What the person is typing in the focused field, as typed ("20 3/4"); the
@@ -153,40 +137,14 @@ export default function ThobeMeasurementSelector({
     threeQuarters: t('measurements.fraction_three_quarters'),
   };
 
-  // The advanced section. Open when the parent says so; otherwise when the
-  // person opened or closed it here, else when any advanced value is stored
-  // (question 1: stored data is never out of sight) or this device last left
-  // it open (question 2).
-  const advancedFilled = ADVANCED_KEYS.filter((key) => storedOf(key) > 0).length;
-  const [rememberedOpen] = useState(() => (rememberAdvanced ? readShowAdvanced() : false));
-  const [ownChoice, setOwnChoice] = useState<boolean | null>(null);
-  const showAdvanced = showAdvancedProp ?? ownChoice ?? (advancedHasValues() || rememberedOpen);
-  const [focusAfterOpen, setFocusAfterOpen] = useState<ThobePart | null>(null);
-  const setShowAdvanced = (show: boolean, focus?: ThobePart) => {
-    if (showAdvancedProp === undefined) setOwnChoice(show);
-    onShowAdvancedChange?.(show);
-    if (rememberAdvanced) writeShowAdvanced(show);
-    if (show && focus) setFocusAfterOpen(focus);
-  };
-  // After opening, focus goes to the field asked for (the first advanced one
-  // from the button, or the one whose zone was pressed on the drawing).
-  useEffect(() => {
-    if (!focusAfterOpen || !showAdvanced) return;
-    inputRefs.current[focusAfterOpen]?.focus();
-    setActivePart(focusAfterOpen);
-    setFocusAfterOpen(null);
-  }, [focusAfterOpen, showAdvanced]);
-  const isShown = (key: ThobePart) => showAdvanced || !ADVANCED.has(key);
   const readOnlyNotes = readOnly
     ? template.map((f) => ({ key: f.key, label: fieldLabel(f, t, i18n.language), note: fieldNoteOf(values, f.key as MeasurementKey) })).filter((row) => row.note)
     : [];
 
   // Pressing a measurement's line or number on the drawing goes to its field
-  // (seen-figure-template-thobe-redesign-task.md, phase 5); a hidden advanced
-  // one opens the section first.
+  // (seen-figure-template-thobe-redesign-task.md, phase 5).
   const pickPart = (part: ThobePart) => {
     if (readOnly) return;
-    if (!isShown(part)) { setShowAdvanced(true, part); return; }
     setActivePart(part);
     inputRefs.current[part]?.focus();
   };
@@ -237,23 +195,15 @@ export default function ThobeMeasurementSelector({
   };
 
   // Enter moves to the next measurement's value in list order (Shift+Enter
-  // to the previous), never submits the form. After the last basic one:
-  // the first advanced one when open, otherwise the advanced button.
-  const navOrder = LIST_ORDER.filter((key) => isShown(key));
+  // to the previous), never submits the form.
+  const navOrder = LIST_ORDER;
   const handleEnter = (e: React.KeyboardEvent<HTMLElement>, part: ThobePart) => {
     if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
     e.preventDefault();
     e.stopPropagation();
     const index = navOrder.indexOf(part);
     const target = e.shiftKey ? navOrder[index - 1] : navOrder[index + 1];
-    if (!target) {
-      if (!e.shiftKey) advancedButtonRef.current?.focus();
-      return;
-    }
-    if (!e.shiftKey && !showAdvanced && FIELD_OF[target]?.tier === 'advanced') {
-      advancedButtonRef.current?.focus();
-      return;
-    }
+    if (!target) return;
     const next = inputRefs.current[target];
     if (!next) return;
     next.focus();
@@ -271,13 +221,12 @@ export default function ThobeMeasurementSelector({
   // in both columns and on a phone. Number and name; a framed 48px box for
   // the value with its unit; the note under it, full width.
   const cardFor = (part: ThobePart) => {
-    const { tier, slot, required, kind } = FIELD_OF[part];
+    const { slot, required, kind } = FIELD_OF[part];
     const isActive = activePart === part;
     const valueFocused = isActive && activeTarget === 'value';
     const stored = storedOf(part);
     const note = fieldNoteOf(values, part as MeasurementKey);
     const hintOpen = isInstructionMode && activeHint === part;
-    const hidden = !isShown(part);
     const label = labelOf(part);
     const shownText = draft?.part === part ? draft.text : formatMeasurement(stored, measurementUnit);
     const typedValue = draft?.part === part ? parseMeasurementInput(draft.text) : null;
@@ -287,8 +236,6 @@ export default function ThobeMeasurementSelector({
         key={part}
         id={`thobe-field-${part}`}
         data-slot={slot}
-        // Hidden, not removed: the button's aria-controls points at it, and the value stays in the form.
-        hidden={hidden}
         onBlur={(e) => {
           // Keep the field active while focus moves inside the card (value, note, fraction buttons).
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
@@ -298,7 +245,6 @@ export default function ThobeMeasurementSelector({
         }}
         className={cn(
           "relative flex flex-col gap-2 rounded-[8px] border bg-surface p-3 transition-colors",
-          tier === 'advanced' && "motion-safe:animate-[seen-enter-fade_200ms_cubic-bezier(.2,.8,.2,1)]",
           isActive ? "z-10 border-brand" : "border-border hover:border-[var(--seen-neutral-500)]"
         )}
       >
@@ -442,7 +388,7 @@ export default function ThobeMeasurementSelector({
         </div>
       )}
       {wizardOpen && (
-        <VoiceMeasurementWizard values={values} onChange={onChange} onClose={() => setWizardOpen(false)} measurementUnit={measurementUnit} includeAdvanced={showAdvanced} />
+        <VoiceMeasurementWizard values={values} onChange={onChange} onClose={() => setWizardOpen(false)} measurementUnit={measurementUnit} includeAdvanced />
       )}
 
       <div
@@ -471,13 +417,13 @@ export default function ThobeMeasurementSelector({
         >
           {/* Each shown measurement's line; the active one in blue (no zones lit any more). */}
           <FigureDims activeKey={readOnly ? null : activePart} readOnly={readOnly} showLeads={false} onPick={(key) => pickPart(key as ThobePart)}
-            items={template.filter((f) => f.slot > 0 && (readOnly || isShown(f.key))).flatMap((f) => {
+            items={template.filter((f) => f.slot > 0 && true).flatMap((f) => {
               const g = thobeFieldGeometry(f);
               return g ? [{ key: f.key, geometry: g, filled: storedOf(f.key as ThobePart) > 0 }] : [];
             })} />
           {/* Each measurement's number on its part (question 2): the box on screen
               and the place on the thobe carry the same number; pressing it goes to the box. */}
-          {!readOnly && template.filter((f) => f.slot > 0 && isShown(f.key)).map((f) => {
+          {!readOnly && template.filter((f) => f.slot > 0).map((f) => {
             const at = slotAtOf(f);
             if (!at) return null;
             const on = activePart === f.key;
@@ -523,56 +469,16 @@ export default function ThobeMeasurementSelector({
           then 1-9 in one column. DOM order is the order, so Tab follows it. */}
       {!readOnly && (
         <div className="flex flex-col gap-3 @min-[760px]:col-start-1 @min-[760px]:row-start-1 @min-[760px]:self-start" data-column="start">
-          {fieldsInColumn('start', 'basic').map(cardFor)}
+          {fieldsInColumn('start').map(cardFor)}
         </div>
       )}
       {!readOnly && (
         <div className="flex flex-col gap-3 @min-[760px]:col-start-3 @min-[760px]:row-start-1 @min-[760px]:self-start" data-column="end">
-          {fieldsInColumn('end', 'basic').map(cardFor)}
+          {fieldsInColumn('end').map(cardFor)}
         </div>
       )}
       </div>
 
-      {!readOnly && (
-        // A secondary button: the one primary button on the screen is saving.
-        <div className="mt-3 flex justify-center">
-          <button
-            type="button"
-            ref={advancedButtonRef}
-            aria-expanded={showAdvanced}
-            aria-controls={ADVANCED_KEYS.map((key) => `thobe-field-${key}`).join(' ')}
-            onClick={() => setShowAdvanced(!showAdvanced, showAdvanced ? undefined : FIRST_ADVANCED)}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[8px] border border-[var(--seen-neutral-500)] bg-surface px-4 font-sans text-base font-semibold text-content hover:bg-surface-muted @min-[760px]:w-auto"
-          >
-            <span>{showAdvanced ? t('measurements.advanced_hide') : t('measurements.advanced_show')}</span>
-            {advancedFilled > 0 ? (
-              <span className="rounded-full bg-[#DAF1FF] px-2 text-sm font-medium leading-6 text-brand">{t('measurements.advanced_filled', { count: advancedFilled })}</span>
-            ) : (
-              <span className="rounded-full bg-surface-muted px-2 text-sm font-medium leading-6 text-content-muted tabular-nums">{ADVANCED_KEYS.length}</span>
-            )}
-            <ChevronDown size={18} aria-hidden="true" className={cn('shrink-0 transition-transform duration-200 motion-reduce:transition-none', showAdvanced && 'rotate-180')} />
-          </button>
-        </div>
-      )}
-
-      {!readOnly && (
-        // The advanced ones in their own section under the drawing, the same
-        // columns and rule: 10-13 at the start, 14-16 at the end (question 1).
-        // The basic cards above never move when it opens or closes.
-        <section
-          hidden={!showAdvanced}
-          aria-label={t('measurements.advanced_show')}
-          className="mt-3 grid grid-cols-1 gap-3 @min-[760px]:grid-cols-[minmax(260px,320px)_minmax(200px,1fr)_minmax(260px,320px)] @min-[760px]:gap-x-4"
-        >
-          <h3 className="font-sans text-base font-semibold text-content @min-[760px]:col-span-3">{t('measurements.advanced_show')}</h3>
-          <div className="flex flex-col gap-3 @min-[760px]:col-start-1" data-column="start">
-            {fieldsInColumn('start', 'advanced').map(cardFor)}
-          </div>
-          <div className="flex flex-col gap-3 @min-[760px]:col-start-3" data-column="end">
-            {fieldsInColumn('end', 'advanced').map(cardFor)}
-          </div>
-        </section>
-      )}
 
       {readOnly && readOnlyNotes.length > 0 && (
         // Read-only: the drawing shows the values; the notes are listed under it.

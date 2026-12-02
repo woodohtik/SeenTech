@@ -42,7 +42,7 @@ import CustomerDetailsModal from './customers/CustomerDetailsModal';
 import CustomerStatementModal from './customers/CustomerStatementModal';
 import CustomerImportModal from './customers/CustomerImportModal';
 import CustomerFormModal from './customers/CustomerFormModal';
-import { NEW_CUSTOMER_STYLE } from '../utils/newCustomerDefaults';
+import { NEW_CUSTOMER_STYLE } from '../utils/newCustomerDefaults'; import { withStylePrefsKept } from '../utils/customerStylePrefs';
 import CustomersBulkDeleteModal from './customers/CustomersBulkDeleteModal';
 import CustomersBulkActionBar from './customers/CustomersBulkActionBar';
 import CustomersList from './customers/CustomersList';
@@ -390,7 +390,7 @@ export default function Customers({ tenantId }: CustomersProps) {
       phone: formatSaudiPhone(data.phone),
       email: data.email || null,
       notes: data.notes || null,
-      measurements: data.measurements || {},
+      measurements: withStylePrefsKept(data.measurements, editingCustomer?.measurements as any), // the form has no tailoring options: the saved ones stay
       styles: updatedStyles,
       company_name: companyName ? companyName : null,
       vat_number: trn ? trn : null,

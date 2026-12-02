@@ -6,8 +6,8 @@ import { displayUnitToCm, formatMeasurement, parseMeasurementInput, roundToQuart
 
 /**
  * What the data and figure views share (seen-measurement-templates-task.md,
- * phases 3 and 4b): the template's fields in its order, the advanced ones
- * behind their button, a value typed as text ("20 3/4", "٢٠٫٧٥") and rounded
+ * phases 3 and 4b): the template's shown fields in its order (no advanced
+ * section: seen-measurements-default-view-fields-style-on-order-task.md), a value typed as text ("20 3/4", "٢٠٫٧٥") and rounded
  * to the nearest quarter on leaving it, a note per field, Enter to the next
  * field in the template's order. Same rules as «بيانات ورسم», so switching
  * views changes nothing in the values.
@@ -18,33 +18,13 @@ export interface MeasurementInputsOptions {
   onChange: (values: Measurements) => void;
   measurementUnit: MeasurementUnit;
   readOnly?: boolean;
-  showAdvanced?: boolean;
-  onShowAdvancedChange?: (show: boolean) => void;
-  /** Where this device remembers the advanced section (the same key as «بيانات ورسم»). */
-  rememberKey?: string | null;
 }
 
-const readRemembered = (key: string | null | undefined) => {
-  if (!key) return false;
-  try { return localStorage.getItem(key) === '1'; } catch { return false; }
-};
-
-export function useMeasurementInputs({ template, values, onChange, measurementUnit, readOnly = false, showAdvanced, onShowAdvancedChange, rememberKey }: MeasurementInputsOptions) {
+export function useMeasurementInputs({ template, values, onChange, measurementUnit, readOnly = false }: MeasurementInputsOptions) {
   const entered = useMemo(() => template.filter((f) => f.slot > 0), [template]);
-  const advancedKeys = useMemo(() => entered.filter((f) => f.tier === 'advanced').map((f) => f.key), [entered]);
+  const shown = entered;
   const fieldOf = useMemo(() => Object.fromEntries(entered.map((f) => [f.key, f])) as Record<string, TemplateField>, [entered]);
 
-  const hasAdvancedValue = advancedKeys.some((k) => fieldValue(values, fieldOf[k]) > 0 || fieldNoteOf(values, k as MeasurementKey) !== '');
-  const [ownAdvanced, setOwnAdvanced] = useState<boolean | null>(null);
-  const [remembered] = useState(() => readRemembered(rememberKey));
-  const advancedOpen = showAdvanced ?? ownAdvanced ?? (hasAdvancedValue || remembered);
-  const setAdvancedOpen = (open: boolean) => {
-    if (showAdvanced === undefined) setOwnAdvanced(open);
-    onShowAdvancedChange?.(open);
-    if (rememberKey) { try { localStorage.setItem(rememberKey, open ? '1' : '0'); } catch { /* no storage: this visit only */ } }
-  };
-
-  const shown = useMemo(() => entered.filter((f) => advancedOpen || f.tier !== 'advanced'), [entered, advancedOpen]);
   const [active, setActive] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const inputs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -53,7 +33,7 @@ export function useMeasurementInputs({ template, values, onChange, measurementUn
     if (!focusNext) return;
     const el = inputs.current[focusNext];
     if (el) { el.focus(); el.select?.(); setFocusNext(null); }
-  }, [focusNext, advancedOpen, shown]);
+  }, [focusNext, shown]);
 
   const valueOf = (key: string) => (fieldOf[key] ? fieldValue(values, fieldOf[key]) : 0);
   const display = (key: string) => (drafts[key] !== undefined ? drafts[key] : formatMeasurement(valueOf(key), measurementUnit));
@@ -92,17 +72,12 @@ export function useMeasurementInputs({ template, values, onChange, measurementUn
     onChange({ ...values, fieldNotes: Object.keys(notes).length ? notes : undefined } as Measurements);
   };
 
-  /** Enter: the next field in the template's order (Shift: the previous); past the last basic one, the advanced ones open. */
+  /** Enter: the next field in the template's order (Shift: the previous). */
   const move = (key: string, step: 1 | -1) => {
     const order = shown.map((f) => f.key);
     const i = order.indexOf(key);
     const target = order[i + step];
-    if (target) { setActive(target); setFocusNext(target); return; }
-    if (step === 1 && !advancedOpen && advancedKeys.length) {
-      setAdvancedOpen(true);
-      setActive(advancedKeys[0]);
-      setFocusNext(advancedKeys[0]);
-    }
+    if (target) { setActive(target); setFocusNext(target); }
   };
   const onKeyDown = (key: string) => (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
@@ -113,8 +88,7 @@ export function useMeasurementInputs({ template, values, onChange, measurementUn
   };
 
   return {
-    entered, shown, advancedKeys, fieldOf, advancedOpen, setAdvancedOpen,
+    entered, shown, fieldOf,
     active, setActive, inputs, display, valueOf, type, leave, noteOf, setNote, move, onKeyDown,
-    advancedFilled: advancedKeys.filter((k) => valueOf(k) > 0).length,
   };
 }

@@ -9,7 +9,6 @@ import { Measurements } from '../../types';
 import { motion } from 'motion/react';
 import { IconInput } from '../ui/IconInput';
 import { VoiceMicButton } from '../ui/VoiceMicButton';
-import VisualMeasurements from '../VisualMeasurements';
 import { cn } from '../../lib/utils';
 import type { FieldErrors, UseFormGetValues, UseFormHandleSubmit, UseFormRegister, UseFormSetValue, UseFormWatch } from 'react-hook-form';
 import type { Customer } from '../../types';
@@ -161,23 +160,10 @@ export default function CustomerFormModal({ setIsModalOpen, isRtl, handleSubmit,
               men's tailoring, as before (seen-verticals-readiness-task.md Phase 4). */}
           {hasBodyMeasurements && (
           <>
-          <h4 className="text-lg font-bold text-content mb-4 flex items-center gap-2">
-            <Zap size={20} className="text-brand" />
-            {t('customers.visual_details_and_interactive_measurements')}
-          </h4>
-    
           <div className="mb-8">
-            <VisualMeasurements
-              saved={editingCustomer?.measurements}
-              values={watchMeasurements || {}}
-              onChange={(field, value) => setValue(`measurements.${field}` as any, value)}
-            />
-          </div>
-    
-          <div className="mb-8 pt-8 border-t border-border">
-            <h3 className="text-sm font-black text-content flex items-center gap-2 mb-4">
-              <div className="w-1.5 h-4 bg-brand rounded-full" />
-              {t('customers.interactive_measurement_selector')}
+            <h3 className="text-lg font-bold text-content flex items-center gap-2 mb-4">
+              <Zap size={20} className="text-brand" />
+              {t('measurements.title')}
             </h3>
             <MeasurementSelector set={verticalCapabilities.body_measurements}
               values={(watchMeasurements as Measurements) || {}}

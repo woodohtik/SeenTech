@@ -40,7 +40,6 @@ function Harness({ template, layoutWidth, start = {}, onValues, readOnly }: {
       onChange={(v) => { setValues(v); onValues?.(v); }}
       measurementUnit="cm"
       template={template ?? resolveMeasurementTemplate([], 'thobe')}
-      rememberAdvanced={false}
       layoutWidth={layoutWidth}
       readOnly={readOnly}
     />
@@ -82,11 +81,14 @@ const chipRects = (container: HTMLElement) => [...container.querySelectorAll<HTM
 
 describe('MeasurementFigureForm from 640px: the boxes on the thobe', () => {
   for (const width of [640, 800]) {
-    it(`advanced open, five library ones added (${width}px): each box inside the drawing, none on another`, () => {
+    it(`all sixteen on and five library ones added (${width}px): each box inside the drawing, none on another`, () => {
       const template = resolveMeasurementTemplate(
-        ['shoulderDropRight', 'armhole', 'neckFront', 'pocketDrop', 'jabzorLength'].map((k, i) => row({ field_key: k, kind: 'library', sort: 17 + i })), 'thobe');
+        [
+          // The seven others turned on too (they are off by default now): 21 boxes, as before.
+          ...['sleeveCuff', 'sleeveTopWidth', 'sleeveHem', 'cuffWidth', 'waist', 'bottomHem', 'neckFold'].map((k, i) => row({ field_key: k, kind: 'builtin', sort: 10 + i, hidden: false, column_side: i < 4 ? 'start' : 'end' })),
+          ...['shoulderDropRight', 'armhole', 'neckFront', 'pocketDrop', 'jabzorLength'].map((k, i) => row({ field_key: k, kind: 'library', sort: 17 + i })),
+        ], 'thobe');
       const { container } = render(<Harness template={template} layoutWidth={width} />);
-      fireEvent.click(screen.getByRole('button', { name: /measurements.advanced_show/ }));
       const rects = chipRects(container);
       expect(rects).toHaveLength(21);
       const board = container.querySelector<HTMLElement>('[data-figure-layout="wide"]')!;
@@ -110,12 +112,14 @@ describe('MeasurementFigureForm from 640px: the boxes on the thobe', () => {
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: name('shoulder') }));
   });
 
-  it('an advanced measurement with a value stays on the thobe with the section closed', () => {
+  // seen-measurements-default-view-fields-style-on-order-task.md: a measurement the shop
+  // has off is not on the drawing (its value is kept and listed under «مقاسات قديمة»).
+  it('a measurement turned off is not on the thobe, even with a value', () => {
     const { container } = render(<Harness layoutWidth={800} start={{ waist: 80 }} />);
-    fireEvent.click(screen.getByRole('button', { name: /measurements.advanced_hide/ }));
     const fields = [...container.querySelectorAll<HTMLElement>('[data-figure-chip]')].map((c) => c.dataset.field);
-    expect(fields).toContain('waist');
-    expect(fields).not.toContain('neckFold');
+    expect(fields).not.toContain('waist');
+    expect(fields).toContain('length');
+    expect(screen.queryByRole('button', { name: /measurements.advanced_show|measurements.advanced_hide/ })).toBeNull();
   });
 
   it("the active one's description and note under the drawing; the note is kept", () => {
