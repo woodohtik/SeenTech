@@ -4,6 +4,7 @@ import { isUnsetStyleValue, type StyleGroup, type StyleGroupKey, type StyleOptio
 import { formatMeasurement, type MeasurementUnit } from '../../utils/measurementUnits';
 import { THOBE_VIEW, thobeFieldAt } from '../measurements/figureGeometry';
 import { DRESS_AT } from '../measurements/DressArt';
+import { localDateISO } from '../../utils/localDate';
 
 /**
  * The measurement sheet's content (seen-measurement-templates-task.md,
@@ -114,7 +115,7 @@ export function buildMeasurementSheet(input: MeasurementSheetInput): Measurement
     shopName: input.shopName, logoUrl: input.logoUrl,
     customerName: filled ? (input.customerName || '') : '',
     orderNumber: filled && input.orderNumber != null && input.orderNumber !== '' ? String(input.orderNumber) : '',
-    date: input.date.toISOString().slice(0, 10),
+    date: localDateISO(input.date),
     unit: both(input.unit === 'inch' ? 'measurements.unit_inch' : 'measurements.unit_cm'),
     fields, groups,
     text: {

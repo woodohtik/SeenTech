@@ -3,7 +3,7 @@ import { finishedStageKeys, getOrderPhase } from '../utils/orderStage';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase/client';
-import { handleError, OperationType } from '../lib/appErrors';
+import { handleError, OperationType, getFriendlyErrorMessage } from '../lib/appErrors';
 import { saveLastKnown, getLastKnown } from '../lib/offline/lastKnownCache';
 import { isNetworkFailure } from '../lib/offline/outbox';
 import { Order, Customer, InventoryItem, Staff, Shift, Role, PurchaseOrder, Supplier } from '../types';
@@ -47,7 +47,6 @@ import { downloadInvoicePDF } from '../utils/pdfGenerator';
 import { useStaff } from '../contexts/StaffContext';
 import { usePermissions } from '../hooks/usePermissions';
 import { useDirection } from '../lib/direction';
-import { getFriendlyErrorMessage } from '../lib/appErrors';
 import ReportsGeneralTab from './reports/tabs/ReportsGeneralTab';
 import ReportsFinancialTab from './reports/tabs/ReportsFinancialTab';
 import ReportsProfitLossTab from './reports/tabs/ReportsProfitLossTab';
@@ -60,6 +59,7 @@ import ReportsZReportsTab from './reports/tabs/ReportsZReportsTab';
 import { DrillDownData } from './reports/drillDown';
 import { buildTabExport } from './reports/buildTabExport';
 import { ReportTab } from './reports/reportTab';
+import { localDateISO } from '../utils/localDate';
 
 export default function Reports({ tenantId }: { tenantId: string }) {
   const { t, dir, locale } = useDirection();
@@ -90,7 +90,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
   const [drillDown, setDrillDown] = useState<DrillDownData | null>(null);
   
   // Z-Report
-  const [selectedZDate, setSelectedZDate] = useState(new Date().toISOString().split('T')[0]);
+  const [selectedZDate, setSelectedZDate] = useState(() => localDateISO());
   const [dailyZData, setDailyZData] = useState<any | null>(null);
   const [loadingZ, setLoadingZ] = useState(false);
 

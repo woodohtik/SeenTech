@@ -36,6 +36,7 @@ import PaymentVoucherModal from './PaymentVoucherModal';
 import { useTranslation } from 'react-i18next';
 import SupplierImportModal from './suppliers/SupplierImportModal';
 import { dateText } from '../lib/dateText';
+import { refreshSupplierMoney } from './suppliers/refreshSupplierMoney';
 
 export default function Suppliers({ tenantId }: { tenantId: string }) {
   const { t } = useTranslation();
@@ -554,8 +555,9 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
               onBack={() => {
                 setSelectedLedgerSupplier(null);
                 setSupplierReloadTrigger(prev => prev + 1);
+                refreshSupplierMoney(queryClient, tenantId);
               }}
-              onReloadSupplier={() => setSupplierReloadTrigger(prev => prev + 1)}
+              onReloadSupplier={() => { setSupplierReloadTrigger(prev => prev + 1); refreshSupplierMoney(queryClient, tenantId); }}
             />
           ) : (
             <>
@@ -647,12 +649,10 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
           inventory={inventory}
           defaultTypeFilter="all"
           onRefresh={() => {
-            // Still bumps the reload trigger for returns/inventory/tenant
-            // details, which stay on the old effect-driven fetch in this
-            // pilot. purchase_orders itself needs an explicit invalidate
-            // too since its query key doesn't depend on that trigger.
+            // The trigger reloads returns/inventory; the react-query lists
+            // are marked stale too, or balances stay old (round 3, M1).
             setSupplierReloadTrigger(prev => prev + 1);
-            queryClient.invalidateQueries({ queryKey: ['purchase_orders', tenantId] });
+            refreshSupplierMoney(queryClient, tenantId);
           }}
         />
       )}
@@ -1107,6 +1107,7 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
           onSuccess={() => {
             setPayoutSupplier(null);
             setSupplierReloadTrigger((prev) => prev + 1);
+            refreshSupplierMoney(queryClient, tenantId);
           }}
         />
       )}
@@ -1119,8 +1120,7 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
           onClose={() => setIsImportModalOpen(false)}
           onImported={() => {
             setSupplierReloadTrigger((prev) => prev + 1);
-            queryClient.invalidateQueries({ queryKey: ['suppliers', tenantId] });
-        queryClient.invalidateQueries({ queryKey: ['suppliers_page', tenantId] });
+            refreshSupplierMoney(queryClient, tenantId);
           }}
         />
       )}

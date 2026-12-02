@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { X, CheckCircle, Printer, DollarSign, FileText, Calendar, Building, HelpCircle, ChevronDown } from 'lucide-react';
+import { X, Printer, DollarSign, FileText, Calendar, Building } from 'lucide-react';
 import { logEmployeeAction } from '../services/employeeAuditService';
 import { useStaff } from '../contexts/StaffContext';
 import { supabase } from '../lib/supabase/client';
@@ -9,6 +9,7 @@ import { PriceDisplay } from './PriceDisplay';
 import { DatePicker } from './ui/DatePicker';
 import { useDirection } from '../lib/direction';
 import { useToast } from '../contexts/ToastContext';
+import { localDateISO } from '../utils/localDate';
 
 interface PaymentVoucherModalProps {
   supplier: {
@@ -37,7 +38,7 @@ export default function PaymentVoucherModal({
   const [amount, setAmount] = useState('');
   const [amountInvalid, setAmountInvalid] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'bank_transfer'>('cash');
-  const [voucherDate, setVoucherDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [voucherDate, setVoucherDate] = useState(() => localDateISO());
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [issuedVoucher, setIssuedVoucher] = useState<any | null>(null);
@@ -87,7 +88,8 @@ export default function PaymentVoucherModal({
       });
 
       if (error) {
-        toastError(error);
+        const short = /^drawer_insufficient:(.+)$/.exec(error.details || ''); // cash beyond the drawer (round 3, M2)
+        toastError(short ? t('procurement.pv_drawer_short', { amount: short[1] }) : error);
         return;
       }
 
@@ -160,10 +162,7 @@ export default function PaymentVoucherModal({
               <div className="p-3 bg-[var(--seen-danger-bg)] text-danger rounded-2xl shadow-inner">
                 <DollarSign size={22} className="stroke-[2.5]" />
               </div>
-              <div>
-                <h2 className="text-lg font-black text-content">{t('procurement.pv_modal_title')}</h2>
-                <p className="text-sm font-bold text-content-muted">Payment Voucher formulation</p>
-              </div>
+              <h2 className="text-lg font-black text-content">{t('procurement.pv_modal_title')}</h2>
             </div>
             <button
               onClick={onClose}
@@ -196,7 +195,7 @@ export default function PaymentVoucherModal({
 
             {/* Input - Amount to payout */}
             <div className="space-y-1.5">
-              <label className="text-sm font-black text-content-muted uppercase block mr-1">
+              <label className="text-sm font-black text-content-muted block mr-1">
                 {t('procurement.pv_payout_amount')} <span className="text-danger">*</span>
               </label>
               <div className="relative">
@@ -216,7 +215,7 @@ export default function PaymentVoucherModal({
                   }}
                   style={{ paddingLeft: '6.5rem', paddingRight: '1rem', textAlign: 'right' }}
                   className={cn(
-                    "w-full h-12 bg-surface-muted hover:bg-surface-muted/50 focus:bg-surface border border-border focus:border-danger rounded-xl outline-none transition-all font-black text-base focus:ring-4 focus:ring-danger/20 text-content",
+                    "w-full h-12 bg-surface-muted hover:bg-surface-muted/50 focus:bg-surface border border-border focus:border-brand rounded-xl outline-none transition-all font-black text-base focus:ring-4 focus:ring-brand/20 text-content",
                     amountInvalid && "ring-4 ring-danger border-danger"
                   )}
                   placeholder="0.00"
@@ -239,7 +238,7 @@ export default function PaymentVoucherModal({
 
             {/* Selection - Payment Method */}
             <div className="space-y-1.5">
-              <label className="text-sm font-black text-content-muted uppercase block mr-1">
+              <label className="text-sm font-black text-content-muted block mr-1">
                 {t('procurement.pv_payment_method')}
               </label>
               <div className="grid grid-cols-2 gap-3">
@@ -249,7 +248,7 @@ export default function PaymentVoucherModal({
                   className={cn(
                     "py-3 rounded-xl border font-bold text-sm flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer",
                     paymentMethod === 'cash'
-                      ? "border-danger bg-[var(--seen-danger-bg)] text-danger shadow-md shadow-danger/5"
+                      ? "border-brand bg-brand/10 text-brand shadow-md shadow-brand/5"
                       : "border-border hover:border-border text-content-muted"
                   )}
                 >
@@ -263,7 +262,7 @@ export default function PaymentVoucherModal({
                   className={cn(
                     "py-3 rounded-xl border font-bold text-sm flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer",
                     paymentMethod === 'bank_transfer'
-                      ? "border-danger bg-[var(--seen-danger-bg)] text-danger shadow-md shadow-danger/5"
+                      ? "border-brand bg-brand/10 text-brand shadow-md shadow-brand/5"
                       : "border-border hover:border-border text-content-muted"
                   )}
                 >
@@ -276,7 +275,7 @@ export default function PaymentVoucherModal({
             {/* Input - Voucher Date */}
             <div className="grid grid-cols-1 gap-4">
               <div className="space-y-1.5">
-                <label className="text-sm font-black text-content-muted uppercase block mr-1 flex items-center gap-1">
+                <label className="text-sm font-black text-content-muted block mr-1 flex items-center gap-1">
                   <Calendar size={13} />
                   <span>{t('procurement.pv_voucher_date')}</span>
                 </label>
@@ -286,7 +285,7 @@ export default function PaymentVoucherModal({
 
             {/* Input - Notes */}
             <div className="space-y-1.5">
-              <label className="text-sm font-black text-content-muted uppercase block mr-1 flex items-center gap-1">
+              <label className="text-sm font-black text-content-muted block mr-1 flex items-center gap-1">
                 <FileText size={13} />
                 <span>{t('procurement.pv_notes_label')}</span>
               </label>
@@ -294,7 +293,7 @@ export default function PaymentVoucherModal({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}
-                className="w-full px-4 py-3 bg-surface-muted border border-border focus:border-danger focus:bg-surface rounded-xl outline-none text-sm font-semibold text-content-muted resize-none h-16 leading-relaxed"
+                className="w-full px-4 py-3 bg-surface-muted border border-border focus:border-brand focus:bg-surface rounded-xl outline-none text-sm font-semibold text-content-muted resize-none h-16 leading-relaxed"
                 placeholder={t('procurement.pv_notes_placeholder')}
               />
             </div>
@@ -312,7 +311,7 @@ export default function PaymentVoucherModal({
               <button
                 type="submit"
                 disabled={isSubmitting || !amount}
-                className="flex-[2] bg-danger hover:bg-danger/90 text-white py-3 rounded-xl font-bold text-sm shadow-lg shadow-danger/10 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="flex-[2] bg-brand hover:bg-brand/90 text-white py-3 rounded-xl font-bold text-sm shadow-lg shadow-brand/10 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />

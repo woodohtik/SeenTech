@@ -20,6 +20,7 @@ DECLARE
   v_voucher_num  bigint;
   v_voucher_no   text;
   v_tx_id        uuid;
+  v_drawer       numeric;
 BEGIN
   IF p_operation_id IS NULL THEN
     RAISE EXCEPTION 'operation_id مطلوب لمنع تكرار سند الصرف' USING ERRCODE = '22023';
@@ -60,6 +61,19 @@ BEGIN
      WHERE id = p_shift_id AND tenant_id = v_tenant AND status = 'open';
     IF NOT FOUND THEN
       RAISE EXCEPTION 'الوردية المحددة غير مفتوحة أو غير صحيحة' USING ERRCODE = '22023';
+    END IF;
+  END IF;
+
+  -- seen-live-audit-round3-2026-12-03-task.md M2: cash comes out of the
+  -- drawer, so it cannot be more than the drawer is expected to hold. The
+  -- shift row is locked so two vouchers at once cannot both pass the check.
+  IF p_method = 'cash' AND p_shift_id IS NOT NULL THEN
+    PERFORM 1 FROM public.shifts WHERE id = p_shift_id AND tenant_id = v_tenant FOR UPDATE;
+    SELECT total INTO v_drawer FROM public.get_shift_cash_balance(p_shift_id);
+    v_drawer := COALESCE(v_drawer, 0);
+    IF p_amount > v_drawer THEN
+      RAISE EXCEPTION 'الدرج فيه %، اختر حوالة أو قلّل المبلغ', trim_scale(v_drawer)
+        USING ERRCODE = 'P0001', DETAIL = 'drawer_insufficient:' || trim_scale(v_drawer)::text;
     END IF;
   END IF;
 

@@ -1,28 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { openWhatsApp } from '../utils/whatsapp';
-import { motion } from 'motion/react';
-import { 
-  ArrowLeft, 
-  Calendar, 
-  Search, 
-  Filter, 
-  Printer, 
-  Download, 
-  Plus, 
-  RefreshCw, 
-  TrendingUp, 
-  TrendingDown, 
-  BookOpen, 
-  CheckCircle2, 
-  AlertCircle,
-  Clock,
-  ChevronDown,
-  Share2,
-  MessageCircle,
-  Paperclip
-} from 'lucide-react';
+import { ArrowLeft, Search, Filter, Printer, Plus, TrendingUp, TrendingDown, BookOpen, AlertCircle, MessageCircle, Paperclip } from 'lucide-react';
 import { CurrencySymbol } from './CurrencySymbol';
 import { getSupplierTransactions } from '../services/supplierAccountsService';
+import { supplierAccountTotals } from '../utils/supplierAccount';
+import { SupplierStatusBadge } from './suppliers/SupplierStatusBadge';
 import { SupplierTransaction } from '../types/supplierLedger';
 import { supabase } from '../lib/supabase/client';
 import DateTimeDisplay from './DateTimeDisplay';
@@ -148,9 +130,10 @@ export default function SupplierLedger({
   });
 
   // Accounting aggregates calculation
-  const totalCredit = transactionsWithCorrectBalances.reduce((sum, tx) => sum + Number(tx.credit || 0), 0);
-  const totalDebit = transactionsWithCorrectBalances.reduce((sum, tx) => sum + Number(tx.debit || 0), 0);
-  const balanceCheck = totalCredit - totalDebit;
+  // The cards come from the same lines as the table, so the two cannot
+  // disagree; a return is not money paid (seen-live-audit-round3-2026-12-03-task.md M3, M4).
+  const totals = supplierAccountTotals(transactionsWithCorrectBalances);
+  const ledgerBalance = totals.balance;
 
   // Filter transactions
   const filteredTransactions = transactionsWithCorrectBalances.filter((tx) => {
@@ -227,7 +210,7 @@ export default function SupplierLedger({
     let message = `*${t('procurement.ledger_of_supplier_at', 'كشف حساب المورد لدى')} ${tenantName}*\n`;
     message += `*${t('procurement.supplier_name', 'المورد')}:* ${supplier.name}\n`;
     message += `*${t('procurement.date_lbl', 'التاريخ')}:* ${today}\n`;
-    message += `*${t('procurement.total_balance_due_desc')}:* ${supplier.balance.toFixed(2)}\n\n`;
+    message += `*${t('procurement.total_balance_due_desc')}:* ${ledgerBalance.toFixed(2)}\n\n`;
     message += `${t('procurement.whatsapp_ledger_thanks', 'وشكراً جزيلاً لكم.')}`;
     return message;
   };
@@ -342,7 +325,7 @@ export default function SupplierLedger({
           <div className="bg-surface-muted border border-border p-4 rounded-2xl flex flex-col justify-between items-end text-left h-full">
             <span className="font-black text-content-muted text-sm uppercase">{t('procurement.total_balance_due_desc', 'إجمالي الرصيد المستحق في الذمة')}:</span>
             <span className="text-2xl font-black text-danger font-mono mt-1 flex items-center gap-1">
-              {supplier.balance.toFixed(2)} <CurrencySymbol className="h-[1.1em] w-auto inline-block" />
+              {ledgerBalance.toFixed(2)} <CurrencySymbol className="h-[1.1em] w-auto inline-block" />
             </span>
           </div>
         </div>
@@ -356,7 +339,7 @@ export default function SupplierLedger({
           <div>
             <span className="text-sm font-black text-content-muted block uppercase mb-1">{t('procurement.total_purchases_credit', 'إجمالي المشتريات (دائن)')}</span>
             <span className="text-xl font-black text-content font-mono">
-              <PriceDisplay amount={totalCredit} />
+              <PriceDisplay amount={totals.purchases} />
             </span>
           </div>
           <div className="p-3 bg-[var(--seen-success-bg)] text-success rounded-2xl">
@@ -369,7 +352,7 @@ export default function SupplierLedger({
           <div>
             <span className="text-sm font-black text-content-muted block uppercase mb-1">{t('procurement.total_payments_debit', 'إجمالي المدفوعات (مدين)')}</span>
             <span className="text-xl font-black text-danger font-mono">
-              <PriceDisplay amount={totalDebit} />
+              <PriceDisplay amount={totals.paid} />
             </span>
           </div>
           <div className="p-3 bg-[var(--seen-danger-bg)] text-danger rounded-2xl">
@@ -377,13 +360,21 @@ export default function SupplierLedger({
           </div>
         </div>
 
+        <div className="bg-surface border border-border p-5 rounded-3xl shadow-sm">
+          <span className="text-sm font-black text-content-muted block mb-1">{t('procurement.total_returns_label', 'إجمالي المرتجعات')}</span>
+          <span className="text-xl font-black text-content font-mono">
+            <PriceDisplay amount={totals.returned} />
+          </span>
+        </div>
+
         {/* Metric Column 3 */}
-        <div className="bg-surface border border-border p-5 rounded-3xl shadow-sm flex items-center justify-between col-span-1 main-720:col-span-2">
+        <div className="bg-surface border border-border p-5 rounded-3xl shadow-sm flex items-center justify-between">
           <div>
             <span className="text-sm font-black text-content-muted block uppercase mb-1">{t('procurement.final_balance_due_supplier', 'الرصيد النهائي المستحق للمورد')}</span>
             <span className="text-2xl font-black text-content font-mono">
-              <PriceDisplay amount={supplier.balance} />
+              <PriceDisplay amount={ledgerBalance} />
             </span>
+            {ledgerBalance < 0 && <span className="block mt-1"><SupplierStatusBadge balance={ledgerBalance} compact /></span>}
           </div>
           <div className="p-3.5 bg-brand/10 text-brand rounded-2xl">
             <BookOpen size={22} className="stroke-[2.5]" />
@@ -666,30 +657,36 @@ export default function SupplierLedger({
             <div className="bg-surface-muted p-4 rounded-2xl flex flex-col justify-between items-end text-left h-full border border-border">
               <span className="font-black text-content-muted text-sm uppercase">{t('procurement.total_balance_due_desc')}:</span>
               <span className="text-2xl font-black text-danger font-mono mt-1 flex items-center gap-1">
-                {supplier.balance.toFixed(2)} <CurrencySymbol className="h-[1.1em] w-auto inline-block" />
+                {ledgerBalance.toFixed(2)} <CurrencySymbol className="h-[1.1em] w-auto inline-block" />
               </span>
             </div>
           </div>
         </div>
 
         {/* Accounting aggregates */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-4 gap-3">
           <div className="bg-surface-muted p-3 rounded-xl border border-border">
             <span className="text-sm font-black text-content-muted block mb-1">{t('procurement.total_purchases_credit')}</span>
             <span className="text-sm font-black text-content font-mono flex items-center gap-1">
-              {totalCredit.toFixed(2)} <CurrencySymbol className="h-[1.1em] w-auto inline-block" />
+              {totals.purchases.toFixed(2)} <CurrencySymbol className="h-[1.1em] w-auto inline-block" />
             </span>
           </div>
           <div className="bg-surface-muted p-3 rounded-xl border border-border">
             <span className="text-sm font-black text-content-muted block mb-1">{t('procurement.total_payments_debit')}</span>
             <span className="text-sm font-black text-danger font-mono flex items-center gap-1">
-              {totalDebit.toFixed(2)} <CurrencySymbol className="h-[1.1em] w-auto inline-block" />
+              {totals.paid.toFixed(2)} <CurrencySymbol className="h-[1.1em] w-auto inline-block" />
+            </span>
+          </div>
+          <div className="bg-surface-muted p-3 rounded-xl border border-border">
+            <span className="text-sm font-black text-content-muted block mb-1">{t('procurement.total_returns_label', 'إجمالي المرتجعات')}</span>
+            <span className="text-sm font-black text-content font-mono flex items-center gap-1">
+              {totals.returned.toFixed(2)} <CurrencySymbol className="h-[1.1em] w-auto inline-block" />
             </span>
           </div>
           <div className="bg-brand/10 p-3 rounded-xl border border-brand/20">
             <span className="text-sm font-black text-brand block mb-1">{t('procurement.final_balance_due_supplier')}</span>
             <span className="text-sm font-black text-content font-mono flex items-center gap-1">
-              {supplier.balance.toFixed(2)} <CurrencySymbol className="h-[1.1em] w-auto inline-block" />
+              {ledgerBalance.toFixed(2)} <CurrencySymbol className="h-[1.1em] w-auto inline-block" />
             </span>
           </div>
         </div>
