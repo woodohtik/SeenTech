@@ -204,19 +204,24 @@ function underAssistant() {
     if (fab.contains(e)) continue;
     const r = e.getBoundingClientRect();
     if (!r.width || !r.height) continue;
-    const x = r.left + r.width / 2; const y = r.top + r.height / 2;
-    if (x < f.left || x > f.right || y < f.top || y > f.bottom) continue;
-    let shown = true;
-    for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) {
-      const st = getComputedStyle(n);
-      if (/(auto|scroll|hidden)/.test(st.overflowY + st.overflowX)) {
-        const pr = n.getBoundingClientRect();
-        if (y < pr.top || y > pr.bottom || x < pr.left || x > pr.right) { shown = false; break; }
+    if (r.right < f.left || r.left > f.right || r.bottom < f.top || r.top > f.bottom) continue;
+    // Nine points across the control: half under the button is still under it.
+    let covered = false;
+    for (const fx of [0.2, 0.5, 0.8]) for (const fy of [0.2, 0.5, 0.8]) {
+      const x = r.left + r.width * fx; const y = r.top + r.height * fy;
+      if (covered || x < f.left || x > f.right || y < f.top || y > f.bottom) continue;
+      let shown = true;
+      for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) {
+        const st = getComputedStyle(n);
+        if (/(auto|scroll|hidden)/.test(st.overflowY + st.overflowX)) {
+          const pr = n.getBoundingClientRect();
+          if (y < pr.top || y > pr.bottom || x < pr.left || x > pr.right) { shown = false; break; }
+        }
       }
+      const hit = shown ? document.elementFromPoint(x, y) : null;
+      if (hit && fab.contains(hit)) covered = true;
     }
-    if (!shown) continue;
-    const hit = document.elementFromPoint(x, y);
-    if (hit && fab.contains(hit)) {
+    if (covered) {
       out.push({ level: 'fail', check: 'under-assistant', detail: `«${((e.getAttribute('aria-label') || e.textContent || e.tagName) + '').trim().replace(/\s+/g, ' ').slice(0, 40)}»` });
     }
   }
