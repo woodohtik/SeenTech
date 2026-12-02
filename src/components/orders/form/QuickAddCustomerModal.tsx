@@ -15,6 +15,7 @@ import { useMeasurementUnit } from '../../../hooks/useMeasurementUnit';
 import { useFabricEstimateSettings } from '../../../hooks/useFabricEstimateSettings';
 import { useVerticalConfig } from '../../../hooks/useVerticalConfig';
 import { formatSaudiPhone } from '../../../utils/phoneUtils';
+import { NEW_CUSTOMER_STYLE } from '../../../utils/newCustomerDefaults';
 import VisualMeasurements from '../../VisualMeasurements';
 import { inputClass, sectionLabelClass } from './formClasses';
 import { useRequiredMeasurements } from '../../measurements/useRequiredMeasurements';
@@ -41,9 +42,7 @@ function QuickAddCustomerModal({
     defaultValues: {
       name: initialName, phone: initialPhone, email: '', companyName: '', trn: '', notes: '',
       isTest: false, isB2B: false, address: '', city: '',
-      measurements: {
-        collarType: 'classic', cuffType: 'square', pocketType: 'hidden', chestStyle: 'plain', shoulderStyle: 'plain',
-      },
+      measurements: { ...NEW_CUSTOMER_STYLE }, // M11: no style chosen until someone presses one
       styles: { neckShape: 'round', sleeveStyle: 'normal', pocketType: 'none' },
     } as any,
   });
@@ -182,7 +181,7 @@ function QuickAddCustomerModal({
             <textarea id="quick-customer-notes" {...register('notes' as any)} className={cn(inputClass, "h-24")} />
           </div>
 
-          <div className="flex items-center gap-3 p-4 bg-warning/5 rounded-2xl border border-warning/10">
+          <div data-test-tool className="flex items-center gap-3 p-4 bg-warning/5 rounded-2xl border border-warning/10">
             <input type="checkbox" id="quick-customer-test" {...register('isTest' as any)} className="w-5 h-5 text-brand border-border rounded focus:ring-brand" />
             <label htmlFor="quick-customer-test" className="text-sm font-bold text-warning flex items-center gap-2">
               <Zap size={16} />

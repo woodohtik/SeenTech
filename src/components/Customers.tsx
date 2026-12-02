@@ -42,6 +42,7 @@ import CustomerDetailsModal from './customers/CustomerDetailsModal';
 import CustomerStatementModal from './customers/CustomerStatementModal';
 import CustomerImportModal from './customers/CustomerImportModal';
 import CustomerFormModal from './customers/CustomerFormModal';
+import { NEW_CUSTOMER_STYLE } from '../utils/newCustomerDefaults';
 import CustomersBulkDeleteModal from './customers/CustomersBulkDeleteModal';
 import CustomersBulkActionBar from './customers/CustomersBulkActionBar';
 import CustomersList from './customers/CustomersList';
@@ -179,11 +180,7 @@ export default function Customers({ tenantId }: CustomersProps) {
         hips: 0,
         sleeve: 0,
         neck: 0,
-        collarType: 'classic',
-        cuffType: 'square',
-        pocketType: 'hidden',
-        chestStyle: 'plain',
-        shoulderStyle: 'plain'
+        ...NEW_CUSTOMER_STYLE, // M11: no style chosen until someone presses one
       },
       styles: {
         neckShape: 'round',

@@ -165,7 +165,7 @@ export default function OrdersList({ filteredOrders, t, pagedOrders, unpaidOrder
                     </button>
     
                     {order.status !== 'delivered' && canUpdateStatus && openStatusDropdownId === order.id && (
-                      <div className={cn(
+                      <div role="menu" aria-label={t('orders.update_status')} className={cn(
                         "absolute top-full mt-2 w-48 bg-surface rounded-2xl shadow-2xl border border-border py-2 z-50 backdrop-blur-xl",
                         isRtlLang(i18n.language) ? "left-0" : "right-0"
                       )}>
@@ -173,7 +173,7 @@ export default function OrdersList({ filteredOrders, t, pagedOrders, unpaidOrder
                           const cfg = getOrderStatusDisplay(status, workflowStages);
                           return (
                             <button
-                              key={status}
+                              key={status} role="menuitem"
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -182,7 +182,7 @@ export default function OrdersList({ filteredOrders, t, pagedOrders, unpaidOrder
                               className={cn(
                                 "w-full px-3 py-2 text-sm font-bold hover:bg-brand/10 flex items-center justify-between",
                                 isRtlLang(i18n.language) ? "text-right" : "text-left",
-                                order.status === status ? cfg.color : "text-content-muted"
+                                order.status === status ? cfg.color : status === 'cancelled' ? "text-danger" : "text-content-muted", status === 'cancelled' && "mt-1 border-t border-border pt-2.5"
                               )}
                             >
                               <span className="flex items-center gap-2">
@@ -467,7 +467,7 @@ export default function OrdersList({ filteredOrders, t, pagedOrders, unpaidOrder
                     </motion.button>
     
                     {order.status !== 'delivered' && canUpdateStatus && openStatusDropdownId === order.id && (
-                      <div className={cn(
+                      <div role="menu" aria-label={t('orders.update_status')} className={cn(
                         "absolute top-full mt-2 w-56 bg-surface rounded-3xl shadow-2xl border border-border/50 py-3 z-30 animate-in fade-in zoom-in duration-200 backdrop-blur-xl",
                         isRtlLang(i18n.language) ? "right-0" : "left-0"
                       )}>
@@ -478,12 +478,12 @@ export default function OrdersList({ filteredOrders, t, pagedOrders, unpaidOrder
                           const cfg = getOrderStatusDisplay(status, workflowStages);
                           return (
                             <button
-                              key={status}
+                              key={status} role="menuitem" type="button"
                               onClick={() => updateStatus(order.id, status)}
                               className={cn(
                                 "w-full px-4 py-2.5 text-sm font-black hover:bg-brand/5 transition-all flex items-center justify-between group/item",
                                 isRtlLang(i18n.language) ? "text-right" : "text-left",
-                                order.status === status ? cfg.color : "text-content-muted hover:text-brand"
+                                order.status === status ? cfg.color : status === 'cancelled' ? "text-danger" : "text-content-muted hover:text-brand", status === 'cancelled' && "mt-1 border-t border-border"
                               )}
                             >
                               <div className="flex items-center gap-3">

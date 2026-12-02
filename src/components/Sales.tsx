@@ -515,7 +515,7 @@ export default function Sales({ tenantId }: { tenantId: string }) {
         {/* POS Tab Content */}
         {activeTopTab === 'pos' && activeSubTab === 'pos_main' && (
           !activeShift ? (
-            <ShiftManager tenantId={tenantId} onShiftOpen={handleShiftOpen} />
+            <ShiftManager tenantId={tenantId} onShiftOpen={handleShiftOpen} onCancel={() => setActiveSubTab('sales_record')} />
           ) : (
             <POS tenantId={tenantId} shiftId={activeShift.id} />
           )

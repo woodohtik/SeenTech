@@ -403,7 +403,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                       "px-2 py-1 rounded-lg text-sm font-black whitespace-nowrap",
                       order.isB2B ? "bg-brand/10 text-brand" : "bg-surface-muted text-content-muted"
                     )}>
-                      {order.isB2B ? t('tax_invoices.b2b_label') : t('tax_invoices.b2c_label')}
+                      {order.isB2B ? t('tax_invoices.b2b_label') : <><span data-vat-only>{t('tax_invoices.b2c_label')}</span><span data-vat-off-only>{t('tax_invoices.plain_label')}</span></>}
                     </span>
                   </td>
                   <td className="p-4 text-content-muted">
@@ -457,7 +457,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                     "px-2 py-0.5 rounded text-sm font-black whitespace-nowrap",
                     order.isB2B ? "bg-brand/10 text-brand" : "bg-surface-muted text-content-muted"
                   )}>
-                    {order.isB2B ? t('tax_invoices.b2b_label') : t('tax_invoices.b2c_label')}
+                    {order.isB2B ? t('tax_invoices.b2b_label') : <><span data-vat-only>{t('tax_invoices.b2c_label')}</span><span data-vat-off-only>{t('tax_invoices.plain_label')}</span></>}
                   </span>
                 </div>
                 <DateTimeDisplay date={order.orderDate} showTime={true} size="xs" />

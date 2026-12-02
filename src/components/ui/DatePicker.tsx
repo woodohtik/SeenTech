@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
@@ -19,6 +19,10 @@ interface DatePickerProps {
 }
 
 /** Today on this device, as YYYY-MM-DD (the picker's own format). */
+/** The calendar's own height, and the room a form's button bar takes at the bottom of the screen. */
+const CALENDAR_HEIGHT = 400;
+const BAR_UNDER = 88;
+
 export function todayYmd(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -37,6 +41,16 @@ export function DatePicker({ value, onChange, id, className, placeholder, trigge
   const [currentMonth, setCurrentMonth] = useState(new Date(parsedDate.getFullYear(), parsedDate.getMonth(), 1));
   
   const containerRef = useRef<HTMLDivElement>(null);
+  // T6 (seen-full-live-audit-2026-12-02-task.md): under the field there may
+  // be no room -- the form's button bar covered the last row of days. The
+  // calendar opens above the field when there is more room there.
+  const [openUp, setOpenUp] = useState(false);
+  useLayoutEffect(() => {
+    if (!isOpen || !containerRef.current) return;
+    const r = containerRef.current.getBoundingClientRect();
+    const below = window.innerHeight - r.bottom - BAR_UNDER; // a button bar may sit at the bottom
+    setOpenUp(below < CALENDAR_HEIGHT && r.top > below);
+  }, [isOpen]);
 
   // Close calendar when clicking outside
   useEffect(() => {
@@ -226,7 +240,8 @@ export function DatePicker({ value, onChange, id, className, placeholder, trigge
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
             className={cn(
-              "absolute z-50 mt-1 w-[22rem] bg-surface border border-border shadow-xl rounded-2xl p-4 overflow-hidden focus:outline-none",
+              "absolute z-50 w-[22rem] bg-surface border border-border shadow-xl rounded-2xl p-4 overflow-hidden focus:outline-none",
+              openUp ? "bottom-full mb-2" : "mt-1",
               isRtl ? "right-0" : "left-0"
             )}
             role="dialog"

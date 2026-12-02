@@ -342,8 +342,7 @@ function TailoringOrderFormBody({
   }, [isQuickAddOpen, onClose]);
 
   // ---- per-line fabric ----
-  const fabricOptions = useMemo(() => [
-    { value: '', label: t('orders.choose_fabric') },
+  const fabricOptions = useMemo(() => [ // T9: «اختر قماش...» is the field's hint, not a choice with a tick
     ...fabrics.map((item) => ({
       value: item.id,
       // Without a readable branch balance, show the name alone rather than a stale number.
@@ -829,7 +828,7 @@ function TailoringOrderFormBody({
                           setValue(`items.${index}.consumedMeters` as any, 0);
                         }}
                         className={cn("w-full bg-surface rounded-xl shadow-sm", itemErrors?.fabric && "ring-2 ring-danger")}
-                        options={fabricOptions}
+                        options={fabricOptions} placeholder={t('orders.choose_fabric')}
                       />
                     </div>
 
@@ -1126,7 +1125,7 @@ function TailoringOrderFormBody({
                 </div>
 
                 {/* The whole strip toggles it: a 48px target (seen-responsive-layout-task.md Phase 5). */}
-                <label htmlFor="order-is-test" className="flex min-h-12 cursor-pointer items-center gap-3 p-3 bg-warning/10 rounded-2xl border border-warning/20">
+                <label htmlFor="order-is-test" data-test-tool className="flex min-h-12 cursor-pointer items-center gap-3 p-3 bg-warning/10 rounded-2xl border border-warning/20">
                   <input type="checkbox" id="order-is-test" {...register('isTest' as any)} className="w-5 h-5 text-brand border-border rounded focus:ring-brand" />
                   <span className="text-sm font-bold text-warning flex items-center gap-2">
                     <Zap size={16} aria-hidden="true" />

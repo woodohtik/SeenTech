@@ -27,7 +27,7 @@ import OfflineBanner from './OfflineBanner';
 const OfflineStatusIndicator = React.lazy(() => import('./OfflineStatusIndicator'));
 import UpdateAvailableBanner from './UpdateAvailableBanner';
 import { supabase } from '../lib/supabase/client';
-import { readTenantRow } from '../lib/tenantRow';
+import { readTenantRow, setTestTools, setVatOff } from '../lib/tenantRow';
 import { cn } from '../lib/utils';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
@@ -127,7 +127,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
             setShopWhatsAppSettings(data.whatsapp_settings, data.name || '');
             setTenantLogo(data.logo_url || null);
             setTenantName(data.name || t('common.tailor_system'));
-            
+            setTestTools(data.is_test === true); setVatOff(data.is_tax_enabled === false); // lib/tenantRow.ts: what only some shops see
             // Load layout preference
             const savedMode = localStorage.getItem(`layoutMode_${tenantId}_${currentStaff?.id || role}`);
             if (savedMode) {

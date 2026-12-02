@@ -85,6 +85,8 @@ async function finishSetup(page: Page, shopName: string, vatNumber: string, city
   await page.getByRole('textbox', { name: 'تأكيد الرمز السري' }).fill(SETUP_PIN);
   await page.getByRole('button', { name: 'حفظ وتفعيل رمز الموظف' }).click();
   await expect(page.getByText('لوحة التحكم').first()).toBeVisible({ timeout: 40_000 });
+  // M9: a shop that is not ours for trials sees no test-data tools.
+  await expect(page.getByText('حذف البيانات التجريبية')).toBeHidden();
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('seen.onboarding.draft.'))),
     'a finished setup leaves no draft').toEqual([]);
 }

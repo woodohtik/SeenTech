@@ -506,7 +506,7 @@ export default function ProductFormFields({
             </div>
           )}
 
-          <div className="space-y-2 col-span-1 main-720:col-span-12 text-right">
+          <div data-vat-only className="space-y-2 col-span-1 main-720:col-span-12 text-right">
             <label className="text-sm font-black text-content-muted uppercase mx-1 block">
               {t("inventory.tax_status_label")}
             </label>

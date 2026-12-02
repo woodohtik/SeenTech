@@ -239,7 +239,7 @@ export default function CustomerFormModal({ setIsModalOpen, isRtl, handleSubmit,
           </div>
     
           {/* isTest Flag */}
-          <div className="flex items-center gap-3 p-4 bg-warning/5 rounded-2xl border border-warning/10 mb-8">
+          <div data-test-tool className="flex items-center gap-3 p-4 bg-warning/5 rounded-2xl border border-warning/10 mb-8">
             <input
               type="checkbox"
               id="isTest"

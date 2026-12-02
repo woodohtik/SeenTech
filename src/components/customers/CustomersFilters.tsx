@@ -131,7 +131,7 @@ export default function CustomersFilters({ voiceSupported, setSearch, search, t,
                     { id: 'test', label: t('orders.test_data_badge') },
                   ].map(typeItem => (
                     <button
-                      key={typeItem.id}
+                      key={typeItem.id} data-test-tool={typeItem.id === 'test' || undefined}
                       onClick={() => setFilter(typeItem.id as any)}
                       className={cn(
                         "px-3 py-1.5 rounded-xl text-sm font-bold border transition-all cursor-pointer",
@@ -213,7 +213,7 @@ export default function CustomersFilters({ voiceSupported, setSearch, search, t,
           { id: 'test', label: t('common.test_data'), icon: Zap },
         ].map((chip) => (
           <button
-            key={chip.id}
+            key={chip.id} data-test-tool={chip.id === 'test' || undefined}
             onClick={() => setFilter(chip.id as any)}
             className={cn(
               "flex items-center gap-2 px-4 py-2 rounded-full text-sm font-black transition-all border shrink-0 whitespace-nowrap cursor-pointer",

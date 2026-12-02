@@ -16,6 +16,7 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useMeasurementUnit } from '../hooks/useMeasurementUnit';
 import { measurementText, unitLabelKey } from '../utils/measurementUnits';
 import { measurementRows, measurementSetFor } from '../constants/measurementFields';
+import { missingMeasurementsNote } from '../utils/cuttingMeasurements';
 import { orderItemRowToLine, cuttingFabricLines, isFabricDeductionDue, isFabricReviewOffered, type CuttingFabricLine } from '../utils/tailoringOrder';
 import CuttingFabricDialog from './CuttingFabricDialog';
 import type { CuttingComponentsValue } from './cutting/CuttingComponentsSection';
@@ -151,29 +152,20 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       return null;
     }
   };
-  // Bug report (2026-11-16, second report): InvoiceModal used to fetch
-  // inside its own mount `useEffect`. InvoiceModal/OrderDetailsDrawer/etc.
-  // are defined as plain `const Foo = () => ...` INSIDE this component's
-  // render body (a pre-existing pattern throughout this file) -- every
-  // render of Orders recreates them as new function references, so React
-  // treats each one as a different component type at that JSX position
-  // and remounts it. That's harmless for a component with no mount
-  // effect of its own, but InvoiceModal's effect called setInvoiceViewData
-  // -- a re-render of Orders itself -- which created a fresh InvoiceModal
-  // reference, remounted it, re-ran the effect, and looped forever (the
-  // reported "shows and hides repeatedly"). The fetch now runs once, from
-  // the click itself, not from a mount effect -- a remount after that has
-  // nothing left to trigger.
-  const openInvoiceView = (order: Order) => {
+  // The fetch runs from the click, never from InvoiceModal's own mount effect:
+  // the components defined inside this render body are remounted on every
+  // render of Orders, and a mount effect that set state looped forever (the
+  // "shows and hides repeatedly" report of 2026-11-16).
+  const openInvoiceView = async (order: Order) => {
     if (!canViewInvoice) {
       toastError(t('orders.no_invoice_permission', 'لا تملك صلاحية عرض الفاتورة'));
       return;
     }
     setSelectedOrder(order);
-    setIsInvoiceOpen(true);
     setInvoiceViewData(null);
-    setInvoiceViewError(false);
-    void loadRealInvoiceForOrder(order);
+    // M5 (seen-full-live-audit-2026-12-02-task.md): read first -- never an empty panel.
+    if (await loadRealInvoiceForOrder(order)) setIsInvoiceOpen(true);
+    else { setInvoiceViewError(false); toastWarning(t('orders.invoice_on_payment')); }
   };
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
@@ -776,6 +768,12 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       }
     }
 
+    // M7 (seen-full-live-audit-2026-12-02-task.md): cutting with measurements missing is warned about by name, not refused.
+    if (legacyOrderStatusFor(status, workflowStages) === 'cutting' && legacyOrderStatusFor(order.status, workflowStages) !== 'cutting' && (order as any).kind !== 'pos_sale') {
+      const note = missingMeasurementsNote(orderMeasurements(order), capabilities.body_measurements, t as any);
+      if (note && !(await confirm({ title: t('orders.cutting_no_measurements_title'), description: note, confirmLabel: t('orders.continue_anyway') }))) return;
+    }
+
     // The move that first takes the order to cutting (or past it) deducts its
     // fabric. Show the quantities first; the deduction runs on the server with
     // the status change once they are confirmed.
@@ -1222,12 +1220,12 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       return;
     }
     setSelectedOrder(order);
-    setIsInvoiceOpen(true);
     const result = await loadRealInvoiceForOrder(order);
     if (!result) {
-      toastError(t('orders.invoice_not_found', 'تعذر العثور على الفاتورة الأصلية لهذا الطلب'));
+      setInvoiceViewError(false); toastWarning(t('orders.invoice_on_payment'));
       return;
     }
+    setIsInvoiceOpen(true);
     try {
       const { printElementDetailed, getConfiguredPaperSize } = await import('../utils/printManager');
       const res = await printElementDetailed('order-invoice-print-area', {

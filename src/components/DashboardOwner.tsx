@@ -1008,7 +1008,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
           </div>
 
           <div className="flex flex-wrap main-640:flex-nowrap items-center gap-2 main-640:gap-3 justify-between main-640:justify-end w-full main-640:w-auto">
-            <button 
+            <button data-test-tool
               onClick={() => setIsDeleteConfirmVisible(true)}
               className="flex items-center gap-1.5 main-640:gap-2 bg-[var(--seen-danger-bg)] text-danger px-3 main-640:px-4 py-2 main-640:py-2.5 rounded-xl main-640:rounded-2xl font-bold text-sm hover:bg-danger/15 transition-all border border-danger/20 shrink-0"
             >
