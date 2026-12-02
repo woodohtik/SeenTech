@@ -110,7 +110,7 @@ export const MEASUREMENT_KEYS: readonly MeasurementKey[] = MEASUREMENT_FIELDS.ma
 
 /** The nine always on screen, in list order. */
 export const BASIC_MEASUREMENT_KEYS: readonly MeasurementKey[] = MEASUREMENT_FIELDS.filter((f) => f.tier === 'basic').map((f) => f.key);
-/** The seven behind the "advanced measurements" button, in list order. */
+/** The seven advanced ones, in list order: off until the shop turns one on. */
 export const ADVANCED_MEASUREMENT_KEYS: readonly MeasurementKey[] = MEASUREMENT_FIELDS.filter((f) => f.tier === 'advanced').map((f) => f.key);
 
 /**
@@ -291,12 +291,15 @@ export function measurementRows(
   const rows: MeasurementRow[] = [];
   // A women's shop: its sixteen in slot order, with its labels. Otherwise the thobe's rows, unchanged.
   const keys: readonly string[] = set === 'womens' ? WOMENS_MEASUREMENT_FIELDS.map((f) => f.key) : THOBE_ROW_KEYS;
+  const offByDefault = new Set<string>((set === 'womens' ? WOMENS_MEASUREMENT_FIELDS : MEASUREMENT_FIELDS).filter((f) => f.tier === 'advanced').map((f) => f.key));
   for (const key of keys) {
     const raw = Number(source[key]);
     const value = Number.isFinite(raw) && raw > 0 ? raw : 0;
     const isLegacy = set !== 'womens' && (LEGACY_MEASUREMENT_KEYS as readonly string[]).includes(key);
     const note = fieldNoteOf(source, key as MeasurementKey);
-    if (value > 0 || note || (includeEmpty && !isLegacy)) {
+    // Empty: only the ones shown by default -- the advanced ones are off until the shop
+    // turns them on (seen-measurements-default-view-fields-style-on-order-task.md).
+    if (value > 0 || note || (includeEmpty && !isLegacy && !offByDefault.has(key))) {
       rows.push({ key: key as MeasurementRow['key'], labelKey: measurementLabelKey(key, set), value, note });
     }
   }

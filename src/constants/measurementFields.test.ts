@@ -65,9 +65,13 @@ describe('measurementRows', () => {
     expect(rows[0]).toEqual({ key: 'length', labelKey: 'measurements.part_label.length', value: 145, note: '' });
   });
 
-  it('with includeEmpty keeps all sixteen, and a retired key only when it has a value', () => {
-    expect(measurementRows({}, true).map((r) => r.key)).toEqual(MEASUREMENT_KEYS);
-    expect(measurementRows({ hips: 100 }, true)).toHaveLength(17);
+  // seen-measurements-default-view-fields-style-on-order-task.md: the seven advanced ones
+  // are off by default -- an empty one is no longer listed (the order's summary, the
+  // warning before cutting, the printed sheet), a stored one still is.
+  it('with includeEmpty keeps the nine shown, a turned-off one only with a value, a retired key only with a value', () => {
+    expect(measurementRows({}, true).map((r) => r.key)).toEqual([...BASIC_MEASUREMENT_KEYS]);
+    expect(measurementRows({ waist: 80 }, true).map((r) => r.key)).toEqual([...BASIC_MEASUREMENT_KEYS, 'waist']);
+    expect(measurementRows({ hips: 100 }, true)).toHaveLength(10);
     expect(measurementRows(null)).toEqual([]);
   });
 });
