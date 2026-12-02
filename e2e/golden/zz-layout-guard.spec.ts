@@ -185,8 +185,17 @@ function measure(width: number) {
 function underAssistant() {
   const out: Array<{ level: 'fail' | 'warn'; check: string; detail: string }> = [];
   const fab = document.querySelector('[data-ai-fab]');
-  const f = fab?.getBoundingClientRect();
-  if (!fab || !f || !f.width || !f.height) return out;
+  if (!fab || getComputedStyle(fab).display === 'none') return out;
+  // CI's test shop has the assistant off: its frame is there, empty. A stand-in of
+  // the real button's size takes its place, so the room is measured all the same.
+  let standIn: HTMLElement | null = null;
+  if (!fab.getBoundingClientRect().width) {
+    standIn = document.createElement('div');
+    standIn.className = 'w-12 h-12 lg:w-14 lg:h-14';
+    fab.appendChild(standIn);
+  }
+  const f = fab.getBoundingClientRect();
+  if (!f.width || !f.height) { standIn?.remove(); return out; }
   window.scrollTo(0, document.documentElement.scrollHeight);
   for (const n of document.querySelectorAll<HTMLElement>('*')) {
     if (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) n.scrollTop = n.scrollHeight;
@@ -211,6 +220,7 @@ function underAssistant() {
       out.push({ level: 'fail', check: 'under-assistant', detail: `«${((e.getAttribute('aria-label') || e.textContent || e.tagName) + '').trim().replace(/\s+/g, ' ').slice(0, 40)}»` });
     }
   }
+  standIn?.remove();
   return out;
 }
 

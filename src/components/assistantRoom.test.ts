@@ -12,7 +12,9 @@ describe("room under the last row for the assistant's button", () => {
   it("the point of sale's product grid", () => {
     expect(readFileSync('src/components/POS.tsx', 'utf8')).toMatch(/p-4 main-640:p-6 pb-24 main-640:pb-24 overflow-y-auto/);
   });
-  it('the layout guard checks it', () => {
-    expect(readFileSync('e2e/golden/zz-layout-guard.spec.ts', 'utf8')).toContain("check: 'under-assistant'");
+  it('the layout guard checks it, with a stand-in where the assistant is off', () => {
+    const guard = readFileSync('e2e/golden/zz-layout-guard.spec.ts', 'utf8');
+    expect(guard).toContain("check: 'under-assistant'");
+    expect(guard).toContain("standIn.className = 'w-12 h-12 lg:w-14 lg:h-14'");
   });
 });
