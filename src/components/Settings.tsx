@@ -12,7 +12,7 @@ import { handleError, OperationType } from '../lib/appErrors';
 import { saveLastKnown, getLastKnown } from '../lib/offline/lastKnownCache';
 import { isNetworkFailure } from '../lib/offline/outbox';
 import { motion, AnimatePresence } from 'motion/react';
-import { cn } from '../lib/utils';
+import { cn, dateTimeText } from '../lib/utils';
 import { PriceDisplay } from './PriceDisplay';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -38,7 +38,7 @@ import Branding from './Branding';
 
 import { deleteTestDataForTenant } from '../services/trialService';
 
-import { isRtlLang, localeOf } from '../lib/direction';
+import { isRtlLang } from '../lib/direction';
 import { useToast } from '../contexts/ToastContext';
 import { isValidMeasurementUnit, type MeasurementUnit } from '../utils/measurementUnits';
 import { DEFAULT_FABRIC_ESTIMATE_SETTINGS, normalizeFabricEstimateSettings } from '../utils/fabricEstimate';
@@ -954,7 +954,7 @@ export default function Settings({ tenantId }: SettingsProps) {
                             </p>
                           </div>
                           <div className={cn("shrink-0 text-sm font-bold text-content-muted flex items-center gap-1.5", isRtl ? "justify-end text-right" : "justify-start text-left")}>
-                            <span>{new Date(log.occurred_at).toLocaleString(localeOf(i18n.language))}</span>
+                            <span>{dateTimeText(log.occurred_at)}</span>
                           </div>
                         </div>
                       ))}

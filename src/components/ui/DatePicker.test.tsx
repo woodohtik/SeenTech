@@ -58,3 +58,23 @@ test('in Arabic the weekdays are one letter each, so they do not run together', 
   expect(screen.getByText('خ')).toBeTruthy();
   expect(screen.queryByText('الخميس')).toBeNull();
 });
+
+// seen-full-live-audit-2026-12-02-task.md, T6: inside the new order (screen
+// 720 high) the calendar's last row of days was under the form's button bar.
+test('with no room under the field, the calendar opens above it', async () => {
+  lang.value = 'en';
+  Object.defineProperty(window, 'innerHeight', { value: 720, configurable: true });
+  const rect = (top: number, bottom: number) => ({ top, bottom, left: 0, right: 300, width: 300, height: bottom - top, x: 0, y: top, toJSON: () => ({}) });
+  const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => rect(500, 548) as DOMRect);
+  render(<DatePicker value="" onChange={() => {}} />);
+  fireEvent.click(screen.getByRole('button', { name: /common.date_picker.select_date/ }));
+  expect((await screen.findByRole('dialog')).className).toContain('bottom-full');
+
+  cleanup();
+  spy.mockImplementation(() => rect(100, 148) as DOMRect);
+  render(<DatePicker value="" onChange={() => {}} />);
+  fireEvent.click(screen.getByRole('button', { name: /common.date_picker.select_date/ }));
+  const below = await screen.findByRole('dialog');
+  expect(below.className).not.toContain('bottom-full');
+  spy.mockRestore();
+});

@@ -30,7 +30,6 @@ function Harness({ views, readOnly, onValues }: { views?: TemplateView[]; readOn
         template={resolveMeasurementTemplate([], 'thobe')}
         views={views}
         readOnly={readOnly}
-        rememberAdvanced={false}
       />
     </QueryClientProvider>
   );
@@ -42,24 +41,40 @@ describe('MeasurementSelector views', () => {
   it('opens on «بيانات ورسم» (today\'s screen) and offers the three', () => {
     render(<Harness />);
     const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['measurements.view_data', 'measurements.view_figure', 'measurements.view_data_drawing']);
-    expect(screen.getByRole('tab', { name: 'measurements.view_data_drawing' }).getAttribute('aria-selected')).toBe('true');
+    expect(tabs.map((t) => t.textContent)).toEqual(['measurements.view_data', 'measurements.view_figure', 'measurements.view_data_drawing(measurements.default_view_mark)']);
+    expect(screen.getByRole('tab', { name: /^measurements.view_data_drawing/ }).getAttribute('aria-selected')).toBe('true');
   });
 
   it('a value typed in one view is there in the others', () => {
     render(<Harness />);
     fireEvent.click(screen.getByRole('tab', { name: 'measurements.view_data' }));
     fireEvent.change(valueField('measurements.part_label.chest'), { target: { value: '110' } });
-    fireEvent.click(screen.getByRole('tab', { name: 'measurements.view_data_drawing' }));
+    fireEvent.click(screen.getByRole('tab', { name: /^measurements.view_data_drawing/ }));
     expect(valueField('measurements.part_label.chest').value).toBe('110');
   });
 
-  it('the device remembers its view', () => {
-    render(<Harness />);
-    fireEvent.click(screen.getByRole('tab', { name: 'measurements.view_data' }));
+  // seen-measurements-default-view-fields-style-on-order-task.md, question 1:
+  // a switch lasts until the window closes; the shop's default opens next time,
+  // even on a device that kept an old choice.
+  it("opens on the shop's default every time, whatever this device chose before", async () => {
+    localStorage.setItem('seen.measurements.view', 'data');
+    vi.resetModules();
+    const { MeasurementSelector: Fresh } = await import('./MeasurementSelector');
+    expect(localStorage.getItem('seen.measurements.view'), 'the old key is cleared').toBeNull();
+    const view = () => render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Fresh set="thobe" values={{}} onChange={() => {}} measurementUnit="cm" template={resolveMeasurementTemplate([], 'thobe')} />
+      </QueryClientProvider>);
+    view();
+    fireEvent.click(screen.getByRole('tab', { name: /measurements.view_data$/ }));
     cleanup();
+    view();
+    expect(screen.getByRole('tab', { name: /measurements.view_data_drawing/ }).getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('the default tab says so in words', () => {
     render(<Harness />);
-    expect(screen.getByRole('tab', { name: 'measurements.view_data' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: /measurements.view_data_drawing/ }).textContent).toContain('measurements.default_view_mark');
   });
 
   it('one view only (the customer\'s link): no tabs', () => {
@@ -71,5 +86,28 @@ describe('MeasurementSelector views', () => {
   it('read only: today\'s screen, no tabs', () => {
     render(<Harness readOnly />);
     expect(screen.queryByRole('tab')).toBeNull();
+  });
+});
+
+// seen-measurements-default-view-fields-style-on-order-task.md, phase 3 item 5:
+// a measurement turned off with a value for this customer is shown, read only.
+describe('old measurements', () => {
+  it('the waist this customer has, now off by default, is listed under «مقاسات قديمة» in every view', () => {
+    for (const view of ['data', 'figure', 'data_drawing'] as TemplateView[]) {
+      render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MeasurementSelector set="thobe" values={{ waist: 80, length: 150 } as Measurements} onChange={() => {}} measurementUnit="cm"
+            template={resolveMeasurementTemplate([], 'thobe')} views={[view]} />
+        </QueryClientProvider>);
+      const old = screen.getByRole('region', { name: 'measurements.retired_title' });
+      expect(old.querySelector('[data-retired="waist"]')!.textContent).toContain('80');
+      expect(old.querySelector('[data-retired="length"]'), 'a shown one is not «old»').toBeNull();
+      cleanup();
+    }
+  });
+
+  it('nothing turned off with a value: no list', () => {
+    render(<Harness />);
+    expect(screen.queryByRole('region', { name: 'measurements.retired_title' })).toBeNull();
   });
 });

@@ -46,11 +46,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const showToast = useCallback((type: ToastType, message: string, description?: string, extra?: { code?: string; details?: string }) => {
     const id = Math.random().toString(36).substring(2, 9);
-    setToasts((prev) => [...prev, { id, type, message, description, ...extra }]);
+    // The newest four: errors stay (below), so they must not pile up.
+    setToasts((prev) => [...prev, { id, type, message, description, ...extra }].slice(-4));
     setStackMounted(true);
 
-    // Auto remove after 5 seconds (an error with its details: long enough to read them)
-    setTimeout(() => removeToast(id), extra?.details ? 12000 : 5000);
+    // T4 (seen-full-live-audit-2026-12-02-task.md): an error stays until it
+    // is closed by hand -- five seconds was not enough to read what failed.
+    // The rest go by themselves.
+    if (type !== 'error') setTimeout(() => removeToast(id), 5000);
   }, [removeToast]);
 
   // seen-friendly-errors-everywhere-task.md: one way an error reaches the screen.

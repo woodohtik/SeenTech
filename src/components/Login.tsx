@@ -688,7 +688,7 @@ export default function Login() {
                     <button
                       type="button"
                       onClick={() => setView('forgot-password')}
-                      className="text-sm font-bold text-brand hover:underline"
+                      className="text-sm font-bold text-brand hover:underline min-h-11 px-1"
                     >
                       {t('login.forgot_password_link')}
                     </button>
@@ -705,8 +705,8 @@ export default function Login() {
                     endIcon={
                       <button
                         type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="text-content-muted hover:text-content flex items-center justify-center p-1 focus:outline-none"
+                        onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? t('common.hide_password') : t('common.show_password')} aria-pressed={showPassword}
+                        className="text-content-muted hover:text-content flex items-center justify-center min-w-11 min-h-11 -me-2 rounded-lg focus-visible:ring-2 focus-visible:ring-brand outline-none"
                       >
                         {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
@@ -738,7 +738,7 @@ export default function Login() {
 
                 <p className="text-center text-content-muted font-medium">
                   {t('login.no_account')}{' '}
-                  <button type="button" onClick={() => setView('register')} className="text-brand font-bold hover:underline">{t('login.create_account')}</button>
+                  <button type="button" onClick={() => setView('register')} className="text-brand font-bold hover:underline min-h-11 px-1">{t('login.create_account')}</button>
                 </p>
 
                 <div className="pt-4 flex flex-col items-center gap-3">
@@ -828,8 +828,8 @@ export default function Login() {
                       endIcon={
                         <button
                           type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="text-content-muted hover:text-content flex items-center justify-center p-1 focus:outline-none"
+                          onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? t('common.hide_password') : t('common.show_password')} aria-pressed={showPassword}
+                          className="text-content-muted hover:text-content flex items-center justify-center min-w-11 min-h-11 -me-2 rounded-lg focus-visible:ring-2 focus-visible:ring-brand outline-none"
                         >
                           {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>

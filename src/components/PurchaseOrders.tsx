@@ -11,14 +11,14 @@ import { Plus, Package, CheckCircle2, Clock, Trash2, X, Search, Eye, Filter, Arr
 import { supabase } from '../lib/supabase/client';
 import { Supplier, PurchaseOrder, InventoryItem, PurchaseOrderItem, ProductVariant } from '../types';
 import { listVariantsForTenant } from '../services/variantService';
-import { cn } from '../lib/utils';
+import { cn, dateText } from '../lib/utils';
 import { ResponsiveTable } from './ui/ResponsiveTable';
 import { IconInput } from './ui/IconInput';
 import { SmartSelect } from './ui/SmartSelect';
 import { PriceDisplay } from './PriceDisplay';
 import { useTranslation } from 'react-i18next';
 import { getFriendlyErrorMessage } from '../lib/appErrors';
-import { useDirection, localeOf } from '../lib/direction';
+import { useDirection } from '../lib/direction';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../contexts/ConfirmContext';
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
@@ -733,7 +733,7 @@ export default function PurchaseOrders({
                     <td className="px-6 py-4 font-mono font-bold text-sm text-content-muted">{po.poNumber || (po as any).po_number || po.id.slice(0, 8)}</td>
                     <td className="px-6 py-4 font-black text-sm text-content">{po.supplierName}</td>
                     <td className="px-6 py-4 font-black text-sm text-brand"><PriceDisplay amount={po.totalAmount} /></td>
-                    <td className="px-6 py-4 text-sm font-bold text-content-muted">{new Date(po.orderDate).toLocaleDateString(localeOf())}</td>
+                    <td className="px-6 py-4 text-sm font-bold text-content-muted">{dateText(po.orderDate)}</td>
                     <td className="px-6 py-4">
                       {poStatus === 'confirmed' || poStatus === 'received' || poStatus === 'returned' ? (
                         <div className="flex items-center gap-1.5 text-success bg-[var(--seen-success-bg)] px-3 py-1 rounded-full w-fit border border-success/10">
@@ -791,7 +791,7 @@ export default function PurchaseOrders({
               <div key={po.id} className="p-4 space-y-3 hover:bg-surface-muted/10 transition-colors">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm text-content-muted font-bold">
-                    {new Date(po.orderDate).toLocaleDateString(localeOf())}
+                    {dateText(po.orderDate)}
                   </span>
                   <div>
                     {poType === 'purchase' ? (
@@ -904,7 +904,7 @@ export default function PurchaseOrders({
                 </div>
                 <div className="p-4 bg-surface-muted/50 rounded-2xl border border-border">
                   <span className="text-sm font-black uppercase text-content-muted">{t('procurement.po_date', 'التاريخ')}</span>
-                  <p className="text-sm font-black text-content mt-1">{new Date(selectedOrder.orderDate).toLocaleDateString(localeOf())}</p>
+                  <p className="text-sm font-black text-content mt-1">{dateText(selectedOrder.orderDate)}</p>
                 </div>
                 <div className="p-4 bg-surface-muted/50 rounded-2xl border border-border">
                   <span className="text-sm font-black uppercase text-content-muted">{t('procurement.po_status_lbl', 'حالة السند')}</span>

@@ -42,6 +42,7 @@ import CustomerDetailsModal from './customers/CustomerDetailsModal';
 import CustomerStatementModal from './customers/CustomerStatementModal';
 import CustomerImportModal from './customers/CustomerImportModal';
 import CustomerFormModal from './customers/CustomerFormModal';
+import { NEW_CUSTOMER_STYLE } from '../utils/newCustomerDefaults'; import { withStylePrefsKept } from '../utils/customerStylePrefs';
 import CustomersBulkDeleteModal from './customers/CustomersBulkDeleteModal';
 import CustomersBulkActionBar from './customers/CustomersBulkActionBar';
 import CustomersList from './customers/CustomersList';
@@ -179,11 +180,7 @@ export default function Customers({ tenantId }: CustomersProps) {
         hips: 0,
         sleeve: 0,
         neck: 0,
-        collarType: 'classic',
-        cuffType: 'square',
-        pocketType: 'hidden',
-        chestStyle: 'plain',
-        shoulderStyle: 'plain'
+        ...NEW_CUSTOMER_STYLE, // M11: no style chosen until someone presses one
       },
       styles: {
         neckShape: 'round',
@@ -393,7 +390,7 @@ export default function Customers({ tenantId }: CustomersProps) {
       phone: formatSaudiPhone(data.phone),
       email: data.email || null,
       notes: data.notes || null,
-      measurements: data.measurements || {},
+      measurements: withStylePrefsKept(data.measurements, editingCustomer?.measurements as any), // the form has no tailoring options: the saved ones stay
       styles: updatedStyles,
       company_name: companyName ? companyName : null,
       vat_number: trn ? trn : null,
@@ -764,7 +761,7 @@ export default function Customers({ tenantId }: CustomersProps) {
           {canExport && (
           <button
             onClick={() => handleExportExcel()}
-            className="bg-surface text-content border border-border px-4 py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-surface-muted transition-all text-sm cursor-pointer shadow-sm hover:border-brand/30"
+            className="bg-surface text-content border border-border h-11 px-4 rounded-2xl font-bold flex items-center gap-2 hover:bg-surface-muted transition-all text-sm cursor-pointer shadow-sm hover:border-brand/30"
             title={t('customers.export_excel_title')}
           >
             <FileSpreadsheet size={18} className="text-success" />
@@ -775,7 +772,7 @@ export default function Customers({ tenantId }: CustomersProps) {
           {canCreate && (
             <button
               onClick={() => setIsImportModalOpen(true)}
-              className="bg-surface text-content border border-border px-4 py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-surface-muted transition-all text-sm cursor-pointer shadow-sm hover:border-brand/30"
+              className="bg-surface text-content border border-border h-11 px-4 rounded-2xl font-bold flex items-center gap-2 hover:bg-surface-muted transition-all text-sm cursor-pointer shadow-sm hover:border-brand/30"
               title={t('customers.import_excel_title')}
             >
               <Upload size={18} className="text-brand" />

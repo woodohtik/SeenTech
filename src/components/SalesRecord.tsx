@@ -403,7 +403,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                       "px-2 py-1 rounded-lg text-sm font-black whitespace-nowrap",
                       order.isB2B ? "bg-brand/10 text-brand" : "bg-surface-muted text-content-muted"
                     )}>
-                      {order.isB2B ? t('tax_invoices.b2b_label') : t('tax_invoices.b2c_label')}
+                      {order.isB2B ? t('tax_invoices.b2b_label') : <><span data-vat-only>{t('tax_invoices.b2c_label')}</span><span data-vat-off-only>{t('tax_invoices.plain_label')}</span></>}
                     </span>
                   </td>
                   <td className="p-4 text-content-muted">
@@ -457,7 +457,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                     "px-2 py-0.5 rounded text-sm font-black whitespace-nowrap",
                     order.isB2B ? "bg-brand/10 text-brand" : "bg-surface-muted text-content-muted"
                   )}>
-                    {order.isB2B ? t('tax_invoices.b2b_label') : t('tax_invoices.b2c_label')}
+                    {order.isB2B ? t('tax_invoices.b2b_label') : <><span data-vat-only>{t('tax_invoices.b2c_label')}</span><span data-vat-off-only>{t('tax_invoices.plain_label')}</span></>}
                   </span>
                 </div>
                 <DateTimeDisplay date={order.orderDate} showTime={true} size="xs" />
@@ -627,7 +627,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
               </button>
               <button
                 onClick={handleShareWhatsApp}
-                className="flex-1 min-w-[110px] bg-[#25D366] text-white py-2.5 px-3 rounded-xl font-bold text-sm shadow-md hover:bg-[#20ba56] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                className="flex-1 min-w-[110px] bg-[#25D366] text-[#0B3D1F] py-2.5 px-3 rounded-xl font-bold text-sm shadow-md hover:bg-[#20ba56] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Share2 size={16} />
                 {t('sales_record.whatsapp', 'واتساب')}

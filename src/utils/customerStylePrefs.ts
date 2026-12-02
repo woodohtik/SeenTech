@@ -50,3 +50,19 @@ export function applyStylePrefs<T extends Record<string, unknown>>(line: T, pref
 export function mergeStylePrefs(measurements: Record<string, unknown> | null | undefined, line: Record<string, unknown>): Record<string, unknown> {
   return { ...(measurements || {}), ...stylePrefsOf(line) };
 }
+
+/**
+ * A customer's measurements as saved from the customer form
+ * (seen-measurements-default-view-fields-style-on-order-task.md, phase 2): the
+ * form no longer shows the tailoring options, so its style values are not
+ * the customer's -- the ones already saved (from its orders, or its own link)
+ * are kept.
+ */
+export function withStylePrefsKept(
+  form: Record<string, unknown> | null | undefined,
+  saved: Record<string, unknown> | null | undefined,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...(form || {}) };
+  for (const key of STYLE_PREF_KEYS) delete out[key];
+  return { ...out, ...stylePrefsOf(saved) };
+}

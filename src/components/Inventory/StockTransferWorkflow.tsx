@@ -25,8 +25,7 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
 import Branding from '../Branding';
-import { localeOf } from '../../lib/direction';
-import i18n from '../../i18n/config';
+import { dateText } from '../../lib/dateText';
 
 interface StockTransferWorkflowProps {
   tenantId: string;
@@ -224,7 +223,7 @@ const StockTransferWorkflow: React.FC<StockTransferWorkflowProps> = ({ tenantId 
                       </div>
                       <div className="flex items-center gap-4 text-sm font-bold text-content-muted uppercase">
                         <span className="flex items-center gap-1"><Package size={12} /> {transfer.items.length} {t('inventory.items')}</span>
-                        <span className="flex items-center gap-1"><Calendar size={12} /> {new Date(transfer.createdAt).toLocaleDateString(localeOf(i18n.language))}</span>
+                        <span className="flex items-center gap-1"><Calendar size={12} /> {dateText(transfer.createdAt)}</span>
                         <span className="flex items-center gap-1"><User size={12} /> {transfer.requestedByName}</span>
                       </div>
                     </div>

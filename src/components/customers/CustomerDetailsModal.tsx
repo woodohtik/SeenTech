@@ -14,6 +14,7 @@ import { CustomerOrderHistory } from './CustomerOrderHistory';
 import { CustomerMeasurementsGrid } from './CustomerMeasurementsGrid';
 import { cn } from '../../lib/utils';
 import { isRtlLang } from '../../lib/direction';
+import { PhoneText } from '../ui/PhoneText';
 
 const DetailSection = ({ title, icon: Icon, children, defaultOpen = true }: any) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
@@ -103,7 +104,7 @@ const CustomerDetailsModal = ({
                    <span className="bg-brand text-white px-1.5 py-0.5 rounded-md text-sm uppercase font-black">B2B</span>
                 )}
               </h2>
-              <p className="text-sm text-content-muted font-bold">{customer.phone}</p>
+              <p className="text-sm text-content-muted font-bold"><PhoneText value={customer.phone} /></p>
             </div>
           </div>
           <button aria-label={t('common.close')} onClick={onClose} className="p-1.5 main-640:p-2 hover:bg-surface rounded-full transition-colors shadow-sm min-w-11 min-h-11 inline-flex items-center justify-center">

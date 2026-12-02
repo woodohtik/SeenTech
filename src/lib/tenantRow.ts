@@ -40,3 +40,27 @@ export function primeTenantRow(tenantId: string | null | undefined, row: Record<
 export function forgetTenantRow(tenantId: string): void {
   cache.delete(tenantId);
 }
+
+/**
+ * The test-data tools (seen-full-live-audit-2026-12-02-task.md, M9, question
+ * 2): the «بيانات تجريبية» box of an order and of a customer, the customers'
+ * «بيانات تجريبية» filter and the dashboard's «حذف البيانات التجريبية» were
+ * shown to every shop. They carry `data-test-tool`, and the stylesheet hides
+ * them unless the page has this class -- set only for a shop whose row is
+ * flagged is_test (ours, for trials). Hidden by default: a shop whose row has
+ * not loaded sees none of them.
+ */
+export function setTestTools(on: boolean): void {
+  if (typeof document !== 'undefined') document.documentElement.classList.toggle('seen-test-tools', on);
+}
+
+/**
+ * A shop not registered for VAT (seen-full-live-audit-2026-12-02-task.md,
+ * M6): its sale was called «فاتورة ضريبية مبسطة» and its product form offered
+ * «شامل الضريبة 15%». The page is flagged; the stylesheet hides what is
+ * marked `data-vat-only` and shows what is marked `data-vat-off-only`.
+ * A shop whose row has not loaded is treated as registered, as before.
+ */
+export function setVatOff(on: boolean): void {
+  if (typeof document !== 'undefined') document.documentElement.classList.toggle('seen-vat-off', on);
+}

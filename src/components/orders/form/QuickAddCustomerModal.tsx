@@ -15,8 +15,9 @@ import { useMeasurementUnit } from '../../../hooks/useMeasurementUnit';
 import { useFabricEstimateSettings } from '../../../hooks/useFabricEstimateSettings';
 import { useVerticalConfig } from '../../../hooks/useVerticalConfig';
 import { formatSaudiPhone } from '../../../utils/phoneUtils';
-import VisualMeasurements from '../../VisualMeasurements';
-import { inputClass, sectionLabelClass } from './formClasses';
+import { NEW_CUSTOMER_STYLE } from '../../../utils/newCustomerDefaults';
+import { withStylePrefsKept } from '../../../utils/customerStylePrefs';
+import { inputClass } from './formClasses';
 import { useRequiredMeasurements } from '../../measurements/useRequiredMeasurements';
 
 function QuickAddCustomerModal({
@@ -41,9 +42,7 @@ function QuickAddCustomerModal({
     defaultValues: {
       name: initialName, phone: initialPhone, email: '', companyName: '', trn: '', notes: '',
       isTest: false, isB2B: false, address: '', city: '',
-      measurements: {
-        collarType: 'classic', cuffType: 'square', pocketType: 'hidden', chestStyle: 'plain', shoulderStyle: 'plain',
-      },
+      measurements: { ...NEW_CUSTOMER_STYLE }, // M11: no style chosen until someone presses one
       styles: { neckShape: 'round', sleeveStyle: 'normal', pocketType: 'none' },
     } as any,
   });
@@ -65,7 +64,7 @@ function QuickAddCustomerModal({
       phone: formatSaudiPhone(data.phone),
       email: data.email || null,
       notes: data.notes || null,
-      measurements: data.measurements || {},
+      measurements: withStylePrefsKept(data.measurements, undefined),
       // Address data lives inside styles, as the customers screen stores it.
       styles: { ...(data.styles || {}), address, city, latitude, longitude },
       company_name: companyName ? companyName : null,
@@ -164,25 +163,13 @@ function QuickAddCustomerModal({
             measurementUnit={measurementUnit}
             fabricEstimate={{ settings: fabricEstimateSettings }}
           />
-          <div className="space-y-4 empty:hidden">
-            <VisualMeasurements
-              heading={(
-                <h4 className={cn(sectionLabelClass, "flex items-center gap-2")}>
-                  <Zap size={16} />
-                  {t('orders.visual_details_title')}
-                </h4>
-              )}
-              values={measurements || {}}
-              onChange={(field, val) => setValue(`measurements.${field}` as any, val)}
-            />
-          </div>
 
           <div className="space-y-2 pt-6 border-t border-border">
             <label htmlFor="quick-customer-notes" className="text-sm font-bold text-content-muted">{t('orders.extra_notes')}</label>
             <textarea id="quick-customer-notes" {...register('notes' as any)} className={cn(inputClass, "h-24")} />
           </div>
 
-          <div className="flex items-center gap-3 p-4 bg-warning/5 rounded-2xl border border-warning/10">
+          <div data-test-tool className="flex items-center gap-3 p-4 bg-warning/5 rounded-2xl border border-warning/10">
             <input type="checkbox" id="quick-customer-test" {...register('isTest' as any)} className="w-5 h-5 text-brand border-border rounded focus:ring-brand" />
             <label htmlFor="quick-customer-test" className="text-sm font-bold text-warning flex items-center gap-2">
               <Zap size={16} />

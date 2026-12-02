@@ -4,7 +4,7 @@ import { X, CheckCircle, Printer, DollarSign, FileText, Calendar, Building, Help
 import { logEmployeeAction } from '../services/employeeAuditService';
 import { useStaff } from '../contexts/StaffContext';
 import { supabase } from '../lib/supabase/client';
-import { cn } from '../lib/utils';
+import { cn, dateText } from '../lib/utils';
 import { PriceDisplay } from './PriceDisplay';
 import { DatePicker } from './ui/DatePicker';
 import { useDirection } from '../lib/direction';
@@ -31,7 +31,7 @@ export default function PaymentVoucherModal({
   onClose,
   onSuccess,
 }: PaymentVoucherModalProps) {
-  const { t, dir, isRtl, locale } = useDirection();
+  const { t, dir, isRtl } = useDirection();
   const { currentStaff } = useStaff();
   const { error: toastError } = useToast();
   const [amount, setAmount] = useState('');
@@ -183,7 +183,7 @@ export default function PaymentVoucherModal({
               </div>
               <div className="flex justify-between items-end">
                 <span className="text-sm font-black text-content">{supplier.name}</span>
-                <span className="text-sm font-mono font-bold text-content-muted">{supplier.phone}</span>
+                <span className="text-sm font-mono font-bold text-content-muted"><bdi dir="ltr">{supplier.phone}</bdi></span>
               </div>
               <div className="h-px bg-border/50 my-1.5" />
               <div className="flex justify-between items-center text-sm">
@@ -373,7 +373,7 @@ export default function PaymentVoucherModal({
               
               <div className="flex justify-between">
                 <span className="text-slate-500">{t('procurement.pv_voucher_date_label')}</span>
-                <span className="font-bold text-slate-800">{new Date(issuedVoucher.date).toLocaleDateString(locale)}</span>
+                <span className="font-bold text-slate-800">{dateText(issuedVoucher.date)}</span>
               </div>
 
               <div className="flex justify-between">

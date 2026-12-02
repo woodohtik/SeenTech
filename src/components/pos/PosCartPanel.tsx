@@ -9,6 +9,7 @@ import { type LengthUnit } from '../../utils/lengthSale';
 import LengthQuantityControl from './LengthQuantityControl';
 import type { TFunction, i18n } from 'i18next';
 import type { OrderItem } from '../../types';
+import { PhoneText } from '../ui/PhoneText';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/POS.tsx. */
 interface PosCartPanelProps {
@@ -87,7 +88,7 @@ export default function PosCartPanel({ isMobilePanel, t, cart, setShowCartOnMobi
             <div className="relative flex-1">
               <Combobox.Input
                 className="w-full p-2.5 bg-surface text-content border border-border rounded-xl focus:ring-2 focus:ring-brand focus:border-brand shadow-sm font-bold text-sm rtl:pr-9 ltr:pl-9"
-                placeholder={t('pos.search_customer')}
+                placeholder={t('pos.search_customer')} aria-label={t('pos.search_customer')}
                 displayValue={(person: Customer) => person?.name || ''}
                 onChange={(event) => setCustomerQuery(event.target.value)}
               />
@@ -128,7 +129,7 @@ export default function PosCartPanel({ isMobilePanel, t, cart, setShowCartOnMobi
                       value={person}
                     >
                       <span className="block truncate font-bold text-sm">{person.name}</span>
-                      <span className="block text-sm opacity-80">{person.phone}</span>
+                      <span className="block text-sm opacity-80"><PhoneText value={person.phone} /></span>
                     </Combobox.Option>
                   ))}
                 </Combobox.Options>
@@ -151,7 +152,7 @@ export default function PosCartPanel({ isMobilePanel, t, cart, setShowCartOnMobi
             </div>
             <div className="flex justify-between items-center text-content-muted">
               <span className="font-medium">{t('pos.customer_phone')}</span>
-              <span className="font-mono font-bold text-content">{selectedCustomer.phone}</span>
+              <span className="font-mono font-bold text-content"><PhoneText value={selectedCustomer.phone} /></span>
             </div>
             {customerUnpaidBalance > 0 ? (
               <div className="mt-2 p-2 bg-[var(--seen-danger-bg)] border border-danger/20 text-danger rounded-lg flex flex-col gap-2">

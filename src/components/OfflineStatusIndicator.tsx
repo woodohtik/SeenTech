@@ -13,9 +13,9 @@ import {
   type OutboxEntryDescription,
 } from '../lib/offline/outbox';
 import { PriceDisplay } from './PriceDisplay';
-import { localeOf } from '../lib/direction';
 import { getStockConflictCount } from '../lib/offline/stockConflicts';
 import { cn } from '../lib/utils';
+import { dateTimeText } from '../lib/dateText';
 
 /**
  * Persistent, always-visible offline status (seen-offline-sync-architecture
@@ -26,7 +26,7 @@ import { cn } from '../lib/utils';
  * attention" indicator, not permanent chrome.
  */
 export default function OfflineStatusIndicator({ tenantId }: { tenantId?: string }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const [zatcaWarningCount, setZatcaWarningCount] = useState(0);
   const [stockConflictCount, setStockConflictCount] = useState(0);
@@ -123,7 +123,7 @@ export default function OfflineStatusIndicator({ tenantId }: { tenantId?: string
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-black text-content text-sm">{kindLabel(op.kind)}</span>
                       <span className="text-sm text-content-muted font-bold" dir="ltr">
-                        {new Date(op.createdAt).toLocaleString(localeOf(i18n.language), { dateStyle: 'short', timeStyle: 'short' })}
+                        {dateTimeText(op.createdAt)}
                       </span>
                     </div>
                     <div className="text-sm font-bold text-content">

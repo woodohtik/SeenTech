@@ -119,6 +119,10 @@ function rawOf(err: unknown): Raw {
   };
 }
 
+/* seen-full-live-audit-2026-12-02-task.md: a shop that could not finish its
+   setup (tenants_legacy_id_key) was told «تأكد أنك ما أدخلتها مرتين». */
+const INTERNAL_UNIQUE = /unique constraint "[^"]*(legacy_id|idempotency|request_id)[^"]*"/i;
+
 /** The kind of an error, without the text (exported for tests and for code that needs to branch). */
 export function userErrorKind(err: unknown): UserErrorKind {
   if (err === null || err === undefined || err === '') return 'unknown';
@@ -133,6 +137,8 @@ export function userErrorKind(err: unknown): UserErrorKind {
   }
   if (/jwt expired|token.?expired|pgrst303|refresh token not found|invalid refresh token|session.?(missing|expired)/i.test(text) || status === 401) return 'session_expired';
   if (code === '23505' || low.includes('duplicate key value') || /already (been )?registered|already exists/i.test(text)) {
+    // A unique column of ours, nothing the person typed: not "you entered it twice".
+    if (INTERNAL_UNIQUE.test(text)) return 'unknown';
     if (/phone|جوال|mobile/i.test(text)) return 'duplicate_phone';
     if (/email|بريد/i.test(text)) return 'duplicate_email';
     return 'duplicate';

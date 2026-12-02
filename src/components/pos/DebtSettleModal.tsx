@@ -4,6 +4,7 @@ import { PriceDisplay } from '../PriceDisplay';
 import type { TFunction } from 'i18next';
 import type { Customer } from '../../types';
 import type { DebtOrderSummary } from './debtOrderSummary';
+import { dateText } from '../../lib/dateText';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/POS.tsx. */
 interface DebtSettleModalProps {
@@ -82,7 +83,7 @@ export default function DebtSettleModal({ shouldReduceMotion, isRtl, t, selected
                   <div key={order.id} className="p-4 bg-surface-muted/50 border border-border rounded-2xl space-y-2.5">
                     <div className="flex justify-between items-center text-sm font-bold text-content-muted">
                       <span>{t('staff.order_number', { number: order.orderNumber })}</span>
-                      <span>{new Date(order.orderDate).toLocaleDateString()}</span>
+                      <span>{dateText(order.orderDate)}</span>
                     </div>
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-content-muted">{t('orders.remaining_amount')}</span>

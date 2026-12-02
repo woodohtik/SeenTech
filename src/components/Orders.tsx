@@ -16,6 +16,7 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useMeasurementUnit } from '../hooks/useMeasurementUnit';
 import { measurementText, unitLabelKey } from '../utils/measurementUnits';
 import { measurementRows, measurementSetFor } from '../constants/measurementFields';
+import { missingMeasurementsNote } from '../utils/cuttingMeasurements';
 import { orderItemRowToLine, cuttingFabricLines, isFabricDeductionDue, isFabricReviewOffered, type CuttingFabricLine } from '../utils/tailoringOrder';
 import CuttingFabricDialog from './CuttingFabricDialog';
 import type { CuttingComponentsValue } from './cutting/CuttingComponentsSection';
@@ -43,7 +44,7 @@ import { isNetworkFailure } from '../lib/offline/outbox';
 import { Order, Customer, OrderStatus, OrderHistory, PaymentMethod, Staff, Tenant, TaxInvoice } from '../types';
 import { TaxInvoiceDocument } from './printing/TaxInvoiceModal';
 import { fetchTaxInvoiceForOrder, issueTaxInvoiceForOrder } from '../services/taxInvoiceService';
-import { cn } from '../lib/utils';
+import { cn, dateText } from '../lib/utils';
 import { PriceDisplay } from './PriceDisplay';
 import { logEmployeeAction } from '../services/employeeAuditService';
 import PageSkeleton from "./PageSkeleton";
@@ -151,29 +152,20 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       return null;
     }
   };
-  // Bug report (2026-11-16, second report): InvoiceModal used to fetch
-  // inside its own mount `useEffect`. InvoiceModal/OrderDetailsDrawer/etc.
-  // are defined as plain `const Foo = () => ...` INSIDE this component's
-  // render body (a pre-existing pattern throughout this file) -- every
-  // render of Orders recreates them as new function references, so React
-  // treats each one as a different component type at that JSX position
-  // and remounts it. That's harmless for a component with no mount
-  // effect of its own, but InvoiceModal's effect called setInvoiceViewData
-  // -- a re-render of Orders itself -- which created a fresh InvoiceModal
-  // reference, remounted it, re-ran the effect, and looped forever (the
-  // reported "shows and hides repeatedly"). The fetch now runs once, from
-  // the click itself, not from a mount effect -- a remount after that has
-  // nothing left to trigger.
-  const openInvoiceView = (order: Order) => {
+  // The fetch runs from the click, never from InvoiceModal's own mount effect:
+  // the components defined inside this render body are remounted on every
+  // render of Orders, and a mount effect that set state looped forever (the
+  // "shows and hides repeatedly" report of 2026-11-16).
+  const openInvoiceView = async (order: Order) => {
     if (!canViewInvoice) {
       toastError(t('orders.no_invoice_permission', 'لا تملك صلاحية عرض الفاتورة'));
       return;
     }
     setSelectedOrder(order);
-    setIsInvoiceOpen(true);
     setInvoiceViewData(null);
-    setInvoiceViewError(false);
-    void loadRealInvoiceForOrder(order);
+    // M5 (seen-full-live-audit-2026-12-02-task.md): read first -- never an empty panel.
+    if (await loadRealInvoiceForOrder(order)) setIsInvoiceOpen(true);
+    else { setInvoiceViewError(false); toastWarning(t('orders.invoice_on_payment')); }
   };
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
@@ -776,6 +768,12 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       }
     }
 
+    // M7 (seen-full-live-audit-2026-12-02-task.md): cutting with measurements missing is warned about by name, not refused.
+    if (legacyOrderStatusFor(status, workflowStages) === 'cutting' && legacyOrderStatusFor(order.status, workflowStages) !== 'cutting' && (order as any).kind !== 'pos_sale') {
+      const note = missingMeasurementsNote(orderMeasurements(order), capabilities.body_measurements, t as any);
+      if (note && !(await confirm({ title: t('orders.cutting_no_measurements_title'), description: note, confirmLabel: t('orders.continue_anyway') }))) return;
+    }
+
     // The move that first takes the order to cutting (or past it) deducts its
     // fabric. Show the quantities first; the deduction runs on the server with
     // the status change once they are confirmed.
@@ -1222,12 +1220,12 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       return;
     }
     setSelectedOrder(order);
-    setIsInvoiceOpen(true);
     const result = await loadRealInvoiceForOrder(order);
     if (!result) {
-      toastError(t('orders.invoice_not_found', 'تعذر العثور على الفاتورة الأصلية لهذا الطلب'));
+      setInvoiceViewError(false); toastWarning(t('orders.invoice_on_payment'));
       return;
     }
+    setIsInvoiceOpen(true);
     try {
       const { printElementDetailed, getConfiguredPaperSize } = await import('../utils/printManager');
       const res = await printElementDetailed('order-invoice-print-area', {
@@ -1482,11 +1480,11 @@ export default function Orders({ tenantId }: { tenantId: string }) {
               </div>
               <div>
                 <p className="text-content-muted font-bold">{t('orders.order_date_label', 'تاريخ الطلب')}</p>
-                <p className="font-black text-content tabular-nums">{order.orderDate ? new Date(order.orderDate).toLocaleDateString(localeOf(i18n.language)) : '—'}</p>
+                <p className="font-black text-content tabular-nums">{order.orderDate ? dateText(order.orderDate) : '—'}</p>
               </div>
               <div>
                 <p className="text-content-muted font-bold">{t('orders.expected_delivery_date')}</p>
-                <p className="font-black text-content tabular-nums">{order.deliveryDate ? new Date(order.deliveryDate).toLocaleDateString(localeOf(i18n.language)) : '—'}</p>
+                <p className="font-black text-content tabular-nums">{order.deliveryDate ? dateText(order.deliveryDate) : '—'}</p>
               </div>
             </section>
 
@@ -2028,7 +2026,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           exit={{ y: contentReached(900) ? 0 : '100%', x: contentReached(900) ? '100%' : 0 }}
           transition={{ type: 'spring', damping: 25, stiffness: 200 }}
           className="bg-surface w-full main-900:w-[450px] main-720:h-auto main-900:h-full h-[90vh] shadow-2xl relative z-10 flex flex-col main-900:rounded-none rounded-t-3xl border-t main-900:border-t-0 main-900:border-r border-border overflow-hidden main-900:mr-auto main-720:max-w-md main-720:rounded-3xl main-720:mb-10 main-900:max-w-none main-900:mb-0 main-900:ml-0"
-          dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'}
+          dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'} role="dialog" aria-modal="true" aria-label={t('orders.invoice')}
         >
           <div id="order-invoice-print-area" className="flex-1 overflow-y-auto p-4 main-900:p-6">
             {invoiceViewData ? (
@@ -2105,9 +2103,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             // screen before the first order (seen-merchant-trial-test-2026-11-26.md, phase 4).
             aria-label={t('orders.export_excel')}
             title={t('orders.export_excel')}
-            className="bg-[var(--seen-success-bg)] text-success min-h-11 px-3 main-640:px-6 py-2.5 main-640:py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-success/10 transition-all border border-success/10"
+            className="bg-surface text-content border border-border h-11 px-4 rounded-2xl font-bold flex items-center gap-2 hover:bg-surface-muted transition-all text-sm cursor-pointer shadow-sm hover:border-brand/30"
           >
-            <FileSpreadsheet size={20} />
+            <FileSpreadsheet size={18} className="text-success" />
             <span className="hidden main-640:inline">{t('orders.export_excel')}</span>
           </button>
           <div id="tour-orders-tabs" data-tour="orders-tabs" className="flex flex-1 main-640:flex-none bg-surface p-1 rounded-2xl border border-border shadow-sm">
@@ -2181,7 +2179,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         statusOptions={statusOptions}
         updateStatus={updateStatus}
         canViewInvoice={canViewInvoice}
-        openInvoiceView={openInvoiceView}
+        openInvoiceView={openInvoiceView} onCreate={canCreate ? () => handleOpenModal() : undefined}
         handlePrintOrder={handlePrintOrder}
         canViewDetails={canViewDetails}
         canDelete={canDelete}

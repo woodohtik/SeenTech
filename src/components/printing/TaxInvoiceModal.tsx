@@ -250,7 +250,7 @@ export function TaxInvoiceDocument({ order, tenant, onClose }: TaxInvoiceModalPr
             </button>
             <button
               onClick={handleShareWhatsApp}
-              className="flex-1 min-w-[110px] px-3 py-2.5 bg-[#25D366] text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-[#20ba56] transition-all shadow-sm cursor-pointer text-sm"
+              className="flex-1 min-w-[110px] px-3 py-2.5 bg-[#25D366] text-[#0B3D1F] rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-[#20ba56] transition-all shadow-sm cursor-pointer text-sm"
             >
               <Share2 size={16} /> {t('sales_record.share_whatsapp')}
             </button>

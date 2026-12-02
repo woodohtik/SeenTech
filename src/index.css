@@ -127,7 +127,7 @@
      درجة: 5.03:1 على الغسلة و5.9:1 على الأبيض (تدقيق ux-ui-audit B1). */
   --content-muted: #5F656B;
   --border: #D6D9DD;     /* خط رفيع (seen-neutral-200) -- كان #E0E0E0 */
-  --success: #018256;    /* نجاح (seen-success-fg) -- كان #22C55E */
+  --success: #017A50;    /* نجاح (seen-success-fg) -- كان #22C55E */
   --danger: #CE0500;     /* خطأ (seen-danger-fg) -- كان #EF4444 */
   --warning: #744E00;    /* تحذير (seen-warning-fg) -- كان #F59E0B. ملاحظة: هذا لون نص على خلفية فاتحة بحسب DESIGN.md، لا تعبئة صلبة -- استخدامات bg-warning الصلبة (21 موضعاً، بلا شفافية) ستبدو أغمق/أكثر كتماناً من العنبري السابق، راجعها بصرياً شاشة بشاشة. */
   --info: var(--primary);
@@ -933,3 +933,17 @@ html[lang="en"], html[data-lang="en"] {
 @keyframes seen-enter-slide { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
 .seen-enter-slide { animation: seen-enter-slide 0.3s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .seen-enter-slide { animation: none; } }
+
+/* The test-data tools (lib/tenantRow.ts, setTestTools): only for a shop
+   flagged for trials. Everything marked data-test-tool is hidden otherwise. */
+html:not(.seen-test-tools) [data-test-tool] {
+  display: none !important;
+}
+
+/* A shop not registered for VAT (lib/tenantRow.ts, setVatOff). */
+html.seen-vat-off [data-vat-only] {
+  display: none !important;
+}
+html:not(.seen-vat-off) [data-vat-off-only] {
+  display: none !important;
+}

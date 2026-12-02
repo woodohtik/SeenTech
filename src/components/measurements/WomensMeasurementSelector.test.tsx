@@ -21,7 +21,6 @@ function Harness({ unit = 'cm' as const, onValues }: { unit?: 'cm' | 'inch'; onV
       onChange={(v) => { setValues(v); onValues?.(v); }}
       measurementUnit={unit}
       showNotes
-      rememberAdvanced={false}
     />
   );
 }
@@ -29,13 +28,13 @@ function Harness({ unit = 'cm' as const, onValues }: { unit?: 'cm' | 'inch'; onV
 const field = (key: string) => screen.getByLabelText(`measurements.part_label_womens.${key}`) as HTMLInputElement;
 
 describe('WomensMeasurementSelector', () => {
-  it('ten basic measurements, with the women\'s names; the advanced six behind a button', () => {
+  // seen-measurements-default-view-fields-style-on-order-task.md: the others are off
+  // until the shop turns them on -- no «مقاسات متقدمة» button.
+  it("ten basic measurements, with the women's names; the others off, and no button", () => {
     render(<Harness />);
     for (const k of ['length', 'shoulder', 'chest', 'waist', 'hips', 'sleeve', 'sleeveTopWidth', 'handWidth', 'neck', 'bottomWidth']) expect(field(k)).toBeTruthy();
     expect(screen.queryByLabelText('measurements.part_label_womens.underBust')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /measurements.womens_advanced/ }));
-    expect(field('underBust')).toBeTruthy();
-    expect(field('frontWaistLength')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /measurements.womens_advanced/ })).toBeNull();
   });
 
   it('a value is stored in cm (from inches too)', () => {

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import type { Measurements } from '../../types';
 import { FIELD_NOTE_MAX } from '../../constants/measurementFields';
@@ -22,49 +21,34 @@ export interface WomensMeasurementSelectorProps {
   onChange: (values: Measurements) => void;
   readOnly?: boolean;
   measurementUnit: MeasurementUnit;
-  showAdvanced?: boolean;
-  onShowAdvancedChange?: (show: boolean) => void;
-  rememberAdvanced?: boolean;
   showNotes?: boolean;
   /** The shop's measurement template (seen-measurement-templates-task.md); left out: today's list. */
   template?: readonly TemplateField[];
 }
 
-const SHOW_ADVANCED_KEY = 'seen.measurements.womens.showAdvanced';
 /** A measurement's key: the list's, or the shop template's own. */
 type WomensMeasurementKey = string;
 /** Today's list, when the shop's template is not given. */
 const DEFAULT_TEMPLATE = resolveMeasurementTemplate([], 'womens');
 
 export function WomensMeasurementSelector({
-  values, onChange, readOnly = false, measurementUnit, showAdvanced, onShowAdvancedChange, rememberAdvanced = true, showNotes = false,
+  values, onChange, readOnly = false, measurementUnit, showNotes = false,
   template = DEFAULT_TEMPLATE,
 }: WomensMeasurementSelectorProps) {
   const { t, i18n } = useTranslation();
   // The shop's measurements in its order (seen-measurement-templates-task.md).
-  const { ADVANCED_KEYS, ORDER, FIELD_OF } = useMemo(() => {
+  const { ORDER, FIELD_OF } = useMemo(() => {
     const entered = template.filter((f) => f.slot > 0);
     return {
-      ADVANCED_KEYS: entered.filter((f) => f.tier === 'advanced').map((f) => f.key),
       ORDER: entered.map((f) => f.key),
       FIELD_OF: Object.fromEntries(entered.map((f) => [f.key, f])) as Record<string, TemplateField>,
     };
   }, [template]);
   const valueOf = (_values: Measurements, key: WomensMeasurementKey) => (FIELD_OF[key] ? fieldValue(_values, FIELD_OF[key]) : 0);
-  const womensFieldsInColumn = (column: 'start' | 'end', tier: 'basic' | 'advanced') =>
-    template.filter((f) => f.slot > 0 && f.column === column && f.tier === tier).map((f) => f.key);
+  // By column and order only: every shown measurement alike.
+  const womensFieldsInColumn = (column: 'start' | 'end') =>
+    template.filter((f) => f.slot > 0 && f.column === column).map((f) => f.key);
   const label = (key: WomensMeasurementKey) => (FIELD_OF[key] ? fieldLabel(FIELD_OF[key], t, i18n.language) : key);
-  const hasAdvancedValue = ADVANCED_KEYS.some((k) => valueOf(values, k) > 0 || !!values.fieldNotes?.[k]);
-  const [ownAdvanced, setOwnAdvanced] = useState<boolean>(() => {
-    if (hasAdvancedValue) return true;
-    if (!rememberAdvanced) return false;
-    try { return localStorage.getItem(SHOW_ADVANCED_KEY) === '1'; } catch { return false; }
-  });
-  const advancedOpen = showAdvanced ?? ownAdvanced;
-  const setAdvanced = (open: boolean) => {
-    if (onShowAdvancedChange) onShowAdvancedChange(open); else setOwnAdvanced(open);
-    if (rememberAdvanced) { try { localStorage.setItem(SHOW_ADVANCED_KEY, open ? '1' : '0'); } catch { /* no storage */ } }
-  };
 
   const [active, setActive] = useState<WomensMeasurementKey | null>(null);
   const [drafts, setDrafts] = useState<Partial<Record<WomensMeasurementKey, string>>>({});
@@ -72,9 +56,9 @@ export function WomensMeasurementSelector({
   const [focusNext, setFocusNext] = useState<WomensMeasurementKey | null>(null);
   useEffect(() => {
     if (focusNext && inputs.current[focusNext]) { inputs.current[focusNext]!.focus(); setFocusNext(null); }
-  }, [focusNext, advancedOpen]);
+  }, [focusNext]);
 
-  const shown = useMemo(() => ORDER.filter((k) => advancedOpen || !ADVANCED_KEYS.includes(k)), [advancedOpen, ORDER, ADVANCED_KEYS]);
+  const shown = ORDER;
   const unit = t(unitLabelKey(measurementUnit));
 
   const display = (key: WomensMeasurementKey) => {
@@ -97,7 +81,6 @@ export function WomensMeasurementSelector({
     const i = shown.indexOf(key);
     const target = shown[i + step];
     if (target) { setActive(target); setFocusNext(target); }
-    else if (step === 1 && !advancedOpen && ADVANCED_KEYS.length) { setAdvanced(true); setActive(ADVANCED_KEYS[0]); setFocusNext(ADVANCED_KEYS[0]); }
   };
 
   const setNote = (key: WomensMeasurementKey, note: string) => {
@@ -163,8 +146,7 @@ export function WomensMeasurementSelector({
 
   const column = (side: 'start' | 'end') => (
     <div className="flex flex-col gap-3">
-      {womensFieldsInColumn(side, 'basic').map(fieldCard)}
-      {advancedOpen && womensFieldsInColumn(side, 'advanced').map(fieldCard)}
+      {womensFieldsInColumn(side).map(fieldCard)}
     </div>
   );
 
@@ -177,16 +159,6 @@ export function WomensMeasurementSelector({
         </figure>
         <div className="order-3">{column('end')}</div>
       </div>
-      <button
-        type="button"
-        aria-expanded={advancedOpen}
-        onClick={() => setAdvanced(!advancedOpen)}
-        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[8px] border border-[var(--seen-neutral-500)] bg-surface px-4 text-base font-semibold text-content hover:bg-surface-muted @[760px]:w-auto"
-      >
-        {advancedOpen ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
-        {advancedOpen ? t('measurements.womens_hide_advanced') : t('measurements.womens_advanced')}
-        {!advancedOpen && <span className="rounded-full bg-surface-muted px-2 text-sm tabular-nums">{ADVANCED_KEYS.length}</span>}
-      </button>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { cn } from '../../lib/utils';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -163,29 +164,33 @@ export default function MeasurementTemplatesSetting({ tenantId, canEdit }: { ten
         <section aria-labelledby="mt-preview" data-layout-column className="space-y-3">
           <h3 id="mt-preview" className="text-base font-bold text-content">{t('settings_page.measurement_templates.preview')}</h3>
           <MeasurementSelector set={setKey} template={previewTemplate} views={views.enabledViews} values={preview} onChange={setPreview}
-            measurementUnit="cm" rememberAdvanced={false} showNotes={false} />
+            measurementUnit="cm" showNotes={false} />
         </section>
       </div>
 
       <section aria-labelledby="mt-views" className="space-y-3 rounded-2xl border border-border p-4">
         <h3 id="mt-views" className="text-base font-bold text-content">{t('settings_page.measurement_templates.views_title')}</h3>
-        <div className="flex flex-wrap gap-x-6 gap-y-1">
-          {TEMPLATE_VIEWS.map((v) => (
-            <label key={v} className="inline-flex min-h-11 items-center gap-2 text-sm text-content">
-              <input type="checkbox" className="size-5 accent-[var(--brand)]" disabled={readOnly || (views.enabledViews.length === 1 && views.enabledViews.includes(v))}
-                checked={views.enabledViews.includes(v)} onChange={(e) => toggleView(v, e.target.checked)} />
-              {t(VIEW_LABEL[v])}
-            </label>
-          ))}
+        {/* One row per view: shown, and the default (seen-measurements-default-view-fields-style-on-order-task.md, phase 1). */}
+        <div role="radiogroup" aria-label={t('settings_page.measurement_templates.default_view')} className="divide-y divide-border rounded-xl border border-border">
+          {TEMPLATE_VIEWS.map((v) => {
+            const on = views.enabledViews.includes(v);
+            return (
+              <div key={v} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-3">
+                <label className="inline-flex min-h-11 items-center gap-2 text-sm text-content">
+                  <input type="checkbox" className="size-5 accent-[var(--brand)]" disabled={readOnly || (views.enabledViews.length === 1 && on)}
+                    checked={on} onChange={(e) => toggleView(v, e.target.checked)} />
+                  {t(VIEW_LABEL[v])}
+                </label>
+                <label className={cn('inline-flex min-h-11 items-center gap-2 text-sm', on ? 'text-content' : 'text-content-muted')}>
+                  <input type="radio" name="mt-default-view" className="size-5 accent-[var(--brand)]" disabled={readOnly || !on}
+                    checked={views.defaultView === v} onChange={() => setViews({ ...views, defaultView: v })} />
+                  {t('measurements.default_view_mark')}
+                </label>
+              </div>
+            );
+          })}
         </div>
         <div className="flex flex-wrap gap-4">
-          <label className="inline-flex items-center gap-2 text-sm text-content">
-            {t('settings_page.measurement_templates.default_view')}
-            <select disabled={readOnly} value={views.defaultView} onChange={(e) => setViews({ ...views, defaultView: e.target.value as TemplateView })}
-              className="h-11 rounded-[8px] border border-border bg-surface px-2 text-sm">
-              {views.enabledViews.map((v) => <option key={v} value={v}>{t(VIEW_LABEL[v])}</option>)}
-            </select>
-          </label>
           <label className="inline-flex items-center gap-2 text-sm text-content">
             {t('settings_page.measurement_templates.sheet_language')}
             <select disabled={readOnly} value={views.sheetLanguage} onChange={(e) => setViews({ ...views, sheetLanguage: e.target.value as 'en' | 'ur' })}

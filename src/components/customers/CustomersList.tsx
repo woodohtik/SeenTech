@@ -135,7 +135,7 @@ export default function CustomersList({ filteredCustomers, toggleSelectAll, sele
                           <span className="bg-brand/10 text-brand px-1.5 py-0.5 rounded-md text-sm font-black shrink-0">B2B</span>
                         )}
                       </h3>
-                      <span className="text-sm font-bold text-content-muted/80">
+                      <span className="text-sm font-bold text-content-muted">
                         #{String(index + 1).padStart(2, '0')}
                       </span>
                     </div>
@@ -185,7 +185,7 @@ export default function CustomersList({ filteredCustomers, toggleSelectAll, sele
                               )}
                               onClick={(e) => e.stopPropagation()}
                             >
-                              <div className="px-2.5 py-1 text-sm font-black text-content-muted/80 uppercase text-start border-b border-border/40 mb-1">
+                              <div className="px-2.5 py-1 text-sm font-black text-content-muted uppercase text-start border-b border-border/40 mb-1">
                                 {t('customers.customer_options')}
                               </div>
     
@@ -303,7 +303,7 @@ export default function CustomersList({ filteredCustomers, toggleSelectAll, sele
                       onClick={(e) => e.stopPropagation()}
                       className="inline-flex min-h-11 items-center font-bold text-content hover:text-brand transition-colors dir-ltr text-right truncate text-sm"
                     >
-                      {customer.phone}
+                      <bdi dir="ltr">{customer.phone}</bdi>
                     </a>
                   </div>
     
@@ -418,7 +418,7 @@ export default function CustomersList({ filteredCustomers, toggleSelectAll, sele
                     className="text-sm text-content-muted font-bold flex min-h-11 items-center gap-1 hover:text-brand transition-colors"
                   >
                     <Phone size={12} className="text-brand shrink-0" />
-                    <span>{customer.phone}</span>
+                    <span><bdi dir="ltr">{customer.phone}</bdi></span>
                   </a>
                 </div>
     
@@ -505,7 +505,7 @@ export default function CustomersList({ filteredCustomers, toggleSelectAll, sele
                             )}
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <div className="px-2.5 py-1 text-sm font-black text-content-muted/80 uppercase text-start border-b border-border/40 mb-1">
+                            <div className="px-2.5 py-1 text-sm font-black text-content-muted uppercase text-start border-b border-border/40 mb-1">
                               {t('customers.customer_options')}
                             </div>
     

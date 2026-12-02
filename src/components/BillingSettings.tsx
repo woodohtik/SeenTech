@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getFriendlyErrorMessage } from '../lib/appErrors';
-import { cn, formatCurrency } from '../lib/utils';
+import { cn, formatCurrency, dateText } from '../lib/utils';
 import { 
   CreditCard, 
   Zap, 
@@ -350,7 +350,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
               <p className="text-sm text-content-muted font-bold mt-0.5">
                 {t('billing.pending_request_desc', {
                   planName: pendingRequests[0].plan_name,
-                  date: new Date(pendingRequests[0].created_at).toLocaleDateString(localeOf())
+                  date: dateText(pendingRequests[0].created_at)
                 })}
               </p>
               {pendingRequests[0].discount_amount ? (

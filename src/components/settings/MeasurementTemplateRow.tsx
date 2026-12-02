@@ -85,14 +85,6 @@ export default function MeasurementTemplateRow({
         {toggle(t('settings_page.measurement_templates.required'), 'required', item.required)}
         {toggle(t('settings_page.measurement_templates.customer_visible'), 'customerVisible', item.customerVisible)}
         <label className="inline-flex min-h-11 items-center gap-2 text-sm text-content">
-          {t('settings_page.measurement_templates.tier')}
-          <select disabled={readOnly} value={item.tier} onChange={(e) => onChange(item.key, { tier: e.target.value as DraftItem['tier'] })}
-            className="h-11 rounded-[8px] border border-border bg-surface px-2 text-sm">
-            <option value="basic">{t('settings_page.measurement_templates.basic')}</option>
-            <option value="advanced">{t('settings_page.measurement_templates.advanced')}</option>
-          </select>
-        </label>
-        <label className="inline-flex min-h-11 items-center gap-2 text-sm text-content">
           {t('settings_page.measurement_templates.column')}
           <select disabled={readOnly} value={item.column} onChange={(e) => onChange(item.key, { column: e.target.value as DraftItem['column'] })}
             className="h-11 rounded-[8px] border border-border bg-surface px-2 text-sm">

@@ -21,6 +21,7 @@ import {
 import type { TooltipValueType } from 'recharts';
 import { localeOf } from '../lib/direction';
 import i18n from '../i18n/config';
+import { dateTimeText } from '../lib/dateText';
 
 interface TailorStatementReportProps {
   tenantId: string;
@@ -275,7 +276,7 @@ export default function TailorStatementReport({ tenantId }: TailorStatementRepor
                         {tailor?.name || t('sales.unknown')}
                       </td>
                       <td className="px-6 py-4 text-content-muted" dir="ltr">
-                        {new Date(item.commission_at || item.updated_at).toLocaleString(localeOf(i18n.language))}
+                        {dateTimeText(item.commission_at || item.updated_at)}
                       </td>
                       <td className="px-6 py-4">
                         <span className="inline-flex items-center px-3 py-1 bg-[var(--seen-success-bg)] text-success font-bold rounded-lg text-sm">

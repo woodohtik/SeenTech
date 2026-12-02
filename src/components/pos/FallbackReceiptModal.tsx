@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { PriceDisplay } from '../PriceDisplay';
 import type { TFunction } from 'i18next';
 import type { FallbackPaymentReceipt } from './fallbackPaymentReceipt';
+import { dateTimeText } from '../../lib/dateText';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/POS.tsx. */
 interface FallbackReceiptModalProps {
@@ -49,7 +50,7 @@ export default function FallbackReceiptModal({ shouldReduceMotion, isRtl, t, set
             {t('pos.no_invoice_fallback_notice')}
           </p>
           <div className="flex justify-between"><span className="text-content-muted">{t('pos.customer_name')}</span><span className="font-bold">{fallbackReceipt.customerName}</span></div>
-          <div className="flex justify-between"><span className="text-content-muted">{t('common.date')}</span><span className="font-bold">{new Date(fallbackReceipt.issuedAt).toLocaleString()}</span></div>
+          <div className="flex justify-between"><span className="text-content-muted">{t('common.date')}</span><span className="font-bold">{dateTimeText(fallbackReceipt.issuedAt)}</span></div>
           <div className="border-t border-border pt-3 flex justify-between items-center">
             <span className="text-content-muted">{t('staff.order_number', { number: fallbackReceipt.orderNumber })}</span>
             <span className="font-black text-success"><PriceDisplay amount={fallbackReceipt.amountPaid} /></span>

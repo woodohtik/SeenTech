@@ -8,18 +8,20 @@ import type { MeasurementSetKey } from '../../constants/measurementFields';
 import { TEMPLATE_VIEWS, type TemplateField, type TemplateView } from '../../constants/measurementTemplate';
 import { useMeasurementTemplate } from '../../hooks/useMeasurementTemplate';
 import { cn } from '../../lib/utils';
+import { useVerticalConfig } from '../../hooks/useVerticalConfig';
+import { MakeDefaultView } from './MakeDefaultView';
+import { RetiredMeasurements } from './RetiredMeasurements';
+import { AdvancedHiddenNotice } from './AdvancedHiddenNotice';
 
 type ThobeProps = React.ComponentProps<typeof ThobeMeasurementSelector>;
 
-/** This device's last view (seen-measurement-templates-task.md, question 2). */
-export const MEASUREMENT_VIEW_KEY = 'seen.measurements.view';
-const readView = (): TemplateView | null => {
-  try {
-    const v = localStorage.getItem(MEASUREMENT_VIEW_KEY) as TemplateView | null;
-    return v && TEMPLATE_VIEWS.includes(v) ? v : null;
-  } catch { return null; }
-};
-const writeView = (v: TemplateView) => { try { localStorage.setItem(MEASUREMENT_VIEW_KEY, v); } catch { /* this visit only */ } };
+/**
+ * A device no longer keeps its own view
+ * (seen-measurements-default-view-fields-style-on-order-task.md, question 1):
+ * it overrode the shop's default for good. The old key is cleared once.
+ */
+const OLD_VIEW_KEY = 'seen.measurements.view';
+try { localStorage.removeItem(OLD_VIEW_KEY); } catch { /* nothing kept */ }
 
 const VIEW_LABEL: Record<TemplateView, string> = {
   data: 'measurements.view_data',
@@ -37,7 +39,7 @@ const VIEW_LABEL: Record<TemplateView, string> = {
  * its own measurements) and three views of the same values -- «بيانات»,
  * «رسومي» and «بيانات ورسم» (today's screen, the default). Switching loses
  * nothing: one values object. The shop's default and shown views come from
- * its settings; this device remembers its own choice. One view only (the
+ * its settings; a switch lasts until the window closes. One view only (the
  * customer's link, or a shop that shows one): no tabs. Read only: today's
  * screen.
  */
@@ -53,10 +55,12 @@ export function MeasurementSelector({ set, template: given, views, ...props }: T
   const { template, settings } = useMeasurementTemplate(setKey, given);
   const offered = (views ?? settings.enabledViews).filter((v) => TEMPLATE_VIEWS.includes(v));
   const fallback = offered.includes(settings.defaultView) ? settings.defaultView : offered[0] ?? 'data_drawing';
-  const [chosen, setChosen] = useState<TemplateView | null>(() => readView());
+  const [chosen, setChosen] = useState<TemplateView | null>(null);
   const view: TemplateView = props.readOnly ? 'data_drawing' : chosen && offered.includes(chosen) ? chosen : fallback;
   const showTabs = !props.readOnly && offered.length > 1;
-  const choose = (v: TemplateView) => { setChosen(v); writeView(v); };
+  const { tenantId } = useVerticalConfig();
+  // The shop's own screens only: not the customer's link nor the settings' preview (they pass `views`).
+  const canMakeDefault = showTabs && !views && !given && !!tenantId;
 
   const { fabricEstimate, ...common } = props;
   let body: React.ReactNode;
@@ -72,7 +76,9 @@ export function MeasurementSelector({ set, template: given, views, ...props }: T
 
   return (
     <div className="space-y-3">
+      {!props.readOnly && !views && !given && !!tenantId && <AdvancedHiddenNotice tenantId={tenantId} />}
       {showTabs && (
+        <div className="flex flex-wrap items-center gap-2">
         <div role="tablist" aria-label={t('measurements.views_label')} className="inline-flex w-full rounded-[8px] border border-border bg-surface-muted p-1 sm:w-auto">
           {offered.map((v) => (
             <button
@@ -80,16 +86,20 @@ export function MeasurementSelector({ set, template: given, views, ...props }: T
               type="button"
               role="tab"
               aria-selected={view === v}
-              onClick={() => choose(v)}
+              onClick={() => setChosen(v)}
               className={cn('h-11 flex-1 rounded-[6px] px-4 text-base font-semibold transition-colors sm:flex-none',
                 view === v ? 'bg-surface text-content shadow-sm' : 'text-content-muted hover:text-content')}
             >
               {t(VIEW_LABEL[v])}
+              {v === settings.defaultView && !views && <span className="ms-1.5 text-sm font-medium text-content-muted">({t('measurements.default_view_mark')})</span>}
             </button>
           ))}
         </div>
+        {canMakeDefault && <MakeDefaultView view={view} label={t(VIEW_LABEL[view])} tenantId={tenantId!} setKey={setKey} settings={settings} />}
+        </div>
       )}
       {body}
+      <RetiredMeasurements template={template} values={props.values} measurementUnit={props.measurementUnit} />
     </div>
   );
 }

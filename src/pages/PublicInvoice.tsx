@@ -5,7 +5,8 @@ import { Download, ShoppingBag, Loader2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { generateZatcaQR } from '../services/zatcaService';
 import { CurrencySymbol } from '../components/CurrencySymbol';
-import { useDirection, localeOf } from '../lib/direction';
+import { useDirection } from '../lib/direction';
+import { dateTimeText } from '../lib/dateText';
 import PublicLanguageSwitch from '../components/public/PublicLanguageSwitch';
 
 export default function PublicInvoice() {
@@ -178,7 +179,7 @@ export default function PublicInvoice() {
 
           <div className="flex justify-between">
             <span className="text-slate-500">تاريخ الإصدار / Issue Date:</span>
-            <span className="font-bold text-slate-800" dir="ltr">{invoiceDate.toLocaleString(localeOf())}</span>
+            <span className="font-bold text-slate-800">{dateTimeText(invoiceDate)}</span>
           </div>
 
           <div className="flex justify-between">

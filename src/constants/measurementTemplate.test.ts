@@ -12,15 +12,26 @@ const row = (over: Partial<TemplateRow> & Pick<TemplateRow, 'field_key' | 'kind'
 });
 
 describe('resolveMeasurementTemplate', () => {
-  it('a shop that changed nothing gets today\'s list: the same keys, numbers, columns and tiers (thobe)', () => {
+  // seen-measurements-default-view-fields-style-on-order-task.md, question 4:
+  // the nine basic ones shown, in today's places and numbers; the seven others off.
+  it('a shop that changed nothing: the nine basic ones shown with today\'s numbers and columns, the seven others off (thobe)', () => {
     const t = resolveMeasurementTemplate([], 'thobe');
-    expect(t.map((f) => [f.key, f.slot, f.column, f.tier, f.maxCm])).toEqual(MEASUREMENT_FIELDS.map((f) => [f.key, f.slot, f.column, f.tier, f.maxCm]));
-    expect(t.every((f) => f.kind === 'builtin' && f.storage === 'top' && !f.required && !f.hidden)).toBe(true);
+    const basic = MEASUREMENT_FIELDS.filter((f) => f.tier === 'basic');
+    expect(t.filter((f) => f.slot > 0).map((f) => [f.key, f.slot, f.column, f.maxCm])).toEqual(basic.map((f) => [f.key, f.slot, f.column, f.maxCm]));
+    expect(t.filter((f) => f.hidden).map((f) => f.key)).toEqual(MEASUREMENT_FIELDS.filter((f) => f.tier === 'advanced').map((f) => f.key));
+    expect(t.every((f) => f.kind === 'builtin' && f.storage === 'top' && !f.required && f.tier === 'basic')).toBe(true);
   });
 
-  it('and the women\'s', () => {
+  it('and the women\'s: its basic ones shown, the others off', () => {
     const t = resolveMeasurementTemplate(undefined, 'womens');
-    expect(t.map((f) => [f.key, f.slot, f.column, f.tier])).toEqual(WOMENS_MEASUREMENT_FIELDS.map((f) => [f.key, f.slot, f.column, f.tier]));
+    expect(t.filter((f) => f.slot > 0).map((f) => f.key)).toEqual(WOMENS_MEASUREMENT_FIELDS.filter((f) => f.tier === 'basic').map((f) => f.key));
+  });
+
+  it('an advanced one the shop turned on is shown like any other: no third state', () => {
+    const t = resolveMeasurementTemplate([row({ field_key: 'waist', kind: 'builtin', sort: 14, hidden: false, tier: 'advanced' })], 'thobe');
+    const waist = t.find((f) => f.key === 'waist')!;
+    expect(waist.slot).toBe(10);
+    expect(waist.tier).toBe('basic');
   });
 
   it('the nine basic ones are shown to the customer by default, the advanced ones not', () => {
@@ -28,13 +39,12 @@ describe('resolveMeasurementTemplate', () => {
     expect(t.filter((f) => f.customerVisible).map((f) => f.key)).toEqual(MEASUREMENT_FIELDS.filter((f) => f.tier === 'basic').map((f) => f.key));
   });
 
-  it('a measurement added from the library takes the next number (17), stored in custom', () => {
+  it('a measurement added from the library takes the next number, stored in custom', () => {
     const t = resolveMeasurementTemplate([row({ field_key: 'armhole', kind: 'library', sort: 17 })], 'thobe');
     const armhole = t.find((f) => f.key === 'armhole')!;
-    expect(armhole.slot).toBe(17);
+    expect(armhole.slot).toBe(10); // after the nine shown
     expect(armhole.storage).toBe('custom');
     expect(armhole.labelKey).toBe('measurements.library.armhole');
-    expect(t.slice(0, 16).map((f) => f.slot)).toEqual(MEASUREMENT_FIELDS.map((f) => f.slot));
   });
 
   it('the old hips value comes back through the library, where it was stored (top level)', () => {
@@ -47,7 +57,7 @@ describe('resolveMeasurementTemplate', () => {
     const t = resolveMeasurementTemplate([row({ field_key: 'c_tk1abc', kind: 'custom', label_ar: 'طول التكة', label_en: 'Tikka', sort: 18 })], 'thobe');
     const own = t.find((f) => f.key === 'c_tk1abc')!;
     expect(own.labels).toEqual({ ar: 'طول التكة', en: 'Tikka', ur: null });
-    expect(own.slot).toBe(17);
+    expect(own.slot).toBe(10);
   });
 
   it('a reordered list numbers the fields in the new order; a hidden one keeps its value but has no number', () => {

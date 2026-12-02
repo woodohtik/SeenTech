@@ -5,6 +5,7 @@ import { Shield, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { localeOf } from '../lib/direction';
+import { dateText } from '../lib/dateText';
 interface Props {
   tenantId: string;
 }
@@ -79,7 +80,7 @@ export default function TenantSupportHistory({ tenantId }: Props) {
                     </h3>
                     <p className="text-sm text-content-muted font-bold flex items-center gap-1 mt-1">
                       <Clock size={12} />
-                      {new Date(session.started_at).toLocaleDateString(localeOf())} - {new Date(session.started_at).toLocaleTimeString(localeOf(), { hour: '2-digit', minute: '2-digit' })}
+                      {dateText(session.started_at)} - {new Date(session.started_at).toLocaleTimeString(localeOf(), { hour: '2-digit', minute: '2-digit' })}
                     </p>
                   </div>
                 </div>

@@ -1008,7 +1008,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
           </div>
 
           <div className="flex flex-wrap main-640:flex-nowrap items-center gap-2 main-640:gap-3 justify-between main-640:justify-end w-full main-640:w-auto">
-            <button 
+            <button data-test-tool
               onClick={() => setIsDeleteConfirmVisible(true)}
               className="flex items-center gap-1.5 main-640:gap-2 bg-[var(--seen-danger-bg)] text-danger px-3 main-640:px-4 py-2 main-640:py-2.5 rounded-xl main-640:rounded-2xl font-bold text-sm hover:bg-danger/15 transition-all border border-danger/20 shrink-0"
             >
@@ -1701,7 +1701,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
                   ) : (
                     <tr>
                       <td colSpan={4} className="px-8 py-16 text-center">
-                        <div className="bg-surface-muted w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border border-border text-content-muted/80">
+                        <div className="bg-surface-muted w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border border-border text-content-muted">
                           <ShoppingBag size={32} />
                         </div>
                         <h4 className="text-base font-black text-content mb-1">{t('dashboard.no_orders_yet', 'لا توجد طلبات بعد')}</h4>
@@ -1751,7 +1751,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
                         )}
                       </div>
                       <p className="text-sm text-content-muted mt-1 leading-relaxed">{notif.message}</p>
-                      <p className="text-sm text-content-muted/80 mt-2 font-bold">
+                      <p className="text-sm text-content-muted mt-2 font-bold">
                         {new Date(notif.createdAt).toLocaleDateString(localeOf(i18n.language), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>

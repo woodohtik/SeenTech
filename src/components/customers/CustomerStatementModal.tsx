@@ -261,7 +261,7 @@ const CustomerStatementModal = ({
                 {t('customers.account_statement_title')}
               </h2>
               <p className="text-sm text-content-muted font-bold print:text-black mt-0.5">
-                {t('common.customer')}: <span className="font-black text-content print:text-black">{customer.name}</span> | {t('common.phone')}: <span className="font-black">{customer.phone}</span>
+                {t('common.customer')}: <span className="font-black text-content print:text-black">{customer.name}</span> | {t('common.phone')}: <span className="font-black"><bdi dir="ltr">{customer.phone}</bdi></span>
               </p>
             </div>
           </div>
@@ -295,7 +295,7 @@ const CustomerStatementModal = ({
               </div>
               <div className="text-end">
                 <p className="text-sm font-bold text-black">{customer.name}</p>
-                <p className="text-sm text-black">{customer.phone}</p>
+                <p className="text-sm text-black"><bdi dir="ltr">{customer.phone}</bdi></p>
                 {customer.isB2B && customer.trn && (
                   <p className="text-sm text-black">{t('customers.trn')}: {customer.trn}</p>
                 )}

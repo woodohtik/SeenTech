@@ -1,11 +1,12 @@
 import { AlertCircle, X } from 'lucide-react';
 import { motion } from 'motion/react';
-import { isRtlLang, localeOf } from '../../lib/direction';
+import { isRtlLang } from '../../lib/direction';
 import { getOrderStatusDisplay } from '../orderStatusConfig';
 import type { Customer, Order } from '../../types';
 import type { TFunction, i18n } from 'i18next';
 import type { JSX } from 'react';
 import type { WorkflowStage } from '../../types/expansion';
+import { dateText } from '../../lib/dateText';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Orders.tsx. */
 interface DueDetailsModalProps {
@@ -97,7 +98,7 @@ export default function DueDetailsModal({ setDueDetailsCustomer, t, i18n, dueDet
                       </span>
                     </div>
                     <p className="text-sm text-content-muted font-bold">
-                      {new Date(o.orderDate).toLocaleDateString(localeOf(i18n.language))}
+                      {dateText(o.orderDate)}
                     </p>
                   </div>
     

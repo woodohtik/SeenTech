@@ -8,14 +8,17 @@ import { cn, getCurrencySymbol } from '../lib/utils';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 
-import { isRtlLang, localeOf } from '../lib/direction';
+import { isRtlLang } from '../lib/direction';
+import { dateTimeText } from '../lib/dateText';
 
 interface ShiftManagerProps {
   tenantId: string;
   onShiftOpen: (shift: Shift) => void;
+  /** Leaves without opening a shift (M8). Without it the window has no «إلغاء». */
+  onCancel?: () => void;
 }
 
-export default function ShiftManager({ tenantId, onShiftOpen }: ShiftManagerProps) {
+export default function ShiftManager({ tenantId, onShiftOpen, onCancel }: ShiftManagerProps) {
   const { t, i18n } = useTranslation();
   const isRtl = isRtlLang(i18n.language);
 
@@ -23,6 +26,14 @@ export default function ShiftManager({ tenantId, onShiftOpen }: ShiftManagerProp
   const [loading, setLoading] = useState(true);
   const [openingBalance, setOpeningBalance] = useState<number | ''>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // M8 (seen-full-live-audit-2026-12-02-task.md): Esc leaves the window, as «إلغاء» does.
+  useEffect(() => {
+    if (!onCancel) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onCancel]);
 
   useEffect(() => {
     const checkActiveShift = async () => {
@@ -151,23 +162,23 @@ export default function ShiftManager({ tenantId, onShiftOpen }: ShiftManagerProp
             <div className="flex items-center gap-3 text-content-muted">
               <Clock size={18} className="text-brand shrink-0" />
               <span className="text-sm font-bold font-sans">{t('shift_manager.start_time')}</span>
-              <span className="text-sm font-extrabold text-content" dir="ltr">
-                {new Date().toLocaleString(localeOf(i18n.language), { dateStyle: 'short', timeStyle: 'short' })}
+              <span className="text-sm font-extrabold text-content">
+                {dateTimeText(new Date())}
               </span>
             </div>
           </div>
 
           {/* Opening balance field */}
           <div className="space-y-2">
-            <label className="block text-sm font-black text-content-muted uppercase">
+            <label htmlFor="shift-opening-balance" className="block text-sm font-black text-content-muted uppercase">
               {t('shift_manager.opening_balance_label')}
             </label>
             <div className="relative">
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-content-muted font-bold self-center">
                 <Coins size={20} className="text-brand" />
               </span>
-              <input 
-                type="number" 
+              <input id="shift-opening-balance"
+                type="number"
                 value={openingBalance}
                 onChange={(e) => {
                   const val = e.target.value;
@@ -202,6 +213,12 @@ export default function ShiftManager({ tenantId, onShiftOpen }: ShiftManagerProp
               <span>{t('shift_manager.confirm_open')}</span>
             )}
           </button>
+          {onCancel && (
+            <button type="button" onClick={onCancel} disabled={isSubmitting}
+              className="w-full h-12 rounded-xl border border-border bg-surface text-content font-black text-base hover:bg-surface-muted transition-colors cursor-pointer disabled:opacity-50">
+              {t('common.cancel')}
+            </button>
+          )}
         </div>
       </motion.div>
     </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import type { Measurements } from '../../types';
 import type { MeasurementSetKey } from '../../constants/measurementFields';
@@ -41,10 +41,6 @@ export interface MeasurementFigureFormProps {
   setKey?: MeasurementSetKey;
   readOnly?: boolean;
   showNotes?: boolean;
-  showAdvanced?: boolean;
-  onShowAdvancedChange?: (show: boolean) => void;
-  rememberAdvanced?: boolean;
-  rememberKey?: string;
   /** A fixed width instead of the element's own (tests). */
   layoutWidth?: number;
 }
@@ -69,12 +65,11 @@ function useElementWidth(ref: React.RefObject<HTMLElement | null>, fixed?: numbe
 
 export default function MeasurementFigureForm({
   values, onChange, measurementUnit, template, setKey = 'thobe', readOnly = false, showNotes = true,
-  showAdvanced, onShowAdvancedChange, rememberAdvanced = true, rememberKey = 'seen.measurements.showAdvanced', layoutWidth,
+  layoutWidth,
 }: MeasurementFigureFormProps) {
   const { t, i18n } = useTranslation();
   const inputs = useMeasurementInputs({
-    template, values, onChange, measurementUnit, readOnly, showAdvanced, onShowAdvancedChange,
-    rememberKey: rememberAdvanced ? rememberKey : null,
+    template, values, onChange, measurementUnit, readOnly,
   });
   const box = useRef<HTMLDivElement>(null);
   const width = useElementWidth(box, layoutWidth);
@@ -82,8 +77,8 @@ export default function MeasurementFigureForm({
   const wide = width >= (dress ? DRESS_WIDE_FROM : THOBE_WIDE_FROM);
 
   const atOf = (f: TemplateField) => (dress ? (f.kind === 'builtin' ? DRESS_AT[f.key] ?? null : null) : thobeFieldAt(f));
-  // An advanced measurement with a value stays on the drawing with the section closed.
-  const visible = inputs.entered.filter((f) => inputs.shown.includes(f) || inputs.valueOf(f.key) > 0);
+  // Every shown measurement is on the drawing (or under it, with no place there).
+  const visible = inputs.entered;
   const onFigure = visible.filter((f) => atOf(f));
   const extra = visible.filter((f) => !atOf(f));
   const label = (f: TemplateField) => fieldLabel(f, t, i18n.language);
@@ -265,22 +260,6 @@ export default function MeasurementFigureForm({
           <h3 className="text-base font-semibold text-content">{t('measurements.figure_extra')}</h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{extra.map((f) => card(f))}</div>
         </section>
-      )}
-      {inputs.advancedKeys.length > 0 && !readOnly && (
-        <div className="flex justify-center">
-          <button
-            type="button"
-            aria-expanded={inputs.advancedOpen}
-            onClick={() => inputs.setAdvancedOpen(!inputs.advancedOpen)}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-[8px] border border-[var(--seen-neutral-500)] bg-surface px-4 text-base font-semibold text-content hover:bg-surface-muted"
-          >
-            <span>{inputs.advancedOpen ? t('measurements.advanced_hide') : t('measurements.advanced_show')}</span>
-            <span className="rounded-full bg-surface-muted px-2 text-sm font-medium leading-6 text-content-muted tabular-nums">
-              {inputs.advancedFilled > 0 ? t('measurements.advanced_filled', { count: inputs.advancedFilled }) : inputs.advancedKeys.length}
-            </span>
-            <ChevronDown size={18} aria-hidden="true" className={cn('shrink-0 transition-transform motion-reduce:transition-none', inputs.advancedOpen && 'rotate-180')} />
-          </button>
-        </div>
       )}
     </div>
   );

@@ -28,7 +28,7 @@ import { supabase } from '../lib/supabase/client';
 import DateTimeDisplay from './DateTimeDisplay';
 import PaymentVoucherModal from './PaymentVoucherModal';
 import { PriceDisplay } from './PriceDisplay';
-import { cn } from '../lib/utils';
+import { cn, dateTimeText } from '../lib/utils';
 import { useDirection, localeOf } from '../lib/direction';
 import WhatsAppPhoneModal from './ui/WhatsAppPhoneModal';
 import { DatePicker } from './ui/DatePicker';
@@ -326,7 +326,7 @@ export default function SupplierLedger({
             <p className="text-sm font-bold text-content-muted mt-1">{t('procurement.detailed_statement_partners', 'كشف حركـات الحساب التفصيلي للشركاء والموردين')}</p>
           </div>
           <div className="text-left font-mono text-sm text-content-muted">
-            <p>{t('procurement.printed_on', 'Printed on')}: {new Date().toLocaleString(localeOf())}</p>
+            <p>{t('procurement.printed_on', 'Printed on')}: {dateTimeText(new Date())}</p>
             <p>System Ref: Seen-POS-Ledger</p>
           </div>
         </div>
@@ -335,7 +335,7 @@ export default function SupplierLedger({
           <div>
             <p className="font-extrabold text-content-muted uppercase mb-1">{t('procurement.supplier_details_query', 'تفاصيل المورد المستعلم عنه')}:</p>
             <p className="text-sm font-black text-content">{supplier.name}</p>
-            {supplier.phone && <p className="font-semibold text-content-muted">{t('procurement.phone', 'هاتف')}: <span className="font-mono">{supplier.phone}</span></p>}
+            {supplier.phone && <p className="font-semibold text-content-muted">{t('procurement.phone', 'هاتف')}: <span className="font-mono"><bdi dir="ltr">{supplier.phone}</bdi></span></p>}
             {supplier.taxNumber && <p className="font-semibold text-content-muted">{t('procurement.tax_number_lbl', 'الرقم الضريبي للمورد')}: <span className="font-mono">{supplier.taxNumber}</span></p>}
             {supplier.address && <p className="font-semibold text-content-muted">{t('procurement.address', 'العنوان')}: {supplier.address}</p>}
           </div>
@@ -650,7 +650,7 @@ export default function SupplierLedger({
               <p className="text-sm font-bold text-content-muted mt-1">{t('procurement.detailed_statement_partners')}</p>
             </div>
             <div className="text-left font-mono text-sm text-content-muted">
-              <p>{t('procurement.extraction_date')}: {new Date().toLocaleString(locale)}</p>
+              <p>{t('procurement.extraction_date')}: {dateTimeText(new Date())}</p>
               <p>{t('procurement.system_label')}: Seen-POS</p>
             </div>
           </div>
@@ -659,7 +659,7 @@ export default function SupplierLedger({
             <div>
               <p className="font-extrabold text-content-muted uppercase mb-1">{t('procurement.supplier_details')}:</p>
               <p className="text-sm font-black text-content">{supplier.name}</p>
-              {supplier.phone && <p className="font-semibold text-content-muted">{t('procurement.phone')}: <span className="font-mono">{supplier.phone}</span></p>}
+              {supplier.phone && <p className="font-semibold text-content-muted">{t('procurement.phone')}: <span className="font-mono"><bdi dir="ltr">{supplier.phone}</bdi></span></p>}
               {supplier.taxNumber && <p className="font-semibold text-content-muted">{t('procurement.tax_number_lbl')}: <span className="font-mono">{supplier.taxNumber}</span></p>}
               {supplier.address && <p className="font-semibold text-content-muted">{t('procurement.address')}: {supplier.address}</p>}
             </div>

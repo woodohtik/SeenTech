@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase/client';
 import { useToast } from '../../contexts/ToastContext';
 import { printHtmlContent } from '../../utils/printManager';
 import { deliveryNoteHtml } from '../printing/deliveryNoteDocument';
+import { dateText } from '../../lib/dateText';
 
 interface Cell { line_id: string; size: string | null; qty: number }
 interface Delivery { id: string; number: number; delivered_at: string; received_by: string; note: string | null; lines: Cell[] }
@@ -93,7 +94,7 @@ export function PartialDeliveries({ order, shopName, canDeliver }: { order: any;
             <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-12 px-4 py-2 rounded-xl border border-border">
               <span className="font-black text-content">#{d.number}</span>
               <span className="text-sm text-content">{t('orders.deliveries.row', { name: d.received_by, count: d.lines.reduce((s: number, c) => s + c.qty, 0) })}</span>
-              <span className="text-sm text-content-muted">{new Date(d.delivered_at).toLocaleDateString(i18n.language)}</span>
+              <span className="text-sm text-content-muted">{dateText(d.delivered_at)}</span>
               <button type="button" onClick={() => void print(d)} aria-label={t('orders.deliveries.print')}
                 className="ms-auto min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl text-content hover:bg-surface-muted"><Printer size={16} aria-hidden="true" /></button>
             </li>

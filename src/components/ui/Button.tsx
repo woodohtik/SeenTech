@@ -11,13 +11,14 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   loading?: boolean;
 }
 
-// 44px minimum height on the default size — the codebase's own documented
-// touch-target rationale ("مهم للجمهور 40+" / important for the 40+ audience),
-// kept here so every button gets it by construction instead of by convention.
+// Three heights (seen-full-live-audit-2026-12-02-task.md, T3): 48 the primary
+// button, as tall as a field; 44 the rest -- the touch target the codebase
+// keeps for its 40+ audience; 36 inside a table, its press area still 44.
 const sizeClasses: Record<ButtonSize, string> = {
-  md: 'h-11 px-5 text-base rounded-2xl gap-2',
-  sm: 'h-9 px-3.5 text-sm rounded-xl gap-1.5',
+  md: 'px-5 text-base rounded-2xl gap-2',
+  sm: "h-9 px-3.5 text-sm rounded-xl gap-1.5 relative after:absolute after:-inset-y-1 after:inset-x-0 after:content-['']",
 };
+const mdHeight = (variant: ButtonVariant) => (variant === 'primary' ? 'h-12' : 'h-11');
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary: 'bg-brand text-white hover:bg-brand/90 shadow-lg shadow-brand/10',
@@ -42,6 +43,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({
       className={cn(
         'inline-flex items-center justify-center font-bold transition-colors duration-200 disabled:opacity-70 disabled:cursor-not-allowed',
         sizeClasses[size],
+        size === 'md' && mdHeight(variant),
         variantClasses[variant],
         className
       )}

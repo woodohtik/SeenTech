@@ -14,7 +14,7 @@ import {
   Cell,
   Pie
 } from 'recharts';
-import { cn } from '../lib/utils';
+import { cn, dateText, dateTimeText } from '../lib/utils';
 import { SmartSelect } from './ui/SmartSelect';
 import { IconInput } from './ui/IconInput';
 import { PriceDisplay } from './PriceDisplay';
@@ -856,7 +856,7 @@ export default function SuperAdminDashboard() {
                       <p className="text-sm text-content-muted font-bold mt-1">{log.details}</p>
                       <div className="mt-3 flex items-center gap-3">
                         <span className="text-sm font-black text-content-muted uppercase">
-                          {new Date(log.timestamp).toLocaleString(localeOf(i18n.language))}
+                          {dateTimeText(log.timestamp)}
                         </span>
                         <span className="w-1 h-1 bg-border rounded-full" />
                         <span className="text-sm font-black text-danger uppercase">{t('common.type')}: {log.type}</span>
@@ -1022,7 +1022,7 @@ export default function SuperAdminDashboard() {
                           {coupon.redemption_count}{coupon.max_redemptions != null ? ` / ${coupon.max_redemptions}` : ''}
                         </td>
                         <td className={cn("p-4 text-center text-sm font-bold", expired ? "text-danger" : "text-content-muted")}>
-                          {coupon.expires_at ? new Date(coupon.expires_at).toLocaleDateString(localeOf(i18n.language)) : t('saas.coupons_no_expiry', 'بلا انتهاء')}
+                          {coupon.expires_at ? dateText(coupon.expires_at) : t('saas.coupons_no_expiry', 'بلا انتهاء')}
                         </td>
                         <td className="p-4 text-center">
                           <button
