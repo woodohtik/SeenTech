@@ -134,7 +134,7 @@ export default function CustomersFilters({ voiceSupported, setSearch, search, t,
                       key={typeItem.id} data-test-tool={typeItem.id === 'test' || undefined}
                       onClick={() => setFilter(typeItem.id as any)}
                       className={cn(
-                        "px-3 py-1.5 rounded-xl text-sm font-bold border transition-all cursor-pointer",
+                        "h-11 px-3 rounded-xl text-sm font-bold border transition-all cursor-pointer",
                         filter === typeItem.id
                           ? "bg-brand text-white border-brand shadow-sm"
                           : "bg-surface-muted text-content-muted border-border hover:text-content"
@@ -160,7 +160,7 @@ export default function CustomersFilters({ voiceSupported, setSearch, search, t,
                       key={balItem.id}
                       onClick={() => setBalanceFilter(balItem.id as any)}
                       className={cn(
-                        "px-3 py-1.5 rounded-xl text-sm font-bold border transition-all cursor-pointer",
+                        "h-11 px-3 rounded-xl text-sm font-bold border transition-all cursor-pointer",
                         balanceFilter === balItem.id
                           ? "bg-brand text-white border-brand shadow-sm"
                           : "bg-surface-muted text-content-muted border-border hover:text-content"
@@ -185,7 +185,7 @@ export default function CustomersFilters({ voiceSupported, setSearch, search, t,
                       key={mItem.id}
                       onClick={() => setFilter(mItem.id as any)}
                       className={cn(
-                        "px-3 py-1.5 rounded-xl text-sm font-bold border transition-all cursor-pointer",
+                        "h-11 px-3 rounded-xl text-sm font-bold border transition-all cursor-pointer",
                         filter === mItem.id
                           ? "bg-brand text-white border-brand shadow-sm"
                           : "bg-surface-muted text-content-muted border-border hover:text-content"
@@ -216,7 +216,7 @@ export default function CustomersFilters({ voiceSupported, setSearch, search, t,
             key={chip.id} data-test-tool={chip.id === 'test' || undefined}
             onClick={() => setFilter(chip.id as any)}
             className={cn(
-              "flex items-center gap-2 px-4 py-2 rounded-full text-sm font-black transition-all border shrink-0 whitespace-nowrap cursor-pointer",
+              "flex items-center gap-2 h-11 px-4 rounded-full text-sm font-black transition-all border shrink-0 whitespace-nowrap cursor-pointer",
               filter === chip.id 
                 ? "bg-brand border-brand text-white shadow-md shadow-brand/20 scale-102" 
                 : "bg-surface border-border text-content-muted hover:border-brand/30 hover:text-brand"

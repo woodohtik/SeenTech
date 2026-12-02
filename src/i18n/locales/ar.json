@@ -2390,6 +2390,7 @@
     "in_tailoring": "قيد الخياطة",
     "invoice": "الفاتورة",
     "invoice_on_payment": "تصدر الفاتورة عند السداد",
+    "create_first_order": "إنشاء أول طلب",
     "cutting_no_measurements_title": "المقاسات ناقصة",
     "cutting_no_measurements_none": "هذا الطلب ما له أي مقاس مسجّل. تنقله لقص القماش على أي حال؟",
     "cutting_no_measurements_some": "مقاسات ما انكتبت: {{list}}. تنقل الطلب لقص القماش على أي حال؟",

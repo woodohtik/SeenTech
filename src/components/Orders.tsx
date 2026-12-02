@@ -2026,7 +2026,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           exit={{ y: contentReached(900) ? 0 : '100%', x: contentReached(900) ? '100%' : 0 }}
           transition={{ type: 'spring', damping: 25, stiffness: 200 }}
           className="bg-surface w-full main-900:w-[450px] main-720:h-auto main-900:h-full h-[90vh] shadow-2xl relative z-10 flex flex-col main-900:rounded-none rounded-t-3xl border-t main-900:border-t-0 main-900:border-r border-border overflow-hidden main-900:mr-auto main-720:max-w-md main-720:rounded-3xl main-720:mb-10 main-900:max-w-none main-900:mb-0 main-900:ml-0"
-          dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'}
+          dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'} role="dialog" aria-modal="true" aria-label={t('orders.invoice')}
         >
           <div id="order-invoice-print-area" className="flex-1 overflow-y-auto p-4 main-900:p-6">
             {invoiceViewData ? (
@@ -2103,9 +2103,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             // screen before the first order (seen-merchant-trial-test-2026-11-26.md, phase 4).
             aria-label={t('orders.export_excel')}
             title={t('orders.export_excel')}
-            className="bg-[var(--seen-success-bg)] text-success min-h-11 px-3 main-640:px-6 py-2.5 main-640:py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-success/10 transition-all border border-success/10"
+            className="bg-surface text-content border border-border h-11 px-4 rounded-2xl font-bold flex items-center gap-2 hover:bg-surface-muted transition-all text-sm cursor-pointer shadow-sm hover:border-brand/30"
           >
-            <FileSpreadsheet size={20} />
+            <FileSpreadsheet size={18} className="text-success" />
             <span className="hidden main-640:inline">{t('orders.export_excel')}</span>
           </button>
           <div id="tour-orders-tabs" data-tour="orders-tabs" className="flex flex-1 main-640:flex-none bg-surface p-1 rounded-2xl border border-border shadow-sm">
@@ -2179,7 +2179,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         statusOptions={statusOptions}
         updateStatus={updateStatus}
         canViewInvoice={canViewInvoice}
-        openInvoiceView={openInvoiceView}
+        openInvoiceView={openInvoiceView} onCreate={canCreate ? () => handleOpenModal() : undefined}
         handlePrintOrder={handlePrintOrder}
         canViewDetails={canViewDetails}
         canDelete={canDelete}

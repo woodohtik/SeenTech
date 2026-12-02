@@ -893,7 +893,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
             id="reports-search-input"
             type="text"
             startIcon={Search}
-            placeholder={t('dashboard.cashier.search_placeholder')}
+            placeholder={t('dashboard.cashier.search_placeholder')} aria-label={t('dashboard.cashier.search_placeholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             onFocus={() => setIsSearchFocused(true)}

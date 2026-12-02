@@ -1815,7 +1815,7 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
                 <Barcode size={18} />
               </button>,
             ]}
-            placeholder={t('pos.search_placeholder')}
+            placeholder={t('pos.search_placeholder')} aria-label={t('pos.search_placeholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             containerClassName="flex-1"

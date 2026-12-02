@@ -200,7 +200,7 @@ export default function ForcePinSetup({ tenantId, onSuccess }: ForcePinSetupProp
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 font-sans" dir={dir}>
-      <motion.div
+      <motion.div role="dialog" aria-modal="true" aria-labelledby="force-pin-title"
         initial={{ opacity: 0, y: 15, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         className="w-full max-w-md bg-surface rounded-2xl shadow-xl border border-border overflow-hidden"
@@ -213,7 +213,7 @@ export default function ForcePinSetup({ tenantId, onSuccess }: ForcePinSetupProp
               <Shield size={28} className="text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-bold">{t('staff.force_pin.title')}</h1>
+              <h1 id="force-pin-title" className="text-xl font-bold">{t('staff.force_pin.title')}</h1>
               <p className="text-sm text-white/80 mt-1">{t('staff.force_pin.subtitle')}</p>
             </div>
           </div>

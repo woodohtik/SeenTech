@@ -627,7 +627,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
               </button>
               <button
                 onClick={handleShareWhatsApp}
-                className="flex-1 min-w-[110px] bg-[#25D366] text-white py-2.5 px-3 rounded-xl font-bold text-sm shadow-md hover:bg-[#20ba56] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                className="flex-1 min-w-[110px] bg-[#25D366] text-[#0B3D1F] py-2.5 px-3 rounded-xl font-bold text-sm shadow-md hover:bg-[#20ba56] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Share2 size={16} />
                 {t('sales_record.whatsapp', 'واتساب')}

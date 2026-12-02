@@ -2390,6 +2390,7 @@
     "in_tailoring": "In Tailoring",
     "invoice": "Invoice",
     "invoice_on_payment": "The invoice is issued when the order is paid",
+    "create_first_order": "Create the first order",
     "cutting_no_measurements_title": "Measurements are missing",
     "cutting_no_measurements_none": "This order has no measurements recorded. Move it to cutting anyway?",
     "cutting_no_measurements_some": "Not recorded: {{list}}. Move the order to cutting anyway?",

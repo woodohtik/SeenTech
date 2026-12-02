@@ -37,7 +37,7 @@ export default function ReferralLinkCard({ link, reward, enabled }: { link: stri
         </Button>
         {/* WhatsApp keeps its own green: another company's mark. */}
         <button type="button" disabled={!enabled} onClick={share}
-          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-5 text-base font-bold text-white hover:bg-[#1EBE5B] disabled:opacity-50">
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-5 text-base font-bold text-[#0B3D1F] hover:bg-[#1EBE5B] disabled:opacity-50">
           <MessageCircleMore size={18} aria-hidden="true" />{t('referral_dashboard.share_whatsapp')}
         </button>
       </div>

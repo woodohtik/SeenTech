@@ -2390,6 +2390,7 @@
     "in_tailoring": "سلائی میں",
     "invoice": "انوائس",
     "invoice_on_payment": "انوائس ادائیگی پر جاری ہوتی ہے",
+    "create_first_order": "پہلا آرڈر بنائیں",
     "cutting_no_measurements_title": "ناپ نامکمل ہے",
     "cutting_no_measurements_none": "اس آرڈر کی کوئی ناپ درج نہیں۔ پھر بھی کٹائی پر بھیجیں؟",
     "cutting_no_measurements_some": "درج نہیں: {{list}}۔ پھر بھی آرڈر کٹائی پر بھیجیں؟",

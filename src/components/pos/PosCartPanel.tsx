@@ -88,7 +88,7 @@ export default function PosCartPanel({ isMobilePanel, t, cart, setShowCartOnMobi
             <div className="relative flex-1">
               <Combobox.Input
                 className="w-full p-2.5 bg-surface text-content border border-border rounded-xl focus:ring-2 focus:ring-brand focus:border-brand shadow-sm font-bold text-sm rtl:pr-9 ltr:pl-9"
-                placeholder={t('pos.search_customer')}
+                placeholder={t('pos.search_customer')} aria-label={t('pos.search_customer')}
                 displayValue={(person: Customer) => person?.name || ''}
                 onChange={(event) => setCustomerQuery(event.target.value)}
               />

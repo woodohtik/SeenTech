@@ -32,14 +32,14 @@ interface OrdersListProps {
   statusOptions: string[];
   updateStatus: (id: string, status: string, notes?: string | undefined) => Promise<void>;
   canViewInvoice: boolean;
-  openInvoiceView: (order: Order) => void;
+  openInvoiceView: (order: Order) => void; /** The empty state's action; absent without orders.create. */ onCreate?: () => void;
   handlePrintOrder: (order: Order) => Promise<void>;
   canViewDetails: boolean;
   canDelete: boolean;
   handleDelete: (id: string, orderNumber: string) => Promise<void>;
 }
 
-export default function OrdersList({ filteredOrders, t, pagedOrders, unpaidOrdersByCustomer, workflowStages, selectedOrder, openDetails, customers, setDueDetailsCustomer, money, setOpenStatusDropdownId, openStatusDropdownId, canUpdateStatus, i18n, statusOptions, updateStatus, canViewInvoice, openInvoiceView, handlePrintOrder, canViewDetails, canDelete, handleDelete }: OrdersListProps) {
+export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, unpaidOrdersByCustomer, workflowStages, selectedOrder, openDetails, customers, setDueDetailsCustomer, money, setOpenStatusDropdownId, openStatusDropdownId, canUpdateStatus, i18n, statusOptions, updateStatus, canViewInvoice, openInvoiceView, handlePrintOrder, canViewDetails, canDelete, handleDelete }: OrdersListProps) {
   return (
     <div className="grid grid-cols-1 gap-4">
       {filteredOrders.length === 0 ? (
@@ -47,12 +47,11 @@ export default function OrdersList({ filteredOrders, t, pagedOrders, unpaidOrder
           <div className="w-16 h-16 rounded-2xl bg-surface-muted border border-border flex items-center justify-center mb-4 text-content-muted/80">
             <ShoppingBag size={32} />
           </div>
-          <h3 className="text-lg font-black text-content mb-1">
-            {t('orders.no_orders_currently')}
-          </h3>
-          <p className="text-sm text-content-muted font-bold max-w-sm">
-            {t('orders.no_orders_desc')}
-          </p>
+          <h3 className="text-lg font-black text-content mb-1">{t('orders.no_orders_currently')}</h3>
+          <p className="text-sm text-content-muted font-bold max-w-sm">{t('orders.no_orders_desc')}</p>
+          {onCreate && (
+            <button type="button" onClick={onCreate} className="mt-6 h-12 bg-brand text-white px-6 rounded-2xl font-black hover:bg-brand/90 transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-brand/10">{t('orders.create_first_order')}</button>
+          )}
         </div>
       ) : (
         pagedOrders.map((order, index) => {

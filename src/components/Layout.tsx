@@ -423,7 +423,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
                     {({ isActive }) => (
                       <>
                         <Icon name={item.icon} className={cn("shrink-0", !isActive && "group-hover:scale-110 transition-transform")} />
-                        {(!isCollapsed || isMobileMenuOpen) && <span className={cn("truncate flex-grow", isRtl ? "text-right" : "text-left")}>{item.label}</span>}
+                        {(!isCollapsed || isMobileMenuOpen) && <span data-nav-label className={cn("flex-grow min-w-0 line-clamp-2 break-words leading-snug", isRtl ? "text-right" : "text-left")}>{item.label}</span>}
                         
                         {/* Tooltip for collapsed state */}
                         {isCollapsed && (
@@ -481,7 +481,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
                   </div>
                 )}
                 <div className="flex min-w-0 flex-col text-start">
-                  <span className="font-black text-content truncate max-w-[150px] text-sm leading-tight">{tenantName}</span>
+                  <span data-shop-name className="font-black text-content line-clamp-2 break-words max-w-[150px] text-sm leading-tight">{tenantName}</span>
                   <div className="flex items-center gap-1.5 mt-0.5 justify-start rtl:justify-start ltr:justify-start">
                     <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse shadow-[0_0_6px_rgba(16,185,129,0.5)]" />
                     <span className="text-sm text-success font-bold uppercase leading-none">
@@ -659,7 +659,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
         "fixed bottom-6 right-6 z-50",
         dialogOpen && !assistantOpen && "hidden",
         location.pathname.startsWith('/sales')
-          ? (isRtl ? "" : "lg:left-6 lg:right-auto")
+          ? (isRtl ? (isCollapsed ? "lg:right-[6.5rem]" : "lg:right-[17.5rem]") : cn("lg:right-auto", isCollapsed ? "lg:left-[6.5rem]" : "lg:left-[17.5rem]"))
           : (isRtl && "lg:left-6 lg:right-auto")
       )}>
         <ErrorBoundary variant="inline" inlineLabel={t('errors.assistant_unavailable')}>

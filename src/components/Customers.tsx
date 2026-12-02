@@ -761,7 +761,7 @@ export default function Customers({ tenantId }: CustomersProps) {
           {canExport && (
           <button
             onClick={() => handleExportExcel()}
-            className="bg-surface text-content border border-border px-4 py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-surface-muted transition-all text-sm cursor-pointer shadow-sm hover:border-brand/30"
+            className="bg-surface text-content border border-border h-11 px-4 rounded-2xl font-bold flex items-center gap-2 hover:bg-surface-muted transition-all text-sm cursor-pointer shadow-sm hover:border-brand/30"
             title={t('customers.export_excel_title')}
           >
             <FileSpreadsheet size={18} className="text-success" />
@@ -772,7 +772,7 @@ export default function Customers({ tenantId }: CustomersProps) {
           {canCreate && (
             <button
               onClick={() => setIsImportModalOpen(true)}
-              className="bg-surface text-content border border-border px-4 py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-surface-muted transition-all text-sm cursor-pointer shadow-sm hover:border-brand/30"
+              className="bg-surface text-content border border-border h-11 px-4 rounded-2xl font-bold flex items-center gap-2 hover:bg-surface-muted transition-all text-sm cursor-pointer shadow-sm hover:border-brand/30"
               title={t('customers.import_excel_title')}
             >
               <Upload size={18} className="text-brand" />

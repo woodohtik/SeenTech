@@ -401,7 +401,8 @@ function TailoringOrderFormBody({
       ? t('orders.complete_following_fields', { fields: missing.join(t('common.list_separator')) })
       : t('orders.fill_required_fields'));
     setTimeout(() => {
-      document.querySelector('[data-tailoring-order-form] [aria-invalid="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const bad = document.querySelector<HTMLElement>('[data-tailoring-order-form] [aria-invalid="true"]'); bad?.scrollIntoView({ behavior: 'smooth', block: 'center' }); // A6: and the cursor goes there
+      (bad?.matches('input,select,textarea,button') ? bad : bad?.querySelector<HTMLElement>('input,select,textarea,button'))?.focus({ preventScroll: true });
     }, 100);
   }, [t, toastError]);
 
@@ -1021,13 +1022,13 @@ function TailoringOrderFormBody({
               <div className="bg-brand text-white p-5 main-640:p-6 rounded-2xl space-y-4">
                 {(tax.enabled || totals.discount > 0) && (
                   <div className="flex justify-between items-center text-sm border-b border-white/10 pb-2">
-                    <span className="text-white/70 font-medium">{t('orders.subtotal')}</span>
+                    <span className="text-white/90 font-medium">{t('orders.subtotal')}</span>
                     <span className="font-bold"><PriceDisplay amount={totals.subtotal} /></span>
                   </div>
                 )}
                 {tax.enabled && (
                   <div className="flex justify-between items-center text-sm border-b border-white/10 pb-2">
-                    <span className="text-white/70 font-medium">{t('orders.vat_label')} ({tax.vatRatePercentage}%)</span>
+                    <span className="text-white/90 font-medium">{t('orders.vat_label')} ({tax.vatRatePercentage}%)</span>
                     <span className="font-bold"><PriceDisplay amount={totals.vat} /></span>
                   </div>
                 )}
@@ -1038,7 +1039,7 @@ function TailoringOrderFormBody({
 
                 {canDiscount && (
                   <div className="space-y-2">
-                    <label htmlFor="order-discount" className="text-sm font-bold text-white/70 uppercase">{t('orders.discount_label')}</label>
+                    <label htmlFor="order-discount" className="text-sm font-bold text-white/90 uppercase">{t('orders.discount_label')}</label>
                     <input
                       id="order-discount"
                       type="number"
@@ -1052,7 +1053,7 @@ function TailoringOrderFormBody({
                 )}
 
                 <div className="space-y-2">
-                  <span className="text-sm font-bold text-white/70 uppercase">{t('orders.payment_method_label')}</span>
+                  <span className="text-sm font-bold text-white/90 uppercase">{t('orders.payment_method_label')}</span>
                   <div className="grid grid-cols-2 gap-2">
                     {PAYMENT_METHODS.map((method) => (
                       <button
@@ -1073,7 +1074,7 @@ function TailoringOrderFormBody({
                 </div>
 
                 <div className="space-y-2 pt-4 border-t border-white/10">
-                  <label htmlFor="order-paid" className="text-sm font-bold text-white/70 uppercase">{t('orders.amount_paid')}</label>
+                  <label htmlFor="order-paid" className="text-sm font-bold text-white/90 uppercase">{t('orders.amount_paid')}</label>
                   <input
                     id="order-paid"
                     type="number"
@@ -1084,7 +1085,7 @@ function TailoringOrderFormBody({
                     className="w-full bg-surface/10 border border-surface/20 rounded-xl p-3 font-black text-surface placeholder:text-surface/30 focus:ring-2 focus:ring-surface/40 outline-none"
                   />
                   <div className="flex justify-between text-sm font-bold pt-1">
-                    <span className="text-white/80">{t('orders.remaining_label')}</span>
+                    <span className="text-white/90">{t('orders.remaining_label')}</span>
                     {/* Red only when something is owed: a zero is not an error (audit finding 14). */}
                     <span className={cn("px-2 py-0.5 rounded-lg", totals.total - paidAmount > 0.005 ? "bg-danger" : "bg-white/15")}><PriceDisplay amount={totals.total - paidAmount} /></span>
                   </div>
