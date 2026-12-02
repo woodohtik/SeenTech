@@ -3,7 +3,7 @@ import React from 'react';
 import { customerTotalDue, orderBadgeDue } from '../../utils/orderDues';
 import { ShoppingBag, Calendar, CheckCircle2, AlertCircle, ChevronDown, Trash2, Printer, Eye, CreditCard, Info, Zap } from 'lucide-react';
 import { Customer } from '../../types';
-import { cn } from '../../lib/utils';
+import { cn, formatCurrency, getCurrencySymbol } from '../../lib/utils';
 import { motion } from 'motion/react';
 import DateTimeDisplay from '../DateTimeDisplay';
 import { isRtlLang } from '../../lib/direction';
@@ -127,7 +127,7 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
                               setDueDetailsCustomer(matchingCustomer);
                             }}
                             className="flex items-center gap-1 bg-[var(--seen-danger-bg)] text-danger border border-danger/20 px-1.5 py-0.5 min-h-6 rounded-md text-sm font-black shrink-0 animate-pulse"
-                            title={t('orders.order_due_badge_title', { total: money(totalUnpaid) })}
+                            title={t('orders.order_due_badge_title', { total: `${formatCurrency(totalUnpaid)} ${getCurrencySymbol()}` })}
                           >
                             <AlertCircle size={10} />
                             {money(orderDue)}
@@ -359,7 +359,7 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
                             setDueDetailsCustomer(matchingCustomer);
                           }}
                           className="flex items-center gap-1 bg-[var(--seen-danger-bg)] hover:bg-danger/20 text-danger border border-danger/20 px-2.5 py-1 min-h-6 rounded-full text-sm font-black transition-all animate-pulse"
-                          title={t('orders.order_due_badge_title', { total: money(totalUnpaid) })}
+                          title={t('orders.order_due_badge_title', { total: `${formatCurrency(totalUnpaid)} ${getCurrencySymbol()}` })}
                         >
                           <AlertCircle size={14} className="text-danger" />
                           <span>{money(orderDue)}</span>

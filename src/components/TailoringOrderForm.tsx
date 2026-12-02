@@ -227,13 +227,7 @@ function TailoringOrderFormBody({
     fabricId: '',
     consumedMeters: 0,
     fabricManual: false,
-    closureType: 'buttons' as const,
-    closureVisibility: 'visible' as const,
-    collarType: '',
-    cuffType: '',
-    pocketType: '',
-    chestStyle: 'plain',
-    collarPadding: 'soft' as const,
+    // No tailoring option chosen in advance: only the customer's own preferences fill the line.
     additions: '',
     embroidery: '',
   }), [isLegacyVertical]);

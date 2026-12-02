@@ -39,3 +39,14 @@ describe('saving a customer keeps its preferences', () => {
     expect(withStylePrefsKept(form, { neck: 38 })).toEqual(form);
   });
 });
+
+// Found on production (2 Dec 2026): a new order line came with «لين», «أزرار»,
+// «ظاهر» and «سادة» already chosen; the save then kept them as the customer's
+// preferences. Founder: no option chosen in advance on the order either.
+describe('a new order line has no tailoring option chosen in advance', () => {
+  it('only what comes from the customer\'s own preferences is filled', () => {
+    const src = readFileSync('src/components/TailoringOrderForm.tsx', 'utf8');
+    const line = src.slice(src.indexOf('const newLine = useCallback(() => ({'), src.indexOf('}), [isLegacyVertical]);'));
+    expect(line).not.toMatch(/closureType|closureVisibility|chestStyle|collarPadding|collarType|cuffType|pocketType/);
+  });
+});
