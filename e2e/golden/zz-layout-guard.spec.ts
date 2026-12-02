@@ -176,6 +176,64 @@ function measure(width: number) {
   return out;
 }
 
+/**
+ * T9 (seen-live-audit-round2-2026-12-02-task.md): the assistant's button sat on the
+ * inventory's actions and the point of sale's last products. A floating button
+ * covers what scrolls under it; the fault is a control that stays under it with
+ * every scroll area at its end -- no room was left after the last row.
+ */
+async function underAssistant() {
+  const out: Array<{ level: 'fail' | 'warn'; check: string; detail: string }> = [];
+  const fab = document.querySelector('[data-ai-fab]');
+  if (!fab || getComputedStyle(fab).display === 'none') return out;
+  // CI's test shop has the assistant off: its frame is there, empty. A stand-in of
+  // the real button's size takes its place, so the room is measured all the same.
+  let standIn: HTMLElement | null = null;
+  if (!fab.getBoundingClientRect().width) {
+    standIn = document.createElement('div');
+    standIn.className = 'w-12 h-12 lg:w-14 lg:h-14';
+    fab.appendChild(standIn);
+  }
+  const f = fab.getBoundingClientRect();
+  if (!f.width || !f.height) { standIn?.remove(); return out; }
+  const doc = document.scrollingElement as HTMLElement;
+  window.scrollTo({ top: doc.scrollHeight, behavior: 'instant' as ScrollBehavior });
+  doc.scrollTop = doc.scrollHeight;
+  for (const n of document.querySelectorAll<HTMLElement>('*')) {
+    if (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) n.scrollTop = n.scrollHeight;
+  }
+  // Two frames: the page settles where it was scrolled before anything is measured.
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const at = `page ${Math.round(doc.scrollTop)}+${doc.clientHeight}/${doc.scrollHeight}`;
+  for (const e of document.querySelectorAll<HTMLElement>('button,a[href],input,select,[role=button],[role=switch]')) {
+    if (fab.contains(e)) continue;
+    const r = e.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    if (r.right < f.left || r.left > f.right || r.bottom < f.top || r.top > f.bottom) continue;
+    // Nine points across the control: half under the button is still under it.
+    let covered = false;
+    for (const fx of [0.2, 0.5, 0.8]) for (const fy of [0.2, 0.5, 0.8]) {
+      const x = r.left + r.width * fx; const y = r.top + r.height * fy;
+      if (covered || x < f.left || x > f.right || y < f.top || y > f.bottom) continue;
+      let shown = true;
+      for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) {
+        const st = getComputedStyle(n);
+        if (/(auto|scroll|hidden)/.test(st.overflowY + st.overflowX)) {
+          const pr = n.getBoundingClientRect();
+          if (y < pr.top || y > pr.bottom || x < pr.left || x > pr.right) { shown = false; break; }
+        }
+      }
+      const hit = shown ? document.elementFromPoint(x, y) : null;
+      if (hit && fab.contains(hit)) covered = true;
+    }
+    if (covered) {
+      out.push({ level: 'fail', check: 'under-assistant', detail: `«${((e.getAttribute('aria-label') || e.textContent || e.tagName) + '').trim().replace(/\s+/g, ' ').slice(0, 40)}» (${at})` });
+    }
+  }
+  standIn?.remove();
+  return out;
+}
+
 for (const width of WIDTHS) {
   test(`layout at ${width}`, async ({ page }) => {
     test.setTimeout(600_000);
@@ -191,6 +249,8 @@ for (const width of WIDTHS) {
         const dir = path.join(OUT, String(width));
         mkdirSync(dir, { recursive: true });
         await page.screenshot({ path: path.join(dir, `${s.name}.png`), fullPage: !s.open });
+        // After the picture: it scrolls every panel to its end.
+        if (!s.open) for (const f of await page.evaluate(underAssistant)) findings.push({ width, screen: s.name, ...f });
       } catch (e) {
         findings.push({ width, screen: s.name, level: 'warn', check: 'not-measured', detail: (e as Error).message.split('\n')[0] });
       }

@@ -199,20 +199,20 @@ export default function ProductFormFields({
                     if (e.key === "Escape") categoryPicker.cancelAdd();
                   }}
                   placeholder={t("settings_page.categories.new_name_placeholder", "اسم الفئة الجديدة")}
-                  className="flex-1 bg-transparent outline-none font-bold text-content text-sm placeholder:text-content-muted/80"
+                  className="flex-1 min-w-0 h-11 bg-transparent outline-none font-bold text-content text-sm placeholder:text-content-muted"
                 />
                 <button
                   type="button"
                   onClick={() => categoryPicker.confirmAdd((key) => setFormData(withCategory(key))).catch(handleError)}
                   disabled={!categoryPicker.newLabel.trim() || categoryPicker.saving}
-                  className="min-h-[32px] px-3 rounded-lg bg-brand text-white font-bold text-sm disabled:opacity-50"
+                  className="h-11 px-4 rounded-lg bg-brand text-white font-bold text-sm disabled:opacity-50"
                 >
                   {t("common.add", "إضافة")}
                 </button>
                 <button
                   type="button"
                   onClick={categoryPicker.cancelAdd}
-                  className="min-h-[32px] px-2 rounded-lg text-content-muted font-bold text-sm hover:bg-surface"
+                  className="h-11 px-3 rounded-lg text-content-muted font-bold text-sm hover:bg-surface"
                 >
                   {t("common.cancel", "إلغاء")}
                 </button>
@@ -607,7 +607,7 @@ export default function ProductFormFields({
           <h4 className="text-sm font-black text-content">{t("inventory.visible_in_pos")}</h4>
           <p className="text-sm text-content-muted">{t("inventory.show_in_pos_desc")}</p>
         </div>
-        <button
+        <button role="switch" aria-checked={!!formData.showInPos} aria-label={t("inventory.visible_in_pos")}
           type="button"
           onClick={() => setFormData({ ...formData, showInPos: !formData.showInPos })}
           className={cn(

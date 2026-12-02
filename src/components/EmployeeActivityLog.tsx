@@ -1,3 +1,4 @@
+import { idsInDetails, withOrderNumbers } from '../utils/activityDetails';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase/client';
@@ -37,7 +38,11 @@ export default function EmployeeActivityLogTab({ tenantId }: { tenantId: string 
           timestamp: d.occurred_at
         }) as EmployeeActivityLog);
 
-        setLogs(mappedLogs);
+        // T3 (round 2): an order named by its internal id shows its number.
+        const ids = idsInDetails(mappedLogs.map((l) => l.details || ''));
+        const { data: named } = ids.length ? await supabase.from('orders').select('id, order_number').in('id', ids) : { data: [] };
+        const numbers = new Map((named || []).map((o: { id: string; order_number: number }) => [o.id.toLowerCase(), o.order_number] as [string, number]));
+        setLogs(mappedLogs.map((l) => ({ ...l, details: withOrderNumbers(l.details || '', numbers) })));
       } catch (error) {
         handleError(error as any, OperationType.LIST, 'employee_activity_logs');
       } finally {
@@ -75,7 +80,14 @@ export default function EmployeeActivityLogTab({ tenantId }: { tenantId: string 
       add_supplier: t('settings_page.staff.activity.add_supplier', 'إضافة مورد'),
       adjust_inventory: t('settings_page.staff.activity.adjust_inventory', 'تسوية مخزون'),
       print_invoice: t('settings_page.staff.activity.print_invoice', 'طباعة فاتورة'),
-      manual_price_edit: t('settings_page.staff.activity.manual_price_edit', 'إضافة خصم')
+      manual_price_edit: t('settings_page.staff.activity.manual_price_edit', 'إضافة خصم'),
+      // T3 (round 2): the rest of what the shop's screens and the database log.
+      create_sales_return: t('settings_page.staff.activity.create_sales_return', 'مرتجع مبيعات'),
+      create_credit_note: t('settings_page.staff.activity.create_credit_note', 'إشعار دائن'),
+      delete_supplier: t('settings_page.staff.activity.delete_supplier', 'حذف مورد'),
+      payout_cash: t('settings_page.staff.activity.payout_cash', 'صرف نقدي'),
+      security: t('settings_page.staff.activity.security', 'الأمان والدخول'),
+      update_order_payment: t('settings_page.staff.activity.update_order_payment', 'تسجيل دفعة'),
     };
     return map[action] || action;
   };
@@ -132,7 +144,7 @@ export default function EmployeeActivityLogTab({ tenantId }: { tenantId: string 
                       {getActionLabel(log.action)}
                     </span>
                   </td>
-                  <td className={`p-4 max-w-xs ${isDeleted ? 'text-danger font-bold' : ''}`}>
+                  <td className={`p-4 min-w-64 max-w-md whitespace-normal break-words ${isDeleted ? 'text-danger font-bold' : ''}`}>
                     {log.details}
                   </td>
                 </tr>

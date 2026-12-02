@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { PriceDisplay } from './PriceDisplay';
+import { isTrialPlanId } from '../utils/planTrial';
 import { createSubscriptionRequest, fetchMySubscriptionRequests, SubscriptionRequest } from '../services/subscriptionRequestService';
 import { previewCoupon, CouponPreview } from '../services/couponService';
 import { getBankTransferSettings, DEFAULT_BANK_TRANSFER_SETTINGS, BankTransferSettings } from '../services/bankTransferService';
@@ -277,15 +278,14 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
     }
   };
 
-  // Picks the cheapest paid plan as the sensible default when a CTA opens
-  // the upgrade modal without the merchant having picked a specific card
-  // first (e.g. the generic "send payment proof" buttons below).
+  // The cheapest paid plan, when a button opens the upgrade window with no
+  // card picked first (e.g. the generic "send payment proof" buttons below).
   const getDefaultUpgradePlanId = () => plans.find((p) => p.price > 0)?.id || plans[0]?.id || '';
 
-  const getPlanDisplayName = () => currentPlan?.name || t('billing.plans.free.name_trial');
+  const getPlanDisplayName = () => (isTrialPlanId(tenant?.plan_id) ? t('billing.plans.free.name_trial') : currentPlan?.name) || t('billing.plans.free.name_trial');
 
   const getPlanStatusLabel = () => {
-    const status = tenant?.status || 'active';
+    const status = (tenant?.status || 'active') === 'active' && isTrialPlanId(tenant?.plan_id) ? 'trial' : (tenant?.status || 'active'); // T4: the free plan is the trial
     switch (status) {
       case 'active':
         return { label: t('billing.status.active'), bg: 'bg-[var(--seen-success-bg)] text-success border-success/20' };
@@ -399,7 +399,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
                 {getPlanDisplayName()}
               </h2>
               <span className="text-brand text-2xl sm:text-3xl font-black font-mono dir-ltr">
-                {currentPlan && currentPlan.price > 0 ? `${currentPlan.price} SAR` : t('billing.price_free')}
+                {currentPlan && currentPlan.price > 0 ? <PriceDisplay amount={currentPlan.price} /> : t('billing.price_free')}
               </span>
             </div>
 
@@ -418,7 +418,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
             <div>
               <p className="text-content-muted font-black uppercase text-sm mb-1">{t('billing.billing_status_title')}</p>
               <p className="text-2xl sm:text-3xl font-black text-content">{getNextBillingDate()}</p>
-              <p className="text-sm text-success font-bold mt-1">✓ {t('billing.vat_included_hint')}</p>
+              {currentPlan?.price > 0 && <p className="text-sm text-success font-bold mt-1">✓ {t('billing.vat_included_hint')}</p>}
             </div>
 
             <button
@@ -470,7 +470,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
 
                     <div className="flex items-baseline gap-2 pt-2">
                       <span className="text-3xl sm:text-4xl font-black text-content font-mono dir-ltr">
-                        {plan.price > 0 ? `${plan.price} SAR` : t('billing.price_free')}
+                        {plan.price > 0 ? <PriceDisplay amount={plan.price} /> : t('billing.price_free')}
                       </span>
                     </div>
                   </div>
@@ -687,7 +687,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
                       <div className="flex items-center justify-between pl-5">
                         <span className="font-black text-content text-sm">{p.name}</span>
                         <span className="text-sm font-black text-brand dir-ltr font-mono">
-                          {p.price > 0 ? `${p.price} SAR` : t('billing.price_free')}
+                          {p.price > 0 ? <PriceDisplay amount={p.price} /> : t('billing.price_free')}
                         </span>
                       </div>
                     </div>

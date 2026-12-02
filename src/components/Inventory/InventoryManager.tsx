@@ -1,3 +1,5 @@
+import { InventoryEmpty } from './InventoryEmpty';
+import { categoryLabelMap } from '../../utils/categoryLabels';
 import { StockRollsDialog } from './StockRollsDialog';
 import { PrintLabelsDialog } from './PrintLabelsDialog';
 import { ConvertToRemnantDialog } from './ConvertToRemnantDialog';
@@ -77,12 +79,6 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
   const { hasPermission } = usePermissions(currentStaff);
   const { error: toastError, success: toastSuccess, warning: toastWarning, handleError } = useToast();
   const { inventoryCategories, isLegacyVertical, vertical } = useVerticalConfig();
-  // خريطة category_key -> label_ar جاهزة من إعدادات النشاط، لعرض فئات
-  // الأنشطة الجديدة (لا يوجد لها مفتاح ترجمة inventory.category_* أصلاً).
-  const categoryLabels = useMemo(
-    () => new Map(inventoryCategories.map((c) => [c.category_key, c.label_ar])),
-    [inventoryCategories]
-  );
   const inventoryCategorySeed = useMemo(
     () =>
       isLegacyVertical
@@ -91,6 +87,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
     [isLegacyVertical, inventoryCategories]
   );
   const inventoryCategoryPicker = useTenantCategoryPicker(tenantId, "inventory", inventoryCategorySeed);
+  const categoryLabels = useMemo(() => categoryLabelMap(inventoryCategories, inventoryCategoryPicker.options), [inventoryCategories, inventoryCategoryPicker.options]);
 
   const queryClient = useQueryClient();
   const [branches, setBranches] = useState<Branch[]>([]);
@@ -429,7 +426,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
       }
       router.refresh();
     } catch (err: any) {
-      toastError(getFriendlyErrorMessage(err));
+      toastError(getFriendlyErrorMessage(err)); setDeleteConfirmId(null); setIsBulkDeleteConfirm(false); // A4 (round 2): refused -- the window closes, the message stays
     }
   };
 
@@ -720,6 +717,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
               )}
             </div>
 
+            {items.length === 0 && <InventoryEmpty onAdd={hasPermission('inventory.create') ? () => setShowAddModal(true) : undefined} />}
             {/* Mobile View: Cards */}
             <InventoryCatalogCards
               pagedItems={pagedItems}

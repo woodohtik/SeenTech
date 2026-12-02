@@ -81,7 +81,16 @@ BEGIN
   )
   SELECT jsonb_build_object(
     'orders', (SELECT count(*) FROM f),
-    'paid', (SELECT coalesce(sum(paid), 0) FROM f),
+    -- M5 (round 2): refunds made in the period come off it (a sale returned in
+    -- full was still revenue on the dashboard; the reports already took it off).
+    'paid', (SELECT coalesce(sum(paid), 0) FROM f)
+            - (SELECT coalesce(sum(sr.refunded_amount), 0)
+                 FROM public.sales_returns sr
+                 JOIN public.orders o ON o.id = sr.order_id
+                WHERE sr.tenant_id = p_tenant_id
+                  AND (p_branch_id IS NULL OR o.branch_id = p_branch_id)
+                  AND NOT COALESCE(o.is_test, false)
+                  AND (p_filter IS NULL OR (sr.returned_at >= f_s AND (sr.returned_at < f_e OR (f_inc AND sr.returned_at = f_e))))),
     'remaining', (SELECT coalesce(sum(remaining), 0) FROM f),
     'pending', (SELECT count(*) FROM f WHERE phase NOT IN ('delivered', 'ready')),
     'customers', (SELECT count(*) FROM public.customers c
@@ -92,8 +101,9 @@ BEGIN
     'completion_hours', (SELECT coalesce(sum(extract(epoch FROM (done_at - at)) / 3600.0), 0)
                            FROM done WHERE done_at > at),
     'completion_count', (SELECT count(*) FROM done WHERE done_at > at),
+    -- M6 (round 2): a walk-in sale (no customer) is not a customer.
     'active_customers', (SELECT count(DISTINCT customer_id) FROM f
-                          WHERE p_active_since IS NULL OR at >= p_active_since),
+                          WHERE customer_id <> '' AND (p_active_since IS NULL OR at >= p_active_since)),
     'customers_with_orders', (SELECT count(*) FROM per_customer),
     'repeat_customers', (SELECT count(*) FROM per_customer WHERE n > 1),
     'status_counts', (SELECT coalesce(jsonb_object_agg(s.status, s.n), '{}'::jsonb)

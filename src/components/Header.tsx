@@ -1,3 +1,4 @@
+import { isTrialPlanId } from '../utils/planTrial';
 import { showHeaderTrialBadge } from './headerTrialBadge';
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase/client';
@@ -27,7 +28,7 @@ export default function Header({ tenantId, title, subtitle, children }: HeaderPr
   useEffect(() => {
     if (tenant) {
       const now = new Date();
-      const isTrial = tenant.planId === 'free' || (!tenant.planId && tenant.planId !== 'basic') || (typeof tenant.planId === 'string' && tenant.planId.includes('trial'));
+      const isTrial = isTrialPlanId(tenant.planId);
       setIsTrialPlan(isTrial);
 
       if (tenant.subscription_end_date) {

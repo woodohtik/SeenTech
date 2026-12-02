@@ -1286,6 +1286,9 @@
     }
   },
   "inventory": {
+    "empty_title": "انوینٹری خالی ہے",
+    "empty_desc": "پہلی پروڈکٹ شامل کریں: لمبائی سے کپڑا، یا تیار پیس۔",
+    "add_first_product": "پہلی پروڈکٹ شامل کریں",
     "add_failed": "پروڈکٹ شامل کرنے میں ناکامی",
     "add_item": "مصنوعات شامل کریں",
     "add_stock": "بیلنس شامل کریں (سپلائی)",
@@ -1627,6 +1630,9 @@
     "tax_inclusive": "ٹیکس شامل",
     "tax_inclusive_desc": "درج کردہ قیمت میں 15% شامل ہے",
     "tax_status_label": "مصنوعات کی ٹیکس حالت",
+    "product_kind": "پروڈکٹ کی قسم",
+    "product_kind_fabric": "کپڑا (لمبائی سے)",
+    "product_kind_piece": "پیس",
     "thread": "دھاگے",
     "title": "انوینٹری مینجمنٹ",
     "to": "مقام تک",
@@ -3126,6 +3132,7 @@
     "unsaved_changes_confirm": "موجودہ رول کی اجازتوں میں غیر محفوظ تبدیلیاں ہیں۔ کیا انہیں نظرانداز کر کے دوسرے رول پر جائیں؟"
   },
   "pos": {
+    "add_products_link": "انوینٹری سے پروڈکٹس شامل کریں",
     "add_customer_failed": "گاہک شامل کرنے میں ناکامی",
     "add_new_customer": "نیا گاہک شامل کریں",
     "add_products_to_checkout": "آرڈر مکمل کرنے کے لیے مصنوعات شامل کریں",
@@ -4934,6 +4941,12 @@
         "employee": "ملازم",
         "login": "لاگ ان",
         "manual_price_edit": "دستی ڈسکاؤنٹ شامل کریں",
+        "create_sales_return": "سیلز ریٹرن",
+        "create_credit_note": "کریڈٹ نوٹ",
+        "delete_supplier": "سپلائر حذف",
+        "payout_cash": "نقد ادائیگی",
+        "security": "سیکیورٹی اور لاگ اِن",
+        "update_order_payment": "ادائیگی درج",
         "no_logs": "منتخب کردہ تلاش کے لیے سرگرمی کا کوئی ریکارڈ نہیں ملا",
         "open_shift": "شفٹ کھولیں",
         "print_invoice": "انوائس پرنٹ کریں",

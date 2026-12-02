@@ -692,7 +692,7 @@ export const InventoryAdjustment: React.FC<InventoryAdjustmentProps> = ({
               {/* Unique Reference Number Display */}
               <div className="space-y-1.5">
                 <label className="block text-sm font-bold text-content-muted uppercase">
-                  {t("inventory.reference_number_label", "الرقم المرجعي التلقائي (IFRS)")}
+                  {t("inventory.reference_number_label", "الرقم المرجعي التلقائي")}
                 </label>
                 <div className="bg-surface-muted/80 border border-border/80 text-content font-mono px-3.5 py-2.5 rounded-xl font-bold text-sm select-all flex items-center justify-between">
                   <span className="text-brand font-semibold">{computedReferenceNumber}</span>
@@ -741,7 +741,7 @@ export const InventoryAdjustment: React.FC<InventoryAdjustmentProps> = ({
 
                 <div className="bg-surface p-5 rounded-2xl border border-border/80 shadow-xs flex flex-col justify-between">
                   <p className="text-sm font-bold text-content-muted uppercase">
-                    {t("inventory.impact_financial_title", "الأثر المالي الصافي (WAC)")}
+                    {t("inventory.impact_financial_title", "الأثر المالي الصافي")}
                   </p>
                   <div
                     className={cn(
@@ -858,7 +858,7 @@ export const InventoryAdjustment: React.FC<InventoryAdjustmentProps> = ({
                           <th className="px-5 py-3 text-center">{t("inventory.table_system_qty", "الكمية الدفترية")}</th>
                           <th className="px-5 py-3 text-center w-48">{t("inventory.table_physical_qty", "الكمية الفعلية (العدّ)")}</th>
                           <th className="px-5 py-3 text-center">{t("inventory.table_variance", "العجز والزيادة")}</th>
-                          <th className="px-5 py-3 text-center w-32">{t("inventory.table_unit_cost", "تكلفة الوحدة (WAC)")}</th>
+                          <th className="px-5 py-3 text-center w-32">{t("inventory.table_unit_cost", "متوسط تكلفة الوحدة")}</th>
                           <th className="px-5 py-3 text-center">{t("inventory.table_total_variance_cost", "إجمالي التكلفة المهدرة")}</th>
                           <th className="px-5 py-3 w-44">{t("inventory.table_reason", "السبب المباشر")}</th>
                           <th className="px-5 py-3"></th>
@@ -925,7 +925,7 @@ export const InventoryAdjustment: React.FC<InventoryAdjustmentProps> = ({
                               {/* Actual physical counts */}
                               <td className="px-5 py-3.5 text-center w-48">
                                 <div className="flex items-center justify-center gap-1 mx-auto max-w-[125px]">
-                                  <button
+                                  <button aria-label="-1"
                                     type="button"
                                     onClick={() => handleAdjustCount(item.id, false)}
                                     className="p-1 bg-surface hover:bg-surface-muted text-content-muted border border-border rounded-lg transition-all"
@@ -939,7 +939,7 @@ export const InventoryAdjustment: React.FC<InventoryAdjustmentProps> = ({
                                     placeholder={bookQty.toString()}
                                     className="w-12 bg-surface text-center text-content border border-border py-1 rounded-lg font-bold text-sm outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand"
                                   />
-                                  <button
+                                  <button aria-label="+1"
                                     type="button"
                                     onClick={() => handleAdjustCount(item.id, true)}
                                     className="p-1 bg-surface hover:bg-surface-muted text-content-muted border border-border rounded-lg transition-all"
@@ -1064,7 +1064,7 @@ export const InventoryAdjustment: React.FC<InventoryAdjustmentProps> = ({
                           <span className="text-sm font-bold text-content whitespace-nowrap">
                             {t("inventory.approve_immediately", "اعتماد فوري")}
                           </span>
-                          <button
+                          <button role="switch" aria-checked={isApprovedState} aria-label={t("inventory.approve_immediately", "اعتماد فوري")}
                             type="button"
                             onClick={() => setIsApprovedState(!isApprovedState)}
                             className={cn(
@@ -1379,7 +1379,7 @@ export const InventoryAdjustment: React.FC<InventoryAdjustmentProps> = ({
                     {t("inventory.confirm_desc", "متوافق مع معايير IFRS. يرجى المراجعة بعناية قبل المتابعة.")}
                   </p>
                 </div>
-                <button
+                <button aria-label={t('common.close')}
                   type="button"
                   onClick={() => setShowConfirmModal(false)}
                   className="p-1.5 bg-surface-muted hover:bg-border/60 rounded-lg text-content-muted"

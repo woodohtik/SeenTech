@@ -161,7 +161,7 @@ const WarehouseManagement: React.FC<WarehouseManagementProps> = ({ tenantId }) =
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Phone size={14} className="text-brand shrink-0" />
-                    <span className="ltr shrink-0">{branch.phone}</span>
+                    <bdi dir="ltr" className="shrink-0">{branch.phone}</bdi>
                   </div>
                 </div>
               </div>

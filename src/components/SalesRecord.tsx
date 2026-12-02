@@ -419,7 +419,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                     </span>
                   </td>
                   <td className="p-4 text-left">
-                    <button 
+                    <button aria-label={t('common.details')} 
                       onClick={() => setSelectedOrder(order)}
                       className="p-2 text-content-muted hover:text-brand hover:bg-brand/5 rounded-lg transition-colors"
                     >

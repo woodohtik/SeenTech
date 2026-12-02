@@ -8,6 +8,7 @@ import { Menu, Transition } from "@headlessui/react";
 import { Fragment } from "react";
 import { formatSmartStockDisplay } from "../../utils/fabricUomConverter";
 import { isLengthItem } from "../../utils/itemUnits";
+import { PriceDisplay } from "../PriceDisplay";
 import InventoryBranchExpandedRow from './InventoryBranchExpandedRow';
 import type { TFunction } from 'i18next';
 import type { Branch, InventoryItem, ProductVariant } from '../../types';
@@ -178,12 +179,8 @@ export default function InventoryCatalogTable({ t, filteredItems, selectedItemId
                     </div>
                   </td>
                   <td className="px-8 py-6">
-                    <div className="font-black text-content text-lg">
-                      {item.pricePerUnit}{" "}
-                      <span className="text-sm text-content-muted">
-                        SAR
-                      </span>
-                    </div>
+                    {/* T5 (round 2): the riyal symbol, as on every other screen -- not «SAR». */}
+                    <PriceDisplay amount={item.pricePerUnit} className="font-black text-content text-lg" />
                   </td>
                   <td className="px-8 py-6">
                     {item.showInPos ? (

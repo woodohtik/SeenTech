@@ -68,7 +68,7 @@ export default function PosPaymentSheet({ completedOrder, viewingInvoice, setVie
         exit={shouldReduceMotion ? undefined : { y: contentReached(900) ? 0 : '100%', x: contentReached(900) ? '100%' : 0 }}
         transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', damping: 25, stiffness: 200 }}
         className="bg-surface w-full main-900:w-[450px] main-720:h-auto main-900:h-full h-[90vh] shadow-2xl relative z-10 flex flex-col main-900:rounded-none rounded-t-3xl border-t main-900:border-t-0 main-900:border-r border-border overflow-hidden main-900:mr-auto main-720:max-w-md main-720:rounded-3xl main-720:mb-10 main-900:max-w-none main-900:mb-0 main-900:ml-0"
-        dir={isRtl ? 'rtl' : 'ltr'}
+        dir={isRtl ? 'rtl' : 'ltr'} role="dialog" aria-modal="true" aria-label={t('pos.complete_order')}
       >
         <div className="flex-1 overflow-y-auto p-4 main-900:p-6 pb-24 main-900:pb-6">
         {viewingInvoice ? (
@@ -191,7 +191,7 @@ export default function PosPaymentSheet({ completedOrder, viewingInvoice, setVie
               )}
     
               {/* Invoice Type */}
-              <div className="bg-surface p-4 rounded-2xl border border-border">
+              <div data-vat-only className="bg-surface p-4 rounded-2xl border border-border">
                 <label className="block text-sm font-bold text-content mb-3">{t('tax_invoices.invoice_type')}</label>
                 <div className="flex bg-surface-muted p-1 rounded-xl">
                   <button
@@ -396,7 +396,7 @@ export default function PosPaymentSheet({ completedOrder, viewingInvoice, setVie
               <button
                 onClick={handleCheckout}
                 disabled={loading}
-                className="w-full py-4 bg-brand text-white rounded-xl main-720:rounded-2xl font-black text-lg hover:bg-brand/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg active:scale-95"
+                className="sticky bottom-0 z-10 w-full py-4 bg-brand text-white rounded-xl main-720:rounded-2xl font-black text-lg hover:bg-brand/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg active:scale-95"
               >
                 {loading ? t('common.processing') : (
                   <>

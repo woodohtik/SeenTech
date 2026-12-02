@@ -669,7 +669,7 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
               <h2 id="supplier-form-title" className="text-xl font-bold text-content">
                 {editingSupplier ? t('procurement.edit_supplier', 'تعديل مورد') : t('procurement.add_supplier_new', 'إضافة مورد جديد')}
               </h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-content-muted hover:text-content">
+              <button aria-label={t('common.close')} onClick={() => setIsModalOpen(false)} className="text-content-muted hover:text-content">
                 <Plus className="rotate-45" size={24} />
               </button>
             </div>
@@ -835,7 +835,7 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
                   <p className="text-sm font-bold text-content-muted">{t('procurement.supplier_details_subtitle', 'تفاصيل المورد، المستحقات المالية، والمنتجات المطلوبة')}</p>
                 </div>
               </div>
-              <button 
+              <button aria-label={t('common.close')} 
                 onClick={() => setSelectedSupplierDetails(null)} 
                 className="p-2 text-content-muted hover:text-content hover:bg-surface-muted rounded-xl transition-all"
               >

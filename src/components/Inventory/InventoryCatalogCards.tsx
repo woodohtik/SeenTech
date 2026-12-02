@@ -153,7 +153,7 @@ export default function InventoryCatalogCards({ pagedItems, getTotalStock, expan
                 </div>
               </div>
               <div className="flex items-center justify-end gap-2 shrink-0 pt-2 main-640:pt-0 border-t border-border/30 main-640:border-none">
-                <button
+                <button aria-label={t('common.edit')}
                   onClick={(e) => {
                     e.stopPropagation();
                     setEditingItem(item);

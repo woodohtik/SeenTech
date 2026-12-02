@@ -652,7 +652,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
       const completed = ordersToCount.filter(o => isCompletedOrder(o as any, workflowStages)).length;
       const active = ordersToCount.filter(o => isActiveOrder(o as any, workflowStages)).length;
       const rate = totalHandled > 0 ? Math.round((completed / totalHandled) * 100) : 0;
-      const roleName = roles.find(r => r.roleKey === s.role || r.id === s.role)?.name || s.role;
+      const roleName = roles.find(r => r.roleKey === s.role || r.id === s.role)?.name || t(`permissions.roles.${s.role}.name`, s.role); // T2 (round 2): never the raw «owner»
 
       return {
         ...s,

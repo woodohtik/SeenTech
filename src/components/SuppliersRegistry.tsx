@@ -212,7 +212,7 @@ export default function SuppliersRegistry({
                       {/* Statement of accounts / Ledger */}
                       <button
                         onClick={() => onSelectLedger(supplier)}
-                        title={t('procurement.statement_of_account', 'كشف الحساب (Ledger)')}
+                        title={t('procurement.statement_of_account', 'كشف الحساب')}
                         className="p-2 bg-surface-muted hover:bg-border text-content border border-border/80 hover:border-border rounded-xl text-sm font-black flex items-center gap-1.5 transition-all cursor-pointer"
                       >
                         <BookOpen size={13} className="text-danger" />
@@ -232,7 +232,8 @@ export default function SuppliersRegistry({
                       {/* Edit */}
                       <button
                         onClick={() => onEdit(supplier)}
-                        className="p-2 text-content-muted hover:text-content bg-surface hover:bg-surface-muted border border-border rounded-xl transition-all cursor-pointer"
+                        aria-label={t('procurement.edit_supplier', 'تعديل')}
+                        className="min-w-11 min-h-11 flex items-center justify-center p-2 text-content-muted hover:text-content bg-surface hover:bg-surface-muted border border-border rounded-xl transition-all cursor-pointer"
                       >
                         <Edit2 size={13} />
                       </button>
@@ -240,7 +241,8 @@ export default function SuppliersRegistry({
                       {/* Delete */}
                       <button
                         onClick={() => onDelete(supplier.id)}
-                        className="p-2 text-content-muted hover:text-danger bg-surface hover:bg-danger/10 border border-border rounded-xl transition-all cursor-pointer"
+                        aria-label={t('common.delete')}
+                        className="min-w-11 min-h-11 flex items-center justify-center p-2 text-content-muted hover:text-danger bg-surface hover:bg-danger/10 border border-border rounded-xl transition-all cursor-pointer"
                       >
                         <Trash2 size={13} />
                       </button>

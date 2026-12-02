@@ -1,4 +1,4 @@
-import { invoiceNumberCandidates, matchesReturnSearch } from '../utils/returnSearch';
+import { invoiceNumberCandidates, matchesReturnSearch } from '../utils/returnSearch'; import { SHIFT_CASH_CHANGED_EVENT } from '../services/tailoringOrderService';
 import React, { useState, useEffect } from 'react';
 import { 
   Search, 
@@ -219,7 +219,7 @@ export default function SalesReturns({ tenantId, shiftId }: { tenantId: string, 
       const credited = Number(res.credited_amount || 0);
       toastSuccess(credited > 0
         ? t('sales_returns.return_success_with_credit', { refunded: refunded.toFixed(2), credited: credited.toFixed(2) })
-        : t('sales_returns.return_success_msg'));
+        : t('sales_returns.return_success_msg')); window.dispatchEvent(new Event(SHIFT_CASH_CHANGED_EVENT)); // M7 (round 2): the shift bar's cash
       setOrder(null);
       setSearchResults([]);
       setSearchQuery('');

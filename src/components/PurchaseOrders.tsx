@@ -618,7 +618,7 @@ export default function PurchaseOrders({
               setModalType('return');
               setIsModalOpen(true);
             }}
-            className="flex-1 main-640:flex-initial bg-danger text-white px-5 py-3 rounded-2xl font-black text-sm whitespace-nowrap flex items-center justify-center gap-2 hover:bg-danger/95 transition-all shadow-lg shadow-danger/10 active:scale-95 duration-100"
+            className="flex-1 main-640:flex-initial bg-surface text-content border border-border h-11 px-5 rounded-2xl font-black text-sm whitespace-nowrap flex items-center justify-center gap-2 hover:bg-surface-muted transition-all"
           >
             <Plus size={18} />
             <span>{t('procurement.create_return_order', 'أمر إرجاع بضاعة')}</span>
@@ -1005,7 +1005,7 @@ export default function PurchaseOrders({
                       handleStartReturnFromOrder(selectedOrder);
                       setSelectedOrder(null);
                     }}
-                    className="flex-1 main-640:flex-initial bg-danger text-white px-8 py-3 rounded-xl font-black text-sm flex items-center justify-center gap-2 hover:bg-danger/90 transition-all shadow-lg active:scale-95"
+                    className="flex-1 main-640:flex-initial bg-surface text-content border border-border h-11 px-8 rounded-xl font-black text-sm flex items-center justify-center gap-2 hover:bg-surface-muted transition-all shadow-lg active:scale-95"
                   >
                     <RotateCcw size={16} />
                     <span>{t('procurement.return_goods', 'إرجاع بضاعة')}</span>
@@ -1410,7 +1410,7 @@ export default function PurchaseOrders({
                   disabled={isSubmitting || items.length === 0 || !selectedSupplier}
                   className="flex-1 main-640:flex-initial bg-success text-white px-6 py-3 rounded-xl font-black text-sm hover:bg-success/90 transition-colors disabled:opacity-50"
                 >
-                  {isSubmitting ? t('procurement.saving_loading', 'جاري الحفظ...') : t('procurement.save_confirm_sync', 'حفظ وتأكيد السند (ترحيل آلي)')}
+                  {isSubmitting ? t('procurement.saving_loading', 'جاري الحفظ...') : t('procurement.save_confirm_sync', 'حفظ وتأكيد السند')}
                 </button>
               </div>
             </div>

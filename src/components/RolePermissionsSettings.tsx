@@ -695,7 +695,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                   type="text"
                   startIcon={Search}
                   endIcon={searchTerm ? (
-                    <button
+                    <button aria-label={t('common.clear')}
                       type="button"
                       onClick={() => setSearchTerm('')}
                       className="text-content-muted hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded cursor-pointer"
@@ -791,7 +791,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                                   </p>
                                 </div>
 
-                                <button
+                                <button role="switch" aria-checked={isEnabled} aria-label={getTransPermName(perm.id, perm.categoryKey, perm.name)}
                                   type="button"
                                   disabled={isReadOnlyRole}
                                   className={cn(
@@ -870,7 +870,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                   <Plus size={20} className="text-brand" />
                   {t('permissions.add_custom_role_modal_title')}
                 </h3>
-                <button onClick={() => setShowCreateRoleModal(false)} className="text-content-muted hover:text-content">
+                <button aria-label={t('common.close')} onClick={() => setShowCreateRoleModal(false)} className="text-content-muted hover:text-content">
                   <X size={20} />
                 </button>
               </div>
