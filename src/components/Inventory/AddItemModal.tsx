@@ -1,3 +1,4 @@
+import { ProductKindChoice } from './ProductKindChoice';
 import { useDialogBehavior } from '../ui/DialogFrame';
 import { VariantOpeningBalance, variantOpeningQuantities, type VariantOpeningState } from './VariantOpeningBalance';
 import { priceOverrideFor } from '../../utils/variantRows';
@@ -43,13 +44,8 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
   const [suppliersList, setSuppliersList] = useState<any[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, boolean>>({});
-  // seen-ux-fixes-batch-task.md item 10 -- "متقدم" shows the attribute
-  // builder right in this same modal (draft mode: rows just sit in
-  // `pendingVariantRows`, no DB call yet -- inventory_variants.item_id is a
-  // FK that doesn't exist until the insert below succeeds). handleAdd
-  // persists them immediately after creating the base item, in the same
-  // submit the merchant already triggered, so there is no separate
-  // "save product, then go find Edit" step.
+  // «متقدم»: the attribute builder in this modal; the rows wait in pendingVariantRows
+  // until the base item exists, and handleAdd saves them in the same submit.
   const [productMode, setProductMode] = useState<"simple" | "advanced">("simple");
   const [pendingVariantRows, setPendingVariantRows] = useState<GeneratedRow[]>([]);
   // seen-product-variants-barcode-po-price-task.md, phase 3: how the opening
@@ -64,7 +60,7 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
     rollContent: 0,
     contentUnit: "yard" as ContentUnit,
     fabricWidthCm: 0,
-    minThreshold: 10,
+    minThreshold: 0, // M4 (round 2): no shortage alarm until the shop sets a minimum
     pricePerUnit: 0,
     costPrice: 0,
     wholesalePrice: 0,
@@ -427,6 +423,7 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
             </div>
           </div>
 
+          <ProductKindChoice category={formData.category} onChoose={(c) => setFormData((f: typeof formData) => ({ ...f, category: c, ...(c === 'fabric' ? { unit: 'roll' } : { unit: 'piece', conversionRate: 1 }) }))} />
           <ProductFormFields
             showWholesalePrice={vertical === 'fabric_store'}
             showServiceToggle={vertical !== 'mens_tailoring'}

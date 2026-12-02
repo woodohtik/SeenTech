@@ -10,6 +10,7 @@
  */
 
 import { supabase } from '../lib/supabase/client';
+import { logError } from '../lib/logger';
 
 export type CategoryScope = 'inventory' | 'supplier';
 
@@ -69,9 +70,16 @@ export async function listCategories(
     .eq('scope', scope)
     .order('display_order');
   if (error) throw error;
-  if (data && data.length > 0) return data as TenantCategory[];
+  const existing = (data || []) as TenantCategory[];
+  // The standard ones are added while the shop has none of them -- also when it
+  // already made one of its own (seen-live-audit-round2-2026-12-02-task.md, M2/M3:
+  // a shop with only its own category never got the standard list).
+  if (existing.some((c) => !c.is_custom) || seed.length === 0) return existing;
+  const have = new Set(existing.map((c) => c.category_key));
+  const missing = seed.filter((c) => !have.has(c.category_key));
+  if (missing.length === 0) return existing;
 
-  const rows = seed.map((c, i) => ({
+  const rows = missing.map((c, i) => ({
     tenant_id: tenantId,
     scope,
     category_key: c.category_key,
@@ -93,6 +101,8 @@ export async function listCategories(
       .select('*'));
   }
   if (insertError) {
+    // Reported, not swallowed: a shop left with no categories offered only fabric units.
+    logError(insertError, { source: 'categoryService.seed', scope });
     // سباق محتمل: تبذير آخر (تبويب آخر مفتوح لنفس المستأجر) سبقنا -- فقط أعد الجلب.
     const { data: retry } = await supabase
       .from('tenant_categories')
@@ -102,7 +112,9 @@ export async function listCategories(
       .order('display_order');
     return (retry || []) as TenantCategory[];
   }
-  return ((inserted || []) as TenantCategory[]).sort((a, b) => a.display_order - b.display_order);
+  // The standard ones first, the shop's own after them, as they were.
+  const own = existing.map((c, i) => ({ ...c, display_order: missing.length + i }));
+  return [...((inserted || []) as TenantCategory[]), ...own].sort((a, b) => a.display_order - b.display_order);
 }
 
 /** فئات ظاهرة فقط (لقوائم الاختيار) -- الفئات المخفاة تبقى في الإدارة فقط. */

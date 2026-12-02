@@ -1286,6 +1286,9 @@
     }
   },
   "inventory": {
+    "empty_title": "المخزون فاضي",
+    "empty_desc": "أضف أول منتج: قماش بالطول، أو قطعة جاهزة.",
+    "add_first_product": "إضافة أول منتج",
     "add_failed": "فشل في إضافة الصنف",
     "add_item": "إضافة منتج",
     "add_stock": "إضافة رصيد (توريد)",
@@ -1627,6 +1630,9 @@
     "tax_inclusive": "شامل الضريبة",
     "tax_inclusive_desc": "السعر المدخل يشمل 15%",
     "tax_status_label": "الحالة الضريبية للمنتج",
+    "product_kind": "نوع المنتج",
+    "product_kind_fabric": "قماش (بالطول)",
+    "product_kind_piece": "قطعة",
     "thread": "خيوط",
     "title": "إدارة المخزون",
     "to": "إلى موقع",
@@ -3126,6 +3132,7 @@
     "unsaved_changes_confirm": "لديك تغييرات غير محفوظة في صلاحيات الدور الحالي. هل تريد التجاهل والانتقال لدور آخر؟"
   },
   "pos": {
+    "add_products_link": "أضف منتجات من المخزون",
     "add_customer_failed": "فشل في إضافة العميل",
     "add_new_customer": "إضافة عميل جديد",
     "add_products_to_checkout": "يرجى إضافة منتجات لإتمام الطلب",

@@ -1286,6 +1286,9 @@
     }
   },
   "inventory": {
+    "empty_title": "The inventory is empty",
+    "empty_desc": "Add the first product: fabric by length, or a ready-made piece.",
+    "add_first_product": "Add the first product",
     "add_failed": "Failed to add product",
     "add_item": "Add Product",
     "add_stock": "Add Stock (In)",
@@ -1627,6 +1630,9 @@
     "tax_inclusive": "Tax Inclusive",
     "tax_inclusive_desc": "Entered price includes 15%",
     "tax_status_label": "Product Tax Status",
+    "product_kind": "Product type",
+    "product_kind_fabric": "Fabric (by length)",
+    "product_kind_piece": "Piece",
     "thread": "Threads",
     "title": "Inventory Management",
     "to": "To Location",
@@ -3126,6 +3132,7 @@
     "unsaved_changes_confirm": "You have unsaved changes to the current role's permissions. Discard them and switch to another role?"
   },
   "pos": {
+    "add_products_link": "Add products from the inventory",
     "add_customer_failed": "Failed to add customer",
     "add_new_customer": "Add New Customer",
     "add_products_to_checkout": "Add products to complete the order",

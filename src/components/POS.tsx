@@ -1,4 +1,4 @@
-import { posLinePrice } from '../utils/posLinePrice';
+import { posLinePrice } from '../utils/posLinePrice'; import { Link } from 'react-router-dom';
 import { usePosLengthStep } from '../hooks/usePosLengthStep';
 import { ThermalInvoice, StandardInvoice, InvoiceData } from "./printing/InvoiceReceipt";
 import { useUnsavedWork } from '../lib/unsavedWork';
@@ -1934,7 +1934,7 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
           {filteredInventory.length === 0 && (
             <div className="flex flex-col items-center justify-center text-content-muted space-y-2 py-12">
               <Package size={44} className="opacity-20" />
-              <p className="text-sm font-bold">{t('pos.no_products_found')}</p>
+              <p className="text-sm font-bold">{t('pos.no_products_found')} <Link to="/inventory" className="text-brand underline">{t('pos.add_products_link')}</Link></p>
             </div>
           )}
         </div>
