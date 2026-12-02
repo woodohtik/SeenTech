@@ -71,9 +71,9 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   const details = page.getByRole('dialog', { name: 'تفاصيل الطلب' });
   await details.getByRole('button', { name: 'أخذ المقاسات' }).click();
   await page.getByRole('option', { name: 'قص القماش' }).click();
-  // M7 (seen-full-live-audit-2026-12-02-task.md): this customer has no
-  // measurements -- said before cutting, and the person may go on.
-  await expect(page.getByText('هذا الطلب ما له أي مقاس مسجّل')).toBeVisible();
+  // M7 (seen-full-live-audit-2026-12-02-task.md): measurements missing are
+  // named before cutting, and the person may go on.
+  await expect(page.getByText('المقاسات ناقصة')).toBeVisible();
   await page.getByRole('button', { name: 'كمّل على أي حال' }).click();
   const cutting = page.getByRole('dialog', { name: 'خصم القماش عند القص' });
   await expect(cutting.getByRole('spinbutton', { name: `كمية ${BUTTONS.name}` })).toHaveValue('5');

@@ -110,12 +110,16 @@ export function verticalPath(shop: VerticalShop): void {
         // Its second stage: the reports count it "in progress", not "received".
         await details.getByRole('button', { name: first }).click();
         await page.getByRole('option', { name: middle }).click();
+        // Measurements missing before cutting: warned about, and the order goes on (M7).
+        const goOn = page.getByRole('button', { name: 'كمّل على أي حال' });
+        if (await goOn.waitFor({ timeout: 3_000 }).then(() => true, () => false)) await goOn.click();
         const materials = page.getByRole('dialog', { name: /خصم/ });
         if (await materials.isVisible().catch(() => false)) await materials.getByRole('button', { name: /نقل الطلب/ }).click();
         await expect.poll(statusKey, { timeout: 20_000, message: `moved to ${order.stages[0]}` }).toBe(order.stages[0]);
 
         await details.getByRole('button', { name: middle }).click();
         await page.getByRole('option', { name: ready }).click();
+        if (await goOn.waitFor({ timeout: 3_000 }).then(() => true, () => false)) await goOn.click();
         if (await materials.isVisible().catch(() => false)) await materials.getByRole('button', { name: /نقل الطلب/ }).click();
         await expect.poll(statusKey, { timeout: 20_000, message: 'ready' }).toBe(readyKey);
         // "Tell the customer it's ready?" -- not now; then back to the order.
