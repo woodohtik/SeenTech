@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { supabase } from '../../lib/supabase/client';
 import { QuoteEditor, type QuoteRow } from './QuoteEditor';
+import { dateText } from '../../lib/dateText';
 
 const STATUS_STYLE: Record<string, string> = {
   draft: 'bg-surface-muted text-content-muted', sent: 'bg-brand/10 text-brand', change_requested: 'bg-warning/10 text-warning',
@@ -16,7 +17,7 @@ const STATUS_STYLE: Record<string, string> = {
  * quotes, newest first, each with its status; a new one, or open one.
  */
 export default function QuotesPage({ tenantId }: { tenantId: string }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [quotes, setQuotes] = useState<QuoteRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<QuoteRow | 'new' | null>(null);
@@ -48,7 +49,7 @@ export default function QuotesPage({ tenantId }: { tenantId: string }) {
                 <span className="font-black text-content tabular-nums">#{q.quote_number}</span>
                 <span className="font-bold text-content">{q.customer_name}</span>
                 <span className={cn('text-sm font-bold px-2 py-0.5 rounded-full', STATUS_STYLE[s] || STATUS_STYLE.draft)}>{t(`quotes.status.${s}`)}</span>
-                <span className="ms-auto text-sm text-content-muted">{new Date(q.created_at).toLocaleDateString(i18n.language)}</span>
+                <span className="ms-auto text-sm text-content-muted">{dateText(q.created_at)}</span>
               </button>
             </li>
           );

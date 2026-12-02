@@ -43,7 +43,7 @@ import { isNetworkFailure } from '../lib/offline/outbox';
 import { Order, Customer, OrderStatus, OrderHistory, PaymentMethod, Staff, Tenant, TaxInvoice } from '../types';
 import { TaxInvoiceDocument } from './printing/TaxInvoiceModal';
 import { fetchTaxInvoiceForOrder, issueTaxInvoiceForOrder } from '../services/taxInvoiceService';
-import { cn } from '../lib/utils';
+import { cn, dateText } from '../lib/utils';
 import { PriceDisplay } from './PriceDisplay';
 import { logEmployeeAction } from '../services/employeeAuditService';
 import PageSkeleton from "./PageSkeleton";
@@ -1482,11 +1482,11 @@ export default function Orders({ tenantId }: { tenantId: string }) {
               </div>
               <div>
                 <p className="text-content-muted font-bold">{t('orders.order_date_label', 'تاريخ الطلب')}</p>
-                <p className="font-black text-content tabular-nums">{order.orderDate ? new Date(order.orderDate).toLocaleDateString(localeOf(i18n.language)) : '—'}</p>
+                <p className="font-black text-content tabular-nums">{order.orderDate ? dateText(order.orderDate) : '—'}</p>
               </div>
               <div>
                 <p className="text-content-muted font-bold">{t('orders.expected_delivery_date')}</p>
-                <p className="font-black text-content tabular-nums">{order.deliveryDate ? new Date(order.deliveryDate).toLocaleDateString(localeOf(i18n.language)) : '—'}</p>
+                <p className="font-black text-content tabular-nums">{order.deliveryDate ? dateText(order.deliveryDate) : '—'}</p>
               </div>
             </section>
 

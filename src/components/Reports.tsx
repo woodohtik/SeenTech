@@ -30,7 +30,7 @@ import { LineChart, Line } from 'recharts';
 import { Download, TrendingUp, Users, ShoppingBag, DollarSign, Filter, Search, ArrowUpDown, FileSpreadsheet, FileText, ChevronRight, Package, AlertTriangle, X, Calculator, Scissors, Truck, Landmark } from 'lucide-react';
 import { PriceDisplay } from './PriceDisplay';
 import DateTimeDisplay from './DateTimeDisplay';
-import { cn } from '../lib/utils';
+import { cn, dateText } from '../lib/utils';
 import Header from './Header';
 import TailorStatementReport from './TailorStatementReport';
 import Branding from './Branding';
@@ -1169,7 +1169,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
                             <span className="text-content-muted font-bold text-sm shrink-0">{col.label}</span>
                             <span className="font-bold text-content text-end">
                               {col.type === 'currency' ? <PriceDisplay amount={row[col.key]} /> :
-                               col.type === 'date' ? new Date(row[col.key]).toLocaleDateString(locale) :
+                               col.type === 'date' ? dateText(row[col.key]) :
                                col.type === 'status' ? (
                                  <span className="px-2 py-1 bg-surface-muted rounded-lg text-sm text-content-muted">
                                    {row[col.key]}
@@ -1195,7 +1195,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
                               {drillDown.columns.map((col, idx) => (
                                 <td key={idx} className="px-6 py-4 text-sm font-bold text-content">
                                   {col.type === 'currency' ? <PriceDisplay amount={row[col.key]} /> :
-                                   col.type === 'date' ? new Date(row[col.key]).toLocaleDateString(locale) :
+                                   col.type === 'date' ? dateText(row[col.key]) :
                                    col.type === 'status' ? (
                                      <span className="px-2 py-1 bg-surface-muted rounded-lg text-sm text-content-muted">
                                        {row[col.key]}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { sellerForInvoice } from '../../utils/sellerDetails';
 import { useTranslation } from 'react-i18next';
+import { dayMonthYear } from '../../lib/dateText';
 import { QRCodeSVG } from 'qrcode.react';
 import Barcode from 'react-barcode';
 import { inferLineTaxType } from '../../utils/lineTaxType';
@@ -12,7 +13,6 @@ import { FileText, Printer, Mail, Phone, MapPin, Layers, Globe } from 'lucide-re
 import { CurrencySymbol } from '../CurrencySymbol';
 import type { ProductTaxType } from '../../types';
 
-import { localeOf } from '../../lib/direction';
 export interface InvoiceItem {
   id?: string;
   name: string;
@@ -247,7 +247,7 @@ export default function TaxInvoice({
                 <span className="flex items-center gap-1"><MapPin size={12} /> {seller.address}</span>
               )}
               {seller.phone && (
-                <span className="flex items-center gap-1"><Phone size={12} /> {seller.phone}</span>
+                <span className="flex items-center gap-1"><Phone size={12} /> <bdi dir="ltr">{seller.phone}</bdi></span>
               )}
             </div>
           </div>
@@ -284,7 +284,7 @@ export default function TaxInvoice({
                 <span className="text-xs font-black text-slate-800">تاريخ التوريد</span>
                 <span className="block text-[9px] text-slate-500 uppercase font-sans font-bold">Date of Supply</span>
               </div>
-              <span className="font-bold text-slate-800 text-sm" dir="ltr">{new Date(supplyDate || issueDate).toLocaleDateString(localeOf())}</span>
+              <span className="font-bold text-slate-800 text-sm" dir="ltr">{dayMonthYear(new Date(supplyDate || issueDate))}</span>
             </div>
           </div>
 

@@ -62,3 +62,7 @@ export function generateOrderNumber() {
   orderNumberCounter = (orderNumberCounter + 1) % 1000;
   return Number(`${now}${String(orderNumberCounter).padStart(3, '0')}`);
 }
+
+// A date and a time as text (lib/dateText.ts), re-exported here because every
+// screen already imports this file: the large files are at their size cap.
+export { dateText, dateTimeText, timeText } from './dateText';

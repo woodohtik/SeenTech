@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { SHIFT_CASH_CHANGED_EVENT } from '../services/tailoringOrderService';
-import { cn } from '../lib/utils';
+import { cn, timeText } from '../lib/utils';
 import { PriceDisplay } from './PriceDisplay';
 import Branding from './Branding';
 import POS from './POS';
@@ -21,7 +21,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import DateTimeDisplay from './DateTimeDisplay';
 
-import { isRtlLang, localeOf } from '../lib/direction';
+import { isRtlLang } from '../lib/direction';
 import { cachedOpenShift, rememberOpenShift } from '../lib/offline/posOfflineState';
 import { isNetworkFailure } from '../lib/offline/outbox';
 
@@ -350,7 +350,7 @@ export default function Sales({ tenantId }: { tenantId: string }) {
                 <span className="leading-relaxed">
                   {t('sales.active_shift')}: <span className="font-black text-content">{activeShift.staffName}</span> 
                   <span className="mx-1.5 text-border">|</span>
-                  {t('sales.shift_start')}: <span className="font-bold text-content" dir="ltr">{new Date(activeShift.startTime).toLocaleTimeString(localeOf(i18n.language), { hour: '2-digit', minute: '2-digit' })}</span>
+                  {t('sales.shift_start')}: <span className="font-bold text-content">{timeText(activeShift.startTime, i18n.language)}</span>
                 </span>
               </div>
 

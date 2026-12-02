@@ -25,6 +25,7 @@ describe('userErrorKind: each kind of error, its code', () => {
     [{ code: '23505', message: 'duplicate key value violates unique constraint "customers_tenant_id_phone_key"' }, 'duplicate_phone', 'SAVE-01'],
     [{ code: '23505', message: 'duplicate key value violates unique constraint "staff_email_key"' }, 'duplicate_email', 'SAVE-01'],
     [{ code: '23505', message: 'duplicate key value violates unique constraint "x_key"' }, 'duplicate', 'SAVE-01'],
+    [{ code: '23505', message: 'duplicate key value violates unique constraint "tenants_legacy_id_key"' }, 'unknown', 'ERR-99'],
     [{ code: '23503', message: 'update or delete on table "customers" violates foreign key constraint' }, 'linked', 'SAVE-03'],
     [{ code: '23502', message: 'null value in column "name" violates not-null constraint' }, 'validation', 'SAVE-02'],
     [{ code: '22P02', message: 'invalid input syntax for type uuid: "abc"' }, 'validation', 'SAVE-02'],

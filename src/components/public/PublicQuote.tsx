@@ -5,6 +5,7 @@ import { useDirection } from '../../lib/direction';
 import { apiUrl } from '../../lib/apiBase';
 import { ownMessageOr } from '../../lib/userFacingError';
 import { customerColors as c, customerFont, customerRadius } from '../../lib/customerAppTheme';
+import { dateText } from '../../lib/dateText';
 
 /**
  * The customer's quote (seen-open-verticals-task.md, shared item 3): /q/:token.
@@ -105,7 +106,7 @@ export default function PublicQuote({ token }: { token: string }) {
           </div>
         </header>
         <p style={{ fontSize: 16, margin: '0 0 4px' }}>{t('public_quote.for', { name: q.customer_name })}</p>
-        {q.valid_until && <p style={{ fontSize: 15, color: c.textMuted, margin: '0 0 12px' }}>{t('public_quote.valid_until', { date: new Date(q.valid_until).toLocaleDateString(i18n.language) })}</p>}
+        {q.valid_until && <p style={{ fontSize: 15, color: c.textMuted, margin: '0 0 12px' }}>{t('public_quote.valid_until', { date: dateText(q.valid_until) })}</p>}
         {q.notes && <p style={{ fontSize: 16, margin: '0 0 12px' }}>{q.notes}</p>}
 
         {common.length > 0 && (

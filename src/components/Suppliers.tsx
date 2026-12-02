@@ -9,7 +9,6 @@ import { saveLastKnown, getLastKnown } from '../lib/offline/lastKnownCache';
 import { isNetworkFailure } from '../lib/offline/outbox';
 import { Supplier, PurchaseOrder, PurchaseReturn, InventoryItem } from '../types';
 import { decodeInventoryDescription } from '../utils/b2bHelper';
-import { localeOf } from '../lib/direction';
 
 import { useForm, Controller } from 'react-hook-form';
 import { SmartSelect } from './ui/SmartSelect';
@@ -36,6 +35,7 @@ import SupplierLedger from './SupplierLedger';
 import PaymentVoucherModal from './PaymentVoucherModal';
 import { useTranslation } from 'react-i18next';
 import SupplierImportModal from './suppliers/SupplierImportModal';
+import { dateText } from '../lib/dateText';
 
 export default function Suppliers({ tenantId }: { tenantId: string }) {
   const { t } = useTranslation();
@@ -1061,7 +1061,7 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
                                     {(po.status === 'confirmed' || po.status === 'received' || po.status === 'returned') ? t('procurement.status_approved_received', 'معتمد ومستلم') : po.status === 'draft' ? t('procurement.status_draft', 'مسودة') : t('procurement.status_pending', 'معلق')}
                                   </span>
                                 </div>
-                                <div className="text-sm text-content-muted mt-1">{t('procurement.order_date_prefix', 'تاريخ الطلب:')} {new Date(po.orderDate).toLocaleDateString(localeOf())}</div>
+                                <div className="text-sm text-content-muted mt-1">{t('procurement.order_date_prefix', 'تاريخ الطلب:')} {dateText(po.orderDate)}</div>
                               </div>
                               <div className="text-left">
                                 <div className="font-extrabold text-content"><PriceDisplay amount={po.totalAmount} /></div>

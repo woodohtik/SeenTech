@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AlarmClock } from 'lucide-react';
 import { supabase } from '../../lib/supabase/client';
 import { PriceDisplay } from '../PriceDisplay';
+import { dateText } from '../../lib/dateText';
 
 interface Overdue { order_id: string; order_number: number; customer_name: string; remaining: number; due_date: string; days_late: number }
 
@@ -12,7 +13,7 @@ interface Overdue { order_id: string; order_number: number; customer_name: strin
  * (list_overdue_orders, the shop's own). Nothing past due: nothing shown.
  */
 export function OverdueOrdersCard() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [rows, setRows] = useState<Overdue[]>([]);
   useEffect(() => {
     let alive = true;
@@ -32,7 +33,7 @@ export function OverdueOrdersCard() {
           <li key={r.order_id} className="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-11 px-4 py-2 rounded-xl border border-border">
             <span className="font-black text-content tabular-nums">#{r.order_number}</span>
             <span className="font-bold text-content">{r.customer_name}</span>
-            <span className="text-sm text-content-muted">{t('dashboard.overdue.late', { count: r.days_late, date: new Date(r.due_date).toLocaleDateString(i18n.language) })}</span>
+            <span className="text-sm text-content-muted">{t('dashboard.overdue.late', { count: r.days_late, date: dateText(r.due_date) })}</span>
             <span className="ms-auto font-black text-content"><PriceDisplay amount={Number(r.remaining)} /></span>
           </li>
         ))}

@@ -31,8 +31,11 @@ export interface ToastStackProps {
 }
 
 // P4 (UX-09): end-4/end-6 follow the reading direction; a phone of 320px fits.
-// bottom-24: above the assistant button, which sits in the same corner (seen-merchant-trial-test-2026-11-26.md, phase 4).
-export const TOAST_STACK_CLASS = 'fixed bottom-24 end-4 sm:end-6 z-[9999] flex flex-col gap-3 pointer-events-none';
+// At the top (seen-full-live-audit-2026-12-02-task.md, T4): at the bottom the
+// message covered the save button of the setup screen and of the order form,
+// and every form keeps its buttons at the bottom. In the middle: the two top
+// corners hold the pages' own buttons (add, export, close).
+export const TOAST_STACK_CLASS = 'fixed top-4 inset-x-0 px-4 z-[9999] flex flex-col items-center gap-3 pointer-events-none';
 
 const icons = {
   success: <CheckCircle2 className="text-success" size={20} />,

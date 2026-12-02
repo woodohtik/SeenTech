@@ -303,7 +303,7 @@ export default function CustomersList({ filteredCustomers, toggleSelectAll, sele
                       onClick={(e) => e.stopPropagation()}
                       className="inline-flex min-h-11 items-center font-bold text-content hover:text-brand transition-colors dir-ltr text-right truncate text-sm"
                     >
-                      {customer.phone}
+                      <bdi dir="ltr">{customer.phone}</bdi>
                     </a>
                   </div>
     
@@ -418,7 +418,7 @@ export default function CustomersList({ filteredCustomers, toggleSelectAll, sele
                     className="text-sm text-content-muted font-bold flex min-h-11 items-center gap-1 hover:text-brand transition-colors"
                   >
                     <Phone size={12} className="text-brand shrink-0" />
-                    <span>{customer.phone}</span>
+                    <span><bdi dir="ltr">{customer.phone}</bdi></span>
                   </a>
                 </div>
     

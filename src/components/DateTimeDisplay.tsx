@@ -1,5 +1,5 @@
 import React from 'react';
-import { localeOf } from '../lib/direction';
+import { clockText, dayMonthYear } from '../lib/dateText';
 
 interface DateTimeDisplayProps {
   date: string | Date | number | null | undefined;
@@ -20,14 +20,11 @@ export function DateTimeDisplay({
   const d = new Date(date);
   if (isNaN(d.getTime())) return <span className="text-content-muted">-</span>;
 
-  const day = String(d.getDate()).padStart(2, '0');
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const year = d.getFullYear();
-  const dateStr = `${day}/${month}/${year}`;
+  const dateStr = dayMonthYear(d); // one format for a date: lib/dateText.ts
 
   // P4 (UX-15): the time in the interface's language (ص/م in Arabic), not a
   // fixed English AM/PM.
-  const timeStr = d.toLocaleTimeString(localeOf(), { hour: '2-digit', minute: '2-digit', hour12: true });
+  const timeStr = clockText(d);
 
   const sizeClasses = {
     xs: 'text-sm',

@@ -8,7 +8,8 @@ import { cn, getCurrencySymbol } from '../lib/utils';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 
-import { isRtlLang, localeOf } from '../lib/direction';
+import { isRtlLang } from '../lib/direction';
+import { dateTimeText } from '../lib/dateText';
 
 interface ShiftManagerProps {
   tenantId: string;
@@ -151,8 +152,8 @@ export default function ShiftManager({ tenantId, onShiftOpen }: ShiftManagerProp
             <div className="flex items-center gap-3 text-content-muted">
               <Clock size={18} className="text-brand shrink-0" />
               <span className="text-sm font-bold font-sans">{t('shift_manager.start_time')}</span>
-              <span className="text-sm font-extrabold text-content" dir="ltr">
-                {new Date().toLocaleString(localeOf(i18n.language), { dateStyle: 'short', timeStyle: 'short' })}
+              <span className="text-sm font-extrabold text-content">
+                {dateTimeText(new Date())}
               </span>
             </div>
           </div>

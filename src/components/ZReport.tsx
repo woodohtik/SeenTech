@@ -11,8 +11,8 @@ import { jsPDF } from 'jspdf';
 import { toPng } from 'html-to-image';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../contexts/ToastContext';
-
 import { isRtlLang, localeOf } from '../lib/direction';
+import { dateText, dateTimeText } from '../lib/dateText';
 
 interface ZReportProps {
   data: Shift | {
@@ -133,13 +133,13 @@ export default function ZReport({ data, onClose }: ZReportProps) {
     const reportData = [
       [isDaily ? t('z_report.daily_closing_report') : t('z_report.shift_z_report')],
       [t('z_report.excel_source'), 'نظام وضوح ووضوح تيك'],
-      [t('z_report.excel_date'), new Date().toLocaleDateString(localeOf(i18n.language))],
+      [t('z_report.excel_date'), dateText(new Date())],
       [],
       [t('z_report.excel_basic_info')],
       [t('z_report.reference_number'), data.id],
       [t('common.employee'), data.staffName],
-      [t('sales.start_time'), new Date(data.startTime).toLocaleString(localeOf(i18n.language))],
-      [t('shift_history.end_time'), new Date(data.endTime || '').toLocaleString(localeOf(i18n.language))],
+      [t('sales.start_time'), dateTimeText(data.startTime)],
+      [t('shift_history.end_time'), dateTimeText(data.endTime || '')],
       [],
       [t('z_report.sales_summary')],
       [t('z_report.gross_sales'), totals.grossSales || totals.totalSales],
@@ -255,13 +255,13 @@ export default function ZReport({ data, onClose }: ZReportProps) {
           <div>
             <p className="text-content-muted font-bold mb-1">{t('shift_history.start_time', 'وقت البداية')}</p>
             <p className="text-content font-bold text-[10px] sm:text-xs" dir="ltr">
-              {new Date(data.startTime).toLocaleString(localeOf(i18n.language))}
+              {dateTimeText(data.startTime)}
             </p>
           </div>
           <div className="text-left">
             <p className="text-content-muted font-bold mb-1">{t('shift_history.end_time', 'وقت الإغلاق')}</p>
             <p className="text-content font-bold text-[10px] sm:text-xs" dir="ltr">
-              {new Date(data.endTime || '').toLocaleString(localeOf(i18n.language))}
+              {dateTimeText(data.endTime || '')}
             </p>
           </div>
         </div>

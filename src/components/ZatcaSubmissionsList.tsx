@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
-import { localeOf } from '../lib/direction';
+import { dateTimeText } from '../lib/dateText';
 
 /**
  * seen-readiness-fixes-task.md P2.4: the owner sees what happened to every
@@ -31,7 +31,7 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 export default function ZatcaSubmissionsList({ tenantId }: { tenantId: string }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [rows, setRows] = useState<Row[]>([]);
   const [numbers, setNumbers] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
@@ -69,7 +69,7 @@ export default function ZatcaSubmissionsList({ tenantId }: { tenantId: string })
 
   useEffect(() => { void load(); }, [load]);
 
-  const fmt = (iso: string) => new Date(iso).toLocaleString(localeOf(i18n.language), { dateStyle: 'short', timeStyle: 'short' });
+  const fmt = (iso: string) => dateTimeText(iso);
 
   return (
     <section className="rounded-3xl border border-border bg-surface p-5 space-y-4" aria-labelledby="zatca-submissions-title">

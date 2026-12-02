@@ -1,10 +1,10 @@
 import { motion } from 'motion/react';
 import { Clock, X, ShoppingBag } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { localeOf } from '../../lib/direction';
 import type { StaffMember } from './staffMember';
 import type { Order, Role } from '../../types';
 import type { TFunction } from 'i18next';
+import { dateText } from '../../lib/dateText';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Staff.tsx. */
 interface StaffDetailsModalProps {
@@ -82,7 +82,7 @@ export default function StaffDetailsModal({ setSelectedStaffForDetails, selected
                       </div>
                       <div>
                         <p className="font-bold text-content">{t('staff.order_number', { number: order.orderNumber })}</p>
-                        <p className="text-sm text-content-muted font-bold">{new Date(order.updatedAt || '').toLocaleDateString(localeOf())}</p>
+                        <p className="text-sm text-content-muted font-bold">{dateText(order.updatedAt || '')}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">

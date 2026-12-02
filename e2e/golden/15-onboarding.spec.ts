@@ -16,6 +16,8 @@ import { TEST_PASSWORD } from './fixtures';
 test.use({ viewport: { width: 1280, height: 900 } });
 
 const unique = () => `${Date.now()}${Math.floor(Math.random() * 1000)}`;
+/** A throw-away PIN for the throw-away shops of this path (the local test database). */
+const SETUP_PIN = '4826';
 
 async function signUp(page: Page, email: string, ownerName: string) {
   await page.addInitScript(() => { try { localStorage.setItem('hasSeenOnboarding', 'true'); } catch { /* none */ } });
@@ -76,8 +78,12 @@ async function finishSetup(page: Page, shopName: string, vatNumber: string, city
   await next.click();
 
   await page.getByRole('button', { name: 'إتمام الإعداد' }).click();
-  // Out of the setup screen, into the app.
+  // Out of the setup screen: the owner sets their PIN, then the app.
   await expect(page.locator('#onboarding-shopName')).toHaveCount(0, { timeout: 40_000 });
+  await expect(page.getByRole('heading', { name: 'إعداد أمان النظام' })).toBeVisible({ timeout: 40_000 });
+  await page.getByRole('textbox', { name: 'أدخل رمز الدخول الجديد (4 أرقام)' }).fill(SETUP_PIN);
+  await page.getByRole('textbox', { name: 'تأكيد الرمز السري' }).fill(SETUP_PIN);
+  await page.getByRole('button', { name: 'حفظ وتفعيل رمز الموظف' }).click();
   await expect(page.getByText('لوحة التحكم').first()).toBeVisible({ timeout: 40_000 });
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('seen.onboarding.draft.'))),
     'a finished setup leaves no draft').toEqual([]);
