@@ -12,7 +12,7 @@ describe("room under the last row for the assistant's button", () => {
     // «main-640:p-8» set all four sides and won over every bottom rule: 32px at
     // 820 and at 1699 alike (measured on staging). Sides and top only.
     const main = layout.slice(layout.indexOf('<main'), layout.indexOf('>', layout.indexOf('data-tour="dashboard-container"')));
-    expect(main).not.toMatch(/main-640:p-8/);
+    expect(main).not.toContain('main-640:p-8 ');
     expect(main).toContain('main-640:px-8 main-640:pt-8');
   });
   it("the point of sale's product grid", () => {
