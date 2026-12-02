@@ -607,7 +607,7 @@ export default function ProductFormFields({
           <h4 className="text-sm font-black text-content">{t("inventory.visible_in_pos")}</h4>
           <p className="text-sm text-content-muted">{t("inventory.show_in_pos_desc")}</p>
         </div>
-        <button
+        <button role="switch" aria-checked={!!formData.showInPos} aria-label={t("inventory.visible_in_pos")}
           type="button"
           onClick={() => setFormData({ ...formData, showInPos: !formData.showInPos })}
           className={cn(

@@ -925,7 +925,7 @@ export const InventoryAdjustment: React.FC<InventoryAdjustmentProps> = ({
                               {/* Actual physical counts */}
                               <td className="px-5 py-3.5 text-center w-48">
                                 <div className="flex items-center justify-center gap-1 mx-auto max-w-[125px]">
-                                  <button
+                                  <button aria-label="-1"
                                     type="button"
                                     onClick={() => handleAdjustCount(item.id, false)}
                                     className="p-1 bg-surface hover:bg-surface-muted text-content-muted border border-border rounded-lg transition-all"
@@ -939,7 +939,7 @@ export const InventoryAdjustment: React.FC<InventoryAdjustmentProps> = ({
                                     placeholder={bookQty.toString()}
                                     className="w-12 bg-surface text-center text-content border border-border py-1 rounded-lg font-bold text-sm outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand"
                                   />
-                                  <button
+                                  <button aria-label="+1"
                                     type="button"
                                     onClick={() => handleAdjustCount(item.id, true)}
                                     className="p-1 bg-surface hover:bg-surface-muted text-content-muted border border-border rounded-lg transition-all"
@@ -1064,7 +1064,7 @@ export const InventoryAdjustment: React.FC<InventoryAdjustmentProps> = ({
                           <span className="text-sm font-bold text-content whitespace-nowrap">
                             {t("inventory.approve_immediately", "اعتماد فوري")}
                           </span>
-                          <button
+                          <button role="switch" aria-checked={isApprovedState} aria-label={t("inventory.approve_immediately", "اعتماد فوري")}
                             type="button"
                             onClick={() => setIsApprovedState(!isApprovedState)}
                             className={cn(
@@ -1379,7 +1379,7 @@ export const InventoryAdjustment: React.FC<InventoryAdjustmentProps> = ({
                     {t("inventory.confirm_desc", "متوافق مع معايير IFRS. يرجى المراجعة بعناية قبل المتابعة.")}
                   </p>
                 </div>
-                <button
+                <button aria-label={t('common.close')}
                   type="button"
                   onClick={() => setShowConfirmModal(false)}
                   className="p-1.5 bg-surface-muted hover:bg-border/60 rounded-lg text-content-muted"

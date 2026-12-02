@@ -172,3 +172,23 @@ it('an order keeps its assigned tailor; none chosen stays empty', () => {
   expect(orderSchemaForStyles.parse({ ...base, assignedTailorId: '' }).assignedTailorId).toBe('');
   expect(orderSchemaForStyles.safeParse(base).success).toBe(true);
 });
+
+// seen-live-audit-round2-2026-12-02-task.md, M9: «2345670501» was saved as a supplier's phone.
+import { supplierSchema } from './validations';
+describe("a supplier's phone", () => {
+  const base = { name: 'مورد', contactPerson: 'أحمد', category: 'fabric' as const };
+  const ok = (phone: string) => supplierSchema.safeParse({ ...base, phone }).success;
+  it('a Saudi mobile or landline, local or international form', () => {
+    expect(ok('0501234567')).toBe(true);
+    expect(ok('+966501234567')).toBe(true);
+    expect(ok('0112345678')).toBe(true);
+  });
+  it('a foreign supplier with its country code', () => {
+    expect(ok('+8613800138000')).toBe(true);
+    expect(ok('+971501234567')).toBe(true);
+  });
+  it('a bare number that is neither', () => {
+    expect(ok('2345670501')).toBe(false);
+    expect(ok('0501')).toBe(false);
+  });
+});

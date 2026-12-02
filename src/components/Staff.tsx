@@ -1232,7 +1232,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
                       {member.phone && (
                         <div className="flex items-center gap-1.5 shrink-0">
                           <Smartphone size={13} className="text-content-muted shrink-0" />
-                          <span className="ltr">{member.phone}</span>
+                          <bdi dir="ltr">{member.phone}</bdi>
                         </div>
                       )}
                       <div className="flex items-center gap-1.5 shrink-0">

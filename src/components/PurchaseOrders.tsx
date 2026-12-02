@@ -618,7 +618,7 @@ export default function PurchaseOrders({
               setModalType('return');
               setIsModalOpen(true);
             }}
-            className="flex-1 main-640:flex-initial bg-danger text-white px-5 py-3 rounded-2xl font-black text-sm whitespace-nowrap flex items-center justify-center gap-2 hover:bg-danger/95 transition-all shadow-lg shadow-danger/10 active:scale-95 duration-100"
+            className="flex-1 main-640:flex-initial bg-surface text-content border border-border h-11 px-5 rounded-2xl font-black text-sm whitespace-nowrap flex items-center justify-center gap-2 hover:bg-surface-muted transition-all"
           >
             <Plus size={18} />
             <span>{t('procurement.create_return_order', 'أمر إرجاع بضاعة')}</span>
@@ -1005,7 +1005,7 @@ export default function PurchaseOrders({
                       handleStartReturnFromOrder(selectedOrder);
                       setSelectedOrder(null);
                     }}
-                    className="flex-1 main-640:flex-initial bg-danger text-white px-8 py-3 rounded-xl font-black text-sm flex items-center justify-center gap-2 hover:bg-danger/90 transition-all shadow-lg active:scale-95"
+                    className="flex-1 main-640:flex-initial bg-surface text-content border border-border h-11 px-8 rounded-xl font-black text-sm flex items-center justify-center gap-2 hover:bg-surface-muted transition-all shadow-lg active:scale-95"
                   >
                     <RotateCcw size={16} />
                     <span>{t('procurement.return_goods', 'إرجاع بضاعة')}</span>

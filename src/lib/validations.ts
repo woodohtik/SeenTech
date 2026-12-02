@@ -13,6 +13,16 @@ const phoneField = z.string().transform((val) => formatSaudiPhone(val)).pipe(
   z.string().regex(phoneRegex, t('validation.phone_format'))
 );
 
+/**
+ * A supplier's phone (seen-live-audit-round2-2026-12-02-task.md, M9): a Saudi
+ * number (mobile 5..., landline 1...), or a foreign one with its country code.
+ * A bare number that is neither («2345670501») was accepted. Customers keep
+ * phoneField: some saved numbers would fail a stricter rule on every edit.
+ */
+const supplierPhoneField = z.string().transform((val) => formatSaudiPhone(val)).pipe(
+  z.string().regex(/^(\+966[15]\d{8}|\+(?!966)\d{8,14})$/, t('validation.phone_format'))
+);
+
 const numericMeasurementShape = Object.fromEntries(
   [
     ...MEASUREMENT_FIELDS,
@@ -245,7 +255,7 @@ export const supplierSchema = z.object({
   name: z.string().min(2, t('validation.min_length', { count: 2 })),
   contactPerson: z.string().min(2, t('validation.min_length', { count: 2 })),
   email: z.string().email(t('validation.invalid_email')).optional().or(z.literal('')),
-  phone: phoneField,
+  phone: supplierPhoneField,
   address: z.string().optional().or(z.literal('')),
   taxNumber: z.string().optional().or(z.literal('')),
   category: z.enum(['fabric', 'accessories', 'thread', 'button', 'lining', 'other']),

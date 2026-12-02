@@ -232,7 +232,8 @@ export default function SuppliersRegistry({
                       {/* Edit */}
                       <button
                         onClick={() => onEdit(supplier)}
-                        className="p-2 text-content-muted hover:text-content bg-surface hover:bg-surface-muted border border-border rounded-xl transition-all cursor-pointer"
+                        aria-label={t('procurement.edit_supplier', 'تعديل')}
+                        className="min-w-11 min-h-11 flex items-center justify-center p-2 text-content-muted hover:text-content bg-surface hover:bg-surface-muted border border-border rounded-xl transition-all cursor-pointer"
                       >
                         <Edit2 size={13} />
                       </button>
@@ -240,7 +241,8 @@ export default function SuppliersRegistry({
                       {/* Delete */}
                       <button
                         onClick={() => onDelete(supplier.id)}
-                        className="p-2 text-content-muted hover:text-danger bg-surface hover:bg-danger/10 border border-border rounded-xl transition-all cursor-pointer"
+                        aria-label={t('common.delete')}
+                        className="min-w-11 min-h-11 flex items-center justify-center p-2 text-content-muted hover:text-danger bg-surface hover:bg-danger/10 border border-border rounded-xl transition-all cursor-pointer"
                       >
                         <Trash2 size={13} />
                       </button>

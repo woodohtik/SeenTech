@@ -306,7 +306,7 @@ export default function ProductVariantsSection({ tenantId, itemId, branches, bas
                   placeholder={t("inventory.variants.option_value_placeholder", "مثلاً: أزرق")}
                   className="flex-1 min-w-0 px-3 py-2 bg-surface border border-border rounded-lg text-sm font-semibold text-content text-right outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                 />
-                <button
+                <button aria-label={t('common.delete')}
                   type="button"
                   onClick={() => removeEditOptionRow(index)}
                   className="min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-content-muted hover:bg-surface"
