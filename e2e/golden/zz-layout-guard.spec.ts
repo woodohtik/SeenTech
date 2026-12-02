@@ -182,7 +182,7 @@ function measure(width: number) {
  * covers what scrolls under it; the fault is a control that stays under it with
  * every scroll area at its end -- no room was left after the last row.
  */
-function underAssistant() {
+async function underAssistant() {
   const out: Array<{ level: 'fail' | 'warn'; check: string; detail: string }> = [];
   const fab = document.querySelector('[data-ai-fab]');
   if (!fab || getComputedStyle(fab).display === 'none') return out;
@@ -196,10 +196,15 @@ function underAssistant() {
   }
   const f = fab.getBoundingClientRect();
   if (!f.width || !f.height) { standIn?.remove(); return out; }
-  window.scrollTo(0, document.documentElement.scrollHeight);
+  const doc = document.scrollingElement as HTMLElement;
+  window.scrollTo({ top: doc.scrollHeight, behavior: 'instant' as ScrollBehavior });
+  doc.scrollTop = doc.scrollHeight;
   for (const n of document.querySelectorAll<HTMLElement>('*')) {
     if (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) n.scrollTop = n.scrollHeight;
   }
+  // Two frames: the page settles where it was scrolled before anything is measured.
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const at = `page ${Math.round(doc.scrollTop)}+${doc.clientHeight}/${doc.scrollHeight}`;
   for (const e of document.querySelectorAll<HTMLElement>('button,a[href],input,select,[role=button],[role=switch]')) {
     if (fab.contains(e)) continue;
     const r = e.getBoundingClientRect();
@@ -222,7 +227,7 @@ function underAssistant() {
       if (hit && fab.contains(hit)) covered = true;
     }
     if (covered) {
-      out.push({ level: 'fail', check: 'under-assistant', detail: `«${((e.getAttribute('aria-label') || e.textContent || e.tagName) + '').trim().replace(/\s+/g, ' ').slice(0, 40)}»` });
+      out.push({ level: 'fail', check: 'under-assistant', detail: `«${((e.getAttribute('aria-label') || e.textContent || e.tagName) + '').trim().replace(/\s+/g, ' ').slice(0, 40)}» (${at})` });
     }
   }
   standIn?.remove();
