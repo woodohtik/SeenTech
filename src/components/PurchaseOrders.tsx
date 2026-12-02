@@ -1410,7 +1410,7 @@ export default function PurchaseOrders({
                   disabled={isSubmitting || items.length === 0 || !selectedSupplier}
                   className="flex-1 main-640:flex-initial bg-success text-white px-6 py-3 rounded-xl font-black text-sm hover:bg-success/90 transition-colors disabled:opacity-50"
                 >
-                  {isSubmitting ? t('procurement.saving_loading', 'جاري الحفظ...') : t('procurement.save_confirm_sync', 'حفظ وتأكيد السند (ترحيل آلي)')}
+                  {isSubmitting ? t('procurement.saving_loading', 'جاري الحفظ...') : t('procurement.save_confirm_sync', 'حفظ وتأكيد السند')}
                 </button>
               </div>
             </div>

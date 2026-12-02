@@ -176,6 +176,44 @@ function measure(width: number) {
   return out;
 }
 
+/**
+ * T9 (seen-live-audit-round2-2026-12-02-task.md): the assistant's button sat on the
+ * inventory's actions and the point of sale's last products. A floating button
+ * covers what scrolls under it; the fault is a control that stays under it with
+ * every scroll area at its end -- no room was left after the last row.
+ */
+function underAssistant() {
+  const out: Array<{ level: 'fail' | 'warn'; check: string; detail: string }> = [];
+  const fab = document.querySelector('[data-ai-fab]');
+  const f = fab?.getBoundingClientRect();
+  if (!fab || !f || !f.width || !f.height) return out;
+  window.scrollTo(0, document.documentElement.scrollHeight);
+  for (const n of document.querySelectorAll<HTMLElement>('*')) {
+    if (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) n.scrollTop = n.scrollHeight;
+  }
+  for (const e of document.querySelectorAll<HTMLElement>('button,a[href],input,select,[role=button],[role=switch]')) {
+    if (fab.contains(e)) continue;
+    const r = e.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    const x = r.left + r.width / 2; const y = r.top + r.height / 2;
+    if (x < f.left || x > f.right || y < f.top || y > f.bottom) continue;
+    let shown = true;
+    for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) {
+      const st = getComputedStyle(n);
+      if (/(auto|scroll|hidden)/.test(st.overflowY + st.overflowX)) {
+        const pr = n.getBoundingClientRect();
+        if (y < pr.top || y > pr.bottom || x < pr.left || x > pr.right) { shown = false; break; }
+      }
+    }
+    if (!shown) continue;
+    const hit = document.elementFromPoint(x, y);
+    if (hit && fab.contains(hit)) {
+      out.push({ level: 'fail', check: 'under-assistant', detail: `«${((e.getAttribute('aria-label') || e.textContent || e.tagName) + '').trim().replace(/\s+/g, ' ').slice(0, 40)}»` });
+    }
+  }
+  return out;
+}
+
 for (const width of WIDTHS) {
   test(`layout at ${width}`, async ({ page }) => {
     test.setTimeout(600_000);
@@ -191,6 +229,8 @@ for (const width of WIDTHS) {
         const dir = path.join(OUT, String(width));
         mkdirSync(dir, { recursive: true });
         await page.screenshot({ path: path.join(dir, `${s.name}.png`), fullPage: !s.open });
+        // After the picture: it scrolls every panel to its end.
+        if (!s.open) for (const f of await page.evaluate(underAssistant)) findings.push({ width, screen: s.name, ...f });
       } catch (e) {
         findings.push({ width, screen: s.name, level: 'warn', check: 'not-measured', detail: (e as Error).message.split('\n')[0] });
       }

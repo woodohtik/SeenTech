@@ -114,7 +114,7 @@ test("a purchase order starts at the product's cost, and confirming a new price 
   await expect(page.getByTestId('po-price-hint')).toContainText('60.00');
   await expect(page.getByRole('checkbox', { name: /حدّث سعر المنتج/ })).toBeChecked();
   await page.getByRole('button', { name: 'أضف الصنف لقائمة المستند' }).click();
-  await page.getByRole('button', { name: 'حفظ وتأكيد السند (ترحيل آلي)' }).click();
+  await page.getByRole('button', { name: 'حفظ وتأكيد السند', exact: true }).click();
 
   await expect.poll(async () => {
     const { data } = await db().from('inventory_items').select('description, price_per_unit').eq('tenant_id', SHOP.tenantId).eq('name', NAME).single();

@@ -872,7 +872,7 @@ export default function Settings({ tenantId }: SettingsProps) {
                     <FileText size={24} />
                   </div>
                   <div>
-                    <h3 className="text-xl font-black text-content">{t('settings_page.data.audit_logs_modal_title', 'سجلات تدقيق العمليات (Audit Logs)')}</h3>
+                    <h3 className="text-xl font-black text-content">{t('settings_page.data.audit_logs_modal_title', 'سجل العمليات')}</h3>
                     <p className="text-sm text-content-muted font-bold mt-0.5">{t('settings_page.data.audit_logs_modal_desc', 'تتبع عمليات الموظفين والتغييرات في النظام في الوقت الفعلي')}</p>
                   </div>
                 </div>

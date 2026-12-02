@@ -692,7 +692,7 @@ export const InventoryAdjustment: React.FC<InventoryAdjustmentProps> = ({
               {/* Unique Reference Number Display */}
               <div className="space-y-1.5">
                 <label className="block text-sm font-bold text-content-muted uppercase">
-                  {t("inventory.reference_number_label", "الرقم المرجعي التلقائي (IFRS)")}
+                  {t("inventory.reference_number_label", "الرقم المرجعي التلقائي")}
                 </label>
                 <div className="bg-surface-muted/80 border border-border/80 text-content font-mono px-3.5 py-2.5 rounded-xl font-bold text-sm select-all flex items-center justify-between">
                   <span className="text-brand font-semibold">{computedReferenceNumber}</span>
@@ -741,7 +741,7 @@ export const InventoryAdjustment: React.FC<InventoryAdjustmentProps> = ({
 
                 <div className="bg-surface p-5 rounded-2xl border border-border/80 shadow-xs flex flex-col justify-between">
                   <p className="text-sm font-bold text-content-muted uppercase">
-                    {t("inventory.impact_financial_title", "الأثر المالي الصافي (WAC)")}
+                    {t("inventory.impact_financial_title", "الأثر المالي الصافي")}
                   </p>
                   <div
                     className={cn(
@@ -858,7 +858,7 @@ export const InventoryAdjustment: React.FC<InventoryAdjustmentProps> = ({
                           <th className="px-5 py-3 text-center">{t("inventory.table_system_qty", "الكمية الدفترية")}</th>
                           <th className="px-5 py-3 text-center w-48">{t("inventory.table_physical_qty", "الكمية الفعلية (العدّ)")}</th>
                           <th className="px-5 py-3 text-center">{t("inventory.table_variance", "العجز والزيادة")}</th>
-                          <th className="px-5 py-3 text-center w-32">{t("inventory.table_unit_cost", "تكلفة الوحدة (WAC)")}</th>
+                          <th className="px-5 py-3 text-center w-32">{t("inventory.table_unit_cost", "متوسط تكلفة الوحدة")}</th>
                           <th className="px-5 py-3 text-center">{t("inventory.table_total_variance_cost", "إجمالي التكلفة المهدرة")}</th>
                           <th className="px-5 py-3 w-44">{t("inventory.table_reason", "السبب المباشر")}</th>
                           <th className="px-5 py-3"></th>

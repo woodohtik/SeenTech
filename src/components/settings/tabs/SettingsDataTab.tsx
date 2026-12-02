@@ -30,7 +30,7 @@ export default function SettingsDataTab({ isRtl, t, setShowResetConfirm, isDelet
               <div className="p-3 bg-danger text-white rounded-2xl shadow-lg shadow-danger/20">
                 <AlertCircle size={28} />
               </div>
-              <h4 className="text-lg main-640:text-2xl font-black">{t('settings_page.data.critical_zone', 'المنطقة الخطرة (Critical Zone)')}</h4>
+              <h4 className="text-lg main-640:text-2xl font-black">{t('settings_page.data.critical_zone', 'حذف البيانات')}</h4>
             </div>
             <p className={cn("text-sm main-640:text-base text-danger/80 font-bold leading-relaxed max-w-2xl text-center", isRtl ? "main-640:text-right" : "main-640:text-left")}>
               {t('settings_page.data.critical_desc', 'حذف البيانات التجريبية سيمسح جميع السجلات التي تم تمييزها كـ "بيانات اختبار". هذا الإجراء مفيد جداً قبل الانتقال لبيئة التشغيل الفعلية (Go-Live) لتصفير عداد الطلبات والعملاء الوهميين.')}
@@ -62,7 +62,7 @@ export default function SettingsDataTab({ isRtl, t, setShowResetConfirm, isDelet
               <FileText size={28} className="text-success" />
             </div>
             <div className="min-w-0">
-              <p className="font-black text-content">{t('settings_page.data.audit_title', 'سجلات تدقيق العمليات (Audit)')}</p>
+              <p className="font-black text-content">{t('settings_page.data.audit_title', 'سجل العمليات')}</p>
               <p className="text-sm text-content-muted font-bold mt-1">{t('settings_page.data.audit_desc', 'اضغط لفتح وعرض سجلات الموظفين والعمليات الحساسة')}</p>
             </div>
           </button>

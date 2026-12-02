@@ -1792,7 +1792,7 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
         />
       )}
       {/* Main Pane (70% width on Desktop) */}
-      <div className="w-full min-w-0 main-720:w-[70%] flex flex-col gap-4 main-900:gap-5 overflow-x-hidden transition-all duration-300 p-4 main-640:p-6 overflow-y-auto h-auto main-720:h-full flex-1">
+      <div className="w-full min-w-0 main-720:w-[70%] flex flex-col gap-4 main-900:gap-5 overflow-x-hidden transition-all duration-300 p-4 main-640:p-6 pb-24 main-640:pb-24 overflow-y-auto h-auto main-720:h-full flex-1">
         <div className="flex flex-col main-900:flex-row items-stretch main-900:items-center gap-3">
           <IconInput
             ref={searchInputRef}

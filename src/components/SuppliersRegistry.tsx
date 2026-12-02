@@ -212,7 +212,7 @@ export default function SuppliersRegistry({
                       {/* Statement of accounts / Ledger */}
                       <button
                         onClick={() => onSelectLedger(supplier)}
-                        title={t('procurement.statement_of_account', 'كشف الحساب (Ledger)')}
+                        title={t('procurement.statement_of_account', 'كشف الحساب')}
                         className="p-2 bg-surface-muted hover:bg-border text-content border border-border/80 hover:border-border rounded-xl text-sm font-black flex items-center gap-1.5 transition-all cursor-pointer"
                       >
                         <BookOpen size={13} className="text-danger" />
