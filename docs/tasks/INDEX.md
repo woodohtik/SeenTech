@@ -69,7 +69,7 @@
 | `seen-figure-template-thobe-redesign-task.md` | **في الإنتاج** (2 ديسمبر، PR #14) | production | CI 46650335049 أخضر | ثوب احترافي جديد (لوحة 880×1000)، خانة كل مقاس فوق جزئه مع خط القياس، نفس الرسم في «بيانات ورسم» وورقة الطباعة، الجوال بأرقام على الثوب. أسئلة المؤسس الخمسة بافتراضاتها |
 | `seen-splash-pickers-style-groups-google-signup-task.md` | **في الإنتاج** (2 ديسمبر، PR #14؛ postcheck كله true) | production | CI 46717137808 أخضر | شعار سين في شاشة التحميل، «إنشاء عميل» و«إضافة خياط» داخل القائمة، إخفاء مجموعة تفصيل كاملة، التسجيل بقوقل |
 | `seen-full-live-audit-2026-12-02-task.md` | **على staging** (2 ديسمبر)، بانتظار تجربة المؤسس ثم «ادفع». فيها migrations: `20270202000000_legacy_id_not_a_document.sql` و`20270202000001_complete_onboarding.sql` | staging | CI 46784714073 أخضر | فحص حي كامل: عطل يمنع إكمال الإعداد للمحل المسجل في الضريبة، ونتائج الوظائف والتصميم وإمكانية الوصول |
-| `seen-measurements-default-view-fields-style-on-order-task.md` | **قيد التنفيذ** (2 ديسمبر). migration: `20270203000000_hide_advanced_measurements.sql` | staging | — | القالب الافتراضي يشتغل وينعيّن من زر، خيارات التفصيل في الطلب ورابط العميل فقط، لا «مقاسات متقدمة»، «طول الكم» و«وسع الرقبة» |
+| `seen-measurements-default-view-fields-style-on-order-task.md` | **على staging** (2 ديسمبر)، بانتظار تجربة المؤسس ثم «ادفع». migration: `20270203000000_hide_advanced_measurements.sql` | staging | CI 46802308831 أخضر | القالب الافتراضي يشتغل وينعيّن من زر، خيارات التفصيل في الطلب ورابط العميل فقط، لا «مقاسات متقدمة»، «طول الكم» و«وسع الرقبة» |
 | `seen-scalability-task.md` | غير مؤكد | — | — | لا commit يذكره بالاسم. يؤكده المؤسس |
 | `seen-marketing-videos-task.md` | غير مؤكد | — | — | خارج الكود |
 
