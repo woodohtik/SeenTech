@@ -9,7 +9,7 @@ import { PriceDisplay } from '../PriceDisplay';
 import { downloadInvoicePDF } from '../../utils/pdfGenerator';
 import type { Customer, TaxInvoice, Tenant } from '../../types';
 import type { TFunction } from 'i18next';
-import type { InvoiceData } from '../printing/InvoiceReceipt';
+import type { InvoiceData } from '../printing/InvoiceReceipt'; import type { CartOffers } from '../../lib/offers/offersCart';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/POS.tsx. */
 interface PosPaymentSheetProps {
@@ -42,13 +42,15 @@ interface PosPaymentSheetProps {
   paymentMethod: PaymentMethod;
   paidAmount: number;
   calculatedDiscountAmount: number;
+  /** seen-promotional-offers-task.md: the offers on this sale, a line each. */
+  offers?: CartOffers;
   isAutoPrintEnabled: boolean;
   setIsAutoPrintEnabled: React.Dispatch<React.SetStateAction<boolean>>;
   handleCheckout: () => Promise<void>;
   loading: boolean;
 }
 
-export default function PosPaymentSheet({ completedOrder, viewingInvoice, setViewingInvoice, setIsPaymentModalOpen, shouldReduceMotion, isRtl, t, invoiceData, toastError, handleShareWhatsApp, handleAttachInvoicePdf, setCompletedOrder, selectedCustomer, customerUnpaidBalance, isB2B, setIsB2B, setB2bData, setIsB2bModalOpen, b2bData, discountType, setDiscountType, discountValue, setDiscountValue, setPaymentMethod, setPaidAmount, totalAmount, paymentMethod, paidAmount, calculatedDiscountAmount, isAutoPrintEnabled, setIsAutoPrintEnabled, handleCheckout, loading }: PosPaymentSheetProps) {
+export default function PosPaymentSheet({ completedOrder, viewingInvoice, setViewingInvoice, setIsPaymentModalOpen, shouldReduceMotion, isRtl, t, invoiceData, toastError, handleShareWhatsApp, handleAttachInvoicePdf, setCompletedOrder, selectedCustomer, customerUnpaidBalance, isB2B, setIsB2B, setB2bData, setIsB2bModalOpen, b2bData, discountType, setDiscountType, discountValue, setDiscountValue, setPaymentMethod, setPaidAmount, totalAmount, paymentMethod, paidAmount, calculatedDiscountAmount, offers, isAutoPrintEnabled, setIsAutoPrintEnabled, handleCheckout, loading }: PosPaymentSheetProps) {
   return (
     <div className="fixed inset-0 z-[60] flex items-end main-900:items-center justify-center overflow-hidden">
       <motion.div
@@ -152,7 +154,6 @@ export default function PosPaymentSheet({ completedOrder, viewingInvoice, setVie
               <Paperclip size={14} />
               <span>{t('pos.attach_invoice_pdf', 'إرفاق الفاتورة كملف PDF أيضاً')}</span>
             </button>
-    
             <button
               onClick={() => {
                  setCompletedOrder(null);
@@ -342,9 +343,7 @@ export default function PosPaymentSheet({ completedOrder, viewingInvoice, setVie
                   >+</button>
                 </div>
               </div>
-    
             </div>
-    
             <div className="absolute bottom-0 right-0 left-0 p-4 main-720:p-6 bg-surface border-t border-border main-720:static main-720:mt-8 main-720:mb-4 main-720:border-none main-720:p-0">
               <div className="hidden main-720:block">
                 <div className="flex justify-between items-center mb-2 px-1 text-content-muted">
@@ -357,6 +356,7 @@ export default function PosPaymentSheet({ completedOrder, viewingInvoice, setVie
                     <span>-<PriceDisplay amount={calculatedDiscountAmount} /></span>
                   </div>
                 )}
+                {offers?.applied.map((a) => <div key={a.id} className="flex justify-between items-center gap-2 mb-2 px-1 text-success font-bold"><span className="min-w-0 truncate">{t('offers_ui.applied', { name: a.name })}</span><span className="shrink-0">-<PriceDisplay amount={a.amount} /></span></div>)}
                 <div className="flex justify-between items-center bg-surface-muted p-4 rounded-2xl border border-border mb-4">
                   <span className="font-bold text-content">{t('pos.net_amount')}</span>
                   <span className="font-black text-2xl text-brand"><PriceDisplay amount={totalAmount} /></span>

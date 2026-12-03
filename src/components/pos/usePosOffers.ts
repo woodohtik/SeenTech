@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useCartOffers } from '../../hooks/useCartOffers';
 import { posOfferLines } from '../../lib/offers/offersCart';
+import { offersFromSnapshot, type InvoiceOffer } from '../../lib/offers/invoiceOffers';
 
 type CartLine = { type?: string; itemId?: string; price?: unknown; quantity?: unknown; garmentType?: string | null };
 type CatalogItem = { id: string; category_key?: string | null; is_service?: boolean | null };
@@ -22,5 +23,8 @@ export function usePosOffers<T extends CartLine>(
   const pricedCart = useMemo(() => cart.map((c, i) => ({ ...c, offerDiscount: offers.lineDiscounts[i] || 0 })), [cart, offers]);
   const differs = (saleResult: { offer_discount?: unknown } | null | undefined) =>
     !!saleResult && saleResult.offer_discount != null && Math.abs(Number(saleResult.offer_discount) - offers.total) > 0.005;
-  return { offers, toggle, excluded, pricedCart, differs };
+  /** The receipt's offers: the server's when the sale reached it, else the ones shown (offline). */
+  const receiptOffers = (saleResult: { applied_offers?: unknown } | null | undefined): InvoiceOffer[] =>
+    saleResult && saleResult.applied_offers !== undefined ? offersFromSnapshot(saleResult.applied_offers) : offersFromSnapshot(offers.applied);
+  return { offers, toggle, excluded, pricedCart, differs, receiptOffers };
 }

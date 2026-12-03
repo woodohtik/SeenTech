@@ -9,7 +9,6 @@ export interface Styles {
   latitude?: string | number;
   longitude?: string | number;
 }
-
 export interface TaxSettings {
   enabled: boolean;
   trn: string;
@@ -17,7 +16,6 @@ export interface TaxSettings {
   vatRate: number;
   tailoringTaxType?: 'inclusive' | 'exclusive' | 'exempt';
 }
-
 export interface Tenant {
   id: string;
   customerId?: string;
@@ -133,6 +131,7 @@ export interface ShiftTotals {
   totalSales: number;
   grossSales: number;
   discounts: number;
+  offerDiscounts?: number; // the promotional offers' discounts, apart from `discounts` (seen-promotional-offers-task.md); absent before them
   // Optional: absent on shifts closed before this field existed -- ZReport
   // must treat a missing value as "unknown", not silently show 0.
   orderCount?: number;
@@ -583,6 +582,7 @@ export interface TaxInvoice {
   branchName?: string;
   /** The underlying order's tracking_token (orders table) -- for building a /track/:token WhatsApp link. */
   trackingToken?: string;
+  offers?: { name: string; amount: number; licenseNo?: string | null }[]; // the order's promotional offers, from its snapshot (seen-promotional-offers-task.md)
 }
 
 export interface CreditNote {

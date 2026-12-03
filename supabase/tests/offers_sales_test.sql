@@ -4,7 +4,7 @@
 -- an edit from the snapshot after the offer is deleted, and the POS.
 --   Here:  npx tsx scripts/db/pgtap-linked.ts supabase/tests/offers_sales_test.sql
 BEGIN;
-SELECT plan(18);
+SELECT plan(21);
 
 SET session_replication_role = replica;
 INSERT INTO public.tenants (id, name, owner_email, phone, status, is_test, vertical, vat_number, is_tax_enabled, default_tax_rate, tax_settings) VALUES
@@ -104,7 +104,22 @@ SELECT is((public.create_pos_sale('9d300000-0000-4000-8000-000000000021'::uuid,
 SELECT is((SELECT count(*) FROM public.orders WHERE id = '9d300000-0000-4000-8000-000000000021'), 1::bigint, 'and no second sale');
 SELECT is((SELECT uses || '|' || total FROM public.app_offer_usage() WHERE offer_id = '0d300000-0000-4000-8000-000000000002'), '1|100.00',
   'the settings screen''s count: the POS offer used once, 100 off');
+-- Phase 8: what the ZATCA XML sends (zatca_stamp_document: each line's
+-- line_net and line_tax) adds up to the header for every order with an offer.
+SELECT is((SELECT count(*) FROM public.orders o
+  WHERE o.tenant_id = 'ad300000-0000-4000-8000-000000000001' AND o.offer_discount_amount > 0
+    AND ((SELECT sum(line_net) FROM public.order_items WHERE order_id = o.id) <> o.total_amount - o.tax_amount
+      OR (SELECT sum(line_tax) FROM public.order_items WHERE order_id = o.id) <> o.tax_amount)), 0::bigint,
+  'ZATCA: the lines'' net and VAT add up to the header on every order with an offer');
+
+-- Phase 8: the shift's close keeps the offers' discounts apart from the manual
+-- discount, and the gross sales include them.
+SELECT is((SELECT (public.close_shift('9d300000-0000-4000-8000-0000000000c1'::uuid, '5d300000-0000-4000-8000-000000000001'::uuid, 0)->'totals'->>'offerDiscounts')::numeric
+  = (SELECT sum(offer_discount_amount) FROM public.orders WHERE shift_id = '5d300000-0000-4000-8000-000000000001' AND status <> 'cancelled')), true,
+  'the Z report: «خصومات العروض» is the shift''s orders'' offer discounts');
 RESET ROLE;
+SELECT is((SELECT ((totals->>'grossSales')::numeric = (totals->>'totalSales')::numeric + (totals->>'discounts')::numeric + (totals->>'offerDiscounts')::numeric)
+  FROM public.shifts WHERE id = '5d300000-0000-4000-8000-000000000001'), true, 'and gross sales = sales + manual discounts + offer discounts');
 
 SELECT * FROM finish();
 ROLLBACK;

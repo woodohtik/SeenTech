@@ -222,9 +222,11 @@ export function paperSizeFromLayout(input: { isB2B: boolean; printerSize: string
 export interface AllocatedLine {
   /** Before VAT, before the discount. */
   base: number;
+  /** This line's share of the promotional offers, before VAT (seen-promotional-offers-task.md); 0 without. */
+  offerShare: number;
   /** This line's share of the invoice discount. */
   discountShare: number;
-  /** Before VAT, after the discount. */
+  /** Before VAT, after the offers and the discount. */
   taxable: number;
   vat: number;
   /** taxable + vat. */
@@ -244,25 +246,29 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
  * rounding goes to the last taxed line, so the lines add up to `vatAmount`.
  */
 export function allocateInvoiceLines(
-  items: ReadonlyArray<{ unitPrice: number; quantity: number; taxType: ProductTaxType }>,
+  items: ReadonlyArray<{ unitPrice: number; quantity: number; taxType: ProductTaxType; offerDiscount?: number }>,
   totals: { subtotal: number; discount: number; vatAmount: number },
   vatRate: number,
 ): AllocatedLine[] {
+  // seen-promotional-offers-task.md: a line's offer share is its own (stored
+  // with the line, in its price's terms), not spread; the invoice discount is
+  // spread over what the lines come to after their offers.
   const raw = items.map((item) => {
     const { basePrice } = calculateItemTax(item.unitPrice, item.taxType, vatRate, item.quantity);
-    return { base: basePrice, exempt: item.taxType === 'exempt' };
+    const after = lineAfterOffer(item, vatRate);
+    return { base: basePrice, offer: round2(basePrice - after), afterOffer: after, exempt: item.taxType === 'exempt' };
   });
-  const baseSum = raw.reduce((s, l) => s + l.base, 0);
+  const baseSum = raw.reduce((s, l) => s + l.afterOffer, 0);
   const discount = Math.max(0, totals.discount || 0);
   let discountLeft = round2(discount);
   const lines: AllocatedLine[] = raw.map((l, i) => {
     const isLast = i === raw.length - 1;
-    const share = isLast ? discountLeft : round2(baseSum > 0 ? (discount * l.base) / baseSum : 0);
+    const share = isLast ? discountLeft : round2(baseSum > 0 ? (discount * l.afterOffer) / baseSum : 0);
     discountLeft = round2(discountLeft - share);
-    const taxable = round2(l.base - share);
+    const taxable = round2(l.afterOffer - share);
     const rate = l.exempt ? 0 : vatRate;
     const vat = round2(taxable * rate);
-    return { base: round2(l.base), discountShare: share, taxable, vat, total: round2(taxable + vat), vatRate: rate };
+    return { base: round2(l.base), offerShare: l.offer, discountShare: share, taxable, vat, total: round2(taxable + vat), vatRate: rate };
   });
   // Rounding: the lines' VAT must add up to the invoice's.
   const vatSum = round2(lines.reduce((s, l) => s + l.vat, 0));
@@ -275,6 +281,39 @@ export function allocateInvoiceLines(
     }
   }
   return lines;
+}
+
+/** A line before VAT after its offer share (the share is in the price's terms, as stored). */
+function lineAfterOffer(item: { unitPrice: number; quantity: number; taxType: ProductTaxType; offerDiscount?: number }, vatRate: number): number {
+  const offer = Math.max(0, Number(item.offerDiscount) || 0);
+  if (!offer) return calculateItemTax(item.unitPrice, item.taxType, vatRate, item.quantity).basePrice;
+  return calculateItemTax(round2(item.unitPrice * item.quantity) - offer, item.taxType, vatRate, 1).basePrice;
+}
+
+/**
+ * An invoice's totals worked out from its lines alone, for a print given no
+ * totals (moved here from SimplifiedTaxInvoice and TaxInvoice, which had the
+ * same copy): each line by its own tax type (calculateItemTax, never an
+ * assumed 'inclusive'), after its offer share when it has one.
+ */
+export function totalsFromLines(
+  items: ReadonlyArray<{ unitPrice: number; quantity: number; taxType?: ProductTaxType; offerDiscount?: number }>,
+  fallbackTaxType: ProductTaxType,
+  vatRate: number,
+): { subtotal: number; discount: number; taxableAmount: number; vatAmount: number; grandTotal: number } {
+  let grandTotal = 0;
+  let vatAmount = 0;
+  let subtotal = 0;
+  items.forEach((item) => {
+    const offer = Math.max(0, Number(item.offerDiscount) || 0);
+    const { basePrice, taxAmount, finalPrice } = offer
+      ? calculateItemTax(round2(item.unitPrice * item.quantity) - offer, item.taxType || fallbackTaxType, vatRate, 1)
+      : calculateItemTax(item.unitPrice, item.taxType || fallbackTaxType, vatRate, item.quantity);
+    grandTotal += finalPrice;
+    vatAmount += taxAmount;
+    subtotal += basePrice;
+  });
+  return { subtotal, discount: 0, taxableAmount: subtotal, vatAmount, grandTotal };
 }
 
 /** Tests only. */

@@ -6,7 +6,7 @@ import { measurementText, unitLabelKey } from '../utils/measurementUnits';
 import { supabase } from '../lib/supabase/client';
 import { handleError, OperationType, getFriendlyErrorMessage } from '../lib/appErrors';
 import { Order } from '../types';
-import { cn } from '../lib/utils';
+import { cn } from '../lib/utils'; import { offersFromSnapshot } from '../lib/offers/invoiceOffers';
 import { decodeOrderB2BNotes } from '../utils/b2bHelper';
 import { computePaidRemaining } from '../utils/cartTotals';
 import { decodeOrderRow } from '../utils/orderHistoryHelper';
@@ -242,7 +242,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
               name: row.name,
               garmentType: row.garment_type,
               quantity: Number(row.quantity),
-              price: Number(row.price),
+              price: Number(row.price), offerDiscount: Number(row.offer_discount) || undefined,
             });
           }
         }
@@ -312,7 +312,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
           b2bTRN: b2bMeta.b2bTRN,
           notes: b2bMeta.originalNotes || decoded.notes,
           qrCode: decoded.qr_code || decoded.qrCode,
-          items: itemsByOrderId[d.id] || [],
+          items: itemsByOrderId[d.id] || [], offers: offersFromSnapshot(d.applied_offers),
           history: decoded.history || [],
           createdAt: decoded.created_at || decoded.createdAt,
           updatedAt: decoded.updated_at || decoded.updatedAt
@@ -525,7 +525,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                 name: item.type === 'custom' ? item.garmentType || t('orders.custom_thobe', 'تفصيل ثوب') : item.name || t('orders.ready_made', 'صنف جاهز'),
                 quantity: Number(item.quantity || 0),
                 unitPrice: Number(item.price || item.unitPrice || 0),
-                taxType: item.taxType,
+                taxType: item.taxType, offerDiscount: item.offerDiscount,
                 // The line's measurements as on the first print (the order line's
                 // snapshot); shown when the shop's layout prints measurements.
                 measurements: item.type === 'custom' && item.measurements
@@ -584,7 +584,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                         name: selectedOrder.b2bCompanyName || selectedOrder.customerName,
                         vatNumber: selectedOrder.b2bTRN
                       }}
-                      items={formattedItems}
+                      items={formattedItems} offers={(selectedOrder as any).offers}
                       totals={totals}
                       qrCodeBase64={qrCodeBase64}
                       hidePrintButton={true}
@@ -602,7 +602,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                       }
                       seller={sellerInfo}
                       customerName={selectedOrder.customerName || t('tax_invoices.walk_in_customer', 'عميل نقدي / Guest Customer')}
-                      items={formattedItems}
+                      items={formattedItems} offers={(selectedOrder as any).offers}
                       totals={totals}
                       qrCodeBase64={qrCodeBase64}
                       hidePrintButton={true}

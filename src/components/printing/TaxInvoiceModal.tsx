@@ -183,6 +183,7 @@ export function TaxInvoiceDocument({ order, tenant, onClose }: TaxInvoiceModalPr
     // seen-verticals-readiness-task.md); empty for men's tailoring, whose
     // options have their own columns. The invoice is printed in Arabic.
     specs: lineSpecsText(item.attributes, orderItemFields, 'ar') || undefined,
+    offerDiscount: Number(item.offerDiscount) || undefined,
   }));
 
   const sellerInfo = {
@@ -284,6 +285,7 @@ export function TaxInvoiceDocument({ order, tenant, onClose }: TaxInvoiceModalPr
               seller={sellerInfo}
               buyer={buyerInfo}
               items={formattedItems}
+              offers={order.offers}
               totals={totals}
               qrCodeBase64={qrCodeBase64}
               orderId={order.orderId || order.id}
@@ -299,6 +301,7 @@ export function TaxInvoiceDocument({ order, tenant, onClose }: TaxInvoiceModalPr
               seller={sellerInfo}
               customerName={buyerInfo.name}
               items={formattedItems}
+              offers={order.offers}
               totals={{
                 ...totals,
                 paidAmount: order.paidAmount,

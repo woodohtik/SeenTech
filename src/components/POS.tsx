@@ -1563,10 +1563,9 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
          invoiceNumber,
          invoiceType,
          paymentMethod: paymentMethod,
-         total: finalTotal,
-         subTotal: finalSubtotal,
+         total: finalTotal, subTotal: finalSubtotal,
          taxAmount: finalTaxAmount,
-         discountAmount: finalDiscountAmount,
+         discountAmount: finalDiscountAmount, offers: posOffers.receiptOffers(queuedOffline ? null : saleResult),
          // Was absent entirely -- the printed receipt (invoiceData below)
          // had no way to know this sale was a partial payment, so it always
          // showed the full grand total as "paid" with nothing remaining,
@@ -1576,9 +1575,9 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
          customerName,
          customerPhone: selectedCustomer?.phone,
          customerVat: b2bTRN,
-         items: cart.map(item => ({
+         items: posOffers.pricedCart.map(item => ({
            name: item.name || item.garmentType || 'منتج مخصص',
-           quantity: item.quantity,
+           quantity: item.quantity, offerDiscount: item.offerDiscount,
            // «2.5 م × السعر» for a line sold by length (Phase 5).
            quantityUnit: (item as any).isLength ? t('pos.unit_meter_short', 'م') : undefined,
            price: item.price,
@@ -2025,7 +2024,7 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
             totalAmount={totalAmount}
             paymentMethod={paymentMethod}
             paidAmount={paidAmount}
-            calculatedDiscountAmount={calculatedDiscountAmount}
+            calculatedDiscountAmount={calculatedDiscountAmount} offers={posOffers.offers}
             isAutoPrintEnabled={isAutoPrintEnabled}
             setIsAutoPrintEnabled={setIsAutoPrintEnabled}
             handleCheckout={handleCheckout}

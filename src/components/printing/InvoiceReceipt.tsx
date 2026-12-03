@@ -11,6 +11,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { computePaidRemaining } from '../../utils/cartTotals';
 import type { ProductTaxType } from '../../types';
 import { normalizeInvoiceLayout, useInvoiceLayout, type InvoiceLayoutState } from '../../lib/invoiceLayout';
+import type { InvoiceOffer } from '../../lib/offers/invoiceOffers';
 
 export type PrintSize = '58mm' | '80mm' | 'A5' | 'A4';
 
@@ -43,7 +44,11 @@ export interface InvoiceData {
     specs?: string;
     /** The quantity's unit for a line sold by length, e.g. «م» (Phase 5). */
     quantityUnit?: string;
+    /** This line's offer share, in its price's terms (seen-promotional-offers-task.md). */
+    offerDiscount?: number;
   }>;
+  /** The sale's promotional offers, printed in the totals. */
+  offers?: InvoiceOffer[];
   subtotal: number;
   vatAmount: number;
   discountAmount?: number;
@@ -167,6 +172,7 @@ export const ThermalInvoice = ({
     measurements: item.measurements,
     specs: item.specs,
     quantityUnit: item.quantityUnit,
+    offerDiscount: item.offerDiscount,
   }));
 
   const payLabels = formatPaymentMethodLabels(data.paymentMethod);
@@ -182,6 +188,7 @@ export const ThermalInvoice = ({
       seller={sellerInfo}
       customerName={data.customer?.name || 'عميل نقدي / Guest Customer'}
       items={formattedItems}
+      offers={data.offers}
       totals={totals}
       qrCodeBase64={data.qrValue}
       hidePrintButton={true}
@@ -245,6 +252,7 @@ export const StandardInvoice = ({
     measurements: item.measurements,
     specs: item.specs,
     quantityUnit: item.quantityUnit,
+    offerDiscount: item.offerDiscount,
   }));
 
   const payLabels = formatPaymentMethodLabels(data.paymentMethod);
@@ -263,6 +271,7 @@ export const StandardInvoice = ({
         vatNumber: data.customer?.vatNumber || '',
       }}
       items={formattedItems}
+      offers={data.offers}
       totals={totals}
       qrCodeBase64={data.qrValue}
       hidePrintButton={true}
