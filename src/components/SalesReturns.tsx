@@ -6,10 +6,8 @@ import {
   CheckCircle2, 
   AlertTriangle, 
   User, 
-  Calendar, 
   CreditCard, 
   ShoppingBag, 
-  Building, 
   ChevronRight, 
   Coins, 
   Landmark, 
@@ -27,6 +25,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { decodeOrderRow } from '../utils/orderHistoryHelper';
 
 import { isRtlLang } from '../lib/direction';
+import { customerDisplayName } from '../utils/fixedNames';
 
 export default function SalesReturns({ tenantId, shiftId }: { tenantId: string, shiftId?: string }) {
   const { t, i18n } = useTranslation();
@@ -299,7 +298,7 @@ export default function SalesReturns({ tenantId, shiftId }: { tenantId: string, 
                   <div className="flex justify-between items-center w-full text-sm text-content-muted">
                     <div className="flex items-center gap-1.5">
                       <User size={12} />
-                      <span className="font-bold text-content-muted">{srvOrder.customerName}</span>
+                      <span className="font-bold text-content-muted">{customerDisplayName(srvOrder.customerName, t)}</span>
                     </div>
                     <div className="font-black text-content">
                       <PriceDisplay amount={srvOrder.totalAmount} />

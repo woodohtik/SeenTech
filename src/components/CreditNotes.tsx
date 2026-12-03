@@ -14,9 +14,9 @@ import { useStaff } from '../contexts/StaffContext';
 import { useToast } from '../contexts/ToastContext';
 import { useTranslation } from 'react-i18next';
 import DateTimeDisplay from './DateTimeDisplay';
-
 import { isRtlLang } from '../lib/direction';
 import { taxRatePercent } from '../shared/taxRate';
+import { customerDisplayName } from '../utils/fixedNames';
 
 // seen-ai-assistant-zatca-cr-task.md, ZATCA #1 -- 'not_applicable' (no
 // production CSID yet, true for every tenant today) renders as neutral/
@@ -289,7 +289,7 @@ export default function CreditNotes({ tenantId }: { tenantId: string }) {
                     >
                       <div>
                         <p className="font-mono font-bold text-sm text-content">{inv.invoiceNumber}</p>
-                        <p className="text-sm text-content-muted">{inv.customerName}</p>
+                        <p className="text-sm text-content-muted">{customerDisplayName(inv.customerName, t)}</p>
                       </div>
                       <span className="font-black text-brand text-sm"><PriceDisplay amount={inv.totalAmount} /></span>
                     </button>

@@ -1,30 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Shield, 
-  Check, 
-  X, 
-  Search, 
-  Save, 
-  RotateCcw, 
-  CheckSquare, 
-  Square, 
-  Info, 
-  AlertCircle,
-  Plus,
-  Edit2,
-  Trash2,
-  Users,
-  Monitor,
-  ShoppingBag,
-  FileText,
-  Boxes,
-  Truck,
-  Settings,
-  Sparkles,
-  Zap,
-  Lock
-} from 'lucide-react';
+import { Shield, Check, X, Search, Save, RotateCcw, CheckSquare, Square, Info, AlertCircle, Plus, Edit2, Trash2, Users, Monitor, ShoppingBag, FileText, Boxes, Truck, Settings, Sparkles, Zap, Lock } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { IconInput } from './ui/IconInput';
 import { Role, PermissionKey, PermissionsMap } from '../types';
@@ -34,6 +10,7 @@ import { cn } from '../lib/utils';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../contexts/ConfirmContext';
 import { useTranslation } from 'react-i18next';
+import { roleDisplayName } from '../utils/roleName';
 import { useDirection } from '../lib/direction';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -310,9 +287,9 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
       }
 
       if (isSuperAdmin) {
-        success(t('permissions.saved_global_title'), t('permissions.saved_global_desc', { role: selectedRole.name }));
+        success(t('permissions.saved_global_title'), t('permissions.saved_global_desc', { role: roleDisplayName(selectedRole, t) }));
       } else {
-        success(t('permissions.saved_tenant_title'), t('permissions.saved_tenant_desc', { role: selectedRole.name }));
+        success(t('permissions.saved_tenant_title'), t('permissions.saved_tenant_desc', { role: roleDisplayName(selectedRole, t) }));
       }
 
       if (onPermissionsSaved) onPermissionsSaved();
@@ -561,7 +538,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
 
                           <div className="text-right overflow-hidden">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-sm font-black text-content truncate">{role.name}</span>
+                              <span className="text-sm font-black text-content truncate">{roleDisplayName(role, t)}</span>
                               {isOwner && (
                                 <span className="text-sm bg-[var(--seen-warning-bg)] text-warning px-2 py-0.5 rounded-full font-bold">
                                   {t('permissions.badge_full_access')}
@@ -625,7 +602,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
               <div className="flex flex-col main-720:flex-row justify-between items-start main-720:items-center gap-4 pb-6 border-b border-border">
                 <div>
                   <h3 className="text-xl font-black text-content flex items-center gap-2">
-                    {t('permissions.edit_permissions_for')} <span className="text-brand">{selectedRole.name}</span>
+                    {t('permissions.edit_permissions_for')} <span className="text-brand">{roleDisplayName(selectedRole, t)}</span>
                   </h3>
                   <p className="text-sm text-content-muted font-bold mt-1">
                     {selectedRole.description}
@@ -673,8 +650,8 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                     <button
                       type="button"
                       onClick={() => {
-                        setNewRoleName(t('permissions.suggested_custom_role_name', { role: selectedRole.name }));
-                        setNewRoleDesc(t('permissions.suggested_custom_role_desc', { role: selectedRole.name }));
+                        setNewRoleName(t('permissions.suggested_custom_role_name', { role: roleDisplayName(selectedRole, t) }));
+                        setNewRoleDesc(t('permissions.suggested_custom_role_desc', { role: roleDisplayName(selectedRole, t) }));
                         setShowCreateRoleModal(true);
                       }}
                       className="px-4 py-2 bg-brand text-white font-black text-sm rounded-xl shadow-sm hover:bg-brand/90 transition-all flex items-center gap-1.5 cursor-pointer"
@@ -821,7 +798,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                 <div className="sticky bottom-4 bg-brand/95 backdrop-blur-md text-white p-4 rounded-2xl shadow-xl flex items-center justify-between gap-4 border border-brand/20 animate-bounce-short">
                   <div className="flex items-center gap-2 text-sm font-bold">
                     <Sparkles size={18} />
-                    <span>{t('permissions.unsaved_banner', { role: selectedRole.name })}</span>
+                    <span>{t('permissions.unsaved_banner', { role: roleDisplayName(selectedRole, t) })}</span>
                   </div>
 
                   <div className="flex items-center gap-2">

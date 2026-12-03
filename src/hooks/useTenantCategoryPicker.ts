@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { categoryDisplayLabel } from '../utils/fixedNames';
 import {
   listCategories,
   visibleCategories,
@@ -25,9 +27,11 @@ export function useTenantCategoryPicker(tenantId: string, scope: CategoryScope, 
     enabled: !!tenantId && seed.length > 0,
   });
 
+  // The standard categories in the reader's language (round 3, N2).
+  const { t } = useTranslation();
   const options = useMemo(
-    () => visibleCategories(categories).map((c) => ({ value: c.category_key, label: c.label_ar })),
-    [categories],
+    () => visibleCategories(categories).map((c) => ({ value: c.category_key, label: categoryDisplayLabel(c, t) })),
+    [categories, t],
   );
 
   const [addingNew, setAddingNew] = useState(false);

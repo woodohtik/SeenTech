@@ -372,6 +372,18 @@
       "exporting": "ایکسپورٹ ہو رہا ہے…",
       "request_delete": "دکان کا ڈیٹا حذف کرنے کی درخواست",
       "delete_subject": "دکان کا ڈیٹا حذف کرنے کی درخواست"
+    },
+    "shipped_plan_names": {
+      "free": "مفت پلان",
+      "basic": "بنیادی پلان"
+    },
+    "shipped_plan_features": {
+      "trial_14_days": "14 دن کا ٹرائل",
+      "unlimited_invoices": "لامحدود انوائسز",
+      "no_card": "کارڈ کی ضرورت نہیں",
+      "customers": "گاہکوں کا انتظام",
+      "orders": "آرڈرز کا انتظام",
+      "support": "تکنیکی مدد"
     }
   },
   "branches": {
@@ -3853,7 +3865,7 @@
     "delivery_in_days_other": "ڈیلیوری میں {{count}} دن باقی",
     "ready_for_pickup": "آپ کا آرڈر وصولی کے لیے تیار ہے 🎉",
     "delivery_on": "ترسیل: {{date}}",
-    "remaining_amount": "باقی رقم: {{amount}} ریال",
+    "remaining_amount": "باقی رقم: {{amount}}",
     "call_shop": "دکان کو کال کریں",
     "shop_location": "دکان کا مقام",
     "page_title": "اپنا آرڈر ٹریک کریں"
@@ -6604,5 +6616,28 @@
     "send_request": "درخواست بھیجیں",
     "sending": "بھیجا جا رہا ہے…",
     "submit_failed": "درخواست نہیں بھیجی جا سکی۔"
+  },
+  "notifications": {
+    "sensitive_title": "حساس کارروائی کی اطلاع",
+    "sensitive_message": "ملازم {{staff}} نے ایک حساس کارروائی کی: {{action}}۔ تفصیل: {{info}}",
+    "sensitive_action": {
+      "delete_invoice": "انوائس حذف کی",
+      "manual_price_edit": "قیمت ہاتھ سے بدلی"
+    },
+    "zatca_cert_expiry_title": "زاتکا سرٹیفکیٹ کی میعاد ختم ہونے والی ہے",
+    "zatca_cert_expiry_message": "آپ کی دکان کا زاتکا سرٹیفکیٹ تقریباً {{days}} دن میں ختم ہو جائے گا۔ ای انوائسنگ رکنے سے پہلے اسے زاتکا سے تجدید کریں۔"
+  },
+  "categories": {
+    "standard": {
+      "fabric": "کپڑے",
+      "ready_made": "تیار شدہ",
+      "thread": "دھاگے",
+      "button": "بٹن",
+      "lining": "استر",
+      "accessories": "لوازمات"
+    }
+  },
+  "branches_fixed": {
+    "default_branch": "مرکزی برانچ"
   }
 }

@@ -3856,7 +3856,7 @@
     "delivery_in_days_other": "متبقّي {{count}} يوم للتسليم",
     "ready_for_pickup": "طلبك جاهز للاستلام 🎉",
     "delivery_on": "موعد التسليم: {{date}}",
-    "remaining_amount": "المبلغ المتبقي: {{amount}} ر.س",
+    "remaining_amount": "المبلغ المتبقي: {{amount}}",
     "call_shop": "اتصل بالمحل",
     "shop_location": "موقع المحل",
     "page_title": "تتبّع طلبك"
@@ -6699,5 +6699,28 @@
     "send_request": "إرسال الطلب",
     "sending": "جارٍ الإرسال…",
     "submit_failed": "تعذّر إرسال الطلب."
+  },
+  "notifications": {
+    "sensitive_title": "تنبيه عملية حساسة",
+    "sensitive_message": "الموظف {{staff}} نفّذ عملية حساسة: {{action}}. التفاصيل: {{info}}",
+    "sensitive_action": {
+      "delete_invoice": "حذف فاتورة",
+      "manual_price_edit": "تعديل السعر يدوياً"
+    },
+    "zatca_cert_expiry_title": "شهادة زاتكا تقترب من انتهاء الصلاحية",
+    "zatca_cert_expiry_message": "شهادة زاتكا الخاصة بمتجرك تنتهي خلال {{days}} يوم تقريباً. جدّدها مع زاتكا قبل الانتهاء حتى لا يتوقف إصدار الفواتير الإلكترونية."
+  },
+  "categories": {
+    "standard": {
+      "fabric": "أقمشة",
+      "ready_made": "جاهز",
+      "thread": "خيوط",
+      "button": "أزرار",
+      "lining": "بطانات",
+      "accessories": "إكسسوارات"
+    }
+  },
+  "branches_fixed": {
+    "default_branch": "{{name}}"
   }
 }

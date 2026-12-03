@@ -107,7 +107,7 @@ export function registerCronRoutes(app: express.Express) {
           message: `شهادة زاتكا (CSID) الخاصة بمتجرك ستنتهي خلال ${daysLeft} يوماً تقريباً. تواصل مع زاتكا لتجديدها قبل الانتهاء لتفادي توقف إصدار الفواتير الإلكترونية.`,
           type: 'alert',
           status: 'unread',
-          metadata: { source: 'zatca_cert_expiry', expires_at: row.expires_at, days_left: daysLeft },
+          metadata: { source: 'zatca_cert_expiry', expires_at: row.expires_at, days_left: daysLeft, kind: 'zatca_cert_expiry', params: { days: daysLeft } },
         });
         await supabaseAdmin
           .from('zatca_credentials')

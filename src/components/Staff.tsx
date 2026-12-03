@@ -37,6 +37,8 @@ import DeleteRoleModal from './staff/DeleteRoleModal';
 import RoleFormModal from './staff/RoleFormModal';
 import PinSetModal from './staff/PinSetModal';
 import PinDisableModal from './staff/PinDisableModal';
+import { StaffRoleChip } from './staff/StaffRoleChip';
+import { roleDisplayName } from '../utils/roleName';
 
 interface StaffProps {
   tenantId: string;
@@ -1146,7 +1148,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
             className="w-full rounded-2xl h-12 bg-surface-muted/50 hover:bg-surface-muted/80 border border-border text-sm font-bold text-content shadow-inner shadow-black/5"
             options={[
               { value: 'all', label: t('settings_page.staff.all_roles'), icon: <Shield size={14} className="text-brand" /> },
-              ...roles.map(role => ({ value: role.roleKey, label: role.name, icon: <Shield size={14} className="text-content-muted" /> }))
+              ...roles.map(role => ({ value: role.roleKey, label: roleDisplayName(role, t), icon: <Shield size={14} className="text-content-muted" /> }))
             ]}
           />
 
@@ -1216,9 +1218,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
                           {t('common.test')}
                         </span>
                       )}
-                      <span className="text-sm font-black text-content-muted uppercase bg-surface-muted px-2.5 py-0.5 rounded-full flex items-center gap-1 shrink-0">
-                        {roles.find(r => r.roleKey === member.role)?.name || member.role}
-                      </span>
+                      <StaffRoleChip roles={roles} roleKey={member.role} className="text-sm font-black text-content-muted bg-surface-muted px-2.5 py-0.5 rounded-full flex items-center gap-1 shrink-0" />
                     </div>
 
                     {/* Basic details in a single clean row */}
@@ -1487,7 +1487,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
                             <Shield size={18} />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-black text-content truncate">{role.name}</p>
+                            <p className="text-sm font-black text-content truncate">{roleDisplayName(role, t)}</p>
                             <span className="text-sm font-bold text-content-muted block">
                               {(!role.tenantId || role.tenantId === 'system') ? t('settings_page.staff.permissions.system_template') : t('settings_page.staff.permissions.custom_role')}
                             </span>
@@ -1550,7 +1550,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
                           </div>
                           <div className="min-w-0">
                             <h3 className="text-base main-640:text-xl font-black text-content truncate">
-                              {t('settings_page.staff.permissions.role_permissions', { name: selectedRoleForPermissions.name })}
+                              {t('settings_page.staff.permissions.role_permissions', { name: roleDisplayName(selectedRoleForPermissions, t) })}
                             </h3>
                             <p className="text-sm text-content-muted font-bold mt-0.5 line-clamp-1">{selectedRoleForPermissions.description}</p>
                           </div>
@@ -1609,8 +1609,8 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
                         </div>
                         <button
                           onClick={() => {
-                            setNewRoleName(t('permissions.suggested_custom_role_name', { role: selectedRoleForPermissions.name }));
-                            setNewRoleDesc(t('permissions.suggested_custom_role_desc', { role: selectedRoleForPermissions.name }));
+                            setNewRoleName(t('permissions.suggested_custom_role_name', { role: roleDisplayName(selectedRoleForPermissions, t) }));
+                            setNewRoleDesc(t('permissions.suggested_custom_role_desc', { role: roleDisplayName(selectedRoleForPermissions, t) }));
                             setShowCreateRole(true);
                           }}
                           className="px-3.5 py-1.5 bg-brand text-white font-black text-sm rounded-xl shadow-sm hover:bg-brand/90 transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
@@ -1753,9 +1753,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
                          </div>
                          <div className="min-w-0 flex-1">
                            <p className="text-sm font-bold text-content truncate">{member.name}</p>
-                           <p className="text-sm text-content-muted font-bold uppercase truncate">
-                             {roles.find(r => r.roleKey === member.role)?.name || member.role}
-                           </p>
+                           <StaffRoleChip roles={roles} roleKey={member.role} className="block text-sm text-content-muted font-bold truncate" />
                          </div>
                          {Object.keys(overrides[member.id] || {}).length > 0 && (
                            <span className="bg-[var(--seen-warning-bg)] text-warning border border-warning/20 text-sm px-1.5 py-0.5 rounded-full font-black shrink-0">

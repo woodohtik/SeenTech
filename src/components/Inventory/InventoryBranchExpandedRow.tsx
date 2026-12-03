@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { cn } from "../../lib/utils";
 import type { Branch, InventoryItem } from '../../types';
 import type { TFunction } from 'i18next';
+import { branchDisplayName } from '../../utils/fixedNames';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Inventory/InventoryManager.tsx. */
 interface InventoryBranchExpandedRowProps {
@@ -139,7 +140,7 @@ export default function InventoryBranchExpandedRow({ item, t, branches, getStock
                           </div>
                           <div>
                             <p className="font-black text-content text-sm">
-                              {branch.name}
+                              {branchDisplayName(branch.name, t)}
                             </p>
                             <p className="text-sm font-bold text-content-muted uppercase">
                               {t(

@@ -33,7 +33,6 @@ import DateTimeDisplay from './DateTimeDisplay';
 import { cn, dateText } from '../lib/utils';
 import Header from './Header';
 import TailorStatementReport from './TailorStatementReport';
-import Branding from './Branding';
 import { SmartSelect } from './ui/SmartSelect';
 import { DatePicker } from './ui/DatePicker';
 import { ResponsiveTable } from './ui/ResponsiveTable';
@@ -60,6 +59,7 @@ import { DrillDownData } from './reports/drillDown';
 import { buildTabExport } from './reports/buildTabExport';
 import { ReportTab } from './reports/reportTab';
 import { localDateISO } from '../utils/localDate';
+import { customerDisplayName } from '../utils/fixedNames';
 
 export default function Reports({ tenantId }: { tenantId: string }) {
   const { t, dir, locale } = useDirection();
@@ -928,7 +928,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-black text-content truncate">
-                        {order.customerName} <span className="text-content-muted font-bold">#{order.orderNumber ?? order.id.slice(-6).toUpperCase()}</span>
+                        {customerDisplayName(order.customerName, t)} <span className="text-content-muted font-bold">#{order.orderNumber ?? order.id.slice(-6).toUpperCase()}</span>
                       </p>
                       <p className="text-sm text-content-muted font-bold mt-0.5">
                         <DateTimeDisplay date={order.orderDate} showTime={false} />

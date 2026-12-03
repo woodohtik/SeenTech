@@ -372,6 +372,18 @@
       "exporting": "Exporting…",
       "request_delete": "Ask for the shop's data to be deleted",
       "delete_subject": "Request to delete the shop's data"
+    },
+    "shipped_plan_names": {
+      "free": "Free plan",
+      "basic": "Basic plan"
+    },
+    "shipped_plan_features": {
+      "trial_14_days": "14-day trial",
+      "unlimited_invoices": "Unlimited invoices",
+      "no_card": "No card needed",
+      "customers": "Customer management",
+      "orders": "Order management",
+      "support": "Technical support"
     }
   },
   "branches": {
@@ -3853,7 +3865,7 @@
     "delivery_in_days_other": "{{count}} days until delivery",
     "ready_for_pickup": "Your order is ready for pickup 🎉",
     "delivery_on": "Delivery: {{date}}",
-    "remaining_amount": "Left to pay: {{amount}} SAR",
+    "remaining_amount": "Left to pay: {{amount}}",
     "call_shop": "Call the shop",
     "shop_location": "Shop's location",
     "page_title": "Track your order"
@@ -6604,5 +6616,28 @@
     "send_request": "Send request",
     "sending": "Sending…",
     "submit_failed": "The request could not be sent."
+  },
+  "notifications": {
+    "sensitive_title": "Sensitive operation",
+    "sensitive_message": "{{staff}} carried out a sensitive operation: {{action}}. Details: {{info}}",
+    "sensitive_action": {
+      "delete_invoice": "deleted an invoice",
+      "manual_price_edit": "changed a price by hand"
+    },
+    "zatca_cert_expiry_title": "Your ZATCA certificate expires soon",
+    "zatca_cert_expiry_message": "Your shop's ZATCA certificate expires in about {{days}} days. Renew it with ZATCA before then so e-invoicing does not stop."
+  },
+  "categories": {
+    "standard": {
+      "fabric": "Fabrics",
+      "ready_made": "Ready-made",
+      "thread": "Threads",
+      "button": "Buttons",
+      "lining": "Linings",
+      "accessories": "Accessories"
+    }
+  },
+  "branches_fixed": {
+    "default_branch": "Main branch"
   }
 }

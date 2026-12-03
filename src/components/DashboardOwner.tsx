@@ -73,6 +73,8 @@ import i18n from '../i18n/config';
 import { SUPPORT_EMAIL } from '../constants/support';
 import { explainOr } from '../lib/userFacingError';
 import DrillDownModal from './dashboard/DrillDownModal';
+import { notificationText, notificationRecord } from '../utils/notificationText';
+import { customerDisplayName, branchDisplayName } from '../utils/fixedNames';
 
 interface DashboardProps {
   tenantId: string;
@@ -517,13 +519,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
           for (const item of lowStockItems) {
             const totalQty = item.quantity;
             
-            const title = t('dashboard.inventory_alert_title', { item: item.name });
-            const message = t('dashboard.inventory_alert_message', {
-              item: item.name,
-              qty: totalQty,
-              unit: item.unit || t('inventory.unit_meters'),
-              threshold: item.min_threshold
-            });
+            const notice = notificationRecord('low_stock', { item: item.name, qty: totalQty, unit: item.unit || null, threshold: item.min_threshold }, t, { item_id: item.id, item_name: item.name });
             
             const alreadyAlerted = (existingNotifs || []).some(n => {
               const meta = n.metadata || {};
@@ -535,12 +531,10 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
                 .from('notifications')
                 .insert({
                   tenant_id: tenantId,
-                  title: title,
-                  message: message,
+                  ...notice,
                   type: 'inventory',
                   status: 'unread',
                   created_at: new Date().toISOString(),
-                  metadata: { item_id: item.id, item_name: item.name }
                 });
             }
           }
@@ -984,7 +978,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
               onChange={setSelectedBranchId}
               options={[
                 { value: 'all', label: t('common.all_branches', 'جميع الفروع'), icon: <Store size={16} className="text-brand shrink-0" /> },
-                ...branches.map(b => ({ value: b.id, label: b.name, icon: <Store size={16} className="text-brand shrink-0" /> }))
+                ...branches.map(b => ({ value: b.id, label: branchDisplayName(b.name, t), icon: <Store size={16} className="text-brand shrink-0" /> }))
               ]}
             />
           </div>
@@ -1097,8 +1091,8 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
                                   {notif.type === 'inventory' ? <AlertTriangle size={16} /> : <Bell size={16} />}
                                 </div>
                                 <div className="flex-1">
-                                  <p className="text-sm font-black text-content group-hover:text-brand transition-colors">{notif.title}</p>
-                                  <p className="text-sm text-content-muted mt-0.5 leading-relaxed">{notif.message}</p>
+                                  <p className="text-sm font-black text-content group-hover:text-brand transition-colors">{notificationText(notif, t).title}</p>
+                                  <p className="text-sm text-content-muted mt-0.5 leading-relaxed">{notificationText(notif, t).message}</p>
                                   <p className="text-sm text-content-muted mt-1 font-bold">
                                     {new Date(notif.createdAt).toLocaleTimeString(localeOf(i18n.language), { hour: '2-digit', minute: '2-digit' })}
                                   </p>
@@ -1607,7 +1601,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
                                 {order.customerName.charAt(0)}
                               </div>
                               <div>
-                                <p className="text-sm font-black text-content group-hover:text-brand transition-colors">{order.customerName}</p>
+                                <p className="text-sm font-black text-content group-hover:text-brand transition-colors">{customerDisplayName(order.customerName, t)}</p>
                                 <p className="text-sm text-content-muted font-bold">#{order.id.slice(-6).toUpperCase()}</p>
                               </div>
                             </div>
@@ -1743,14 +1737,14 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
                     </div>
                     <div className="flex-1">
                       <div className="flex justify-between items-start gap-2">
-                        <p className="text-sm font-black text-content">{notif.title}</p>
+                        <p className="text-sm font-black text-content">{notificationText(notif, t).title}</p>
                         {notif.status === 'unread' && (
                           <span className="bg-brand text-white text-sm font-black px-1.5 py-0.5 rounded-full animate-pulse whitespace-nowrap">
                             {t('common.new')}
                           </span>
                         )}
                       </div>
-                      <p className="text-sm text-content-muted mt-1 leading-relaxed">{notif.message}</p>
+                      <p className="text-sm text-content-muted mt-1 leading-relaxed">{notificationText(notif, t).message}</p>
                       <p className="text-sm text-content-muted mt-2 font-bold">
                         {new Date(notif.createdAt).toLocaleDateString(localeOf(i18n.language), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </p>

@@ -285,7 +285,7 @@ export default function SupplierLedger({
 
           <button
             onClick={() => setIsVoucherOpen(true)}
-            className="flex-1 min-w-[140px] main-720:flex-none main-720:w-auto h-10 px-4 py-2 bg-danger hover:bg-danger/90 text-white rounded-xl text-sm font-black shadow-md shadow-danger/10 flex items-center justify-center gap-2 transition-all cursor-pointer"
+            className="flex-1 min-w-[140px] main-720:flex-none main-720:w-auto h-10 px-4 py-2 bg-content hover:bg-content/90 text-white rounded-xl text-sm font-black shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
             <Plus size={16} />
             <span>{t('procurement.issue_payment_voucher', 'إصدار سند صرف (سداد)')}</span>
