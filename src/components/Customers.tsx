@@ -61,7 +61,7 @@ export default function Customers({ tenantId }: CustomersProps) {
   // before voice input.
   const voiceSupported = isSpeechRecognitionSupported();
   const isRtl = isRtlLang(i18n.language);
-  const { error: toastError, success: toastSuccess, warning: toastWarning, handleError } = useToast();
+  const { error: toastError, formError, success: toastSuccess, warning: toastWarning, handleError } = useToast();
   const { confirm } = useConfirm();
   const measurementUnit = useMeasurementUnit(tenantId);
   const fabricEstimateSettings = useFabricEstimateSettings(tenantId);
@@ -429,7 +429,7 @@ export default function Customers({ tenantId }: CustomersProps) {
     const msg = missingFields.length > 0
       ? t('customers.missing_fields_prompt', { fields: missingFields.join(t('common.list_separator')) })
       : t('customers.fill_required_fields');
-    toastError(msg);
+    formError(msg);
 
     setTimeout(() => {
       const errorTarget = document.querySelector('.ring-danger, [aria-invalid="true"]');

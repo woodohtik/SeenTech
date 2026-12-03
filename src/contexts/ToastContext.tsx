@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useDirection } from '../lib/direction';
 
 interface ToastContextType {
-  showToast: (type: ToastType, message: string, description?: string, extra?: { code?: string; details?: string }) => void;
+  showToast: (type: ToastType, message: string, description?: string, extra?: { code?: string; details?: string; form?: boolean }) => void;
   success: (message: string, description?: string) => void;
   /**
    * A text you wrote -- or the error itself (seen-friendly-errors-everywhere-task.md):
@@ -16,6 +16,8 @@ interface ToastContextType {
    * Never pass an error's .message here.
    */
   error: (messageOrError: unknown, description?: string) => void;
+  /** A form's own error («أكمل الحقول...»): it stays until the next save succeeds, then goes (round 4 T1). */
+  formError: (message: string, description?: string) => void;
   /** The error itself, as the person should see it. */
   showError: (err: unknown, context?: UserErrorContext) => void;
   info: (message: string, description?: string) => void;
@@ -44,10 +46,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((prev) => prev.filter((toast) => toast.id !== id));
   }, []);
 
-  const showToast = useCallback((type: ToastType, message: string, description?: string, extra?: { code?: string; details?: string }) => {
+  const showToast = useCallback((type: ToastType, message: string, description?: string, extra?: { code?: string; details?: string; form?: boolean }) => {
     const id = Math.random().toString(36).substring(2, 9);
     // The newest four: errors stay (below), so they must not pile up.
-    setToasts((prev) => [...prev, { id, type, message, description, ...extra }].slice(-4));
+    // Round 4 T1: a success takes away the form errors it answers; other errors stay.
+    setToasts((prev) => [...(type === 'success' ? prev.filter((x) => !x.form) : prev), { id, type, message, description, ...extra }].slice(-4));
     setStackMounted(true);
 
     // T4 (seen-full-live-audit-2026-12-02-task.md): an error stays until it
@@ -67,6 +70,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     if (typeof messageOrError === 'string') showToast('error', messageOrError, description);
     else showError(messageOrError);
   };
+  const formError = (message: string, description?: string) => showToast('error', message, description, { form: true });
   const info = (message: string, description?: string) => showToast('info', message, description);
   const warning = (message: string, description?: string) => showToast('warning', message, description);
 
@@ -109,7 +113,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, [showToast, t]);
 
   return (
-    <ToastContext.Provider value={{ showToast, success, error, showError, info, warning, handleError }}>
+    <ToastContext.Provider value={{ showToast, success, error, formError, showError, info, warning, handleError }}>
       {children}
       {stackMounted && (
         <Suspense fallback={<ToastStaticStack toasts={toasts} onClose={removeToast} dir={dir} />}>

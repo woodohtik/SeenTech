@@ -4,6 +4,7 @@ import { formatSaudiPhone } from '../utils/phoneUtils';
 import { FileText, Download, Printer, ShoppingBag, DollarSign, RotateCcw, CreditCard, Calculator, ArrowRightLeft, MessageCircle, Package } from 'lucide-react';
 import { ZReportWhatsAppModal } from './ZReportWhatsAppModal';
 import { zReportFigures } from './zReportFigures';
+import { SignedAmount } from './SignedAmount';
 import { useInvoiceLayout } from '../lib/invoiceLayout';
 import { cn } from '../lib/utils';
 import { PriceDisplay } from './PriceDisplay';
@@ -39,7 +40,6 @@ export default function ZReport({ data, onClose }: ZReportProps) {
   const { handleError } = useToast();
   const isRtl = isRtlLang(i18n.language);
   const isDaily = 'type' in data && data.type === 'daily';
-  
   const [exportingPdf, setExportingPdf] = useState(false);
   const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
   const [recipientPhone, setRecipientPhone] = useState(localStorage.getItem('last_zreport_whatsapp_phone') || '');
@@ -286,11 +286,11 @@ export default function ZReport({ data, onClose }: ZReportProps) {
             </div>
             <div className="flex justify-between items-center text-xs sm:text-sm text-content font-bold">
               <span>{t('z_report.total_discounts', 'إجمالي الخصومات')}</span>
-              <span className="text-danger">-<PriceDisplay amount={totals.discounts || 0} /></span>
+              <SignedAmount amount={totals.discounts || 0} sign="-" />
             </div>
             <div className="flex justify-between items-center text-xs sm:text-sm text-content font-bold">
               <span>{t('z_report.returns_line')}</span>
-              <span className="text-danger">-<PriceDisplay amount={totals.totalReturns || 0} /></span>
+              <SignedAmount amount={totals.totalReturns || 0} sign="-" />
             </div>
             <div className="pt-2.5 sm:pt-3 border-t border-border flex justify-between items-center text-content font-black text-sm sm:text-lg">
               <span>{t('z_report.net_sales', 'صافي المبيعات (Net)')}</span>

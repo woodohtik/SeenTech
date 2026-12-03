@@ -725,7 +725,7 @@
     "type": "النوع",
     "copied": "تم النسخ",
     "build_number": "رقم النسخة",
-    "trn_placeholder": "15 رقم يبدأ وينتهي بـ 3",
+    "trn_placeholder": "رقم من 15 خانة يبدأ وينتهي بـ 3",
     "show_password": "إظهار كلمة المرور",
     "hide_password": "إخفاء كلمة المرور",
     "quotes": "عروض الأسعار"

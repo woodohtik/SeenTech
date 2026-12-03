@@ -719,7 +719,7 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
                   {...register('taxNumber')}
                   label={t('procurement.tax_number', 'الرقم الضريبي (اختياري)')}
                   startIcon={FileText}
-                  placeholder={t('procurement.tax_number', 'الرقم الضريبي')}
+                  placeholder={t('common.trn_placeholder')}
                   error={errors.taxNumber?.message}
                 />
                 <div>

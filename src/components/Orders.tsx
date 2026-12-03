@@ -90,6 +90,7 @@ import InvoiceViewModal from './orders/InvoiceViewModal';
 import OrderLineTailoring from './orders/OrderLineTailoring';
 import OrderMeasurementsSection from './orders/OrderMeasurementsSection';
 import { applyPayment } from './orders/orderPaymentPatch';
+import { historyUpdaterRole } from './orders/historyUpdaterRole';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -754,9 +755,8 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     if (status === 'delivered') {
       const remaining = Number(order.remainingAmount || 0);
       if (remaining > 0) {
-        toastError(t('orders.cannot_deliver_unpaid'));
-        // Settling it first needs payments.collect.
-        if (!canCollect) return;
+        // Settling it first needs payments.collect; the payment window says why itself (round 4 T3).
+        if (!canCollect) { toastError(t('orders.cannot_deliver_unpaid')); return; }
         setPendingStatusUpdate({ id, status });
         setSelectedOrder(order);
         setIsPaymentModalOpen(true);
@@ -1659,13 +1659,12 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                 {order.history?.slice().reverse().map((h, idx) => {
                   const updater = staff.find(s => s.id === h.updatedByUid);
                   const isOwner = tenant && (tenant.id === h.updatedByUid || tenant.ownerEmail === h.updatedBy);
-                  
                   let updaterName = h.updatedBy;
                   let updaterRole = '';
 
                   if (updater) {
                     updaterName = updater.name;
-                    updaterRole = updater.role === 'tailor' ? tv('common.roles.tailor') : t('orders.employee');
+                    updaterRole = historyUpdaterRole(updater.role, t, tv);
                   } else if (isOwner) {
                     updaterName = tenant.name;
                     updaterRole = t('common.roles.owner');

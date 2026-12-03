@@ -7,9 +7,9 @@ import { handleError, OperationType } from '../lib/appErrors';
 import { Shift, Order, ShiftTotals } from '../types';
 import { cn } from '../lib/utils';
 import { PriceDisplay } from './PriceDisplay';
+import { SignedAmount } from './SignedAmount';
 import ZReport from './ZReport';
 import { useTranslation } from 'react-i18next';
-
 import { isRtlLang } from '../lib/direction';
 import { useToast } from '../contexts/ToastContext';
 import { useStaff } from '../contexts/StaffContext';
@@ -318,19 +318,19 @@ export default function ShiftClosingModal({ shift, tenantId, onClose, onClosed }
               </div>
               <div className="flex justify-between text-sm font-bold text-content-muted">
                 <span>{t('shift_closing.cash_sales')}</span>
-                <span className="text-success">+<PriceDisplay amount={cashLines.cash} /></span>
+                <SignedAmount amount={cashLines.cash} sign="+" />
               </div>
               <div className="flex justify-between text-sm font-bold text-content-muted">
                 <span>{t('shift_closing.cash_returns')}</span>
-                <span className="text-danger">-<PriceDisplay amount={cashLines.cashReturns} /></span>
+                <SignedAmount amount={cashLines.cashReturns} sign="-" />
               </div>
               <div className="flex justify-between text-sm font-bold text-content-muted">
                 <span>{t('shift_closing.cash_deposits')}</span>
-                <span className="text-success">+<PriceDisplay amount={cashLines.deposits} /></span>
+                <SignedAmount amount={cashLines.deposits} sign="+" />
               </div>
               <div className="flex justify-between text-sm font-bold text-content-muted">
                 <span>{t('shift_closing.cash_withdrawals')}</span>
-                <span className="text-danger">-<PriceDisplay amount={cashLines.withdrawals} /></span>
+                <SignedAmount amount={cashLines.withdrawals} sign="-" />
               </div>
               <div className="pt-2 border-t border-border flex justify-between text-sm main-640:text-base font-black text-content">
                 <span>{t('shift_closing.expected_cash')}</span>
