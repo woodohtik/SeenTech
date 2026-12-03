@@ -23,7 +23,7 @@ import { Customer, Styles, Order, ThobeMeasurements } from '../types';
 import { AnimatePresence } from 'motion/react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { customerSchema } from '../lib/validations';
+import { customerSchemaFor } from '../lib/validations';
 import PageSkeleton from "./PageSkeleton";
 import Header from './Header';
 import { isSpeechRecognitionSupported } from '../hooks/useSpeechRecognition';
@@ -153,7 +153,7 @@ export default function Customers({ tenantId }: CustomersProps) {
   const canExport = hasPermission('reports.export');
 
   const { register, handleSubmit, reset, setValue, getValues, watch, control, formState: { errors, isSubmitting } } = useForm({
-    resolver: zodResolver(customerSchema),
+    resolver: zodResolver(customerSchemaFor(editingCustomer?.phone)), // re-read every render: a saved number left as is keeps passing
     defaultValues: {
       name: '',
       phone: '',

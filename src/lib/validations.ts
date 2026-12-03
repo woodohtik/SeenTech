@@ -9,19 +9,27 @@ const phoneRegex = /^(\+?\d{1,3}[- ]?)?\d{8,12}$/;
 
 const t = (key: string, options?: any) => i18n.t(key, options) as string;
 
-const phoneField = z.string().transform((val) => formatSaudiPhone(val)).pipe(
-  z.string().regex(phoneRegex, t('validation.phone_format'))
-);
-
 /**
- * A supplier's phone (seen-live-audit-round2-2026-12-02-task.md, M9): a Saudi
- * number (mobile 5..., landline 1...), or a foreign one with its country code.
- * A bare number that is neither («2345670501») was accepted. Customers keep
- * phoneField: some saved numbers would fail a stricter rule on every edit.
+ * A new or changed phone (seen-live-audit-round2-2026-12-02-task.md, M9, and
+ * the founder's decision of 3 Dec 2026 for customers): a Saudi number (mobile
+ * 5..., landline 1...), or a foreign one with its country code. A bare number
+ * that is neither («2345670501») was accepted.
  */
-const supplierPhoneField = z.string().transform((val) => formatSaudiPhone(val)).pipe(
-  z.string().regex(/^(\+966[15]\d{8}|\+(?!966)\d{8,14})$/, t('validation.phone_format'))
+const strictPhoneRegex = /^(\+966[15]\d{8}|\+(?!966)\d{8,14})$/;
+const strictPhoneField = z.string().transform((val) => formatSaudiPhone(val)).pipe(
+  z.string().regex(strictPhoneRegex, t('validation.phone_format'))
 );
+const supplierPhoneField = strictPhoneField;
+
+/** A customer being edited: a saved number the staff did not change keeps the old, looser rule, so an unrelated edit is never blocked. */
+export function customerSchemaFor(savedPhone?: string | null) {
+  const saved = formatSaudiPhone(savedPhone);
+  return customerSchema.extend({
+    phone: z.string().transform((val) => formatSaudiPhone(val)).pipe(
+      z.string().refine((val) => (saved && val === saved ? phoneRegex : strictPhoneRegex).test(val), t('validation.phone_format'))
+    ),
+  });
+}
 
 const numericMeasurementShape = Object.fromEntries(
   [
@@ -34,7 +42,7 @@ const numericMeasurementShape = Object.fromEntries(
 
 export const customerSchema = z.object({
   name: z.string().min(2, t('validation.min_length', { count: 2 })).max(100, t('validation.max_length', { count: 100 })),
-  phone: phoneField,
+  phone: strictPhoneField,
   // .nullable() on all four of these: Supabase returns SQL NULL as JS
   // `null`, not `undefined`, and `.optional()` alone only ever accepted
   // `undefined` -- a NULL email/companyName/trn/notes (the normal case for
