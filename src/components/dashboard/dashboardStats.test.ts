@@ -57,7 +57,7 @@ function legacy(timeframe: Timeframe, customStartDate: string, customEndDate: st
   const prevO = allOrders.filter((o) => inV(new Date(o.orderDate || ''))).length;
   const curP = allOrders.filter((o) => !['delivered', 'ready'].includes(o.status)).filter((o) => inC(new Date(o.orderDate || ''))).length;
   const prevP = allOrders.filter((o) => !['delivered', 'ready'].includes(o.status)).filter((o) => inV(new Date(o.orderDate || ''))).length;
-  const g = (c: number, p: number) => (p > 0 ? Number((((c - p) / p) * 100).toFixed(1)) : c > 0 ? 100 : 0);
+  const g = (c: number, p: number) => (p > 0 ? Number((((c - p) / p) * 100).toFixed(1)) : c > 0 ? null : 0); // round 4 M8: «new», not +100%
   const filteredOrders = timeframe === 'all' ? allOrders : allOrders.filter((o) => inP(new Date(o.orderDate || '')));
   const lowStock = allInventory.filter((item) => branchInventory.filter((bi) => bi.itemId === item.id).reduce((s, bi) => s + bi.quantity, 0) <= item.minThreshold).length;
   const receivables = filteredOrders.reduce((a, o) => a + (o.remainingAmount || 0), 0);

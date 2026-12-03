@@ -1,0 +1,62 @@
+// @vitest-environment jsdom
+/**
+ * seen-live-audit-round4-2026-12-03-task.md:
+ * - M4: turning a quote into an order asks for the delivery date and the
+ *   payment method (the order was due at the moment of conversion, the
+ *   deposit always cash).
+ * - M5 (founder question 2, default): a customer who approves in the shop is
+ *   recorded by the staff member, without a WhatsApp link.
+ */
+import React from 'react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const rpc = vi.fn(async () => ({ data: { order: {}, deposit_skipped: false }, error: null }));
+const updates: Record<string, unknown>[] = [];
+const chain: Record<string, unknown> = {};
+chain.update = (v: Record<string, unknown>) => { updates.push(v); return chain; };
+chain.eq = () => chain; chain.select = () => chain;
+chain.single = async () => ({ data: { ...updates[updates.length - 1], id: 'q1' }, error: null });
+vi.mock('../../lib/supabase/client', () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...(a as [])), from: () => chain } }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'ar' } }) }));
+vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('../../contexts/ToastContext', () => ({ useToast: () => ({ success: vi.fn(), warning: vi.fn(), handleError: vi.fn() }) }));
+vi.mock('../../contexts/StaffContext', () => ({ useStaff: () => ({ currentStaff: { id: 's1', name: 'سالم' } }) }));
+
+import { ApproveInShop, QuoteConvertBox } from './QuoteNextSteps';
+
+afterEach(() => { cleanup(); rpc.mockClear(); updates.length = 0; });
+
+const row = { id: 'q1', deposit_percent: 30 } as any;
+
+describe('turning an approved quote into an order', () => {
+  it('sends the delivery date and the payment method chosen', async () => {
+    render(<QuoteConvertBox row={row} chosenTotal={400} onConverted={() => {}} />);
+    fireEvent.change(screen.getByLabelText('quotes.delivery_date'), { target: { value: '2026-12-20' } });
+    fireEvent.click(screen.getByRole('button', { name: 'common.payment_methods.bank_transfer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'quotes.convert' }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1));
+    const args = (rpc.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
+    expect(args.p_payment_method).toBe('bank_transfer');
+    expect(String(args.p_delivery_date)).toContain('2026-12-20');
+    expect(args.p_paid).toBe(120);
+  });
+
+  it('suggests a delivery date a week ahead, not today', () => {
+    render(<QuoteConvertBox row={row} chosenTotal={400} onConverted={() => {}} />);
+    const value = (screen.getByLabelText('quotes.delivery_date') as HTMLInputElement).value;
+    expect(value > new Date().toISOString().slice(0, 10)).toBe(true);
+  });
+});
+
+describe('the customer approves in the shop', () => {
+  it('records the approval with the staff member\'s name', async () => {
+    const onApproved = vi.fn();
+    render(<ApproveInShop quoteId="q1" options={[]} onApproved={onApproved} />);
+    fireEvent.click(screen.getByRole('button', { name: 'quotes.approve_in_shop' }));
+    await waitFor(() => expect(onApproved).toHaveBeenCalled());
+    expect(updates[0].status).toBe('approved');
+    expect(updates[0].chosen_option).toBeNull();
+    expect(String(updates[0].responded_name)).toContain('سالم');
+  });
+});

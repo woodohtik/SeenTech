@@ -89,6 +89,7 @@ import OrderSummaryFallback from './orders/OrderSummaryFallback';
 import InvoiceViewModal from './orders/InvoiceViewModal';
 import OrderLineTailoring from './orders/OrderLineTailoring';
 import OrderMeasurementsSection from './orders/OrderMeasurementsSection';
+import { applyPayment } from './orders/orderPaymentPatch';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -1357,11 +1358,10 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         // now (P4, OPERATIONS-08: orders_sync_invoice_paid).
 
         // Realtime local update -- only reached once the write above is confirmed
-        setOrders(prev => prev.map(o => o.id === order.id ? { ...o, paidAmount: newPaidAmount, remainingAmount: newRemainingAmount } : o));
-        setUnpaidOrders(prev => {
-          if (newRemainingAmount <= 0) return prev.filter(o => o.id !== order.id);
-          return prev.map(o => o.id === order.id ? { ...o, paidAmount: newPaidAmount, remainingAmount: newRemainingAmount } : o);
-        });
+        const paid = (o: Order) => applyPayment(o, order.id, newPaidAmount, newRemainingAmount)!;
+        setOrders(prev => prev.map(paid));
+        setUnpaidOrders(prev => (newRemainingAmount <= 0 ? prev.filter(o => o.id !== order.id) : prev.map(paid)));
+        setSelectedOrder(prev => applyPayment(prev, order.id, newPaidAmount, newRemainingAmount)); // round 4 M6: the open panel too
 
         // Track Payment Completed
         analytics.track(AnalyticsEvent.PAYMENT_COMPLETED, {

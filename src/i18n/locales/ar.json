@@ -1165,7 +1165,8 @@
       "title": "المتأخرات",
       "total": "{{count}} طلب",
       "late": "متأخر {{count}} يوم (استحق {{date}})"
-    }
+    },
+    "trend_new": "جديد"
   },
   "errors": {
     "all_fields_required": "يرجى إكمال جميع الحقول وإدخال كمية صالحة.",
@@ -2468,7 +2469,7 @@
     "ready_for_delivery": "جاهز للتسليم",
     "ready_made": "صنف جاهز",
     "remaining_amount": "المبلغ المتبقي",
-    "remaining_label": "المتبقي:",
+    "remaining_label": "المتبقي",
     "remaining_paid_delivered_note": "تم سداد المتبقي وتسليم الطلب",
     "remaining_warning": "متبقي على هذه الفاتورة مبلغ",
     "required_items": "الأصناف المطلوبة",
@@ -4678,7 +4679,8 @@
     "title": "لوحة عمليات المبيعات",
     "unknown": "غير معروف",
     "cash_drawer_balance_failed": "تعذّر حساب رصيد الدرج النقدي",
-    "new_sale": "بيع جديد"
+    "new_sale": "بيع جديد",
+    "shift_open_since_earlier_day": "مفتوحة من يوم سابق"
   },
   "sales_record": {
     "download_pdf": "تحميل كـ PDF",
@@ -6618,7 +6620,13 @@
       "total": "الإجمالي",
       "deposit": "العربون {{percent}}٪"
     },
-    "discount_percent": "خصم الكمية ٪"
+    "discount_percent": "خصم الكمية ٪",
+    "delivery_date": "تاريخ التسليم",
+    "deposit_method": "طريقة دفع العربون",
+    "deposit_skipped_no_shift": "انحفظ الطلب، بس العربون ما انسجل لأن ما عندك وردية مفتوحة. سجّله من الطلب بعد ما تفتح الوردية.",
+    "approve_in_shop": "اعتمده العميل في المحل",
+    "in_shop": "في المحل",
+    "approved_in_shop_done": "تم تسجيل الاعتماد"
   },
   "public_design": {
     "loading": "نجهّز التصميم…",

@@ -63,6 +63,13 @@ export default function ShiftManager({ tenantId, onShiftOpen, onCancel }: ShiftM
             startTime: data.start_time,
             endTime: data.end_time
           } as Shift);
+        } else {
+          // Round 4 M7 (founder question 3): suggest what the last closed shift
+          // of this branch counted in the drawer; the employee can change it.
+          let last = supabase.from('shifts').select('actual_cash').eq('tenant_id', tenantId).eq('status', 'closed');
+          if (currentStaff.branchId) last = last.eq('branch_id', currentStaff.branchId);
+          const { data: prev } = await last.order('end_time', { ascending: false }).limit(1).maybeSingle();
+          if (prev && prev.actual_cash != null && Number(prev.actual_cash) >= 0) setOpeningBalance(Number(prev.actual_cash));
         }
       } catch (error) {
         handleError(error as any, OperationType.LIST, 'shifts');

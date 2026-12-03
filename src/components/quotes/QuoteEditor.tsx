@@ -16,6 +16,7 @@ import { resolveTailoringTax, type TailoringTax } from '../../utils/tailoringOrd
 import { openWhatsApp } from '../../utils/whatsapp';
 import { printHtmlContent } from '../../utils/printManager';
 import { quoteHtml } from '../printing/quoteDocument';
+import { ApproveInShop, QuoteConvertBox } from './QuoteNextSteps';
 import { defaultQuoteValidUntil, depositFor, netPrice, quoteLink, quoteOptionKeys, quoteOptionLines, quoteOptionTotals, quoteWhatsAppMessage } from '../../utils/quotes';
 
 export interface QuoteRow {
@@ -70,7 +71,6 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
   const [lines, setLines] = useState<QuoteLine[]>(quote ? [] : [blankLine(null)]);
   const [options, setOptions] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
-  const [paid, setPaid] = useState('');
   const [visitAt, setVisitAt] = useState('');
 
   const pieceTypes = useMemo(() => {
@@ -150,25 +150,14 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
     openWhatsApp({ phone: customer?.phone || saved.customer_phone, message: quoteWhatsAppMessage(t as any, shop.name, saved.quote_number, url), kind: 'customer' });
     success(t('quotes.sent'));
   };
+  // Round 4 M5: a draft's link can be copied too -- copying it marks the quote sent.
   const copy = async () => {
-    try { await navigator.clipboard.writeText(link); success(t('quotes.link_copied')); } catch { /* the link is shown */ }
+    const target = row && row.status !== 'draft' ? row : await save('sent');
+    if (!target) return;
+    try { await navigator.clipboard.writeText(quoteLink(window.location.origin, target.token)); success(t('quotes.link_copied')); } catch { /* the link is shown */ }
   };
 
   const chosenTotal = totals.find((o) => o.key === (row?.chosen_option ?? null))?.total ?? totals[0]?.total ?? 0;
-  const convert = async () => {
-    if (!row || saving) return;
-    setSaving(true);
-    try {
-      const amount = paid === '' ? depositFor(chosenTotal, row.deposit_percent) : Math.max(0, Number(paid) || 0);
-      const orderId = globalThis.crypto.randomUUID();
-      const { error } = await supabase.rpc('convert_quote_to_order', { p_quote_id: row.id, p_operation_id: orderId, p_paid: amount });
-      if (error) throw error;
-      success(t('quotes.converted'));
-      onSaved();
-      navigate('/orders');
-    } catch (e) { handleError(e); } finally { setSaving(false); }
-  };
-
   const bookVisit = async () => {
     if (!row || !visitAt || !customerId) return;
     try {
@@ -221,7 +210,6 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
 
       <div className="grid grid-cols-1 main-640:grid-cols-3 gap-3">
         <div className="space-y-1 main-640:col-span-3">
-          <span className={label}>{t('common.customer')}</span>
           <SmartSelect value={customerId} onChange={setCustomerId} disabled={!editable} label={t('common.customer')}
             className="w-full bg-surface rounded-xl" options={[{ value: '', label: t('quotes.choose_customer') }, ...customers.map((c) => ({ value: c.id, label: c.name }))]} />
         </div>
@@ -250,7 +238,6 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
           <li key={i} className="grid grid-cols-2 main-720:grid-cols-6 gap-3 p-3 rounded-2xl bg-surface-muted border border-border">
             {options.length > 0 && (
               <div className="space-y-1 col-span-2 main-720:col-span-2">
-                <span className={label}>{t('quotes.line_option')}</span>
                 <SmartSelect value={l.option_key ?? ''} disabled={!editable} onChange={(v) => setLine(i, { option_key: v || null })} label={t('quotes.line_option')}
                   className="w-full bg-surface rounded-xl" options={optionChoices} />
               </div>
@@ -269,7 +256,6 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
             </div>
             {l.kind === 'service' ? (
               <div className="space-y-1 col-span-2">
-                <span className={label}>{t('quotes.service')}</span>
                 <SmartSelect value={l.item_id || ''} disabled={!editable} label={t('quotes.service')} className="w-full bg-surface rounded-xl"
                   onChange={(id) => { const s = services.find((x) => x.id === id); if (s) setLine(i, { item_id: s.id, name: s.name, price: s.price }); }}
                   options={[{ value: '', label: t('orders.choose_service') }, ...services.map((s) => ({ value: s.id, label: s.name }))]} />
@@ -278,7 +264,6 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
               <>
                 {pieceTypes.length > 0 && (
                   <div className="space-y-1 col-span-2 main-720:col-span-2">
-                    <span className={label}>{t('quotes.piece_type')}</span>
                     <SmartSelect value={l.garment_type || ''} disabled={!editable} label={t('quotes.piece_type')} className="w-full bg-surface rounded-xl"
                       onChange={(v) => setLine(i, { garment_type: v, name: l.name || pieceTypes.find((p) => p.value === v)?.label || v })}
                       options={[{ value: '', label: t('orders.choose_option') }, ...pieceTypes]} />
@@ -289,16 +274,15 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
                   <input id={`ql-name-${i}`} value={l.name} disabled={!editable} maxLength={200} onChange={(e) => setLine(i, { name: e.target.value })} className={input} />
                 </div>
                 <div className="space-y-1 col-span-2 main-720:col-span-2">
-                  <span className={label}>{t('orders.fabric')}</span>
                   <SmartSelect value={l.fabric_id || ''} disabled={!editable} label={t('orders.fabric')} className="w-full bg-surface rounded-xl"
                     onChange={(id) => { const f = fabrics.find((x) => x.id === id); setLine(i, { fabric_id: f?.id || null, fabric: f?.name || null }); }}
                     options={[{ value: '', label: t('quotes.no_fabric') }, ...fabrics.map((f) => ({ value: f.id, label: f.name }))]} />
                 </div>
-                <div className="space-y-1">
+                {l.fabric_id && <div className="space-y-1">
                   <label htmlFor={`ql-m-${i}`} className={label}>{t('quotes.meters')}</label>
-                  <input id={`ql-m-${i}`} type="number" inputMode="decimal" min={0} dir="ltr" value={l.consumed_meters || ''} disabled={!editable || !l.fabric_id}
+                  <input id={`ql-m-${i}`} type="number" inputMode="decimal" min={0} dir="ltr" value={l.consumed_meters || ''} disabled={!editable}
                     onChange={(e) => setLine(i, { consumed_meters: Number(e.target.value) })} className={input} />
-                </div>
+                </div>}
               </>
             )}
             <div className="space-y-1">
@@ -370,8 +354,8 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
               className="min-h-11 px-5 rounded-xl bg-brand text-white font-bold inline-flex items-center gap-2 disabled:opacity-50"><MessageCircle size={16} aria-hidden="true" />{t('quotes.send')}</button>
           </>
         )}
-        {row && row.status !== 'draft' && (
-          <button type="button" onClick={() => void copy()} className="min-h-11 px-4 rounded-xl border border-border font-bold text-content inline-flex items-center gap-2">
+        {(row || valid) && (
+          <button type="button" onClick={() => void copy()} disabled={saving || (!row && !valid)} className="min-h-11 px-4 rounded-xl border border-border font-bold text-content inline-flex items-center gap-2">
             <Copy size={16} aria-hidden="true" />{t('quotes.copy_link')}
           </button>
         )}
@@ -380,21 +364,9 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
       </div>
 
       {row && row.status !== 'draft' && <p className="text-sm text-content-muted break-all" dir="ltr" data-testid="quote-link">{link}</p>}
+      {row && (row.status === 'sent' || row.status === 'change_requested') && <ApproveInShop<QuoteRow> quoteId={row.id} options={options} onApproved={(r) => { setRow(r); onSaved(); }} />}
 
-      {row?.status === 'approved' && (
-        <div className="p-4 rounded-2xl bg-brand/5 border border-brand/20 space-y-3" data-testid="quote-convert">
-          <p className="font-black text-content">{t('quotes.convert_title')}</p>
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="space-y-1">
-              <label htmlFor="quote-paid" className={label}>{t('quotes.deposit_paid')}</label>
-              <input id="quote-paid" type="number" inputMode="decimal" min={0} dir="ltr" value={paid} placeholder={String(depositFor(chosenTotal, row.deposit_percent))}
-                onChange={(e) => setPaid(e.target.value)} className="w-40 h-12 px-3 rounded-xl border border-border bg-surface text-content" />
-            </div>
-            <button type="button" onClick={() => void convert()} disabled={saving}
-              className="min-h-12 px-5 rounded-xl bg-brand text-white font-bold disabled:opacity-50">{t('quotes.convert')}</button>
-          </div>
-        </div>
-      )}
+      {row?.status === 'approved' && <QuoteConvertBox row={row} chosenTotal={chosenTotal} onConverted={onSaved} />}
       {row?.status === 'converted' && (
         <button type="button" onClick={() => navigate('/orders')} className="min-h-11 px-4 rounded-xl border border-border font-bold text-content">{t('quotes.open_order')}</button>
       )}

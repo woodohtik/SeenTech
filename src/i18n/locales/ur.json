@@ -1177,7 +1177,8 @@
       "title": "واجب الادا",
       "total": "{{count}} آرڈر",
       "late": "{{count}} دن تاخیر ({{date}} کو واجب)"
-    }
+    },
+    "trend_new": "نیا"
   },
   "errors": {
     "all_fields_required": "براہِ کرم تمام خانے مکمل کریں اور درست مقدار درج کریں۔",
@@ -2480,7 +2481,7 @@
     "ready_for_delivery": "ڈیلیوری کے لیے تیار",
     "ready_made": "تیار آئٹم",
     "remaining_amount": "باقی رقم",
-    "remaining_label": "باقی:",
+    "remaining_label": "باقی",
     "remaining_paid_delivered_note": "بقایا ادا کر دیا گیا اور آرڈر ڈیلیور ہو گیا",
     "remaining_warning": "اس انوائس پر یہ رقم باقی ہے",
     "required_items": "مطلوبہ اشیاء",
@@ -4584,7 +4585,8 @@
     "title": "فروخت آپریشنز پینل",
     "unknown": "نامعلوم",
     "cash_drawer_balance_failed": "کیش دراز کا بیلنس معلوم نہیں ہو سکا",
-    "new_sale": "نئی فروخت"
+    "new_sale": "نئی فروخت",
+    "shift_open_since_earlier_day": "پچھلے دن سے کھلی ہے"
   },
   "sales_record": {
     "download_pdf": "پی ڈی ایف کے طور پر ڈاؤن لوڈ کریں",
@@ -6535,7 +6537,13 @@
       "total": "کل",
       "deposit": "بیعانہ {{percent}}%"
     },
-    "discount_percent": "مقدار رعایت %"
+    "discount_percent": "مقدار رعایت %",
+    "delivery_date": "ڈیلیوری کی تاریخ",
+    "deposit_method": "بیعانہ کی ادائیگی کا طریقہ",
+    "deposit_skipped_no_shift": "آرڈر محفوظ ہو گیا، لیکن بیعانہ درج نہیں ہوا کیونکہ آپ کی کوئی شفٹ کھلی نہیں۔ شفٹ کھولنے کے بعد اسے آرڈر سے درج کریں۔",
+    "approve_in_shop": "گاہک نے دکان میں منظور کیا",
+    "in_shop": "دکان میں",
+    "approved_in_shop_done": "منظوری درج ہو گئی"
   },
   "public_design": {
     "loading": "ڈیزائن تیار ہو رہا ہے…",
