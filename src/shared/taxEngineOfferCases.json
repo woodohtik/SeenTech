@@ -35,7 +35,9 @@
       "total": 300,
       "offerDiscount": 150,
       "grossBeforeOffers": 450,
-      "offerDiscountGross": 150
+      "offerDiscountGross": 150,
+      "netBeforeOffers": 391.3,
+      "offerDiscountNet": 130.43
     }
   },
   {
@@ -74,7 +76,9 @@
       "total": 345,
       "offerDiscount": 150,
       "grossBeforeOffers": 517.5,
-      "offerDiscountGross": 172.5
+      "offerDiscountGross": 172.5,
+      "netBeforeOffers": 450,
+      "offerDiscountNet": 150
     }
   },
   {
@@ -113,7 +117,9 @@
       "total": 300,
       "offerDiscount": 150,
       "grossBeforeOffers": 450,
-      "offerDiscountGross": 150
+      "offerDiscountGross": 150,
+      "netBeforeOffers": 450,
+      "offerDiscountNet": 150
     }
   },
   {
@@ -188,7 +194,9 @@
       "total": 330,
       "offerDiscount": 150,
       "grossBeforeOffers": 500,
-      "offerDiscountGross": 150
+      "offerDiscountGross": 150,
+      "netBeforeOffers": 434.77,
+      "offerDiscountNet": 130.43
     }
   },
   {
@@ -230,7 +238,9 @@
       "total": 270,
       "offerDiscount": 150,
       "grossBeforeOffers": 450,
-      "offerDiscountGross": 150
+      "offerDiscountGross": 150,
+      "netBeforeOffers": 391.3,
+      "offerDiscountNet": 130.43
     }
   },
   {
@@ -285,7 +295,9 @@
       "total": 264.5,
       "offerDiscount": 20,
       "grossBeforeOffers": 287.5,
-      "offerDiscountGross": 23
+      "offerDiscountGross": 23,
+      "netBeforeOffers": 250,
+      "offerDiscountNet": 20
     }
   }
 ]

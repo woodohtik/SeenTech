@@ -34,6 +34,9 @@
       "lineDiscounts": [
         150
       ],
+      "lineOfferIds": [
+        "o1"
+      ],
       "total": 150
     }
   },
@@ -84,6 +87,11 @@
         45,
         45
       ],
+      "lineOfferIds": [
+        "o1",
+        "o1",
+        "o1"
+      ],
       "total": 150
     }
   },
@@ -122,6 +130,9 @@
       "lineDiscounts": [
         150
       ],
+      "lineOfferIds": [
+        "o1"
+      ],
       "total": 150
     }
   },
@@ -159,6 +170,9 @@
       ],
       "lineDiscounts": [
         300
+      ],
+      "lineOfferIds": [
+        "o1"
       ],
       "total": 300
     }
@@ -210,6 +224,11 @@
         49.09,
         40.91
       ],
+      "lineOfferIds": [
+        "o1",
+        "o1",
+        "o1"
+      ],
       "total": 150
     }
   },
@@ -253,6 +272,10 @@
       "lineDiscounts": [
         22.22,
         17.78
+      ],
+      "lineOfferIds": [
+        "o2",
+        "o2"
       ],
       "total": 40
     }
@@ -310,6 +333,11 @@
         0,
         2.5
       ],
+      "lineOfferIds": [
+        "o3",
+        null,
+        "o3"
+      ],
       "total": 40
     }
   },
@@ -361,6 +389,10 @@
         20,
         10
       ],
+      "lineOfferIds": [
+        "o4",
+        "o4"
+      ],
       "total": 30
     }
   },
@@ -406,6 +438,9 @@
       "lineDiscounts": [
         75
       ],
+      "lineOfferIds": [
+        "o4"
+      ],
       "total": 75
     }
   },
@@ -438,6 +473,9 @@
       "applied": [],
       "lineDiscounts": [
         0
+      ],
+      "lineOfferIds": [
+        null
       ],
       "total": 0
     }
@@ -486,6 +524,10 @@
         14.03,
         0
       ],
+      "lineOfferIds": [
+        "o5",
+        null
+      ],
       "total": 14.03
     }
   },
@@ -522,6 +564,9 @@
       ],
       "lineDiscounts": [
         60
+      ],
+      "lineOfferIds": [
+        "o6"
       ],
       "total": 60
     }
@@ -566,6 +611,10 @@
         39.14,
         20.86
       ],
+      "lineOfferIds": [
+        "o7",
+        "o7"
+      ],
       "total": 60
     }
   },
@@ -594,6 +643,9 @@
       "applied": [],
       "lineDiscounts": [
         0
+      ],
+      "lineOfferIds": [
+        null
       ],
       "total": 0
     }
@@ -639,6 +691,10 @@
         54.55,
         45.45
       ],
+      "lineOfferIds": [
+        "o8",
+        "o8"
+      ],
       "total": 100
     }
   },
@@ -668,6 +724,9 @@
       "applied": [],
       "lineDiscounts": [
         0
+      ],
+      "lineOfferIds": [
+        null
       ],
       "total": 0
     }
@@ -731,6 +790,10 @@
         180,
         30
       ],
+      "lineOfferIds": [
+        "o1",
+        "o8"
+      ],
       "total": 210
     }
   },
@@ -778,6 +841,9 @@
       ],
       "lineDiscounts": [
         45
+      ],
+      "lineOfferIds": [
+        "o9"
       ],
       "total": 45
     }
@@ -827,6 +893,9 @@
       "lineDiscounts": [
         150
       ],
+      "lineOfferIds": [
+        "o1"
+      ],
       "total": 150
     }
   },
@@ -866,6 +935,9 @@
       "lineDiscounts": [
         150
       ],
+      "lineOfferIds": [
+        "o1"
+      ],
       "total": 150
     }
   },
@@ -901,6 +973,10 @@
       "lineDiscounts": [
         0,
         0
+      ],
+      "lineOfferIds": [
+        null,
+        null
       ],
       "total": 0
     }
@@ -963,6 +1039,12 @@
         53.33,
         0
       ],
+      "lineOfferIds": [
+        "o10",
+        "o10",
+        "o10",
+        null
+      ],
       "total": 200
     }
   },
@@ -991,6 +1073,9 @@
       "applied": [],
       "lineDiscounts": [
         0
+      ],
+      "lineOfferIds": [
+        null
       ],
       "total": 0
     }
@@ -1022,6 +1107,9 @@
       "applied": [],
       "lineDiscounts": [
         0
+      ],
+      "lineOfferIds": [
+        null
       ],
       "total": 0
     }

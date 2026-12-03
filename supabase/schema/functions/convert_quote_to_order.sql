@@ -42,7 +42,9 @@ BEGIN
     jsonb_build_object('customer_id', q.customer_id, 'status_key', v_first, 'paid_amount', GREATEST(COALESCE(p_paid, 0), 0),
                        'payment_method', COALESCE(NULLIF(p_payment_method, ''), 'cash'),
                        'delivery_date', COALESCE(p_delivery_date::text, ''), 'notes', 'من عرض السعر رقم ' || q.quote_number,
-                       'history_note', 'من عرض السعر رقم ' || q.quote_number),
+                       'history_note', 'من عرض السعر رقم ' || q.quote_number,
+                       -- seen-promotional-offers-task.md, question 7: the quote's price stands; no offer on top.
+                       'no_offers', true),
     v_items);
   UPDATE public.quotes SET status = 'converted', order_id = p_operation_id, updated_at = now() WHERE id = q.id;
   -- Round 5 M3: the measurement visit booked from the quote belongs to the order now.

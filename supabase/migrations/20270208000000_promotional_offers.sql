@@ -44,6 +44,7 @@ DECLARE
   v_base      numeric;
   v_o         numeric;
   v_gross_before_offers numeric := 0;
+  v_net_before_offers numeric := 0;
   v_offer_total numeric := 0;
   v_t         text;
   v_amount    numeric;
@@ -73,6 +74,8 @@ BEGIN
     v_offer_total := v_offer_total + v_o;
     v_gross_before_offers := v_gross_before_offers
       + CASE WHEN v_t = 'exclusive' AND v_rate > 0 THEN v_base + round(v_base * v_rate, 2) ELSE v_base END;
+    v_net_before_offers := v_net_before_offers
+      + CASE WHEN v_t = 'inclusive' AND v_rate > 0 THEN round(v_base / (1 + v_rate), 2) ELSE v_base END;
     v_amount := v_base - v_o;
     v_type := v_type || v_t;
     IF v_t = 'exclusive' AND v_rate > 0 THEN
@@ -134,7 +137,8 @@ BEGIN
     'subtotal', v_subtotal, 'tax', v_tax_total, 'total', v_total)
     || CASE WHEN v_has_offers THEN jsonb_build_object(
          'offerDiscount', v_offer_total, 'grossBeforeOffers', v_gross_before_offers,
-         'offerDiscountGross', v_gross_before_offers - v_gross_before) ELSE '{}'::jsonb END;
+         'offerDiscountGross', v_gross_before_offers - v_gross_before,
+         'netBeforeOffers', v_net_before_offers, 'offerDiscountNet', v_net_before_offers - v_net_before) ELSE '{}'::jsonb END;
 END;
 $function$;
 
@@ -356,6 +360,7 @@ DECLARE
   v_nl int := COALESCE(jsonb_array_length(p_lines), 0);
   v_line_amount numeric[] := ARRAY[]::numeric[];
   v_line_disc numeric[] := ARRAY[]::numeric[];
+  v_line_offer text[] := ARRAY[]::text[];
   -- the units: a piece, or for a line sold by length the whole line
   u_line int[] := ARRAY[]::int[]; u_idx int[] := ARRAY[]::int[]; u_amount numeric[] := ARRAY[]::numeric[];
   u_qty numeric[] := ARRAY[]::numeric[]; u_whole boolean[] := ARRAY[]::boolean[]; u_taken boolean[] := ARRAY[]::boolean[];
@@ -375,6 +380,7 @@ BEGIN
     v_q := COALESCE((v_line->>'quantity')::numeric, 0);
     v_line_amount := v_line_amount || round(v_p * v_q, 2);
     v_line_disc := v_line_disc || 0::numeric;
+    v_line_offer := v_line_offer || NULL::text;
     IF v_q > 0 THEN
       IF v_q = trunc(v_q) THEN
         FOR k IN 0..(v_q::int - 1) LOOP
@@ -505,6 +511,9 @@ BEGIN
         IF v_next[i] > 0 AND round(v_line_amount[i] - v_next[i], 2) <= 0 THEN v_ok := false; END IF;
       END LOOP;
       IF v_ok THEN
+        FOR i IN 1..v_nl LOOP
+          IF v_next[i] > v_line_disc[i] AND v_line_offer[i] IS NULL THEN v_line_offer[i] := v_offer->>'id'; END IF;
+        END LOOP;
         v_line_disc := v_next;
         IF c_unit IS NOT NULL THEN FOREACH k IN ARRAY c_unit LOOP u_taken[k] := true; END LOOP; END IF;
         v_applied := v_applied || jsonb_build_object('id', v_offer->>'id', 'name', v_offer->>'name', 'kind', v_kind,
@@ -516,6 +525,6 @@ BEGIN
     END IF;
   END LOOP;
 
-  RETURN jsonb_build_object('applied', v_applied, 'lineDiscounts', to_jsonb(v_line_disc), 'total', v_total);
+  RETURN jsonb_build_object('applied', v_applied, 'lineDiscounts', to_jsonb(v_line_disc), 'lineOfferIds', to_jsonb(v_line_offer), 'total', v_total);
 END;
 $$;

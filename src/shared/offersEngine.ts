@@ -101,6 +101,8 @@ export interface OffersResult {
   applied: AppliedOffer[];
   /** Each input line's share of all the offers, in the input's order. */
   lineDiscounts: number[];
+  /** The first offer that gave each line a share (null: none). */
+  lineOfferIds: (string | null)[];
   total: number;
 }
 
@@ -169,6 +171,7 @@ export function computeOffers(lines: OfferLine[], offers: Offer[]): OffersResult
   });
   const taken = new Set<Unit>();
   const lineDiscounts = lines.map(() => 0);
+  const lineOfferIds: (string | null)[] = lines.map(() => null);
   const applied: AppliedOffer[] = [];
 
   /** Adds an offer's shares when no line goes to zero (rule 9); false when it does not apply. */
@@ -179,7 +182,7 @@ export function computeOffers(lines: OfferLine[], offers: Offer[]): OffersResult
     const next = [...lineDiscounts];
     participants.forEach((u, i) => { next[u.line] = round2(next[u.line] + shares[i]); });
     if (next.some((d, i) => d > 0 && round2(lineAmount[i] - d) <= 0)) return false;
-    next.forEach((d, i) => { lineDiscounts[i] = d; });
+    next.forEach((d, i) => { if (d > lineDiscounts[i] && lineOfferIds[i] === null) lineOfferIds[i] = offer.id; lineDiscounts[i] = d; });
     participants.forEach((u) => taken.add(u));
     applied.push({ id: offer.id, name: offer.name, kind: offer.kind, amount: discount, licenseNo: offer.licenseNo ?? null });
     return true;
@@ -268,6 +271,6 @@ export function computeOffers(lines: OfferLine[], offers: Offer[]): OffersResult
   return finish();
 
   function finish(): OffersResult {
-    return { applied, lineDiscounts, total: applied.reduce((s, a) => round2(s + a.amount), 0) };
+    return { applied, lineDiscounts, lineOfferIds, total: applied.reduce((s, a) => round2(s + a.amount), 0) };
   }
 }

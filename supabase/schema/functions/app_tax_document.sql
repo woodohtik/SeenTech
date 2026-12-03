@@ -22,6 +22,7 @@ DECLARE
   v_base      numeric;
   v_o         numeric;
   v_gross_before_offers numeric := 0;
+  v_net_before_offers numeric := 0;
   v_offer_total numeric := 0;
   v_t         text;
   v_amount    numeric;
@@ -51,6 +52,8 @@ BEGIN
     v_offer_total := v_offer_total + v_o;
     v_gross_before_offers := v_gross_before_offers
       + CASE WHEN v_t = 'exclusive' AND v_rate > 0 THEN v_base + round(v_base * v_rate, 2) ELSE v_base END;
+    v_net_before_offers := v_net_before_offers
+      + CASE WHEN v_t = 'inclusive' AND v_rate > 0 THEN round(v_base / (1 + v_rate), 2) ELSE v_base END;
     v_amount := v_base - v_o;
     v_type := v_type || v_t;
     IF v_t = 'exclusive' AND v_rate > 0 THEN
@@ -112,6 +115,7 @@ BEGIN
     'subtotal', v_subtotal, 'tax', v_tax_total, 'total', v_total)
     || CASE WHEN v_has_offers THEN jsonb_build_object(
          'offerDiscount', v_offer_total, 'grossBeforeOffers', v_gross_before_offers,
-         'offerDiscountGross', v_gross_before_offers - v_gross_before) ELSE '{}'::jsonb END;
+         'offerDiscountGross', v_gross_before_offers - v_gross_before,
+         'netBeforeOffers', v_net_before_offers, 'offerDiscountNet', v_net_before_offers - v_net_before) ELSE '{}'::jsonb END;
 END;
 $function$;
