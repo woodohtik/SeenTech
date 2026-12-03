@@ -977,7 +977,8 @@
       "due_days": "أيام سداد الباقي بعد التسليم"
     },
     "copy_measurements_link": "انسخ رابط المقاسات",
-    "measurements_link_copied": "تم نسخ رابط المقاسات، وصالح 7 أيام"
+    "measurements_link_copied": "تم نسخ رابط المقاسات، وصالح 7 أيام",
+    "cutting_qatari": "قطري"
   },
   "dashboard": {
     "above_avg": "فوق المتوسط",
