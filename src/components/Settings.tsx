@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatSaudiPhone } from '../utils/phoneUtils';
-import { Store, MapPin, Globe, Bell, Shield, CreditCard, MessageSquare, CheckCircle2, AlertCircle, AlertTriangle, ChevronRight, ExternalLink, Zap, X as CloseIcon, Database, ShieldCheck, Palette, FileText, Layout, Printer, Hash, Search, Ruler } from 'lucide-react';
+import { Store, MapPin, Globe, Bell, Shield, CreditCard, MessageSquare, CheckCircle2, AlertCircle, AlertTriangle, ChevronRight, ExternalLink, Zap, X as CloseIcon, Database, ShieldCheck, Palette, FileText, Layout, Printer, Hash, Search, Ruler, BadgePercent } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { resolveTaxSettings } from '../utils/taxSettings';
 import { handleError, OperationType } from '../lib/appErrors';
@@ -33,7 +33,6 @@ import BillingSettings from './BillingSettings';
 import ZatcaOnboardingSettings from './ZatcaOnboardingSettings';
 import ZatcaSubmissionsList from './ZatcaSubmissionsList';
 import CategoriesSettings from './CategoriesSettings';
-
 import Branding from './Branding';
 
 import { deleteTestDataForTenant } from '../services/trialService';
@@ -52,7 +51,7 @@ import SettingsProfileTab from './settings/tabs/SettingsProfileTab';
 import SettingsDataTab from './settings/tabs/SettingsDataTab';
 import { TabType } from './settings/settingsTabType';
 import SettingsTabBar from './settings/SettingsTabBar';
-import MeasurementTemplatesSetting from './settings/MeasurementTemplatesSetting'; import StyleOptionsSetting from './settings/StyleOptionsSetting';
+import MeasurementTemplatesSetting from './settings/MeasurementTemplatesSetting'; import StyleOptionsSetting from './settings/StyleOptionsSetting'; import OffersSetting from './settings/OffersSetting';
 // P6 (SECURITY-11): the owner sees every support session in the shop.
 const TenantSupportHistory = React.lazy(() => import('./TenantSupportHistory'));
 
@@ -554,6 +553,7 @@ export default function Settings({ tenantId }: SettingsProps) {
     { id: 'zatca', label: t('settings_page.tabs.zatca', 'ربط زاتكا'), icon: ShieldCheck, visible: hasPermission('settings.tax'), group: 'business' },
     { id: 'categories', label: t('settings_page.tabs.categories', 'فئات المخزون والموردين'), icon: Hash, visible: canEdit, group: 'business' },
     { id: 'measurements', label: t('settings_page.tabs.measurements', 'قوالب المقاسات'), icon: Ruler, visible: !!verticalCapabilities.body_measurements, group: 'business' },
+    { id: 'offers', label: t('settings_page.tabs.offers', 'العروض الترويجية'), icon: BadgePercent, visible: true, group: 'business' },
     { id: 'branches', label: t('settings_page.tabs.branches', 'الفروع والمواقع'), icon: MapPin, visible: hasPermission('branches.manage'), group: 'business' },
     
     { id: 'appearance', label: t('settings_page.tabs.appearance', 'المظهر والسمات'), icon: Palette, visible: true, group: 'system' },
@@ -706,7 +706,7 @@ export default function Settings({ tenantId }: SettingsProps) {
                 <CategoriesSettings tenantId={tenantId} />
               )}
               {activeTab === 'measurements' && <><MeasurementTemplatesSetting tenantId={tenantId} canEdit={canEdit} /><StyleOptionsSetting tenantId={tenantId} canEdit={canEdit} /></>}
-
+              {activeTab === 'offers' && <OffersSetting tenantId={tenantId} canEdit={canEdit} />}
               {activeTab === 'printer' && (
                 <PrinterSettings />
               )}

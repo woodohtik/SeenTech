@@ -234,3 +234,11 @@ describe('the new style groups on an order line (seen-measurement-templates-task
     expect(item.attributes).not.toHaveProperty('collarTip');
   });
 });
+
+describe('computeTailoringTotals with offers (seen-promotional-offers-task.md)', () => {
+  it('3 thobes × 150 inclusive, the third free: 300, the offer 150', () => {
+    const r = computeTailoringTotals([{ price: 150, quantity: 3 }], 0, { enabled: true, taxType: 'inclusive', vatRatePercentage: 15 }, [150]);
+    expect(r.total).toBe(300);
+    expect(r.offerDiscount).toBe(150);
+  });
+});

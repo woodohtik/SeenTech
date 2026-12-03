@@ -74,7 +74,7 @@ import PosPaymentSheet from './pos/PosPaymentSheet';
 import PosProductList from './pos/PosProductList';
 import PosProductGrid from './pos/PosProductGrid';
 import PosCartPanel from './pos/PosCartPanel';
-
+import { usePosOffers } from './pos/usePosOffers';
 // Body measurements live on the Customer record (not per order item), so a
 // custom-garment item's printed measurement table is the selected
 // customer's own measurements at checkout time -- only for 'custom' items,
@@ -106,7 +106,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
   // P3.4 / RELIABILITY-15: bumped when the live updates were cut off and came back.
   const [resyncTick, setResyncTick] = useState(0);
   const bumpResync = useCallback(() => setResyncTick((n) => n + 1), []);
-  const { error: toastError, success: toastSuccess, handleError } = useToast();
+  const { error: toastError, success: toastSuccess, warning: toastWarning, handleError } = useToast();
   const { confirm, alertModal } = useConfirm();
   const { t, i18n } = useTranslation();
   const isRtl = isRtlLang(i18n.language);
@@ -1214,17 +1214,15 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
 
   // مراجعة-الفريق-التقني-الكامل-2026-10-19.md (QA، حرجة): مستخرَج الآن إلى
   // src/utils/cartTotals.ts (computeCartTotals) -- نفس الصيغ بالضبط، بلا أي
-  // تغيير سلوكي -- ليصبح قابلاً للاختبار بمعزل عن POS.tsx كاملاً (انظر
-  // cartTotals.test.ts).
+  // تغيير سلوكي -- ليصبح قابلاً للاختبار بمعزل عن POS.tsx كاملاً (cartTotals.test.ts).
+  const posOffers = usePosOffers(tenantId, currentStaff?.branchId, cart, inventory as any, selectedCustomer as any);
   const {
-    isTaxEnabled,
-    vatRate,
+    isTaxEnabled, vatRate,
     subTotalAmount,
     calculatedDiscountAmount,
     discountedSubtotal,
-    taxAmount,
-    totalAmount,
-  } = computeCartTotals(cart, taxSettings, discountType, discountValue);
+    taxAmount, totalAmount,
+  } = computeCartTotals(posOffers.pricedCart, taxSettings, discountType, discountValue);
   totalAmountRef.current = totalAmount;
 
   const handleCheckout = async () => {
@@ -1423,6 +1421,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
           // role server-side and returns what was really applied.
           discount_type: discountType,
           discount_value: Number(discountValue) >= 0 ? Number(discountValue) : 0,
+          excluded_offers: posOffers.excluded,
           vat_number: b2bTRN || null,
           notes: encodeInvoiceExtendedNotes({
             invoiceType: invoiceType,
@@ -1514,6 +1513,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
       const finalSubtotal = !queuedOffline && saleResult ? Number(saleResult.subtotal) : subTotalAmount;
       const finalTaxAmount = !queuedOffline && saleResult ? Number(saleResult.tax_amount) : taxAmount;
       const finalDiscountAmount = !queuedOffline && saleResult ? Number(saleResult.discount_amount) : calculatedDiscountAmount;
+      if (!queuedOffline && posOffers.differs(saleResult)) toastWarning(t('offers_ui.server_differs'));
       if (!queuedOffline && saleResult) {
         invoiceNumber = saleResult.invoice_number || invoiceNumber;
         qrCodeBase64 = saleResult.qr_code || '';
@@ -1691,7 +1691,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
         setLengthQuantity={setLengthQuantity}
         removeFromCart={removeFromCart}
         subTotalAmount={subTotalAmount}
-        calculatedDiscountAmount={calculatedDiscountAmount}
+        calculatedDiscountAmount={calculatedDiscountAmount} offers={posOffers.offers} onToggleOffer={posOffers.toggle}
         isTaxEnabled={isTaxEnabled}
         vatRate={vatRate}
         taxAmount={taxAmount}

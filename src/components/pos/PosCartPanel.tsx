@@ -10,6 +10,8 @@ import LengthQuantityControl from './LengthQuantityControl';
 import type { TFunction, i18n } from 'i18next';
 import type { OrderItem } from '../../types';
 import { PhoneText } from '../ui/PhoneText';
+import OffersSummary from '../offers/OffersSummary';
+import type { CartOffers } from '../../lib/offers/offersCart';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/POS.tsx. */
 interface PosCartPanelProps {
@@ -37,6 +39,9 @@ interface PosCartPanelProps {
   removeFromCart: (id: string) => void;
   subTotalAmount: number;
   calculatedDiscountAmount: number;
+  /** seen-promotional-offers-task.md: the offers on this cart, and «بدون عرض». */
+  offers?: CartOffers;
+  onToggleOffer?: (offerId: string) => void;
   isTaxEnabled: boolean;
   vatRate: number;
   taxAmount: number;
@@ -45,7 +50,7 @@ interface PosCartPanelProps {
   setPaidAmount: React.Dispatch<React.SetStateAction<number>>;
 }
 
-export default function PosCartPanel({ isMobilePanel, t, cart, setShowCartOnMobile, selectedCustomer, setSelectedCustomer, setIsB2B, setB2bData, setCustomerQuery, customers, customerQuery, setIsAddCustomerModalOpen, customerUnpaidBalance, setIsDebtModalOpen, focusedItemId, setFocusedItemId, handleItemImageUpload, tv, i18n, updateQuantity, setLengthQuantity, removeFromCart, subTotalAmount, calculatedDiscountAmount, isTaxEnabled, vatRate, taxAmount, totalAmount, setIsPaymentModalOpen, setPaidAmount }: PosCartPanelProps) {
+export default function PosCartPanel({ isMobilePanel, t, cart, setShowCartOnMobile, selectedCustomer, setSelectedCustomer, setIsB2B, setB2bData, setCustomerQuery, customers, customerQuery, setIsAddCustomerModalOpen, customerUnpaidBalance, setIsDebtModalOpen, focusedItemId, setFocusedItemId, handleItemImageUpload, tv, i18n, updateQuantity, setLengthQuantity, removeFromCart, subTotalAmount, calculatedDiscountAmount, offers, onToggleOffer, isTaxEnabled, vatRate, taxAmount, totalAmount, setIsPaymentModalOpen, setPaidAmount }: PosCartPanelProps) {
   return (
     <div className="flex flex-col h-full bg-surface">
       {/* Cart Header */}
@@ -307,6 +312,7 @@ export default function PosCartPanel({ isMobilePanel, t, cart, setShowCartOnMobi
       {/* Order Summary Block */}
       <div className="p-4 main-640:px-6 main-640:py-5 border-t border-border bg-surface shrink-0">
         <div className="space-y-2 mb-4">
+          {offers && onToggleOffer && <OffersSummary offers={offers} onToggle={onToggleOffer} />}
           <div className="flex justify-between items-center text-sm">
             <span className="text-content-muted font-bold">{t('pos.subtotal')}</span>
             <span className="text-content font-black"><PriceDisplay amount={subTotalAmount} /></span>

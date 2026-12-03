@@ -5,6 +5,8 @@ export interface CartTotalsItem {
   price: number;
   quantity: number;
   taxType?: ProductTaxType;
+  /** seen-promotional-offers-task.md: this line's share of the offers (the price's format). */
+  offerDiscount?: number;
 }
 
 export interface CartTaxSettings {
@@ -24,6 +26,8 @@ export interface CartTotals {
   discountedSubtotal: number;
   taxAmount: number;
   totalAmount: number;
+  /** The offers' total, as their shares were given (0 without offers). */
+  offerDiscountAmount: number;
 }
 
 /**
@@ -47,7 +51,7 @@ export function computeCartTotals(
   const isTaxEnabled = taxSettings?.enabled ?? Boolean(taxSettings?.trn);
   const vatRate = isTaxEnabled ? Number(taxSettings?.vatRate ?? 15) : 0;
   const doc = computeTaxDocument({
-    lines: cart.map((item) => ({ price: item.price, quantity: item.quantity, taxType: item.taxType })),
+    lines: cart.map((item) => ({ price: item.price, quantity: item.quantity, taxType: item.taxType, offerDiscount: item.offerDiscount })),
     rate: vatRate / 100,
     discountType,
     discountValue,
@@ -61,6 +65,7 @@ export function computeCartTotals(
     discountedSubtotal: doc.subtotal,
     taxAmount: doc.tax,
     totalAmount: doc.total,
+    offerDiscountAmount: doc.offerDiscount ?? 0,
   };
 }
 

@@ -5510,7 +5510,8 @@
       "tax": "Tax Settings",
       "whatsapp": "WhatsApp Integration",
       "zatca": "ZATCA Integration",
-      "measurements": "Measurement templates"
+      "measurements": "Measurement templates",
+      "offers": "Promotional offers"
     },
     "tax": {
       "calculation_method": "Custom Item Tax Calculation Method",
@@ -5706,6 +5707,107 @@
       "error_name_required": "Enter the option's Arabic name.",
       "error_limit": "Limit reached: {{count}} options per group.",
       "error_enum_group": "This group takes no shop options."
+    },
+    "offers": {
+      "title": "Promotional offers",
+      "description": "Offers apply by themselves on orders and at the till. The list order is the priority: a piece takes one offer only, the higher one first.",
+      "new": "New offer",
+      "new_title": "New offer",
+      "edit_title": "Edit offer",
+      "pick_template": "Pick a template to start from, then change its values.",
+      "read_only": "You can view the offers only. Changing them needs the settings permission.",
+      "empty": "No offers yet. Start with «New offer» and pick a template.",
+      "save_failed": "The offer was not saved. Check its values and try again.",
+      "confirm_delete": "Confirm delete",
+      "move_up": "Raise priority",
+      "move_down": "Lower priority",
+      "pause": "Pause offer",
+      "resume": "Turn offer on",
+      "open_ended": "No end date",
+      "used_one": "Used once, {{total}} off",
+      "used_other": "Used {{count}} times, {{total}} off",
+      "status": {
+        "active": "Active",
+        "scheduled": "Scheduled",
+        "ended": "Ended",
+        "paused": "Paused"
+      },
+      "describe": {
+        "buy_x_get_y_free": "Buy {{buy}}, get {{get}} free",
+        "buy_x_get_y_percent": "Buy {{buy}}, get {{get}} at {{percent}}% off",
+        "quantity_tiers": "Quantity discount: {{tiers}}",
+        "scope_discount_percent": "{{value}}% off",
+        "scope_discount_amount": "{{value}} off each piece",
+        "bundle_price": "{{count}} pieces for {{price}}",
+        "order_threshold_amount": "Invoice of {{min}} or more: {{value}} off",
+        "order_threshold_percent": "Invoice of {{min}} or more: {{value}}% off"
+      },
+      "scope": {
+        "tailoring": "tailored pieces",
+        "products": "products",
+        "services": "services",
+        "all": "everything"
+      },
+      "templates": {
+        "tailor_third_free": "Tailor two, the third free",
+        "buy_third_free": "Buy two, the third free",
+        "second_half": "The second at half price",
+        "quantity": "Quantity discount",
+        "seasonal": "Seasonal sale",
+        "bundle": "Bundle price",
+        "order": "Invoice discount"
+      },
+      "name_ar": "Offer name in Arabic",
+      "name_en": "Name in English",
+      "name_ur": "Name in Urdu",
+      "buy_qty": "Buy (pieces)",
+      "get_qty": "Get (pieces)",
+      "get_percent": "Their discount % (100 = free)",
+      "reward_other": "The free piece is from other items (like a ghutra with 3 thobes)",
+      "reward_scope": "The free piece is from",
+      "tier_qty": "From pieces",
+      "tier_percent": "Discount %",
+      "tier_add": "Another tier",
+      "tier_remove": "Remove tier",
+      "mode": "Discount type",
+      "mode_percent": "Percentage %",
+      "mode_amount": "Amount",
+      "value_percent": "Percentage %",
+      "value_amount": "Amount",
+      "value_amount_each": "Amount off each piece",
+      "bundle_qty": "Pieces in the bundle",
+      "bundle_price": "Bundle price",
+      "min_amount": "Minimum invoice",
+      "scope_label": "Applies to",
+      "garment_type": "Piece type",
+      "garment_type_all": "All tailored pieces",
+      "category": "Category",
+      "category_all": "All products",
+      "starts_on": "From",
+      "ends_on": "To (optional)",
+      "max_uses": "Most times per invoice",
+      "max_uses_none": "No limit",
+      "branches": "Branches",
+      "branches_all": "All branches",
+      "license_no": "Sale licence number (optional)",
+      "license_hint": "Printed on the invoice under the offer's name.",
+      "example": "Example: {{count}} pieces × {{price}} = {{before}}. The customer pays {{after}}",
+      "example_none": "Fill in the offer's values to see an example.",
+      "errors": {
+        "name": "Write the offer's Arabic name.",
+        "start": "Choose the start date.",
+        "dates": "The end date is before the start date.",
+        "max_uses": "Most times is a whole number, 1 or more.",
+        "whole": "Pieces are a whole number from 1 to 50.",
+        "get_percent": "The piece's discount is 1 to 100%.",
+        "tiers": "Each tier: from 2 pieces up, discount 1 to 90%.",
+        "percent": "The percentage is 1 to 90%.",
+        "amount": "The amount is above zero.",
+        "bundle_qty": "A bundle is 2 to 50 pieces.",
+        "bundle_price": "The bundle price is above zero.",
+        "min_amount": "The minimum is above zero.",
+        "amount_below_min": "The discount must be less than the minimum."
+      }
     }
   },
   "shift_closing": {
@@ -6670,5 +6772,13 @@
   "branding": {
     "powered_by": "Powered by",
     "name": "Seen"
+  },
+  "offers_ui": {
+    "title": "Offers",
+    "applied": "Offer: {{name}}",
+    "without": "Without offer",
+    "put_back": "Put offer back",
+    "nudge": "Add one more piece and «{{name}}» applies",
+    "server_differs": "The saved offers discount differs from the one shown (an offer changed or ended). The invoice uses the saved figure."
   }
 }
