@@ -212,7 +212,7 @@ const WarehouseManagement: React.FC<WarehouseManagementProps> = ({ tenantId }) =
 
 const BranchModal = ({ onClose, onSave, initialData }: any) => {
   const { t } = useTranslation();
-  const { error: toastError } = useToast();
+  const { formError } = useToast();
   const [fieldErrors, setFieldErrors] = useState<Record<string, boolean>>({});
   const [formData, setFormData] = useState(initialData ? {
     name: initialData.name || '',
@@ -270,7 +270,7 @@ const BranchModal = ({ onClose, onSave, initialData }: any) => {
             if (!formData.location.trim()) { errors.location = true; missing.push(t('branches.location')); }
             setFieldErrors(errors);
             if (missing.length > 0) {
-              toastError(t('branches.missing_fields_prompt', { fields: missing.join(t('common.list_separator')) }));
+              formError(t('branches.missing_fields_prompt', { fields: missing.join(t('common.list_separator')) }));
               setTimeout(() => {
                 document.querySelector('.ring-danger, [aria-invalid="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
               }, 50);

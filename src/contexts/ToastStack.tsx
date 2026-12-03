@@ -22,6 +22,8 @@ export interface Toast {
   code?: string;
   /** The error's own text: only for the platform team (super admin). */
   details?: string;
+  /** A form's own error (round 4 T1): it goes when the next save succeeds. */
+  form?: boolean;
 }
 
 export interface ToastStackProps {

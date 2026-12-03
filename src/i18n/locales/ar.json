@@ -725,7 +725,7 @@
     "type": "النوع",
     "copied": "تم النسخ",
     "build_number": "رقم النسخة",
-    "trn_placeholder": "15 رقم يبدأ وينتهي بـ 3",
+    "trn_placeholder": "رقم من 15 خانة يبدأ وينتهي بـ 3",
     "show_password": "إظهار كلمة المرور",
     "hide_password": "إخفاء كلمة المرور",
     "quotes": "عروض الأسعار"
@@ -1165,7 +1165,8 @@
       "title": "المتأخرات",
       "total": "{{count}} طلب",
       "late": "متأخر {{count}} يوم (استحق {{date}})"
-    }
+    },
+    "trend_new": "جديد"
   },
   "errors": {
     "all_fields_required": "يرجى إكمال جميع الحقول وإدخال كمية صالحة.",
@@ -2468,7 +2469,7 @@
     "ready_for_delivery": "جاهز للتسليم",
     "ready_made": "صنف جاهز",
     "remaining_amount": "المبلغ المتبقي",
-    "remaining_label": "المتبقي:",
+    "remaining_label": "المتبقي",
     "remaining_paid_delivered_note": "تم سداد المتبقي وتسليم الطلب",
     "remaining_warning": "متبقي على هذه الفاتورة مبلغ",
     "required_items": "الأصناف المطلوبة",
@@ -4678,7 +4679,8 @@
     "title": "لوحة عمليات المبيعات",
     "unknown": "غير معروف",
     "cash_drawer_balance_failed": "تعذّر حساب رصيد الدرج النقدي",
-    "new_sale": "بيع جديد"
+    "new_sale": "بيع جديد",
+    "shift_open_since_earlier_day": "مفتوحة من يوم سابق"
   },
   "sales_record": {
     "download_pdf": "تحميل كـ PDF",
@@ -4690,7 +4692,11 @@
     "whatsapp_modal_desc": "أدخل رقم جوال العميل لفتح واتساب مع تفاصيل الفاتورة جاهزة للإرسال.",
     "whatsapp_modal_title": "إرسال الفاتورة عبر واتساب",
     "whatsapp_share_text": "فاتورة رقم {{invoiceNumber}} — الإجمالي: {{total}} ﷼",
-    "attach_invoice_pdf": "إرفاق PDF أيضاً"
+    "attach_invoice_pdf": "إرفاق PDF أيضاً",
+    "order_ref": "طلب",
+    "type_order": "طلب بدون فاتورة",
+    "status_returned": "مرتجع",
+    "status_partly_returned": "مرتجع جزئياً"
   },
   "sales_returns": {
     "already_returned": "الفاتورة مرتجعة مسبقاً",
@@ -6386,7 +6392,7 @@
     "recipient_phone": "رقم جوال المستلم (مثال: 0501234567)",
     "recipient_phone_placeholder": "أدخل رقم الجوال هنا",
     "reference_number": "الرقم المرجعي",
-    "responsible_employee": "الموظف المسئول",
+    "responsible_employee": "الموظف المسؤول",
     "sales_details": "تفاصيل الطلبات والمنتجات",
     "sales_summary": "ملخص المبيعات",
     "shift_z_report": "تقرير إغلاق الوردية",
@@ -6394,13 +6400,15 @@
     "title_sales_collected": "تقرير المبيعات والتحصيل",
     "total_discounts": "إجمالي الخصومات",
     "transaction_unit": "عملية",
-    "vat_15": "ضريبة القيمة المضافة (15% VAT)",
+    "vat_15": "ضريبة القيمة المضافة (15%)",
     "whatsapp_message_title": "تقرير إغلاق",
     "whatsapp_pdf_attached": "يرجى الاطلاع على ملف التقرير المرفق بصيغة PDF.",
     "whatsapp_save_instruction": "تم حفظ التقرير بنجاح على جهازك. يرجى كتابة رقم واتساب المستلم بالأسفل (المندوب أو المدير أو المالك) ومن ثم إرساله.",
     "withdrawals_expenses": "السحوبات والمصاريف",
     "export_failed": "تعذّر تصدير تقرير إغلاق اليوم — لم يُحفَظ الملف",
-    "net_sales_before_tax": "صافي المبيعات قبل الضريبة"
+    "net_sales_before_tax": "صافي المبيعات قبل الضريبة",
+    "returns_line": "المرتجعات",
+    "order_collections": "دفعات طلبات التفصيل المستلمة"
   },
   "pwa": {
     "update_available": "يتوفر تحديث جديد",
@@ -6612,7 +6620,13 @@
       "total": "الإجمالي",
       "deposit": "العربون {{percent}}٪"
     },
-    "discount_percent": "خصم الكمية ٪"
+    "discount_percent": "خصم الكمية ٪",
+    "delivery_date": "تاريخ التسليم",
+    "deposit_method": "طريقة دفع العربون",
+    "deposit_skipped_no_shift": "انحفظ الطلب، بس العربون ما انسجل لأن ما عندك وردية مفتوحة. سجّله من الطلب بعد ما تفتح الوردية.",
+    "approve_in_shop": "اعتمده العميل في المحل",
+    "in_shop": "في المحل",
+    "approved_in_shop_done": "تم تسجيل الاعتماد"
   },
   "public_design": {
     "loading": "نجهّز التصميم…",
@@ -6723,5 +6737,9 @@
   },
   "branches_fixed": {
     "default_branch": "{{name}}"
+  },
+  "branding": {
+    "powered_by": "يعمل بنظام",
+    "name": "سين"
   }
 }

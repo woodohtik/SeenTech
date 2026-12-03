@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // No open shift for this employee.
 const noShift = { maybeSingle: async () => ({ data: null, error: null }) };
 const chain: Record<string, unknown> = {};
-for (const k of ['select', 'eq']) chain[k] = () => chain;
+for (const k of ['select', 'eq', 'order', 'limit']) chain[k] = () => chain;
 Object.assign(chain, noShift);
 vi.mock('../lib/supabase/client', () => ({ supabase: { from: () => chain, rpc: vi.fn() } }));
 vi.mock('../contexts/StaffContext', () => ({ useStaff: () => ({ currentStaff: { id: 's1', name: 'سالم', branchId: 'b1' } }) }));

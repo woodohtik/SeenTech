@@ -194,15 +194,24 @@ export function planRanges(plan: DashboardPlan): TimeRange[] {
   return [plan.cur, plan.prev, ...plan.chart.map((c) => c.range)];
 }
 
-const growth = (curr: number, prev: number) =>
-  prev > 0 ? Number((((curr - prev) / prev) * 100).toFixed(1)) : curr > 0 ? 100 : 0;
+/**
+ * The change from the previous period, in percent (round 4 M8): nothing
+ * against nothing is 0, and something against nothing is null -- «new», not
+ * +100% (the old reading of a shop's first sale, and of 0 against 0 here).
+ */
+export const growth = (curr: number, prev: number): number | null =>
+  prev > 0 ? Number((((curr - prev) / prev) * 100).toFixed(1)) : curr > 0 ? null : 0;
+
+/** A trend as the cards show it: «+12%», «-5%», or «new». */
+export const trendLabel = (rate: number | null, t: (k: string) => string): string =>
+  rate === null ? t('dashboard.trend_new') : rate >= 0 ? `+${rate}%` : `${rate}%`;
 
 export interface DashboardFigures {
   stats: {
-    customers: number; customersGrowthRate: number; prevCustomers: number;
-    orders: number; ordersGrowthRate: number; prevOrders: number;
-    pending: number; pendingGrowthRate: number; prevPending: number;
-    revenue: number; revenueGrowthRate: number; prevRevenue: number;
+    customers: number; customersGrowthRate: number | null; prevCustomers: number;
+    orders: number; ordersGrowthRate: number | null; prevOrders: number;
+    pending: number; pendingGrowthRate: number | null; prevPending: number;
+    revenue: number; revenueGrowthRate: number | null; prevRevenue: number;
     lowStock: number; receivables: number; avgCompletionTime: number;
     activeCustomers: number; retentionRate: number;
   };

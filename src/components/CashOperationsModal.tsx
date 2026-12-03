@@ -30,7 +30,7 @@ interface ShiftEntry {
 export default function CashOperationsModal({ shift, tenantId, onClose }: CashOperationsModalProps) {
   const { t, i18n } = useTranslation();
   const isRtl = isRtlLang(i18n.language);
-  const { error: toastError } = useToast();
+  const { formError } = useToast();
 
   const [operationType, setOperationType] = useState<'deposit' | 'withdrawal'>('withdrawal');
   const [amount, setAmount] = useState('');
@@ -90,7 +90,7 @@ export default function CashOperationsModal({ shift, tenantId, onClose }: CashOp
     }
     setFieldErrors(errors);
     if (missing.length > 0) {
-      toastError(t('cash_operations.missing_fields_prompt', { fields: missing.join(t('common.list_separator')) }));
+      formError(t('cash_operations.missing_fields_prompt', { fields: missing.join(t('common.list_separator')) }));
       return;
     }
 

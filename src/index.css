@@ -899,10 +899,17 @@ html, body {
    --------------------------------------------------------------------------- */
 html[lang="ur"], html[data-lang="ur"] {
   --font-sans: "Noto Nastaliq Urdu", "Noto Naskh Arabic", "Tajawal", ui-sans-serif, system-ui, sans-serif;
+  /* Round 4 T2: Tajawal has no Urdu-only letters (ک ں ے ڈ): a heading drew in two fonts. */
+  --font-heading: "Noto Nastaliq Urdu", "Noto Naskh Arabic", "Tajawal", ui-sans-serif, system-ui, sans-serif;
 }
 html[lang="ur"] body, html[data-lang="ur"] body {
   line-height: 2.1; /* Nastaliq needs vertical room or descenders clip */
 }
+/* Round 4 T2: a tight line or a one-line truncation cut Nastaliq off at the top
+   (the shop's name in the top bar). Urdu gets the room it needs. */
+html[lang="ur"] .leading-tight, html[lang="ur"] .leading-snug, html[lang="ur"] .leading-none,
+html[data-lang="ur"] .leading-tight, html[data-lang="ur"] .leading-snug, html[data-lang="ur"] .leading-none { line-height: 1.9; }
+html[lang="ur"] .truncate, html[data-lang="ur"] .truncate { padding-block: 0.2em; }
 html[lang="en"], html[data-lang="en"] {
   --font-sans: "Inter", "Tajawal", ui-sans-serif, system-ui, sans-serif;
 }

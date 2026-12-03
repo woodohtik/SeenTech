@@ -6,6 +6,7 @@ import { apiUrl } from '../../lib/apiBase';
 import { ownMessageOr } from '../../lib/userFacingError';
 import { customerColors as c, customerFont, customerRadius } from '../../lib/customerAppTheme';
 import { dateText } from '../../lib/dateText';
+import { CurrencySymbol } from '../CurrencySymbol';
 
 /**
  * The customer's quote (seen-open-verticals-task.md, shared item 3): /q/:token.
@@ -49,7 +50,9 @@ export default function PublicQuote({ token }: { token: string }) {
   }, [token]);
   useEffect(() => { void load(); }, [load]);
 
-  const money = (n: number) => `${Number(n).toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${t('public_quote.currency')}`;
+  // Round 4 N5: the riyal sign, as on every other money figure (not «ر.س» / «ریال»).
+  const num = (n: number) => Number(n).toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = (n: number) => <>{num(n)}{' '}<CurrencySymbol className="inline-block h-[0.9em] w-auto align-baseline" /></>;
 
   const send = async () => {
     if (!view || sending) return;
@@ -135,7 +138,7 @@ export default function PublicQuote({ token }: { token: string }) {
                 <span>{t(q.tax_enabled ? 'public_quote.total_with_tax' : 'public_quote.total')}</span><bdi>{money(o.total)}</bdi>
               </p>
               {q.deposit_percent > 0 && (
-                <p style={{ margin: '4px 0 0', fontSize: 15, color: c.textMuted }}>{t('public_quote.deposit', { percent: q.deposit_percent, amount: money((o.total * q.deposit_percent) / 100) })}</p>
+                <p style={{ margin: '4px 0 0', fontSize: 15, color: c.textMuted }}>{t('public_quote.deposit', { percent: q.deposit_percent, amount: num((o.total * q.deposit_percent) / 100) })}{' '}<CurrencySymbol className="inline-block h-[0.9em] w-auto align-baseline" /></p>
               )}
             </section>
           );

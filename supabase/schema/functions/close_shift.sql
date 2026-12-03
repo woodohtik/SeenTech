@@ -37,6 +37,7 @@ DECLARE
   v_returns_cash    numeric;
   v_deposits        numeric;
   v_payouts         numeric;
+  v_order_collections numeric;
 
   v_expected_cash   numeric;
   v_discrepancy     numeric;
@@ -103,6 +104,15 @@ BEGIN
   FROM public.payments
   WHERE shift_id = p_shift_id AND tenant_id = v_tenant;
 
+  -- seen-live-audit-round4-2026-12-03-task.md, M3: money taken in this shift
+  -- for an order not sold in it (a tailoring order's deposit or settlement).
+  -- It is already inside cash/card/...; the report shows it on its own line.
+  SELECT COALESCE(SUM(p.amount), 0) INTO v_order_collections
+    FROM public.payments p
+    LEFT JOIN public.orders o ON o.id = p.order_id
+   WHERE p.shift_id = p_shift_id AND p.tenant_id = v_tenant
+     AND o.shift_id IS DISTINCT FROM p_shift_id;
+
   v_gross_sales := v_total_sales + v_discount_amount;
 
   SELECT COALESCE(SUM(oi.quantity), 0) INTO v_items_sold
@@ -147,6 +157,7 @@ BEGIN
     'card', v_card,
     'bank_transfer', v_bank_transfer,
     'credit', v_credit,
+    'orderCollections', v_order_collections,
     'cashReturns', v_returns_cash,
     'totalReturns', v_total_returns,
     'returnCount', v_return_count,

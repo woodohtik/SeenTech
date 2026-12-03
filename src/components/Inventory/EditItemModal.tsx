@@ -21,7 +21,7 @@ const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
   const router = useRouter();
   const { t } = useTranslation();
   const { dir } = useDirection();
-  const { error: toastError, success: toastSuccess, handleError } = useToast();
+  const { formError, success: toastSuccess, handleError } = useToast();
   const { inventoryCategories, isLegacyVertical, vertical } = useVerticalConfig();
   const categorySeed = useMemo(
     () =>
@@ -104,7 +104,7 @@ const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
     }
     setFieldErrors(errors);
     if (missing.length > 0) {
-      toastError(t("inventory.missing_fields_prompt", { fields: missing.join(t("common.list_separator")) }));
+      formError(t("inventory.missing_fields_prompt", { fields: missing.join(t("common.list_separator")) }));
       setTimeout(() => {
         const errorTarget = document.querySelector(".ring-danger, [aria-invalid='true']");
         errorTarget?.scrollIntoView({ behavior: "smooth", block: "center" });

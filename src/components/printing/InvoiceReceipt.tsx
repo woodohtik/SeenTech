@@ -130,7 +130,7 @@ export const ThermalInvoice = ({
   // seen-invoice-layout-settings-task.md: the shop's layout (lib/invoiceLayout.ts),
   // or the preview's unsaved one -- never this browser's storage directly.
   const shopLayout = useInvoiceLayout();
-  const layout: InvoiceLayoutState = propSettings ? { ...normalizeInvoiceLayout(propSettings), shopVatRate: shopLayout.shopVatRate } : shopLayout;
+  const layout: InvoiceLayoutState = propSettings ? { ...normalizeInvoiceLayout(propSettings), shopVatRate: shopLayout.shopVatRate, shopTaxEnabled: shopLayout.shopTaxEnabled } : shopLayout;
   const settings = layout;
 
   // P6 (ZATCA-16): the shop's official details first -- see sellerForInvoice.
@@ -206,7 +206,7 @@ export const StandardInvoice = ({
   // seen-invoice-layout-settings-task.md: the shop's layout (lib/invoiceLayout.ts),
   // or the preview's unsaved one -- never this browser's storage directly.
   const shopLayout = useInvoiceLayout();
-  const layout: InvoiceLayoutState = propSettings ? { ...normalizeInvoiceLayout(propSettings), shopVatRate: shopLayout.shopVatRate } : shopLayout;
+  const layout: InvoiceLayoutState = propSettings ? { ...normalizeInvoiceLayout(propSettings), shopVatRate: shopLayout.shopVatRate, shopTaxEnabled: shopLayout.shopTaxEnabled } : shopLayout;
   const settings = layout;
 
   // P6 (ZATCA-16): the shop's official details first -- see sellerForInvoice.

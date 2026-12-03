@@ -1177,7 +1177,8 @@
       "title": "Overdue",
       "total": "{{count}} orders",
       "late": "{{count}} days late (due {{date}})"
-    }
+    },
+    "trend_new": "New"
   },
   "errors": {
     "all_fields_required": "Please complete all fields and enter a valid quantity.",
@@ -2480,7 +2481,7 @@
     "ready_for_delivery": "Ready for Delivery",
     "ready_made": "Ready-made Item",
     "remaining_amount": "Remaining Amount",
-    "remaining_label": "Remaining:",
+    "remaining_label": "Remaining",
     "remaining_paid_delivered_note": "Remaining balance paid and order delivered",
     "remaining_warning": "Amount still due on this invoice",
     "required_items": "Required Items",
@@ -4595,7 +4596,8 @@
     "title": "Sales Operation Dashboard",
     "unknown": "Unknown",
     "cash_drawer_balance_failed": "The cash drawer balance could not be worked out",
-    "new_sale": "New sale"
+    "new_sale": "New sale",
+    "shift_open_since_earlier_day": "Open since an earlier day"
   },
   "sales_record": {
     "download_pdf": "Download as PDF",
@@ -4607,7 +4609,11 @@
     "whatsapp_modal_desc": "Enter the customer's phone number to open WhatsApp with the invoice details ready to send.",
     "whatsapp_modal_title": "Send Invoice via WhatsApp",
     "whatsapp_share_text": "Invoice #{{invoiceNumber}} — Total: {{total}} SR",
-    "attach_invoice_pdf": "Attach a PDF too"
+    "attach_invoice_pdf": "Attach a PDF too",
+    "order_ref": "Order",
+    "type_order": "Order, no invoice",
+    "status_returned": "Returned",
+    "status_partly_returned": "Partly returned"
   },
   "sales_returns": {
     "already_returned": "Invoice already returned",
@@ -6317,7 +6323,9 @@
     "whatsapp_save_instruction": "The report was saved to your device successfully. Enter the recipient's WhatsApp number below (rep, manager or owner), then send it.",
     "withdrawals_expenses": "Withdrawals & Expenses",
     "export_failed": "The end-of-day report could not be exported -- the file was not saved",
-    "net_sales_before_tax": "Net sales before VAT"
+    "net_sales_before_tax": "Net sales before VAT",
+    "returns_line": "Returns",
+    "order_collections": "Tailoring order payments received"
   },
   "pwa": {
     "update_available": "A new update is available",
@@ -6529,7 +6537,13 @@
       "total": "Total",
       "deposit": "Deposit {{percent}}%"
     },
-    "discount_percent": "Quantity discount %"
+    "discount_percent": "Quantity discount %",
+    "delivery_date": "Delivery date",
+    "deposit_method": "Deposit paid by",
+    "deposit_skipped_no_shift": "The order is saved, but the deposit was not recorded because you have no open shift. Record it from the order after opening a shift.",
+    "approve_in_shop": "Customer approved in the shop",
+    "in_shop": "in the shop",
+    "approved_in_shop_done": "Approval recorded"
   },
   "public_design": {
     "loading": "Preparing the design…",
@@ -6640,5 +6654,9 @@
   },
   "branches_fixed": {
     "default_branch": "Main branch"
+  },
+  "branding": {
+    "powered_by": "Powered by",
+    "name": "Seen"
   }
 }

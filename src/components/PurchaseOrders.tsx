@@ -68,7 +68,7 @@ export default function PurchaseOrders({
     return () => { alive = false; };
   }, [tenantId]);
   const { dir, isRtl } = useDirection();
-  const { error: toastError, success: toastSuccess, info: toastInfo } = useToast();
+  const { error: toastError, formError, success: toastSuccess, info: toastInfo } = useToast();
   const { confirm } = useConfirm();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -154,7 +154,7 @@ export default function PurchaseOrders({
 
   const handleSaveNewItem = async () => {
     if (newItemIncomplete) {
-      toastError(t('inventory.missing_fields_prompt', { fields: t('inventory.item_name') }));
+      formError(t('inventory.missing_fields_prompt', { fields: t('inventory.item_name') }));
       return;
     }
     setSavingNewItem(true);

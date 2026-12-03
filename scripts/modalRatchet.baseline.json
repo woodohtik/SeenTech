@@ -88,6 +88,7 @@
   "src/components/UpdateAvailableBanner.tsx": 1,
   "src/components/VoiceMeasurementWizard.tsx": 1,
   "src/components/WhatsAppSettings.tsx": 1,
-  "src/components/ZReport.tsx": 1,
+  "src/components/ZReport.tsx": 0,
+  "src/components/ZReportWhatsAppModal.tsx": 1,
   "src/contexts/ConfirmFrame.tsx": 1
 }

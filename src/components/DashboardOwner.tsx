@@ -44,7 +44,7 @@ interface DashboardStatsData {
   bInv: BranchInventory[];
 }
 import { STATUS_CONFIG, getOrderStatusDisplay } from './orderStatusConfig';
-import { buildDashboardPlan, figuresFrom, planRanges, statsFromRows, type ChartLabel, type DashboardFigures, type DashboardStatsResult } from './dashboard/dashboardStats';
+import { buildDashboardPlan, figuresFrom, planRanges, statsFromRows, trendLabel, type ChartLabel, type DashboardFigures, type DashboardStatsResult } from './dashboard/dashboardStats';
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
 import { isOrdersModuleOn } from '../services/verticalService';
 import { useVerticalTerms } from '../hooks/useVerticalTerms';
@@ -96,7 +96,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
   // (seen-verticals-readiness-task.md Phase 2).
   const { workflowStages, isLegacyVertical, modules: verticalModules } = useVerticalConfig();
   const tv = useVerticalTerms();
-  const [stats, setStats] = useState({
+  const [stats, setStats] = useState<DashboardFigures['stats']>({
     customers: 0,
     customersGrowthRate: 0,
     prevCustomers: 0,
@@ -124,7 +124,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
   const [drillSearch, setDrillSearch] = useState('');
   const [drillSort, setDrillSort] = useState<{ key: string, dir: 'asc' | 'desc' }>({ key: 'date', dir: 'desc' });
   const [revenueRange, setRevenueRange] = useState(7);
-  const [growthRate, setGrowthRate] = useState(0);
+  const [growthRate, setGrowthRate] = useState<number | null>(0);
   const [selectedTimeframe, setSelectedTimeframe] = useState<'all' | 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly' | 'custom'>('all');
   const [customStartDate, setCustomStartDate] = useState<string>('');
   const [customEndDate, setCustomEndDate] = useState<string>('');
@@ -801,7 +801,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
       value: stats.customers, 
       icon: Users, 
       color: 'bg-brand', 
-      trend: stats.customersGrowthRate >= 0 ? `+${stats.customersGrowthRate}%` : `${stats.customersGrowthRate}%`,
+      trend: trendLabel(stats.customersGrowthRate, t),
       comparisonLabel: getComparisonLabel(),
       prevValue: stats.prevCustomers !== undefined ? t('dashboard.prev_customers_value', { n: stats.prevCustomers }) : undefined,
       visible: hasCustomersPermission,
@@ -816,7 +816,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
       value: <PriceDisplay amount={stats.revenue} />, 
       icon: DollarSign, 
       color: 'bg-success', 
-      trend: stats.revenueGrowthRate >= 0 ? `+${stats.revenueGrowthRate}%` : `${stats.revenueGrowthRate}%`,
+      trend: trendLabel(stats.revenueGrowthRate, t),
       comparisonLabel: getComparisonLabel(),
       prevValue: stats.prevRevenue !== undefined ? <PriceDisplay amount={stats.prevRevenue} /> : undefined,
       visible: hasRevenuePermission,
@@ -844,7 +844,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
       value: stats.pending, 
       icon: Clock, 
       color: 'bg-warning', 
-      trend: stats.pendingGrowthRate >= 0 ? `+${stats.pendingGrowthRate}%` : `${stats.pendingGrowthRate}%`,
+      trend: trendLabel(stats.pendingGrowthRate, t),
       comparisonLabel: getComparisonLabel(),
       prevValue: stats.prevPending !== undefined ? t('dashboard.prev_orders_value', { n: stats.prevPending }) : undefined,
       visible: hasOrdersPermission,
@@ -1021,9 +1021,9 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <p dir="ltr" className={cn(
                       "m-0 text-sm font-black leading-[1.5] tabular-nums",
-                      growthRate >= 0 ? "text-success" : "text-danger"
+                      growthRate === null || growthRate >= 0 ? "text-success" : "text-danger"
                     )}>
-                      {growthRate >= 0 ? '+' : ''}{growthRate}%
+                      {trendLabel(growthRate, t)}
                     </p>
                     <span className="text-sm text-content-muted font-bold whitespace-nowrap">
                       ({t('dashboard.prev_label')} <PriceDisplay amount={stats.prevRevenue} />)

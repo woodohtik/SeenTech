@@ -34,7 +34,7 @@ function QuickAddCustomerModal({
   const { t, i18n } = useTranslation();
   const { capabilities } = useVerticalConfig();
   const requiredMeasurements = useRequiredMeasurements(capabilities.body_measurements);
-  const { error: toastError, success: toastSuccess } = useToast();
+  const { error: toastError, formError, success: toastSuccess } = useToast();
   const measurementUnit = useMeasurementUnit(tenantId);
   const fabricEstimateSettings = useFabricEstimateSettings(tenantId);
   const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm({
@@ -52,7 +52,7 @@ function QuickAddCustomerModal({
     const missing: string[] = [];
     if (errs.name) missing.push(t('login.full_name'));
     if (errs.phone) missing.push(t('onboarding.fields.phone'));
-    toastError(missing.length > 0
+    formError(missing.length > 0
       ? t('orders.complete_customer_fields', { fields: missing.join(t('common.list_separator')) })
       : t('orders.customer_name_phone_invalid'));
   };
