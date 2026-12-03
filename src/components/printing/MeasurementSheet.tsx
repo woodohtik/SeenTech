@@ -186,8 +186,8 @@ export default function MeasurementSheet({ data, margin = MARGIN }: { data: Meas
                       color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 900,
                     }}>{o.chosen ? '✓' : ''}</span>
                     {o.imageUrl
-                      ? <img src={o.imageUrl} alt="" crossOrigin="anonymous" style={{ width: 30, height: 30, objectFit: 'cover' }} />
-                      : <StyleDrawing group={g.key} option={o} size={30} />}
+                      ? <img src={o.imageUrl} alt="" crossOrigin="anonymous" style={{ width: 40, height: 40, objectFit: 'cover' }} />
+                      : <StyleDrawing group={g.key} option={o} size={40} />}
                     <Both label={o.label} />
                   </div>
                 ))}

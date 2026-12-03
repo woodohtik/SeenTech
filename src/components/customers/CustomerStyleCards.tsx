@@ -27,8 +27,8 @@ export function CustomerStyleCards({ measurements, styleRows }: {
         const option = g.all.find((o) => o.id === value) ?? { id: value, imageUrl: null };
         return (
           <li key={g.key} className="bg-surface p-3 main-640:p-4 rounded-2xl main-640:rounded-3xl border border-border flex flex-col items-center text-center shadow-sm">
-            <div className="w-12 h-12 main-640:w-16 main-640:h-16 bg-brand/5 text-brand rounded-xl main-640:rounded-2xl flex items-center justify-center mb-2 main-640:mb-3 shadow-inner">
-              {value ? <StyleDrawing group={g.key} option={option} size={36} /> : <Info size={20} className="opacity-20 main-640:w-6 main-640:h-6" />}
+            <div className="w-16 h-16 main-640:w-[72px] main-640:h-[72px] bg-brand/5 text-brand rounded-xl main-640:rounded-2xl flex items-center justify-center mb-2 main-640:mb-3 shadow-inner">
+              {value ? <StyleDrawing group={g.key} option={option} size={48} /> : <Info size={20} className="opacity-20 main-640:w-6 main-640:h-6" />}
             </div>
             <p className="text-sm text-brand/60 font-black mb-1">{t(g.labelKey)}</p>
             <p className="text-sm font-black text-content w-full break-words">

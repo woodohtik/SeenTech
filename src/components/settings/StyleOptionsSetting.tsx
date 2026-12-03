@@ -72,7 +72,7 @@ export default function StyleOptionsSetting({ tenantId, canEdit }: { tenantId: s
           const name = nameOf(o);
           return (
             <li key={o.id} className="flex items-center gap-3 p-3">
-              <StyleDrawing group={group.key} option={o} size={36} className={o.hidden ? 'opacity-40 text-content-muted' : 'text-brand'} />
+              <StyleDrawing group={group.key} option={o} size={48} className={o.hidden ? 'opacity-40 text-content-muted' : 'text-brand'} />
               <div className="min-w-0 flex-1">
                 <p className={`text-base font-semibold break-words ${o.hidden ? 'text-content-muted line-through' : 'text-content'}`}>{name}</p>
                 {(o.hidden || o.kind === 'custom') && (

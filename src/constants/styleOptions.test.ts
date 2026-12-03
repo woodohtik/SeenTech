@@ -122,3 +122,19 @@ describe('a hidden group', () => {
     expect(resolveStyleOptions([], [{ group_key: 'sleeves', hidden: true }]).every((g) => !g.hidden)).toBe(true);
   });
 });
+
+// seen-style-drawings-redesign-task.md, phase 2 (founder question 7): «قطري»
+// comes right after «كويتي», also for a shop that saved its own order of the
+// four older options -- a built-in option with no row of the shop's sat at the end.
+describe('a new built-in option', () => {
+  const cutting = (rows: StyleOptionRow[]) => resolveStyleOptions(rows).find((g) => g.key === 'cuttingType')!.options.map((o) => o.id);
+
+  it('«قطري» is third for a shop that changed nothing', () => {
+    expect(cutting([])).toEqual(['saudi', 'kuwaiti', 'qatari', 'omani', 'emirati']);
+  });
+
+  it('follows «كويتي» in a shop\'s saved order, wherever «كويتي» is', () => {
+    const saved = ['omani', 'kuwaiti', 'saudi', 'emirati'].map((id, i) => row({ group_key: 'cuttingType', option_key: id, kind: 'builtin', sort: i }));
+    expect(cutting(saved)).toEqual(['omani', 'kuwaiti', 'qatari', 'saudi', 'emirati']);
+  });
+});

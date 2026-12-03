@@ -989,7 +989,8 @@
       "due_days": "ڈیلیوری کے بعد بقیہ ادائیگی کے دن"
     },
     "copy_measurements_link": "پیمائش کا لنک کاپی کریں",
-    "measurements_link_copied": "پیمائش کا لنک کاپی ہو گیا، 7 دن کے لیے درست"
+    "measurements_link_copied": "پیمائش کا لنک کاپی ہو گیا، 7 دن کے لیے درست",
+    "cutting_qatari": "قطری"
   },
   "dashboard": {
     "above_avg": "اوسط سے زیادہ",

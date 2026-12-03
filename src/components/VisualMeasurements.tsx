@@ -28,9 +28,9 @@ interface VisualMeasurementsProps {
 // One look for every choice in the form, compact (three to a row on a phone):
 // the cards with a tick and the filled buttons were two styles side by side
 // (seen-merchant-trial-test-2026-11-26.md, phase 4).
-const OPTION_BASE = "flex flex-col items-center justify-center gap-1 min-h-11 px-2 py-2.5 rounded-xl border-2 font-bold text-sm text-center leading-tight transition-all";
+const OPTION_BASE = "flex flex-col items-center justify-center gap-1.5 min-h-[104px] min-w-0 px-2 py-2.5 rounded-xl border-2 font-bold text-sm text-center leading-tight transition-all";
 const OPTION_ON = "border-brand bg-brand text-white shadow-md shadow-brand/20";
-const OPTION_OFF = "border-border bg-surface text-content-muted hover:border-brand/30";
+const OPTION_OFF = "border-border bg-surface text-content hover:border-brand/30";
 
 /**
  * The tailoring options (seen-measurement-templates-task.md, phase 5): every
@@ -85,7 +85,7 @@ export default function VisualMeasurements({ values, onChange, readOnly, styleRo
                       onClick={() => onChange(g.key, opt.id)}
                       className={cn(OPTION_BASE, isSelected ? OPTION_ON : OPTION_OFF)}
                     >
-                      <StyleDrawing group={g.key} option={opt} size={28} />
+                      <StyleDrawing group={g.key} option={opt} size={56} />
                       <span aria-hidden="true" className="break-words">{label}</span>
                     </button>
                   );

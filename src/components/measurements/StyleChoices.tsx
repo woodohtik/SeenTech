@@ -24,7 +24,7 @@ export default function StyleChoices({ values, only, styleRows, className }: {
     <ul className={`flex flex-wrap gap-2 ${className ?? ''}`}>
       {entries.map((e) => (
         <li key={e.group} className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2 py-1 text-sm font-bold text-content">
-          <StyleDrawing group={e.group} option={e.option} size={20} className="shrink-0 text-brand" />
+          <StyleDrawing group={e.group} option={e.option} size={32} className="shrink-0 text-brand" />
           <span><span className="text-content-muted">{e.groupLabel}:</span> {e.label}</span>
         </li>
       ))}

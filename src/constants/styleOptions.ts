@@ -50,7 +50,7 @@ export const STYLE_GROUPS: readonly StyleGroupDef[] = [
   { key: 'shoulderStyle', labelKey: 'measurements.shoulder_design', storage: 'column', enumType: false,
     options: [o('plain', 'inventory.chest_plain'), o('padded', 'customers.visual_padded'), o('double', 'customers.visual_double')] },
   { key: 'cuttingType', labelKey: 'measurements.cutting_type', storage: 'column', enumType: false,
-    options: [o('saudi', 'customers.cutting_saudi'), o('kuwaiti', 'customers.cutting_kuwaiti'), o('omani', 'customers.cutting_omani'), o('emirati', 'customers.cutting_emirati')] },
+    options: [o('saudi', 'customers.cutting_saudi'), o('kuwaiti', 'customers.cutting_kuwaiti'), o('qatari', 'customers.cutting_qatari'), o('omani', 'customers.cutting_omani'), o('emirati', 'customers.cutting_emirati')] },
 ];
 
 /** The new groups, in an order line's attributes (no column each). */
@@ -111,9 +111,14 @@ export function resolveStyleOptions(rows: readonly StyleOptionRow[] | null | und
   return STYLE_GROUPS.map((g) => {
     const mine = (rows || []).filter((r) => r.group_key === g.key);
     const byKey = new Map(mine.map((r) => [r.option_key, r]));
+    // A built-in option the shop has no row for (one added later, like «قطري») takes its place right
+    // after the option before it in the definition, also in a saved order (seen-style-drawings-redesign-task.md).
+    // The first option, with nothing before it, keeps the end (1000) as it always did.
+    let prev: number | null = null;
     const items: { opt: StyleOption; order: number }[] = g.options.map((def, i) => {
       const r = byKey.get(def.id);
-      return { order: r ? r.sort : 1000 + i, opt: { id: def.id, kind: 'builtin', labelKey: def.labelKey, imageUrl: null, hidden: !!r?.hidden } };
+      prev = r ? r.sort : prev === null ? 1000 + i : prev + 0.001;
+      return { order: prev, opt: { id: def.id, kind: 'builtin', labelKey: def.labelKey, imageUrl: null, hidden: !!r?.hidden } };
     });
     if (!g.enumType) {
       for (const r of mine) {
