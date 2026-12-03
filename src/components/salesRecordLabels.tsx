@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { taxRateFraction } from '../shared/taxRate';
 
 /**
  * The sales log's number and type cells (seen-live-audit-round4-2026-12-03-task.md, M9).
@@ -42,4 +43,15 @@ export function saleStatusBadge(order: { status?: string; totalAmount?: number; 
   // Returns Record list misleadingly show as still awaiting processing.
   if (order.status === 'cancelled') return { label: t('common.status_cancelled'), className: 'bg-[var(--seen-danger-bg)] text-danger' };
   return { label: t('pos.pending'), className: 'bg-brand/10 text-brand' };
+}
+
+/**
+ * The VAT rate a reprint uses (a fraction). The stored rate when there is one
+ * (0 included -- «||» used to lose it); none on a shop not registered for VAT;
+ * 15% for an old row of a registered shop that stored no rate (P1.2). Round 4, found checking M1 on staging.
+ */
+export function saleVatRate(order: { taxRate?: unknown; taxAmount?: unknown }, shopTaxEnabled: boolean): number {
+  const stored = taxRateFraction(order.taxRate as any);
+  if (stored !== null && stored !== undefined) return stored;
+  return shopTaxEnabled ? 0.15 : 0;
 }

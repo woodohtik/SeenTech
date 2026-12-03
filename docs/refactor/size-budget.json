@@ -33,7 +33,7 @@
   "src/components/SupplierLedger.tsx": 746,
   "src/services/permissionService.ts": 739,
   "src/components/SaaSTeamManagement.tsx": 711,
-  "src/components/SalesRecord.tsx": 707,
+  "src/components/SalesRecord.tsx": 706,
   "src/components/Layout.tsx": 705,
   "src/components/SaaSAssistantSettings.tsx": 702,
   "src/types/index.ts": 643,

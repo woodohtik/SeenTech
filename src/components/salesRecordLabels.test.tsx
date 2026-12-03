@@ -8,7 +8,7 @@
 import React from 'react';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { returnState, saleStatusBadge, SaleNumber, SaleTypeLabel } from './salesRecordLabels';
+import { returnState, saleStatusBadge, saleVatRate, SaleNumber, SaleTypeLabel } from './salesRecordLabels';
 
 afterEach(cleanup);
 const t = ((k: string) => k) as any;
@@ -37,5 +37,21 @@ describe('the sales log labels', () => {
   it('a sale returned in full reads «returned», not «delivered»', () => {
     expect(saleStatusBadge({ status: 'delivered', totalAmount: 60, refundedAmount: 60 }, t).label).toBe('sales_record.status_returned');
     expect(saleStatusBadge({ status: 'delivered', totalAmount: 60 }, t).label).toBe('pos.delivered');
+  });
+});
+
+// Round 4, found checking M1 on staging: the sales log's reprint of INV-22
+// (no VAT, tax_rate 0) carved 7.83 of VAT out of 60 and titled it a tax
+// invoice -- «tax_rate || taxRate» turned the rate 0 into «unknown», which
+// falls back to 15% for old rows.
+describe('the VAT rate of a reprint', () => {
+  it('a sale stored at 0% prints at 0%', () => {
+    expect(saleVatRate({ taxRate: 0, taxAmount: 0 }, true)).toBe(0);
+  });
+  it('a shop not registered for VAT prints at 0% whatever the row says', () => {
+    expect(saleVatRate({ taxAmount: 0 }, false)).toBe(0);
+  });
+  it('an old row of a registered shop, with no stored rate, is still 15%', () => {
+    expect(saleVatRate({ taxAmount: 15 }, true)).toBe(0.15);
   });
 });

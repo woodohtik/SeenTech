@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { downloadInvoicePDF, shareOrDownloadInvoicePDF } from '../utils/pdfGenerator';
 import { openWhatsApp, whatsappMessage } from '../utils/whatsapp';
 import SimplifiedTaxInvoice from './printing/SimplifiedTaxInvoice';
-import { saleStatusBadge, SaleNumber, SaleTypeLabel } from './salesRecordLabels';
+import { saleStatusBadge, saleVatRate, SaleNumber, SaleTypeLabel } from './salesRecordLabels';
 import TaxInvoice from './printing/TaxInvoice';
 import DateTimeDisplay from './DateTimeDisplay';
 import { generateZatcaQR } from '../services/zatcaService';
@@ -27,7 +27,7 @@ import { DatePicker } from './ui/DatePicker';
 import { Pagination } from './ui/Pagination';
 import { riyadhMidnightIso, riyadhDayAfterIso } from '../services/financialSummaryService';
 import { isRtlLang } from '../lib/direction';
-import { taxRateFraction } from '../shared/taxRate';
+import { useInvoiceLayout } from '../lib/invoiceLayout';
 import { customerDisplayName } from '../utils/fixedNames';
 
 const PAGE_SIZE = 20;
@@ -35,6 +35,7 @@ const PAGE_SIZE = 20;
 export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenantId: string, shiftId?: string, filterStatus?: string }) {
   const measurementUnit = useMeasurementUnit(tenantId);
   const { t, i18n } = useTranslation();
+  const shopTaxEnabled = useInvoiceLayout().shopTaxEnabled !== false; // round 4: an unregistered shop's reprint has no VAT
   const { capabilities } = useVerticalConfig();
   const isRtl = isRtlLang(i18n.language);
   const { error: toastError } = useToast();
@@ -305,7 +306,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
           deliveryDate: decoded.delivery_date || decoded.deliveryDate,
           createdBy: resolvedCreator,
           taxAmount: decoded.tax_amount || decoded.taxAmount,
-          taxRate: decoded.tax_rate || decoded.taxRate,
+          taxRate: decoded.tax_rate ?? decoded.taxRate,
           isB2B: b2bMeta.isB2B,
           b2bCompanyName: b2bMeta.b2bCompanyName,
           b2bTRN: b2bMeta.b2bTRN,
@@ -518,9 +519,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
               // The one reader of a stored rate (src/shared/taxRate.ts, P1.2).
               // A 0 with no stored tax is an order sold without tax; a 0 next to a
               // stored tax amount is an old row (before the rate was stored): 15%.
-              const storedRate = taxRateFraction((selectedOrder as any).taxRate);
-              const soldWithoutTax = storedRate === 0 && !(Number((selectedOrder as any).taxAmount) > 0);
-              const vatRateFraction = soldWithoutTax ? 0 : storedRate && storedRate > 0 ? storedRate : 0.15;
+              const vatRateFraction = saleVatRate(selectedOrder as any, shopTaxEnabled);
 
               const formattedItems = (selectedOrder.items || []).map((item: any) => ({
                 name: item.type === 'custom' ? item.garmentType || t('orders.custom_thobe', 'تفصيل ثوب') : item.name || t('orders.ready_made', 'صنف جاهز'),
