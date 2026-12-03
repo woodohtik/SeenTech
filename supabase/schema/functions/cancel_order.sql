@@ -99,6 +99,9 @@ BEGIN
 
   UPDATE public.orders SET status = 'cancelled', status_key = COALESCE(v_cancel_key, 'cancelled'), updated_at = now()
    WHERE id = p_order_id;
+  -- Round 5: its booked appointments go with it (one already done stays done).
+  UPDATE public.appointments SET status = 'cancelled'
+   WHERE order_id = p_order_id AND tenant_id = v_tenant AND status = 'scheduled';
   -- Cloth leaves the stock at cutting; an order cancelled before it never
   -- took any, and cloth already cut is spent, so there is nothing to put back.
 

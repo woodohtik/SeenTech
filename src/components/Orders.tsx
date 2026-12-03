@@ -1540,7 +1540,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                 {orderBadgeDue(order) > 0 ? (
                   <span className="bg-danger text-white text-sm px-2 py-1 rounded-full font-bold">{t('orders.partial_balance')}</span>
                 ) : (
-                  <span className="bg-success text-white text-sm px-2 py-1 rounded-full font-bold">{t('orders.fully_paid')}</span>
+                  <span className="bg-success text-white text-sm px-2 py-1 rounded-full font-bold">{order.status === 'cancelled' ? t('common.status_cancelled') : t('orders.fully_paid')}</span>
                 )}
               </div>
               <div className="space-y-2">
