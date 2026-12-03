@@ -6,8 +6,6 @@
  *   npx tsx scripts/responsive/update-delivery-check.ts [--port 5310] [--skip-build]
  *
  * Builds (fixture backend, no account, no real data):
- *   OLD -- the commit before 22 Nov (autoUpdate, unguarded reload): the
- *          devices stuck in the 23 Nov video;
  *   A   -- this working tree;
  *   B   -- A with one visible change in Settings, so its code files have
  *          new names, as after any real deploy.
@@ -20,8 +18,7 @@
  *                 on B with at most one reload.
  *   2 guard    -- the Settings file stays missing for good: one automatic
  *                 reload, then the still "updating" screen, no more reloads.
- *   3 rescue   -- a device on OLD with /dashboard open; A is published: it
- *                 lands on A by itself, with one reload.
+ * (The one-time rescue of pre-22-Nov devices was removed on 3 Dec 2026.)
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -38,29 +35,11 @@ const PORT = Number(arg('port', '5310'));
 const BASE = `http://127.0.0.1:${PORT}`;
 const WORK = path.join(ROOT, '.responsive-out', 'update-delivery');
 const VIDEO_DIR = path.join(ROOT, 'docs', 'reports', 'update-delivery');
-const OLD_COMMIT = 'bdadc2e~1';
 
 const env = { ...process.env, VITE_SUPABASE_URL: MOCK_SUPABASE_URL, VITE_SUPABASE_ANON_KEY: MOCK_ANON_KEY };
 
 function viteBuild(cwd: string, outDir: string) {
   execFileSync(process.execPath, [path.join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '--outDir', outDir, '--emptyOutDir', '--logLevel', 'error'], { cwd, env, stdio: 'inherit' });
-}
-
-/** A git worktree at `ref` sharing this repo's node_modules (a junction, removed before the worktree). */
-function withWorktree(ref: string, name: string, run: (dir: string) => void) {
-  const dir = path.join(WORK, `tree-${name}`);
-  if (existsSync(dir)) {
-    try { execFileSync('cmd', ['/c', 'rmdir', path.join(dir, 'node_modules')]); } catch { /* none */ }
-    execFileSync('git', ['worktree', 'remove', '--force', dir], { cwd: ROOT });
-  }
-  execFileSync('git', ['worktree', 'add', '--detach', dir, ref], { cwd: ROOT, stdio: 'ignore' });
-  execFileSync('cmd', ['/c', 'mklink', '/J', path.join(dir, 'node_modules'), path.join(ROOT, 'node_modules')], { stdio: 'ignore' });
-  try {
-    run(dir);
-  } finally {
-    execFileSync('cmd', ['/c', 'rmdir', path.join(dir, 'node_modules')]);
-    execFileSync('git', ['worktree', 'remove', '--force', dir], { cwd: ROOT });
-  }
 }
 
 function buildAll() {
@@ -83,8 +62,6 @@ function buildAll() {
     execFileSync('cmd', ['/c', 'rmdir', path.join(b, 'node_modules')]);
     rmSync(b, { recursive: true, force: true });
   }
-  console.log(`build OLD (${OLD_COMMIT})`);
-  withWorktree(OLD_COMMIT, 'old', (dir) => viteBuild(dir, path.join(WORK, 'OLD')));
 }
 
 // ---- a tiny Vercel ---------------------------------------------------------
@@ -117,8 +94,8 @@ const server = http.createServer((req, res) => {
   res.end(readFileSync(file));
 });
 
-const serve = (build: 'OLD' | 'A' | 'B') => { servedDir = path.join(WORK, build); hidden.clear(); };
-const mainScript = (build: 'OLD' | 'A' | 'B') => {
+const serve = (build: 'A' | 'B') => { servedDir = path.join(WORK, build); hidden.clear(); };
+const mainScript = (build: 'A' | 'B') => {
   const html = readFileSync(path.join(WORK, build, 'index.html'), 'utf8');
   return /\/assets\/index-[A-Za-z0-9_-]+\.js/.exec(html)![0];
 };
@@ -228,22 +205,6 @@ async function guard(browser: import('playwright').Browser): Promise<Result> {
   return { scenario: '2 guard (Settings file missing for good)', ok: reloads <= 1 && calm > 0, detail: `${reloads} automatic reload(s) in 40s; "نحدّث النظام" shown: ${calm > 0}` };
 }
 
-async function rescue(browser: import('playwright').Browser): Promise<Result> {
-  serve('OLD');
-  const { context, page, loads } = await openContext(browser, 'rescue');
-  await page.goto(`${BASE}/dashboard`, { waitUntil: 'load' });
-  await controlled(page);
-  const before = loads();
-  serve('A');
-  // The browser's own periodic check of sw.js (old code also checks on focus/visibility).
-  await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update())).catch(() => {});
-  const onA = await settleOn(page, mainScript('A'));
-  const reloads = loads() - before;
-  const script = await pageScript(page).catch(() => '');
-  await saveVideo(context, page, '3-rescue-OLD-to-A');
-  return { scenario: '3 rescue (pre-22-Nov device -> this fix)', ok: onA && reloads >= 1 && reloads <= 2, detail: `${reloads} reload(s); page now on ${onA ? 'A' : `"${script}" (not A)`}` };
-}
-
 async function main() {
   if (!process.argv.includes('--skip-build')) buildAll();
   await new Promise<void>((resolve) => server.listen(PORT, '127.0.0.1', resolve));
@@ -251,7 +212,7 @@ async function main() {
   const results: Result[] = [];
   try {
     const only = arg('only', '');
-    for (const scenario of [noLoop, guard, rescue].filter((s) => !only || s.name === only)) {
+    for (const scenario of [noLoop, guard].filter((s) => !only || s.name === only)) {
       try {
         results.push(await scenario(browser));
       } catch (err) {

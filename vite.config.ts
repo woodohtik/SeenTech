@@ -192,14 +192,12 @@ export default defineConfig(({mode}) => {
           // Pages are routed above (network first); no cache-first
           // navigation fallback any more.
           navigateFallback: null,
-          // public/sw-extra.js: drops the old on-demand cache and, for the
-          // rescue release, lets this worker take over by itself (phase 5).
+          // public/sw-extra.js: drops old caches on activation.
           importScripts: ['/sw-extra.js'],
           // No skipWaiting/clientsClaim here: a new worker waits until the app
           // finds the screen safe (updateManager.ts); until then the open tab
           // keeps the worker -- and the precache -- of the build it runs, so
-          // its own lazy pages still load offline. (The one-time rescue in
-          // public/sw-extra.js is the exception.)
+          // its own lazy pages still load offline.
           // globIgnores above only keeps /blog/** out of the precache
           // manifest -- it does NOT stop the SW's navigation-fallback
           // routing from intercepting a navigation to /blog for a visitor
