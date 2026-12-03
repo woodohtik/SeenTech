@@ -2,6 +2,7 @@ import React from 'react';
 import { ExternalLink } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useBranding } from '../contexts/BrandingContext';
+import { useTranslation } from 'react-i18next';
 
 interface BrandingProps {
   className?: string;
@@ -11,14 +12,15 @@ interface BrandingProps {
 
 export default function Branding({ className, light = false, collapsed = false }: BrandingProps) {
   const { settings, loading } = useBranding();
+  const { t } = useTranslation(); // round 4 N4: no English line under an Arabic report
 
   if (loading) return null;
 
   const content = (
     <>
-      {!collapsed && <span>Powered By</span>}
+      {!collapsed && <span>{t('branding.powered_by')}</span>}
       <span className={cn("font-black", light ? "text-white" : "text-brand")}>
-        Seen
+        {t('branding.name')}
       </span>
       {!collapsed && <ExternalLink size={10} className="opacity-50" />}
     </>

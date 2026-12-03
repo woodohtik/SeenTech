@@ -137,7 +137,7 @@ export interface ShiftTotals {
   // must treat a missing value as "unknown", not silently show 0.
   orderCount?: number;
   itemsSoldCount?: number;
-  productBreakdown?: ShiftProductBreakdownEntry[];
+  productBreakdown?: ShiftProductBreakdownEntry[]; orderCollections?: number; // money taken in the shift for orders not sold in it (close_shift, round 4 M3)
 }
 
 export interface Shift {
@@ -548,7 +548,7 @@ export interface Order {
   images?: string[];
   orderNumber?: number;
   /** The ZATCA-compliant sequential invoice number from tax_invoices, e.g. "INV-2026-000123" -- distinct from orderNumber. */
-  invoiceNumber?: string;
+  invoiceNumber?: string; refundedAmount?: number; // what sales returns gave back on this order (the sales log, round 4 M9)
   history: OrderHistory[];
   isTest?: boolean;
   updatedAt?: string;

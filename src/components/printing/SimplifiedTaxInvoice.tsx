@@ -11,6 +11,7 @@ import { ShoppingBag, Printer } from 'lucide-react';
 import { CurrencySymbol } from '../CurrencySymbol';
 import type { ProductTaxType } from '../../types';
 import { DEFAULT_THANK_YOU, allocateInvoiceLines, useInvoiceLayout, type InvoiceLayoutState } from '../../lib/invoiceLayout';
+import { InvoiceTitle } from './InvoiceTitle';
 
 export interface SimplifiedInvoiceItem {
   id?: string;
@@ -164,6 +165,8 @@ export default function SimplifiedTaxInvoice({
   // A tax invoice always shows a real discount (its totals must add up);
   // the setting only hides it on a receipt that is not a tax invoice.
   const isTaxDocument = !provisional && computedTotals.vatAmount > 0;
+  // M1 (round 4): a shop not registered for VAT, with no VAT on this sale, prints a receipt.
+  const kind = provisional ? 'provisional' : layout.shopTaxEnabled === false && computedTotals.vatAmount <= 0 ? 'receipt' : 'tax';
   const showDiscountLine = computedTotals.discount > 0 && (isTaxDocument || layout.columns.showDiscount);
   const showUnitPrice = layout.columns.showUnitPrice;
 
@@ -320,27 +323,7 @@ export default function SimplifiedTaxInvoice({
           )}
         </div>
 
-        {/* Separator line between Seller info and Tax Invoice Title */}
-        <div className="text-center my-1 pt-1 border-t border-solid border-slate-300">
-          {provisional ? (
-            <>
-              <h1 className="text-[11.5px] font-black text-slate-900">إيصال مؤقت — ليس فاتورة ضريبية</h1>
-              <p className="text-[8.5px] font-bold uppercase tracking-wider text-slate-600 font-sans mt-0.5">Provisional receipt — not a tax invoice</p>
-              <p className="text-[8px] font-bold text-slate-700 mt-0.5">تصدر الفاتورة الضريبية بعد عودة الاتصال</p>
-            </>
-          ) : (
-            <>
-              <h1 className="text-[11.5px] font-black text-slate-900">فاتورة ضريبية مبسطة</h1>
-              <p className="text-[8.5px] font-bold uppercase tracking-wider text-slate-600 font-sans mt-0.5">Simplified Tax Invoice</p>
-            </>
-          )}
-        </div>
-
-        {/* Tax Registration Number */}
-        <div className="text-center mb-1 text-[9px] font-bold text-slate-900 whitespace-nowrap">
-          <span>الرقم الضريبي: </span>
-          <span className="font-mono font-black text-[9.5px]">{seller.vatNumber}</span>
-        </div>
+        <InvoiceTitle kind={kind} vatNumber={seller.vatNumber} />
 
         {/* Items Table */}
         <div className="mb-1 border-b border-solid border-slate-300 pb-1 space-y-0.5">
@@ -415,10 +398,10 @@ export default function SimplifiedTaxInvoice({
         {/* Totals Breakdown */}
         <div className="space-y-0.5 border-b border-solid border-slate-300 pb-1 mb-1 text-[9px]">
           {/* Subtotal excluding VAT */}
-          <div className="flex justify-between items-center gap-2 text-slate-800 font-bold">
+          {kind !== 'receipt' && <div className="flex justify-between items-center gap-2 text-slate-800 font-bold">
             <span className="whitespace-nowrap">الإجمالي غير شامل الضريبة / Subtotal:</span>
             <span className="font-mono font-bold shrink-0 inline-flex items-center gap-0.5">{computedTotals.subtotal.toFixed(2)} <CurrencySymbol className="h-[1em] w-auto shrink-0" /></span>
-          </div>
+          </div>}
 
           {/* Discount */}
           {showDiscountLine && (
@@ -429,14 +412,14 @@ export default function SimplifiedTaxInvoice({
           )}
 
           {/* VAT Amount */}
-          <div className="flex justify-between items-center gap-2 text-slate-800 font-bold">
+          {kind !== 'receipt' && <div className="flex justify-between items-center gap-2 text-slate-800 font-bold">
             <span className="whitespace-nowrap">الضريبة ({Math.round(vatRate * 100)}%) / VAT Amount:</span>
             <span className="font-mono font-bold shrink-0 inline-flex items-center gap-0.5">{computedTotals.vatAmount.toFixed(2)} <CurrencySymbol className="h-[1em] w-auto shrink-0" /></span>
-          </div>
+          </div>}
 
           {/* Grand total including VAT */}
           <div className="flex justify-between items-center gap-2 text-[10.5px] font-black text-slate-900 pt-0.5">
-            <span className="whitespace-nowrap">الإجمالي شامل الضريبة / Total:</span>
+            <span className="whitespace-nowrap">{kind === 'receipt' ? 'الإجمالي / Total:' : 'الإجمالي شامل الضريبة / Total:'}</span>
             <span className="font-mono text-[11px] font-black shrink-0 inline-flex items-center gap-0.5">{computedTotals.grandTotal.toFixed(2)} <CurrencySymbol className="h-[1em] w-auto shrink-0" /></span>
           </div>
         </div>
@@ -470,8 +453,8 @@ export default function SimplifiedTaxInvoice({
         </div>
 
         {/* Separator line between Payment Method and QR Code */}
-        {/* ZATCA Compliant QR Code -- none on a provisional receipt (P3.2) */}
-        {!provisional && (
+        {/* ZATCA Compliant QR Code -- none on a provisional receipt (P3.2) or a receipt (M1) */}
+        {kind === 'tax' && (
           <div className="flex flex-col items-center justify-center py-1 mb-1">
             <div className="p-1">
               <QRCodeSVG value={finalQr} size={95} level="M" />

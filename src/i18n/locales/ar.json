@@ -4690,7 +4690,11 @@
     "whatsapp_modal_desc": "أدخل رقم جوال العميل لفتح واتساب مع تفاصيل الفاتورة جاهزة للإرسال.",
     "whatsapp_modal_title": "إرسال الفاتورة عبر واتساب",
     "whatsapp_share_text": "فاتورة رقم {{invoiceNumber}} — الإجمالي: {{total}} ﷼",
-    "attach_invoice_pdf": "إرفاق PDF أيضاً"
+    "attach_invoice_pdf": "إرفاق PDF أيضاً",
+    "order_ref": "طلب",
+    "type_order": "طلب بدون فاتورة",
+    "status_returned": "مرتجع",
+    "status_partly_returned": "مرتجع جزئياً"
   },
   "sales_returns": {
     "already_returned": "الفاتورة مرتجعة مسبقاً",
@@ -6386,7 +6390,7 @@
     "recipient_phone": "رقم جوال المستلم (مثال: 0501234567)",
     "recipient_phone_placeholder": "أدخل رقم الجوال هنا",
     "reference_number": "الرقم المرجعي",
-    "responsible_employee": "الموظف المسئول",
+    "responsible_employee": "الموظف المسؤول",
     "sales_details": "تفاصيل الطلبات والمنتجات",
     "sales_summary": "ملخص المبيعات",
     "shift_z_report": "تقرير إغلاق الوردية",
@@ -6394,13 +6398,15 @@
     "title_sales_collected": "تقرير المبيعات والتحصيل",
     "total_discounts": "إجمالي الخصومات",
     "transaction_unit": "عملية",
-    "vat_15": "ضريبة القيمة المضافة (15% VAT)",
+    "vat_15": "ضريبة القيمة المضافة (15%)",
     "whatsapp_message_title": "تقرير إغلاق",
     "whatsapp_pdf_attached": "يرجى الاطلاع على ملف التقرير المرفق بصيغة PDF.",
     "whatsapp_save_instruction": "تم حفظ التقرير بنجاح على جهازك. يرجى كتابة رقم واتساب المستلم بالأسفل (المندوب أو المدير أو المالك) ومن ثم إرساله.",
     "withdrawals_expenses": "السحوبات والمصاريف",
     "export_failed": "تعذّر تصدير تقرير إغلاق اليوم — لم يُحفَظ الملف",
-    "net_sales_before_tax": "صافي المبيعات قبل الضريبة"
+    "net_sales_before_tax": "صافي المبيعات قبل الضريبة",
+    "returns_line": "المرتجعات",
+    "order_collections": "دفعات طلبات التفصيل المستلمة"
   },
   "pwa": {
     "update_available": "يتوفر تحديث جديد",
@@ -6723,5 +6729,9 @@
   },
   "branches_fixed": {
     "default_branch": "{{name}}"
+  },
+  "branding": {
+    "powered_by": "يعمل بنظام",
+    "name": "سين"
   }
 }

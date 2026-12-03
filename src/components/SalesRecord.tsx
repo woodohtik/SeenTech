@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { downloadInvoicePDF, shareOrDownloadInvoicePDF } from '../utils/pdfGenerator';
 import { openWhatsApp, whatsappMessage } from '../utils/whatsapp';
 import SimplifiedTaxInvoice from './printing/SimplifiedTaxInvoice';
+import { saleStatusBadge, SaleNumber, SaleTypeLabel } from './salesRecordLabels';
 import TaxInvoice from './printing/TaxInvoice';
 import DateTimeDisplay from './DateTimeDisplay';
 import { generateZatcaQR } from '../services/zatcaService';
@@ -193,7 +194,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
       const pageOrderIds = (ordersData || []).map(o => o.id);
       const pageCustomerIds = Array.from(new Set((ordersData || []).map((o: any) => o.customer_id).filter(Boolean)));
 
-      const [{ data: invoicesData }, { data: customersData }] = await Promise.all([
+      const [{ data: invoicesData }, { data: customersData }, { data: returnsData }] = await Promise.all([
         // Real ZATCA-sequential invoice numbers, keyed by order_id --
         // distinct from orderNumber (a friendly reference, not the legal
         // invoice number). Restricted to this page's orders now instead
@@ -207,7 +208,13 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
         pageCustomerIds.length > 0
           ? supabase.from('customers').select('id, phone').eq('tenant_id', tenantId).in('id', pageCustomerIds)
           : Promise.resolve({ data: [] as any[] }),
+        // Round 4 M9: what was taken back, so a returned sale says so.
+        pageOrderIds.length > 0
+          ? supabase.from('sales_returns').select('order_id, refunded_amount').eq('tenant_id', tenantId).in('order_id', pageOrderIds)
+          : Promise.resolve({ data: [] as any[] }),
       ]);
+      const refundedMap: Record<string, number> = {};
+      (returnsData || []).forEach((r: any) => { if (r.order_id) refundedMap[r.order_id] = (refundedMap[r.order_id] || 0) + Number(r.refunded_amount || 0); });
 
       // seen-cto-sprint1-financial-engine-task.md (POS-02/C6): orders.notes
       // only ever carries the legacy __ORDER_METADATA_V2__ embed --
@@ -278,7 +285,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
         return {
           ...decoded,
           orderNumber: decoded.order_number || decoded.orderNumber,
-          invoiceNumber: invoiceNumberMap[decoded.id],
+          invoiceNumber: invoiceNumberMap[decoded.id], refundedAmount: refundedMap[decoded.id],
           customerId: decoded.customer_id || decoded.customerId,
           customerName: decoded.customer_name || decoded.customerName,
           customerPhone: (decoded.customer_id && customerPhoneMap[decoded.customer_id]) || decoded.customer_phone || decoded.customerPhone,
@@ -325,15 +332,6 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
     fetchOrders();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantId, shiftId, filterStatus, dateRange.start, dateRange.end, page]);
-
-  const getStatusBadge = (status?: string) => {
-    if (status === 'delivered') return { label: t('pos.delivered'), className: 'bg-[var(--seen-success-bg)] text-success' };
-    // A returned order is set to 'cancelled' -- falling through to the
-    // generic "pending" bucket below made every returned invoice in the
-    // Returns Record list misleadingly show as still awaiting processing.
-    if (status === 'cancelled') return { label: t('common.status_cancelled'), className: 'bg-[var(--seen-danger-bg)] text-danger' };
-    return { label: t('pos.pending'), className: 'bg-brand/10 text-brand' };
-  };
 
   if (loading) {
     return (
@@ -396,14 +394,14 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
             <tbody className="divide-y divide-border">
               {orders.map(order => (
                 <tr key={order.id} className="hover:bg-surface-muted/50 transition-colors">
-                  <td className="p-4 font-medium text-content">#{order.orderNumber || order.id.slice(-6).toUpperCase()}</td>
+                  <td className="p-4 font-medium text-content"><SaleNumber order={order} t={t} /></td>
                   <td className="p-4 text-content-muted">{customerDisplayName(order.customerName, t)}</td>
                   <td className="p-4">
                     <span className={cn(
                       "px-2 py-1 rounded-lg text-sm font-black whitespace-nowrap",
                       order.isB2B ? "bg-brand/10 text-brand" : "bg-surface-muted text-content-muted"
                     )}>
-                      {order.isB2B ? t('tax_invoices.b2b_label') : <><span data-vat-only>{t('tax_invoices.b2c_label')}</span><span data-vat-off-only>{t('tax_invoices.plain_label')}</span></>}
+                      <SaleTypeLabel order={order} t={t} />
                     </span>
                   </td>
                   <td className="p-4 text-content-muted">
@@ -413,9 +411,9 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                   <td className="p-4">
                     <span className={cn(
                       "px-2 py-1 rounded-md text-sm font-bold",
-                      getStatusBadge(order.status).className
+                      saleStatusBadge(order, t).className
                     )}>
-                      {getStatusBadge(order.status).label}
+                      {saleStatusBadge(order, t).label}
                     </span>
                   </td>
                   <td className="p-4 text-left">
@@ -438,7 +436,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
             <div key={order.id} className="p-4 active:bg-surface-muted/50" onClick={() => setSelectedOrder(order)}>
               <div className="flex justify-between items-start mb-2">
                 <div>
-                  <p className="text-sm font-bold text-content mb-1">#{order.orderNumber || order.id.slice(-6).toUpperCase()}</p>
+                  <p className="text-sm font-bold text-content mb-1"><SaleNumber order={order} t={t} /></p>
                   <p className="font-bold text-content leading-tight">{customerDisplayName(order.customerName, t)}</p>
                 </div>
                 <div className="text-left font-black text-brand">
@@ -449,15 +447,15 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                 <div className="flex gap-2">
                   <span className={cn(
                     "px-2 py-0.5 rounded text-sm font-bold",
-                    getStatusBadge(order.status).className
+                    saleStatusBadge(order, t).className
                   )}>
-                    {getStatusBadge(order.status).label}
+                    {saleStatusBadge(order, t).label}
                   </span>
                   <span className={cn(
                     "px-2 py-0.5 rounded text-sm font-black whitespace-nowrap",
                     order.isB2B ? "bg-brand/10 text-brand" : "bg-surface-muted text-content-muted"
                   )}>
-                    {order.isB2B ? t('tax_invoices.b2b_label') : <><span data-vat-only>{t('tax_invoices.b2c_label')}</span><span data-vat-off-only>{t('tax_invoices.plain_label')}</span></>}
+                    <SaleTypeLabel order={order} t={t} />
                   </span>
                 </div>
                 <DateTimeDisplay date={order.orderDate} showTime={true} size="xs" />

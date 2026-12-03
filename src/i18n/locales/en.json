@@ -4607,7 +4607,11 @@
     "whatsapp_modal_desc": "Enter the customer's phone number to open WhatsApp with the invoice details ready to send.",
     "whatsapp_modal_title": "Send Invoice via WhatsApp",
     "whatsapp_share_text": "Invoice #{{invoiceNumber}} — Total: {{total}} SR",
-    "attach_invoice_pdf": "Attach a PDF too"
+    "attach_invoice_pdf": "Attach a PDF too",
+    "order_ref": "Order",
+    "type_order": "Order, no invoice",
+    "status_returned": "Returned",
+    "status_partly_returned": "Partly returned"
   },
   "sales_returns": {
     "already_returned": "Invoice already returned",
@@ -6317,7 +6321,9 @@
     "whatsapp_save_instruction": "The report was saved to your device successfully. Enter the recipient's WhatsApp number below (rep, manager or owner), then send it.",
     "withdrawals_expenses": "Withdrawals & Expenses",
     "export_failed": "The end-of-day report could not be exported -- the file was not saved",
-    "net_sales_before_tax": "Net sales before VAT"
+    "net_sales_before_tax": "Net sales before VAT",
+    "returns_line": "Returns",
+    "order_collections": "Tailoring order payments received"
   },
   "pwa": {
     "update_available": "A new update is available",
@@ -6640,5 +6646,9 @@
   },
   "branches_fixed": {
     "default_branch": "Main branch"
+  },
+  "branding": {
+    "powered_by": "Powered by",
+    "name": "Seen"
   }
 }

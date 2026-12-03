@@ -27,10 +27,11 @@ describe('a shop not registered for VAT', () => {
     expect(css).toContain('html:not(.seen-vat-off) [data-vat-off-only] { display: none !important; }');
   });
 
-  it('the sales record says «فاتورة» to it, twice (table and cards)', () => {
+  it('the sales record says «فاتورة» to it, in table and cards (one label, round 4 M9)', () => {
     const src = readFileSync('src/components/SalesRecord.tsx', 'utf8');
+    expect(src.split('<SaleTypeLabel order={order} t={t} />').length - 1).toBe(2);
     const both = "<span data-vat-only>{t('tax_invoices.b2c_label')}</span><span data-vat-off-only>{t('tax_invoices.plain_label')}</span>";
-    expect(src.split(both).length - 1).toBe(2);
+    expect(readFileSync('src/components/salesRecordLabels.tsx', 'utf8')).toContain(both);
     for (const lang of ['ar', 'en', 'ur']) {
       const words = JSON.parse(readFileSync(`src/i18n/locales/${lang}.json`, 'utf8')).tax_invoices.plain_label as string;
       expect(words, lang).toBeTruthy();

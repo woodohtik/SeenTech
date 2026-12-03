@@ -4596,7 +4596,11 @@
     "whatsapp_modal_desc": "کسٹمر کا فون نمبر درج کریں تاکہ انوائس کی تفصیلات کے ساتھ واٹس ایپ کھل جائے۔",
     "whatsapp_modal_title": "انوائس واٹس ایپ پر بھیجیں",
     "whatsapp_share_text": "انوائس نمبر {{invoiceNumber}} — کل: {{total}} ﷼",
-    "attach_invoice_pdf": "PDF بھی منسلک کریں"
+    "attach_invoice_pdf": "PDF بھی منسلک کریں",
+    "order_ref": "آرڈر",
+    "type_order": "آرڈر، انوائس کے بغیر",
+    "status_returned": "واپس",
+    "status_partly_returned": "جزوی واپس"
   },
   "sales_returns": {
     "already_returned": "انوائس پہلے ہی واپس کی جا چکی ہے",
@@ -6300,13 +6304,15 @@
     "title_sales_collected": "فروخت اور وصولی کی رپورٹ",
     "total_discounts": "کل رعایتیں",
     "transaction_unit": "ٹرانزیکشن",
-    "vat_15": "ویٹ (15% VAT)",
+    "vat_15": "ویٹ (15%)",
     "whatsapp_message_title": "اختتامی رپورٹ",
     "whatsapp_pdf_attached": "براہ کرم منسلک PDF رپورٹ ملاحظہ کریں۔",
     "whatsapp_save_instruction": "رپورٹ آپ کے ڈیوائس پر کامیابی سے محفوظ ہو گئی۔ براہ کرم نیچے وصول کنندہ کا واٹس ایپ نمبر لکھیں (نمائندہ، مینیجر یا مالک) اور پھر بھیج دیں۔",
     "withdrawals_expenses": "نکاسی اور اخراجات",
     "export_failed": "دن کے اختتام کی رپورٹ برآمد نہیں ہو سکی -- فائل محفوظ نہیں ہوئی",
-    "net_sales_before_tax": "ٹیکس سے پہلے خالص فروخت"
+    "net_sales_before_tax": "ٹیکس سے پہلے خالص فروخت",
+    "returns_line": "واپسی",
+    "order_collections": "سلائی آرڈرز کی وصول شدہ ادائیگیاں"
   },
   "pwa": {
     "update_available": "ایک نیا اپڈیٹ دستیاب ہے",
@@ -6640,5 +6646,9 @@
   },
   "branches_fixed": {
     "default_branch": "مرکزی برانچ"
+  },
+  "branding": {
+    "powered_by": "بذریعہ",
+    "name": "سین"
   }
 }
