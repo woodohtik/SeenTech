@@ -19,7 +19,11 @@ const cellKey = (c: { line_id: string; size: string | null }) => `${c.line_id}|$
  * delivery notes so far, and a new note -- never more than what is left
  * (record_partial_delivery). Each note prints.
  */
-export function PartialDeliveries({ order, shopName, canDeliver }: { order: any; shopName: string; canDeliver: boolean }) {
+export function PartialDeliveries({ order, shopName, canDeliver, openNow, onRecorded, onDismiss }: {
+  order: any; shopName: string; canDeliver: boolean;
+  /** Round 5 M2: opened from the status menu's «تسليم جزئي», then told when a note is saved or the window closed. */
+  openNow?: boolean; onRecorded?: () => void; onDismiss?: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const { success, handleError } = useToast();
   const [remaining, setRemaining] = useState<Cell[]>([]);
@@ -40,6 +44,8 @@ export function PartialDeliveries({ order, shopName, canDeliver }: { order: any;
     if (!d.error) setDeliveries((d.data || []) as Delivery[]);
   }, [order.id]);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (openNow && canDeliver) { setOpen(true); setReceiver((r) => r || order.customerName || ''); } }, [openNow, canDeliver, order.customerName]);
+  const close = () => { setOpen(false); onDismiss?.(); };
 
   const left = remaining.reduce((s: number, c) => s + c.qty, 0);
   const lines = remaining.map((c) => ({ ...c, qty: Math.max(0, Math.floor(Number(draft[cellKey(c)]) || 0)) })).filter((c) => c.qty > 0);
@@ -53,6 +59,7 @@ export function PartialDeliveries({ order, shopName, canDeliver }: { order: any;
       if (error) throw error;
       success(t('orders.deliveries.saved'));
       setOpen(false); setDraft({}); setNote('');
+      onRecorded?.();
       await load();
     } catch (e) { handleError(e); } finally { setSaving(false); }
   };
@@ -103,12 +110,12 @@ export function PartialDeliveries({ order, shopName, canDeliver }: { order: any;
       )}
 
       {open && (
-        <DialogFrame onClose={() => setOpen(false)} labelledBy="delivery-title"
+        <DialogFrame onClose={close} labelledBy="delivery-title"
           overlayClassName="flex items-end main-640:items-center justify-center p-0 main-640:p-4"
           panelClassName="bg-surface w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-t-3xl main-640:rounded-3xl shadow-2xl border border-border p-6 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <h2 id="delivery-title" className="text-lg font-black text-content">{t('orders.deliveries.new')}</h2>
-            <button type="button" onClick={() => setOpen(false)} aria-label={t('common.close')} className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-content-muted hover:bg-surface-muted"><X size={20} /></button>
+            <button type="button" onClick={close} aria-label={t('common.close')} className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-content-muted hover:bg-surface-muted"><X size={20} /></button>
           </div>
           <button type="button" onClick={() => setDraft(Object.fromEntries(remaining.map((c) => [cellKey(c), String(c.qty)])))}
             className="min-h-11 px-4 rounded-xl border border-border text-sm font-bold text-content">{t('orders.deliveries.all_left')}</button>

@@ -44,6 +44,7 @@ interface DashboardStatsData {
   bInv: BranchInventory[];
 }
 import { STATUS_CONFIG, getOrderStatusDisplay } from './orderStatusConfig';
+import { UpcomingAppointments, useTodayAppointments } from './dashboard/UpcomingAppointments';
 import { buildDashboardPlan, figuresFrom, planRanges, statsFromRows, trendLabel, type ChartLabel, type DashboardFigures, type DashboardStatsResult } from './dashboard/dashboardStats';
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
 import { isOrdersModuleOn } from '../services/verticalService';
@@ -654,7 +655,9 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
   const [activeFilter, setActiveFilter] = useState('all');
 
   const activeOrdersCount = dashboardTotals?.in_progress ?? 0;
-  const measurementsCount = dashboardTotals?.measurements_taken ?? 0;
+  // Round 5 M3: today's booked appointments, not the orders at the measuring stage.
+  const measurementsCount = useTodayAppointments(tenantId);
+  const [showAppointments, setShowAppointments] = useState(false);
 
   const gridItems = [
     { 
@@ -669,7 +672,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
       detail: t('dashboard.grid.measurements_desc', '{{count}} مواعيد اليوم', { count: measurementsCount }),
       icon: 'seen-tape-measure' as const,
       color: 'bg-info',
-      onClick: () => navigate('/orders?filter=measurements')
+      onClick: () => setShowAppointments(true)
     },
     { 
       title: t('dashboard.grid.inventory', 'إدارة المخزون'), 
@@ -962,6 +965,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
 
   return (
     <div className={cn("space-y-8", textAlignmentClass)} dir={dir}>
+      {showAppointments && <UpcomingAppointments tenantId={tenantId} onClose={() => setShowAppointments(false)} />}
       <Header 
         tenantId={tenantId} 
         title={t('dashboard.title')} 

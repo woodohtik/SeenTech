@@ -6,7 +6,8 @@ describe('appointments', () => {
   it("each vertical's kinds: fittings for women's tailoring; visits and installation for furniture", () => {
     expect(appointmentKindsFor('womens_tailoring')).toEqual(['fitting', 'pickup', 'other']);
     expect(appointmentKindsFor('furniture')).toEqual(['measurement_visit', 'pickup', 'delivery', 'installation', 'other']);
-    expect(appointmentKindsFor('mens_tailoring')).toEqual(['fitting', 'other']);
+    // Round 5 M3 (founder question 3): a men's shop books measurement visits too.
+    expect(appointmentKindsFor('mens_tailoring')).toEqual(['measurement_visit', 'fitting', 'other']);
   });
 
   it('the reminder names the customer, what and when', () => {

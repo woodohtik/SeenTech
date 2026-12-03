@@ -1096,10 +1096,16 @@
       "inventory": "إدارة المخزون",
       "inventory_desc": "{{count}} مواد ناقصة",
       "measurements": "مواعيد القياس",
-      "measurements_desc": "{{count}} مواعيد اليوم",
+      "measurements_desc": "{{count}} موعد اليوم",
       "tailoring": "خياطة وتفصيل",
       "tailoring_desc": "{{count}} طلب قيد التنفيذ",
-      "tailoring__technician": "تنفيذ الطلبات"
+      "tailoring__technician": "تنفيذ الطلبات",
+      "measurements_desc_zero": "ما فيه مواعيد اليوم",
+      "measurements_desc_one": "موعد واحد اليوم",
+      "measurements_desc_two": "موعدين اليوم",
+      "measurements_desc_few": "{{count}} مواعيد اليوم",
+      "measurements_desc_many": "{{count}} موعداً اليوم",
+      "measurements_desc_other": "{{count}} موعد اليوم"
     },
     "growth_rate": "معدل النمو",
     "in_progress": "قيد التنفيذ",
@@ -6508,7 +6514,9 @@
       "done": "تم",
       "cancelled": "ملغي",
       "no_show": "لم يحضر"
-    }
+    },
+    "upcoming_title": "المواعيد القادمة",
+    "upcoming_none": "ما فيه مواعيد محجوزة."
   },
   "public_quote": {
     "currency": "ريال",
@@ -6630,7 +6638,8 @@
     "deposit_skipped_no_shift": "انحفظ الطلب، بس العربون ما انسجل لأن ما عندك وردية مفتوحة. سجّله من الطلب بعد ما تفتح الوردية.",
     "approve_in_shop": "اعتمده العميل في المحل",
     "in_shop": "في المحل",
-    "approved_in_shop_done": "تم تسجيل الاعتماد"
+    "approved_in_shop_done": "تم تسجيل الاعتماد",
+    "visit_booked_at": "زيارة القياس محجوزة: {{when}}"
   },
   "public_design": {
     "loading": "نجهّز التصميم…",

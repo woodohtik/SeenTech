@@ -1108,10 +1108,12 @@
       "inventory": "Inventory Management",
       "inventory_desc": "{{count}} Low Stock Items",
       "measurements": "Measurements Appointments",
-      "measurements_desc": "{{count}} Appointments Today",
+      "measurements_desc": "{{count}} appointments today",
       "tailoring": "Tailoring",
       "tailoring_desc": "{{count}} Orders In Progress",
-      "tailoring__technician": "Order work"
+      "tailoring__technician": "Order work",
+      "measurements_desc_one": "{{count}} appointment today",
+      "measurements_desc_other": "{{count}} appointments today"
     },
     "growth_rate": "Growth Rate",
     "in_progress": "In Progress",
@@ -6425,7 +6427,9 @@
       "done": "Done",
       "cancelled": "Cancelled",
       "no_show": "No-show"
-    }
+    },
+    "upcoming_title": "Coming appointments",
+    "upcoming_none": "No appointments booked."
   },
   "public_quote": {
     "currency": "SAR",
@@ -6547,7 +6551,8 @@
     "deposit_skipped_no_shift": "The order is saved, but the deposit was not recorded because you have no open shift. Record it from the order after opening a shift.",
     "approve_in_shop": "Customer approved in the shop",
     "in_shop": "in the shop",
-    "approved_in_shop_done": "Approval recorded"
+    "approved_in_shop_done": "Approval recorded",
+    "visit_booked_at": "Measurement visit booked: {{when}}"
   },
   "public_design": {
     "loading": "Preparing the design…",

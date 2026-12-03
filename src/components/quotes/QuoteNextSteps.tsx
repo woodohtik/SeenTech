@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '../../lib/utils';
@@ -7,6 +7,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { useStaff } from '../../contexts/StaffContext';
 import { localDateISO } from '../../utils/localDate';
 import { depositFor } from '../../utils/quotes';
+import { localeOf } from '../../lib/direction';
 
 const METHODS = [
   { value: 'cash', label: 'common.payment_methods.cash' },
@@ -124,4 +125,20 @@ export function ApproveInShop<T>({ quoteId, options, onApproved }: { quoteId: st
         className="min-h-11 px-4 rounded-xl border border-success text-success font-bold disabled:opacity-50">{t('quotes.approve_in_shop')}</button>
     </div>
   );
+}
+
+/** Round 5 M3: the measurement visit booked from the quote, with its day and time (it read «محجوزة» alone). */
+export function QuoteVisitBooked({ appointmentId }: { appointmentId: string }) {
+  const { t, i18n } = useTranslation();
+  const [at, setAt] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const { data } = await supabase.from('appointments').select('starts_at').eq('id', appointmentId).maybeSingle();
+      if (alive && data) setAt((data as { starts_at: string }).starts_at);
+    })();
+    return () => { alive = false; };
+  }, [appointmentId]);
+  const when = at ? new Date(at).toLocaleString(localeOf(i18n.language), { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) : '';
+  return <p className="text-sm text-content-muted">{at ? t('quotes.visit_booked_at', { when }) : t('quotes.visit_booked')}</p>;
 }

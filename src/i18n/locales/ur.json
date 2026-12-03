@@ -1108,10 +1108,12 @@
       "inventory": "انوینٹری مینجمنٹ",
       "inventory_desc": "{{count}} مواد کی کمی",
       "measurements": "ناپ کے اوقات",
-      "measurements_desc": "{{count}} آج کے اوقات",
+      "measurements_desc": "آج {{count}} اپوائنٹمنٹس",
       "tailoring": "خیاطی اور سلائی",
       "tailoring_desc": "{{count}} آرڈر جاری ہیں",
-      "tailoring__technician": "آرڈرز کی تیاری"
+      "tailoring__technician": "آرڈرز کی تیاری",
+      "measurements_desc_one": "آج {{count}} اپوائنٹمنٹ",
+      "measurements_desc_other": "آج {{count}} اپوائنٹمنٹس"
     },
     "growth_rate": "شرح نمو",
     "in_progress": "جاری ہے",
@@ -6425,7 +6427,9 @@
       "done": "ہو گیا",
       "cancelled": "منسوخ",
       "no_show": "نہیں آئے"
-    }
+    },
+    "upcoming_title": "آنے والی اپوائنٹمنٹس",
+    "upcoming_none": "کوئی اپوائنٹمنٹ بک نہیں۔"
   },
   "public_quote": {
     "currency": "ریال",
@@ -6547,7 +6551,8 @@
     "deposit_skipped_no_shift": "آرڈر محفوظ ہو گیا، لیکن بیعانہ درج نہیں ہوا کیونکہ آپ کی کوئی شفٹ کھلی نہیں۔ شفٹ کھولنے کے بعد اسے آرڈر سے درج کریں۔",
     "approve_in_shop": "گاہک نے دکان میں منظور کیا",
     "in_shop": "دکان میں",
-    "approved_in_shop_done": "منظوری درج ہو گئی"
+    "approved_in_shop_done": "منظوری درج ہو گئی",
+    "visit_booked_at": "پیمائش کا وزٹ بک ہے: {{when}}"
   },
   "public_design": {
     "loading": "ڈیزائن تیار ہو رہا ہے…",

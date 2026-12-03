@@ -81,7 +81,7 @@ import { STATUS_CONFIG, getOrderStatusDisplay } from './orderStatusConfig';
 import { ownMessageOr } from '../lib/userFacingError';
 import OrderStepper from './orders/OrderStepper';
 import DueDetailsModal from './orders/DueDetailsModal';
-import CancelOrderModal from './orders/CancelOrderModal';
+import { useOrderCancel } from './orders/useOrderCancel';
 import FabricShortageModal from './orders/FabricShortageModal';
 import OrdersList from './orders/OrdersList';
 import OrdersFilters from './orders/OrdersFilters';
@@ -179,12 +179,10 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   const [endDate, setEndDate] = useState('');
   const [activeTab, setActiveTab] = useState<'active' | 'completed'>('active');
   const [isConfirmDeliveryOpen, setIsConfirmDeliveryOpen] = useState(false);
-  // seen-readiness-fixes-task.md P1.4 / OPERATIONS-03: cancelling is confirmed,
-  // carries a reason, and gives back any money paid (cancel_order).
-  const [cancelTarget, setCancelTarget] = useState<Order | null>(null);
-  const [cancelReason, setCancelReason] = useState('');
-  const [isCancelling, setIsCancelling] = useState(false);
   const [openStatusDropdownId, setOpenStatusDropdownId] = useState<string | null>(null);
+  // seen-readiness-fixes-task.md P1.4 / OPERATIONS-03: cancelling is confirmed, with a reason and a refund (orders/useOrderCancel).
+  const { startCancel, cancelModal } = useOrderCancel({ i18n, t, setOrders, setSelectedOrder, toastSuccess, toastError });
+  const [deliveryFor, setDeliveryFor] = useState<string | null>(null); // round 5 M2: the order whose partial delivery window is open
 
   const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
   const [pendingWhatsAppOrder, setPendingWhatsAppOrder] = useState<Order | null>(null);
@@ -696,31 +694,8 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     if (!queuedOffline) router.refresh();
   };
 
-  const confirmCancel = async (refundMethod: 'cash' | 'bank_transfer' = 'cash') => {
-    if (!cancelTarget || cancelReason.trim().length < 3) return;
-    setIsCancelling(true);
-    try {
-      const { data, error } = await supabase.rpc('cancel_order', {
-        p_operation_id: globalThis.crypto.randomUUID(),
-        p_order_id: cancelTarget.id,
-        p_reason: cancelReason.trim(), p_refund_method: refundMethod, // round 5 M1
-      });
-      if (error) throw error;
-      const patch = (o: Order) => (o.id === cancelTarget.id ? { ...o, status: 'cancelled' as any } : o);
-      setOrders(prev => prev.map(patch));
-      setSelectedOrder(prev => (prev ? patch(prev) : prev));
-      toastSuccess(Number(data?.refunded) > 0
-        ? t(data?.refund_method === 'bank_transfer' ? 'orders.cancel_done_refunded_transfer' : 'orders.cancel_done_refunded', { amount: Number(data.refunded).toFixed(2) })
-        : t('orders.cancel_done'));
-      setCancelTarget(null);
-    } catch (error) {
-      toastError(dbRefusalMessage(error) ?? t('orders.cancel_failed'));
-    } finally {
-      setIsCancelling(false);
-    }
-  };
 
-  const updateStatus = async (id: string, status: string, notes?: string) => {
+  const updateStatus = async (id: string, status: string, notes?: string, deliveryRecorded = false) => {
     setOpenStatusDropdownId(null);
     const order = orders.find(o => o.id === id);
     if (!order) return;
@@ -735,11 +710,16 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       return;
     }
 
+    // Round 5 M2: «تسليم جزئي» records which pieces went (PartialDeliveries), then the status follows.
+    if (legacyOrderStatusFor(status, workflowStages) === 'partial_delivered' && !deliveryRecorded) {
+      setSelectedOrder(order); setIsDetailsOpen(true); setDeliveryFor(order.id);
+      return;
+    }
+
     // Cancelling is never one tap: it is confirmed, with a reason, and any
     // money paid is given back from a shift (P1.4, OPERATIONS-03).
     if (legacyOrderStatusFor(status, workflowStages) === 'cancelled') {
-      setCancelReason('');
-      setCancelTarget(order);
+      startCancel(order);
       return;
     }
 
@@ -1518,10 +1498,8 @@ export default function Orders({ tenantId }: { tenantId: string }) {
               )}
             </section>
 
-            {/* Appointments: fittings, visits, installation (seen-open-verticals-task.md, wave 1). */}
-            {(vertical === 'womens_tailoring' || vertical === 'furniture') && (
-              <OrderAppointments order={order as any} vertical={vertical} canEdit={canEdit || canCreate} customerPhone={orderPhone(order)} />
-            )}
+            {/* Appointments: fittings, visits, installation (seen-open-verticals-task.md, wave 1), in every activity since round 5 M3. */}
+            <OrderAppointments order={order as any} vertical={vertical} canEdit={canEdit || canCreate} customerPhone={orderPhone(order)} />
             {/* Specialty: the design approval link (seen-open-verticals-task.md, wave 3). */}
             {vertical === 'specialty_clothing' && (
               <DesignApproval order={order as any} shopName={tenant?.name || ''} customerPhone={orderPhone(order)}
@@ -1543,10 +1521,10 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             {vertical === 'specialty_clothing' && (
               <OrderPeople order={order as any} canEdit={canEdit || canCreate} canDeliver={canEdit || hasPermission('orders.update_status')} />
             )}
-            {/* Specialty: partial deliveries by size (seen-open-verticals-task.md, wave 3). */}
-            {vertical === 'specialty_clothing' && (
-              <PartialDeliveries order={order as any} shopName={tenant?.name || ''} canDeliver={canEdit || hasPermission('orders.update_status')} />
-            )}
+            {/* Partial deliveries (seen-open-verticals-task.md, wave 3), in every activity since round 5 M2. */}
+            <PartialDeliveries order={order as any} shopName={tenant?.name || ''} canDeliver={canEdit || hasPermission('orders.update_status')}
+              openNow={deliveryFor === order.id} onDismiss={() => setDeliveryFor(null)}
+              onRecorded={() => { setDeliveryFor(null); if (order.status !== 'partial_delivered') void updateStatus(order.id, workflowStages.find((st) => st.legacy_status === 'partial_delivered')?.stage_key ?? 'partial_delivered', undefined, true); }} />
             {/* Furniture: the delivery receipt the customer signs (seen-open-verticals-task.md, wave 2). */}
             {vertical === 'furniture' && (
               <DeliveryReceipt order={order as any} tenantId={tenantId} shopName={tenant?.name || ''} canSign={canEdit || hasPermission('orders.update_status')} />
@@ -2245,18 +2223,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           onSaved={() => { void fetchOrders(); setIsDetailsOpen(false); }}
         />
       )}
-      {cancelTarget && (
-        <CancelOrderModal
-          i18n={i18n}
-          t={t}
-          cancelTarget={cancelTarget}
-          cancelReason={cancelReason}
-          setCancelReason={setCancelReason}
-          confirmCancel={confirmCancel}
-          isCancelling={isCancelling}
-          setCancelTarget={setCancelTarget}
-        />
-      )}
+      {cancelModal}
       {isPaymentModalOpen && selectedOrder && (
         <PaymentModal 
           order={selectedOrder} 

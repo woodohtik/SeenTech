@@ -45,5 +45,8 @@ BEGIN
                        'history_note', 'من عرض السعر رقم ' || q.quote_number),
     v_items);
   UPDATE public.quotes SET status = 'converted', order_id = p_operation_id, updated_at = now() WHERE id = q.id;
+  -- Round 5 M3: the measurement visit booked from the quote belongs to the order now.
+  UPDATE public.appointments SET order_id = p_operation_id
+   WHERE id = q.appointment_id AND tenant_id = v_tenant AND order_id IS NULL;
   RETURN v_result;
 END $function$;

@@ -22,7 +22,7 @@ export interface Appointment {
 export function appointmentKindsFor(vertical: string | null | undefined): AppointmentKind[] {
   if (vertical === 'womens_tailoring') return ['fitting', 'pickup', 'other'];
   if (vertical === 'furniture') return ['measurement_visit', 'pickup', 'delivery', 'installation', 'other'];
-  return ['fitting', 'other'];
+  return ['measurement_visit', 'fitting', 'other']; // round 5 M3: every activity that takes measurements
 }
 
 type T = (key: string, options?: Record<string, unknown>) => string;
