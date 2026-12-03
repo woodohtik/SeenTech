@@ -40,7 +40,8 @@ export default function OfferDialog({ initial, branches, garmentTypes, categorie
   };
 
   return (
-    <DialogFrame onClose={onClose} labelledBy="offer-dialog-title" panelClassName="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-surface p-5 space-y-4">
+    <DialogFrame onClose={onClose} labelledBy="offer-dialog-title" overlayClassName="flex items-end main-640:items-center justify-center p-0 main-640:p-4"
+      panelClassName="w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-t-3xl main-640:rounded-3xl border border-border bg-surface p-5 space-y-4 shadow-2xl">
       <h2 id="offer-dialog-title" className="text-lg font-bold text-content">
         {initial ? t('settings_page.offers.edit_title') : t('settings_page.offers.new_title')}
       </h2>
