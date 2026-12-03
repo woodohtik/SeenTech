@@ -5,7 +5,7 @@ import { Users, Plus, Search, Mail, Phone, MapPin, Trash2, Edit2, Briefcase, Lay
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase/client';
 import { handleError, OperationType } from '../lib/appErrors';
-import { saveLastKnown, getLastKnown } from '../lib/offline/lastKnownCache';
+import { saveLastKnown, lastKnownInitial } from '../lib/offline/lastKnownCache';
 import { isNetworkFailure } from '../lib/offline/outbox';
 import { Supplier, PurchaseOrder, PurchaseReturn, InventoryItem } from '../types';
 import { decodeInventoryDescription } from '../utils/b2bHelper';
@@ -173,7 +173,7 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
     },
     enabled: !!tenantId,
     staleTime: 30_000,
-    initialData: () => tenantId ? getLastKnown<Supplier[]>(tenantId, 'suppliers')?.data : undefined,
+    ...lastKnownInitial<Supplier[]>(tenantId, 'suppliers'),
   });
   // Bug report (sprint 2 pagination project, 2026-11-17): kept as the full,
   // unbounded list -- `suppliers` is passed as-is to PurchaseOrders' own
@@ -248,7 +248,7 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
     },
     enabled: !!tenantId,
     staleTime: 30_000,
-    initialData: () => tenantId ? getLastKnown<PurchaseOrder[]>(tenantId, 'purchase_orders')?.data : undefined,
+    ...lastKnownInitial<PurchaseOrder[]>(tenantId, 'purchase_orders'),
   });
   const purchaseOrders = purchaseOrdersQuery.data ?? [];
 

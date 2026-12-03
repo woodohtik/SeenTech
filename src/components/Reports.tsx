@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase/client';
 import { handleError, OperationType, getFriendlyErrorMessage } from '../lib/appErrors';
-import { saveLastKnown, getLastKnown } from '../lib/offline/lastKnownCache';
+import { saveLastKnown, lastKnownInitial } from '../lib/offline/lastKnownCache';
 import { isNetworkFailure } from '../lib/offline/outbox';
 import { Order, Customer, InventoryItem, Staff, Shift, Role, PurchaseOrder, Supplier } from '../types';
 import { decodeOrderRow } from '../utils/orderHistoryHelper';
@@ -277,7 +277,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
     // لو ظهرت له شاشة "الوصول مرفوض" بعد ذلك.
     enabled: !!tenantId && !permsLoading && canViewReports,
     staleTime: 30_000,
-    initialData: () => tenantId ? getLastKnown<ReportsData>(tenantId, 'reports_data')?.data : undefined,
+    ...lastKnownInitial<ReportsData>(tenantId, 'reports_data'),
   });
 
   const orders = reportsQuery.data?.orders ?? [];
