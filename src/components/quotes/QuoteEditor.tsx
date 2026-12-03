@@ -16,7 +16,7 @@ import { resolveTailoringTax, type TailoringTax } from '../../utils/tailoringOrd
 import { openWhatsApp } from '../../utils/whatsapp';
 import { printHtmlContent } from '../../utils/printManager';
 import { quoteHtml } from '../printing/quoteDocument';
-import { ApproveInShop, QuoteConvertBox } from './QuoteNextSteps';
+import { ApproveInShop, QuoteConvertBox, QuoteVisitBooked } from './QuoteNextSteps';
 import { defaultQuoteValidUntil, depositFor, netPrice, quoteLink, quoteOptionKeys, quoteOptionLines, quoteOptionTotals, quoteWhatsAppMessage } from '../../utils/quotes';
 
 export interface QuoteRow {
@@ -335,7 +335,7 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
       {row && (
         <div className="p-3 rounded-xl border border-border space-y-2">
           <p className="text-sm font-bold text-content flex items-center gap-2"><CalendarClock size={16} className="text-brand" aria-hidden="true" />{t('quotes.visit')}</p>
-          {row.appointment_id ? <p className="text-sm text-content-muted">{t('quotes.visit_booked')}</p> : (
+          {row.appointment_id ? <QuoteVisitBooked appointmentId={row.appointment_id} /> : (
             <div className="flex flex-wrap items-end gap-2">
               <input aria-label={t('appointments.when')} type="datetime-local" value={visitAt} onChange={(e) => setVisitAt(e.target.value)} className="h-12 px-3 rounded-xl border border-border bg-surface text-content" />
               <button type="button" onClick={() => void bookVisit()} disabled={!visitAt}

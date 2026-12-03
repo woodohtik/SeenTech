@@ -1,4 +1,4 @@
-import { Plus, Search, MoreVertical, UserPlus, Phone, Ruler, Trash2, Edit2, ShoppingBag, Info, Zap, FileText, CheckSquare, Square, DollarSign } from 'lucide-react';
+import { Plus, Search, MoreVertical, UserPlus, Phone, Trash2, Edit2, ShoppingBag, Info, Zap, FileText, CheckSquare, Square, DollarSign } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PriceDisplay } from '../PriceDisplay';
 import { Pagination } from '../ui/Pagination';
@@ -7,6 +7,7 @@ import type { Customer } from '../../types';
 import type { TFunction } from 'i18next';
 import type { NavigateFunction } from 'react-router';
 import type { CustomerFormValues } from '../../lib/validations';
+import { MeasurementsLinkItems } from './MeasurementsLinkItems';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Customers.tsx. */
 interface CustomersListProps {
@@ -233,19 +234,7 @@ export default function CustomersList({ filteredCustomers, toggleSelectAll, sele
     
                               {/* Only for an activity that takes measurements (Phase 4). */}
                               {hasBodyMeasurements && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setActiveMenuId(null);
-                                  sendMeasurementsLink(customer);
-                                }}
-                                className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-content-muted hover:text-brand hover:bg-brand/5 transition-all cursor-pointer group"
-                              >
-                                <span className="truncate">{t('customers.send_measurements_link')}</span>
-                                <div className="w-6 h-6 rounded-lg bg-brand/5 flex items-center justify-center shrink-0 group-hover:bg-brand/15 text-brand transition-all">
-                                  <Ruler size={12} />
-                                </div>
-                              </button>
+                              <MeasurementsLinkItems customer={customer} t={t} onPicked={() => setActiveMenuId(null)} sendMeasurementsLink={sendMeasurementsLink} />
                               )}
     
                               {canEdit && (
@@ -557,19 +546,7 @@ export default function CustomersList({ filteredCustomers, toggleSelectAll, sele
                             {/* Send Measurements Link */}
                             {/* Only for an activity that takes measurements (Phase 4). */}
                             {hasBodyMeasurements && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActiveMenuId(null);
-                                sendMeasurementsLink(customer);
-                              }}
-                              className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-content-muted hover:text-brand hover:bg-brand/5 transition-all cursor-pointer group"
-                            >
-                              <span className="truncate">{t('customers.send_measurements_link')}</span>
-                              <div className="w-6 h-6 rounded-lg bg-brand/5 flex items-center justify-center shrink-0 group-hover:bg-brand/15 text-brand transition-all">
-                                <Ruler size={12} />
-                              </div>
-                            </button>
+                            <MeasurementsLinkItems customer={customer} t={t} onPicked={() => setActiveMenuId(null)} sendMeasurementsLink={sendMeasurementsLink} />
                             )}
     
                             {canEdit && (

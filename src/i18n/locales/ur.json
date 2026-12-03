@@ -436,7 +436,7 @@
     "recording_entry": "حرکت درج ہو رہی ہے...",
     "settlement": "کیش دراز کے بیلنس کی اکاؤنٹ سے تسویہ / Settlement",
     "show_history": "شفٹ کی حرکات کا ریکارڈ اور تفصیلات دکھائیں",
-    "small_denominations": "﷼ کے چھوٹے نوٹوں کی ہنگامی جمع / Small Denominations",
+    "small_denominations": "ریال کے چھوٹے نوٹوں کی ہنگامی جمع / Small Denominations",
     "staff_float_advance": "ملازم کو کھاتے پر پیشگی رقم / Staff Float Advance",
     "submit_deposit": "نقد جمع کرانے کی تصدیق کریں",
     "submit_withdrawal": "نقد نکاسی کی تصدیق کریں",
@@ -740,7 +740,8 @@
     "trn_placeholder": "پندرہ ہندسوں کا نمبر، شروع اور آخر میں 3",
     "show_password": "پاس ورڈ دکھائیں",
     "hide_password": "پاس ورڈ چھپائیں",
-    "quotes": "کوٹیشنز"
+    "quotes": "کوٹیشنز",
+    "currency_word": "ریال"
   },
   "compliance": {
     "check_legal_name": "کاروبار کا قانونی نام",
@@ -797,7 +798,7 @@
     "additional_notes": "اضافی نوٹس",
     "advanced_filters": "کسٹمرز کے جدید فلٹرز",
     "audit_edit_measurements": "گاہک {{name}} کا ڈیٹا/ناپ تبدیل کیا",
-    "audit_pay_remaining": "انوائس #{{invoice}} کے لیے بقایا رقم {{amount}} ﷼ ادا کی گئی",
+    "audit_pay_remaining": "انوائس #{{invoice}} کے لیے بقایا رقم {{amount}} ریال ادا کی گئی",
     "b2b_data": "کمپنی کی تفصیلات (B2B)",
     "b2b_invoice_note": "B2B ٹیکس انوائسز جاری کرنے کے لیے",
     "balance": "مالی بیلنس",
@@ -986,7 +987,9 @@
       "add_address": "پتہ",
       "deposit_percent": "پیشگی (%)",
       "due_days": "ڈیلیوری کے بعد بقیہ ادائیگی کے دن"
-    }
+    },
+    "copy_measurements_link": "پیمائش کا لنک کاپی کریں",
+    "measurements_link_copied": "پیمائش کا لنک کاپی ہو گیا، 7 دن کے لیے درست"
   },
   "dashboard": {
     "above_avg": "اوسط سے زیادہ",
@@ -1102,15 +1105,17 @@
     "export_pdf": "پی ڈی ایف ایکسپورٹ",
     "grid": {
       "finance": "مالی رپورٹس",
-      "finance_desc_active": "آمدنی: {{amount}} ﷼",
+      "finance_desc_active": "آمدنی: {{amount}} ریال",
       "finance_desc_empty": "ماہ کی کارکردگی کا جائزہ",
       "inventory": "انوینٹری مینجمنٹ",
       "inventory_desc": "{{count}} مواد کی کمی",
       "measurements": "ناپ کے اوقات",
-      "measurements_desc": "{{count}} آج کے اوقات",
+      "measurements_desc": "آج {{count}} اپوائنٹمنٹس",
       "tailoring": "خیاطی اور سلائی",
       "tailoring_desc": "{{count}} آرڈر جاری ہیں",
-      "tailoring__technician": "آرڈرز کی تیاری"
+      "tailoring__technician": "آرڈرز کی تیاری",
+      "measurements_desc_one": "آج {{count}} اپوائنٹمنٹ",
+      "measurements_desc_other": "آج {{count}} اپوائنٹمنٹس"
     },
     "growth_rate": "شرح نمو",
     "in_progress": "جاری ہے",
@@ -2432,7 +2437,7 @@
     "no_orders_desc": "منتخب فلٹرز سے مطابقت رکھنے والا کوئی آرڈر نہیں ملا، یا ابھی کوئی آرڈر درج نہیں ہوا۔",
     "none": "کوئی نہیں",
     "not_specified": "غیر متعین",
-    "notification_new_order_message": "کسٹمر {{customer}} کے لیے انوائس نمبر {{number}} بمبلغ {{amount}} ر.س بنا دی گئی",
+    "notification_new_order_message": "کسٹمر {{customer}} کے لیے نیا آرڈر نمبر {{number}} بمبلغ {{amount}} ریال",
     "notification_new_order_title": "نیا سیلز آرڈر",
     "order_added_success": "آرڈر کامیابی سے شامل ہو گیا",
     "order_cancelled_low_stock": "اسٹاک کی کمی کی وجہ سے آرڈر شامل کرنا منسوخ کر دیا گیا",
@@ -2459,7 +2464,7 @@
     "pay_help_text": "آپ انوائس کو براہ راست اپ ڈیٹ کرنے کے لیے نئی ادائیگی درج کر سکتے ہیں۔",
     "pay_remaining": "باقی رقم ادا کریں",
     "pay_remaining_title": "انوائس کی باقی رقم ادا کریں",
-    "payment_completed_note": "{{amount}} ﷼ کی رقم {{method}} کے ذریعے ادا کر دی گئی۔ باقی: {{remaining}} ﷼",
+    "payment_completed_note": "{{amount}} ریال کی رقم {{method}} کے ذریعے ادا کر دی گئی۔ باقی: {{remaining}} ریال",
     "payment_exceeds_remaining": "رقم آرڈر کے باقی ماندہ بیلنس سے زیادہ ہے",
     "payment_deferred_partial": "ادھار / جزوی ادائیگی",
     "payment_deferred_partial_short": "ادھار / جزوی",
@@ -2468,7 +2473,7 @@
     "deposit_note": "آرڈر بناتے وقت ایڈوانس",
     "payment_method_label": "ادائیگی کا طریقہ",
     "payment_network_card": "نیٹ ورک / کارڈ",
-    "payment_note": "ادا شدہ رقم: {{amount}} ﷼ بذریعہ {{method}}",
+    "payment_note": "ادا شدہ رقم: {{amount}} ریال بذریعہ {{method}}",
     "payment_on_delivery_short": "وصولی پر",
     "payment_status": "ادائیگی کی حالت",
     "payment_success_toast": "ادائیگی درج ہو گئی اور انوائس کامیابی سے اپ ڈیٹ ہو گئی",
@@ -2761,7 +2766,10 @@
       "embroidered": "کڑھائی والا نام",
       "department": "شعبہ",
       "add": "شامل کریں"
-    }
+    },
+    "cancel_refund_method": "رقم واپسی کا طریقہ",
+    "cancel_refund_note_transfer": "اس آرڈر پر {{amount}} ادا ہوئے ہیں؛ یہ بینک ٹرانسفر سے واپس ہوں گے۔ دراز پر اثر نہیں پڑے گا۔",
+    "cancel_done_refunded_transfer": "آرڈر منسوخ ہوا اور {{amount}} کی ٹرانسفر واپسی درج ہوئی"
   },
   "permissions": {
     "access_denied_desc": "غیر متعین",
@@ -3329,7 +3337,7 @@
     "vat_number_placeholder": "کسٹمر کا ٹیکس نمبر درج کریں...",
     "visual_details_interactive_measurements": "بصری تفصیلات اور انٹرایکٹو ناپ",
     "walk_in_customer": "نقد گاہک",
-    "whatsapp_invoice_text": "انوائس از {{store}}\\nانوائس نمبر: {{invoiceNumber}}\\nکل: {{total}} ﷼.",
+    "whatsapp_invoice_text": "انوائس از {{store}}\\nانوائس نمبر: {{invoiceNumber}}\\nکل: {{total}} ریال.",
     "zatca_invoice_auto_note": "ZATCA انوائس خود بخود جاری ہو جاتی ہے",
     "unit_meter_short": "میٹر",
     "unit_yard_short": "گز",
@@ -4597,7 +4605,7 @@
     "whatsapp_invoice_message": "السلام علیکم،\nاسٹور سے انوائس کی تفصیلات:\nانوائس نمبر: #{{invoiceNumber}}\nکل: {{total}} {{currency}}\nادائیگی کا طریقہ: {{method}}\nآرڈر کی حالت: {{status}}\nہم سے رابطہ کرنے کا شکریہ!",
     "whatsapp_modal_desc": "کسٹمر کا فون نمبر درج کریں تاکہ انوائس کی تفصیلات کے ساتھ واٹس ایپ کھل جائے۔",
     "whatsapp_modal_title": "انوائس واٹس ایپ پر بھیجیں",
-    "whatsapp_share_text": "انوائس نمبر {{invoiceNumber}} — کل: {{total}} ﷼",
+    "whatsapp_share_text": "انوائس نمبر {{invoiceNumber}} — کل: {{total}} ریال",
     "attach_invoice_pdf": "PDF بھی منسلک کریں",
     "order_ref": "آرڈر",
     "type_order": "آرڈر، انوائس کے بغیر",
@@ -5879,8 +5887,8 @@
     "free_plan_name": "مفت پلان",
     "have_question_contact_sales": "کوئی سوال ہے؟ سیلز سے رابطہ کریں",
     "most_popular": "سب سے زیادہ منتخب",
-    "per_14_days": "﷼ / 14 دن",
-    "per_year": "﷼ / سال",
+    "per_14_days": "ریال / 14 دن",
+    "per_year": "ریال / سال",
     "pick_your_plan_subtitle": "واضح پلانز جو پہلے دن سے آپ کی دکان کی ضروریات پوری کرتے ہیں، بغیر کسی پوشیدہ فیس کے۔",
     "pick_your_plan_title": "اپنا پلان منتخب کریں اور واضح آغاز کریں",
     "request_activation_now": "ابھی ایکٹیویشن اور ادائیگی کی درخواست دیں",
@@ -6421,7 +6429,9 @@
       "done": "ہو گیا",
       "cancelled": "منسوخ",
       "no_show": "نہیں آئے"
-    }
+    },
+    "upcoming_title": "آنے والی اپوائنٹمنٹس",
+    "upcoming_none": "کوئی اپوائنٹمنٹ بک نہیں۔"
   },
   "public_quote": {
     "currency": "ریال",
@@ -6543,7 +6553,8 @@
     "deposit_skipped_no_shift": "آرڈر محفوظ ہو گیا، لیکن بیعانہ درج نہیں ہوا کیونکہ آپ کی کوئی شفٹ کھلی نہیں۔ شفٹ کھولنے کے بعد اسے آرڈر سے درج کریں۔",
     "approve_in_shop": "گاہک نے دکان میں منظور کیا",
     "in_shop": "دکان میں",
-    "approved_in_shop_done": "منظوری درج ہو گئی"
+    "approved_in_shop_done": "منظوری درج ہو گئی",
+    "visit_booked_at": "پیمائش کا وزٹ بک ہے: {{when}}"
   },
   "public_design": {
     "loading": "ڈیزائن تیار ہو رہا ہے…",

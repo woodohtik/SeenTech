@@ -202,8 +202,8 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
                     (seen-ui-responsive-alignment-audit-task.md, question 4). */}
                 <div className="main-640:hidden flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                   <span className="font-black text-brand tabular-nums">{money(order.totalAmount)}</span>
-                  {Number(order.remainingAmount) > 0 && (
-                    <span className="font-bold text-danger tabular-nums">{t('orders.remaining_label')}: {money(order.remainingAmount)}</span>
+                  {orderBadgeDue(order) > 0 && (
+                    <span className="font-bold text-danger tabular-nums">{t('orders.remaining_label')}: {money(orderBadgeDue(order))}</span>
                   )}
                   <DateTimeDisplay date={order.orderDate} showTime={true} inline size="xs" />
                 </div>
@@ -250,7 +250,7 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
                       {t('orders.remaining_label')}
                     </span>
                     <div>
-                      {order.remainingAmount > 0 ? (
+                      {orderBadgeDue(order) > 0 ? (
                         <span className="bg-[var(--seen-danger-bg)] text-danger border border-danger/20 px-2 py-0.5 rounded-md text-sm font-black inline-flex items-center gap-1 truncate">
                           <span className="w-1.5 h-1.5 bg-danger rounded-full animate-pulse shrink-0" />
                           {money(order.remainingAmount)}

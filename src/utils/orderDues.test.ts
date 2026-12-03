@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { describe, expect, it, test } from 'vitest';
 import { orderBadgeDue, customerTotalDue } from './orderDues';
 
 // seen-merchant-trial-test-2026-11-26.md, phase 3 item 9: the red badge on an
@@ -13,4 +13,13 @@ test("the badge is this order's own remainder", () => {
 
 test("the customer's whole debt stays available, for the dues window", () => {
   expect(customerTotalDue(unpaid)).toBe(920);
+});
+
+// seen-live-audit-round5-2026-12-03-task.md, M1: a cancelled order whose
+// deposit went back still showed «200 متبقي» on its card and in its panel.
+describe('a cancelled order owes nothing', () => {
+  it('its badge is 0 and it adds nothing to the customer\'s debt', () => {
+    expect(orderBadgeDue({ remainingAmount: 200, status: 'cancelled' })).toBe(0);
+    expect(customerTotalDue([{ remainingAmount: 200, status: 'cancelled' }, { remainingAmount: 150, status: 'cutting' }])).toBe(150);
+  });
 });

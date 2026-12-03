@@ -17,13 +17,14 @@ const chain: Record<string, unknown> = {};
 chain.update = (v: Record<string, unknown>) => { updates.push(v); return chain; };
 chain.eq = () => chain; chain.select = () => chain;
 chain.single = async () => ({ data: { ...updates[updates.length - 1], id: 'q1' }, error: null });
+chain.maybeSingle = async () => ({ data: { starts_at: '2026-12-05T15:00:00Z' }, error: null });
 vi.mock('../../lib/supabase/client', () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...(a as [])), from: () => chain } }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'ar' } }) }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
 vi.mock('../../contexts/ToastContext', () => ({ useToast: () => ({ success: vi.fn(), warning: vi.fn(), handleError: vi.fn() }) }));
 vi.mock('../../contexts/StaffContext', () => ({ useStaff: () => ({ currentStaff: { id: 's1', name: 'سالم' } }) }));
 
-import { ApproveInShop, QuoteConvertBox } from './QuoteNextSteps';
+import { ApproveInShop, QuoteConvertBox, QuoteVisitBooked } from './QuoteNextSteps';
 
 afterEach(() => { cleanup(); rpc.mockClear(); updates.length = 0; });
 
@@ -58,5 +59,13 @@ describe('the customer approves in the shop', () => {
     expect(updates[0].status).toBe('approved');
     expect(updates[0].chosen_option).toBeNull();
     expect(String(updates[0].responded_name)).toContain('سالم');
+  });
+});
+
+// Round 5 M3: the booked visit read «محجوزة» with no date.
+describe('the visit booked from the quote', () => {
+  it('shows when it is', async () => {
+    render(<QuoteVisitBooked appointmentId="a1" />);
+    expect(await screen.findByText(/quotes.visit_booked_at/)).toBeTruthy();
   });
 });

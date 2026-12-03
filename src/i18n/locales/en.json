@@ -740,7 +740,8 @@
     "trn_placeholder": "15 digits, starting and ending with 3",
     "show_password": "Show password",
     "hide_password": "Hide password",
-    "quotes": "Quotes"
+    "quotes": "Quotes",
+    "currency_word": "SAR"
   },
   "compliance": {
     "check_legal_name": "Legal Name of the Business",
@@ -986,7 +987,9 @@
       "add_address": "Address",
       "deposit_percent": "Deposit (%)",
       "due_days": "Days to pay the rest after delivery"
-    }
+    },
+    "copy_measurements_link": "Copy measurements link",
+    "measurements_link_copied": "Measurements link copied, valid for 7 days"
   },
   "dashboard": {
     "above_avg": "Above Average",
@@ -1107,10 +1110,12 @@
       "inventory": "Inventory Management",
       "inventory_desc": "{{count}} Low Stock Items",
       "measurements": "Measurements Appointments",
-      "measurements_desc": "{{count}} Appointments Today",
+      "measurements_desc": "{{count}} appointments today",
       "tailoring": "Tailoring",
       "tailoring_desc": "{{count}} Orders In Progress",
-      "tailoring__technician": "Order work"
+      "tailoring__technician": "Order work",
+      "measurements_desc_one": "{{count}} appointment today",
+      "measurements_desc_other": "{{count}} appointments today"
     },
     "growth_rate": "Growth Rate",
     "in_progress": "In Progress",
@@ -2432,7 +2437,7 @@
     "no_orders_desc": "No orders match the selected filters, or no orders have been recorded yet.",
     "none": "None",
     "not_specified": "Not Specified",
-    "notification_new_order_message": "Invoice {{number}} created for {{customer}} for {{amount}} SAR",
+    "notification_new_order_message": "Order {{number}} created for {{customer}} for {{amount}} SAR",
     "notification_new_order_title": "New Sales Order",
     "order_added_success": "Order added successfully",
     "order_cancelled_low_stock": "Order creation cancelled due to insufficient stock",
@@ -2761,7 +2766,10 @@
       "embroidered": "Embroidered name",
       "department": "Department",
       "add": "Add"
-    }
+    },
+    "cancel_refund_method": "Refund by",
+    "cancel_refund_note_transfer": "{{amount}} was paid on this order; it will be refunded by bank transfer. The drawer is not touched.",
+    "cancel_done_refunded_transfer": "The order was cancelled and a {{amount}} transfer refund recorded"
   },
   "permissions": {
     "access_denied_desc": "Not specified",
@@ -3329,7 +3337,7 @@
     "vat_number_placeholder": "Enter the customer's VAT number...",
     "visual_details_interactive_measurements": "Visual Details & Interactive Measurements",
     "walk_in_customer": "Walk-in Customer",
-    "whatsapp_invoice_text": "Invoice from {{store}}\\nInvoice No: {{invoiceNumber}}\\nTotal: {{total}} ﷼.",
+    "whatsapp_invoice_text": "Invoice from {{store}}\\nInvoice No: {{invoiceNumber}}\\nTotal: {{total}} SAR.",
     "zatca_invoice_auto_note": "ZATCA invoice is generated automatically",
     "unit_meter_short": "m",
     "unit_yard_short": "yd",
@@ -6421,7 +6429,9 @@
       "done": "Done",
       "cancelled": "Cancelled",
       "no_show": "No-show"
-    }
+    },
+    "upcoming_title": "Coming appointments",
+    "upcoming_none": "No appointments booked."
   },
   "public_quote": {
     "currency": "SAR",
@@ -6543,7 +6553,8 @@
     "deposit_skipped_no_shift": "The order is saved, but the deposit was not recorded because you have no open shift. Record it from the order after opening a shift.",
     "approve_in_shop": "Customer approved in the shop",
     "in_shop": "in the shop",
-    "approved_in_shop_done": "Approval recorded"
+    "approved_in_shop_done": "Approval recorded",
+    "visit_booked_at": "Measurement visit booked: {{when}}"
   },
   "public_design": {
     "loading": "Preparing the design…",

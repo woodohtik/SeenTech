@@ -10,7 +10,7 @@ import { OrderAppointments } from './orders/OrderAppointments';
 import { sortByOccasion } from '../utils/orderOccasion';
 import { canSeeMeasurements } from '../utils/measurementPrivacy';
 import { contentReached } from '../lib/shellLayout';
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { fuzzyIncludes } from '../utils/fuzzySearch';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useMeasurementUnit } from '../hooks/useMeasurementUnit';
@@ -81,7 +81,7 @@ import { STATUS_CONFIG, getOrderStatusDisplay } from './orderStatusConfig';
 import { ownMessageOr } from '../lib/userFacingError';
 import OrderStepper from './orders/OrderStepper';
 import DueDetailsModal from './orders/DueDetailsModal';
-import CancelOrderModal from './orders/CancelOrderModal';
+import { useOrderCancel } from './orders/useOrderCancel';
 import FabricShortageModal from './orders/FabricShortageModal';
 import OrdersList from './orders/OrdersList';
 import OrdersFilters from './orders/OrdersFilters';
@@ -91,6 +91,8 @@ import OrderLineTailoring from './orders/OrderLineTailoring';
 import OrderMeasurementsSection from './orders/OrderMeasurementsSection';
 import { applyPayment } from './orders/orderPaymentPatch';
 import { historyUpdaterRole } from './orders/historyUpdaterRole';
+import { historyNoteText } from './orders/historyNoteText';
+import { orderBadgeDue } from '../utils/orderDues';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -109,7 +111,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   // before voice input.
   const voiceSupported = isSpeechRecognitionSupported();
   const router = useRouter();
-  const refreshCounter = useRefreshCounter();
+  const refreshCounter = useRefreshCounter(); const listLoadedOnce = useRef(false);
   const { error: toastError, success: toastSuccess, warning: toastWarning, handleError } = useToast();
   const { confirm } = useConfirm();
   const measurementUnit = useMeasurementUnit(tenantId);
@@ -178,12 +180,10 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   const [endDate, setEndDate] = useState('');
   const [activeTab, setActiveTab] = useState<'active' | 'completed'>('active');
   const [isConfirmDeliveryOpen, setIsConfirmDeliveryOpen] = useState(false);
-  // seen-readiness-fixes-task.md P1.4 / OPERATIONS-03: cancelling is confirmed,
-  // carries a reason, and gives back any money paid (cancel_order).
-  const [cancelTarget, setCancelTarget] = useState<Order | null>(null);
-  const [cancelReason, setCancelReason] = useState('');
-  const [isCancelling, setIsCancelling] = useState(false);
   const [openStatusDropdownId, setOpenStatusDropdownId] = useState<string | null>(null);
+  // seen-readiness-fixes-task.md P1.4 / OPERATIONS-03: cancelling is confirmed, with a reason and a refund (orders/useOrderCancel).
+  const { startCancel, cancelModal } = useOrderCancel({ i18n, t, setOrders, setSelectedOrder, toastSuccess, toastError });
+  const [deliveryFor, setDeliveryFor] = useState<string | null>(null); // round 5 M2: the order whose partial delivery window is open
 
   const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
   const [pendingWhatsAppOrder, setPendingWhatsAppOrder] = useState<Order | null>(null);
@@ -557,9 +557,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     };
 
     const fetchAll = async () => {
-      setIsLoading(true);
+      if (!listLoadedOnce.current) setIsLoading(true); // round 5 T2: a refresh after a save keeps the list on screen
       await Promise.all([fetchOrders(), fetchData()]);
-      setIsLoading(false);
+      listLoadedOnce.current = true; setIsLoading(false);
     };
     fetchAll();
 
@@ -695,31 +695,8 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     if (!queuedOffline) router.refresh();
   };
 
-  const confirmCancel = async () => {
-    if (!cancelTarget || cancelReason.trim().length < 3) return;
-    setIsCancelling(true);
-    try {
-      const { data, error } = await supabase.rpc('cancel_order', {
-        p_operation_id: globalThis.crypto.randomUUID(),
-        p_order_id: cancelTarget.id,
-        p_reason: cancelReason.trim(),
-      });
-      if (error) throw error;
-      const patch = (o: Order) => (o.id === cancelTarget.id ? { ...o, status: 'cancelled' as any } : o);
-      setOrders(prev => prev.map(patch));
-      setSelectedOrder(prev => (prev ? patch(prev) : prev));
-      toastSuccess(Number(data?.refunded) > 0
-        ? t('orders.cancel_done_refunded', { amount: Number(data.refunded).toFixed(2) })
-        : t('orders.cancel_done'));
-      setCancelTarget(null);
-    } catch (error) {
-      toastError(dbRefusalMessage(error) ?? t('orders.cancel_failed'));
-    } finally {
-      setIsCancelling(false);
-    }
-  };
 
-  const updateStatus = async (id: string, status: string, notes?: string) => {
+  const updateStatus = async (id: string, status: string, notes?: string, deliveryRecorded = false) => {
     setOpenStatusDropdownId(null);
     const order = orders.find(o => o.id === id);
     if (!order) return;
@@ -734,11 +711,16 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       return;
     }
 
+    // Round 5 M2: «تسليم جزئي» records which pieces went (PartialDeliveries), then the status follows.
+    if (legacyOrderStatusFor(status, workflowStages) === 'partial_delivered' && !deliveryRecorded) {
+      setSelectedOrder(order); setIsDetailsOpen(true); setDeliveryFor(order.id);
+      return;
+    }
+
     // Cancelling is never one tap: it is confirmed, with a reason, and any
     // money paid is given back from a shift (P1.4, OPERATIONS-03).
     if (legacyOrderStatusFor(status, workflowStages) === 'cancelled') {
-      setCancelReason('');
-      setCancelTarget(order);
+      startCancel(order);
       return;
     }
 
@@ -952,7 +934,6 @@ export default function Orders({ tenantId }: { tenantId: string }) {
 
   const confirmDelivery = async () => {
     if (!pendingStatusUpdate) return;
-    
     try {
       const { id, status } = pendingStatusUpdate;
       const order = orders.find(o => o.id === id);
@@ -1014,11 +995,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           .from('orders')
           .delete()
           .eq('id', id);
-        
         if (error) throw error;
         // Its photos go with it (seen-order-images-upload-task.md, phase 5).
         void deleteOrderImageFolder(tenantId, id).catch(() => undefined);
-        
         // Realtime local update
         setOrders(prev => prev.filter(o => o.id !== id));
         setUnpaidOrders(prev => prev.filter(o => o.id !== id));
@@ -1085,7 +1064,8 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                          (!endDate || orderDate <= endDate);
 
       // Tab filtering
-      const matchesTab = activeTab === 'active' ? o.status !== 'delivered' : o.status === 'delivered';
+      const done = o.status === 'delivered' || o.status === 'cancelled'; // round 5 M1: a cancelled order is not active
+      const matchesTab = activeTab === 'active' ? !done : done;
 
       return matchesStatus && matchesDate && matchesTab;
     };
@@ -1518,10 +1498,8 @@ export default function Orders({ tenantId }: { tenantId: string }) {
               )}
             </section>
 
-            {/* Appointments: fittings, visits, installation (seen-open-verticals-task.md, wave 1). */}
-            {(vertical === 'womens_tailoring' || vertical === 'furniture') && (
-              <OrderAppointments order={order as any} vertical={vertical} canEdit={canEdit || canCreate} customerPhone={orderPhone(order)} />
-            )}
+            {/* Appointments: fittings, visits, installation (seen-open-verticals-task.md, wave 1), in every activity since round 5 M3. */}
+            <OrderAppointments order={order as any} vertical={vertical} canEdit={canEdit || canCreate} customerPhone={orderPhone(order)} />
             {/* Specialty: the design approval link (seen-open-verticals-task.md, wave 3). */}
             {vertical === 'specialty_clothing' && (
               <DesignApproval order={order as any} shopName={tenant?.name || ''} customerPhone={orderPhone(order)}
@@ -1543,10 +1521,10 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             {vertical === 'specialty_clothing' && (
               <OrderPeople order={order as any} canEdit={canEdit || canCreate} canDeliver={canEdit || hasPermission('orders.update_status')} />
             )}
-            {/* Specialty: partial deliveries by size (seen-open-verticals-task.md, wave 3). */}
-            {vertical === 'specialty_clothing' && (
-              <PartialDeliveries order={order as any} shopName={tenant?.name || ''} canDeliver={canEdit || hasPermission('orders.update_status')} />
-            )}
+            {/* Partial deliveries (seen-open-verticals-task.md, wave 3), in every activity since round 5 M2. */}
+            <PartialDeliveries order={order as any} shopName={tenant?.name || ''} canDeliver={canEdit || hasPermission('orders.update_status')}
+              openNow={deliveryFor === order.id} onDismiss={() => setDeliveryFor(null)}
+              onRecorded={() => { setDeliveryFor(null); if (order.status !== 'partial_delivered') void updateStatus(order.id, workflowStages.find((st) => st.legacy_status === 'partial_delivered')?.stage_key ?? 'partial_delivered', undefined, true); }} />
             {/* Furniture: the delivery receipt the customer signs (seen-open-verticals-task.md, wave 2). */}
             {vertical === 'furniture' && (
               <DeliveryReceipt order={order as any} tenantId={tenantId} shopName={tenant?.name || ''} canSign={canEdit || hasPermission('orders.update_status')} />
@@ -1555,14 +1533,14 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             {/* Payment Status Card */}
             <section className={cn(
               "p-6 rounded-3xl border-2 transition-all",
-              order.remainingAmount > 0 ? "bg-danger/5 border-danger/10" : "bg-success/5 border-success/10"
+              orderBadgeDue(order) > 0 ? "bg-danger/5 border-danger/10" : "bg-success/5 border-success/10"
             )}>
               <div className="flex justify-between items-center mb-4">
                 <h3 className="font-black text-content">{t('orders.payment_status')}</h3>
-                {order.remainingAmount > 0 ? (
+                {orderBadgeDue(order) > 0 ? (
                   <span className="bg-danger text-white text-sm px-2 py-1 rounded-full font-bold">{t('orders.partial_balance')}</span>
                 ) : (
-                  <span className="bg-success text-white text-sm px-2 py-1 rounded-full font-bold">{t('orders.fully_paid')}</span>
+                  <span className="bg-success text-white text-sm px-2 py-1 rounded-full font-bold">{order.status === 'cancelled' ? t('common.status_cancelled') : t('orders.fully_paid')}</span>
                 )}
               </div>
               <div className="space-y-2">
@@ -1576,13 +1554,13 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                 </div>
                 <div className="flex justify-between text-lg pt-2 border-t border-border/50">
                   <span className="font-bold text-content">{t('orders.remaining_label')}:</span>
-                  <span className={cn("font-black", order.remainingAmount > 0 ? "text-danger" : "text-success")}>
-                    {money(order.remainingAmount)}
+                  <span className={cn("font-black", orderBadgeDue(order) > 0 ? "text-danger" : "text-success")}>
+                    {money(orderBadgeDue(order))}
                   </span>
                 </div>
               </div>
 
-              {order.remainingAmount > 0 && !isPaying && canCollect && (
+              {orderBadgeDue(order) > 0 && !isPaying && canCollect && (
                 <button 
                   onClick={() => setIsPaying(true)}
                   className="w-full mt-4 bg-brand text-white py-3 rounded-2xl font-bold hover:bg-brand/90 transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/10"
@@ -1696,7 +1674,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                             <DateTimeDisplay date={h.updatedAt} showTime={true} size="xs" />
                           </div>
                         </div>
-                        <p className="text-sm text-content-muted bg-surface/50 p-2 rounded-lg border border-border">{h.notes}</p>
+                        <p className="text-sm text-content-muted bg-surface/50 p-2 rounded-lg border border-border">{historyNoteText(h.notes, h.status, t, (st) => t(getOrderStatusDisplay(st, workflowStages).labelKey))}</p>
                       </div>
                     </div>
                   );
@@ -2245,18 +2223,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           onSaved={() => { void fetchOrders(); setIsDetailsOpen(false); }}
         />
       )}
-      {cancelTarget && (
-        <CancelOrderModal
-          i18n={i18n}
-          t={t}
-          cancelTarget={cancelTarget}
-          cancelReason={cancelReason}
-          setCancelReason={setCancelReason}
-          confirmCancel={confirmCancel}
-          isCancelling={isCancelling}
-          setCancelTarget={setCancelTarget}
-        />
-      )}
+      {cancelModal}
       {isPaymentModalOpen && selectedOrder && (
         <PaymentModal 
           order={selectedOrder} 
