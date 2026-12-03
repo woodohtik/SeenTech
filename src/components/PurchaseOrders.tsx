@@ -28,6 +28,7 @@ import { mapCategoryKeyToLegacyCategory } from '../services/verticalService';
 import { encodeInventoryDescription } from '../utils/b2bHelper';
 import { ContentUnit, contentToMeters, safeRound } from '../utils/fabricUomConverter';
 import { isFabricCategory, needsRollContent, resolveUnitColumns, unitFieldsFromItem } from './Inventory/ProductFormFields';
+import { ReturnLineQty, returnLinesFromOrder, withLineQuantity } from './purchase/ReturnLineQty';
 
 /**
  * seen-fields-categories-referral-task.md #3 -- قيمة خاصة لعنصر "+ إضافة
@@ -330,7 +331,6 @@ export default function PurchaseOrders({
     if (!selectedSupplier || items.length === 0) return;
     setIsSubmitting(true);
     try {
-      const totalAmount = items.reduce((sum, item) => sum + item.total, 0);
       const prefix = modalType === 'purchase' ? 'PO' : 'RET';
       // Only says purchase or return: the server gives the shop's next number
       // (PO-0001...; seen-merchant-trial-test-2026-11-26.md, phase 3 item 5).
@@ -532,14 +532,12 @@ export default function PurchaseOrders({
     return qty > 0 ? cost / qty : null;
   };
 
-  // Pre-fills the return modal from a specific received purchase order: same
-  // supplier and the exact items/quantities that order brought in, so the
-  // staff member is adjusting a real invoice instead of rebuilding one from
-  // scratch and risking a mismatched supplier/item combination.
+  // Pre-fills the return from a received purchase order: same supplier and
+  // items; each line's quantity can go down to what actually goes back (round 3, T2).
   const handleStartReturnFromOrder = (po: PurchaseOrder) => {
     setModalType('return');
     setSelectedSupplier(po.supplierId || (po as any).supplier_id || '');
-    setItems((po.items || []).map(item => ({ ...item })));
+    setItems(returnLinesFromOrder(po.items || []));
     setNotes(t('procurement.return_from_po_note', { number: po.poNumber || (po as any).po_number || po.id.slice(0, 8) }));
     setIsModalOpen(true);
   };
@@ -550,6 +548,7 @@ export default function PurchaseOrders({
   // whatever DOM is there, no separate hidden template needed) rather than
   // building a whole second printable layout for an internal document.
   const [isPrintingPO, setIsPrintingPO] = useState(false);
+  const changeLineQty = (idx: number, q: number) => setItems((prev) => prev.map((l, i) => (i === idx ? withLineQuantity(l, q) : l)));
   const handlePrintPO = async (po: PurchaseOrder) => {
     setIsPrintingPO(true);
     try {
@@ -1332,7 +1331,7 @@ export default function PurchaseOrders({
                       <div key={idx} className="p-3 flex items-center justify-between gap-2">
                         <div className="min-w-0">
                           <div className="text-sm font-bold truncate">{item.name}</div>
-                          <div className="text-sm text-content-muted mt-0.5">{item.quantity} {t(`inventory.unit_${item.unit}`, item.unit)} &times; <PriceDisplay amount={item.pricePerUnit} /></div>
+                          <div className="text-sm text-content-muted mt-0.5"><ReturnLineQty line={item} onChange={(q) => changeLineQty(idx, q)} /> &times; <PriceDisplay amount={item.pricePerUnit} /></div>
                           <div className="text-sm font-black text-brand mt-0.5"><PriceDisplay amount={item.total} /></div>
                         </div>
                         <button
@@ -1359,7 +1358,7 @@ export default function PurchaseOrders({
                           {items.map((item, idx) => (
                             <tr key={idx} className="hover:bg-surface-muted/30">
                               <td className="p-3 text-sm font-bold">{item.name}</td>
-                              <td className="p-3 text-sm font-bold">{item.quantity} {t(`inventory.unit_${item.unit}`, item.unit)}</td>
+                              <td className="p-3 text-sm font-bold"><ReturnLineQty line={item} onChange={(q) => changeLineQty(idx, q)} /></td>
                               <td className="p-3 text-sm font-bold"><PriceDisplay amount={item.pricePerUnit} /></td>
                               <td className="p-3 text-sm font-black text-brand"><PriceDisplay amount={item.total} /></td>
                               <td className="p-3 text-left">

@@ -6,6 +6,7 @@ import { onConnectivityChange, checkConnectivityNow } from './connectivity';
 import { getActorStaffId, OFFLINE_ACTOR_HEADER } from '../actingSession';
 import { logError } from '../logger';
 import { registerUnsavedWork } from '../unsavedWork';
+import { notificationRecord } from '../../utils/notificationText';
 
 /**
  * The outbox queue (seen-offline-sync-architecture-task.md Phase 3).
@@ -240,15 +241,10 @@ async function syncEntry(entry: OutboxEntry): Promise<'synced' | 'failed'> {
         try {
           await supabase.from('notifications').insert({
             tenant_id: data.order.tenant_id,
-            title: i18n.t('orders.deposit_needs_shift_title'),
-            message: i18n.t('orders.deposit_skipped_on_sync', {
-              number: data.order.order_number || '',
-              customer: data.order.customer_name || '',
-            }),
+            ...notificationRecord('deposit_skipped', { number: data.order.order_number || '', customer: data.order.customer_name || '' }, i18n.t.bind(i18n), { order_id: data.order.id }),
             type: 'order',
             status: 'unread',
             created_at: new Date().toISOString(),
-            metadata: { order_id: data.order.id },
           });
         } catch (notifyErr) {
           console.warn('[outbox] could not record the skipped-deposit notice:', notifyErr);

@@ -23,6 +23,7 @@ import { SmartSelect } from '../ui/SmartSelect';
 import Branding from '../Branding';
 import StockTransferWorkflow from './StockTransferWorkflow';
 import { useToast } from '../../contexts/ToastContext';
+import { branchDisplayName } from '../../utils/fixedNames';
 
 interface WarehouseManagementProps {
   tenantId: string;
@@ -140,7 +141,7 @@ const WarehouseManagement: React.FC<WarehouseManagementProps> = ({ tenantId }) =
               </div>
               <div className="min-w-0 space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-base main-640:text-lg font-black text-content truncate">{branch.name}</h3>
+                  <h3 className="text-base main-640:text-lg font-black text-content truncate">{branchDisplayName(branch.name, t)}</h3>
                   {branch.isMain && (
                     <span className="flex items-center gap-1 bg-[var(--seen-success-bg)] text-success px-2 py-0.5 rounded-full text-sm font-black uppercase border border-success/10 shrink-0">
                       <ShieldCheck size={10} />

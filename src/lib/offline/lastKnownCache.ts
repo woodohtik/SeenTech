@@ -28,3 +28,16 @@ export function getLastKnown<T>(tenantId: string, resource: string): { data: T; 
     return null;
   }
 }
+
+/**
+ * The last-known copy as react-query's starting data, with the time it was
+ * saved: an old copy shows at once and is fetched again straight away,
+ * instead of passing for fresh until staleTime runs out (seen-live-audit-
+ * round3-2026-12-03-task.md: deleted purchase orders stayed on screen).
+ */
+export function lastKnownInitial<T>(tenantId: string | null | undefined, resource: string): { initialData: () => T | undefined; initialDataUpdatedAt: () => number | undefined } {
+  return {
+    initialData: () => (tenantId ? getLastKnown<T>(tenantId, resource)?.data : undefined),
+    initialDataUpdatedAt: () => (tenantId ? getLastKnown<T>(tenantId, resource)?.cachedAt : undefined),
+  };
+}

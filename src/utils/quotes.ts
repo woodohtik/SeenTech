@@ -1,5 +1,6 @@
 import { computeTailoringTotals } from './tailoringOrder';
 import type { TailoringTax } from './tailoringOrder';
+import { localDateISO } from './localDate';
 
 /**
  * A quote's options and totals (seen-open-verticals-task.md, shared item 3):
@@ -34,6 +35,11 @@ export function quoteOptionTotals(lines: readonly QuoteLineLike[], tax: Tailorin
 
 export function depositFor(total: number, percent: number): number {
   return Math.round(((Number(total) || 0) * (Number(percent) || 0)) / 100 * 100) / 100;
+}
+
+/** A new quote is valid for a week, counted in the shop's own days. */
+export function defaultQuoteValidUntil(now: Date = new Date()): string {
+  return localDateISO(new Date(now.getTime() + 7 * 86400000));
 }
 
 export function quoteLink(origin: string, token: string): string {

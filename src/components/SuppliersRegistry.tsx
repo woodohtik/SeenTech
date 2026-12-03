@@ -10,7 +10,6 @@ import {
   Trash2,
   Phone,
   ShieldCheck,
-  CheckCircle,
   FileSpreadsheet,
   Plus
 } from 'lucide-react';
@@ -22,6 +21,8 @@ import { cn } from '../lib/utils';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../contexts/ToastContext';
 import { AlertTriangle } from 'lucide-react';
+import { supplierAccountTotals, type SupplierAccountTotals } from '../utils/supplierAccount';
+import { SupplierStatusBadge } from './suppliers/SupplierStatusBadge';
 
 interface SuppliersRegistryProps {
   suppliers: Supplier[];
@@ -44,8 +45,9 @@ export default function SuppliersRegistry({
 }: SuppliersRegistryProps) {
   const { t } = useTranslation();
   const { handleError } = useToast();
-  // Store computed aggregates for each supplier to populate Total Purchases and Total Paid columns
-  const [aggregates, setAggregates] = useState<Record<string, { totalPurchases: number; totalPaid: number }>>({});
+  // Each supplier's purchases, money paid and goods returned, from its ledger
+  // lines. A return is not money paid (seen-live-audit-round3-2026-12-03-task.md M4).
+  const [aggregates, setAggregates] = useState<Record<string, SupplierAccountTotals>>({});
   // Suppliers whose aggregate computation actually failed (as opposed to
   // legitimately having none yet) -- the table shows a distinct warning
   // indicator for these instead of silently falling back to a number that
@@ -56,7 +58,7 @@ export default function SuppliersRegistry({
 
   useEffect(() => {
     const computeAggregatesForSuppliers = async () => {
-      const result: Record<string, { totalPurchases: number; totalPaid: number }> = {};
+      const result: Record<string, SupplierAccountTotals> = {};
       const failed = new Set<string>();
 
       for (const supplier of suppliers) {
@@ -68,10 +70,7 @@ export default function SuppliersRegistry({
             supplier.balance
           );
 
-          const totalPurchases = txs.reduce((sum, tx) => sum + Number(tx.credit || 0), 0);
-          const totalPaid = txs.reduce((sum, tx) => sum + Number(tx.debit || 0), 0);
-
-          result[supplier.id] = { totalPurchases, totalPaid };
+          result[supplier.id] = supplierAccountTotals(txs);
         } catch (err) {
           console.error(`Error computing aggregates for supplier ${supplier.id}:`, err);
           failed.add(supplier.id);
@@ -117,6 +116,7 @@ export default function SuppliersRegistry({
               <th className="p-4 text-right">{t('procurement.supplier_name_contact', 'اسم المورد والمسؤول')}</th>
               <th className="p-4 text-center"><span title={t('procurement.total_purchases', 'إجمالي المشتريات (دائن)')}>{t('procurement.col_total_purchases')}</span></th>
               <th className="p-4 text-center"><span title={t('procurement.total_paid', 'إجمالي المبالغ المدفوعة (مدين)')}>{t('procurement.col_total_paid')}</span></th>
+              <th className="p-4 text-center">{t('procurement.col_total_returned', 'المرتجع')}</th>
               <th className="p-4 text-center"><span title={t('procurement.outstanding_balance', 'الرصيد المتبقي المستحق (الذمة)')}>{t('procurement.col_outstanding_balance')}</span></th>
               <th className="p-4 text-center"><span title={t('procurement.account_status', 'حالة الحساب')}>{t('procurement.col_account_status')}</span></th>
               <th className="p-4 text-center"><span title={t('procurement.actions_and_inventory', 'إجراءات الحساب والجرد')}>{t('procurement.col_actions_and_inventory')}</span></th>
@@ -125,9 +125,8 @@ export default function SuppliersRegistry({
           <tbody className="divide-y divide-border">
             {suppliers.map((supplier) => {
               const supaId = supplier.id;
-              const { totalPurchases = 0, totalPaid = 0 } = aggregates[supaId] || {
-                totalPurchases: supplier.balance > 0 ? supplier.balance : 0,
-                totalPaid: 0,
+              const { purchases: totalPurchases, paid: totalPaid, returned: totalReturned } = aggregates[supaId] || {
+                purchases: supplier.balance > 0 ? supplier.balance : 0, paid: 0, returned: 0,
               };
               
               const currentDue = supplier.balance;
@@ -173,9 +172,12 @@ export default function SuppliersRegistry({
                     )}
                   </td>
 
-                  {/* Total Debit - Paid money */}
+                  {/* Money paid, then goods returned */}
                   <td className="p-4 text-center font-mono font-extrabold text-content-muted">
                     <PriceDisplay amount={totalPaid} />
+                  </td>
+                  <td className="p-4 text-center font-mono font-extrabold text-content-muted">
+                    <PriceDisplay amount={totalReturned} />
                   </td>
 
                   {/* Live Outstanding dues */}
@@ -190,20 +192,7 @@ export default function SuppliersRegistry({
 
                   {/* Status labels */}
                   <td className="p-4 text-center">
-                    {currentDue <= 0 ? (
-                      <span className="inline-flex items-center gap-1 bg-[var(--seen-success-bg)] text-success px-2.5 py-1 rounded-full text-sm font-black border border-success/20 uppercase">
-                        <CheckCircle size={12} />
-                        <span>{t('procurement.status_paid_full', 'مخلص بالكامل')}</span>
-                      </span>
-                    ) : currentDue > 10000 ? (
-                      <span className="inline-flex items-center gap-1 bg-[var(--seen-danger-bg)] text-danger px-2.5 py-1 rounded-full text-sm font-black border border-danger/20 uppercase">
-                        <span>{t('procurement.status_high_due', 'ذمة معلقة مرتفعة')}</span>
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 bg-[var(--seen-warning-bg)] text-warning px-2.5 py-1 rounded-full text-sm font-black border border-warning/20 uppercase">
-                        <span>{t('procurement.status_partially_paid', 'مستحق للمورد')}</span>
-                      </span>
-                    )}
+                    <SupplierStatusBadge balance={currentDue} />
                   </td>
 
                   {/* Complete actions suite */}
@@ -253,13 +242,6 @@ export default function SuppliersRegistry({
               );
             })}
 
-            {suppliers.length === 0 && (
-              <tr>
-                <td colSpan={6} className="p-12 text-center text-content-muted font-bold">
-                  {t('procurement.no_suppliers_registered', 'لا يوجد موردين مسجلين حالياً لقيد الحساب')}
-                </td>
-              </tr>
-            )}
           </tbody>
         </table>
       </div>
@@ -268,9 +250,8 @@ export default function SuppliersRegistry({
       <div className="block main-900:hidden p-4 space-y-4">
         {suppliers.map((supplier) => {
           const supaId = supplier.id;
-          const { totalPurchases = 0, totalPaid = 0 } = aggregates[supaId] || {
-            totalPurchases: supplier.balance > 0 ? supplier.balance : 0,
-            totalPaid: 0,
+          const { purchases: totalPurchases, paid: totalPaid, returned: totalReturned } = aggregates[supaId] || {
+            purchases: supplier.balance > 0 ? supplier.balance : 0, paid: 0, returned: 0,
           };
           const currentDue = supplier.balance;
 
@@ -293,25 +274,13 @@ export default function SuppliersRegistry({
                   </div>
                 </div>
                 <div className="shrink-0">
-                  {currentDue <= 0 ? (
-                    <span className="inline-flex items-center gap-1 bg-[var(--seen-success-bg)] text-success px-2 py-0.5 rounded-full text-sm font-black border border-success/20">
-                      <span>{t('procurement.status_paid_full', 'مخلص بالكامل')}</span>
-                    </span>
-                  ) : currentDue > 10000 ? (
-                    <span className="inline-flex items-center gap-1 bg-[var(--seen-danger-bg)] text-danger px-2 py-0.5 rounded-full text-sm font-black border border-danger/20">
-                      <span>{t('procurement.status_high_due', 'ذمة معلقة مرتفعة')}</span>
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 bg-[var(--seen-warning-bg)] text-warning px-2 py-0.5 rounded-full text-sm font-black border border-warning/20">
-                      <span>{t('procurement.status_partially_paid', 'مستحق للمورد')}</span>
-                    </span>
-                  )}
+                  <SupplierStatusBadge balance={currentDue} compact />
                 </div>
               </div>
 
               {/* Balances grid */}
-              {/* Two lines on a phone (purchases | paid, then the balance) -- three columns touched (audit finding 08). */}
-              <div className="grid grid-cols-2 main-640:grid-cols-3 gap-2 bg-surface p-2.5 rounded-xl border border-border/40 text-center">
+              {/* Two lines on a phone (purchases | paid, returned | balance) -- one line of four from 640. */}
+              <div className="grid grid-cols-2 main-640:grid-cols-4 gap-2 bg-surface p-2.5 rounded-xl border border-border/40 text-center">
                 <div className="flex flex-col gap-0.5">
                   <span className="text-sm text-content-muted font-bold">{t('procurement.purchases_label', 'المشتريات')}</span>
                   <span
@@ -328,7 +297,13 @@ export default function SuppliersRegistry({
                     <PriceDisplay amount={totalPaid} />
                   </span>
                 </div>
-                <div className="flex flex-col gap-0.5 col-span-2 main-640:col-span-1 border-t pt-1.5 main-640:border-t-0 main-640:pt-0 main-640:border-r border-border">
+                <div className="flex flex-col gap-0.5 border-t pt-1.5 main-640:border-t-0 main-640:pt-0 main-640:border-r border-border">
+                  <span className="text-sm text-content-muted font-bold">{t('procurement.col_total_returned', 'المرتجع')}</span>
+                  <span className="font-mono font-extrabold text-sm text-content-muted">
+                    <PriceDisplay amount={totalReturned} />
+                  </span>
+                </div>
+                <div className="flex flex-col gap-0.5 border-t pt-1.5 main-640:border-t-0 main-640:pt-0 border-r border-border">
                   <span className="text-sm text-content-muted font-bold">{t('procurement.due_balance_label', 'الرصيد المستحق')}</span>
                   <span className={cn(
                     "font-mono font-black text-sm",
@@ -377,11 +352,6 @@ export default function SuppliersRegistry({
           );
         })}
 
-        {suppliers.length === 0 && (
-          <div className="p-8 text-center text-content-muted font-bold text-sm bg-surface-muted/30 rounded-2xl border border-dashed border-border">
-            {t('procurement.no_suppliers_registered', 'لا يوجد موردين مسجلين حالياً لقيد الحساب')}
-          </div>
-        )}
       </div>
 
     </div>

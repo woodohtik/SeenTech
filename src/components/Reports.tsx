@@ -3,8 +3,8 @@ import { finishedStageKeys, getOrderPhase } from '../utils/orderStage';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase/client';
-import { handleError, OperationType } from '../lib/appErrors';
-import { saveLastKnown, getLastKnown } from '../lib/offline/lastKnownCache';
+import { handleError, OperationType, getFriendlyErrorMessage } from '../lib/appErrors';
+import { saveLastKnown, lastKnownInitial } from '../lib/offline/lastKnownCache';
 import { isNetworkFailure } from '../lib/offline/outbox';
 import { Order, Customer, InventoryItem, Staff, Shift, Role, PurchaseOrder, Supplier } from '../types';
 import { decodeOrderRow } from '../utils/orderHistoryHelper';
@@ -33,7 +33,6 @@ import DateTimeDisplay from './DateTimeDisplay';
 import { cn, dateText } from '../lib/utils';
 import Header from './Header';
 import TailorStatementReport from './TailorStatementReport';
-import Branding from './Branding';
 import { SmartSelect } from './ui/SmartSelect';
 import { DatePicker } from './ui/DatePicker';
 import { ResponsiveTable } from './ui/ResponsiveTable';
@@ -47,7 +46,6 @@ import { downloadInvoicePDF } from '../utils/pdfGenerator';
 import { useStaff } from '../contexts/StaffContext';
 import { usePermissions } from '../hooks/usePermissions';
 import { useDirection } from '../lib/direction';
-import { getFriendlyErrorMessage } from '../lib/appErrors';
 import ReportsGeneralTab from './reports/tabs/ReportsGeneralTab';
 import ReportsFinancialTab from './reports/tabs/ReportsFinancialTab';
 import ReportsProfitLossTab from './reports/tabs/ReportsProfitLossTab';
@@ -60,6 +58,8 @@ import ReportsZReportsTab from './reports/tabs/ReportsZReportsTab';
 import { DrillDownData } from './reports/drillDown';
 import { buildTabExport } from './reports/buildTabExport';
 import { ReportTab } from './reports/reportTab';
+import { localDateISO } from '../utils/localDate';
+import { customerDisplayName } from '../utils/fixedNames';
 
 export default function Reports({ tenantId }: { tenantId: string }) {
   const { t, dir, locale } = useDirection();
@@ -90,7 +90,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
   const [drillDown, setDrillDown] = useState<DrillDownData | null>(null);
   
   // Z-Report
-  const [selectedZDate, setSelectedZDate] = useState(new Date().toISOString().split('T')[0]);
+  const [selectedZDate, setSelectedZDate] = useState(() => localDateISO());
   const [dailyZData, setDailyZData] = useState<any | null>(null);
   const [loadingZ, setLoadingZ] = useState(false);
 
@@ -277,7 +277,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
     // لو ظهرت له شاشة "الوصول مرفوض" بعد ذلك.
     enabled: !!tenantId && !permsLoading && canViewReports,
     staleTime: 30_000,
-    initialData: () => tenantId ? getLastKnown<ReportsData>(tenantId, 'reports_data')?.data : undefined,
+    ...lastKnownInitial<ReportsData>(tenantId, 'reports_data'),
   });
 
   const orders = reportsQuery.data?.orders ?? [];
@@ -928,7 +928,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-black text-content truncate">
-                        {order.customerName} <span className="text-content-muted font-bold">#{order.orderNumber ?? order.id.slice(-6).toUpperCase()}</span>
+                        {customerDisplayName(order.customerName, t)} <span className="text-content-muted font-bold">#{order.orderNumber ?? order.id.slice(-6).toUpperCase()}</span>
                       </p>
                       <p className="text-sm text-content-muted font-bold mt-0.5">
                         <DateTimeDisplay date={order.orderDate} showTime={false} />

@@ -5,6 +5,7 @@ import { cn } from '../../lib/utils';
 import { supabase } from '../../lib/supabase/client';
 import { QuoteEditor, type QuoteRow } from './QuoteEditor';
 import { dateText } from '../../lib/dateText';
+import { localDateISO } from '../../utils/localDate';
 
 const STATUS_STYLE: Record<string, string> = {
   draft: 'bg-surface-muted text-content-muted', sent: 'bg-brand/10 text-brand', change_requested: 'bg-warning/10 text-warning',
@@ -29,7 +30,7 @@ export default function QuotesPage({ tenantId }: { tenantId: string }) {
   }, [tenantId]);
   useEffect(() => { void load(); }, [load]);
 
-  const expired = (q: QuoteRow) => (q.status === 'sent' || q.status === 'change_requested') && !!q.valid_until && q.valid_until < new Date().toISOString().slice(0, 10);
+  const expired = (q: QuoteRow) => (q.status === 'sent' || q.status === 'change_requested') && !!q.valid_until && q.valid_until < localDateISO();
 
   return (
     <div className="space-y-5" data-testid="quotes-page">

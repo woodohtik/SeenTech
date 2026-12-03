@@ -45,3 +45,18 @@ test('an order in work shows the days left and the date; nothing to pay shows no
   expect(screen.queryByText('public_tracking.remaining_amount')).toBeNull();
   expect(screen.queryByRole('link', { name: /public_tracking.call_shop/ })).toBeNull();
 });
+
+// seen-live-audit-round3-2026-12-03-task.md N3 (founder question 3): the
+// amount left read «150 ر.س» in Arabic and «SAR» in English; the riyal sign
+// is the same in every language.
+test('the amount left carries the riyal sign, not a currency word', async () => {
+  respond({ order_number: 9, status: 'sewing', shop_name: 'خياط', delivery_date: inNineDays, remaining_amount: 150 });
+  render(<OrderTracking token="t" />);
+  const line = await screen.findByText('public_tracking.remaining_amount');
+  expect(line.querySelector('svg')).not.toBeNull();
+  const { readFileSync } = await import('node:fs');
+  for (const l of ['ar', 'en', 'ur']) {
+    const words = JSON.parse(readFileSync(`src/i18n/locales/${l}.json`, 'utf8')).public_tracking.remaining_amount as string;
+    expect(words, l).not.toMatch(/ر\.س|SAR|ریال/);
+  }
+});

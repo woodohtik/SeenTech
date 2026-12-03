@@ -1,4 +1,6 @@
 import { supabase } from '../lib/supabase/client';
+import i18n from 'i18next';
+import { notificationRecord } from '../utils/notificationText';
 
 export const logEmployeeAction = async (
   tenantId: string,
@@ -31,8 +33,7 @@ export const logEmployeeAction = async (
     if (sensitiveActions.includes(action)) {
       await supabase.from('notifications').insert({
         tenant_id: tenantId,
-        title: 'تنبيه عملية حساسة',
-        message: `الموظف ${staffName} قام بتنفيذ عملية حساسة: ${action === 'delete_invoice' ? 'حذف فاتورة' : 'تعديل السعر يدوياً'}. التفاصيل: ${details}`,
+        ...notificationRecord('sensitive_operation', { staff: staffName, action, details }, i18n.t.bind(i18n)),
         type: 'alert',
         status: 'unread',
         created_at: new Date().toISOString()

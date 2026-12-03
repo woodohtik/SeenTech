@@ -6,6 +6,7 @@ import { cn } from '../lib/utils';
 import { useDirection } from '../lib/direction';
 import { useToast } from '../contexts/ToastContext';
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
+import { categoryDisplayLabel } from '../utils/fixedNames';
 import {
   listCategories,
   addCategory,
@@ -164,7 +165,7 @@ function CategorySection({
                 cat.is_hidden ? 'border-border bg-surface-muted/30 opacity-60' : 'border-border bg-surface-muted/50'
               )}
             >
-              <span className="font-bold text-content truncate">{cat.label_ar}</span>
+              <span className="font-bold text-content truncate">{categoryDisplayLabel(cat, t)}</span>
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"

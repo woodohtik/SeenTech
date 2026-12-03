@@ -9,7 +9,7 @@ import { Store, MapPin, Globe, Bell, Shield, CreditCard, MessageSquare, CheckCir
 import { supabase } from '../lib/supabase/client';
 import { resolveTaxSettings } from '../utils/taxSettings';
 import { handleError, OperationType } from '../lib/appErrors';
-import { saveLastKnown, getLastKnown } from '../lib/offline/lastKnownCache';
+import { saveLastKnown, lastKnownInitial } from '../lib/offline/lastKnownCache';
 import { isNetworkFailure } from '../lib/offline/outbox';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn, dateTimeText } from '../lib/utils';
@@ -306,7 +306,7 @@ export default function Settings({ tenantId }: SettingsProps) {
     },
     enabled: !!tenantId && tenantId !== 'saas_management',
     staleTime: Infinity,
-    initialData: () => tenantId ? getLastKnown<SettingsData>(tenantId, 'settings')?.data : undefined,
+    ...lastKnownInitial<SettingsData>(tenantId, 'settings'),
   });
   const loading = settingsQuery.isLoading;
 

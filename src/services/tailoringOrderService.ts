@@ -7,6 +7,7 @@ import { analytics, AnalyticsEvent } from './analyticsService';
 import { checkStockAvailability } from './inventoryService';
 import type { OrderHistory } from '../types';
 import { lineToServerItem, type TailoringTotals } from '../utils/tailoringOrder';
+import { notificationRecord } from '../utils/notificationText';
 
 /**
  * The one save path for a tailoring order. Every entry point (Orders, the
@@ -179,16 +180,10 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
     try {
       await supabase.from('notifications').insert({
         tenant_id: tenantId,
-        title: i18n.t('orders.notification_new_order_title'),
-        message: i18n.t('orders.notification_new_order_message', {
-          number: order.order_number || '',
-          customer: order.customer_name || i18n.t('pos.walk_in_customer'),
-          amount: order.total_amount || 0,
-        }),
+        ...notificationRecord('new_order', { number: order.order_number || '', customer: order.customer_name || '', amount: order.total_amount || 0 }, i18n.t.bind(i18n), { order_id: order.id }),
         type: 'order',
         status: 'unread',
         created_at: new Date().toISOString(),
-        metadata: { order_id: order.id },
       });
     } catch (notifErr) {
       console.warn('Failed to insert order notification:', notifErr);

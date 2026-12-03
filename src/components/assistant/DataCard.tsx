@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpLeft, Compass, Lock, Minus, TrendingDown, TrendingUp } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { localeOf, normalizeLang } from '../../lib/direction';
+import { isRtlLang, localeOf } from '../../lib/direction';
 import { getUnitLabel } from '../../utils/fabricUomConverter';
 import { CurrencySymbol } from '../CurrencySymbol';
 import { CatalogIcon } from './parts';
@@ -18,14 +18,14 @@ function formatAmount(value: unknown): string {
 }
 
 function Money({ amount, className, unitClassName }: { amount: unknown; className?: string; unitClassName?: string }) {
-  const { i18n } = useTranslation();
-  const isAr = normalizeLang(i18n.language) === 'ar';
+  const rtl = isRtlLang(useTranslation().i18n.language);
+  const sign = <CurrencySymbol className={cn("h-[0.7em] w-auto shrink-0 self-center text-content-muted", unitClassName)} />; // every language (round 3, N3)
   return (
     // One unit: the amount and its riyal sign never go to two lines (seen-responsive-layout-task.md Phase 4).
-    <span className={cn("inline-flex items-baseline gap-1.5 whitespace-nowrap tabular-nums", className)} dir={isAr ? 'rtl' : 'ltr'}>
-      {!isAr && <span className={cn("text-sm font-medium text-content-muted", unitClassName)}>SAR</span>}
+    <span className={cn("inline-flex items-baseline gap-1.5 whitespace-nowrap tabular-nums", className)} dir={rtl ? 'rtl' : 'ltr'}>
+      {!rtl && sign}
       <span>{formatAmount(amount)}</span>
-      {isAr && <CurrencySymbol className={cn("h-[0.7em] w-auto shrink-0 self-center text-content-muted", unitClassName)} />}
+      {rtl && sign}
     </span>
   );
 }

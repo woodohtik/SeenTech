@@ -10,6 +10,7 @@ import { formatSmartStockDisplay } from "../../utils/fabricUomConverter";
 import { isLengthItem } from "../../utils/itemUnits";
 import type { Branch, InventoryItem, ProductVariant } from '../../types';
 import type { TFunction } from 'i18next';
+import { branchDisplayName } from '../../utils/fixedNames';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Inventory/InventoryManager.tsx. */
 interface InventoryCatalogCardsProps {
@@ -382,9 +383,7 @@ export default function InventoryCatalogCards({ pagedItems, getTotalStock, expan
                                   <Store size={14} />
                                 )}
                               </div>
-                              <span className="text-sm font-black text-content">
-                                {branch.name}
-                              </span>
+                              <span className="text-sm font-black text-content">{branchDisplayName(branch.name, t)}</span>
                             </div>
                             <div className="flex items-center gap-2">
                               <span className="text-sm font-black text-content">

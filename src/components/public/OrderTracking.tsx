@@ -27,6 +27,7 @@ import {
   ClipboardCheck, Scissors, Shirt, PackageCheck, CheckCircle2, XCircle, Bell, CalendarClock, Wrench, Phone, MapPin,
 } from 'lucide-react';
 import { useDirection } from '../../lib/direction';
+import { CurrencySymbol } from '../CurrencySymbol';
 import { subscribeToOrderNotifications, type SubscribeResult } from '../../lib/pushNotifications';
 import { addTrackingToken } from '../../lib/trackedOrders';
 import { reRegisterPushForTrackedOrders } from '../../lib/pushNotificationsCapacitorCustomer';
@@ -294,6 +295,7 @@ export default function OrderTracking({ token }: { token: string }) {
             {!isCancelled && remaining > 0 && (
               <p style={styles.remaining}>
                 {t('public_tracking.remaining_amount', { amount: remaining.toLocaleString(i18n.language === 'ar' ? 'ar-SA' : i18n.language, { maximumFractionDigits: 2 }) })}
+                {' '}<CurrencySymbol className="inline-block h-[0.9em] w-auto align-baseline" />
               </p>
             )}
 

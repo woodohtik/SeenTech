@@ -16,7 +16,7 @@ import { resolveTailoringTax, type TailoringTax } from '../../utils/tailoringOrd
 import { openWhatsApp } from '../../utils/whatsapp';
 import { printHtmlContent } from '../../utils/printManager';
 import { quoteHtml } from '../printing/quoteDocument';
-import { depositFor, netPrice, quoteLink, quoteOptionKeys, quoteOptionLines, quoteOptionTotals, quoteWhatsAppMessage } from '../../utils/quotes';
+import { defaultQuoteValidUntil, depositFor, netPrice, quoteLink, quoteOptionKeys, quoteOptionLines, quoteOptionTotals, quoteWhatsAppMessage } from '../../utils/quotes';
 
 export interface QuoteRow {
   id: string; quote_number: number; customer_id: string | null; customer_name: string; customer_phone: string | null;
@@ -64,7 +64,7 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
   const [tax, setTax] = useState<TailoringTax>({ enabled: false, taxType: 'exclusive', vatRatePercentage: 15 } as TailoringTax);
   const [shop, setShop] = useState<{ name: string; logo_url: string | null }>({ name: '', logo_url: null });
   const [customerId, setCustomerId] = useState(quote?.customer_id || '');
-  const [validUntil, setValidUntil] = useState(quote?.valid_until || new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+  const [validUntil, setValidUntil] = useState(quote?.valid_until || defaultQuoteValidUntil());
   const [deposit, setDeposit] = useState(String(quote?.deposit_percent ?? 30));
   const [notes, setNotes] = useState(quote?.notes || '');
   const [lines, setLines] = useState<QuoteLine[]>(quote ? [] : [blankLine(null)]);

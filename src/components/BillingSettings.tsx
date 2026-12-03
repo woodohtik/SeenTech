@@ -37,7 +37,7 @@ import { printSubscriptionReceipt, subscriptionReceiptHtml, type SubscriptionPay
 import { exportTenantData } from '../services/tenantExportService';
 import { useAuth } from '../contexts/AuthContext';
 import { SUPPORT_EMAIL } from '../constants/support';
-
+import { planNameText, planFeatureText } from '../utils/planText';
 import { isRtlLang, localeOf } from '../lib/direction';
 import { explainOr } from '../lib/userFacingError';
 
@@ -282,7 +282,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
   // card picked first (e.g. the generic "send payment proof" buttons below).
   const getDefaultUpgradePlanId = () => plans.find((p) => p.price > 0)?.id || plans[0]?.id || '';
 
-  const getPlanDisplayName = () => (isTrialPlanId(tenant?.plan_id) ? t('billing.plans.free.name_trial') : currentPlan?.name) || t('billing.plans.free.name_trial');
+  const getPlanDisplayName = () => (isTrialPlanId(tenant?.plan_id) ? t('billing.plans.free.name_trial') : planNameText(currentPlan?.name, t)) || t('billing.plans.free.name_trial');
 
   const getPlanStatusLabel = () => {
     const status = (tenant?.status || 'active') === 'active' && isTrialPlanId(tenant?.plan_id) ? 'trial' : (tenant?.status || 'active'); // T4: the free plan is the trial
@@ -460,7 +460,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
                   {/* Plan Name & Price Header */}
                   <div className="border-b border-border pb-6 space-y-3">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xl sm:text-2xl font-black text-content">{plan.name}</h4>
+                      <h4 className="text-xl sm:text-2xl font-black text-content">{planNameText(plan.name, t)}</h4>
                       {isCurrent && (
                         <span className="px-3 py-1 bg-[var(--seen-success-bg)] text-success border border-success/20 rounded-full text-sm font-black">
                           {t('billing.card_current_plan')}
@@ -482,7 +482,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
                       {(plan.features || []).map((feat: string, idx: number) => (
                         <li key={idx} className="flex items-start gap-2.5 text-sm font-bold text-content leading-relaxed">
                           <CheckCircle2 size={16} className="text-success shrink-0 mt-0.5" />
-                          <span>{feat}</span>
+                          <span>{planFeatureText(feat, t)}</span>
                         </li>
                       ))}
                     </ul>
@@ -500,7 +500,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
                     className="w-full py-4 rounded-2xl font-black text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md bg-surface-muted hover:bg-border text-content hover:scale-[1.02]"
                   >
                     <Sparkles size={16} />
-                    <span>{isCurrent ? t('billing.card_renew_or_confirm') : t('billing.card_switch_to', { planName: plan.name })}</span>
+                    <span>{isCurrent ? t('billing.card_renew_or_confirm') : t('billing.card_switch_to', { planName: planNameText(plan.name, t) })}</span>
                   </button>
                 </div>
               </div>
@@ -685,7 +685,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
                         </div>
                       )}
                       <div className="flex items-center justify-between pl-5">
-                        <span className="font-black text-content text-sm">{p.name}</span>
+                        <span className="font-black text-content text-sm">{planNameText(p.name, t)}</span>
                         <span className="text-sm font-black text-brand dir-ltr font-mono">
                           {p.price > 0 ? <PriceDisplay amount={p.price} /> : t('billing.price_free')}
                         </span>

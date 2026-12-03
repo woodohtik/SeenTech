@@ -25,9 +25,9 @@ import { formatSaudiPhone } from '../utils/phoneUtils';
 import { DatePicker } from './ui/DatePicker';
 import { Pagination } from './ui/Pagination';
 import { riyadhMidnightIso, riyadhDayAfterIso } from '../services/financialSummaryService';
-
 import { isRtlLang } from '../lib/direction';
 import { taxRateFraction } from '../shared/taxRate';
+import { customerDisplayName } from '../utils/fixedNames';
 
 const PAGE_SIZE = 20;
 
@@ -397,7 +397,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
               {orders.map(order => (
                 <tr key={order.id} className="hover:bg-surface-muted/50 transition-colors">
                   <td className="p-4 font-medium text-content">#{order.orderNumber || order.id.slice(-6).toUpperCase()}</td>
-                  <td className="p-4 text-content-muted">{order.customerName}</td>
+                  <td className="p-4 text-content-muted">{customerDisplayName(order.customerName, t)}</td>
                   <td className="p-4">
                     <span className={cn(
                       "px-2 py-1 rounded-lg text-sm font-black whitespace-nowrap",
@@ -439,7 +439,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
               <div className="flex justify-between items-start mb-2">
                 <div>
                   <p className="text-sm font-bold text-content mb-1">#{order.orderNumber || order.id.slice(-6).toUpperCase()}</p>
-                  <p className="font-bold text-content leading-tight">{order.customerName}</p>
+                  <p className="font-bold text-content leading-tight">{customerDisplayName(order.customerName, t)}</p>
                 </div>
                 <div className="text-left font-black text-brand">
                   <PriceDisplay amount={order.totalAmount} />
