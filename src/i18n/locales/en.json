@@ -740,7 +740,8 @@
     "trn_placeholder": "15 digits, starting and ending with 3",
     "show_password": "Show password",
     "hide_password": "Hide password",
-    "quotes": "Quotes"
+    "quotes": "Quotes",
+    "currency_word": "SAR"
   },
   "compliance": {
     "check_legal_name": "Legal Name of the Business",
@@ -2432,7 +2433,7 @@
     "no_orders_desc": "No orders match the selected filters, or no orders have been recorded yet.",
     "none": "None",
     "not_specified": "Not Specified",
-    "notification_new_order_message": "Invoice {{number}} created for {{customer}} for {{amount}} SAR",
+    "notification_new_order_message": "Order {{number}} created for {{customer}} for {{amount}} SAR",
     "notification_new_order_title": "New Sales Order",
     "order_added_success": "Order added successfully",
     "order_cancelled_low_stock": "Order creation cancelled due to insufficient stock",
@@ -2761,7 +2762,10 @@
       "embroidered": "Embroidered name",
       "department": "Department",
       "add": "Add"
-    }
+    },
+    "cancel_refund_method": "Refund by",
+    "cancel_refund_note_transfer": "{{amount}} was paid on this order; it will be refunded by bank transfer. The drawer is not touched.",
+    "cancel_done_refunded_transfer": "The order was cancelled and a {{amount}} transfer refund recorded"
   },
   "permissions": {
     "access_denied_desc": "Not specified",
@@ -3329,7 +3333,7 @@
     "vat_number_placeholder": "Enter the customer's VAT number...",
     "visual_details_interactive_measurements": "Visual Details & Interactive Measurements",
     "walk_in_customer": "Walk-in Customer",
-    "whatsapp_invoice_text": "Invoice from {{store}}\\nInvoice No: {{invoiceNumber}}\\nTotal: {{total}} ﷼.",
+    "whatsapp_invoice_text": "Invoice from {{store}}\\nInvoice No: {{invoiceNumber}}\\nTotal: {{total}} SAR.",
     "zatca_invoice_auto_note": "ZATCA invoice is generated automatically",
     "unit_meter_short": "m",
     "unit_yard_short": "yd",

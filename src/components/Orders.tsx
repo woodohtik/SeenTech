@@ -91,6 +91,7 @@ import OrderLineTailoring from './orders/OrderLineTailoring';
 import OrderMeasurementsSection from './orders/OrderMeasurementsSection';
 import { applyPayment } from './orders/orderPaymentPatch';
 import { historyUpdaterRole } from './orders/historyUpdaterRole';
+import { orderBadgeDue } from '../utils/orderDues';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -695,21 +696,21 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     if (!queuedOffline) router.refresh();
   };
 
-  const confirmCancel = async () => {
+  const confirmCancel = async (refundMethod: 'cash' | 'bank_transfer' = 'cash') => {
     if (!cancelTarget || cancelReason.trim().length < 3) return;
     setIsCancelling(true);
     try {
       const { data, error } = await supabase.rpc('cancel_order', {
         p_operation_id: globalThis.crypto.randomUUID(),
         p_order_id: cancelTarget.id,
-        p_reason: cancelReason.trim(),
+        p_reason: cancelReason.trim(), p_refund_method: refundMethod, // round 5 M1
       });
       if (error) throw error;
       const patch = (o: Order) => (o.id === cancelTarget.id ? { ...o, status: 'cancelled' as any } : o);
       setOrders(prev => prev.map(patch));
       setSelectedOrder(prev => (prev ? patch(prev) : prev));
       toastSuccess(Number(data?.refunded) > 0
-        ? t('orders.cancel_done_refunded', { amount: Number(data.refunded).toFixed(2) })
+        ? t(data?.refund_method === 'bank_transfer' ? 'orders.cancel_done_refunded_transfer' : 'orders.cancel_done_refunded', { amount: Number(data.refunded).toFixed(2) })
         : t('orders.cancel_done'));
       setCancelTarget(null);
     } catch (error) {
@@ -1014,11 +1015,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           .from('orders')
           .delete()
           .eq('id', id);
-        
         if (error) throw error;
         // Its photos go with it (seen-order-images-upload-task.md, phase 5).
         void deleteOrderImageFolder(tenantId, id).catch(() => undefined);
-        
         // Realtime local update
         setOrders(prev => prev.filter(o => o.id !== id));
         setUnpaidOrders(prev => prev.filter(o => o.id !== id));
@@ -1085,7 +1084,8 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                          (!endDate || orderDate <= endDate);
 
       // Tab filtering
-      const matchesTab = activeTab === 'active' ? o.status !== 'delivered' : o.status === 'delivered';
+      const done = o.status === 'delivered' || o.status === 'cancelled'; // round 5 M1: a cancelled order is not active
+      const matchesTab = activeTab === 'active' ? !done : done;
 
       return matchesStatus && matchesDate && matchesTab;
     };
@@ -1555,11 +1555,11 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             {/* Payment Status Card */}
             <section className={cn(
               "p-6 rounded-3xl border-2 transition-all",
-              order.remainingAmount > 0 ? "bg-danger/5 border-danger/10" : "bg-success/5 border-success/10"
+              orderBadgeDue(order) > 0 ? "bg-danger/5 border-danger/10" : "bg-success/5 border-success/10"
             )}>
               <div className="flex justify-between items-center mb-4">
                 <h3 className="font-black text-content">{t('orders.payment_status')}</h3>
-                {order.remainingAmount > 0 ? (
+                {orderBadgeDue(order) > 0 ? (
                   <span className="bg-danger text-white text-sm px-2 py-1 rounded-full font-bold">{t('orders.partial_balance')}</span>
                 ) : (
                   <span className="bg-success text-white text-sm px-2 py-1 rounded-full font-bold">{t('orders.fully_paid')}</span>
@@ -1576,13 +1576,13 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                 </div>
                 <div className="flex justify-between text-lg pt-2 border-t border-border/50">
                   <span className="font-bold text-content">{t('orders.remaining_label')}:</span>
-                  <span className={cn("font-black", order.remainingAmount > 0 ? "text-danger" : "text-success")}>
-                    {money(order.remainingAmount)}
+                  <span className={cn("font-black", orderBadgeDue(order) > 0 ? "text-danger" : "text-success")}>
+                    {money(orderBadgeDue(order))}
                   </span>
                 </div>
               </div>
 
-              {order.remainingAmount > 0 && !isPaying && canCollect && (
+              {orderBadgeDue(order) > 0 && !isPaying && canCollect && (
                 <button 
                   onClick={() => setIsPaying(true)}
                   className="w-full mt-4 bg-brand text-white py-3 rounded-2xl font-bold hover:bg-brand/90 transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/10"

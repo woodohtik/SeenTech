@@ -157,7 +157,7 @@ export default function CashOperationsModal({ shift, tenantId, onClose }: CashOp
     deposit: [
       t('cash_operations.drawer_float', 'تغذية صندوق الصرف اليومي / Drawer Float'),
       t('cash_operations.settlement', 'تسوية رصيد الصندوق مع الحساب / Settlement'),
-      t('cash_operations.small_denominations', 'إيداع فئات ﷼ات طارئة / Small Denominations'),
+      t('cash_operations.small_denominations', 'إيداع فئات صغيرة طارئة'),
     ],
     withdrawal: [
       t('cash_operations.office_supplies', 'مشتريات مستلزمات طارئة للفرع / Office Supplies'),

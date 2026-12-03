@@ -341,7 +341,7 @@
     "store_id": "معرّف المتجر:",
     "upgrade_btn_action": "تجديد أو ترقية الباقة الآن",
     "vat_included_hint": "الرسوم شاملة ضريبة القيمة المضافة 15%",
-    "request_sent_success_discounted": "تم إرسال الطلب -- قبل الخصم: {{original}} ر.س، الخصم: {{discount}} ر.س، بعد الخصم: {{amount}} ر.س",
+    "request_sent_success_discounted": "تم إرسال الطلب -- قبل الخصم: {{original}} ريال، الخصم: {{discount}} ريال، بعد الخصم: {{amount}} ريال",
     "modal_coupon_label": "كود الخصم (اختياري)",
     "modal_coupon_placeholder": "مثال: OFF-AB12X7",
     "modal_coupon_check": "تحقق",
@@ -424,7 +424,7 @@
     "recording_entry": "جاري تسجيل الحركة...",
     "settlement": "تسوية رصيد الصندوق مع الحساب / Settlement",
     "show_history": "عرض سجل الحركات للوردية والتفاصيل",
-    "small_denominations": "إيداع فئات ﷼ات طارئة / Small Denominations",
+    "small_denominations": "إيداع فئات صغيرة طارئة",
     "staff_float_advance": "سلفة تحت الحساب للموظف / Staff Float Advance",
     "submit_deposit": "تأكيد تسجيل الإيداع النقدي",
     "submit_withdrawal": "تأكيد تسجيل السحب النقدي",
@@ -728,7 +728,8 @@
     "trn_placeholder": "رقم من 15 خانة يبدأ وينتهي بـ 3",
     "show_password": "إظهار كلمة المرور",
     "hide_password": "إخفاء كلمة المرور",
-    "quotes": "عروض الأسعار"
+    "quotes": "عروض الأسعار",
+    "currency_word": "ريال"
   },
   "compliance": {
     "check_legal_name": "الاسم النظامي للمنشأة",
@@ -785,11 +786,11 @@
     "additional_notes": "ملاحظات إضافية",
     "advanced_filters": "تصفية العملاء المتقدمة",
     "audit_edit_measurements": "تعديل بيانات/مقاسات العميل {{name}}",
-    "audit_pay_remaining": "تسديد مبلغ متبقي بقيمة {{amount}} ﷼ للفاتورة #{{invoice}}",
+    "audit_pay_remaining": "تسديد مبلغ متبقي بقيمة {{amount}} ريال للفاتورة #{{invoice}}",
     "b2b_data": "بيانات الشركات (B2B)",
     "b2b_invoice_note": "لإصدار فواتير ضريبية B2B",
     "balance": "الرصيد المالي",
-    "balance_sar": "الرصيد المالي (ر.س)",
+    "balance_sar": "الرصيد المالي (ريال)",
     "balance_status": "حالة الرصيد",
     "balance_status_creditor": "دائن (له رصيد)",
     "balance_status_debtor": "مدين (عليه مديونية)",
@@ -1090,7 +1091,7 @@
     "export_pdf": "تصدير PDF",
     "grid": {
       "finance": "التقارير المالية",
-      "finance_desc_active": "الدخل: {{amount}} ﷼",
+      "finance_desc_active": "الدخل: {{amount}} ريال",
       "finance_desc_empty": "مراجعة أداء الشهر",
       "inventory": "إدارة المخزون",
       "inventory_desc": "{{count}} مواد ناقصة",
@@ -1789,7 +1790,7 @@
       "size": "مقاس الملصق",
       "mm": "مم",
       "per_meter": "م",
-      "currency": "ر.س",
+      "currency": "ريال",
       "missing_barcode": "بعضها بدون باركود: يطلع الملصق بدون خطوط. أضف الباركود من تعديل الصنف.",
       "print": "اطبع {{count}} ملصق",
       "print_failed": "ما قدرنا نفتح الطباعة. اسمح بالنوافذ المنبثقة وجرّب مرة ثانية."
@@ -2054,7 +2055,7 @@
   },
   "partner_referral": {
     "title": "برنامج إحالة الشركاء",
-    "subtitle": "ادعُ محلات لسين، ولك {{reward}} ﷼ عن كل محل يشترك من رابطك.",
+    "subtitle": "ادعُ محلات لسين، ولك {{reward}} ريال عن كل محل يشترك من رابطك.",
     "logout": "تسجيل خروج",
     "portal": "بوابة الشركاء"
   },
@@ -2420,7 +2421,7 @@
     "no_orders_desc": "لم يتم العثور على أي طلبات تطابق الفلاتر المحددة أو لا توجد طلبات مسجلة.",
     "none": "لا يوجد",
     "not_specified": "غير محدد",
-    "notification_new_order_message": "تم إنشاء الفاتورة رقم {{number}} للعميل {{customer}} بقيمة {{amount}} ر.س",
+    "notification_new_order_message": "طلب جديد رقم {{number}} للعميل {{customer}} بقيمة {{amount}} ريال",
     "notification_new_order_title": "طلب مبيعات جديد",
     "order_added_success": "تم إضافة الطلب بنجاح",
     "order_cancelled_low_stock": "تم إلغاء إضافة الطلب بسبب نقص المخزون",
@@ -2447,7 +2448,7 @@
     "pay_help_text": "يمكنك تسجيل دفعة مالية جديدة لتعديل الفاتورة مباشرة.",
     "pay_remaining": "تسديد المتبقي",
     "pay_remaining_title": "تسديد المبلغ المتبقي للفاتورة",
-    "payment_completed_note": "تم سداد مبلغ {{amount}} ﷼ بواسطة {{method}}. المتبقي: {{remaining}} ﷼",
+    "payment_completed_note": "تم سداد مبلغ {{amount}} ريال بواسطة {{method}}. المتبقي: {{remaining}} ريال",
     "payment_exceeds_remaining": "المبلغ أكبر من المتبقي على الطلب",
     "payment_deferred_partial": "آجل / دفع جزئي",
     "payment_deferred_partial_short": "آجل / جزئي",
@@ -2456,7 +2457,7 @@
     "deposit_note": "عربون عند إنشاء الطلب",
     "payment_method_label": "طريقة الدفع",
     "payment_network_card": "شبكة / بطاقة",
-    "payment_note": "تسديد مبلغ: {{amount}} ﷼ عبر {{method}}",
+    "payment_note": "تسديد مبلغ: {{amount}} ريال عبر {{method}}",
     "payment_on_delivery_short": "عند الاستلام",
     "payment_status": "حالة الدفع",
     "payment_success_toast": "تم تسجيل عملية السداد وتحديث الفاتورة بنجاح",
@@ -2749,7 +2750,10 @@
       "embroidered": "الاسم المطرّز",
       "department": "القسم",
       "add": "أضف"
-    }
+    },
+    "cancel_refund_method": "طريقة رد المبلغ",
+    "cancel_refund_note_transfer": "على هذا الطلب {{amount}} مدفوعة، وتُرد بحوالة. الدرج ما يتأثر.",
+    "cancel_done_refunded_transfer": "أُلغي الطلب وسُجّل رد {{amount}} بحوالة"
   },
   "permissions": {
     "access_denied_desc": "غير محدد",
@@ -3317,7 +3321,7 @@
     "vat_number_placeholder": "أدخل الرقم الضريبي للعميل...",
     "visual_details_interactive_measurements": "التفاصيل البصرية والمقاسات التفاعلية",
     "walk_in_customer": "عميل نقدي",
-    "whatsapp_invoice_text": "فاتورة من {{store}}\\nرقم الفاتورة: {{invoiceNumber}}\\nالإجمالي: {{total}} ﷼.",
+    "whatsapp_invoice_text": "فاتورة من {{store}}\\nرقم الفاتورة: {{invoiceNumber}}\\nالإجمالي: {{total}} ريال.",
     "zatca_invoice_auto_note": "فاتورة زاتكا تطلع تلقائياً",
     "unit_meter_short": "م",
     "unit_yard_short": "ياردة",
@@ -3804,7 +3808,7 @@
     "col_outstanding_balance": "المستحق للمورد",
     "col_account_status": "الحالة",
     "col_actions_and_inventory": "الإجراءات",
-    "cost_change": "السعر الحالي في المنتج {{from}} ← الجديد {{to}} ر.س {{unit}}",
+    "cost_change": "السعر الحالي في المنتج {{from}} ← الجديد {{to}} ريال {{unit}}",
     "update_product_cost": "حدّث سعر المنتج عند تأكيد الأمر",
     "cost_above_selling": "سعر الشراء الجديد أعلى من سعر البيع.",
     "per_meter": "للمتر",
@@ -3899,7 +3903,7 @@
   },
   "referral": {
     "title": "برنامج الإحالة",
-    "subtitle": "ادعُ محلات ثانية لسين، ولك {{reward}} ﷼ عن كل محل يشترك من رابطك."
+    "subtitle": "ادعُ محلات ثانية لسين، ولك {{reward}} ريال عن كل محل يشترك من رابطك."
   },
   "reports": {
     "access_denied_desc": "يرجى التواصل مع مدير النظام للحصول على صلاحيات عرض التقارير.",
@@ -4288,7 +4292,7 @@
     "plan_field_max_staff": "الحد الأقصى للموظفين",
     "plan_field_max_staff_hint": "٠ يعني عدم السماح بأي موظف نشط",
     "plan_field_name": "الاسم",
-    "plan_field_price": "السعر (ر.س)",
+    "plan_field_price": "السعر (ريال)",
     "plan_modal_title_create": "باقة جديدة",
     "plan_modal_title_edit": "تعديل الباقة",
     "plan_save": "حفظ",
@@ -4581,8 +4585,8 @@
     "reports_load_failed": "تعذّر تحميل تقارير وتحليلات النظام",
     "referral_settings_saved_success": "تم حفظ إعدادات برنامج الإحالة",
     "referral_program_settings": "إعدادات برنامج الإحالة",
-    "referral_reward_per_referral": "العمولة لكل إحالة (ر.س)",
-    "referral_min_withdrawal": "الحد الأدنى للسحب (ر.س)",
+    "referral_reward_per_referral": "العمولة لكل إحالة (ريال)",
+    "referral_min_withdrawal": "الحد الأدنى للسحب (ريال)",
     "referral_program_enabled": "تفعيل برنامج الإحالة",
     "referral_disabled_hint": "عند التعطيل: تتوقف إحالات جديدة عن التسجيل فقط -- أرصدة التجار المكتسبة فعلاً تبقى قابلة للسحب كالمعتاد.",
     "password_reset_success": "تمت إعادة تعيين كلمة المرور بنجاح",
@@ -4614,7 +4618,7 @@
     "coupons_restriction_any_tenant": "أي تاجر",
     "coupons_no_expiry": "بلا انتهاء",
     "coupon_field_type_percentage": "نسبة %",
-    "coupon_field_type_fixed": "مبلغ ثابت (ر.س)",
+    "coupon_field_type_fixed": "مبلغ ثابت (ريال)",
     "coupon_field_plan_any": "كل الباقات",
     "coupon_error_value_required": "أدخل قيمة خصم أكبر من صفر",
     "coupon_error_percentage_max": "نسبة الخصم لا يمكن أن تتجاوز 100%",
@@ -4691,7 +4695,7 @@
     "whatsapp_invoice_message": "السلام عليكم ورحمة الله وبركاته،\nتفاصيل الفاتورة من المتجر:\nرقم الفاتورة: #{{invoiceNumber}}\nالإجمالي: {{total}} {{currency}}\nطريقة الدفع: {{method}}\nحالة الطلب: {{status}}\nشكراً لتواصلك معنا!",
     "whatsapp_modal_desc": "أدخل رقم جوال العميل لفتح واتساب مع تفاصيل الفاتورة جاهزة للإرسال.",
     "whatsapp_modal_title": "إرسال الفاتورة عبر واتساب",
-    "whatsapp_share_text": "فاتورة رقم {{invoiceNumber}} — الإجمالي: {{total}} ﷼",
+    "whatsapp_share_text": "فاتورة رقم {{invoiceNumber}} — الإجمالي: {{total}} ريال",
     "attach_invoice_pdf": "إرفاق PDF أيضاً",
     "order_ref": "طلب",
     "type_order": "طلب بدون فاتورة",
@@ -4736,7 +4740,7 @@
     "title": "إرجاع فاتورة مبيعات",
     "title_returns": "المرتجعات",
     "total": "الإجمالي",
-    "return_success_with_credit": "تم المرتجع: رُدّ {{refunded}} ر.س نقداً، وخُصم {{credited}} ر.س من المتبقي على العميل."
+    "return_success_with_credit": "تم المرتجع: رُدّ {{refunded}} ريال نقداً، وخُصم {{credited}} ريال من المتبقي على العميل."
   },
   "settings": {
     "appearance": "المظهر",
@@ -5930,7 +5934,7 @@
     "commission_percentage": "نسبة من الطلب",
     "commission_fixed": "مبلغ ثابت للطلب",
     "commission_value_percentage": "النسبة (%) من قيمة الطلب قبل الضريبة",
-    "commission_value_fixed": "المبلغ (ر.س) لكل طلب",
+    "commission_value_fixed": "المبلغ (ريال) لكل طلب",
     "commission_hint": "تُحسب العمولة لما يصير الطلب «جاهز للاستلام». تقدر تغيّرها بعدين من «عمولات الخياطين».",
     "commission_invalid": "العمولة غير صحيحة: النسبة بين 0 و 100، والمبلغ ما يكون بالسالب.",
     "email_required_for_role": "البريد الإلكتروني وكلمة المرور مطلوبة لهذا الدور. الخياط وحده يقدر يدخل برمز PIN بدون بريد.",
@@ -5973,8 +5977,8 @@
     "free_plan_name": "الباقة المجانية",
     "have_question_contact_sales": "عندك سؤال؟ تواصل مع المبيعات",
     "most_popular": "الأكثر اختياراً",
-    "per_14_days": "﷼ / 14 يوم",
-    "per_year": "﷼ / سنة",
+    "per_14_days": "ريال / 14 يوم",
+    "per_year": "ريال / سنة",
     "pick_your_plan_subtitle": "باقات واضحة تلبي احتياجات محلك من البداية وبدون رسوم خفية.",
     "pick_your_plan_title": "اختر باقتك وابدأ بوضوح",
     "request_activation_now": "طلب التفعيل والدفع الآن",
@@ -6337,8 +6341,8 @@
     "var_store_name": "اسم المتجر",
     "var_total_amount": "المبلغ الإجمالي",
     "templates": {
-      "order_received": "مرحباً {customer_name}،\nاستلمنا طلبك رقم {order_id} في {store_name}.\nالإجمالي: {total_amount} ر.س\nتابع حالة طلبك من هنا: {invoice_url}",
-      "invoice": "مرحباً {customer_name}،\nشكراً لتسوقك من {store_name}.\nفاتورتك رقم {order_id} بإجمالي {total_amount} ر.س\nتابع طلبك من هنا: {invoice_url}",
+      "order_received": "مرحباً {customer_name}،\nاستلمنا طلبك رقم {order_id} في {store_name}.\nالإجمالي: {total_amount} ريال\nتابع حالة طلبك من هنا: {invoice_url}",
+      "invoice": "مرحباً {customer_name}،\nشكراً لتسوقك من {store_name}.\nفاتورتك رقم {order_id} بإجمالي {total_amount} ريال\nتابع طلبك من هنا: {invoice_url}",
       "tracking_link": "مرحباً {customer_name}،\nتابع حالة طلبك رقم {order_id} من هنا: {tracking_url}\n{store_name}",
       "measurements_link": "مرحباً {customer_name}،\nعبّئ مقاساتك من هذا الرابط: {measurements_url}\n{store_name}",
       "order_ready": "مرحباً {customer_name}،\nطلبك رقم {order_id} جاهز للاستلام من {store_name} 🎉\nتابع طلبك من هنا: {tracking_url}"
@@ -6507,7 +6511,7 @@
     }
   },
   "public_quote": {
-    "currency": "ر.س",
+    "currency": "ريال",
     "loading": "نجهّز العرض…",
     "not_found": "ما لقينا هذا العرض. تأكد من الرابط أو تواصل مع المحل.",
     "failed": "ما قدرنا نحفظ ردك. جرّب مرة ثانية.",
@@ -6676,7 +6680,7 @@
     "copy": "نسخ",
     "copied": "تم النسخ ✓",
     "share_whatsapp": "شارك عبر واتساب",
-    "link_hint": "لك {{reward}} ﷼ عن كل محل يشترك من رابطك",
+    "link_hint": "لك {{reward}} ريال عن كل محل يشترك من رابطك",
     "whatsapp_share_text": "أستخدم «سين» لإدارة محلي: الطلبات والعملاء والمخزون والفواتير في مكان واحد، وتجربته مجانية. سجّل من رابطي: {{link}}",
     "summary_title": "ملخص الإحالات",
     "subscribed": "اشتركوا",
@@ -6707,10 +6711,10 @@
     "withdraw_modal_subtitle": "يصل طلبك لفريق سين، ونحوّل المبلغ خلال 3 إلى 5 أيام عمل بعد التأكد.",
     "beneficiary_name": "اسم المستفيد",
     "iban": "رقم الآيبان (IBAN)",
-    "amount_sar": "المبلغ (﷼)",
+    "amount_sar": "المبلغ (ريال)",
     "invalid_iban": "أدخل رقم آيبان سعودي صحيح: SA و22 رقماً.",
     "enter_beneficiary_name": "أدخل اسم المستفيد.",
-    "amount_range": "المبلغ من {{min}} إلى {{max}} ﷼.",
+    "amount_range": "المبلغ من {{min}} إلى {{max}} ريال.",
     "send_request": "إرسال الطلب",
     "sending": "جارٍ الإرسال…",
     "submit_failed": "تعذّر إرسال الطلب."

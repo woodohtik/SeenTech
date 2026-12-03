@@ -103,7 +103,7 @@ export default function PaymentVoucherModal({
           currentStaff.id,
           currentStaff.name,
           'payout_cash',
-          `إصدار سند صرف رقم ${voucherNo} للمورد ${supplier.name} بقيمة ${payAmt} ﷼ - طريقة الدفع: ${paymentMethod === 'cash' ? 'نقداً' : 'تحويل بنكي'}`
+          `إصدار سند صرف رقم ${voucherNo} للمورد ${supplier.name} بقيمة ${payAmt} ريال - طريقة الدفع: ${paymentMethod === 'cash' ? 'نقداً' : 'تحويل بنكي'}`
         );
       }
 
@@ -201,7 +201,7 @@ export default function PaymentVoucherModal({
               <div className="relative">
                 {/* Currency badge positioned safely on the far left */}
                 <div className="absolute left-3 top-1/2 -translate-y-1/2 bg-surface-muted border border-border text-content-muted font-extrabold text-sm rounded-lg px-2.5 py-1.5 pointer-events-none select-none z-10">
-                  ﷼
+                  {t('common.currency_word')}
                 </div>
                 <input
                   type="number"

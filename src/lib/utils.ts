@@ -1,6 +1,7 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { toLatinDigits } from './intlSetup';
+import i18next from 'i18next';
 
 export { toLatinDigits };
 
@@ -8,14 +9,14 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-let globalCurrencySymbol = '﷼';
-
-export function setGlobalCurrencySymbol(symbol: string) {
-  globalCurrencySymbol = symbol;
-}
-
+/**
+ * The currency in plain text (a title, a note, a message), where the riyal
+ * symbol cannot be drawn: the reader's word -- «ريال», «SAR», «ریال»
+ * (seen-live-audit-round5-2026-12-03-task.md, N1). It was «﷼», the Iranian
+ * rial sign, which reads «ریال». On screen, amounts use <CurrencySymbol />.
+ */
 export function getCurrencySymbol() {
-  return globalCurrencySymbol;
+  return i18next.isInitialized ? i18next.t('common.currency_word', { defaultValue: 'ريال' }) : 'ريال';
 }
 
 export function formatCurrency(amount: number) {

@@ -121,7 +121,7 @@ export default function SaaSWithdrawals() {
                       {w.source === 'partner' ? t('saas.withdrawal_source_partner', 'شريك إحالة') : t('saas.withdrawal_source_tenant', 'تاجر')}
                     </span>
                   </td>
-                  <td className={cn('py-3 px-3.5 border-b border-border text-[14.5px] font-extrabold text-[#0E2A42]', cellAlign)}>{w.amount.toLocaleString('en-US')} {t('common.currency_saudi_riyal', '﷼')}</td>
+                  <td className={cn('py-3 px-3.5 border-b border-border text-[14.5px] font-extrabold text-[#0E2A42]', cellAlign)}>{w.amount.toLocaleString('en-US')} {t('common.currency_word')}</td>
                   <td className={cn('py-3 px-3.5 border-b border-border text-[14.5px]', cellAlign)}>{w.beneficiary || '—'}</td>
                   <td className={cn('py-3 px-3.5 border-b border-border text-sm [direction:ltr]', cellAlign)}>{w.iban || '—'}</td>
                   <td className={cn('py-3 px-3.5 border-b border-border', cellAlign)}>

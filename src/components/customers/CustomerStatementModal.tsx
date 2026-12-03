@@ -153,7 +153,7 @@ const CustomerStatementModal = ({
                   type="number"
                   step="0.01"
                   max={order.remainingAmount}
-                  label={`${t('orders.pay_amount_now')} (﷼)`}
+                  label={`${t('orders.pay_amount_now')} (${t('common.currency_word')})`}
                   value={payAmount === 0 ? '' : payAmount}
                   onChange={(e) => setPayAmount(e.target.value === '' ? 0 : Math.min(order.remainingAmount, Math.max(0, Number(e.target.value))))}
                 />
