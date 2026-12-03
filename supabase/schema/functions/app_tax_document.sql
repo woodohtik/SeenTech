@@ -17,6 +17,12 @@ DECLARE
   v_gross     numeric[] := ARRAY[]::numeric[];
   v_share     numeric[] := ARRAY[]::numeric[];
   v_line      jsonb;
+  v_offer     numeric[] := ARRAY[]::numeric[];
+  v_has_offers boolean := false;
+  v_base      numeric;
+  v_o         numeric;
+  v_gross_before_offers numeric := 0;
+  v_offer_total numeric := 0;
   v_t         text;
   v_amount    numeric;
   v_n1        numeric;
@@ -37,7 +43,15 @@ BEGIN
   FOR i IN 1..v_n LOOP
     v_line := p_lines -> (i - 1);
     v_t := CASE WHEN v_line->>'taxType' IN ('inclusive', 'exempt') THEN v_line->>'taxType' ELSE 'exclusive' END;
-    v_amount := round(COALESCE((v_line->>'price')::numeric, 0) * COALESCE((v_line->>'quantity')::numeric, 0), 2);
+    -- seen-promotional-offers-task.md: the line's share of the offers comes off its amount first.
+    v_base := round(COALESCE((v_line->>'price')::numeric, 0) * COALESCE((v_line->>'quantity')::numeric, 0), 2);
+    v_o := LEAST(GREATEST(round(COALESCE((v_line->>'offerDiscount')::numeric, 0), 2), 0), v_base);
+    IF v_o > 0 THEN v_has_offers := true; END IF;
+    v_offer := v_offer || v_o;
+    v_offer_total := v_offer_total + v_o;
+    v_gross_before_offers := v_gross_before_offers
+      + CASE WHEN v_t = 'exclusive' AND v_rate > 0 THEN v_base + round(v_base * v_rate, 2) ELSE v_base END;
+    v_amount := v_base - v_o;
     v_type := v_type || v_t;
     IF v_t = 'exclusive' AND v_rate > 0 THEN
       v_net := v_net || v_amount;
@@ -85,15 +99,19 @@ BEGIN
     v_subtotal := v_subtotal + v_na;
     v_tax_total := v_tax_total + v_ta;
     v_total := v_total + v_ga;
-    v_lines_out := v_lines_out || jsonb_build_object(
+    v_lines_out := v_lines_out || (jsonb_build_object(
       'taxType', v_type[i], 'net', v_net[i], 'tax', v_tax[i], 'gross', v_gross[i],
-      'discount', v_share[i], 'netAfter', v_na, 'taxAfter', v_ta, 'grossAfter', v_ga);
+      'discount', v_share[i], 'netAfter', v_na, 'taxAfter', v_ta, 'grossAfter', v_ga)
+      || CASE WHEN v_has_offers THEN jsonb_build_object('offerDiscount', v_offer[i]) ELSE '{}'::jsonb END);
   END LOOP;
 
   RETURN jsonb_build_object(
     'lines', v_lines_out,
     'netBefore', v_net_before, 'grossBefore', v_gross_before,
     'discountGross', v_discount, 'discountNet', v_net_before - v_subtotal,
-    'subtotal', v_subtotal, 'tax', v_tax_total, 'total', v_total);
+    'subtotal', v_subtotal, 'tax', v_tax_total, 'total', v_total)
+    || CASE WHEN v_has_offers THEN jsonb_build_object(
+         'offerDiscount', v_offer_total, 'grossBeforeOffers', v_gross_before_offers,
+         'offerDiscountGross', v_gross_before_offers - v_gross_before) ELSE '{}'::jsonb END;
 END;
 $function$;
