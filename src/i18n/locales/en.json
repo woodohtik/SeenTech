@@ -987,7 +987,9 @@
       "add_address": "Address",
       "deposit_percent": "Deposit (%)",
       "due_days": "Days to pay the rest after delivery"
-    }
+    },
+    "copy_measurements_link": "Copy measurements link",
+    "measurements_link_copied": "Measurements link copied, valid for 7 days"
   },
   "dashboard": {
     "above_avg": "Above Average",

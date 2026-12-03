@@ -987,7 +987,9 @@
       "add_address": "پتہ",
       "deposit_percent": "پیشگی (%)",
       "due_days": "ڈیلیوری کے بعد بقیہ ادائیگی کے دن"
-    }
+    },
+    "copy_measurements_link": "پیمائش کا لنک کاپی کریں",
+    "measurements_link_copied": "پیمائش کا لنک کاپی ہو گیا، 7 دن کے لیے درست"
   },
   "dashboard": {
     "above_avg": "اوسط سے زیادہ",

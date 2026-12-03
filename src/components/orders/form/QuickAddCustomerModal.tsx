@@ -131,8 +131,8 @@ function QuickAddCustomerModal({
               <label htmlFor="quick-customer-phone" className="text-sm font-bold text-content-muted">{t('onboarding.fields.phone')}</label>
               <input
                 id="quick-customer-phone"
-                {...register('phone' as any)}
-                onBlur={(e) => setValue('phone' as any, formatSaudiPhone(e.target.value))}
+                {...register('phone' as any, { onBlur: (e) => setValue('phone' as any, formatSaudiPhone(e.target.value)) })}
+                dir="ltr" inputMode="tel" // round 5 T1/T3: «+966...» reads left to right; the form keeps its own blur
                 className={inputClass}
               />
               {errors.phone && <p className="text-sm text-danger font-bold">{String(errors.phone.message)}</p>}

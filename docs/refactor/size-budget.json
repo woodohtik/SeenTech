@@ -66,7 +66,7 @@
   "src/server/routes/public.ts": 474,
   "src/components/Inventory/InventoryCatalogTable.tsx": 402,
   "src/components/Inventory/InventoryCatalogCards.tsx": 407,
-  "src/components/customers/CustomersList.tsx": 655,
+  "src/components/customers/CustomersList.tsx": 632,
   "src/components/orders/OrdersList.tsx": 524,
   "src/components/pos/PosPaymentSheet.tsx": 415
 }

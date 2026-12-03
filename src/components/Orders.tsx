@@ -10,7 +10,7 @@ import { OrderAppointments } from './orders/OrderAppointments';
 import { sortByOccasion } from '../utils/orderOccasion';
 import { canSeeMeasurements } from '../utils/measurementPrivacy';
 import { contentReached } from '../lib/shellLayout';
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { fuzzyIncludes } from '../utils/fuzzySearch';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useMeasurementUnit } from '../hooks/useMeasurementUnit';
@@ -91,6 +91,7 @@ import OrderLineTailoring from './orders/OrderLineTailoring';
 import OrderMeasurementsSection from './orders/OrderMeasurementsSection';
 import { applyPayment } from './orders/orderPaymentPatch';
 import { historyUpdaterRole } from './orders/historyUpdaterRole';
+import { historyNoteText } from './orders/historyNoteText';
 import { orderBadgeDue } from '../utils/orderDues';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
@@ -110,7 +111,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   // before voice input.
   const voiceSupported = isSpeechRecognitionSupported();
   const router = useRouter();
-  const refreshCounter = useRefreshCounter();
+  const refreshCounter = useRefreshCounter(); const listLoadedOnce = useRef(false);
   const { error: toastError, success: toastSuccess, warning: toastWarning, handleError } = useToast();
   const { confirm } = useConfirm();
   const measurementUnit = useMeasurementUnit(tenantId);
@@ -556,9 +557,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     };
 
     const fetchAll = async () => {
-      setIsLoading(true);
+      if (!listLoadedOnce.current) setIsLoading(true); // round 5 T2: a refresh after a save keeps the list on screen
       await Promise.all([fetchOrders(), fetchData()]);
-      setIsLoading(false);
+      listLoadedOnce.current = true; setIsLoading(false);
     };
     fetchAll();
 
@@ -933,7 +934,6 @@ export default function Orders({ tenantId }: { tenantId: string }) {
 
   const confirmDelivery = async () => {
     if (!pendingStatusUpdate) return;
-    
     try {
       const { id, status } = pendingStatusUpdate;
       const order = orders.find(o => o.id === id);
@@ -1674,7 +1674,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                             <DateTimeDisplay date={h.updatedAt} showTime={true} size="xs" />
                           </div>
                         </div>
-                        <p className="text-sm text-content-muted bg-surface/50 p-2 rounded-lg border border-border">{h.notes}</p>
+                        <p className="text-sm text-content-muted bg-surface/50 p-2 rounded-lg border border-border">{historyNoteText(h.notes, h.status, t, (st) => t(getOrderStatusDisplay(st, workflowStages).labelKey))}</p>
                       </div>
                     </div>
                   );

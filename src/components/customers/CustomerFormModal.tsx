@@ -87,11 +87,8 @@ export default function CustomerFormModal({ setIsModalOpen, isRtl, handleSubmit,
               <label htmlFor="customer-phone" className="text-sm font-bold text-content-muted">{t('onboarding.fields.phone')} <span className="text-danger">*</span></label>
               <IconInput
                 id="customer-phone"
-                {...register('phone')}
-                onBlur={(e) => {
-                  const formatted = formatSaudiPhone(e.target.value);
-                  setValue('phone', formatted);
-                }}
+                {...register('phone', { onBlur: (e) => setValue('phone', formatSaudiPhone(e.target.value)) })}
+                dir="ltr" inputMode="tel" // round 5 T1/T3
                 error={errors.phone?.message}
               />
             </div>
