@@ -933,10 +933,10 @@
     "sleeve_style_cuff": "کف لنک",
     "sleeve_style_wide": "کشادہ",
     "sleeve_type": "آستین کی قسم",
-    "sort_highest_debt": "سب سے زیادہ واجب الادا",
-    "sort_name": "حروف تہجی کے مطابق (نام)",
-    "sort_oldest": "سب سے پرانے پہلے",
-    "sort_recent": "سب سے نئے پہلے",
+    "sort_highest_debt": "زیادہ بقایا",
+    "sort_name": "نام سے",
+    "sort_oldest": "پرانے پہلے",
+    "sort_recent": "نئے پہلے",
     "stat_creditors": "کریڈٹ بیلنس",
     "stat_debtors": "جن پر واجبات ہیں",
     "statement_date": "اجرا کی تاریخ",
@@ -3825,7 +3825,8 @@
     "pv_drawer_short": "دراز میں {{amount}} ہیں۔ بینک ٹرانسفر منتخب کریں یا رقم کم کریں۔",
     "status_shop_credit": "دکان کے حق میں بیلنس",
     "col_total_returned": "واپسی",
-    "total_returns_label": "کل واپسی"
+    "total_returns_label": "کل واپسی",
+    "return_quantity_of": "{{name}} کی واپسی کی مقدار ({{max}} تک)"
   },
   "public_invoice": {
     "digital_access": "انوائس تک ڈیجیٹل رسائی",

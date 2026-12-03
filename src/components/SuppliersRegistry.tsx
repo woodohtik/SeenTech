@@ -242,13 +242,6 @@ export default function SuppliersRegistry({
               );
             })}
 
-            {suppliers.length === 0 && (
-              <tr>
-                <td colSpan={7} className="p-12 text-center text-content-muted font-bold">
-                  {t('procurement.no_suppliers_registered', 'لا يوجد موردين مسجلين حالياً لقيد الحساب')}
-                </td>
-              </tr>
-            )}
           </tbody>
         </table>
       </div>
@@ -359,11 +352,6 @@ export default function SuppliersRegistry({
           );
         })}
 
-        {suppliers.length === 0 && (
-          <div className="p-8 text-center text-content-muted font-bold text-sm bg-surface-muted/30 rounded-2xl border border-dashed border-border">
-            {t('procurement.no_suppliers_registered', 'لا يوجد موردين مسجلين حالياً لقيد الحساب')}
-          </div>
-        )}
       </div>
 
     </div>

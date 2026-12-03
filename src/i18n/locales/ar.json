@@ -922,9 +922,9 @@
     "sleeve_style_wide": "واسع",
     "sleeve_type": "نوع الكم",
     "sort_highest_debt": "الأعلى مديونية",
-    "sort_name": "ترتيب أبجدي (الاسم)",
-    "sort_oldest": "الأقدم تسجيلاً",
-    "sort_recent": "الأحدث تسجيلاً",
+    "sort_name": "بالاسم",
+    "sort_oldest": "الأقدم",
+    "sort_recent": "الأحدث",
     "stat_creditors": "أرصدة دائنة",
     "stat_debtors": "عليهم مديونيات",
     "statement_date": "تاريخ الإصدار",
@@ -3813,7 +3813,8 @@
     "pv_drawer_short": "الدرج فيه {{amount}}، اختر حوالة أو قلّل المبلغ",
     "status_shop_credit": "رصيد لصالح المحل",
     "col_total_returned": "المرتجع",
-    "total_returns_label": "إجمالي المرتجعات"
+    "total_returns_label": "إجمالي المرتجعات",
+    "return_quantity_of": "الكمية المرتجعة من {{name}} (حتى {{max}})"
   },
   "public_invoice": {
     "digital_access": "الوصول الرقمي للفاتورة",

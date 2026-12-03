@@ -933,10 +933,10 @@
     "sleeve_style_cuff": "Cufflink",
     "sleeve_style_wide": "Wide",
     "sleeve_type": "Sleeve Type",
-    "sort_highest_debt": "Highest Debt",
-    "sort_name": "Alphabetical (Name)",
-    "sort_oldest": "Oldest First",
-    "sort_recent": "Newest First",
+    "sort_highest_debt": "Highest debt",
+    "sort_name": "By name",
+    "sort_oldest": "Oldest",
+    "sort_recent": "Newest",
     "stat_creditors": "Credit Balances",
     "stat_debtors": "With Outstanding Debt",
     "statement_date": "Issue Date",
@@ -3825,7 +3825,8 @@
     "pv_drawer_short": "The drawer holds {{amount}}. Choose a bank transfer or lower the amount.",
     "status_shop_credit": "Credit in the shop's favour",
     "col_total_returned": "Returned",
-    "total_returns_label": "Total Returns"
+    "total_returns_label": "Total Returns",
+    "return_quantity_of": "Quantity of {{name}} to return (up to {{max}})"
   },
   "public_invoice": {
     "digital_access": "Digital Invoice Access",

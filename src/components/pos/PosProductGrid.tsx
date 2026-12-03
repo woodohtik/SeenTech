@@ -1,4 +1,3 @@
-import { AutoGrid } from '../ui/AutoGrid';
 import { Scissors, Package } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { PriceDisplay } from '../PriceDisplay';
@@ -20,7 +19,8 @@ interface PosProductGridProps {
 
 export default function PosProductGrid({ ordersModuleOn, setIsCustomOrderModalOpen, tv, filteredInventory, handleProductTileClick, i18n, itemVariants, t, getItemDisplayStock }: PosProductGridProps) {
   return (
-    <AutoGrid min={88} className="w-full" style={{ ['--auto-grid-gap' as string]: '0.5rem' }}>
+    // Two full-width columns on a phone; from 480 as many 88px columns as fit (round 3, T3).
+    <div className="w-full grid gap-2 grid-cols-2 main-480:[grid-template-columns:repeat(auto-fill,minmax(88px,1fr))]">
       {ordersModuleOn && (
       <button
         onClick={() => setIsCustomOrderModalOpen(true)}
@@ -79,6 +79,6 @@ export default function PosProductGrid({ ordersModuleOn, setIsCustomOrderModalOp
           </div>
         </button>
       ))}
-    </AutoGrid>
+    </div>
   );
 }

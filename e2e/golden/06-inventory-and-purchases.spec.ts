@@ -50,7 +50,7 @@ test("a purchase order is numbered by the shop: PO-0001", async ({ page }) => {
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
   await page.getByRole('spinbutton', { name: 'السعر / وحدة' }).fill('12');
   await page.getByRole('button', { name: 'أضف الصنف لقائمة المستند' }).click();
-  await page.getByRole('button', { name: 'حفظ كمسودة (بدون ترحيل)' }).click();
+  await page.getByRole('button', { name: 'حفظ كمسودة', exact: true }).click();
 
   await expect.poll(async () => {
     const { data } = await db().from('purchase_orders').select('po_number').eq('tenant_id', SHOP.tenantId).eq('supplier_id', SUPPLIER.id);
