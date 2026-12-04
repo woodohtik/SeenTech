@@ -7,7 +7,8 @@ import type { TFunction, i18n } from 'i18next';
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/POS.tsx. */
 interface PosProductGridProps {
   ordersModuleOn: boolean;
-  setIsCustomOrderModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  /** «طلب تفصيل جديد»: the order page (seen-order-page-no-scroll-task.md). */
+  onNewOrder: () => void;
   tv: (key: string, defaultValue?: string | undefined) => string;
   filteredInventory: InventoryItem[];
   handleProductTileClick: (item: InventoryItem) => void;
@@ -17,13 +18,13 @@ interface PosProductGridProps {
   getItemDisplayStock: (item: InventoryItem) => number;
 }
 
-export default function PosProductGrid({ ordersModuleOn, setIsCustomOrderModalOpen, tv, filteredInventory, handleProductTileClick, i18n, itemVariants, t, getItemDisplayStock }: PosProductGridProps) {
+export default function PosProductGrid({ ordersModuleOn, onNewOrder, tv, filteredInventory, handleProductTileClick, i18n, itemVariants, t, getItemDisplayStock }: PosProductGridProps) {
   return (
     // Two full-width columns on a phone; from 480 as many 88px columns as fit (round 3, T3).
     <div className="w-full grid gap-2 grid-cols-2 main-480:[grid-template-columns:repeat(auto-fill,minmax(88px,1fr))]">
       {ordersModuleOn && (
       <button
-        onClick={() => setIsCustomOrderModalOpen(true)}
+        onClick={onNewOrder}
         className="flex flex-col items-center p-2.5 main-640:p-3.5 bg-brand/5 border border-brand/40 hover:border-brand rounded-xl transition-all duration-200 group active:scale-95 cursor-pointer text-center w-full"
       >
         <div className="w-full aspect-square bg-brand/10 rounded-xl flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform overflow-hidden border border-brand/20">

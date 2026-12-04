@@ -108,3 +108,21 @@ describe('VisualMeasurements, a group the shop hid', () => {
     expect(screen.getByRole('heading', { name: 'the heading' })).toBeTruthy();
   });
 });
+
+// seen-order-page-no-scroll-task.md, change 5: three groups to a row when the
+// box itself is 992px or wider (a container query: the order page's box, not
+// the screen). jsdom has no layout -- the threshold is checked here, the real
+// widths in e2e/golden/zz-layout-guard.spec.ts.
+describe('VisualMeasurements, groups to a row', () => {
+  it('the box is the container; 3 groups from 62rem: a 1000px box has 3, a 900px box 2', () => {
+    const { container } = render(<VisualMeasurements values={{}} onChange={() => {}} styleRows={[]} />);
+    const grid = screen.getAllByRole('group')[0].parentElement!;
+    expect(grid.parentElement!.classList.contains('@container')).toBe(true);
+    const step = [...grid.classList].find((c) => /^@min-\[\d+rem\]:grid-cols-3$/.test(c));
+    expect(step).toBeDefined();
+    const px = Number(/\[(\d+)rem\]/.exec(step!)![1]) * 16;
+    expect(px > 900 && px <= 1000).toBe(true);
+    expect(grid.classList.contains('md:grid-cols-2')).toBe(true);
+    expect(container.querySelectorAll('[class*="fixed"]')).toHaveLength(0); // nothing fixed inside a container
+  });
+});

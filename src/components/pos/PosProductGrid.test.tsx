@@ -15,7 +15,7 @@ describe('the till product grid', () => {
   it('two columns on a phone, auto-fill from 480', () => {
     const t = ((k: string) => k) as never;
     const { container } = render(
-      <PosProductGrid ordersModuleOn={false} setIsCustomOrderModalOpen={() => {}} tv={(k) => k} filteredInventory={[]}
+      <PosProductGrid ordersModuleOn={false} onNewOrder={() => {}} tv={(k) => k} filteredInventory={[]}
         handleProductTileClick={() => {}} i18n={{ language: 'ar' } as never} itemVariants={{}} t={t} getItemDisplayStock={() => 0} />,
     );
     const grid = container.firstElementChild as HTMLElement;

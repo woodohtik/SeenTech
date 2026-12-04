@@ -1,4 +1,4 @@
-import { Plus, Search, MoreVertical, UserPlus, Phone, Trash2, Edit2, ShoppingBag, Info, Zap, FileText, CheckSquare, Square, DollarSign } from 'lucide-react';
+import { Plus, Search, MoreVertical, UserPlus, Phone, Trash2, Edit2, ShoppingBag, Info, Zap, FileText, CheckSquare, Square, DollarSign } from 'lucide-react'; import { newOrderPath } from '../orders/NewOrderPage';
 import { motion, AnimatePresence } from 'motion/react';
 import { PriceDisplay } from '../PriceDisplay';
 import { Pagination } from '../ui/Pagination';
@@ -222,7 +222,7 @@ export default function CustomersList({ filteredCustomers, toggleSelectAll, sele
                                 type="button"
                                 onClick={() => {
                                   setActiveMenuId(null);
-                                  navigate(`/orders?customerId=${customer.id}`);
+                                  navigate(newOrderPath('customers', customer.id));
                                 }}
                                 className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-content-muted hover:text-brand hover:bg-brand/5 transition-all cursor-pointer group"
                               >
@@ -533,7 +533,7 @@ export default function CustomersList({ filteredCustomers, toggleSelectAll, sele
                               type="button"
                               onClick={() => {
                                 setActiveMenuId(null);
-                                navigate(`/orders?customerId=${customer.id}`);
+                                navigate(newOrderPath('customers', customer.id));
                               }}
                               className="w-full flex items-center justify-between px-2.5 py-2 text-start rounded-xl text-sm font-bold text-content-muted hover:text-brand hover:bg-brand/5 transition-all cursor-pointer group"
                             >

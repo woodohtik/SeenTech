@@ -39,7 +39,7 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   await signIn(page, 'owner');
   await page.goto('/orders');
   await page.getByText('إنشاء طلب جديد').first().click();
-  const form = page.getByRole('dialog', { name: 'إنشاء طلب جديد' });
+  const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
 
   // The customer's preferences fill the line, and the form says so.
   await form.getByRole('button', { name: 'اختر عميل...' }).click();
@@ -122,7 +122,7 @@ test('a new customer and a new tailor, each from its list, both on the order', a
   await signIn(page, 'owner');
   await page.goto('/orders');
   await page.getByText('إنشاء طلب جديد').first().click();
-  const form = page.getByRole('dialog', { name: 'إنشاء طلب جديد' });
+  const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
   await expect(form.getByRole('button', { name: 'إضافة عميل جديد' }), 'no add button beside the list').toHaveCount(0);
 
   // The customer: «إنشاء عميل جديد», the first row of the list.

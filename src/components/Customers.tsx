@@ -1,4 +1,4 @@
-import { canSeeMeasurements } from '../utils/measurementPrivacy';
+import { canSeeMeasurements } from '../utils/measurementPrivacy'; import { newOrderPath } from './orders/NewOrderPage';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useUnsavedWork } from '../lib/unsavedWork';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
@@ -964,7 +964,7 @@ export default function Customers({ tenantId }: CustomersProps) {
             onClose={() => setIsDetailsOpen(false)}
             onEdit={() => { setIsDetailsOpen(false); openEditModal(selectedCustomer); }}
             orders={customerOrders}
-            onNewOrder={() => navigate(`/orders?customerId=${selectedCustomer.id}`)}
+            onNewOrder={() => navigate(newOrderPath('customers', selectedCustomer.id))}
             measurementUnit={measurementUnit}
             showMeasurements={hasBodyMeasurements}
           />
