@@ -597,7 +597,7 @@ function TailoringOrderFormBody({
         <form onSubmit={handleSubmit(onSubmit, onInvalidSubmit)} className="flex flex-col">
           {/* From 1280 the money, notes and images are a column at the side that stays in view. */}
           <div className="p-4 main-640:p-6 space-y-6 main-1280:space-y-0 main-1280:grid main-1280:grid-cols-[minmax(0,1fr)_400px] main-1280:gap-6 main-1280:items-start">
-            <div className="space-y-6 min-w-0">
+            <div data-layout-column className="space-y-6 min-w-0">
               {topSlot}
 
               {/* Customer, delivery, tailor */}
@@ -989,7 +989,7 @@ function TailoringOrderFormBody({
             </div>
 
             {/* Money, notes, images */}
-            <div data-order-money className="grid grid-cols-1 main-720:grid-cols-2 main-1280:grid-cols-1 gap-6 main-1280:sticky main-1280:top-4">
+            <div data-order-money data-layout-column className="grid grid-cols-1 main-720:grid-cols-2 main-1280:grid-cols-1 gap-6 main-1280:sticky main-1280:top-4">
               <div className="bg-brand text-white p-5 main-640:p-6 rounded-2xl space-y-4">
                 <OffersSummary offers={orderOffers.offers} onToggle={orderOffers.toggle} tone="onBrand" />
                 {(tax.enabled || totals.discount > 0 || totals.offerDiscount > 0) && (
