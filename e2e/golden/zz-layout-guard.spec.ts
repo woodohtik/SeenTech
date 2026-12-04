@@ -255,6 +255,10 @@ async function orderPage() {
   const steps = (document.documentElement.dataset.main || '').split(/\s+/);
   const form = document.querySelector('[data-tailoring-order-form]');
   if (!form) return [{ level: 'fail' as const, check: 'order-page', detail: 'no form' }];
+  // A page, not a window (seen-order-page-look-saudi-names-task.md): the app's page header, no × and no dialog.
+  const title = form.querySelector('h2')?.textContent?.trim();
+  if (title !== 'إنشاء طلب جديد') out.push({ level: 'fail', check: 'order-page-frame', detail: `h2 «${title ?? ''}»` });
+  if (document.querySelector('[role=dialog]') || form.querySelector('button[aria-label="إغلاق"]')) out.push({ level: 'fail', check: 'order-page-frame', detail: 'a window or its × is shown' });
   const firstRow = (els: Element[]) => { const t = els[0]?.getBoundingClientRect().top; return els.filter((e) => Math.abs(e.getBoundingClientRect().top - t) < 2).length; };
 
   const cells = [...form.querySelectorAll('[data-order-measurements] > *')];
@@ -297,6 +301,13 @@ async function orderPage() {
       if (side && (!sticky || m.top < 0 || m.top > 40)) out.push({ level: 'fail', check: 'order-money-side', detail: `sticky ${sticky}, top ${Math.round(m.top)}` });
       if (!side && sticky) out.push({ level: 'fail', check: 'order-money-side', detail: 'sticky below 1280' });
     }
+  }
+  // At the form's end the save bar sits on the screen's bottom edge (no gap under it).
+  if (bar) {
+    doc.scrollTop = doc.scrollHeight;
+    await frames();
+    const gap = window.innerHeight - bar.getBoundingClientRect().bottom;
+    if (Math.abs(gap) > 1) out.push({ level: 'fail', check: 'order-save-bar', detail: `${Math.round(gap)}px under the bar at the end` });
   }
   // Keyboard: a field reached with Tab is not left under the button bar.
   // (The side column stays put while the page scrolls: its bottom may sit under

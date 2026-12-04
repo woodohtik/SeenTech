@@ -12,7 +12,8 @@ import { useUnsavedWork } from '../lib/unsavedWork';
 import { useTranslation } from 'react-i18next';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Check, CheckCircle2, Edit2, Image as ImageIcon, Loader2, Minus, Plus, Printer, RotateCcw, Ruler, ShoppingBag, Trash2, X, Zap } from 'lucide-react';
+import { AlertCircle, Check, Edit2, Image as ImageIcon, Loader2, Minus, Plus, Printer, RotateCcw, Ruler, ShoppingBag, Trash2, Zap } from 'lucide-react';
+import { ORDER_CARD, ORDER_SAVE_BAR, OrderPageHeader } from './orders/OrderPageHeader';
 import { supabase } from '../lib/supabase/client';
 import { handleFirestoreError, OperationType } from '../lib/appErrors';
 import { cn } from '../lib/utils';
@@ -79,6 +80,8 @@ export interface TailoringOrderFormProps {
    */
   showReceipt?: boolean;
   onCreated?: (order: Record<string, any>, meta: { queuedOffline: boolean }) => void;
+  /** The page header's way back («رجوع للطلبات» ...): where the page was opened from. */
+  backLabel?: string;
 }
 
 const EXTERNAL_FABRIC = 'custom';
@@ -131,7 +134,7 @@ function TailoringOrderFormGate(props: TailoringOrderFormProps) {
 }
 
 function TailoringOrderFormBody({
-  onClose: onCloseProp, tenantId, initialCustomerId, initialLines, topSlot, showReceipt, onCreated,
+  onClose: onCloseProp, tenantId, initialCustomerId, initialLines, topSlot, showReceipt, onCreated, backLabel,
 }: TailoringOrderFormProps) {
   const { t, i18n } = useTranslation();
   const isRtl = isRtlLang(i18n.language);
@@ -518,33 +521,17 @@ function TailoringOrderFormBody({
   const unitText = (unit: ContentUnit) => t(unit === 'yard' ? 'inventory.unit_yard' : 'inventory.unit_meter');
   const paidAmount = Number(watch('paidAmount' as any) || 0);
   const images: string[] = watch('images' as any) || [];
-  // seen-order-page-no-scroll-task.md: part of the page, the content's full
-  // width; the page scrolls (overflow-clip keeps the corners without making a
-  // scroll box, so the button bar can stick to the bottom of the screen).
+  // seen-order-page-look-saudi-names-task.md: a page like the others -- the app's
+  // page header, its parts white cards on the page's background, the save bar the
+  // content's width on the screen's bottom edge (the page scrolls). No window frame.
+  // scroll-mb: a field reached with Tab is not left under the save bar.
   return (
     <>
-      <section
-        aria-label={t('orders.create_new_order')}
-        data-tailoring-order-form
-        className="rounded-3xl shadow-sm overflow-clip flex flex-col border border-border bg-surface text-start [&_*]:scroll-mb-28"
-        dir={isRtl ? 'rtl' : 'ltr'}
-      >
-        <div className="flex items-center justify-between p-4 main-640:p-5 border-b border-[var(--border)] bg-brand/5 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-brand text-white rounded-2xl shrink-0 shadow-sm">
-              {savedOrder ? <CheckCircle2 size={20} /> : <Plus size={20} />}
-            </div>
-            <h3 className="text-base main-640:text-lg main-900:text-xl font-black text-content">
-              {savedOrder ? t('orders.receipt_saved') : t('orders.create_new_order')}
-            </h3>
-          </div>
-          <button type="button" onClick={onClose} aria-label={t('common.close')} className="p-2 hover:bg-surface-muted rounded-full transition-colors text-content-muted">
-            <X size={20} />
-          </button>
-        </div>
+      <section aria-label={t('orders.create_new_order')} data-tailoring-order-form className="w-full text-start [&_*]:scroll-mb-28" dir={isRtl ? 'rtl' : 'ltr'}>
+        <OrderPageHeader saved={!!savedOrder} backLabel={backLabel ?? t('orders.back_to_orders')} onBack={onClose} />
 
         {savedOrder ? (
-          <div className="p-4 main-640:p-6">
+          <div className={ORDER_CARD}>
             <div id="tailoring-order-receipt" className="max-w-md mx-auto bg-surface border border-border rounded-2xl p-5 space-y-4 text-content" dir={isRtl ? 'rtl' : 'ltr'}>
               <div className="text-center space-y-1">
                 <h4 className="text-lg font-black">{tv('orders.receipt_title')}</h4>
@@ -596,10 +583,11 @@ function TailoringOrderFormBody({
         ) : (
         <form onSubmit={handleSubmit(onSubmit, onInvalidSubmit)} className="flex flex-col">
           {/* From 1280 the money, notes and images are a column at the side that stays in view. */}
-          <div className="p-4 main-640:p-6 space-y-6 main-1280:space-y-0 main-1280:grid main-1280:grid-cols-[minmax(0,1fr)_400px] main-1280:gap-6 main-1280:items-start">
+          <div className="space-y-6 main-1280:space-y-0 main-1280:grid main-1280:grid-cols-[minmax(0,1fr)_400px] main-1280:gap-6 main-1280:items-start">
             <div data-layout-column className="space-y-6 min-w-0">
               {topSlot}
 
+              <section aria-label={t('common.customer')} className={cn(ORDER_CARD, 'space-y-6')}>
               {/* Customer, delivery, tailor */}
               <div className="grid grid-cols-1 main-720:grid-cols-3 gap-4">
                 {/* «إنشاء عميل جديد» in the list itself (seen-splash-pickers-style-groups-google-signup-task.md, phase 3). */}
@@ -732,9 +720,10 @@ function TailoringOrderFormBody({
                   )}
                 </div>
               )}
+              </section>
 
               {/* Items */}
-              <div className="space-y-4">
+              <section aria-label={t('orders.required_items')} className={cn(ORDER_CARD, 'space-y-4')}>
                 <div className="flex justify-between items-center">
                   <h4 className={cn(sectionLabelClass, "flex items-center gap-2")}>
                     <ShoppingBag size={16} />
@@ -984,8 +973,7 @@ function TailoringOrderFormBody({
                     </div>
                   );
                 })}
-              </div>
-
+              </section>
             </div>
 
             {/* Money, notes, images */}
@@ -1064,7 +1052,7 @@ function TailoringOrderFormBody({
                 </div>
               </div>
 
-              <div className="space-y-5">
+              <div className={cn(ORDER_CARD, 'space-y-5')}>
                 <div className="space-y-2">
                   <label htmlFor="order-notes" className={sectionLabelClass}>{t('orders.general_notes')}</label>
                   <div className="relative">
@@ -1109,7 +1097,7 @@ function TailoringOrderFormBody({
             </div>
           </div>
 
-          <div data-order-actions className="shrink-0 p-4 main-640:p-5 border-t border-border bg-surface flex flex-wrap items-center justify-between gap-4 sticky bottom-0 z-10">
+          <div data-order-actions className={ORDER_SAVE_BAR}>
             <div>
               {Object.keys(errors).length > 0 && (
                 <p className="text-sm text-danger font-bold flex items-center gap-1">

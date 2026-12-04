@@ -2803,7 +2803,11 @@
     },
     "cancel_refund_method": "طريقة رد المبلغ",
     "cancel_refund_note_transfer": "على هذا الطلب {{amount}} مدفوعة، وتُرد بحوالة. الدرج ما يتأثر.",
-    "cancel_done_refunded_transfer": "أُلغي الطلب وسُجّل رد {{amount}} بحوالة"
+    "cancel_done_refunded_transfer": "أُلغي الطلب وسُجّل رد {{amount}} بحوالة",
+    "new_order_subtitle": "العميل والمقاسات والأصناف والدفع",
+    "back_to_orders": "رجوع للطلبات",
+    "back_to_pos": "رجوع لنقطة البيع",
+    "back_to_customers": "رجوع للعملاء"
   },
   "permissions": {
     "access_denied_desc": "غير محدد",

@@ -2811,7 +2811,11 @@
     },
     "cancel_refund_method": "Refund by",
     "cancel_refund_note_transfer": "{{amount}} was paid on this order; it will be refunded by bank transfer. The drawer is not touched.",
-    "cancel_done_refunded_transfer": "The order was cancelled and a {{amount}} transfer refund recorded"
+    "cancel_done_refunded_transfer": "The order was cancelled and a {{amount}} transfer refund recorded",
+    "new_order_subtitle": "Customer, measurements, items and payment",
+    "back_to_orders": "Back to orders",
+    "back_to_pos": "Back to the till",
+    "back_to_customers": "Back to customers"
   },
   "permissions": {
     "access_denied_desc": "Not specified",

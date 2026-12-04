@@ -2811,7 +2811,11 @@
     },
     "cancel_refund_method": "رقم واپسی کا طریقہ",
     "cancel_refund_note_transfer": "اس آرڈر پر {{amount}} ادا ہوئے ہیں؛ یہ بینک ٹرانسفر سے واپس ہوں گے۔ دراز پر اثر نہیں پڑے گا۔",
-    "cancel_done_refunded_transfer": "آرڈر منسوخ ہوا اور {{amount}} کی ٹرانسفر واپسی درج ہوئی"
+    "cancel_done_refunded_transfer": "آرڈر منسوخ ہوا اور {{amount}} کی ٹرانسفر واپسی درج ہوئی",
+    "new_order_subtitle": "گاہک، ناپ، اشیاء اور ادائیگی",
+    "back_to_orders": "آرڈرز پر واپس",
+    "back_to_pos": "پوائنٹ آف سیل پر واپس",
+    "back_to_customers": "گاہکوں پر واپس"
   },
   "permissions": {
     "access_denied_desc": "غیر متعین",
