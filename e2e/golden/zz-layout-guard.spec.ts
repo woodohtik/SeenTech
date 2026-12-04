@@ -316,13 +316,15 @@ async function orderPage() {
     doc.scrollTop = 0;
     await frames();
     const fields = [...form.querySelectorAll('button, input, textarea, select')]
-      .filter((e) => !(e as HTMLButtonElement).disabled && (e as HTMLElement).offsetParent && !bar.contains(e)) as HTMLElement[];
+      // Only what Tab reaches: not the image inputs behind «تصوير» (tabindex -1).
+      .filter((e) => !(e as HTMLButtonElement).disabled && (e as HTMLElement).offsetParent && !bar.contains(e) && (e as HTMLElement).tabIndex >= 0 && !e.closest('[aria-hidden="true"]')) as HTMLElement[];
     const under: string[] = [], underSide: string[] = [];
     for (const e of fields) {
       e.focus();
-      if (e.getBoundingClientRect().bottom > bar.getBoundingClientRect().top + 2) {
+      const r = e.getBoundingClientRect(), b = bar.getBoundingClientRect();
+      if (r.bottom > b.top + 2) {
         (money?.contains(e) && getComputedStyle(money).position === 'sticky' ? underSide : under)
-          .push((e.getAttribute('aria-label') || e.textContent || (e as HTMLInputElement).placeholder || e.tagName).trim().slice(0, 20));
+          .push(`${(e.getAttribute('aria-label') || e.textContent || (e as HTMLInputElement).placeholder || e.tagName).trim().slice(0, 20)} ${Math.round(r.top)}-${Math.round(r.bottom)}/bar ${Math.round(b.top)}/${window.innerHeight} scroll ${Math.round(doc.scrollTop)}`);
       }
     }
     (document.activeElement as HTMLElement | null)?.blur();
