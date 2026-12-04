@@ -14,7 +14,7 @@ vi.mock('../TailoringOrderForm', () => ({
   ); },
 }));
 
-import NewOrderPage, { newOrderBackTo, newOrderPath } from './NewOrderPage';
+import NewOrderPage, { newOrderBackTo, newOrderPath, takeCreatedOrder } from './NewOrderPage';
 
 afterEach(() => { cleanup(); formProps.mockClear(); });
 
@@ -62,5 +62,18 @@ describe('NewOrderPage', () => {
     at(['/customers', '/orders/new?from=customers']);
     fireEvent.click(screen.getByText('save'));
     expect(screen.getByTestId('where').textContent).toBe('/orders|{"createdOrder":{"order":{"id":"o9"},"queuedOffline":true}}');
+  });
+});
+
+describe('the orders list after a save (takeCreatedOrder)', () => {
+  const handoff = (queuedOffline: boolean) => ({ order: { id: 'o9' }, queuedOffline });
+  it('already in the list it just read from the server (with its lines\' ids): left as read', () => {
+    expect(takeCreatedOrder(handoff(false), [{ id: 'o9' }, { id: 'o1' }])).toBe(false);
+  });
+  it('saved offline, so not on the server yet: put first', () => {
+    expect(takeCreatedOrder(handoff(true), [{ id: 'o1' }])).toBe(true);
+  });
+  it('online but not read yet: put first (the refresh then reads it)', () => {
+    expect(takeCreatedOrder(handoff(false), [{ id: 'o1' }])).toBe(true);
   });
 });

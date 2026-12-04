@@ -49,7 +49,7 @@ import { PriceDisplay } from './PriceDisplay';
 import { logEmployeeAction } from '../services/employeeAuditService';
 import PageSkeleton from "./PageSkeleton";
 import Header from './Header';
-import { newOrderPath, type CreatedOrderHandoff } from './orders/NewOrderPage';
+import { newOrderPath, takeCreatedOrder, type CreatedOrderHandoff } from './orders/NewOrderPage';
 import OrderItemAttributes from './orders/OrderItemAttributes';
 import OrderWorkCard, { WORK_CARD_ELEMENT_ID, type WorkCardMeasurement } from './orders/OrderWorkCard';
 import { useVerticalTerms } from '../hooks/useVerticalTerms';
@@ -678,7 +678,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   const createdHandoff = (location.state as { createdOrder?: CreatedOrderHandoff } | null)?.createdOrder;
   useEffect(() => {
     if (isLoading || !createdHandoff) return;
-    handleOrderCreated(createdHandoff.order, { queuedOffline: createdHandoff.queuedOffline });
+    if (takeCreatedOrder(createdHandoff, orders)) handleOrderCreated(createdHandoff.order, { queuedOffline: createdHandoff.queuedOffline });
     navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading, createdHandoff]);

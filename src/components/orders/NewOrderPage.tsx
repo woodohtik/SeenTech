@@ -33,6 +33,16 @@ export interface CreatedOrderHandoff {
   queuedOffline: boolean;
 }
 
+/**
+ * Whether the orders list puts the handed-over order first. Not when the list
+ * it has just read from the server already has it: that copy carries its
+ * lines' ids (the cutting needs them), the save's reply does not -- golden
+ * path 05 failed on it. An order saved offline is not on the server yet.
+ */
+export function takeCreatedOrder(handoff: CreatedOrderHandoff, listed: ReadonlyArray<{ id: string }>): boolean {
+  return handoff.queuedOffline || !listed.some((o) => o.id === handoff.order.id);
+}
+
 export default function NewOrderPage({ tenantId }: { tenantId: string }) {
   const navigate = useNavigate();
   const location = useLocation();
