@@ -272,7 +272,11 @@ async function orderPage() {
     if (got !== want) out.push({ level: 'fail', check: 'order-style-groups', detail: `${got} to a row, want ${want} (box ${Math.round(inner)}px)` });
   }
 
-  const doc = document.scrollingElement as HTMLElement;
+  // What scrolls: from lg up, Layout's content box, not the document.
+  let doc = document.scrollingElement as HTMLElement;
+  for (let p = form.parentElement; p; p = p.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight) { doc = p; break; }
+  }
   const bar = form.querySelector('[data-order-actions]') as HTMLElement | null;
   const save = [...(bar?.querySelectorAll('button[type=submit]') ?? [])][0] as HTMLElement | undefined;
   const money = form.querySelector('[data-order-money]') as HTMLElement | null;
@@ -293,6 +297,26 @@ async function orderPage() {
       if (side && (!sticky || m.top < 0 || m.top > 40)) out.push({ level: 'fail', check: 'order-money-side', detail: `sticky ${sticky}, top ${Math.round(m.top)}` });
       if (!side && sticky) out.push({ level: 'fail', check: 'order-money-side', detail: 'sticky below 1280' });
     }
+  }
+  // Keyboard: a field reached with Tab is not left under the button bar.
+  // (The side column stays put while the page scrolls: its bottom may sit under
+  // the bar on a short screen until the form's end -- a warning, not a failure.)
+  if (bar) {
+    doc.scrollTop = 0;
+    await frames();
+    const fields = [...form.querySelectorAll('button, input, textarea, select')]
+      .filter((e) => !(e as HTMLButtonElement).disabled && (e as HTMLElement).offsetParent && !bar.contains(e)) as HTMLElement[];
+    const under: string[] = [], underSide: string[] = [];
+    for (const e of fields) {
+      e.focus();
+      if (e.getBoundingClientRect().bottom > bar.getBoundingClientRect().top + 2) {
+        (money?.contains(e) && getComputedStyle(money).position === 'sticky' ? underSide : under)
+          .push((e.getAttribute('aria-label') || e.textContent || (e as HTMLInputElement).placeholder || e.tagName).trim().slice(0, 20));
+      }
+    }
+    (document.activeElement as HTMLElement | null)?.blur();
+    if (under.length) out.push({ level: 'fail', check: 'order-focus-under-bar', detail: `${under.length} of ${fields.length}: ${under.slice(0, 4).join(' | ')}` });
+    if (underSide.length) out.push({ level: 'warn', check: 'order-side-under-bar', detail: `${underSide.length}: ${underSide.slice(0, 4).join(' | ')}` });
   }
   doc.scrollTop = 0;
   return out;
