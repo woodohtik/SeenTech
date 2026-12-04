@@ -12,6 +12,7 @@ describe('computeCartTotals', () => {
       discountedSubtotal: 0,
       taxAmount: 0,
       totalAmount: 0,
+      offerDiscountAmount: 0,
     });
   });
 
@@ -163,5 +164,20 @@ describe('computePaidRemaining', () => {
 
   it('coerces string-typed amounts the way order fields from the DB arrive', () => {
     expect(computePaidRemaining(100, '40' as any)).toEqual({ paidAmount: 40, remainingAmount: 60 });
+  });
+});
+
+describe('computeCartTotals with offers (seen-promotional-offers-task.md)', () => {
+  it('3 × 150 inclusive, the third free: the customer pays 300, the offers 150', () => {
+    const r = computeCartTotals(
+      [{ price: 150, quantity: 3, taxType: 'inclusive', offerDiscount: 150 }],
+      { enabled: true, vatRate: 15 }, 'fixed', 0);
+    expect(r.totalAmount).toBe(300);
+    expect(r.offerDiscountAmount).toBe(150);
+  });
+  it('no offers: offerDiscountAmount 0 and the old figures', () => {
+    const r = computeCartTotals([{ price: 100, quantity: 1, taxType: 'exclusive' }], { enabled: true, vatRate: 15 }, 'fixed', 0);
+    expect(r.offerDiscountAmount).toBe(0);
+    expect(r.totalAmount).toBe(115);
   });
 });

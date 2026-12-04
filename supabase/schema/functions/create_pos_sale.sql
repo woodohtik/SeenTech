@@ -63,6 +63,12 @@ DECLARE
   v_items_resolved      jsonb := '[]'::jsonb;
   v_line_tax_type       text;
   v_doc                 jsonb;
+  -- seen-promotional-offers-task.md, phase 4: the offers.
+  v_item_category       text;
+  v_item_is_service     boolean;
+  v_offers              jsonb;
+  v_offres              jsonb;
+  v_removed_note        text;
   v_ord                 bigint;
   -- seen-cutting-fabric-pos-orders-fix-task.md: each line's row (by position) and whether cloth was taken.
   v_line_ids            uuid[] := '{}';
@@ -150,7 +156,8 @@ BEGIN
       v_item_id := (v_item->>'item_id')::uuid;
       v_variant_id := NULLIF(v_item->>'variant_id', '')::uuid;
 
-      SELECT price_per_unit, tax_type, wholesale_price INTO v_catalog_price, v_line_tax_type, v_wholesale_price
+      SELECT price_per_unit, tax_type, wholesale_price, category_key, is_service
+        INTO v_catalog_price, v_line_tax_type, v_wholesale_price, v_item_category, v_item_is_service
         FROM public.inventory_items
        WHERE id = v_item_id AND tenant_id = v_tenant;
       IF v_catalog_price IS NULL THEN
@@ -179,6 +186,8 @@ BEGIN
       -- true bespoke line: no catalog item_id at all, the tailor's own
       -- quoted price is authoritative, just validated non-negative.
       v_effective_price := GREATEST(COALESCE((v_item->>'price')::numeric, 0), 0);
+      v_item_category := NULL;
+      v_item_is_service := NULL;
       -- A bespoke line's tax type is the one the cashier saw (no catalog row to read it from).
       v_line_tax_type := v_item->>'taxType';
     END IF;
@@ -189,7 +198,15 @@ BEGIN
     v_items_resolved := v_items_resolved || jsonb_build_object(
       'item', v_item, 'price', v_effective_price,
       'quantity', COALESCE((v_item->>'quantity')::numeric, 0),
-      'taxType', CASE WHEN v_line_tax_type IN ('inclusive', 'exempt') THEN v_line_tax_type ELSE 'exclusive' END);
+      'taxType', CASE WHEN v_line_tax_type IN ('inclusive', 'exempt') THEN v_line_tax_type ELSE 'exclusive' END,
+      -- The line as the offers engine sees it (a wholesale customer takes no offer: question 6).
+      'offerLine', jsonb_build_object(
+        'kind', CASE WHEN NULLIF(v_item->>'item_id', '') IS NULL
+                     THEN CASE WHEN v_item->>'type' = 'custom' THEN 'tailoring' ELSE 'product' END
+                     WHEN v_item_is_service THEN 'service' ELSE 'product' END,
+        'price', v_effective_price, 'quantity', COALESCE((v_item->>'quantity')::numeric, 0),
+        'garmentType', v_item->>'garment_type', 'categoryKey', v_item_category,
+        'itemId', NULLIF(v_item->>'item_id', ''), 'wholesale', v_wholesale_customer));
   END LOOP;
 
   -- Pricing engine: single tenant-wide VAT rate (see migration header note
@@ -233,8 +250,19 @@ BEGIN
   -- the same rules as src/shared/taxEngine.ts): each line by its own tax type
   -- (the catalog item's tax_type), the discount off what the customer pays,
   -- shared over the lines, and the document = the sum of its lines.
+  -- seen-promotional-offers-task.md, phase 4: the shop's offers in force at the
+  -- sale's time (an offline sale: when it was sold) and in its branch, less the
+  -- ones the cashier removed (question 5), worked out here -- the browser's
+  -- figures are never taken. Each line's share comes off it before the tax
+  -- engine; the manual discount and the role's cap work on what is left.
+  v_offers := public.app_offers_pick(public.app_active_offers(v_now, v_branch), p_invoice->'excluded_offers');
+  v_offres := public.app_offers_apply(v_offers,
+    (SELECT coalesce(jsonb_agg(x->'offerLine' ORDER BY o), '[]'::jsonb) FROM jsonb_array_elements(v_items_resolved) WITH ORDINALITY AS t(x, o)));
+  v_removed_note := public.app_offers_removed_note(public.app_active_offers(v_now, v_branch), p_invoice->'excluded_offers');
+
   v_doc := public.app_tax_document(
-    (SELECT coalesce(jsonb_agg(jsonb_build_object('price', x->'price', 'quantity', x->'quantity', 'taxType', x->'taxType') ORDER BY o), '[]'::jsonb)
+    (SELECT coalesce(jsonb_agg(jsonb_build_object('price', x->'price', 'quantity', x->'quantity', 'taxType', x->'taxType',
+                                                  'offerDiscount', v_offres->'lineDiscounts'->((o - 1)::int)) ORDER BY o), '[]'::jsonb)
        FROM jsonb_array_elements(v_items_resolved) WITH ORDINALITY AS t(x, o)),
     v_tax_fraction, v_discount_type, v_discount_value, v_max_discount_pct);
   v_gross_before        := (v_doc->>'grossBefore')::numeric;
@@ -287,7 +315,8 @@ BEGIN
     id, tenant_id, branch_id, shift_id, customer_id, customer_name,
     order_number, status, payment_method, total_amount, paid_amount,
     tax_rate, tax_amount, discount_amount, order_date, delivery_date,
-    qr_code, notes, created_by, created_at, kind
+    qr_code, notes, created_by, created_at, kind,
+    offer_discount_amount, applied_offers
   ) VALUES (
     v_order_id, v_tenant, v_branch, v_shift,
     NULLIF(p_order->>'customer_id', '')::uuid,
@@ -299,7 +328,8 @@ BEGIN
     v_tax_fraction, v_tax_amount, v_discount_amount,
     v_now, (p_order->>'delivery_date')::timestamptz,
     v_qr_code, p_order->>'notes',
-    v_staff, v_now, 'pos_sale'
+    v_staff, v_now, 'pos_sale',
+    COALESCE((v_doc->>'offerDiscountNet')::numeric, 0), public.app_offers_snapshot(v_offers, v_offres)
   )
   RETURNING tracking_token INTO v_tracking_token;
 
@@ -311,7 +341,7 @@ BEGIN
       fabric_id, quantity, selected_unit, consumed_meters, price,
       closure_type, closure_visibility, collar_type, cuff_type, pocket_type,
       chest_style, shoulder_style, cutting_type, collar_padding, additions, embroidery, measurements,
-      tax_type, line_net, line_tax, line_discount
+      tax_type, line_net, line_tax, line_discount, offer_discount, offer_id
     ) VALUES (
       v_tenant, v_order_id,
       (v_item->>'type')::order_item_type,
@@ -334,7 +364,9 @@ BEGIN
       v_doc->'lines'->((v_ord - 1)::int)->>'taxType',
       (v_doc->'lines'->((v_ord - 1)::int)->>'netAfter')::numeric,
       (v_doc->'lines'->((v_ord - 1)::int)->>'taxAfter')::numeric,
-      (v_doc->'lines'->((v_ord - 1)::int)->>'discount')::numeric
+      (v_doc->'lines'->((v_ord - 1)::int)->>'discount')::numeric,
+      COALESCE((v_offres->'lineDiscounts'->>((v_ord - 1)::int))::numeric, 0),
+      NULLIF(v_offres->'lineOfferIds'->>((v_ord - 1)::int), '')::uuid
     )
     RETURNING id INTO v_line_id;
     v_line_ids := v_line_ids || v_line_id;
@@ -344,7 +376,7 @@ BEGIN
     tenant_id, order_id, status, notes, updated_by_staff, updated_by_name, updated_at
   ) VALUES (
     v_tenant, v_order_id, (p_order->>'status')::order_status,
-    'إنشاء الطلب عبر نقطة البيع' || public.app_offline_note(), v_staff, COALESCE(v_staff_name, 'System'), v_now
+    'إنشاء الطلب عبر نقطة البيع' || COALESCE(' — ' || v_removed_note, '') || public.app_offline_note(), v_staff, COALESCE(v_staff_name, 'System'), v_now
   );
 
   INSERT INTO public.zatca_invoice_chain_state (tenant_id)
@@ -470,7 +502,8 @@ BEGIN
             'order_number', v_order_number, 'invoice_number', v_invoice_number_str,
             'subtotal', v_discounted_subtotal, 'discount_amount', v_discount_amount,
             'tax_amount', v_tax_amount, 'tax_rate', v_tax_fraction, 'total_amount', v_total_amount,
-            'paid_amount', v_paid_amount, 'qr_code', v_qr_code
+            'paid_amount', v_paid_amount, 'qr_code', v_qr_code,
+            'offer_discount', COALESCE((v_doc->>'offerDiscount')::numeric, 0), 'applied_offers', v_offres->'applied'
           ));
 
   RETURN jsonb_build_object(
@@ -478,6 +511,7 @@ BEGIN
     'order_number', v_order_number, 'invoice_number', v_invoice_number_str,
     'subtotal', v_discounted_subtotal, 'discount_amount', v_discount_amount,
     'tax_amount', v_tax_amount, 'tax_rate', v_tax_fraction, 'total_amount', v_total_amount,
-    'paid_amount', v_paid_amount, 'qr_code', v_qr_code
+    'paid_amount', v_paid_amount, 'qr_code', v_qr_code,
+    'offer_discount', COALESCE((v_doc->>'offerDiscount')::numeric, 0), 'applied_offers', v_offres->'applied'
   );
 END $function$;

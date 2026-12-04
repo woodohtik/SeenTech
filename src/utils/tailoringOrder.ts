@@ -32,12 +32,16 @@ export interface TailoringTotals {
   total: number;
   /** Stored on the order: 0 when tax is off or exempt. */
   taxRate: number;
+  /** seen-promotional-offers-task.md: the offers' share, as it shows (with tax when prices include it). */
+  offerDiscount: number;
 }
 
 export function computeTailoringTotals(
   items: ReadonlyArray<{ price?: unknown; quantity?: unknown }>,
   discountAmount: unknown,
-  tax: TailoringTax
+  tax: TailoringTax,
+  /** Each line's offer share, in the items' order (seen-promotional-offers-task.md). */
+  lineOffers?: ReadonlyArray<number>
 ): TailoringTotals {
   // seen-readiness-fixes-task.md P1.1: the one tax engine, the same rules as
   // create_tailoring_order: every line takes the shop's tailoring tax type,
@@ -45,7 +49,7 @@ export function computeTailoringTotals(
   const effectiveType = tax.enabled ? tax.taxType : 'exempt';
   const rate = effectiveType === 'exempt' ? 0 : tax.vatRatePercentage / 100;
   const doc = computeTaxDocument({
-    lines: items.map((item) => ({ price: Number(item.price) || 0, quantity: Number(item.quantity) || 0, taxType: effectiveType })),
+    lines: items.map((item, i) => ({ price: Number(item.price) || 0, quantity: Number(item.quantity) || 0, taxType: effectiveType, offerDiscount: lineOffers?.[i] || undefined })),
     rate,
     discountType: 'fixed',
     discountValue: Math.max(Number(discountAmount) || 0, 0),
@@ -57,6 +61,7 @@ export function computeTailoringTotals(
     vat: doc.tax,
     total: doc.total,
     taxRate: effectiveType === 'exempt' ? 0 : tax.vatRatePercentage,
+    offerDiscount: doc.offerDiscountGross ?? 0,
   };
 }
 

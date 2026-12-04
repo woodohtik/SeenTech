@@ -27,6 +27,7 @@ DECLARE
   v_total_sales     numeric;
   v_tax_amount      numeric;
   v_discount_amount numeric;
+  v_offer_discounts numeric;
   v_gross_sales     numeric;
   v_order_count     integer;
   v_items_sold      numeric;
@@ -114,6 +115,12 @@ BEGIN
      AND o.shift_id IS DISTINCT FROM p_shift_id;
 
   v_gross_sales := v_total_sales + v_discount_amount;
+  -- seen-promotional-offers-task.md, phase 8: the offers' discounts, apart
+  -- from the manual discount (each order in the same terms as its
+  -- discount_amount); gross sales are before both.
+  SELECT COALESCE(SUM(offer_discount_amount), 0) INTO v_offer_discounts
+    FROM public.orders WHERE shift_id = p_shift_id AND tenant_id = v_tenant AND status <> 'cancelled';
+  v_gross_sales := v_gross_sales + v_offer_discounts;
 
   SELECT COALESCE(SUM(oi.quantity), 0) INTO v_items_sold
     FROM public.order_items oi
@@ -167,6 +174,7 @@ BEGIN
     'totalSales', v_total_sales,
     'grossSales', v_gross_sales,
     'discounts', v_discount_amount,
+    'offerDiscounts', v_offer_discounts,
     'orderCount', v_order_count,
     'itemsSoldCount', v_items_sold,
     'productBreakdown', v_product_breakdown

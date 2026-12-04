@@ -5,7 +5,8 @@ import { dayMonthYear } from '../../lib/dateText';
 import { QRCodeSVG } from 'qrcode.react';
 import Barcode from 'react-barcode';
 import { inferLineTaxType } from '../../utils/lineTaxType';
-import { DEFAULT_THANK_YOU, allocateInvoiceLines, useInvoiceLayout, type InvoiceLayoutState } from '../../lib/invoiceLayout';
+import { DEFAULT_THANK_YOU, allocateInvoiceLines, totalsFromLines, useInvoiceLayout, type InvoiceLayoutState } from '../../lib/invoiceLayout';
+import { invoiceOfferRows, type InvoiceOffer } from '../../lib/offers/invoiceOffers';
 import { generateZatcaQR } from '../../services/zatcaService';
 import { calculateItemTax } from '../../utils/b2bHelper';
 import { computePaidRemaining } from '../../utils/cartTotals';
@@ -25,6 +26,8 @@ export interface InvoiceItem {
   measurements?: { label: string; value: string | number }[];
   /** The line's specs in the shop's own fields, on one line (seen-verticals-readiness-task.md Phase 3). */
   specs?: string;
+  /** This line's offer share, in its price's terms (seen-promotional-offers-task.md). */
+  offerDiscount?: number;
 }
 
 export interface SellerInfo {
@@ -69,6 +72,8 @@ export interface TaxInvoiceProps {
     remainingAmount?: number;
   };
   qrCodeBase64?: string;
+  /** The order's offers (applied_offers), printed in the totals (seen-promotional-offers-task.md). */
+  offers?: InvoiceOffer[];
   orderId?: string;
   onPrint?: () => void;
   hidePrintButton?: boolean;
@@ -94,6 +99,7 @@ export default function TaxInvoice({
   items,
   totals,
   qrCodeBase64,
+  offers,
   orderId,
   onPrint,
   hidePrintButton = false,
@@ -123,47 +129,16 @@ export default function TaxInvoice({
   // P6 (ZATCA-16): the shop's official details win; the layout only fills an
   // empty one, and chooses the contact numbers and the logo.
   const seller = { ...rawSeller, ...sellerForInvoice(rawSeller, layout.header), logoUrl: layout.header.logoUrl || rawSeller.logoUrl };
-  // If totals are not provided, compute them dynamically (assuming unitPrice is VAT-inclusive)
-  const computedTotals = totals || (() => {
-    let grandTotal = 0;
-    let vatAmount = 0;
-    let taxableAmount = 0;
-    let subtotal = 0;
-
-    // مراجعة-الفريق-التقني-الكامل-2026-10-19.md (بنية): calculateItemTax
-    // المشتركة بدل إعادة كتابة صيغة "شامل الضريبة" يدوياً.
-    //
-    // Was hardcoded 'inclusive' for every item regardless of how that
-    // product is actually configured (exclusive/exempt items exist too --
-    // see ProductFormFields.tsx) -- an exclusive-tax item printed here had
-    // a fake VAT portion carved out of a price that never included it,
-    // understating both the taxable amount and the real total.
-    items.forEach((item) => {
-      const { basePrice: itemTotalExc, taxAmount: itemVat, finalPrice: itemTotalInc } =
-        calculateItemTax(item.unitPrice, item.taxType || fallbackTaxType, vatRate, item.quantity);
-
-      grandTotal += itemTotalInc;
-      vatAmount += itemVat;
-      taxableAmount += itemTotalExc;
-      subtotal += itemTotalExc;
-    });
-
-    return {
-      subtotal,
-      discount: 0,
-      taxableAmount,
-      vatAmount,
-      grandTotal,
-    };
-  })();
+  const computedTotals = totals || totalsFromLines(items, fallbackTaxType, vatRate);
 
   // Task file phase 3: each line's share of the discount, VAT at the shop's
   // rate, the lines adding up to the invoice (as in the ZATCA XML).
   const allocated = allocateInvoiceLines(
-    items.map((item) => ({ unitPrice: item.unitPrice, quantity: item.quantity, taxType: item.taxType || fallbackTaxType })),
+    items.map((item) => ({ unitPrice: item.unitPrice, quantity: item.quantity, taxType: item.taxType || fallbackTaxType, offerDiscount: item.offerDiscount })),
     { subtotal: computedTotals.subtotal, discount: computedTotals.discount, vatAmount: computedTotals.vatAmount },
     vatRate,
   );
+  const offerRows = invoiceOfferRows(offers, allocated.reduce((s, l) => s + l.offerShare, 0));
 
   // Was entirely absent from this component -- a partially-paid B2B order
   // printed through TaxInvoice (unlike SimplifiedTaxInvoice, which already
@@ -446,6 +421,16 @@ export default function TaxInvoice({
               </span>
             </div>
 
+            {/* seen-promotional-offers-task.md: each offer, by name and licence, before VAT. */}
+            {offerRows.map((o, i) => (
+              <div key={i} className="p-4 border-b border-slate-100 flex justify-between items-center gap-2 text-xs font-bold text-slate-500 bg-red-50/10">
+                <div className="text-right leading-tight min-w-0">
+                  <span className="font-black text-red-700 break-words">عرض: {o.name}</span>
+                  <span className="block text-[9px] text-slate-500 font-sans">Offer{o.licenseNo ? ` · ترخيص ${o.licenseNo}` : ''}</span>
+                </div>
+                <span className="font-mono font-extrabold text-red-600 text-sm flex items-center gap-1">-{o.net.toFixed(2)} <CurrencySymbol className="h-[1.1em] w-auto inline-block" /></span>
+              </div>
+            ))}
             {computedTotals.discount > 0 && (
               <div className="p-4 border-b border-slate-100 flex justify-between items-center text-xs font-bold text-slate-500 bg-red-50/10">
                 <div className="text-right leading-tight">

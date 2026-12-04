@@ -48,7 +48,10 @@ export function buildPosInvoiceData(completedOrder: any, ctx: PosInvoiceContext)
       quantity: item.quantity,
       unitPrice: item.price,
       taxType: item.taxType,
+      offerDiscount: Number(item.offerDiscount) || undefined,
     })),
+    // seen-promotional-offers-task.md: the sale's offers, as the server applied them.
+    offers: completedOrder.offers || undefined,
     subtotal: completedOrder.subTotal,
     vatAmount: completedOrder.taxAmount,
     discountAmount: completedOrder.discountAmount,

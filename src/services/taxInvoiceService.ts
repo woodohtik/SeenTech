@@ -3,6 +3,7 @@ import { resolveTaxSettings } from '../utils/taxSettings';
 import { Tenant, TaxInvoice } from '../types';
 import { decodeInvoiceExtendedNotes } from '../utils/b2bHelper';
 import { decodeOrderRow } from '../utils/orderHistoryHelper';
+import { attachOfferShares, offersFromSnapshot } from '../lib/offers/invoiceOffers';
 
 /**
  * Keeps the order's original tax invoice (tax_invoices.paid_amount) in
@@ -57,7 +58,7 @@ export async function fetchTaxInvoiceForOrder(
   const [{ data: tenantData }, { data: invoiceRow }, { data: orderRow }] = await Promise.all([
     supabase.from('tenants').select('*').eq('id', tenantId).maybeSingle(),
     supabase.from('tax_invoices').select('*').eq('tenant_id', tenantId).eq('order_id', orderId).maybeSingle(),
-    supabase.from('orders').select('branch_id, tracking_token, notes').eq('id', orderId).maybeSingle(),
+    supabase.from('orders').select('branch_id, tracking_token, notes, applied_offers').eq('id', orderId).maybeSingle(),
   ]);
 
   if (!invoiceRow) return null;
@@ -113,7 +114,12 @@ export async function fetchTaxInvoiceForOrder(
   const { data: lineRows } = await supabase
     .from('order_items').select('attributes').eq('tenant_id', tenantId).eq('order_id', orderId).eq('type', 'custom')
     .order('created_at');
-  const orderOwnItems = attachLineAttributes(baseItems, lineRows || []);
+  // seen-promotional-offers-task.md: each line's offer share, from the order's own lines.
+  const offers = offersFromSnapshot(orderRow?.applied_offers);
+  const { data: offerLines } = offers.length
+    ? await supabase.from('order_items').select('name, garment_type, quantity, price, offer_discount').eq('tenant_id', tenantId).eq('order_id', orderId)
+    : { data: [] };
+  const orderOwnItems = attachOfferShares(attachLineAttributes(baseItems, lineRows || []), offerLines || []);
 
   const invoice = {
     id: invoiceRow.id,
@@ -138,6 +144,7 @@ export async function fetchTaxInvoiceForOrder(
     remainingAmount: Math.max(0, Number(invoiceRow.total_amount) - paidAmount),
     branchName,
     trackingToken: orderRow?.tracking_token || undefined,
+    offers,
   } as TaxInvoice;
 
   return { invoice, tenant };

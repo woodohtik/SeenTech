@@ -29,6 +29,12 @@ DECLARE
   v_rate        numeric;
   v_discount    numeric;
   v_doc         jsonb;
+  -- seen-promotional-offers-task.md, phase 4: the offers, from the order's snapshot.
+  v_snapshot    jsonb;
+  v_offers      jsonb;
+  v_offres      jsonb;
+  v_removed     text;
+  v_wholesale   boolean;
   v_total       numeric;
   v_measure     jsonb;
   v_item        jsonb;
@@ -150,11 +156,33 @@ BEGIN
     SELECT r.enabled, r.tax_type, r.rate_pct INTO v_tax_enabled, v_tax_type, v_rate_pct
       FROM public.tenant_tax_rules(v_tenant) r;
     v_rate := CASE WHEN v_tax_enabled AND v_tax_type <> 'exempt' THEN v_rate_pct / 100 ELSE 0 END;
+    -- Question 8: an edit works the offers out again from the order's own
+    -- snapshot (the rules as they were when it was made, even if an offer has
+    -- since changed or been deleted), on the new lines; less any the staff
+    -- removes now. An order with no snapshot (older, or from a quote) takes none.
+    SELECT coalesce(jsonb_agg(a->'rule' ORDER BY n), '[]'::jsonb) INTO v_snapshot
+      FROM jsonb_array_elements(CASE WHEN jsonb_typeof(v_order.applied_offers) = 'array' THEN v_order.applied_offers ELSE '[]'::jsonb END)
+           WITH ORDINALITY AS t(a, n)
+     WHERE jsonb_typeof(a->'rule') = 'object';
+    v_offers := public.app_offers_pick(v_snapshot, v_changes->'excluded_offers');
+    v_removed := public.app_offers_removed_note(v_snapshot, v_changes->'excluded_offers');
+    SELECT price_level IS NOT DISTINCT FROM 'wholesale' INTO v_wholesale
+      FROM public.customers WHERE id = v_order.customer_id AND tenant_id = v_tenant;
+    v_offres := public.app_offers_apply(v_offers,
+      (SELECT coalesce(jsonb_agg(jsonb_build_object(
+                'kind', CASE WHEN NULLIF(x->>'service_id', '') IS NOT NULL THEN 'service' ELSE 'tailoring' END,
+                'price', COALESCE(NULLIF(x->>'price', '')::numeric, 0),
+                'quantity', COALESCE(NULLIF(x->>'quantity', '')::numeric, 0),
+                'garmentType', x->>'garment_type', 'itemId', NULLIF(x->>'service_id', ''),
+                'wholesale', COALESCE(v_wholesale, false)) ORDER BY o), '[]'::jsonb)
+         FROM jsonb_array_elements(p_items) WITH ORDINALITY AS t(x, o)));
+
     v_doc := public.app_tax_document(
       (SELECT coalesce(jsonb_agg(jsonb_build_object(
                 'price', COALESCE(NULLIF(x->>'price', '')::numeric, 0),
                 'quantity', COALESCE(NULLIF(x->>'quantity', '')::numeric, 0),
-                'taxType', v_tax_type) ORDER BY o), '[]'::jsonb)
+                'taxType', v_tax_type,
+                'offerDiscount', v_offres->'lineDiscounts'->((o - 1)::int)) ORDER BY o), '[]'::jsonb)
          FROM jsonb_array_elements(p_items) WITH ORDINALITY AS t(x, o)),
       v_rate, 'fixed', COALESCE(v_discount, 0), public.app_max_discount_percent());
     v_total := (v_doc->>'total')::numeric;
@@ -177,14 +205,16 @@ BEGIN
       IF NULLIF(v_item->>'service_id', '') IS NOT NULL THEN
         INSERT INTO public.order_items (
           tenant_id, order_id, type, item_id, name, quantity, price, consumed_meters,
-          tax_type, line_net, line_tax, line_discount
+          tax_type, line_net, line_tax, line_discount, offer_discount, offer_id
         )
         SELECT v_tenant, p_order_id, 'ready_made', i.id, i.name,
                (v_item->>'quantity')::numeric, COALESCE(NULLIF(v_item->>'price', '')::numeric, 0), 0,
                v_doc->'lines'->(v_idx - 1)->>'taxType',
                (v_doc->'lines'->(v_idx - 1)->>'netAfter')::numeric,
                (v_doc->'lines'->(v_idx - 1)->>'taxAfter')::numeric,
-               (v_doc->'lines'->(v_idx - 1)->>'discount')::numeric
+               (v_doc->'lines'->(v_idx - 1)->>'discount')::numeric,
+               COALESCE((v_offres->'lineDiscounts'->>(v_idx - 1))::numeric, 0),
+               NULLIF(v_offres->'lineOfferIds'->>(v_idx - 1), '')::uuid
           FROM public.inventory_items i
          WHERE i.id = (v_item->>'service_id')::uuid AND i.tenant_id = v_tenant AND i.is_service;
         IF NOT FOUND THEN
@@ -199,7 +229,7 @@ BEGIN
         collar_type, cuff_type, pocket_type, chest_style, shoulder_style, cutting_type,
         collar_padding, closure_type, closure_visibility,
         additions, embroidery, attributes, measurements,
-        tax_type, line_net, line_tax, line_discount
+        tax_type, line_net, line_tax, line_discount, offer_discount, offer_id
       ) VALUES (
         v_tenant, p_order_id, 'custom', v_item->>'garment_type', v_item->>'garment_type',
         NULLIF(v_item->>'fabric', ''), v_fabric_id,
@@ -218,14 +248,21 @@ BEGIN
         v_doc->'lines'->(v_idx - 1)->>'taxType',
         (v_doc->'lines'->(v_idx - 1)->>'netAfter')::numeric,
         (v_doc->'lines'->(v_idx - 1)->>'taxAfter')::numeric,
-        (v_doc->'lines'->(v_idx - 1)->>'discount')::numeric
+        (v_doc->'lines'->(v_idx - 1)->>'discount')::numeric,
+        COALESCE((v_offres->'lineDiscounts'->>(v_idx - 1))::numeric, 0),
+        NULLIF(v_offres->'lineOfferIds'->>(v_idx - 1), '')::uuid
       );
     END LOOP;
 
     UPDATE public.orders
        SET total_amount = v_total, tax_amount = (v_doc->>'tax')::numeric,
-           discount_amount = (v_doc->>'discountGross')::numeric, tax_rate = v_rate
+           discount_amount = (v_doc->>'discountGross')::numeric, tax_rate = v_rate,
+           offer_discount_amount = COALESCE((v_doc->>'offerDiscountGross')::numeric, 0),
+           applied_offers = public.app_offers_snapshot(v_offers, v_offres)
      WHERE id = p_order_id;
+    IF v_removed IS NOT NULL THEN
+      v_notes := v_notes || v_removed;
+    END IF;
     v_notes := v_notes || ('الأصناف' || CASE WHEN v_total IS DISTINCT FROM v_order.total_amount
                              THEN ' — الإجمالي من ' || v_order.total_amount::text || ' إلى ' || v_total::text ELSE '' END);
   END IF;

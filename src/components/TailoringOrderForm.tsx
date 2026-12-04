@@ -35,6 +35,8 @@ import { legacyOrderStatusFor } from '../services/verticalService';
 import { lengthCategoryKeyList } from '../utils/itemUnits';
 import { useVerticalTerms } from '../hooks/useVerticalTerms';
 import { createTailoringOrder } from '../services/tailoringOrderService';
+import { useCartOffers } from '../hooks/useCartOffers'; import { orderOfferLines } from '../lib/offers/offersCart';
+import OffersSummary from './offers/OffersSummary';
 import { formatItemStock, type ContentUnit } from '../utils/fabricUomConverter';
 import { formatMeasurement, unitLabelKey } from '../utils/measurementUnits';
 import { measurementRows, measurementSetFor } from '../constants/measurementFields';
@@ -254,7 +256,9 @@ function TailoringOrderFormBody({
   const watchItems: any[] = watch('items' as any) || [];
   const watchCustomerId: string = watch('customerId' as any);
   const selectedCustomer = customers.find((c) => c.id === watchCustomerId);
-  const totals = computeTailoringTotals(watchItems, canDiscount ? watch('discountAmount' as any) : 0, tax);
+  // seen-promotional-offers-task.md, phase 7: the offers on these lines (the server works them out again).
+  const orderOffers = useCartOffers(tenantId, currentStaff?.branchId, orderOfferLines(watchItems, selectedCustomer as any));
+  const totals = computeTailoringTotals(watchItems, canDiscount ? watch('discountAmount' as any) : 0, tax, orderOffers.offers.lineDiscounts);
   const activeMeasurements = isEditingMeasurements ? tempMeasurements : selectedCustomer?.measurements;
   // Phase 2 item 3: the chosen customer's preferences fill the lines.
   const stylePrefill = useCustomerStylePrefill({
@@ -436,7 +440,8 @@ function TailoringOrderFormBody({
         statusKey,
         legacyStatus: legacyOrderStatusFor(statusKey, workflowStages),
         items,
-        totals: computeTailoringTotals(items, canDiscount ? data.discountAmount : 0, tax),
+        totals: computeTailoringTotals(items, canDiscount ? data.discountAmount : 0, tax, orderOffers.offers.lineDiscounts),
+        excludedOffers: orderOffers.excluded,
         paidAmount: Number(data.paidAmount || 0),
         discountAmount: canDiscount ? Number(data.discountAmount || 0) : 0,
         paymentMethod: data.paymentMethod || 'cash',
@@ -457,6 +462,7 @@ function TailoringOrderFormBody({
 
       savedRef.current = true;
       const queuedOffline = result.status === 'queued';
+      if (!queuedOffline && Math.abs(Number((result.order as any)?.offer_discount_amount ?? 0) - totals.offerDiscount) > 0.005) toastWarning(t('offers_ui.server_differs'));
       // The order's choices become the customer's preferences (best effort; not offline).
       if (!queuedOffline && selectedCustomer && items[0]) {
         void rememberCustomerStylePrefs(tenantId, selectedCustomer.id, items[0] as Record<string, unknown>).catch(() => undefined);
@@ -1008,7 +1014,8 @@ function TailoringOrderFormBody({
             {/* Money, notes, images */}
             <div className="grid grid-cols-1 main-720:grid-cols-2 gap-6">
               <div className="bg-brand text-white p-5 main-640:p-6 rounded-2xl space-y-4">
-                {(tax.enabled || totals.discount > 0) && (
+                <OffersSummary offers={orderOffers.offers} onToggle={orderOffers.toggle} tone="onBrand" />
+                {(tax.enabled || totals.discount > 0 || totals.offerDiscount > 0) && (
                   <div className="flex justify-between items-center text-sm border-b border-white/10 pb-2">
                     <span className="text-white/90 font-medium">{t('orders.subtotal')}</span>
                     <span className="font-bold"><PriceDisplay amount={totals.subtotal} /></span>

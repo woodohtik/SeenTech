@@ -1,0 +1,1117 @@
+[
+  {
+    "name": "3 thobes x 150, the third free",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 3
+      }
+    ],
+    "offers": [
+      {
+        "id": "o1",
+        "name": "فصّل ثوبين والثالث مجاناً",
+        "kind": "buy_x_get_y",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "buyQty": 2,
+        "getQty": 1,
+        "getPercent": 100
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o1",
+          "name": "فصّل ثوبين والثالث مجاناً",
+          "kind": "buy_x_get_y",
+          "amount": 150,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        150
+      ],
+      "lineOfferIds": [
+        "o1"
+      ],
+      "total": 150
+    }
+  },
+  {
+    "name": "200 + 150 + 150: the cheapest free, shared 60/45/45",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 200,
+        "quantity": 1
+      },
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 1
+      },
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 1
+      }
+    ],
+    "offers": [
+      {
+        "id": "o1",
+        "name": "فصّل ثوبين والثالث مجاناً",
+        "kind": "buy_x_get_y",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "buyQty": 2,
+        "getQty": 1,
+        "getPercent": 100
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o1",
+          "name": "فصّل ثوبين والثالث مجاناً",
+          "kind": "buy_x_get_y",
+          "amount": 150,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        60,
+        45,
+        45
+      ],
+      "lineOfferIds": [
+        "o1",
+        "o1",
+        "o1"
+      ],
+      "total": 150
+    }
+  },
+  {
+    "name": "4 x 150: the fourth at full price",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 4
+      }
+    ],
+    "offers": [
+      {
+        "id": "o1",
+        "name": "فصّل ثوبين والثالث مجاناً",
+        "kind": "buy_x_get_y",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "buyQty": 2,
+        "getQty": 1,
+        "getPercent": 100
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o1",
+          "name": "فصّل ثوبين والثالث مجاناً",
+          "kind": "buy_x_get_y",
+          "amount": 150,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        150
+      ],
+      "lineOfferIds": [
+        "o1"
+      ],
+      "total": 150
+    }
+  },
+  {
+    "name": "7 x 150: two free",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 7
+      }
+    ],
+    "offers": [
+      {
+        "id": "o1",
+        "name": "فصّل ثوبين والثالث مجاناً",
+        "kind": "buy_x_get_y",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "buyQty": 2,
+        "getQty": 1,
+        "getPercent": 100
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o1",
+          "name": "فصّل ثوبين والثالث مجاناً",
+          "kind": "buy_x_get_y",
+          "amount": 300,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        300
+      ],
+      "lineOfferIds": [
+        "o1"
+      ],
+      "total": 300
+    }
+  },
+  {
+    "name": "220 + 180 + 150 x 2: shared 60/49.09/40.91, the other 150 out",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 220,
+        "quantity": 1
+      },
+      {
+        "kind": "tailoring",
+        "price": 180,
+        "quantity": 1
+      },
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 2
+      }
+    ],
+    "offers": [
+      {
+        "id": "o1",
+        "name": "فصّل ثوبين والثالث مجاناً",
+        "kind": "buy_x_get_y",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "buyQty": 2,
+        "getQty": 1,
+        "getPercent": 100
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o1",
+          "name": "فصّل ثوبين والثالث مجاناً",
+          "kind": "buy_x_get_y",
+          "amount": 150,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        60,
+        49.09,
+        40.91
+      ],
+      "lineOfferIds": [
+        "o1",
+        "o1",
+        "o1"
+      ],
+      "total": 150
+    }
+  },
+  {
+    "name": "the second at half price",
+    "lines": [
+      {
+        "kind": "product",
+        "price": 100,
+        "quantity": 1
+      },
+      {
+        "kind": "product",
+        "price": 80,
+        "quantity": 1
+      }
+    ],
+    "offers": [
+      {
+        "id": "o2",
+        "name": "الثاني بنصف السعر",
+        "kind": "buy_x_get_y",
+        "scope": {
+          "kind": "products"
+        },
+        "buyQty": 1,
+        "getQty": 1,
+        "getPercent": 50
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o2",
+          "name": "الثاني بنصف السعر",
+          "kind": "buy_x_get_y",
+          "amount": 40,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        22.22,
+        17.78
+      ],
+      "lineOfferIds": [
+        "o2",
+        "o2"
+      ],
+      "total": 40
+    }
+  },
+  {
+    "name": "a ghutra free with 3 thobes (a reward scope)",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 200,
+        "quantity": 3
+      },
+      {
+        "kind": "product",
+        "price": 50,
+        "quantity": 1,
+        "categoryKey": "ghutra"
+      },
+      {
+        "kind": "product",
+        "price": 40,
+        "quantity": 1,
+        "categoryKey": "ghutra"
+      }
+    ],
+    "offers": [
+      {
+        "id": "o3",
+        "name": "غترة مجاناً مع 3 أثواب",
+        "kind": "buy_x_get_y",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "buyQty": 3,
+        "getQty": 1,
+        "getPercent": 100,
+        "rewardScope": {
+          "kind": "products",
+          "categoryKey": "ghutra"
+        }
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o3",
+          "name": "غترة مجاناً مع 3 أثواب",
+          "kind": "buy_x_get_y",
+          "amount": 40,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        37.5,
+        0,
+        2.5
+      ],
+      "lineOfferIds": [
+        "o3",
+        null,
+        "o3"
+      ],
+      "total": 40
+    }
+  },
+  {
+    "name": "quantity tiers: 4 pieces, 10%",
+    "lines": [
+      {
+        "kind": "product",
+        "price": 100,
+        "quantity": 2
+      },
+      {
+        "kind": "product",
+        "price": 50,
+        "quantity": 2
+      }
+    ],
+    "offers": [
+      {
+        "id": "o4",
+        "name": "خصم الكمية",
+        "kind": "quantity_tiers",
+        "scope": {
+          "kind": "all"
+        },
+        "tiers": [
+          {
+            "minQty": 3,
+            "percent": 10
+          },
+          {
+            "minQty": 5,
+            "percent": 15
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o4",
+          "name": "خصم الكمية",
+          "kind": "quantity_tiers",
+          "amount": 30,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        20,
+        10
+      ],
+      "lineOfferIds": [
+        "o4",
+        "o4"
+      ],
+      "total": 30
+    }
+  },
+  {
+    "name": "quantity tiers: 5 pieces, 15%",
+    "lines": [
+      {
+        "kind": "product",
+        "price": 100,
+        "quantity": 5
+      }
+    ],
+    "offers": [
+      {
+        "id": "o4",
+        "name": "خصم الكمية",
+        "kind": "quantity_tiers",
+        "scope": {
+          "kind": "all"
+        },
+        "tiers": [
+          {
+            "minQty": 3,
+            "percent": 10
+          },
+          {
+            "minQty": 5,
+            "percent": 15
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o4",
+          "name": "خصم الكمية",
+          "kind": "quantity_tiers",
+          "amount": 75,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        75
+      ],
+      "lineOfferIds": [
+        "o4"
+      ],
+      "total": 75
+    }
+  },
+  {
+    "name": "quantity tiers: below the first tier",
+    "lines": [
+      {
+        "kind": "product",
+        "price": 100,
+        "quantity": 2
+      }
+    ],
+    "offers": [
+      {
+        "id": "o4",
+        "name": "خصم الكمية",
+        "kind": "quantity_tiers",
+        "scope": {
+          "kind": "all"
+        },
+        "tiers": [
+          {
+            "minQty": 3,
+            "percent": 10
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "applied": [],
+      "lineDiscounts": [
+        0
+      ],
+      "lineOfferIds": [
+        null
+      ],
+      "total": 0
+    }
+  },
+  {
+    "name": "Eid sale 15% on fabrics, cloth by the metre",
+    "lines": [
+      {
+        "kind": "product",
+        "price": 37.4,
+        "quantity": 2.5,
+        "categoryKey": "fabric"
+      },
+      {
+        "kind": "product",
+        "price": 60,
+        "quantity": 1,
+        "categoryKey": "other"
+      }
+    ],
+    "offers": [
+      {
+        "id": "o5",
+        "name": "تخفيضات العيد",
+        "kind": "scope_discount",
+        "scope": {
+          "kind": "products",
+          "categoryKey": "fabric"
+        },
+        "mode": "percent",
+        "value": 15,
+        "licenseNo": "EID-1447"
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o5",
+          "name": "تخفيضات العيد",
+          "kind": "scope_discount",
+          "amount": 14.03,
+          "licenseNo": "EID-1447"
+        }
+      ],
+      "lineDiscounts": [
+        14.03,
+        0
+      ],
+      "lineOfferIds": [
+        "o5",
+        null
+      ],
+      "total": 14.03
+    }
+  },
+  {
+    "name": "20 off each thobe",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 3
+      }
+    ],
+    "offers": [
+      {
+        "id": "o6",
+        "name": "20 أقل على كل ثوب",
+        "kind": "scope_discount",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "mode": "amount",
+        "value": 20
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o6",
+          "name": "20 أقل على كل ثوب",
+          "kind": "scope_discount",
+          "amount": 60,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        60
+      ],
+      "lineOfferIds": [
+        "o6"
+      ],
+      "total": 60
+    }
+  },
+  {
+    "name": "3 thobes for 400 (bundle), the dearest three",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 3
+      },
+      {
+        "kind": "tailoring",
+        "price": 160,
+        "quantity": 1
+      }
+    ],
+    "offers": [
+      {
+        "id": "o7",
+        "name": "3 أثواب بـ 400",
+        "kind": "bundle_price",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "bundleQty": 3,
+        "bundlePrice": 400
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o7",
+          "name": "3 أثواب بـ 400",
+          "kind": "bundle_price",
+          "amount": 60,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        39.14,
+        20.86
+      ],
+      "lineOfferIds": [
+        "o7",
+        "o7"
+      ],
+      "total": 60
+    }
+  },
+  {
+    "name": "a bundle that is not cheaper does nothing",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 3
+      }
+    ],
+    "offers": [
+      {
+        "id": "o7",
+        "name": "3 أثواب بـ 500",
+        "kind": "bundle_price",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "bundleQty": 3,
+        "bundlePrice": 500
+      }
+    ],
+    "expected": {
+      "applied": [],
+      "lineDiscounts": [
+        0
+      ],
+      "lineOfferIds": [
+        null
+      ],
+      "total": 0
+    }
+  },
+  {
+    "name": "order of 1000 or more: 100 off",
+    "lines": [
+      {
+        "kind": "product",
+        "price": 600,
+        "quantity": 1
+      },
+      {
+        "kind": "product",
+        "price": 500,
+        "quantity": 1
+      }
+    ],
+    "offers": [
+      {
+        "id": "o8",
+        "name": "اطلب بـ 1000 وخذ 100",
+        "kind": "order_threshold",
+        "scope": {
+          "kind": "all"
+        },
+        "minAmount": 1000,
+        "mode": "amount",
+        "value": 100
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o8",
+          "name": "اطلب بـ 1000 وخذ 100",
+          "kind": "order_threshold",
+          "amount": 100,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        54.55,
+        45.45
+      ],
+      "lineOfferIds": [
+        "o8",
+        "o8"
+      ],
+      "total": 100
+    }
+  },
+  {
+    "name": "order threshold not reached",
+    "lines": [
+      {
+        "kind": "product",
+        "price": 600,
+        "quantity": 1
+      }
+    ],
+    "offers": [
+      {
+        "id": "o8",
+        "name": "اطلب بـ 1000 وخذ 100",
+        "kind": "order_threshold",
+        "scope": {
+          "kind": "all"
+        },
+        "minAmount": 1000,
+        "mode": "amount",
+        "value": 100
+      }
+    ],
+    "expected": {
+      "applied": [],
+      "lineDiscounts": [
+        0
+      ],
+      "lineOfferIds": [
+        null
+      ],
+      "total": 0
+    }
+  },
+  {
+    "name": "order threshold after another offer (it comes last, on the amounts after)",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 3
+      },
+      {
+        "kind": "product",
+        "price": 300,
+        "quantity": 1
+      }
+    ],
+    "offers": [
+      {
+        "id": "o8",
+        "name": "اطلب بـ 500 وخذ 10%",
+        "kind": "order_threshold",
+        "scope": {
+          "kind": "all"
+        },
+        "minAmount": 500,
+        "mode": "percent",
+        "value": 10
+      },
+      {
+        "id": "o1",
+        "name": "فصّل ثوبين والثالث مجاناً",
+        "kind": "buy_x_get_y",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "buyQty": 2,
+        "getQty": 1,
+        "getPercent": 100
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o1",
+          "name": "فصّل ثوبين والثالث مجاناً",
+          "kind": "buy_x_get_y",
+          "amount": 150,
+          "licenseNo": null
+        },
+        {
+          "id": "o8",
+          "name": "اطلب بـ 500 وخذ 10%",
+          "kind": "order_threshold",
+          "amount": 60,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        180,
+        30
+      ],
+      "lineOfferIds": [
+        "o1",
+        "o8"
+      ],
+      "total": 210
+    }
+  },
+  {
+    "name": "two offers on the same pieces: the first in the list wins",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 3
+      }
+    ],
+    "offers": [
+      {
+        "id": "o9",
+        "name": "تخفيض 10%",
+        "kind": "scope_discount",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "mode": "percent",
+        "value": 10
+      },
+      {
+        "id": "o1",
+        "name": "فصّل ثوبين والثالث مجاناً",
+        "kind": "buy_x_get_y",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "buyQty": 2,
+        "getQty": 1,
+        "getPercent": 100
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o9",
+          "name": "تخفيض 10%",
+          "kind": "scope_discount",
+          "amount": 45,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        45
+      ],
+      "lineOfferIds": [
+        "o9"
+      ],
+      "total": 45
+    }
+  },
+  {
+    "name": "the same two, the other order",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 3
+      }
+    ],
+    "offers": [
+      {
+        "id": "o1",
+        "name": "فصّل ثوبين والثالث مجاناً",
+        "kind": "buy_x_get_y",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "buyQty": 2,
+        "getQty": 1,
+        "getPercent": 100
+      },
+      {
+        "id": "o9",
+        "name": "تخفيض 10%",
+        "kind": "scope_discount",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "mode": "percent",
+        "value": 10
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o1",
+          "name": "فصّل ثوبين والثالث مجاناً",
+          "kind": "buy_x_get_y",
+          "amount": 150,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        150
+      ],
+      "lineOfferIds": [
+        "o1"
+      ],
+      "total": 150
+    }
+  },
+  {
+    "name": "most once per invoice",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 6
+      }
+    ],
+    "offers": [
+      {
+        "id": "o1",
+        "name": "فصّل ثوبين والثالث مجاناً",
+        "kind": "buy_x_get_y",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "buyQty": 2,
+        "getQty": 1,
+        "getPercent": 100,
+        "maxUses": 1
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o1",
+          "name": "فصّل ثوبين والثالث مجاناً",
+          "kind": "buy_x_get_y",
+          "amount": 150,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        150
+      ],
+      "lineOfferIds": [
+        "o1"
+      ],
+      "total": 150
+    }
+  },
+  {
+    "name": "a line by the metre does not count as pieces",
+    "lines": [
+      {
+        "kind": "product",
+        "price": 37.4,
+        "quantity": 2.5
+      },
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 2
+      }
+    ],
+    "offers": [
+      {
+        "id": "o1",
+        "name": "فصّل ثوبين والثالث مجاناً",
+        "kind": "buy_x_get_y",
+        "scope": {
+          "kind": "all"
+        },
+        "buyQty": 2,
+        "getQty": 1,
+        "getPercent": 100
+      }
+    ],
+    "expected": {
+      "applied": [],
+      "lineDiscounts": [
+        0,
+        0
+      ],
+      "lineOfferIds": [
+        null,
+        null
+      ],
+      "total": 0
+    }
+  },
+  {
+    "name": "abayas written differently all count; the thobe does not",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 300,
+        "quantity": 1,
+        "garmentType": "عبايه"
+      },
+      {
+        "kind": "tailoring",
+        "price": 250,
+        "quantity": 1,
+        "garmentType": "عباية "
+      },
+      {
+        "kind": "tailoring",
+        "price": 200,
+        "quantity": 1,
+        "garmentType": "عَبَاية"
+      },
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 1,
+        "garmentType": "ثوب"
+      }
+    ],
+    "offers": [
+      {
+        "id": "o10",
+        "name": "فصّلي عبايتين والثالثة مجاناً",
+        "kind": "buy_x_get_y",
+        "scope": {
+          "kind": "tailoring",
+          "garmentType": "عباية"
+        },
+        "buyQty": 2,
+        "getQty": 1,
+        "getPercent": 100
+      }
+    ],
+    "expected": {
+      "applied": [
+        {
+          "id": "o10",
+          "name": "فصّلي عبايتين والثالثة مجاناً",
+          "kind": "buy_x_get_y",
+          "amount": 200,
+          "licenseNo": null
+        }
+      ],
+      "lineDiscounts": [
+        80,
+        66.67,
+        53.33,
+        0
+      ],
+      "lineOfferIds": [
+        "o10",
+        "o10",
+        "o10",
+        null
+      ],
+      "total": 200
+    }
+  },
+  {
+    "name": "protection: an offer that would bring a line to zero does not apply",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 1
+      }
+    ],
+    "offers": [
+      {
+        "id": "o11",
+        "name": "150 أقل على كل ثوب",
+        "kind": "scope_discount",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "mode": "amount",
+        "value": 150
+      }
+    ],
+    "expected": {
+      "applied": [],
+      "lineDiscounts": [
+        0
+      ],
+      "lineOfferIds": [
+        null
+      ],
+      "total": 0
+    }
+  },
+  {
+    "name": "a wholesale line takes no offer",
+    "lines": [
+      {
+        "kind": "tailoring",
+        "price": 150,
+        "quantity": 3,
+        "wholesale": true
+      }
+    ],
+    "offers": [
+      {
+        "id": "o1",
+        "name": "فصّل ثوبين والثالث مجاناً",
+        "kind": "buy_x_get_y",
+        "scope": {
+          "kind": "tailoring"
+        },
+        "buyQty": 2,
+        "getQty": 1,
+        "getPercent": 100
+      }
+    ],
+    "expected": {
+      "applied": [],
+      "lineDiscounts": [
+        0
+      ],
+      "lineOfferIds": [
+        null
+      ],
+      "total": 0
+    }
+  }
+]

@@ -1,6 +1,6 @@
 "use client";
 import { OrderPeople } from './orders/OrderPeople';
-import { MaterialsNeed } from './orders/MaterialsNeed';
+import { MaterialsNeed } from './orders/MaterialsNeed'; import OrderOffersRows from './offers/OrderOffersRows';
 import { repeatOrderLines } from '../utils/repeatOrder';
 import { PartialDeliveries } from './orders/PartialDeliveries';
 import { DesignApproval } from './orders/DesignApproval';
@@ -1529,7 +1529,6 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             {vertical === 'furniture' && (
               <DeliveryReceipt order={order as any} tenantId={tenantId} shopName={tenant?.name || ''} canSign={canEdit || hasPermission('orders.update_status')} />
             )}
-
             {/* Payment Status Card */}
             <section className={cn(
               "p-6 rounded-3xl border-2 transition-all",
@@ -1544,6 +1543,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                 )}
               </div>
               <div className="space-y-2">
+                <OrderOffersRows applied={(order as any).applied_offers} money={money} />
                 <div className="flex justify-between text-sm">
                   <span className="text-content-muted">{t('common.total')}:</span>
                   <span className="font-bold text-content">{money(order.totalAmount)}</span>

@@ -731,11 +731,11 @@ export default function Reports({ tenantId }: { tenantId: string }) {
           taxes: acc.taxes + t.taxes,
           totalSales: acc.totalSales + t.totalSales,
           grossSales: acc.grossSales + (t.grossSales || t.totalSales),
-          discounts: acc.discounts + (t.discounts || 0), orderCollections: acc.orderCollections + (t.orderCollections || 0)
+          discounts: acc.discounts + (t.discounts || 0), orderCollections: acc.orderCollections + (t.orderCollections || 0), offerDiscounts: acc.offerDiscounts + (t.offerDiscounts || 0)
         };
       }, {
         cash: 0, card: 0, bank_transfer: 0, credit: 0, cashReturns: 0, totalReturns: 0,
-        returnCount: 0, expenses: 0, taxes: 0, totalSales: 0, grossSales: 0, discounts: 0, orderCollections: 0
+        returnCount: 0, expenses: 0, taxes: 0, totalSales: 0, grossSales: 0, discounts: 0, orderCollections: 0, offerDiscounts: 0
       });
 
       const startTimes = shifts.map(s => new Date(s.start_time).getTime());

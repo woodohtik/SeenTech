@@ -1,0 +1,303 @@
+[
+  {
+    "name": "3 thobes x 150 with VAT, the third free: 300 = 260.87 + 39.13",
+    "input": {
+      "lines": [
+        {
+          "price": 150,
+          "quantity": 3,
+          "taxType": "inclusive",
+          "offerDiscount": 150
+        }
+      ],
+      "rate": 0.15
+    },
+    "expected": {
+      "lines": [
+        {
+          "taxType": "inclusive",
+          "net": 260.87,
+          "tax": 39.13,
+          "gross": 300,
+          "discount": 0,
+          "netAfter": 260.87,
+          "taxAfter": 39.13,
+          "grossAfter": 300,
+          "offerDiscount": 150
+        }
+      ],
+      "netBefore": 260.87,
+      "grossBefore": 300,
+      "discountGross": 0,
+      "discountNet": 0,
+      "subtotal": 260.87,
+      "tax": 39.13,
+      "total": 300,
+      "offerDiscount": 150,
+      "grossBeforeOffers": 450,
+      "offerDiscountGross": 150,
+      "netBeforeOffers": 391.3,
+      "offerDiscountNet": 130.43
+    }
+  },
+  {
+    "name": "3 thobes x 150 before VAT, the third free: 300 + 45 = 345",
+    "input": {
+      "lines": [
+        {
+          "price": 150,
+          "quantity": 3,
+          "taxType": "exclusive",
+          "offerDiscount": 150
+        }
+      ],
+      "rate": 0.15
+    },
+    "expected": {
+      "lines": [
+        {
+          "taxType": "exclusive",
+          "net": 300,
+          "tax": 45,
+          "gross": 345,
+          "discount": 0,
+          "netAfter": 300,
+          "taxAfter": 45,
+          "grossAfter": 345,
+          "offerDiscount": 150
+        }
+      ],
+      "netBefore": 300,
+      "grossBefore": 345,
+      "discountGross": 0,
+      "discountNet": 0,
+      "subtotal": 300,
+      "tax": 45,
+      "total": 345,
+      "offerDiscount": 150,
+      "grossBeforeOffers": 517.5,
+      "offerDiscountGross": 172.5,
+      "netBeforeOffers": 450,
+      "offerDiscountNet": 150
+    }
+  },
+  {
+    "name": "3 thobes x 150 exempt, the third free",
+    "input": {
+      "lines": [
+        {
+          "price": 150,
+          "quantity": 3,
+          "taxType": "exempt",
+          "offerDiscount": 150
+        }
+      ],
+      "rate": 0.15
+    },
+    "expected": {
+      "lines": [
+        {
+          "taxType": "exempt",
+          "net": 300,
+          "tax": 0,
+          "gross": 300,
+          "discount": 0,
+          "netAfter": 300,
+          "taxAfter": 0,
+          "grossAfter": 300,
+          "offerDiscount": 150
+        }
+      ],
+      "netBefore": 300,
+      "grossBefore": 300,
+      "discountGross": 0,
+      "discountNet": 0,
+      "subtotal": 300,
+      "tax": 0,
+      "total": 300,
+      "offerDiscount": 150,
+      "grossBeforeOffers": 450,
+      "offerDiscountGross": 150,
+      "netBeforeOffers": 450,
+      "offerDiscountNet": 150
+    }
+  },
+  {
+    "name": "200 + 150 + 150 with VAT, the offer then a manual 20 off what is left",
+    "input": {
+      "lines": [
+        {
+          "price": 200,
+          "quantity": 1,
+          "taxType": "inclusive",
+          "offerDiscount": 60
+        },
+        {
+          "price": 150,
+          "quantity": 1,
+          "taxType": "inclusive",
+          "offerDiscount": 45
+        },
+        {
+          "price": 150,
+          "quantity": 1,
+          "taxType": "inclusive",
+          "offerDiscount": 45
+        }
+      ],
+      "rate": 0.15,
+      "discountType": "fixed",
+      "discountValue": 20
+    },
+    "expected": {
+      "lines": [
+        {
+          "taxType": "inclusive",
+          "net": 121.74,
+          "tax": 18.26,
+          "gross": 140,
+          "discount": 8,
+          "netAfter": 114.78,
+          "taxAfter": 17.22,
+          "grossAfter": 132,
+          "offerDiscount": 60
+        },
+        {
+          "taxType": "inclusive",
+          "net": 91.3,
+          "tax": 13.7,
+          "gross": 105,
+          "discount": 6,
+          "netAfter": 86.09,
+          "taxAfter": 12.91,
+          "grossAfter": 99,
+          "offerDiscount": 45
+        },
+        {
+          "taxType": "inclusive",
+          "net": 91.3,
+          "tax": 13.7,
+          "gross": 105,
+          "discount": 6,
+          "netAfter": 86.09,
+          "taxAfter": 12.91,
+          "grossAfter": 99,
+          "offerDiscount": 45
+        }
+      ],
+      "netBefore": 304.34,
+      "grossBefore": 350,
+      "discountGross": 20,
+      "discountNet": 17.38,
+      "subtotal": 286.96,
+      "tax": 43.04,
+      "total": 330,
+      "offerDiscount": 150,
+      "grossBeforeOffers": 500,
+      "offerDiscountGross": 150,
+      "netBeforeOffers": 434.77,
+      "offerDiscountNet": 130.43
+    }
+  },
+  {
+    "name": "the offer is not in the role cap: 30% asked, capped at 10% of 300",
+    "input": {
+      "lines": [
+        {
+          "price": 150,
+          "quantity": 3,
+          "taxType": "inclusive",
+          "offerDiscount": 150
+        }
+      ],
+      "rate": 0.15,
+      "discountType": "percent",
+      "discountValue": 30,
+      "maxDiscountPercent": 10
+    },
+    "expected": {
+      "lines": [
+        {
+          "taxType": "inclusive",
+          "net": 260.87,
+          "tax": 39.13,
+          "gross": 300,
+          "discount": 30,
+          "netAfter": 234.78,
+          "taxAfter": 35.22,
+          "grossAfter": 270,
+          "offerDiscount": 150
+        }
+      ],
+      "netBefore": 260.87,
+      "grossBefore": 300,
+      "discountGross": 30,
+      "discountNet": 26.09,
+      "subtotal": 234.78,
+      "tax": 35.22,
+      "total": 270,
+      "offerDiscount": 150,
+      "grossBeforeOffers": 450,
+      "offerDiscountGross": 150,
+      "netBeforeOffers": 391.3,
+      "offerDiscountNet": 130.43
+    }
+  },
+  {
+    "name": "a line with an offer and a line without (mixed types)",
+    "input": {
+      "lines": [
+        {
+          "price": 100,
+          "quantity": 2,
+          "taxType": "exclusive",
+          "offerDiscount": 20
+        },
+        {
+          "price": 57.5,
+          "quantity": 1,
+          "taxType": "inclusive"
+        }
+      ],
+      "rate": 0.15
+    },
+    "expected": {
+      "lines": [
+        {
+          "taxType": "exclusive",
+          "net": 180,
+          "tax": 27,
+          "gross": 207,
+          "discount": 0,
+          "netAfter": 180,
+          "taxAfter": 27,
+          "grossAfter": 207,
+          "offerDiscount": 20
+        },
+        {
+          "taxType": "inclusive",
+          "net": 50,
+          "tax": 7.5,
+          "gross": 57.5,
+          "discount": 0,
+          "netAfter": 50,
+          "taxAfter": 7.5,
+          "grossAfter": 57.5,
+          "offerDiscount": 0
+        }
+      ],
+      "netBefore": 230,
+      "grossBefore": 264.5,
+      "discountGross": 0,
+      "discountNet": 0,
+      "subtotal": 230,
+      "tax": 34.5,
+      "total": 264.5,
+      "offerDiscount": 20,
+      "grossBeforeOffers": 287.5,
+      "offerDiscountGross": 23,
+      "netBeforeOffers": 250,
+      "offerDiscountNet": 20
+    }
+  }
+]

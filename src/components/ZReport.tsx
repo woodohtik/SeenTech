@@ -45,19 +45,8 @@ export default function ZReport({ data, onClose }: ZReportProps) {
   const [recipientPhone, setRecipientPhone] = useState(localStorage.getItem('last_zreport_whatsapp_phone') || '');
 
   const totals = data.totals || {
-    cash: 0,
-    card: 0,
-    bank_transfer: 0,
-    credit: 0,
-    cashReturns: 0,
-    totalReturns: 0,
-    returnCount: 0,
-    expenses: 0,
-    totalDeposits: 0,
-    taxes: 0,
-    totalSales: 0,
-    grossSales: 0,
-    discounts: 0
+    cash: 0, card: 0, bank_transfer: 0, credit: 0, cashReturns: 0, totalReturns: 0, returnCount: 0,
+    expenses: 0, totalDeposits: 0, taxes: 0, totalSales: 0, grossSales: 0, discounts: 0
   };
 
   const figures = zReportFigures(totals);
@@ -151,6 +140,7 @@ export default function ZReport({ data, onClose }: ZReportProps) {
       [t('z_report.sales_summary')],
       [t('z_report.gross_sales'), totals.grossSales || totals.totalSales],
       [t('z_report.excel_discounts'), totals.discounts || 0],
+      ...(totals.offerDiscounts ? [[t('z_report.offer_discounts'), totals.offerDiscounts]] : []),
       [t('z_report.returns_line'), totals.totalReturns || 0],
       [t('z_report.net_sales'), figures.netSales],
       ...(figures.orderCollections ? [[t('z_report.order_collections'), figures.orderCollections]] : []),
@@ -285,9 +275,16 @@ export default function ZReport({ data, onClose }: ZReportProps) {
               <span><PriceDisplay amount={totals.grossSales || totals.totalSales} /></span>
             </div>
             <div className="flex justify-between items-center text-xs sm:text-sm text-content font-bold">
-              <span>{t('z_report.total_discounts', 'إجمالي الخصومات')}</span>
+              <span>{totals.offerDiscounts ? t('z_report.manual_discounts') : t('z_report.total_discounts', 'إجمالي الخصومات')}</span>
               <SignedAmount amount={totals.discounts || 0} sign="-" />
             </div>
+            {/* seen-promotional-offers-task.md: the offers' discounts, apart from the manual ones. */}
+            {!!totals.offerDiscounts && (
+              <div className="flex justify-between items-center text-xs sm:text-sm text-content font-bold">
+                <span>{t('z_report.offer_discounts')}</span>
+                <SignedAmount amount={totals.offerDiscounts} sign="-" />
+              </div>
+            )}
             <div className="flex justify-between items-center text-xs sm:text-sm text-content font-bold">
               <span>{t('z_report.returns_line')}</span>
               <SignedAmount amount={totals.totalReturns || 0} sign="-" />

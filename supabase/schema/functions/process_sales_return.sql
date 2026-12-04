@@ -50,6 +50,13 @@ DECLARE
   v_refund_gross        numeric;
   v_note_value          numeric;
   v_credited            numeric := 0;
+  -- seen-promotional-offers-task.md, phase 5.
+  v_order_has_offers    boolean;
+  v_line_net            numeric;
+  v_line_tax            numeric;
+  v_line_refund_tax     numeric;
+  v_lines_exvat         numeric := 0;
+  v_lines_tax           numeric := 0;
 BEGIN
   IF p_operation_id IS NULL THEN
     RAISE EXCEPTION 'operation_id مطلوب لمنع تكرار المرتجع' USING ERRCODE = '22023';
@@ -90,8 +97,8 @@ BEGIN
     RAISE EXCEPTION 'الوردية المحدَّدة غير مفتوحة أو لا تخصّك' USING ERRCODE = '22023';
   END IF;
 
-  SELECT branch_id, tax_rate, discount_amount, total_amount, paid_amount
-    INTO v_order_branch, v_order_tax_rate, v_order_discount, v_order_total, v_order_paid
+  SELECT branch_id, tax_rate, discount_amount, total_amount, paid_amount, COALESCE(offer_discount_amount, 0) > 0
+    INTO v_order_branch, v_order_tax_rate, v_order_discount, v_order_total, v_order_paid, v_order_has_offers
     FROM public.orders
    WHERE id = p_order_id AND tenant_id = v_tenant
    FOR UPDATE;
@@ -124,8 +131,8 @@ BEGIN
       RAISE EXCEPTION 'كمية الإرجاع يجب أن تكون أكبر من صفر' USING ERRCODE = '22023';
     END IF;
 
-    SELECT type, item_id, variant_id, price, quantity, name
-      INTO v_line_type, v_line_item_id, v_line_variant_id, v_line_price, v_sold_qty, v_line_name
+    SELECT type, item_id, variant_id, price, quantity, name, line_net, line_tax
+      INTO v_line_type, v_line_item_id, v_line_variant_id, v_line_price, v_sold_qty, v_line_name, v_line_net, v_line_tax
       FROM public.order_items
      WHERE id = v_order_item_id AND order_id = p_order_id AND tenant_id = v_tenant;
     IF NOT FOUND THEN
@@ -143,14 +150,36 @@ BEGIN
     END IF;
 
     v_subtotal_returned := v_subtotal_returned + ROUND(v_line_price * v_requested_qty, 2);
+    -- seen-promotional-offers-task.md, phase 5: a sale with offers refunds what
+    -- each piece cost after them -- its line's stored total (net + VAT), by
+    -- quantity; the VAT share the same way, and the net the difference.
+    -- Worked as (returned so far + now) less (returned so far), so all the
+    -- returns of a line add up to the line exactly, never a halala more, and
+    -- equal pieces refund equal amounts (2 x 105, not 105.01 + 104.99).
+    IF v_order_has_offers THEN
+      IF v_line_net IS NULL OR v_line_tax IS NULL OR v_sold_qty <= 0 THEN
+        RAISE EXCEPTION 'أرقام سطر الطلب غير مكتملة -- لا يمكن حساب المرتجع' USING ERRCODE = '22023';
+      END IF;
+      v_line_refund_tax := ROUND(v_line_tax * (v_already_returned + v_requested_qty) / v_sold_qty, 2) - ROUND(v_line_tax * v_already_returned / v_sold_qty, 2);
+      v_lines_tax := v_lines_tax + v_line_refund_tax;
+      v_lines_exvat := v_lines_exvat
+        + ROUND((v_line_net + v_line_tax) * (v_already_returned + v_requested_qty) / v_sold_qty, 2)
+        - ROUND((v_line_net + v_line_tax) * v_already_returned / v_sold_qty, 2) - v_line_refund_tax;
+    END IF;
     v_lines_resolved := v_lines_resolved || jsonb_build_object(
       'order_item_id', v_order_item_id, 'type', v_line_type, 'item_id', v_line_item_id,
       'variant_id', v_line_variant_id, 'price', v_line_price, 'quantity', v_requested_qty, 'name', v_line_name
     );
   END LOOP;
 
-  v_refund_exvat := ROUND(v_subtotal_returned * v_discount_ratio, 2);
-  v_refund_tax := ROUND(v_refund_exvat * v_order_tax_rate, 2);
+  IF v_order_has_offers THEN
+    v_refund_exvat := v_lines_exvat;
+    v_refund_tax := v_lines_tax;
+  ELSE
+    -- A sale with no offer: the order's one discount ratio, as before.
+    v_refund_exvat := ROUND(v_subtotal_returned * v_discount_ratio, 2);
+    v_refund_tax := ROUND(v_refund_exvat * v_order_tax_rate, 2);
+  END IF;
   v_refund_gross := v_refund_exvat + v_refund_tax;
 
   SELECT COALESCE(SUM(refunded_amount), 0) INTO v_already_refunded

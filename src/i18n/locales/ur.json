@@ -5499,7 +5499,8 @@
       "tax": "ٹیکس کی ترتیبات",
       "whatsapp": "واٹس ایپ انٹیگریشن",
       "zatca": "زکوٰۃ اینڈ ٹیکس (ZATCA) انٹیگریشن",
-      "measurements": "ناپ کے سانچے"
+      "measurements": "ناپ کے سانچے",
+      "offers": "پروموشنل آفرز"
     },
     "tax": {
       "calculation_method": "مخصوص اشیاء کے ٹیکس کا حساب لگانے کا طریقہ",
@@ -5695,6 +5696,107 @@
       "error_name_required": "اختیار کا عربی نام لکھیں۔",
       "error_limit": "حد پوری ہو گئی: ہر گروپ میں {{count}} اختیارات۔",
       "error_enum_group": "یہ گروپ دکان کے اختیارات قبول نہیں کرتا۔"
+    },
+    "offers": {
+      "title": "پروموشنل آفرز",
+      "description": "آفرز آرڈر اور کاؤنٹر پر خود لگتی ہیں۔ فہرست کی ترتیب ترجیح ہے: ایک پیس پر صرف ایک آفر، اوپر والی پہلے۔",
+      "new": "نئی آفر",
+      "new_title": "نئی آفر",
+      "edit_title": "آفر میں تبدیلی",
+      "pick_template": "شروع کرنے کے لیے ایک نمونہ چنیں، پھر اس کی قیمتیں بدلیں۔",
+      "read_only": "آپ صرف آفرز دیکھ سکتے ہیں۔ تبدیلی کے لیے سیٹنگز کی اجازت چاہیے۔",
+      "empty": "ابھی کوئی آفر نہیں۔ «نئی آفر» سے شروع کریں اور نمونہ چنیں۔",
+      "save_failed": "آفر محفوظ نہیں ہوئی۔ قیمتیں دیکھ کر دوبارہ کوشش کریں۔",
+      "confirm_delete": "حذف کی تصدیق",
+      "move_up": "ترجیح بڑھائیں",
+      "move_down": "ترجیح کم کریں",
+      "pause": "آفر روکیں",
+      "resume": "آفر چالو کریں",
+      "open_ended": "ختم ہونے کی تاریخ نہیں",
+      "used_one": "ایک بار استعمال، {{total}} کی رعایت",
+      "used_other": "{{count}} بار استعمال، {{total}} کی رعایت",
+      "status": {
+        "active": "فعال",
+        "scheduled": "طے شدہ",
+        "ended": "ختم",
+        "paused": "رکی ہوئی"
+      },
+      "describe": {
+        "buy_x_get_y_free": "{{buy}} خریدیں، {{get}} مفت",
+        "buy_x_get_y_percent": "{{buy}} خریدیں، {{get}} پر {{percent}}% رعایت",
+        "quantity_tiers": "مقدار پر رعایت: {{tiers}}",
+        "scope_discount_percent": "{{value}}% رعایت",
+        "scope_discount_amount": "ہر پیس پر {{value}} کم",
+        "bundle_price": "{{count}} پیس {{price}} میں",
+        "order_threshold_amount": "{{min}} یا زیادہ کا بل: {{value}} رعایت",
+        "order_threshold_percent": "{{min}} یا زیادہ کا بل: {{value}}% رعایت"
+      },
+      "scope": {
+        "tailoring": "سلائی کے پیس",
+        "products": "مصنوعات",
+        "services": "خدمات",
+        "all": "سب کچھ"
+      },
+      "templates": {
+        "tailor_third_free": "دو سلوائیں، تیسرا مفت",
+        "buy_third_free": "دو خریدیں، تیسرا مفت",
+        "second_half": "دوسرا آدھی قیمت پر",
+        "quantity": "مقدار پر رعایت",
+        "seasonal": "موسمی سیل",
+        "bundle": "پیکج کی قیمت",
+        "order": "بل پر رعایت"
+      },
+      "name_ar": "آفر کا عربی نام",
+      "name_en": "انگریزی نام",
+      "name_ur": "اردو نام",
+      "buy_qty": "خریدیں (پیس)",
+      "get_qty": "پائیں (پیس)",
+      "get_percent": "ان کی رعایت % (100 = مفت)",
+      "reward_other": "مفت پیس دوسری چیزوں سے (جیسے 3 ثوب کے ساتھ غترہ)",
+      "reward_scope": "مفت پیس",
+      "tier_qty": "پیس سے",
+      "tier_percent": "رعایت %",
+      "tier_add": "ایک اور درجہ",
+      "tier_remove": "درجہ ہٹائیں",
+      "mode": "رعایت کی قسم",
+      "mode_percent": "فیصد %",
+      "mode_amount": "رقم",
+      "value_percent": "فیصد %",
+      "value_amount": "رقم",
+      "value_amount_each": "ہر پیس پر رقم",
+      "bundle_qty": "پیکج میں پیس",
+      "bundle_price": "پیکج کی قیمت",
+      "min_amount": "کم از کم بل",
+      "scope_label": "لاگو ہے",
+      "garment_type": "پیس کی قسم",
+      "garment_type_all": "سلائی کے سب پیس",
+      "category": "زمرہ",
+      "category_all": "سب مصنوعات",
+      "starts_on": "سے",
+      "ends_on": "تک (اختیاری)",
+      "max_uses": "ایک بل میں زیادہ سے زیادہ",
+      "max_uses_none": "کوئی حد نہیں",
+      "branches": "برانچیں",
+      "branches_all": "سب برانچیں",
+      "license_no": "سیل لائسنس نمبر (اختیاری)",
+      "license_hint": "بل پر آفر کے نام کے نیچے چھپتا ہے۔",
+      "example": "مثال: {{count}} پیس × {{price}} = {{before}}۔ گاہک {{after}} دیتا ہے",
+      "example_none": "مثال دیکھنے کے لیے آفر کی قیمتیں بھریں۔",
+      "errors": {
+        "name": "آفر کا عربی نام لکھیں۔",
+        "start": "شروع کی تاریخ چنیں۔",
+        "dates": "ختم کی تاریخ شروع سے پہلے ہے۔",
+        "max_uses": "زیادہ سے زیادہ بار 1 یا زیادہ کا پورا عدد ہے۔",
+        "whole": "پیس 1 سے 50 تک پورا عدد ہیں۔",
+        "get_percent": "پیس کی رعایت 1 سے 100% ہے۔",
+        "tiers": "ہر درجہ: 2 پیس سے اوپر، رعایت 1 سے 90%۔",
+        "percent": "فیصد 1 سے 90% ہے۔",
+        "amount": "رقم صفر سے زیادہ ہو۔",
+        "bundle_qty": "پیکج 2 سے 50 پیس کا ہے۔",
+        "bundle_price": "پیکج کی قیمت صفر سے زیادہ ہو۔",
+        "min_amount": "کم از کم صفر سے زیادہ ہو۔",
+        "amount_below_min": "رعایت کم از کم سے کم ہونی چاہیے۔"
+      }
     }
   },
   "shift_closing": {
@@ -6323,7 +6425,9 @@
     "export_failed": "دن کے اختتام کی رپورٹ برآمد نہیں ہو سکی -- فائل محفوظ نہیں ہوئی",
     "net_sales_before_tax": "ٹیکس سے پہلے خالص فروخت",
     "returns_line": "واپسی",
-    "order_collections": "سلائی آرڈرز کی وصول شدہ ادائیگیاں"
+    "order_collections": "سلائی آرڈرز کی وصول شدہ ادائیگیاں",
+    "offer_discounts": "آفرز کی رعایت",
+    "manual_discounts": "دستی رعایت"
   },
   "pwa": {
     "update_available": "ایک نیا اپڈیٹ دستیاب ہے",
@@ -6670,5 +6774,14 @@
   "branding": {
     "powered_by": "بذریعہ",
     "name": "سین"
+  },
+  "offers_ui": {
+    "title": "آفرز",
+    "applied": "آفر: {{name}}",
+    "without": "آفر کے بغیر",
+    "put_back": "آفر واپس لگائیں",
+    "nudge": "ایک پیس اور شامل کریں تو «{{name}}» لگ جائے گی",
+    "server_differs": "محفوظ آفر رعایت دکھائی گئی سے مختلف ہے (آفر بدلی یا ختم ہوئی)۔ بل محفوظ رقم پر ہے۔",
+    "license": "لائسنس نمبر {{no}}"
   }
 }

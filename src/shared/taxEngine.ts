@@ -26,6 +26,13 @@
  *     discount, subtotal = sum of net, tax = sum of tax. So the header, the
  *     lines and what the customer paid always agree.
  * R() rounds half away from zero to the halala, like PostgreSQL's round().
+ *
+ * seen-promotional-offers-task.md (section 4): a line may carry its share of
+ * the promotional offers, `offerDiscount`, in the price's own format (with or
+ * without VAT, as the price). The line's amount is R(price x qty) less it, and
+ * rule 1 goes on from there; the manual discount and its cap (rules 2 and 3)
+ * work on what is left. With no offer on any line the result is the same, to
+ * the halala and field for field, as before.
  */
 
 export type TaxType = 'inclusive' | 'exclusive' | 'exempt';
@@ -35,6 +42,8 @@ export interface TaxLineInput {
   price: number;
   quantity: number;
   taxType?: TaxType | null;
+  /** This line's share of the promotional offers, in the price's format (less than R(price x qty)). */
+  offerDiscount?: number | null;
 }
 
 export interface TaxDocumentInput {
@@ -59,6 +68,8 @@ export interface TaxLineResult {
   netAfter: number;
   taxAfter: number;
   grossAfter: number;
+  /** Only when a line of the document carries an offer: this line's share, as given. */
+  offerDiscount?: number;
 }
 
 export interface TaxDocumentResult {
@@ -74,6 +85,12 @@ export interface TaxDocumentResult {
   subtotal: number;
   tax: number;
   total: number;
+  /** Only when a line carries an offer: the offers' total as given, the gross and net before them, and what they took of each. */
+  offerDiscount?: number;
+  grossBeforeOffers?: number;
+  offerDiscountGross?: number;
+  netBeforeOffers?: number;
+  offerDiscountNet?: number;
 }
 
 /** Round half away from zero to 2 decimals, immune to binary float noise. */
@@ -99,18 +116,26 @@ function splitLine(gross: number, type: TaxType, rate: number): { net: number; t
 export function computeTaxDocument(input: TaxDocumentInput): TaxDocumentResult {
   const rate = Math.max(Number(input.rate) || 0, 0);
 
+  const hasOffers = input.lines.some((l) => (Number(l.offerDiscount) || 0) > 0);
+  const grossOf = (type: TaxType, amount: number) => (type === 'exclusive' && rate > 0 ? add(amount, round2(amount * rate)) : amount);
+  let grossBeforeOffers = 0;
+  let netBeforeOffers = 0;
   const before = input.lines.map((l) => {
     const type = normalizeTaxType(l.taxType);
-    const amount = round2((Number(l.price) || 0) * (Number(l.quantity) || 0));
+    const base = round2((Number(l.price) || 0) * (Number(l.quantity) || 0));
+    const offer = Math.min(Math.max(round2(Number(l.offerDiscount) || 0), 0), base);
+    const amount = sub(base, offer);
+    grossBeforeOffers = add(grossBeforeOffers, grossOf(type, base));
+    netBeforeOffers = add(netBeforeOffers, type === 'inclusive' && rate > 0 ? splitLine(base, type, rate).net : base);
     if (type === 'exclusive' && rate > 0) {
       const tax = round2(amount * rate);
-      return { type, net: amount, tax, gross: add(amount, tax) };
+      return { type, offer, net: amount, tax, gross: add(amount, tax) };
     }
     if (type === 'inclusive' && rate > 0) {
       const { net, tax } = splitLine(amount, type, rate);
-      return { type, net, tax, gross: amount };
+      return { type, offer, net, tax, gross: amount };
     }
-    return { type, net: amount, tax: 0, gross: amount };
+    return { type, offer, net: amount, tax: 0, gross: amount };
   });
 
   const grossBefore = before.reduce((s, l) => add(s, l.gross), 0);
@@ -136,14 +161,24 @@ export function computeTaxDocument(input: TaxDocumentInput): TaxDocumentResult {
   const lines: TaxLineResult[] = before.map((l, i) => {
     const grossAfter = sub(l.gross, shares[i]);
     const { net: netAfter, tax: taxAfter } = splitLine(grossAfter, l.type, rate);
-    return { taxType: l.type, net: l.net, tax: l.tax, gross: l.gross, discount: shares[i], netAfter, taxAfter, grossAfter };
+    const line: TaxLineResult = { taxType: l.type, net: l.net, tax: l.tax, gross: l.gross, discount: shares[i], netAfter, taxAfter, grossAfter };
+    if (hasOffers) line.offerDiscount = l.offer;
+    return line;
   });
 
   const subtotal = lines.reduce((s, l) => add(s, l.netAfter), 0);
   const tax = lines.reduce((s, l) => add(s, l.taxAfter), 0);
   const total = lines.reduce((s, l) => add(s, l.grossAfter), 0);
-  return {
+  const doc: TaxDocumentResult = {
     lines, netBefore, grossBefore, discountGross: discount,
     discountNet: sub(netBefore, subtotal), subtotal, tax, total,
   };
+  if (hasOffers) {
+    doc.offerDiscount = before.reduce((s, l) => add(s, l.offer), 0);
+    doc.grossBeforeOffers = grossBeforeOffers;
+    doc.offerDiscountGross = sub(grossBeforeOffers, grossBefore);
+    doc.netBeforeOffers = netBeforeOffers;
+    doc.offerDiscountNet = sub(netBeforeOffers, netBefore);
+  }
+  return doc;
 }

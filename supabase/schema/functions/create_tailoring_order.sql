@@ -42,6 +42,11 @@ DECLARE
   v_total           numeric;
   v_tax_rate_stored numeric := 0;
   v_doc             jsonb;
+  -- seen-promotional-offers-task.md, phase 4: the offers.
+  v_wholesale       boolean := false;
+  v_offers          jsonb;
+  v_offres          jsonb;
+  v_removed_note    text;
   v_idx             int := 0;
 
   v_paid            numeric;
@@ -89,7 +94,8 @@ BEGIN
   IF v_customer_id IS NULL THEN
     RAISE EXCEPTION 'العميل مطلوب' USING ERRCODE = '22023';
   END IF;
-  SELECT name, COALESCE(measurements, '{}'::jsonb) INTO v_customer_name, v_measurements
+  SELECT name, COALESCE(measurements, '{}'::jsonb), price_level IS NOT DISTINCT FROM 'wholesale'
+    INTO v_customer_name, v_measurements, v_wholesale
     FROM public.customers WHERE id = v_customer_id AND tenant_id = v_tenant;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
@@ -168,11 +174,31 @@ BEGIN
   SELECT r.enabled, r.tax_type, r.rate_pct INTO v_tax_enabled, v_tax_type, v_rate_pct
     FROM public.tenant_tax_rules(v_tenant) r;
   v_rate := CASE WHEN v_tax_enabled AND v_tax_type <> 'exempt' THEN v_rate_pct / 100 ELSE 0 END;
+  -- seen-promotional-offers-task.md, phase 4: the shop's offers in force now, in
+  -- this branch, less the ones removed (question 5); none on an order made from
+  -- a quote (question 7) or for a wholesale customer (question 6). Worked out
+  -- here, never taken from the browser.
+  IF COALESCE((p_order->>'no_offers')::boolean, false) THEN
+    v_offers := '[]'::jsonb;
+  ELSE
+    v_offers := public.app_offers_pick(public.app_active_offers(now(), v_branch), p_order->'excluded_offers');
+    v_removed_note := public.app_offers_removed_note(public.app_active_offers(now(), v_branch), p_order->'excluded_offers');
+  END IF;
+  v_offres := public.app_offers_apply(v_offers,
+    (SELECT coalesce(jsonb_agg(jsonb_build_object(
+              'kind', CASE WHEN NULLIF(x->>'service_id', '') IS NOT NULL THEN 'service' ELSE 'tailoring' END,
+              'price', COALESCE(NULLIF(x->>'price', '')::numeric, 0),
+              'quantity', COALESCE(NULLIF(x->>'quantity', '')::numeric, 0),
+              'garmentType', x->>'garment_type', 'itemId', NULLIF(x->>'service_id', ''),
+              'wholesale', v_wholesale) ORDER BY o), '[]'::jsonb)
+       FROM jsonb_array_elements(p_items) WITH ORDINALITY AS t(x, o)));
+
   v_doc := public.app_tax_document(
     (SELECT coalesce(jsonb_agg(jsonb_build_object(
               'price', COALESCE(NULLIF(x->>'price', '')::numeric, 0),
               'quantity', COALESCE(NULLIF(x->>'quantity', '')::numeric, 0),
-              'taxType', v_tax_type) ORDER BY o), '[]'::jsonb)
+              'taxType', v_tax_type,
+              'offerDiscount', v_offres->'lineDiscounts'->((o - 1)::int)) ORDER BY o), '[]'::jsonb)
        FROM jsonb_array_elements(p_items) WITH ORDINALITY AS t(x, o)),
     v_rate, 'fixed', v_discount, public.app_max_discount_percent());
   v_total := (v_doc->>'total')::numeric;
@@ -203,7 +229,7 @@ BEGIN
     status, status_key, payment_method, total_amount, paid_amount,
     tax_rate, tax_amount, discount_amount, order_date, delivery_date,
     qr_code, images, notes, created_by, is_test, assigned_tailor_id, kind,
-    occasion_date, is_urgent
+    occasion_date, is_urgent, offer_discount_amount, applied_offers
   ) VALUES (
     p_operation_id, v_tenant, v_branch, v_customer_id, v_customer_name, v_order_number,
     v_status, v_status_key, v_method, v_total, 0,
@@ -214,7 +240,8 @@ BEGIN
     NULLIF(p_order->>'notes', ''), v_staff,
     COALESCE((p_order->>'is_test')::boolean, false), v_tailor, 'tailoring',
     -- seen-open-verticals-task.md, wave 1: the occasion and the urgent mark.
-    NULLIF(p_order->>'occasion_date', '')::date, COALESCE((p_order->>'is_urgent')::boolean, false)
+    NULLIF(p_order->>'occasion_date', '')::date, COALESCE((p_order->>'is_urgent')::boolean, false),
+    COALESCE((v_doc->>'offerDiscountGross')::numeric, 0), public.app_offers_snapshot(v_offers, v_offres)
   );
 
   FOR v_item IN SELECT * FROM jsonb_array_elements(p_items) LOOP
@@ -225,14 +252,16 @@ BEGIN
     IF NULLIF(v_item->>'service_id', '') IS NOT NULL THEN
       INSERT INTO public.order_items (
         tenant_id, order_id, type, item_id, name, quantity, price, consumed_meters,
-        tax_type, line_net, line_tax, line_discount
+        tax_type, line_net, line_tax, line_discount, offer_discount, offer_id
       )
       SELECT v_tenant, p_operation_id, 'ready_made', i.id, i.name,
              (v_item->>'quantity')::numeric, COALESCE(NULLIF(v_item->>'price', '')::numeric, 0), 0,
              v_doc->'lines'->(v_idx - 1)->>'taxType',
              (v_doc->'lines'->(v_idx - 1)->>'netAfter')::numeric,
              (v_doc->'lines'->(v_idx - 1)->>'taxAfter')::numeric,
-             (v_doc->'lines'->(v_idx - 1)->>'discount')::numeric
+             (v_doc->'lines'->(v_idx - 1)->>'discount')::numeric,
+             COALESCE((v_offres->'lineDiscounts'->>(v_idx - 1))::numeric, 0),
+             NULLIF(v_offres->'lineOfferIds'->>(v_idx - 1), '')::uuid
         FROM public.inventory_items i
        WHERE i.id = (v_item->>'service_id')::uuid AND i.tenant_id = v_tenant AND i.is_service;
       IF NOT FOUND THEN
@@ -250,7 +279,7 @@ BEGIN
       collar_type, cuff_type, pocket_type, chest_style, shoulder_style, cutting_type,
       collar_padding, closure_type, closure_visibility,
       additions, embroidery, attributes, measurements,
-      tax_type, line_net, line_tax, line_discount
+      tax_type, line_net, line_tax, line_discount, offer_discount, offer_id
     ) VALUES (
       v_tenant, p_operation_id, 'custom', v_item->>'garment_type', v_item->>'garment_type',
       NULLIF(v_item->>'fabric', ''), v_fabric_id,
@@ -270,12 +299,16 @@ BEGIN
       v_doc->'lines'->(v_idx - 1)->>'taxType',
       (v_doc->'lines'->(v_idx - 1)->>'netAfter')::numeric,
       (v_doc->'lines'->(v_idx - 1)->>'taxAfter')::numeric,
-      (v_doc->'lines'->(v_idx - 1)->>'discount')::numeric
+      (v_doc->'lines'->(v_idx - 1)->>'discount')::numeric,
+      COALESCE((v_offres->'lineDiscounts'->>(v_idx - 1))::numeric, 0),
+      NULLIF(v_offres->'lineOfferIds'->>(v_idx - 1), '')::uuid
     );
   END LOOP;
 
   INSERT INTO public.order_history (tenant_id, order_id, status, notes, updated_by_staff, updated_by_name)
-  VALUES (v_tenant, p_operation_id, v_status, NULLIF(coalesce(p_order->>'history_note', '') || public.app_offline_note(), ''), v_staff, COALESCE(v_staff_name, 'Staff'));
+  VALUES (v_tenant, p_operation_id, v_status,
+          NULLIF(concat_ws(' — ', NULLIF(coalesce(p_order->>'history_note', ''), ''), v_removed_note) || public.app_offline_note(), ''),
+          v_staff, COALESCE(v_staff_name, 'Staff'));
 
   -- Deposit: needs the caller's own open shift, so the till sees it. Without
   -- one the order is still saved and the deposit is left for the order screen.

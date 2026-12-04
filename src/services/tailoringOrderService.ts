@@ -55,6 +55,8 @@ export interface CreateTailoringOrderInput {
   paidAmount: number;
   paymentMethod: string;
   discountAmount: number;
+  /** Offers taken off with «بدون عرض» (seen-promotional-offers-task.md, question 5). */
+  excludedOffers?: string[];
   deliveryDate: string;
   /** The occasion's date, YYYY-MM-DD (seen-open-verticals-task.md, wave 1). */
   occasionDate?: string;
@@ -112,6 +114,7 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
       payment_method: input.paymentMethod || 'cash',
       paid_amount: paidAmount,
       discount_amount: Math.max(0, Number(input.discountAmount) || 0),
+      excluded_offers: input.excludedOffers ?? [],
       history_note: createdNote,
       deposit_note: i18n.t('orders.deposit_note', 'عربون عند إنشاء الطلب'),
     },
@@ -162,6 +165,7 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
       tax_amount: input.totals.vat,
       tax_rate: input.totals.taxRate,
       discount_amount: input.totals.discount,
+      offer_discount_amount: input.totals.offerDiscount,
       paid_amount: paidAmount,
       remaining_amount: Math.round((input.totals.total - paidAmount) * 100) / 100,
       order_date: new Date().toISOString(),
