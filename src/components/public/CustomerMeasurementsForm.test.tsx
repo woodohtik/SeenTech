@@ -44,7 +44,7 @@ test('editing a value after a successful save brings the Save button back instea
   expect(screen.queryByText('حفظ المقاسات')).toBeNull();
 
   // Edit a value via VisualMeasurements (a real option button, not a mock).
-  fireEvent.click(screen.getByText('صيني'));
+  fireEvent.click(screen.getByText('حبة'));
 
   expect(screen.queryByText('تم حفظ مقاساتك بنجاح.')).toBeNull();
   expect(screen.getByText('حفظ المقاسات')).toBeInTheDocument();
@@ -67,11 +67,11 @@ test('switching the language keeps what the customer chose, with no second reque
   try {
     render(<CustomerMeasurementsForm token="lang-token" />);
     await screen.findByText('حفظ المقاسات');
-    fireEvent.click(screen.getByText('صيني'));
-    expect(screen.getByRole('button', { name: 'صيني' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByText('حبة'));
+    expect(screen.getByRole('button', { name: 'حبة' }).getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'English' }));
     await waitFor(() => expect(screen.queryByText('حفظ المقاسات')).toBeNull());
-    expect(screen.getByRole('button', { name: 'Mandarin' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'One-button' }).getAttribute('aria-pressed')).toBe('true');
     expect(fetchMock).toHaveBeenCalledTimes(1);
   } finally {
     cleanup();

@@ -17,7 +17,7 @@ afterEach(cleanup);
 test('a card for each style group (not the four of the preferences row), its choice by name', () => {
   render(<CustomerStyleCards measurements={{ collarType: 'classic', collarTip: 'round', jabzorShape: 'pointed' }} styleRows={[]} />);
   expect(screen.getAllByRole('listitem')).toHaveLength(9);
-  expect(screen.getByText(ar.customers.visual_classic)).toBeTruthy();
+  expect(screen.getByText(ar.measurements.style.collarType.classic)).toBeTruthy();
   expect(screen.getByText(ar.measurements.style_group.collarTip)).toBeTruthy();
   expect(screen.getAllByText(ar.measurements.style.jabzorShape.pointed).length).toBeGreaterThan(0);
   expect(screen.getAllByText(ar.orders.not_specified)).toHaveLength(6);

@@ -16,7 +16,7 @@ describe('StyleChoices', () => {
   it('each chosen option with its group and name', () => {
     render(<StyleChoices values={{ collarType: 'classic', closureType: 'snaps', length: 140 }} styleRows={[]} />);
     const items = screen.getAllByRole('listitem').map((li) => li.textContent);
-    expect(items).toEqual(['inventory.collar_type: customers.visual_classic', 'measurements.closure_type: measurements.style.closureType.snaps']);
+    expect(items).toEqual(['measurements.style_group.collarType: measurements.style.collarType.classic', 'measurements.style_group.closureType: measurements.style.closureType.snaps']);
   });
   it('nothing chosen: nothing drawn', () => {
     const { container } = render(<StyleChoices values={{}} styleRows={[]} />);

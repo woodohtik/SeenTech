@@ -2225,12 +2225,18 @@
     "required_missing": "Enter the required measurements first: {{names}}",
     "style": {
       "collarType": {
-        "mandarin2": "Two-piece mandarin"
+        "classic": "Turn-down",
+        "mandarin": "One-button",
+        "mandarin2": "Two-button"
       },
       "collarTip": {
         "square": "Square",
         "round": "Round",
         "angled": "Angled"
+      },
+      "collarPadding": {
+        "hard": "Hard",
+        "soft": "Soft"
       },
       "pocketShape": {
         "pointed": "Pointed",
@@ -2239,14 +2245,18 @@
         "flap": "With flap"
       },
       "pocketType": {
+        "hidden": "Hidden",
+        "visible": "Visible",
         "none": "No pocket"
       },
       "cuffStyle": {
-        "plain": "Plain, no cuff",
+        "plain": "Plain",
         "button": "Button cuff",
         "cufflink": "Cufflink cuff"
       },
       "cuffType": {
+        "square": "Square",
+        "round": "Round",
         "angled": "Angled"
       },
       "jabzorShape": {
@@ -2255,14 +2265,45 @@
         "round": "Round"
       },
       "closureType": {
+        "buttons": "Buttons",
+        "zipper": "Zipper",
         "snaps": "Snaps"
+      },
+      "closureVisibility": {
+        "visible": "Visible",
+        "hidden": "Hidden"
+      },
+      "chestStyle": {
+        "plain": "Plain",
+        "pleated": "Pleated"
+      },
+      "shoulderStyle": {
+        "plain": "Plain",
+        "padded": "Padded",
+        "double": "Double"
+      },
+      "cuttingType": {
+        "saudi": "Saudi",
+        "kuwaiti": "Kuwaiti",
+        "qatari": "Qatari",
+        "omani": "Omani",
+        "emirati": "Emirati"
       }
     },
     "style_group": {
+      "collarType": "Neck type",
       "collarTip": "Neck tip",
+      "collarPadding": "Neck padding",
       "pocketShape": "Pocket shape",
-      "cuffStyle": "Cuff",
-      "jabzorShape": "Placket shape"
+      "pocketType": "Pocket Type",
+      "cuffStyle": "Sleeve",
+      "cuffType": "Cuff shape",
+      "jabzorShape": "Placket shape",
+      "closureType": "Closure Type",
+      "closureVisibility": "Closure Visibility",
+      "chestStyle": "Chest Design",
+      "shoulderStyle": "Shoulder Design",
+      "cuttingType": "Cutting Style"
     },
     "figure_unit": "Unit: {{unit}}"
   },
