@@ -526,7 +526,7 @@ function TailoringOrderFormBody({
       <section
         aria-label={t('orders.create_new_order')}
         data-tailoring-order-form
-        className="rounded-3xl shadow-sm overflow-clip flex flex-col border border-border bg-surface text-start"
+        className="rounded-3xl shadow-sm overflow-clip flex flex-col border border-border bg-surface text-start [&_*]:scroll-mb-28"
         dir={isRtl ? 'rtl' : 'ltr'}
       >
         <div className="flex items-center justify-between p-4 main-640:p-5 border-b border-[var(--border)] bg-brand/5 shrink-0">
