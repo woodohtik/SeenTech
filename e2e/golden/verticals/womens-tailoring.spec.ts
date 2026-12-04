@@ -54,7 +54,7 @@ test('womens_tailoring: the urgent fee follows «مستعجل»', async ({ page 
   await signInAs(page, shop.ownerEmail);
   await page.goto('/orders', { waitUntil: 'domcontentloaded' });
   await page.getByText('إنشاء طلب جديد').first().click();
-  const form = page.getByRole('dialog', { name: 'إنشاء طلب جديد' });
+  const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
   await expect(form).toBeVisible({ timeout: 15_000 });
   await expect(form.getByTestId('order-service-line')).toHaveCount(0);
   await form.getByRole('checkbox', { name: 'مستعجل' }).click();

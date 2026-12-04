@@ -3,7 +3,7 @@ import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { signIn } from './helpers';
 import { db } from './db';
-import { SHOP } from './fixtures';
+import { CUSTOMER, SHOP } from './fixtures';
 
 /**
  * The layout guard (seen-ui-responsive-alignment-audit-task.md, phase 0):
@@ -28,7 +28,16 @@ const HEIGHT: Record<number, number> = { 360: 740, 390: 844, 820: 1180, 1024: 76
 type Finding = { width: number; screen: string; level: 'fail' | 'warn'; check: string; detail: string };
 const findings: Finding[] = [];
 
-const SCREENS: Array<{ name: string; url: string; open?: (p: Page) => Promise<unknown> }> = [
+type Screen = { name: string; url: string; open?: (p: Page) => Promise<unknown>; checks?: () => Promise<Array<{ level: 'fail' | 'warn'; check: string; detail: string }>> };
+// seen-order-page-no-scroll-task.md: «إنشاء طلب جديد» is a page -- with a customer (the
+// measurements) and two items, and its own checks (orderPage below).
+const ORDER_PAGE: Screen = {
+  name: 'orders-new', url: `/orders/new?from=orders&customerId=${CUSTOMER.id}`,
+  open: (p) => p.getByRole('button', { name: 'إضافة صنف' }).first().click(),
+  checks: orderPage,
+};
+
+const SCREENS: Screen[] = [
   { name: 'dashboard', url: '/dashboard' },
   { name: 'sales', url: '/sales' },
   { name: 'orders', url: '/orders' },
@@ -42,7 +51,7 @@ const SCREENS: Array<{ name: string; url: string; open?: (p: Page) => Promise<un
     await p.getByRole('button', { name: 'المشتريات والمرتجعات' }).first().click();
     await p.getByRole('button', { name: 'إنشاء أمر شراء' }).first().click();
   } },
-  { name: 'modal-new-order', url: '/orders', open: (p) => p.getByText('إنشاء طلب جديد').first().click() },
+  ORDER_PAGE,
   { name: 'modal-add-product', url: '/inventory', open: (p) => p.getByRole('button', { name: 'إضافة منتج' }).first().click() },
   { name: 'modal-add-customer', url: '/customers', open: (p) => p.getByRole('button', { name: 'إضافة عميل جديد' }).first().click() },
   { name: 'modal-add-supplier', url: '/suppliers', open: (p) => p.getByRole('button', { name: /إضافة مورد/ }).first().click() },
@@ -234,27 +243,96 @@ async function underAssistant() {
   return out;
 }
 
+/**
+ * The new-order page (seen-order-page-no-scroll-task.md), by the content's width
+ * (the main-* steps on <html>): the measurements 3 / 5 / 9 to a row (9 from 1024);
+ * the tailoring groups 3 to a row when their box is 992px or wider; from 1280 the
+ * money a column at the side that stays in view; the button bar on screen at the
+ * top of the page and half way down.
+ */
+async function orderPage() {
+  const out: Array<{ level: 'fail' | 'warn'; check: string; detail: string }> = [];
+  const steps = (document.documentElement.dataset.main || '').split(/\s+/);
+  const form = document.querySelector('[data-tailoring-order-form]');
+  if (!form) return [{ level: 'fail' as const, check: 'order-page', detail: 'no form' }];
+  const firstRow = (els: Element[]) => { const t = els[0]?.getBoundingClientRect().top; return els.filter((e) => Math.abs(e.getBoundingClientRect().top - t) < 2).length; };
+
+  const cells = [...form.querySelectorAll('[data-order-measurements] > *')];
+  const wantCells = Math.min(cells.length, steps.includes('1024') ? 9 : steps.includes('640') ? 5 : 3);
+  if (cells.length === 0) out.push({ level: 'fail', check: 'order-measurements', detail: 'no measurements shown' });
+  else if (firstRow(cells) !== wantCells) out.push({ level: 'fail', check: 'order-measurements', detail: `${firstRow(cells)} to a row, want ${wantCells} (main ${steps.join(' ')})` });
+
+  const groups = [...form.querySelectorAll('[role=group][aria-labelledby^="style-group-"]')];
+  const box = groups[0]?.parentElement?.parentElement as HTMLElement | undefined;
+  if (box) {
+    const st = getComputedStyle(box);
+    const inner = box.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+    const want = Math.min(groups.length, inner >= 992 ? 3 : window.innerWidth >= 768 ? 2 : 1);
+    const got = firstRow(groups.filter((g) => g.parentElement === groups[0].parentElement));
+    if (got !== want) out.push({ level: 'fail', check: 'order-style-groups', detail: `${got} to a row, want ${want} (box ${Math.round(inner)}px)` });
+  }
+
+  const doc = document.scrollingElement as HTMLElement;
+  const bar = form.querySelector('[data-order-actions]') as HTMLElement | null;
+  const save = [...(bar?.querySelectorAll('button[type=submit]') ?? [])][0] as HTMLElement | undefined;
+  const money = form.querySelector('[data-order-money]') as HTMLElement | null;
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  for (const at of ['top', 'middle'] as const) {
+    doc.scrollTop = at === 'top' ? 0 : Math.round((doc.scrollHeight - doc.clientHeight) / 2);
+    await frames();
+    if (!save) { out.push({ level: 'fail', check: 'order-actions', detail: 'no save button in the bar' }); break; }
+    const r = save.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (r.top < 0 || r.bottom > window.innerHeight + 0.5 || !hit || !save.contains(hit)) {
+      out.push({ level: 'fail', check: 'order-actions', detail: `${at}: the save button at ${Math.round(r.top)}-${Math.round(r.bottom)} of ${window.innerHeight}` });
+    }
+    if (at === 'middle' && money) {
+      const side = steps.includes('1280');
+      const m = money.getBoundingClientRect();
+      const sticky = getComputedStyle(money).position === 'sticky';
+      if (side && (!sticky || m.top < 0 || m.top > 40)) out.push({ level: 'fail', check: 'order-money-side', detail: `sticky ${sticky}, top ${Math.round(m.top)}` });
+      if (!side && sticky) out.push({ level: 'fail', check: 'order-money-side', detail: 'sticky below 1280' });
+    }
+  }
+  doc.scrollTop = 0;
+  return out;
+}
+
+async function measureScreen(page: Page, width: number, s: Screen) {
+  try {
+    await page.goto(s.url, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(2500);
+    if (s.open) { await s.open(page); await page.waitForTimeout(1200); }
+    for (const f of await page.evaluate(measure, width)) findings.push({ width, screen: s.name, ...f });
+    if (s.checks) for (const f of await page.evaluate(s.checks)) findings.push({ width, screen: s.name, ...f });
+    const dir = path.join(OUT, String(width));
+    mkdirSync(dir, { recursive: true });
+    await page.screenshot({ path: path.join(dir, `${s.name}.png`), fullPage: !s.open || !!s.checks });
+    // After the picture: it scrolls every panel to its end.
+    if (!s.open) for (const f of await page.evaluate(underAssistant)) findings.push({ width, screen: s.name, ...f });
+  } catch (e) {
+    findings.push({ width, screen: s.name, level: 'warn', check: 'not-measured', detail: (e as Error).message.split('\n')[0] });
+  }
+}
+
 for (const width of WIDTHS) {
   test(`layout at ${width}`, async ({ page }) => {
     test.setTimeout(600_000);
     await page.setViewportSize({ width, height: HEIGHT[width] });
     page.setDefaultTimeout(8_000);
     await signIn(page, 'owner');
-    for (const s of SCREENS) {
-      try {
-        await page.goto(s.url, { waitUntil: 'domcontentloaded' });
-        await page.waitForTimeout(2500);
-        if (s.open) { await s.open(page); await page.waitForTimeout(1200); }
-        for (const f of await page.evaluate(measure, width)) findings.push({ width, screen: s.name, ...f });
-        const dir = path.join(OUT, String(width));
-        mkdirSync(dir, { recursive: true });
-        await page.screenshot({ path: path.join(dir, `${s.name}.png`), fullPage: !s.open });
-        // After the picture: it scrolls every panel to its end.
-        if (!s.open) for (const f of await page.evaluate(underAssistant)) findings.push({ width, screen: s.name, ...f });
-      } catch (e) {
-        findings.push({ width, screen: s.name, level: 'warn', check: 'not-measured', detail: (e as Error).message.split('\n')[0] });
-      }
-    }
+    for (const s of SCREENS) await measureScreen(page, width, s);
+  });
+}
+
+// The order page's own table (the task's 1366x657 and 1920x969): two more widths, that page only.
+for (const [width, height] of [[1366, 657], [1920, 969]] as const) {
+  test(`order page at ${width}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height });
+    page.setDefaultTimeout(8_000);
+    await signIn(page, 'owner');
+    await measureScreen(page, width, ORDER_PAGE);
   });
 }
 

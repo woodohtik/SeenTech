@@ -15,7 +15,7 @@ test('furniture: the curtain calculator matches the hand sum', async ({ page }) 
   await signInAs(page, shop.ownerEmail);
   await page.goto('/orders', { waitUntil: 'domcontentloaded' });
   await page.getByText('إنشاء طلب جديد').first().click();
-  const form = page.getByRole('dialog', { name: 'إنشاء طلب جديد' });
+  const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
   await expect(form).toBeVisible({ timeout: 15_000 });
   await form.getByText('نوع القطعة', { exact: true }).locator('..').getByRole('button').first().click();
   await page.getByRole('option', { name: 'ستارة', exact: true }).click();

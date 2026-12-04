@@ -28,7 +28,7 @@ import { isBackwardMove } from '../utils/stageMoves';
 import { OrderImageGallery, useOrderImageLinks } from './orders/OrderImageGallery';
 import { deleteOrderImageFolder } from '../lib/orderImages';
 import { createPortal } from 'react-dom';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useRealtimeSync } from '../hooks/useRealtimeSync';
 import { decodeOrderRow, encodeOrderRow } from '../utils/orderHistoryHelper';
 import { getOpenShiftId } from '../utils/shiftHelper';
@@ -49,7 +49,7 @@ import { PriceDisplay } from './PriceDisplay';
 import { logEmployeeAction } from '../services/employeeAuditService';
 import PageSkeleton from "./PageSkeleton";
 import Header from './Header';
-import TailoringOrderForm from './TailoringOrderForm';
+import { newOrderPath, type CreatedOrderHandoff } from './orders/NewOrderPage';
 import OrderItemAttributes from './orders/OrderItemAttributes';
 import OrderWorkCard, { WORK_CARD_ELEMENT_ID, type WorkCardMeasurement } from './orders/OrderWorkCard';
 import { useVerticalTerms } from '../hooks/useVerticalTerms';
@@ -129,9 +129,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   // الحقل نفسه يبقى مربوطاً بـsearch (استجابة فورية للكتابة)، filteredOrders
   // وحدها تستخدم القيمة المؤجَّلة.
   const debouncedSearch = useDebouncedValue(search, 250);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
-  const [newOrderLines, setNewOrderLines] = useState<Record<string, any>[] | undefined>(undefined);
   const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
   // Bug report (2026-11-16): InvoiceModal used to reconstruct a fake
   // invoice straight from the order's own fields (order.items,
@@ -234,9 +232,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     setIsDetailsOpen(true);
   };
 
-  // The new-order form itself is the shared TailoringOrderForm; this page only
-  // opens it (optionally with a customer preselected) and lists what it saves.
-  const [newOrderCustomerId, setNewOrderCustomerId] = useState<string | undefined>(undefined);
+  // The new order is its own page, /orders/new (seen-order-page-no-scroll-task.md);
+  // this page opens it (a customer, «كرر الطلب»'s lines) and lists what it saves.
+  const navigate = useNavigate(); const location = useLocation();
   // The move to cutting waiting on its fabric quantities to be confirmed.
   const [cuttingPrompt, setCuttingPrompt] = useState<{ id: string; status: string; notes?: string; lines: CuttingFabricLine[]; optional?: boolean; components?: { initial: CuttingComponent[]; garmentTypes: string[] } } | null>(null);
   // seen-merchant-trial-test-2026-11-26.md, phase 2 item 2: buttons and thread with the cloth.
@@ -268,24 +266,17 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     }));
   };
 
-  const handleOpenModal = useCallback((customCustId?: string, lines?: Record<string, any>[]) => {
+  const openNewOrder = useCallback((customCustId?: string, lines?: Record<string, any>[]) => {
     if (!canCreate) return;
-    setNewOrderCustomerId(customCustId || undefined);
     // «كرر الطلب» (seen-open-verticals-task.md, wave 3): the order's lines to start from.
-    setNewOrderLines(lines);
-    setIsModalOpen(true);
-  }, [canCreate]);
-
-  const handleCloseModal = useCallback(() => {
-    setIsModalOpen(false);
-  }, []);
+    navigate(newOrderPath('orders', customCustId), lines ? { state: { lines } } : undefined);
+  }, [canCreate, navigate]);
 
   // Escape closes whichever of this page's modals/drawers is currently open,
   // topmost (most recently opened) first. The new-order form handles its own.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (isModalOpen) return;
       if (isConfirmDeliveryOpen) { setIsConfirmDeliveryOpen(false); return; }
       if (isPaymentModalOpen) { setIsPaymentModalOpen(false); return; }
       if (isInvoiceOpen) { setIsInvoiceOpen(false); return; }
@@ -294,7 +285,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isConfirmDeliveryOpen, isPaymentModalOpen, isInvoiceOpen, isDetailsOpen, dueDetailsCustomer, isModalOpen]);
+  }, [isConfirmDeliveryOpen, isPaymentModalOpen, isInvoiceOpen, isDetailsOpen, dueDetailsCustomer]);
 
   const mapOrderData = useCallback((o: any): Order => {
     if (!o) return o;
@@ -572,12 +563,11 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     };
   }, [tenantId, mapOrderData, refreshCounter]);
 
+  // The old link /orders?customerId= opens the new page with the customer.
   useEffect(() => {
     const customerId = searchParams.get('customerId');
-    if (customerId && customers.length > 0) {
-      handleOpenModal(customerId);
-    }
-  }, [searchParams, customers, handleOpenModal]);
+    if (customerId) navigate(newOrderPath('orders', customerId), { replace: true });
+  }, [searchParams, navigate]);
 
   useEffect(() => {
     let barcodeBuffer = '';
@@ -684,7 +674,15 @@ export default function Orders({ tenantId }: { tenantId: string }) {
 
   // What the shared form reports after a save: show the new order in the lists
   // right away, the same optimistic update the old in-page save did.
-  const handleOrderCreated = (row: Record<string, any>, { queuedOffline }: { queuedOffline: boolean }) => {
+  // An order just saved on /orders/new: first in the list once it has loaded (offline too), then the hand-over is cleared.
+  const createdHandoff = (location.state as { createdOrder?: CreatedOrderHandoff } | null)?.createdOrder;
+  useEffect(() => {
+    if (isLoading || !createdHandoff) return;
+    handleOrderCreated(createdHandoff.order, { queuedOffline: createdHandoff.queuedOffline });
+    navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoading, createdHandoff]);
+  function handleOrderCreated(row: Record<string, any>, { queuedOffline }: { queuedOffline: boolean }) {
     const mappedNewOrder = mapOrderData(row);
     if (mappedNewOrder.items.some((item: any) => item.type === 'custom' || !item.type)) {
       setOrders(prev => [mappedNewOrder, ...prev.filter(o => o.id !== mappedNewOrder.id)]);
@@ -693,7 +691,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       setUnpaidOrders(prev => [mappedNewOrder, ...prev.filter(o => o.id !== mappedNewOrder.id)]);
     }
     if (!queuedOffline) router.refresh();
-  };
+  }
 
 
   const updateStatus = async (id: string, status: string, notes?: string, deliveryRecorded = false) => {
@@ -1508,7 +1506,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             {/* «كرر الطلب»: the same lines for the same customer (seen-open-verticals-task.md, wave 3). */}
             {!isLegacyVertical && canCreate && repeatOrderLines((order as any).items || []).length > 0 && (
               <button type="button" data-testid="repeat-order"
-                onClick={() => { const lines = repeatOrderLines((order as any).items || []); setSelectedOrder(null); handleOpenModal((order as any).customerId || (order as any).customer_id, lines); }}
+                onClick={() => { const lines = repeatOrderLines((order as any).items || []); setSelectedOrder(null); openNewOrder((order as any).customerId || (order as any).customer_id, lines); }}
                 className="w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-border bg-surface font-bold text-content hover:border-brand">
                 {t('orders.repeat_order')}
               </button>
@@ -2109,7 +2107,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           <button
             id="tour-orders-new-btn"
             data-tour="orders-new-btn"
-            onClick={() => handleOpenModal()}
+            onClick={() => openNewOrder()}
             className="w-full main-640:w-auto justify-center bg-brand text-white min-h-11 px-4 main-640:px-6 py-2.5 main-640:py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-brand/90 transition-all shadow-lg shadow-brand/10"
           >
             <Plus size={20} />
@@ -2156,7 +2154,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         statusOptions={statusOptions}
         updateStatus={updateStatus}
         canViewInvoice={canViewInvoice}
-        openInvoiceView={openInvoiceView} onCreate={canCreate ? () => handleOpenModal() : undefined}
+        openInvoiceView={openInvoiceView} onCreate={canCreate ? () => openNewOrder() : undefined}
         handlePrintOrder={handlePrintOrder}
         canViewDetails={canViewDetails}
         canDelete={canDelete}
@@ -2249,17 +2247,6 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           document.body
         )}
       </AnimatePresence>
-
-      <TailoringOrderForm
-        open={isModalOpen}
-        onClose={handleCloseModal}
-        tenantId={tenantId}
-        initialCustomerId={newOrderCustomerId}
-        initialLines={newOrderLines}
-        onCreated={handleOrderCreated}
-        // No stage bar while creating: a new order is always at its first stage,
-        // and the bar took 170px of a phone (seen-merchant-trial-test-2026-11-26.md, phase 4).
-      />
     </div>
   );
 }

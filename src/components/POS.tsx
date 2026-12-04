@@ -1,4 +1,4 @@
-import { posLinePrice } from '../utils/posLinePrice'; import { Link } from 'react-router-dom';
+import { posLinePrice } from '../utils/posLinePrice'; import { Link, useNavigate } from 'react-router-dom';
 import { usePosLengthStep } from '../hooks/usePosLengthStep';
 import { ThermalInvoice, StandardInvoice, InvoiceData } from "./printing/InvoiceReceipt";
 import { useUnsavedWork } from '../lib/unsavedWork';
@@ -35,7 +35,7 @@ import { useConfirm } from '../contexts/ConfirmContext';
 import { notifyNewOrderForStaff } from '../utils/orderNotify';
 import { submitZatcaInvoice } from '../utils/zatcaSubmit';
 import { generateZatcaQR } from '../lib/zatca';
-import TailoringOrderForm from './TailoringOrderForm';
+import { newOrderPath } from './orders/NewOrderPage'; import { clearPosResume, readPosResume, savePosResume, type PosResume } from './pos/posResume';
 import Branding from './Branding';
 import { shareOrDownloadInvoicePDF } from '../utils/pdfGenerator';
 import { openWhatsApp, whatsappMessage } from '../utils/whatsapp';
@@ -121,11 +121,15 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
   const shouldReduceMotion = useReducedMotion();
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [cart, setCart] = useState<OrderItem[]>([]);
+  // What the cashier had in progress before «طلب تفصيل جديد» (its own page now) comes back (seen-order-page-no-scroll-task.md).
+  const resumeRef = React.useRef<PosResume<OrderItem, Customer> | null | undefined>(undefined);
+  if (resumeRef.current === undefined) resumeRef.current = readPosResume<OrderItem, Customer>(tenantId);
+  useEffect(() => { clearPosResume(); }, []);
+  const [cart, setCart] = useState<OrderItem[]>(() => resumeRef.current?.cart ?? []);
   // A cart in progress holds off an update until the sale is done (seen-update-delivery-fix-task.md 3.1).
   useUnsavedWork('pos-cart', cart.length > 0);
   const [customers, setCustomers] = useState<Customer[]>([]);
-  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(() => resumeRef.current?.customer ?? null);
   // seen-open-verticals-task.md, wave 1: a wholesale customer chosen after the
   // lines were added -- the catalog lines take the price the server will charge.
   useEffect(() => {
@@ -167,7 +171,6 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
   const [variantStock, setVariantStock] = useState<Record<string, number>>({});
   const [itemVariants, setItemVariants] = useState<Record<string, ProductVariant[]>>({});
   const [variantPickerItem, setVariantPickerItem] = useState<InventoryItem | null>(null);
-  const [isCustomOrderModalOpen, setIsCustomOrderModalOpen] = useState(false);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
@@ -191,9 +194,9 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
   // nothing kept on this device) -- selling would mean selling with no VAT.
   const [taxSettingsUnavailable, setTaxSettingsUnavailable] = useState(false);
 
-  const [discountType, setDiscountType] = useState<'percent' | 'fixed'>('fixed');
+  const [discountType, setDiscountType] = useState<'percent' | 'fixed'>(() => resumeRef.current?.discountType ?? 'fixed');
   const saleBranchName = useSaleBranchName(tenantId, shiftId, currentStaff?.branchId);
-  const [discountValue, setDiscountValue] = useState<number>(0);
+  const [discountValue, setDiscountValue] = useState<number>(() => resumeRef.current?.discountValue ?? 0);
 
   // Customer Combobox State
   const [customerQuery, setCustomerQuery] = useState('');
@@ -891,7 +894,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
       // 8. Add custom tailor item with F7 or Ctrl+Shift+A
       if (ordersModuleOnRef.current && (e.key === 'F7' || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a'))) {
         e.preventDefault();
-        setIsCustomOrderModalOpen(true);
+        openNewOrderRef.current();
         return;
       }
 
@@ -931,6 +934,13 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
   const ordersModuleOn = isOrdersModuleOn(verticalModules);
   const tv = useVerticalTerms();
   ordersModuleOnRef.current = ordersModuleOn;
+  // A new tailoring order: the order page, saved and its receipt there; back here, the cart as it was.
+  const navigate = useNavigate();
+  const openNewOrder = () => {
+    savePosResume({ tenantId, cart, customer: selectedCustomer, discountType, discountValue });
+    navigate(newOrderPath('pos', selectedCustomer?.id));
+  };
+  const openNewOrderRef = React.useRef(openNewOrder); openNewOrderRef.current = openNewOrder;
   // Measurements print only for an activity that takes them (Phase 4).
   const hasBodyMeasurements = measurementSetFor(capabilities.body_measurements).length > 0;
   // The shop's ± step for lengths (seen-open-verticals-task.md, wave 1); a quarter metre by default.
@@ -1907,7 +1917,7 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
               // ~300px there), not two of ~300px tall (seen-merchant-trial-test-2026-11-26.md, phase 4).
               <PosProductGrid
                 ordersModuleOn={ordersModuleOn}
-                setIsCustomOrderModalOpen={setIsCustomOrderModalOpen}
+                onNewOrder={openNewOrder}
                 tv={tv}
                 filteredInventory={filteredInventory}
                 handleProductTileClick={handleProductTileClick}
@@ -1919,7 +1929,7 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
             ) : (
               <PosProductList
                 ordersModuleOn={ordersModuleOn}
-                setIsCustomOrderModalOpen={setIsCustomOrderModalOpen}
+                onNewOrder={openNewOrder}
                 tv={tv}
                 filteredInventory={filteredInventory}
                 handleProductTileClick={handleProductTileClick}
@@ -2112,17 +2122,6 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
           />
         )}
       </AnimatePresence>
-
-      {/* New tailoring order: the same form the Orders page opens. It saves
-          the order directly and shows its receipt; a tailoring order no longer
-          goes through the cart (ready-made items still do). */}
-      <TailoringOrderForm
-        open={isCustomOrderModalOpen}
-        onClose={() => setIsCustomOrderModalOpen(false)}
-        tenantId={tenantId}
-        initialCustomerId={selectedCustomer?.id}
-        showReceipt
-      />
 
       {/* Add Customer Modal Refactored to Bottom Sheet */}
       <Transition appear show={isAddCustomerModalOpen} as={React.Fragment}>

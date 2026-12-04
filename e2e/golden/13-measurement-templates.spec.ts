@@ -92,7 +92,7 @@ test('the shop\'s own measurements: the template, the three views, the order, th
   // 3. An order for the customer shows them in its details.
   await page.goto('/orders');
   await page.getByText('إنشاء طلب جديد').filter({ visible: true }).first().click();
-  const orderForm = page.getByRole('dialog', { name: 'إنشاء طلب جديد' });
+  const orderForm = page.getByRole('region', { name: 'إنشاء طلب جديد' });
   await orderForm.getByRole('button', { name: 'اختر عميل...' }).click();
   await page.getByRole('option', { name: CUSTOMER.name }).click();
   await orderForm.getByRole('button', { name: /اختر التاريخ/ }).click();

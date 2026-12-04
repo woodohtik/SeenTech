@@ -13,7 +13,7 @@ for (const width of [390, 1280]) {
     await signIn(page, 'owner');
     await page.goto('/orders');
     await page.getByText('إنشاء طلب جديد').first().click();
-    const form = page.getByRole('dialog', { name: 'إنشاء طلب جديد' });
+    const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
     const save = form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' });
     await save.scrollIntoViewIfNeeded();
     await save.click();

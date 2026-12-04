@@ -7,7 +7,8 @@ import type { TFunction, i18n } from 'i18next';
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/POS.tsx. */
 interface PosProductListProps {
   ordersModuleOn: boolean;
-  setIsCustomOrderModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  /** «طلب تفصيل جديد»: the order page (seen-order-page-no-scroll-task.md). */
+  onNewOrder: () => void;
   tv: (key: string, defaultValue?: string | undefined) => string;
   filteredInventory: InventoryItem[];
   handleProductTileClick: (item: InventoryItem) => void;
@@ -18,12 +19,12 @@ interface PosProductListProps {
   itemVariants: Record<string, ProductVariant[]>;
 }
 
-export default function PosProductList({ ordersModuleOn, setIsCustomOrderModalOpen, tv, filteredInventory, handleProductTileClick, i18n, getCategoryLabel, t, getItemDisplayStock, itemVariants }: PosProductListProps) {
+export default function PosProductList({ ordersModuleOn, onNewOrder, tv, filteredInventory, handleProductTileClick, i18n, getCategoryLabel, t, getItemDisplayStock, itemVariants }: PosProductListProps) {
   return (
     <div className="flex flex-col gap-2.5 w-full">
       {ordersModuleOn && (
       <button
-        onClick={() => setIsCustomOrderModalOpen(true)}
+        onClick={onNewOrder}
         className="flex items-center p-3 main-640:p-3.5 bg-brand/5 border border-brand/40 hover:border-brand rounded-xl transition-all duration-200 group active:scale-[0.99] cursor-pointer w-full text-start"
       >
         <div className="w-14 h-14 main-640:w-16 main-640:h-16 bg-brand/10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden border border-brand/20 ms-0 me-3.5">

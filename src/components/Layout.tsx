@@ -653,11 +653,11 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
       {/* On the sales page the cart takes the reading-end side at lg+: the
           button goes to the other side, off the totals and the checkout
           button (seen-merchant-trial-test-2026-11-26.md, phase 4). */}
-      {/* Hidden while any window is open: it covered their save buttons on
-          phones (seen-ui-responsive-alignment-audit-task.md, finding 01). */}
+      {/* Hidden while any window is open, and on the new-order page: it covered their save buttons
+          (seen-ui-responsive-alignment-audit-task.md, finding 01; seen-order-page-no-scroll-task.md). */}
       <div data-ai-fab className={cn(
         "fixed bottom-6 right-6 z-50",
-        dialogOpen && !assistantOpen && "hidden",
+        (dialogOpen || location.pathname === '/orders/new') && !assistantOpen && "hidden",
         location.pathname.startsWith('/sales')
           ? (isRtl ? (isCollapsed ? "lg:right-[6.5rem]" : "lg:right-[17.5rem]") : cn("lg:right-auto", isCollapsed ? "lg:left-[6.5rem]" : "lg:left-[17.5rem]"))
           : (isRtl && "lg:left-6 lg:right-auto")

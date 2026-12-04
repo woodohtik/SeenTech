@@ -113,7 +113,7 @@ function Layout(props: React.ComponentProps<typeof LayoutLazy>) {
 const Dashboard = lazyWithPreload(() => import('./components/Dashboard'));
 const Customers = lazyWithPreload(() => import('./components/Customers'));
 const Orders = lazyWithPreload(() => import('./components/Orders'));
-
+const NewOrderPage = React.lazy(() => import('./components/orders/NewOrderPage')); // seen-order-page-no-scroll-task.md
 const Settings = React.lazy(() => import('./components/Settings'));
 const Sales = React.lazy(() => import('./components/Sales'));
 const Suppliers = React.lazy(() => import('./components/Suppliers'));
@@ -131,9 +131,7 @@ const PublicInvoice = React.lazy(() => import('./pages/PublicInvoice'));
 const PinLogin = lazyWithPreload(() => import('./components/PinLogin'));
 const ForcePinSetup = lazyWithPreload(() => import('./components/ForcePinSetup'));
 const LockScreen = lazyWithPreload(() => import('./components/LockScreen'));
-import MainSkeleton from './components/MainSkeleton';
-import PageSkeleton from './components/PageSkeleton';
-import ErrorBoundary from './components/ErrorBoundary';
+import MainSkeleton from './components/MainSkeleton'; import PageSkeleton from './components/PageSkeleton'; import ErrorBoundary from './components/ErrorBoundary';
 
 /** Wraps a route element in an inline ErrorBoundary so one page crashing never takes down the rest of the app. */
 function RouteBoundary({ children }: { children: React.ReactNode }) {
@@ -914,6 +912,7 @@ function AppContent() {
                                   </ProtectedRoute>
                                 </RouteBoundary>
                               } />
+                              <Route path="/orders/new" element={<RouteBoundary><ProtectedRoute permission="orders.create" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}><NewOrderPage tenantId={effectiveTenantId!} /></ProtectedRoute></RouteBoundary>} />
                               {/* Quotes (seen-open-verticals-task.md, shared item 3). */}
                               <Route path="/quotes" element={
                                 <RouteBoundary>
@@ -1044,6 +1043,7 @@ function AppContent() {
                               </ProtectedRoute>
                             </RouteBoundary>
                           } />
+                          <Route path="/orders/new" element={<RouteBoundary><ProtectedRoute permission="orders.create" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}><NewOrderPage tenantId={effectiveTenantId!} /></ProtectedRoute></RouteBoundary>} />
                           {/* Quotes (seen-open-verticals-task.md, shared item 3) -- in both route sets. */}
                           <Route path="/quotes" element={
                             <RouteBoundary>

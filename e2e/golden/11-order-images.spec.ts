@@ -41,7 +41,7 @@ test('a phone photo on a new order: small WebP, no EXIF, private', async ({ page
 
   await page.goto('/orders');
   await page.getByText('إنشاء طلب جديد').first().click();
-  const form = page.getByRole('dialog', { name: 'إنشاء طلب جديد' });
+  const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
   await form.getByRole('button', { name: 'اختر عميل...' }).click();
   await page.getByRole('option', { name: CUSTOMER.name }).click();
   await form.getByRole('button', { name: /اختر التاريخ/ }).click();
@@ -78,7 +78,7 @@ test('abandoning the form takes its uploaded photo away again', async ({ page })
   const before = await db().storage.from('order-images').list(SHOP.tenantId, { limit: 1000 });
   await page.goto('/orders');
   await page.getByText('إنشاء طلب جديد').first().click();
-  const form = page.getByRole('dialog', { name: 'إنشاء طلب جديد' });
+  const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
   const tiny = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==', 'base64');
   await form.getByTestId('order-images-input').setInputFiles({ name: 'tiny.jpg', mimeType: 'image/jpeg', buffer: tiny });
   await expect(form.getByText(/\d+ ك\.ب/)).toBeVisible({ timeout: 30_000 });

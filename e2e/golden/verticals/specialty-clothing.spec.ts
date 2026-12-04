@@ -13,7 +13,7 @@ test('specialty_clothing: a six-size matrix sets the line to 60 pieces', async (
   await signInAs(page, shop.ownerEmail);
   await page.goto('/orders', { waitUntil: 'domcontentloaded' });
   await page.getByText('إنشاء طلب جديد').first().click();
-  const form = page.getByRole('dialog', { name: 'إنشاء طلب جديد' });
+  const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
   await expect(form).toBeVisible({ timeout: 15_000 });
   const matrix = form.getByTestId('size-matrix');
   await expect(matrix).toBeVisible();

@@ -7,11 +7,8 @@ import { defaultPerPieceMeters, lineTypeOf } from '../utils/garmentFields';
 import { OccasionFields } from './orders/OccasionFields';
 import { canSeeMeasurements } from '../utils/measurementPrivacy';
 import { MeasurementSelector } from './measurements/MeasurementSelector';
-import { useDialogBehavior } from './ui/DialogFrame';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useUnsavedWork } from '../lib/unsavedWork';
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -68,7 +65,6 @@ import { useRequiredMeasurements } from './measurements/useRequiredMeasurements'
  * all open this same component, and it saves through createTailoringOrder.
  */
 export interface TailoringOrderFormProps {
-  open: boolean;
   onClose: () => void;
   tenantId: string;
   /** Preselects the customer (the customer buttons, POS's current customer). */
@@ -87,13 +83,10 @@ export interface TailoringOrderFormProps {
 
 const EXTERNAL_FABRIC = 'custom';
 
+// seen-order-page-no-scroll-task.md: the page /orders/new (NewOrderPage), not a
+// window over another page; each visit mounts it afresh, so it starts clean.
 export default function TailoringOrderForm(props: TailoringOrderFormProps) {
-  if (typeof document === 'undefined') return null;
-  // The body mounts only while open, so every opening starts from a clean form.
-  return createPortal(
-    <AnimatePresence>{props.open && <TailoringOrderFormGate {...props} />}</AnimatePresence>,
-    document.body
-  );
+  return <TailoringOrderFormGate {...props} />;
 }
 
 /**
@@ -109,13 +102,8 @@ function TailoringOrderFormGate(props: TailoringOrderFormProps) {
   const { t } = useTranslation();
   if (!loading && !unavailable) return <TailoringOrderFormBody {...props} />;
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm font-sans"
-      role="dialog"
-      aria-modal="true"
-      onClick={props.onClose}
-    >
-      <div className="bg-surface rounded-3xl shadow-2xl w-full max-w-sm border border-border p-6 space-y-4 text-center" onClick={(e) => e.stopPropagation()}>
+    <div className="flex justify-center p-4 font-sans">
+      <div role="status" className="bg-surface rounded-3xl shadow-sm w-full max-w-sm border border-border p-6 space-y-4 text-center">
         {loading ? (
           <>
             <Loader2 size={28} className="mx-auto animate-spin text-brand" />
@@ -331,7 +319,7 @@ function TailoringOrderFormBody({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || e.defaultPrevented) return; // not the Esc that closed a list or a calendar
       if (isQuickAddOpen) setIsQuickAddOpen(false);
       else onClose();
     };
@@ -530,30 +518,15 @@ function TailoringOrderFormBody({
   const unitText = (unit: ContentUnit) => t(unit === 'yard' ? 'inventory.unit_yard' : 'inventory.unit_meter');
   const paidAmount = Number(watch('paidAmount' as any) || 0);
   const images: string[] = watch('images' as any) || [];
-  // seen-ui-responsive-alignment-audit-task.md, finding 03: focus into the form, Esc, focus back.
-  const dialogRef = useRef<HTMLDivElement>(null);
-  useDialogBehavior(dialogRef, onClose);
-
+  // seen-order-page-no-scroll-task.md: part of the page, the content's full
+  // width; the page scrolls (overflow-clip keeps the corners without making a
+  // scroll box, so the button bar can stick to the bottom of the screen).
   return (
-    <div className="fixed inset-0 z-[100] flex items-end main-900:items-center justify-center main-900:p-4 overflow-hidden">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-      />
-      <motion.div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
+    <>
+      <section
         aria-label={t('orders.create_new_order')}
         data-tailoring-order-form
-        initial={{ y: '100%', opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: '100%', opacity: 0 }}
-        transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-        className="relative w-full main-900:max-w-5xl rounded-t-3xl main-900:rounded-3xl shadow-2xl z-10 overflow-hidden h-[95vh] main-900:h-auto main-900:max-h-[92vh] flex flex-col border border-border bg-surface text-start"
+        className="rounded-3xl shadow-sm overflow-clip flex flex-col border border-border bg-surface text-start"
         dir={isRtl ? 'rtl' : 'ltr'}
       >
         <div className="flex items-center justify-between p-4 main-640:p-5 border-b border-[var(--border)] bg-brand/5 shrink-0">
@@ -571,7 +544,7 @@ function TailoringOrderFormBody({
         </div>
 
         {savedOrder ? (
-          <div className="flex-1 overflow-y-auto p-4 main-640:p-6">
+          <div className="p-4 main-640:p-6">
             <div id="tailoring-order-receipt" className="max-w-md mx-auto bg-surface border border-border rounded-2xl p-5 space-y-4 text-content" dir={isRtl ? 'rtl' : 'ltr'}>
               <div className="text-center space-y-1">
                 <h4 className="text-lg font-black">{tv('orders.receipt_title')}</h4>
@@ -621,398 +594,402 @@ function TailoringOrderFormBody({
             </div>
           </div>
         ) : (
-        <form onSubmit={handleSubmit(onSubmit, onInvalidSubmit)} className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          <div className="flex-1 overflow-y-auto p-4 main-640:p-6 space-y-6">
-            {topSlot}
+        <form onSubmit={handleSubmit(onSubmit, onInvalidSubmit)} className="flex flex-col">
+          {/* From 1280 the money, notes and images are a column at the side that stays in view. */}
+          <div className="p-4 main-640:p-6 space-y-6 main-1280:space-y-0 main-1280:grid main-1280:grid-cols-[minmax(0,1fr)_400px] main-1280:gap-6 main-1280:items-start">
+            <div className="space-y-6 min-w-0">
+              {topSlot}
 
-            {/* Customer, delivery, tailor */}
-            <div className="grid grid-cols-1 main-720:grid-cols-3 gap-4">
-              {/* «إنشاء عميل جديد» in the list itself (seen-splash-pickers-style-groups-google-signup-task.md, phase 3). */}
-              <Controller
-                name={'customerId' as any}
-                control={control}
-                render={({ field }) => (
-                  <OrderCustomerField
-                    value={field.value}
-                    onChange={field.onChange}
-                    customers={customers}
-                    loading={isLoading}
-                    error={errors.customerId ? String(errors.customerId.message) : undefined}
-                    onCreate={(query) => { setQuickAddQuery(query); setIsQuickAddOpen(true); }}
-                  >
-                    {stylePrefill.filledFor && (
-                      <p role="status" className="text-sm font-bold text-brand">{t('orders.customer_prefs_filled', { name: stylePrefill.filledFor })}</p>
-                    )}
-                  </OrderCustomerField>
-                )}
-              />
-
-              <div className="space-y-2" aria-invalid={!!errors.deliveryDate}>
-                <div className="flex items-center h-6"><label className={sectionLabelClass}>{t('orders.expected_delivery_date')}</label></div>
-                <DatePicker
-                  value={watch('deliveryDate' as any) || ''}
-                  onChange={(val) => setValue('deliveryDate' as any, val, { shouldValidate: true, shouldDirty: true })}
-                  // No delivery date in the past (seen-merchant-trial-test-2026-11-26.md, phase 3 item 6).
-                  minDate={todayYmd()}
+              {/* Customer, delivery, tailor */}
+              <div className="grid grid-cols-1 main-720:grid-cols-3 gap-4">
+                {/* «إنشاء عميل جديد» in the list itself (seen-splash-pickers-style-groups-google-signup-task.md, phase 3). */}
+                <Controller
+                  name={'customerId' as any}
+                  control={control}
+                  render={({ field }) => (
+                    <OrderCustomerField
+                      value={field.value}
+                      onChange={field.onChange}
+                      customers={customers}
+                      loading={isLoading}
+                      error={errors.customerId ? String(errors.customerId.message) : undefined}
+                      onCreate={(query) => { setQuickAddQuery(query); setIsQuickAddOpen(true); }}
+                    >
+                      {stylePrefill.filledFor && (
+                        <p role="status" className="text-sm font-bold text-brand">{t('orders.customer_prefs_filled', { name: stylePrefill.filledFor })}</p>
+                      )}
+                    </OrderCustomerField>
+                  )}
                 />
-                {errors.deliveryDate && <p className="text-sm text-danger font-bold">{String(errors.deliveryDate.message)}</p>}
+
+                <div className="space-y-2" aria-invalid={!!errors.deliveryDate}>
+                  <div className="flex items-center h-6"><label className={sectionLabelClass}>{t('orders.expected_delivery_date')}</label></div>
+                  <DatePicker
+                    value={watch('deliveryDate' as any) || ''}
+                    onChange={(val) => setValue('deliveryDate' as any, val, { shouldValidate: true, shouldDirty: true })}
+                    // No delivery date in the past (seen-merchant-trial-test-2026-11-26.md, phase 3 item 6).
+                    minDate={todayYmd()}
+                  />
+                  {errors.deliveryDate && <p className="text-sm text-danger font-bold">{String(errors.deliveryDate.message)}</p>}
+                </div>
+
+                {/* One tailor per order: the commission trigger works at order level. */}
+                <OrderTailorField
+                  value={watch('assignedTailorId' as any) || ''}
+                  onChange={chooseTailor}
+                  tailors={tailors}
+                  onAdd={hasPermission('staff.create') ? () => setIsAddingTailor(true) : undefined}
+                  label={tv('orders.assigned_tailor')}
+                />
               </div>
 
-              {/* One tailor per order: the commission trigger works at order level. */}
-              <OrderTailorField
-                value={watch('assignedTailorId' as any) || ''}
-                onChange={chooseTailor}
-                tailors={tailors}
-                onAdd={hasPermission('staff.create') ? () => setIsAddingTailor(true) : undefined}
-                label={tv('orders.assigned_tailor')}
-              />
-            </div>
-
-            {/* The occasion and «مستعجل» -- women's tailoring (seen-open-verticals-task.md, wave 1). */}
-            {vertical === 'womens_tailoring' && (
-              <OccasionFields
-                occasionDate={watch('occasionDate' as any) || ''}
-                isUrgent={!!watch('isUrgent' as any)}
-                onChange={(next) => {
-                  if (next.occasionDate !== undefined) setValue('occasionDate' as any, next.occasionDate, { shouldDirty: true });
-                  if (next.isUrgent !== undefined) {
-                    setValue('isUrgent' as any, next.isUrgent, { shouldDirty: true });
-                    // The shop's urgent fee (a service marked for it) follows the mark.
-                    const fee = shopServices.find((s) => s.addsToUrgent);
-                    if (fee) {
-                      const at = (watchItems as any[]).findIndex((l) => l?.serviceId === fee.id);
-                      if (next.isUrgent && at < 0) append(serviceLine(fee) as any);
-                      if (!next.isUrgent && at >= 0 && fields.length > 1) remove(at);
+              {/* The occasion and «مستعجل» -- women's tailoring (seen-open-verticals-task.md, wave 1). */}
+              {vertical === 'womens_tailoring' && (
+                <OccasionFields
+                  occasionDate={watch('occasionDate' as any) || ''}
+                  isUrgent={!!watch('isUrgent' as any)}
+                  onChange={(next) => {
+                    if (next.occasionDate !== undefined) setValue('occasionDate' as any, next.occasionDate, { shouldDirty: true });
+                    if (next.isUrgent !== undefined) {
+                      setValue('isUrgent' as any, next.isUrgent, { shouldDirty: true });
+                      // The shop's urgent fee (a service marked for it) follows the mark.
+                      const fee = shopServices.find((s) => s.addsToUrgent);
+                      if (fee) {
+                        const at = (watchItems as any[]).findIndex((l) => l?.serviceId === fee.id);
+                        if (next.isUrgent && at < 0) append(serviceLine(fee) as any);
+                        if (!next.isUrgent && at >= 0 && fields.length > 1) remove(at);
+                      }
                     }
-                  }
-                }}
-              />
-            )}
+                  }}
+                />
+              )}
 
-            {/* Measurements -- only for an activity that takes them (Phase 4). */}
-            {selectedCustomer && hasBodyMeasurements && (
-              <div className="bg-brand/5 p-4 main-640:p-5 rounded-3xl border border-brand/10 space-y-4">
-                <div className="flex items-center justify-between text-brand">
-                  <div className="flex items-center gap-2">
-                    <Ruler size={18} />
-                    <h4 className="font-black text-sm uppercase">{t('orders.customer_measurements_auto')}</h4>
-                  </div>
-                  {!isEditingMeasurements ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTempMeasurements(selectedCustomer.measurements || {});
-                        setIsEditingMeasurements(true);
-                      }}
-                      className="text-sm font-bold text-brand bg-surface border border-brand/20 hover:bg-brand hover:text-white px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
-                    >
-                      <Edit2 size={13} />
-                      <span>{t('common.edit')}</span>
-                    </button>
-                  ) : (
+              {/* Measurements -- only for an activity that takes them (Phase 4). */}
+              {selectedCustomer && hasBodyMeasurements && (
+                <div className="bg-brand/5 p-4 main-640:p-5 rounded-3xl border border-brand/10 space-y-4">
+                  <div className="flex items-center justify-between text-brand">
                     <div className="flex items-center gap-2">
+                      <Ruler size={18} />
+                      <h4 className="font-black text-sm uppercase">{t('orders.customer_measurements_auto')}</h4>
+                    </div>
+                    {!isEditingMeasurements ? (
                       <button
                         type="button"
-                        onClick={() => setIsEditingMeasurements(false)}
-                        className="text-sm font-bold text-content-muted bg-surface hover:bg-surface-muted px-2.5 py-1 rounded-xl transition-all"
+                        onClick={() => {
+                          setTempMeasurements(selectedCustomer.measurements || {});
+                          setIsEditingMeasurements(true);
+                        }}
+                        className="text-sm font-bold text-brand bg-surface border border-brand/20 hover:bg-brand hover:text-white px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
                       >
-                        {t('common.cancel')}
+                        <Edit2 size={13} />
+                        <span>{t('common.edit')}</span>
                       </button>
-                      <button
-                        type="button"
-                        disabled={isSavingMeasurements}
-                        onClick={saveMeasurements}
-                        className="text-sm font-bold text-white bg-brand hover:bg-brand/90 px-3 py-1.5 rounded-xl transition-all flex items-center gap-1 shadow-sm active:scale-95 disabled:opacity-50"
-                      >
-                        <Check size={13} />
-                        <span>{isSavingMeasurements ? t('common.saving') : t('orders.save_measurements')}</span>
-                      </button>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setIsEditingMeasurements(false)}
+                          className="text-sm font-bold text-content-muted bg-surface hover:bg-surface-muted px-2.5 py-1 rounded-xl transition-all"
+                        >
+                          {t('common.cancel')}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isSavingMeasurements}
+                          onClick={saveMeasurements}
+                          className="text-sm font-bold text-white bg-brand hover:bg-brand/90 px-3 py-1.5 rounded-xl transition-all flex items-center gap-1 shadow-sm active:scale-95 disabled:opacity-50"
+                        >
+                          <Check size={13} />
+                          <span>{isSavingMeasurements ? t('common.saving') : t('orders.save_measurements')}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {!isEditingMeasurements ? (
+                    <div data-order-measurements className="grid grid-cols-3 main-640:grid-cols-5 main-1024:grid-cols-9 gap-2">
+                      {measurementRows(selectedCustomer.measurements, true, (capabilities.body_measurements === 'womens' ? 'womens' : 'thobe')).map((row) => (
+                        <div key={row.key} className="bg-surface p-2 rounded-xl border border-brand/10 text-center">
+                          <p className="text-sm leading-5 text-content-muted font-bold break-words">{row.label ?? t(row.labelKey)}</p>
+                          <p className="text-sm font-black text-brand">
+                            {row.value
+                              ? <><bdi dir="ltr" className="tabular-nums">{formatMeasurement(row.value, measurementUnit)}</bdi> <span className="text-sm text-content-muted font-bold">{t(unitLabelKey(measurementUnit))}</span></>
+                              : '-'}
+                          </p>
+                          {row.note && <p className="mt-0.5 text-sm text-content-muted break-words">{row.note}</p>}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <MeasurementSelector set={capabilities.body_measurements}
+                        values={tempMeasurements}
+                        onChange={setTempMeasurements}
+                        measurementUnit={measurementUnit}
+                        fabricEstimate={{ settings: fabricEstimateSettings }}
+                      />
                     </div>
                   )}
                 </div>
+              )}
 
-                {!isEditingMeasurements ? (
-                  <div className="grid grid-cols-3 main-640:grid-cols-5 gap-2">
-                    {measurementRows(selectedCustomer.measurements, true, (capabilities.body_measurements === 'womens' ? 'womens' : 'thobe')).map((row) => (
-                      <div key={row.key} className="bg-surface p-2 rounded-xl border border-brand/10 text-center">
-                        <p className="text-sm leading-5 text-content-muted font-bold break-words">{row.label ?? t(row.labelKey)}</p>
-                        <p className="text-sm font-black text-brand">
-                          {row.value
-                            ? <><bdi dir="ltr" className="tabular-nums">{formatMeasurement(row.value, measurementUnit)}</bdi> <span className="text-sm text-content-muted font-bold">{t(unitLabelKey(measurementUnit))}</span></>
-                            : '-'}
-                        </p>
-                        {row.note && <p className="mt-0.5 text-sm text-content-muted break-words">{row.note}</p>}
-                      </div>
-                    ))}
+              {/* Items */}
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <h4 className={cn(sectionLabelClass, "flex items-center gap-2")}>
+                    <ShoppingBag size={16} />
+                    {t('orders.required_items')}
+                  </h4>
+                  <div className="flex flex-wrap items-center gap-2">
+                  <AddServiceButton services={shopServices} onAdd={(s) => append(serviceLine(s) as any)} />
+                  <button
+                    type="button"
+                    onClick={() => append(applyStylePrefs(newLine(), stylePrefill.prefs()))}
+                    className="bg-brand/5 text-brand px-4 py-2 rounded-xl text-sm font-black hover:bg-brand/10 transition-all flex items-center gap-2"
+                  >
+                    <Plus size={14} /> {t('orders.add_item')}
+                  </button>
                   </div>
-                ) : (
-                  <div className="space-y-3">
-                    <MeasurementSelector set={capabilities.body_measurements}
-                      values={tempMeasurements}
-                      onChange={setTempMeasurements}
-                      measurementUnit={measurementUnit}
-                      fabricEstimate={{ settings: fabricEstimateSettings }}
-                    />
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Items */}
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <h4 className={cn(sectionLabelClass, "flex items-center gap-2")}>
-                  <ShoppingBag size={16} />
-                  {t('orders.required_items')}
-                </h4>
-                <div className="flex flex-wrap items-center gap-2">
-                <AddServiceButton services={shopServices} onAdd={(s) => append(serviceLine(s) as any)} />
-                <button
-                  type="button"
-                  onClick={() => append(applyStylePrefs(newLine(), stylePrefill.prefs()))}
-                  className="bg-brand/5 text-brand px-4 py-2 rounded-xl text-sm font-black hover:bg-brand/10 transition-all flex items-center gap-2"
-                >
-                  <Plus size={14} /> {t('orders.add_item')}
-                </button>
                 </div>
-              </div>
 
-              {fields.map((field, index) => {
-                const item = watchItems[index] || {};
-                // A service line: its name, how many and its price (wave 1).
-                if (item.serviceId) {
-                  const q = Math.max(1, Math.floor(Number(item.quantity) || 1));
+                {fields.map((field, index) => {
+                  const item = watchItems[index] || {};
+                  // A service line: its name, how many and its price (wave 1).
+                  if (item.serviceId) {
+                    const q = Math.max(1, Math.floor(Number(item.quantity) || 1));
+                    return (
+                      <ServiceLineRow key={field.id} index={index} name={item.garmentType} quantity={q}
+                        register={register as any}
+                        onQuantity={(n) => setValue(`items.${index}.quantity` as any, Math.max(1, Math.floor(n) || 1), { shouldValidate: true, shouldDirty: true })}
+                        onRemove={() => remove(index)} canRemove={fields.length > 1}
+                        lineTotal={q * (Number(item.price) || 0)} />
+                    );
+                  }
+                  const itemErrors = (errors.items as any)?.[index];
+                  const fabric = lineFabric(item);
+                  const quantity = Math.max(1, Math.floor(Number(item.quantity) || 1));
+                  const setQuantity = (next: number) =>
+                    setValue(`items.${index}.quantity` as any, Math.max(1, Math.floor(next) || 1), { shouldValidate: true, shouldDirty: true });
+                  const unit = unitText(fabric.contentUnit);
+                  const inUnit = (meters: number) => fabricInContentUnit(meters, fabric.contentUnit);
                   return (
-                    <ServiceLineRow key={field.id} index={index} name={item.garmentType} quantity={q}
-                      register={register as any}
-                      onQuantity={(n) => setValue(`items.${index}.quantity` as any, Math.max(1, Math.floor(n) || 1), { shouldValidate: true, shouldDirty: true })}
-                      onRemove={() => remove(index)} canRemove={fields.length > 1}
-                      lineTotal={q * (Number(item.price) || 0)} />
-                  );
-                }
-                const itemErrors = (errors.items as any)?.[index];
-                const fabric = lineFabric(item);
-                const quantity = Math.max(1, Math.floor(Number(item.quantity) || 1));
-                const setQuantity = (next: number) =>
-                  setValue(`items.${index}.quantity` as any, Math.max(1, Math.floor(next) || 1), { shouldValidate: true, shouldDirty: true });
-                const unit = unitText(fabric.contentUnit);
-                const inUnit = (meters: number) => fabricInContentUnit(meters, fabric.contentUnit);
-                return (
-                  <div key={field.id} className="grid grid-cols-1 main-720:grid-cols-4 gap-4 bg-surface-muted p-4 main-640:p-5 rounded-2xl relative border border-transparent hover:border-brand/10 transition-all">
-                    <div className="space-y-1">
-                      <label htmlFor={`order-item-${index}-type`} className={smallLabelClass}>{t('orders.item_type')}</label>
-                      <input
-                        id={`order-item-${index}-type`}
-                        {...register(`items.${index}.garmentType` as any)}
-                        aria-invalid={!!itemErrors?.garmentType}
-                        className={cn(inputClass, itemErrors?.garmentType && "ring-2 ring-danger border-danger")}
-                        placeholder={t(isLegacyVertical ? 'orders.item_type_placeholder' : 'orders.item_type_placeholder_generic')}
-                      />
-                    </div>
-
-                    <div className="space-y-1" aria-invalid={!!itemErrors?.fabric}>
-                      <label className={smallLabelClass}>{t('orders.fabric')}</label>
-                      <SmartSelect
-                        value={item.fabric === EXTERNAL_FABRIC ? EXTERNAL_FABRIC : (item.fabricId || '')}
-                        onChange={(val) => {
-                          const row = fabrics.find((f) => f.id === val);
-                          setValue(`items.${index}.fabricId` as any, row ? row.id : '');
-                          setValue(`items.${index}.fabric` as any, row ? row.name : (val === EXTERNAL_FABRIC ? EXTERNAL_FABRIC : ''), { shouldValidate: true, shouldDirty: true });
-                          // A typed total belonged to the previous cloth.
-                          setValue(`items.${index}.fabricManual` as any, false);
-                          setValue(`items.${index}.consumedMeters` as any, 0);
-                        }}
-                        className={cn("w-full bg-surface rounded-xl shadow-sm", itemErrors?.fabric && "ring-2 ring-danger")}
-                        options={fabricOptions} placeholder={t('orders.choose_fabric')}
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label htmlFor={`order-item-${index}-qty`} className={smallLabelClass}>{t('orders.quantity_pieces')}</label>
-                      <div className="flex items-stretch gap-1">
-                        <button
-                          type="button"
-                          onClick={() => setQuantity(quantity - 1)}
-                          disabled={quantity <= 1}
-                          aria-label={t('orders.decrease_quantity')}
-                          className="w-11 shrink-0 rounded-xl border border-border bg-surface text-content flex items-center justify-center hover:border-brand/40 disabled:opacity-40"
-                        >
-                          <Minus size={16} />
-                        </button>
+                    <div key={field.id} className="grid grid-cols-1 main-720:grid-cols-4 gap-4 bg-surface-muted p-4 main-640:p-5 rounded-2xl relative border border-transparent hover:border-brand/10 transition-all">
+                      <div className="space-y-1">
+                        <label htmlFor={`order-item-${index}-type`} className={smallLabelClass}>{t('orders.item_type')}</label>
                         <input
-                          id={`order-item-${index}-qty`}
-                          type="number"
-                          min="1"
-                          step="1"
-                          inputMode="numeric"
-                          value={item.quantity ?? ''}
-                          onChange={(e) => {
-                            // Whole pieces only: anything after a decimal point is dropped.
-                            const digits = e.target.value.replace(/[.,].*$/, '').replace(/\D/g, '');
-                            setValue(`items.${index}.quantity` as any, digits === '' ? '' : Number(digits), { shouldValidate: true, shouldDirty: true });
+                          id={`order-item-${index}-type`}
+                          {...register(`items.${index}.garmentType` as any)}
+                          aria-invalid={!!itemErrors?.garmentType}
+                          className={cn(inputClass, itemErrors?.garmentType && "ring-2 ring-danger border-danger")}
+                          placeholder={t(isLegacyVertical ? 'orders.item_type_placeholder' : 'orders.item_type_placeholder_generic')}
+                        />
+                      </div>
+
+                      <div className="space-y-1" aria-invalid={!!itemErrors?.fabric}>
+                        <label className={smallLabelClass}>{t('orders.fabric')}</label>
+                        <SmartSelect
+                          value={item.fabric === EXTERNAL_FABRIC ? EXTERNAL_FABRIC : (item.fabricId || '')}
+                          onChange={(val) => {
+                            const row = fabrics.find((f) => f.id === val);
+                            setValue(`items.${index}.fabricId` as any, row ? row.id : '');
+                            setValue(`items.${index}.fabric` as any, row ? row.name : (val === EXTERNAL_FABRIC ? EXTERNAL_FABRIC : ''), { shouldValidate: true, shouldDirty: true });
+                            // A typed total belonged to the previous cloth.
+                            setValue(`items.${index}.fabricManual` as any, false);
+                            setValue(`items.${index}.consumedMeters` as any, 0);
                           }}
-                          onBlur={() => setQuantity(Number(item.quantity))}
-                          aria-invalid={!!itemErrors?.quantity}
-                          className={cn(inputClass, "text-center font-black", itemErrors?.quantity && "ring-2 ring-danger border-danger")}
+                          className={cn("w-full bg-surface rounded-xl shadow-sm", itemErrors?.fabric && "ring-2 ring-danger")}
+                          options={fabricOptions} placeholder={t('orders.choose_fabric')}
                         />
-                        <button
-                          type="button"
-                          onClick={() => setQuantity(quantity + 1)}
-                          aria-label={t('orders.increase_quantity')}
-                          className="w-11 shrink-0 rounded-xl border border-border bg-surface text-content flex items-center justify-center hover:border-brand/40"
-                        >
-                          <Plus size={16} />
-                        </button>
                       </div>
-                    </div>
 
-                    <div className="space-y-1">
-                      <label htmlFor={`order-item-${index}-price`} className={smallLabelClass}>{t('orders.piece_price')}</label>
-                      <input
-                        id={`order-item-${index}-price`}
-                        type="number"
-                        min="0"
-                        step="any"
-                        inputMode="decimal"
-                        {...register(`items.${index}.price` as any)}
-                        aria-invalid={!!itemErrors?.price}
-                        className={cn(inputClass, itemErrors?.price && "ring-2 ring-danger border-danger")}
-                      />
-                      {!isLegacyVertical && item.fabric === EXTERNAL_FABRIC && (
-                        <p className="text-sm font-bold text-content-muted" data-testid="labour-only-hint">{t('orders.labour_only_price')}</p>
-                      )}
-                    </div>
-
-                    {/* Fabric for the line */}
-                    {capabilities.fabric_consumption && fabric.hasFabric && (
-                      <div className="main-720:col-span-4 rounded-xl border border-brand/15 bg-surface px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-                        <p className="text-sm font-bold text-content flex-1 min-w-[220px]" role="status">
-                          {fabric.perPieceMeters === null ? (
-                            <span className="text-sm text-content-muted">
-                              {estimatesFabricFromMeasurements
-                                ? t('measurements.fabric_estimate_missing')
-                                : t('orders.fabric_enter_manually', 'أدخل الأمتار المستهلكة لهذا الصنف يدوياً')}
-                            </span>
-                          ) : (
-                            <>
-                              {t('orders.fabric_line', {
-                                perPiece: inUnit(fabric.perPieceMeters).toFixed(2),
-                                count: quantity,
-                                total: inUnit(fabric.computedMeters ?? 0).toFixed(2),
-                                unit,
-                              })}
-                              {fabric.contentUnit === 'yard' && (
-                                <span className="text-content-muted"> {t('orders.fabric_line_in_meters', { meters: (fabric.computedMeters ?? 0).toFixed(2) })}</span>
-                              )}
-                            </>
-                          )}
-                        </p>
-                        {fabric.isExternal ? (
-                          <p className="text-sm font-bold text-content-muted">{t('orders.fabric_external_note')}</p>
-                        ) : (
-                          <div className="flex items-center gap-2">
-                            <label htmlFor={`order-item-${index}-fabric-total`} className="text-sm font-bold text-content-muted">
-                              {t('orders.fabric_total_label', { unit })}
-                            </label>
-                            <FabricTotalInput
-                              id={`order-item-${index}-fabric-total`}
-                              value={fabric.totalMeters === null ? null : inUnit(fabric.totalMeters)}
-                              onCommit={(value) => {
-                                setValue(`items.${index}.consumedMeters` as any, fabricFromContentUnit(value, fabric.contentUnit), { shouldDirty: true });
-                                setValue(`items.${index}.fabricManual` as any, true, { shouldDirty: true });
-                              }}
-                            />
-                            {fabric.isManual && (
-                              <>
-                                <span className="text-sm font-black text-warning bg-[var(--seen-warning-bg)] border border-warning/20 rounded-lg px-2 py-1">
-                                  {t('orders.fabric_manual_badge')}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setValue(`items.${index}.fabricManual` as any, false, { shouldDirty: true });
-                                    setValue(`items.${index}.consumedMeters` as any, 0);
-                                  }}
-                                  className="text-sm font-bold text-brand flex items-center gap-1 hover:underline"
-                                >
-                                  <RotateCcw size={13} /> {t('orders.fabric_reset')}
-                                </button>
-                              </>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {isLegacyVertical ? (
-                      <div className="main-720:col-span-4 pt-4 border-t border-border space-y-4">
-                        <VisualMeasurements
-                          values={item}
-                          onChange={(key, val) => setValue(`items.${index}.${key}` as any, val)}
-                        />
-                        <div className="grid grid-cols-1 main-720:grid-cols-2 gap-4">
-                          <div className="space-y-1">
-                            <label htmlFor={`order-item-${index}-additions`} className={smallLabelClass}>{t('orders.other_additions')}</label>
-                            <input id={`order-item-${index}-additions`} {...register(`items.${index}.additions` as any)} placeholder={t('orders.other_additions_placeholder')} className={inputClass} />
-                          </div>
-                          <div className="space-y-1">
-                            <label htmlFor={`order-item-${index}-embroidery`} className={smallLabelClass}>{t('orders.embroidery_label')}</label>
-                            <input id={`order-item-${index}-embroidery`} {...register(`items.${index}.embroidery` as any)} placeholder={t('orders.embroidery_placeholder')} className={inputClass} />
-                          </div>
+                      <div className="space-y-1">
+                        <label htmlFor={`order-item-${index}-qty`} className={smallLabelClass}>{t('orders.quantity_pieces')}</label>
+                        <div className="flex items-stretch gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setQuantity(quantity - 1)}
+                            disabled={quantity <= 1}
+                            aria-label={t('orders.decrease_quantity')}
+                            className="w-11 shrink-0 rounded-xl border border-border bg-surface text-content flex items-center justify-center hover:border-brand/40 disabled:opacity-40"
+                          >
+                            <Minus size={16} />
+                          </button>
+                          <input
+                            id={`order-item-${index}-qty`}
+                            type="number"
+                            min="1"
+                            step="1"
+                            inputMode="numeric"
+                            value={item.quantity ?? ''}
+                            onChange={(e) => {
+                              // Whole pieces only: anything after a decimal point is dropped.
+                              const digits = e.target.value.replace(/[.,].*$/, '').replace(/\D/g, '');
+                              setValue(`items.${index}.quantity` as any, digits === '' ? '' : Number(digits), { shouldValidate: true, shouldDirty: true });
+                            }}
+                            onBlur={() => setQuantity(Number(item.quantity))}
+                            aria-invalid={!!itemErrors?.quantity}
+                            className={cn(inputClass, "text-center font-black", itemErrors?.quantity && "ring-2 ring-danger border-danger")}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setQuantity(quantity + 1)}
+                            aria-label={t('orders.increase_quantity')}
+                            className="w-11 shrink-0 rounded-xl border border-border bg-surface text-content flex items-center justify-center hover:border-brand/40"
+                          >
+                            <Plus size={16} />
+                          </button>
                         </div>
                       </div>
-                    ) : (
-                      <>
-                      <DynamicOrderItemFields index={index} fields={orderItemFields} watch={watch} setValue={setValue} />
-                      {vertical === 'specialty_clothing' && (
-                        <SizeMatrixField
-                          index={index}
-                          value={item.attributes?.size_matrix}
-                          settings={sizeSettings}
-                          onChange={(matrix, total, meters) => {
-                            setValue(`items.${index}.attributes.size_matrix` as any, matrix, { shouldDirty: true });
-                            if (total > 0) setValue(`items.${index}.quantity` as any, total, { shouldValidate: true, shouldDirty: true });
-                            // The cloth from stock follows the sizes (qty x metres each).
-                            if (meters > 0 && item.fabricId) {
+
+                      <div className="space-y-1">
+                        <label htmlFor={`order-item-${index}-price`} className={smallLabelClass}>{t('orders.piece_price')}</label>
+                        <input
+                          id={`order-item-${index}-price`}
+                          type="number"
+                          min="0"
+                          step="any"
+                          inputMode="decimal"
+                          {...register(`items.${index}.price` as any)}
+                          aria-invalid={!!itemErrors?.price}
+                          className={cn(inputClass, itemErrors?.price && "ring-2 ring-danger border-danger")}
+                        />
+                        {!isLegacyVertical && item.fabric === EXTERNAL_FABRIC && (
+                          <p className="text-sm font-bold text-content-muted" data-testid="labour-only-hint">{t('orders.labour_only_price')}</p>
+                        )}
+                      </div>
+
+                      {/* Fabric for the line */}
+                      {capabilities.fabric_consumption && fabric.hasFabric && (
+                        <div className="main-720:col-span-4 rounded-xl border border-brand/15 bg-surface px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                          <p className="text-sm font-bold text-content flex-1 min-w-[220px]" role="status">
+                            {fabric.perPieceMeters === null ? (
+                              <span className="text-sm text-content-muted">
+                                {estimatesFabricFromMeasurements
+                                  ? t('measurements.fabric_estimate_missing')
+                                  : t('orders.fabric_enter_manually', 'أدخل الأمتار المستهلكة لهذا الصنف يدوياً')}
+                              </span>
+                            ) : (
+                              <>
+                                {t('orders.fabric_line', {
+                                  perPiece: inUnit(fabric.perPieceMeters).toFixed(2),
+                                  count: quantity,
+                                  total: inUnit(fabric.computedMeters ?? 0).toFixed(2),
+                                  unit,
+                                })}
+                                {fabric.contentUnit === 'yard' && (
+                                  <span className="text-content-muted"> {t('orders.fabric_line_in_meters', { meters: (fabric.computedMeters ?? 0).toFixed(2) })}</span>
+                                )}
+                              </>
+                            )}
+                          </p>
+                          {fabric.isExternal ? (
+                            <p className="text-sm font-bold text-content-muted">{t('orders.fabric_external_note')}</p>
+                          ) : (
+                            <div className="flex items-center gap-2">
+                              <label htmlFor={`order-item-${index}-fabric-total`} className="text-sm font-bold text-content-muted">
+                                {t('orders.fabric_total_label', { unit })}
+                              </label>
+                              <FabricTotalInput
+                                id={`order-item-${index}-fabric-total`}
+                                value={fabric.totalMeters === null ? null : inUnit(fabric.totalMeters)}
+                                onCommit={(value) => {
+                                  setValue(`items.${index}.consumedMeters` as any, fabricFromContentUnit(value, fabric.contentUnit), { shouldDirty: true });
+                                  setValue(`items.${index}.fabricManual` as any, true, { shouldDirty: true });
+                                }}
+                              />
+                              {fabric.isManual && (
+                                <>
+                                  <span className="text-sm font-black text-warning bg-[var(--seen-warning-bg)] border border-warning/20 rounded-lg px-2 py-1">
+                                    {t('orders.fabric_manual_badge')}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setValue(`items.${index}.fabricManual` as any, false, { shouldDirty: true });
+                                      setValue(`items.${index}.consumedMeters` as any, 0);
+                                    }}
+                                    className="text-sm font-bold text-brand flex items-center gap-1 hover:underline"
+                                  >
+                                    <RotateCcw size={13} /> {t('orders.fabric_reset')}
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {isLegacyVertical ? (
+                        <div className="main-720:col-span-4 pt-4 border-t border-border space-y-4">
+                          <VisualMeasurements
+                            values={item}
+                            onChange={(key, val) => setValue(`items.${index}.${key}` as any, val)}
+                          />
+                          <div className="grid grid-cols-1 main-720:grid-cols-2 gap-4">
+                            <div className="space-y-1">
+                              <label htmlFor={`order-item-${index}-additions`} className={smallLabelClass}>{t('orders.other_additions')}</label>
+                              <input id={`order-item-${index}-additions`} {...register(`items.${index}.additions` as any)} placeholder={t('orders.other_additions_placeholder')} className={inputClass} />
+                            </div>
+                            <div className="space-y-1">
+                              <label htmlFor={`order-item-${index}-embroidery`} className={smallLabelClass}>{t('orders.embroidery_label')}</label>
+                              <input id={`order-item-${index}-embroidery`} {...register(`items.${index}.embroidery` as any)} placeholder={t('orders.embroidery_placeholder')} className={inputClass} />
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                        <DynamicOrderItemFields index={index} fields={orderItemFields} watch={watch} setValue={setValue} />
+                        {vertical === 'specialty_clothing' && (
+                          <SizeMatrixField
+                            index={index}
+                            value={item.attributes?.size_matrix}
+                            settings={sizeSettings}
+                            onChange={(matrix, total, meters) => {
+                              setValue(`items.${index}.attributes.size_matrix` as any, matrix, { shouldDirty: true });
+                              if (total > 0) setValue(`items.${index}.quantity` as any, total, { shouldValidate: true, shouldDirty: true });
+                              // The cloth from stock follows the sizes (qty x metres each).
+                              if (meters > 0 && item.fabricId) {
+                                setValue(`items.${index}.fabricManual` as any, true, { shouldDirty: true });
+                                setValue(`items.${index}.consumedMeters` as any, meters, { shouldValidate: true, shouldDirty: true });
+                              }
+                            }}
+                          />
+                        )}
+                        {vertical === 'furniture' && lineTypeOf(item) === CURTAIN_PIECE && (
+                          <CurtainCalculator
+                            index={index}
+                            value={item.attributes?.curtain}
+                            hems={curtainHems}
+                            fabricWidthCm={Number(fabrics.find((f) => f.id === item.fabricId)?.fabric_width_cm) || null}
+                            onChange={(next) => setValue(`items.${index}.attributes.curtain` as any, next, { shouldDirty: true })}
+                            onApplyMeters={(meters) => {
                               setValue(`items.${index}.fabricManual` as any, true, { shouldDirty: true });
                               setValue(`items.${index}.consumedMeters` as any, meters, { shouldValidate: true, shouldDirty: true });
-                            }
-                          }}
-                        />
+                            }}
+                          />
+                        )}
+                        </>
                       )}
-                      {vertical === 'furniture' && lineTypeOf(item) === CURTAIN_PIECE && (
-                        <CurtainCalculator
-                          index={index}
-                          value={item.attributes?.curtain}
-                          hems={curtainHems}
-                          fabricWidthCm={Number(fabrics.find((f) => f.id === item.fabricId)?.fabric_width_cm) || null}
-                          onChange={(next) => setValue(`items.${index}.attributes.curtain` as any, next, { shouldDirty: true })}
-                          onApplyMeters={(meters) => {
-                            setValue(`items.${index}.fabricManual` as any, true, { shouldDirty: true });
-                            setValue(`items.${index}.consumedMeters` as any, meters, { shouldValidate: true, shouldDirty: true });
-                          }}
-                        />
-                      )}
-                      </>
-                    )}
 
-                    {fields.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => remove(index)}
-                        aria-label={t('common.delete')}
-                        className="absolute -top-2 end-[-0.5rem] bg-danger text-white p-2 rounded-full shadow-lg hover:scale-110 transition-transform"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
+                      {fields.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => remove(index)}
+                          aria-label={t('common.delete')}
+                          className="absolute -top-2 end-[-0.5rem] bg-danger text-white p-2 rounded-full shadow-lg hover:scale-110 transition-transform"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
             </div>
 
             {/* Money, notes, images */}
-            <div className="grid grid-cols-1 main-720:grid-cols-2 gap-6">
+            <div data-order-money className="grid grid-cols-1 main-720:grid-cols-2 main-1280:grid-cols-1 gap-6 main-1280:sticky main-1280:top-4">
               <div className="bg-brand text-white p-5 main-640:p-6 rounded-2xl space-y-4">
                 <OffersSummary offers={orderOffers.offers} onToggle={orderOffers.toggle} tone="onBrand" />
                 {(tax.enabled || totals.discount > 0 || totals.offerDiscount > 0) && (
@@ -1132,7 +1109,7 @@ function TailoringOrderFormBody({
             </div>
           </div>
 
-          <div className="shrink-0 p-4 main-640:p-5 border-t border-border bg-surface flex flex-wrap items-center justify-between gap-4">
+          <div data-order-actions className="shrink-0 p-4 main-640:p-5 border-t border-border bg-surface flex flex-wrap items-center justify-between gap-4 sticky bottom-0 z-10">
             <div>
               {Object.keys(errors).length > 0 && (
                 <p className="text-sm text-danger font-bold flex items-center gap-1">
@@ -1156,7 +1133,7 @@ function TailoringOrderFormBody({
           </div>
         </form>
         )}
-      </motion.div>
+      </section>
 
       <OrderTailorWindow open={isAddingTailor} onClose={() => setIsAddingTailor(false)} tailors={tailors} onReload={reloadTailors} onChoose={chooseTailor} tenantId={tenantId} currentStaffEmail={currentStaff?.email} />
       {isQuickAddOpen && (
@@ -1171,6 +1148,6 @@ function TailoringOrderFormBody({
           }}
         />
       )}
-    </div>
+    </>
   );
 }

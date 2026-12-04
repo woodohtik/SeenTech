@@ -58,8 +58,9 @@ export default function VisualMeasurements({ values, onChange, readOnly, styleRo
   };
 
   const box = (
-    <div className="p-4 md:p-6 bg-surface rounded-2xl border border-border shadow-sm" dir={dir}>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+    // @container: three groups to a row when the box is 992px or wider (seen-order-page-no-scroll-task.md).
+    <div className="@container p-4 md:p-6 bg-surface rounded-2xl border border-border shadow-sm" dir={dir}>
+      <div className="grid grid-cols-1 md:grid-cols-2 @min-[62rem]:grid-cols-3 gap-6 md:gap-8">
         {shown.map((g) => {
           const titleId = `style-group-${g.key}`;
           return (
