@@ -674,11 +674,11 @@ export default function Orders({ tenantId }: { tenantId: string }) {
 
   // What the shared form reports after a save: show the new order in the lists
   // right away, the same optimistic update the old in-page save did.
-  // An order just saved on /orders/new: first in the list once it has loaded (offline too), then the hand-over is cleared.
+  // An order just saved on /orders/new: offline, first in the list once it has loaded; online, the list is read again.
   const createdHandoff = (location.state as { createdOrder?: CreatedOrderHandoff } | null)?.createdOrder;
   useEffect(() => {
     if (isLoading || !createdHandoff) return;
-    if (takeCreatedOrder(createdHandoff, orders)) handleOrderCreated(createdHandoff.order, { queuedOffline: createdHandoff.queuedOffline });
+    if (takeCreatedOrder(createdHandoff)) handleOrderCreated(createdHandoff.order, { queuedOffline: true }); else router.refresh();
     navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading, createdHandoff]);

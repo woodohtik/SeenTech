@@ -34,13 +34,13 @@ export interface CreatedOrderHandoff {
 }
 
 /**
- * Whether the orders list puts the handed-over order first. Not when the list
- * it has just read from the server already has it: that copy carries its
- * lines' ids (the cutting needs them), the save's reply does not -- golden
- * path 05 failed on it. An order saved offline is not on the server yet.
+ * Whether the orders list puts the handed-over order first: only an order
+ * saved offline, which the server does not have yet. Saved online, the list
+ * reads the server again instead -- the save's reply has no ids on its lines,
+ * and the cutting needs them (golden path 05 failed on it, line_key "idx-0").
  */
-export function takeCreatedOrder(handoff: CreatedOrderHandoff, listed: ReadonlyArray<{ id: string }>): boolean {
-  return handoff.queuedOffline || !listed.some((o) => o.id === handoff.order.id);
+export function takeCreatedOrder(handoff: CreatedOrderHandoff): boolean {
+  return handoff.queuedOffline;
 }
 
 export default function NewOrderPage({ tenantId }: { tenantId: string }) {

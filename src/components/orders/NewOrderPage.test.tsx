@@ -67,13 +67,10 @@ describe('NewOrderPage', () => {
 
 describe('the orders list after a save (takeCreatedOrder)', () => {
   const handoff = (queuedOffline: boolean) => ({ order: { id: 'o9' }, queuedOffline });
-  it('already in the list it just read from the server (with its lines\' ids): left as read', () => {
-    expect(takeCreatedOrder(handoff(false), [{ id: 'o9' }, { id: 'o1' }])).toBe(false);
+  it('saved online: never the save reply (no ids on its lines) -- the list reads the server again', () => {
+    expect(takeCreatedOrder(handoff(false))).toBe(false);
   });
   it('saved offline, so not on the server yet: put first', () => {
-    expect(takeCreatedOrder(handoff(true), [{ id: 'o1' }])).toBe(true);
-  });
-  it('online but not read yet: put first (the refresh then reads it)', () => {
-    expect(takeCreatedOrder(handoff(false), [{ id: 'o1' }])).toBe(true);
+    expect(takeCreatedOrder(handoff(true))).toBe(true);
   });
 });
