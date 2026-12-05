@@ -54,3 +54,12 @@ test('the accountant opens the money: sales and collection, the tax, the debts',
   await expect(page.getByTestId('home-debt-aging')).toBeVisible();
   await expect(page.getByTestId('home-workshop-load')).toHaveCount(0);
 });
+
+test('the warehouse keeper opens the stock: low items, the cloth short, no sales', async ({ page }) => {
+  await signIn(page, 'warehouse');
+  await page.goto('/dashboard');
+  await expect(page.getByTestId('warehouse-home')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('home-low-stock')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('home-fabric-need')).toBeVisible();
+  await expect(page.getByTestId('home-today-sales')).toHaveCount(0);
+});

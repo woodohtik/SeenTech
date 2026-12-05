@@ -9,6 +9,7 @@ vi.mock('../contexts/StaffContext', () => ({ useStaff: () => ({ currentStaff: ro
 vi.mock('./DashboardOwner', () => ({ default: () => <div>owner-page</div> }));
 vi.mock('./home/ManagerHome', () => ({ ManagerHome: () => <div>manager-page</div> }));
 vi.mock('./home/AccountantHome', () => ({ AccountantHome: () => <div>accountant-page</div> }));
+vi.mock('./home/WarehouseHome', () => ({ WarehouseHome: () => <div>warehouse-page</div> }));
 
 import Dashboard from './Dashboard';
 afterEach(() => cleanup());
@@ -38,4 +39,10 @@ test('the accountant opens the money', async () => {
   role = 'accountant';
   render(<Dashboard tenantId="T" />);
   expect(await screen.findByText('accountant-page')).toBeTruthy();
+});
+
+test('the warehouse keeper opens the stock', async () => {
+  role = 'warehouse_manager';
+  render(<Dashboard tenantId="T" />);
+  expect(await screen.findByText('warehouse-page')).toBeTruthy();
 });
