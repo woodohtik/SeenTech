@@ -11,6 +11,7 @@ AS $function$
   WITH own AS (
     SELECT o.id FROM public.orders o
      WHERE o.id = p_order_id AND (o.tenant_id = public.app_current_tenant_id() OR public.app_is_super_admin())
+       AND ((SELECT public.app_current_branch_scope()) IS NULL OR o.branch_id = (SELECT public.app_current_branch_scope()))
   ), ordered AS (
     SELECT i.id AS line_id, NULLIF(c->>'size', '') AS size, floor((c->>'qty')::numeric)::int AS qty, i.created_at, t.ord
       FROM public.order_items i JOIN own ON own.id = i.order_id,
