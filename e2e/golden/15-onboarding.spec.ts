@@ -84,7 +84,8 @@ async function finishSetup(page: Page, shopName: string, vatNumber: string, city
   await page.getByRole('textbox', { name: 'أدخل رمز الدخول الجديد (4 أرقام)' }).fill(SETUP_PIN);
   await page.getByRole('textbox', { name: 'تأكيد الرمز السري' }).fill(SETUP_PIN);
   await page.getByRole('button', { name: 'حفظ وتفعيل رمز الموظف' }).click();
-  await expect(page.getByText('لوحة التحكم').first()).toBeVisible({ timeout: 40_000 });
+  // The app's first page, «الرئيسية» since seen-customer-page-style-prefs-home-tab-task.md (was «لوحة التحكم»).
+  await expect(page.getByRole('heading', { level: 2, name: 'الرئيسية' }).first()).toBeVisible({ timeout: 40_000 });
   // M9: a shop that is not ours for trials sees no test-data tools.
   await expect(page.getByText('حذف البيانات التجريبية')).toBeHidden();
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('seen.onboarding.draft.'))),

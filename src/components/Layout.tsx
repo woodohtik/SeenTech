@@ -28,7 +28,7 @@ const OfflineStatusIndicator = React.lazy(() => import('./OfflineStatusIndicator
 import UpdateAvailableBanner from './UpdateAvailableBanner';
 import { supabase } from '../lib/supabase/client';
 import { readTenantRow, setTestTools, setVatOff } from '../lib/tenantRow';
-import { cn } from '../lib/utils';
+import { cn } from '../lib/utils'; import { isFormPage } from '../lib/formPages';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLocation } from 'react-router-dom';
@@ -591,7 +591,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           tabIndex={-1}
           id="tour-dashboard-container"
           data-tour="dashboard-container"
-          className={cn("flex-1 overflow-x-clip flex flex-col outline-none focus-visible:shadow-none p-4 main-640:px-8 main-640:pt-8 pb-[calc(5.5rem+env(safe-area-inset-bottom))]", location.pathname === '/orders/new' ? 'pb-0' : location.pathname.startsWith('/sales') ? 'lg:pb-8' : 'lg:pb-24')}
+          className={cn("flex-1 overflow-x-clip flex flex-col outline-none focus-visible:shadow-none p-4 main-640:px-8 main-640:pt-8 pb-[calc(5.5rem+env(safe-area-inset-bottom))]", isFormPage(location.pathname) ? 'pb-0' : location.pathname.startsWith('/sales') ? 'lg:pb-8' : 'lg:pb-24')}
         >
           {layoutMode === 'grid' && location.pathname === '/' ? (
             <div className="max-w-7xl mx-auto space-y-12 py-8 flex-1">
@@ -653,11 +653,11 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
       {/* On the sales page the cart takes the reading-end side at lg+: the
           button goes to the other side, off the totals and the checkout
           button (seen-merchant-trial-test-2026-11-26.md, phase 4). */}
-      {/* Hidden while any window is open, and on the new-order page: it covered their save buttons
+      {/* Hidden while any window is open, and on the order and customer pages: it covered their save buttons
           (seen-ui-responsive-alignment-audit-task.md, finding 01; seen-order-page-no-scroll-task.md). */}
       <div data-ai-fab className={cn(
         "fixed bottom-6 right-6 z-50",
-        (dialogOpen || location.pathname === '/orders/new') && !assistantOpen && "hidden",
+        (dialogOpen || isFormPage(location.pathname)) && !assistantOpen && "hidden",
         location.pathname.startsWith('/sales')
           ? (isRtl ? (isCollapsed ? "lg:right-[6.5rem]" : "lg:right-[17.5rem]") : cn("lg:right-auto", isCollapsed ? "lg:left-[6.5rem]" : "lg:left-[17.5rem]"))
           : (isRtl && "lg:left-6 lg:right-auto")

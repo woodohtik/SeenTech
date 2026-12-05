@@ -1,15 +1,12 @@
 import { canSeeMeasurements } from '../utils/measurementPrivacy'; import { newOrderPath } from './orders/NewOrderPage';
 import React, { useState, useEffect, useMemo } from 'react';
-import { useUnsavedWork } from '../lib/unsavedWork';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useMeasurementUnit } from '../hooks/useMeasurementUnit';
-import { useFabricEstimateSettings } from '../hooks/useFabricEstimateSettings';
 import { formatMeasurement, unitLabelKey } from '../utils/measurementUnits';
 import { MEASUREMENT_KEYS, measurementLabelKey, measurementRows, measurementSetFor, WOMENS_MEASUREMENT_FIELDS } from '../constants/measurementFields';
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { formatSaudiPhone } from '../utils/phoneUtils';
 import { fuzzyIncludes } from '../utils/fuzzySearch';
 import { UserPlus, Users, ChevronLeft, ExternalLink, ArrowUpDown, ArrowLeftRight, FileSpreadsheet, SlidersHorizontal, Upload, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import * as XLSX from 'xlsx';
@@ -21,19 +18,14 @@ import { getCachedCustomers } from '../lib/offline/cacheSync';
 import { isNetworkFailure } from '../lib/offline/outbox';
 import { Customer, Styles, Order, ThobeMeasurements } from '../types';
 import { AnimatePresence } from 'motion/react';
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { customerSchemaFor } from '../lib/validations';
 import PageSkeleton from "./PageSkeleton";
 import Header from './Header';
 import { isSpeechRecognitionSupported } from '../hooks/useSpeechRecognition';
 import { useStaff } from '../contexts/StaffContext';
-import { openWhatsApp, whatsappMessage } from '../utils/whatsapp';
 import { usePermissions } from '../hooks/usePermissions';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../contexts/ConfirmContext';
 import { useSafeMutation } from '../hooks/useSafeMutation';
-import { logEmployeeAction } from '../services/employeeAuditService';
 import { PermissionKey } from '../types';
 import { cn } from '../lib/utils';
 
@@ -41,8 +33,8 @@ import { isRtlLang, localeOf } from '../lib/direction';
 import CustomerDetailsModal from './customers/CustomerDetailsModal';
 import CustomerStatementModal from './customers/CustomerStatementModal';
 import CustomerImportModal from './customers/CustomerImportModal';
-import CustomerFormModal from './customers/CustomerFormModal';
-import { NEW_CUSTOMER_STYLE } from '../utils/newCustomerDefaults'; import { withStylePrefsKept } from '../utils/customerStylePrefs';
+import { customerFormPath, customerFromRow } from './customers/customerFormData';
+import { useMeasurementsLink } from './customers/useMeasurementsLink';
 import CustomersBulkDeleteModal from './customers/CustomersBulkDeleteModal';
 import CustomersBulkActionBar from './customers/CustomersBulkActionBar';
 import CustomersList from './customers/CustomersList';
@@ -61,10 +53,9 @@ export default function Customers({ tenantId }: CustomersProps) {
   // before voice input.
   const voiceSupported = isSpeechRecognitionSupported();
   const isRtl = isRtlLang(i18n.language);
-  const { error: toastError, formError, success: toastSuccess, warning: toastWarning, handleError } = useToast();
+  const { error: toastError, success: toastSuccess, warning: toastWarning, handleError } = useToast();
   const { confirm } = useConfirm();
   const measurementUnit = useMeasurementUnit(tenantId);
-  const fabricEstimateSettings = useFabricEstimateSettings(tenantId);
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   // مراجعة-الفريق-التقني-الكامل-2026-10-19.md (أداء): نفس إصلاح Orders.tsx/
@@ -79,12 +70,8 @@ export default function Customers({ tenantId }: CustomersProps) {
   const [selectedCustomerIds, setSelectedCustomerIds] = useState<string[]>([]);
   const [isBulkDeleteModalOpen, setIsBulkDeleteModalOpen] = useState(false);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  // The customer window (with its measurements) holds off an update while open (update-delivery task 3.1).
-  useUnsavedWork('customer-form', isModalOpen);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
-  const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [customerOrders, setCustomerOrders] = useState<Order[]>([]);
   const [customerBalances, setCustomerBalances] = useState<Record<string, number>>({});
@@ -100,37 +87,6 @@ export default function Customers({ tenantId }: CustomersProps) {
   const hasBodyMeasurements = measurementSetFor(verticalCapabilities.body_measurements).length > 0
     && canSeeMeasurements(verticalCapabilities.body_measurements, hasPermission);
   const navigate = useNavigate();
-
-  // Centralized Mutations for Secure, Strict Persistence
-  const saveCustomerMutation = useSafeMutation(
-    async ({ customerData, id }: { customerData: any; id?: string }) => {
-      if (id) {
-        const { error } = await supabase.from('customers').update(customerData).eq('id', id);
-        if (error) throw error;
-        
-        if (currentStaff) {
-          await logEmployeeAction(
-            tenantId,
-            currentStaff.id,
-            currentStaff.name,
-            'edit_measurements',
-            t('customers.audit_edit_measurements', { name: customerData.name })
-          );
-        }
-      } else {
-        const { error } = await supabase.from('customers').insert(customerData);
-        if (error) throw error;
-      }
-    },
-    {
-      onSuccess: () => {
-        setIsModalOpen(false);
-        setEditingCustomer(null);
-        reset();
-        queryClient.invalidateQueries({ queryKey: ['customers', tenantId] });
-      }
-    }
-  );
 
   const deleteCustomerMutation = useSafeMutation(
     async (id: string) => {
@@ -152,45 +108,6 @@ export default function Customers({ tenantId }: CustomersProps) {
   // seen-permissions-fix-task.md Phase 5: exporting the customer list needs reports.export.
   const canExport = hasPermission('reports.export');
 
-  const { register, handleSubmit, reset, setValue, getValues, watch, control, formState: { errors, isSubmitting } } = useForm({
-    resolver: zodResolver(customerSchemaFor(editingCustomer?.phone)), // re-read every render: a saved number left as is keeps passing
-    defaultValues: {
-      name: '',
-      phone: '',
-      email: '',
-      companyName: '',
-      trn: '',
-      notes: '',
-      isTest: false,
-      isB2B: false,
-      priceLevel: 'retail',
-      creditLimit: '',
-      contactName: '',
-      contactPhone: '',
-      deliveryAddresses: [],
-      paymentDepositPercent: '',
-      paymentDueDays: '',
-      address: '',
-      city: '',
-      measurements: {
-        length: 0,
-        shoulder: 0,
-        chest: 0,
-        waist: 0,
-        hips: 0,
-        sleeve: 0,
-        neck: 0,
-        ...NEW_CUSTOMER_STYLE, // M11: no style chosen until someone presses one
-      },
-      styles: {
-        neckShape: 'round',
-        sleeveStyle: 'normal',
-        pocketType: 'none'
-      }
-    }
-  });
-
-  const watchMeasurements = watch('measurements');
 
   // Phase 3 of seen-offline-coverage-and-performance-task.md: the customer
   // list itself is owned by react-query now (instant display on revisit +
@@ -210,23 +127,7 @@ export default function Customers({ tenantId }: CustomersProps) {
         .order('created_at', { ascending: false });
       if (error) throw error;
 
-      return (data || []).map(c => ({
-        ...c,
-        isTest: c.is_test,
-        isB2B: !!c.company_name,
-        priceLevel: c.price_level === 'wholesale' ? 'wholesale' : 'retail',
-        creditLimit: c.credit_limit == null ? '' : Number(c.credit_limit),
-        contactName: c.contact_name || '',
-        contactPhone: c.contact_phone || '',
-        deliveryAddresses: c.delivery_addresses || [],
-        paymentDepositPercent: c.payment_deposit_percent ? Number(c.payment_deposit_percent) : '',
-        paymentDueDays: c.payment_due_days ? Number(c.payment_due_days) : '',
-        companyName: c.company_name,
-        trn: c.vat_number,
-        createdAt: c.created_at,
-        tenantId: c.tenant_id,
-        measurementsToken: c.measurements_token
-      }) as unknown as Customer);
+      return (data || []).map(customerFromRow);
     },
     enabled: !!tenantId,
     staleTime: 30_000,
@@ -349,96 +250,6 @@ export default function Customers({ tenantId }: CustomersProps) {
     }
   };
 
-  const onSubmit = async (data: any) => {
-    if (!tenantId) return;
-
-    const permission = editingCustomer ? 'customers.edit' : 'customers.create';
-    const allowed = await checkPermission(permission, t('customers.manage_customers'));
-    if (!allowed) return;
-    
-    // Explicitly destructure out the fields that are NOT in the customers table.
-    const { 
-      address, 
-      city, 
-      latitude, 
-      longitude, 
-      companyName, 
-      trn, 
-      isB2B, 
-      isTest, 
-      priceLevel,
-      creditLimit,
-      contactName,
-      contactPhone,
-      deliveryAddresses,
-      paymentDepositPercent,
-      paymentDueDays,
-      ...restData 
-    } = data as any;
-
-    // Nest the geographical data inside styles so we don't need a DB migration
-    const updatedStyles = {
-        ...(data.styles || {}),
-        address,
-        city,
-        latitude,
-        longitude
-    };
-
-    const customerData: any = {
-      name: data.name,
-      phone: formatSaudiPhone(data.phone),
-      email: data.email || null,
-      notes: data.notes || null,
-      measurements: withStylePrefsKept(data.measurements, editingCustomer?.measurements as any), // the form has no tailoring options: the saved ones stay
-      styles: updatedStyles,
-      company_name: companyName ? companyName : null,
-      vat_number: trn ? trn : null,
-      tenant_id: tenantId,
-      updated_at: new Date().toISOString(),
-      is_test: !!isTest,
-      // A fabric store's price level and credit limit (seen-open-verticals-task.md, wave 1).
-      price_level: priceLevel === 'wholesale' ? 'wholesale' : 'retail',
-      credit_limit: Number(creditLimit) > 0 ? Number(creditLimit) : null,
-      contact_name: (contactName || '').trim() || null,
-      contact_phone: (contactPhone || '').trim() || null,
-      delivery_addresses: ((deliveryAddresses || []) as string[]).map((a) => a.trim()).filter(Boolean).slice(0, 5),
-      payment_deposit_percent: Number(paymentDepositPercent) > 0 ? Number(paymentDepositPercent) : 0,
-      payment_due_days: Number(paymentDueDays) > 0 ? Math.floor(Number(paymentDueDays)) : 0,
-    };
-
-    if (!editingCustomer) {
-      customerData.created_at = new Date().toISOString();
-    }
-
-    try {
-      await saveCustomerMutation.mutateAsync({ customerData, id: editingCustomer?.id });
-      // Centralized success handler inside useSafeMutation handles success toast, resetting, closing, and refreshing!
-    } catch (error) {
-      // Error is caught and displayed securely by the hook
-    }
-  };
-
-  const onInvalidSubmit = (formErrors: any) => {
-    const missingFields: string[] = [];
-    if (formErrors.name) missingFields.push(t('login.full_name'));
-    if (formErrors.phone) missingFields.push(t('onboarding.fields.phone'));
-    if (formErrors.companyName) missingFields.push(t('customers.company_name'));
-    if (formErrors.trn) missingFields.push(t('customers.trn'));
-
-    const msg = missingFields.length > 0
-      ? t('customers.missing_fields_prompt', { fields: missingFields.join(t('common.list_separator')) })
-      : t('customers.fill_required_fields');
-    formError(msg);
-
-    setTimeout(() => {
-      const errorTarget = document.querySelector('.ring-danger, [aria-invalid="true"]');
-      if (errorTarget) {
-        errorTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }, 100);
-  };
-
   const handleDelete = async (id: string) => {
     const allowed = await checkPermission('customers.delete', t('customers.manage_customers'));
     if (!allowed) return;
@@ -452,50 +263,10 @@ export default function Customers({ tenantId }: CustomersProps) {
     }
   };
 
-  const openEditModal = (customer: Customer) => {
-    setEditingCustomer(customer);
-    
-    // Map the stored nested geographical data back to the top-level form fields
-    const formData = {
-      ...customer,
-      address: customer.styles?.address || '',
-      city: customer.styles?.city || '',
-      latitude: customer.styles?.latitude ? Number(customer.styles.latitude) : undefined,
-      longitude: customer.styles?.longitude ? Number(customer.styles.longitude) : undefined,
-      companyName: customer.companyName || '',
-      trn: customer.trn || '',
-      isTest: customer.isTest || false,
-      priceLevel: ((customer as any).priceLevel === 'wholesale' ? 'wholesale' : 'retail') as 'retail' | 'wholesale',
-      creditLimit: (customer as any).creditLimit ?? '',
-      contactName: (customer as any).contactName ?? '',
-      contactPhone: (customer as any).contactPhone ?? '',
-      deliveryAddresses: (customer as any).deliveryAddresses ?? [],
-      paymentDepositPercent: (customer as any).paymentDepositPercent ?? '',
-      paymentDueDays: (customer as any).paymentDueDays ?? '',
-    };
-    
-    reset(formData);
-    setIsModalOpen(true);
-  };
-
-
-  // Sends the public /measurements/:token link (server-issued, unguessable --
-  // see docs/superpowers/specs/2026-11-08-customer-measurements-public-form-design.md)
-  // over WhatsApp, reusing the exact same direct-send pattern as Orders.tsx's
-  // sendTrackingLink.
-  // P4 (OPERATIONS-16 / SECURITY-10): every send is a fresh 7-day link (the
-  // previous one stops working).
-  const sendMeasurementsLink = async (customer: Customer) => {
-    if (!customer.phone) return;
-    const { data: link, error: linkError } = await supabase.rpc('issue_measurements_link', { p_customer_id: customer.id });
-    if (linkError || !link?.token) {
-      handleError(linkError as any, t('customers.measurements_link_failed'));
-      return;
-    }
-    // The shop's "measurements link" template (seen-whatsapp-templates-task.md).
-    const message = whatsappMessage('measurements_link', { customerName: customer.name, measurementsToken: link.token });
-    openWhatsApp({ phone: customer.phone, message, kind: 'customer' });
-  };
+  // seen-customer-page-style-prefs-home-tab-task.md: adding and editing a customer is a page.
+  const openEditModal = (customer: Customer) => navigate(customerFormPath(customer.id));
+  const openAddPage = () => navigate(customerFormPath());
+  const { send: sendMeasurementsLink } = useMeasurementsLink();
 
   const openDetails = (customer: Customer) => {
     setSelectedCustomer(customer);
@@ -784,7 +555,7 @@ export default function Customers({ tenantId }: CustomersProps) {
             <button
               id="tour-customers-add-btn"
               data-tour="customers-add-btn"
-              onClick={() => { setEditingCustomer(null); reset({}); setIsModalOpen(true); }}
+              onClick={openAddPage}
               className="bg-brand text-white px-6 py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-brand/90 transition-all shadow-lg shadow-brand/10 text-sm main-640:text-base cursor-pointer"
             >
               <UserPlus size={20} />
@@ -887,9 +658,7 @@ export default function Customers({ tenantId }: CustomersProps) {
         customerTotalPurchases={customerTotalPurchases}
         customers={customers}
         canCreate={canCreate}
-        setEditingCustomer={setEditingCustomer}
-        reset={reset}
-        setIsModalOpen={setIsModalOpen}
+        openAddPage={openAddPage}
         setSearch={setSearch}
         setFilter={setFilter}
         setBalanceFilter={setBalanceFilter}
@@ -922,37 +691,6 @@ export default function Customers({ tenantId }: CustomersProps) {
             selectedCustomerIds={selectedCustomerIds}
             handleBulkDelete={handleBulkDelete}
             setIsBulkDeleteModalOpen={setIsBulkDeleteModalOpen}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Modals */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <CustomerFormModal
-            setIsModalOpen={setIsModalOpen}
-            isRtl={isRtl}
-            handleSubmit={handleSubmit}
-            onSubmit={onSubmit}
-            onInvalidSubmit={onInvalidSubmit}
-            editingCustomer={editingCustomer}
-            t={t}
-            register={register}
-            errors={errors}
-            voiceSupported={voiceSupported}
-            setValue={setValue}
-            hasBodyMeasurements={hasBodyMeasurements}
-            sendMeasurementsLink={sendMeasurementsLink}
-            watch={watch}
-            handleError={handleError}
-            toastSuccess={toastSuccess}
-            watchMeasurements={watchMeasurements}
-            verticalCapabilities={verticalCapabilities}
-            measurementUnit={measurementUnit}
-            fabricEstimateSettings={fabricEstimateSettings}
-            vertical={vertical}
-            getValues={getValues}
-            isSubmitting={isSubmitting}
           />
         )}
       </AnimatePresence>

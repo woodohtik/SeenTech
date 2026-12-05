@@ -1,3 +1,5 @@
+import { isUnsetStyleValue } from '../constants/styleOptions';
+
 /**
  * A customer's style preferences (seen-merchant-trial-test-2026-11-26.md,
  * phase 2 item 3, question 4's default): one place -- the style fields of
@@ -52,11 +54,41 @@ export function mergeStylePrefs(measurements: Record<string, unknown> | null | u
 }
 
 /**
- * A customer's measurements as saved from the customer form
- * (seen-measurements-default-view-fields-style-on-order-task.md, phase 2): the
- * form no longer shows the tailoring options, so its style values are not
- * the customer's -- the ones already saved (from its orders, or its own link)
- * are kept.
+ * A customer's measurements as saved from the customer page
+ * (seen-customer-page-style-prefs-home-tab-task.md, phase 2): the page shows
+ * the tailoring preferences again (the founder's decision of 5 December
+ * reverses seen-measurements-default-view-fields-style-on-order-task.md's
+ * phase 2), so what the form holds is the customer's. A preference nobody
+ * chose, or one taken back, is not saved.
+ */
+export function withStylePrefsFromForm(form: Record<string, unknown> | null | undefined): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...(form || {}) };
+  for (const key of STYLE_PREF_KEYS) if (!present(out[key])) delete out[key];
+  return out;
+}
+
+/**
+ * «مسح التفضيلات»: the 13 without a value (and so not saved), the
+ * measurements as they are. Not '': three groups take only their own values
+ * (collarPadding, closureType, closureVisibility), and '' stopped the save.
+ */
+export function withoutStylePrefs(values: Record<string, unknown> | null | undefined): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...(values || {}) };
+  for (const key of STYLE_PREF_KEYS) out[key] = undefined;
+  return out;
+}
+
+/** How many preferences are chosen («2 مختارة»): not an empty value, nor an old default that means none. */
+export function countStylePrefs(values: Record<string, unknown> | null | undefined): number {
+  return STYLE_PREF_KEYS.filter((key) => present(values?.[key]) && !isUnsetStyleValue(key, values?.[key])).length;
+}
+
+/**
+ * A customer's measurements saved from a form that does not show the
+ * tailoring preferences -- the quick «عميل جديد» of the order page and the
+ * till: its style values are not the customer's, so the ones already saved
+ * are kept (none, for a new customer). The customer page shows them and uses
+ * withStylePrefsFromForm instead.
  */
 export function withStylePrefsKept(
   form: Record<string, unknown> | null | undefined,

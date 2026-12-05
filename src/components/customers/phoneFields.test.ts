@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 // field's onBlur replaced the form's own (react-hook-form's).
 const fields = [
   ['src/components/orders/form/QuickAddCustomerModal.tsx', "register('phone' as any, {"],
-  ['src/components/customers/CustomerFormModal.tsx', "register('phone', {"],
+  ['src/components/customers/CustomerForm.tsx', "register('phone', {"],
 ] as const;
 
 describe('the customer phone fields', () => {

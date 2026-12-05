@@ -94,8 +94,7 @@ for (const width of WIDTHS) {
     await shot(page, width, '09-add-staff', () => page.getByRole('button', { name: 'إضافة موظف' }).first().click());
     await closeModal(page);
     await shot(page, width, '10-customers', () => go(page, '/customers'));
-    await shot(page, width, '11-add-customer', () => page.getByRole('button', { name: 'إضافة عميل جديد' }).first().click());
-    await closeModal(page);
+    await shot(page, width, '11-add-customer', () => page.getByRole('button', { name: 'إضافة عميل جديد' }).first().click()); // a page now
     await shot(page, width, '12-customer-profile', async () => { await go(page, '/customers'); await page.getByText(CUSTOMER.name).first().click(); });
     await shot(page, width, '13-orders', () => go(page, '/orders'));
     await shot(page, width, '14-order-details', async () => { await go(page, '/orders'); await page.getByText(CUSTOMER.name).first().click(); });

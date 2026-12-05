@@ -149,6 +149,19 @@ export const STYLE_GROUP_COLUMNS = 'group_key, hidden';
  * as not chosen (no chip, nothing ticked, nothing pressed).
  */
 const UNSET_VALUES: Partial<Record<StyleGroupKey, readonly string[]>> = { collarType: ['plain'], cuffType: ['plain'], pocketType: ['single'] };
+/**
+ * The customer page's preferences by the part of the thobe
+ * (seen-customer-page-style-prefs-home-tab-task.md, (ب)): five parts, each
+ * with its heading. The order page keeps its one grid (question 4).
+ */
+export const STYLE_PARTS: readonly { key: string; labelKey: string; groups: readonly StyleGroupKey[] }[] = [
+  { key: 'neck', labelKey: 'measurements.style_part.neck', groups: ['collarType', 'collarTip', 'collarPadding'] },
+  { key: 'chest', labelKey: 'measurements.style_part.chest', groups: ['chestStyle', 'pocketShape', 'pocketType'] },
+  { key: 'sleeve', labelKey: 'measurements.style_part.sleeve', groups: ['cuffStyle', 'cuffType', 'shoulderStyle'] },
+  { key: 'closure', labelKey: 'measurements.style_part.closure', groups: ['jabzorShape', 'closureType', 'closureVisibility'] },
+  { key: 'cutting', labelKey: 'measurements.style_part.cutting', groups: ['cuttingType'] },
+];
+
 export const isUnsetStyleValue = (group: string, value: unknown): boolean =>
   typeof value === 'string' && !!UNSET_VALUES[group as StyleGroupKey]?.includes(value);
 

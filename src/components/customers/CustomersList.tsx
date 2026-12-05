@@ -6,7 +6,6 @@ import { cn } from '../../lib/utils';
 import type { Customer } from '../../types';
 import type { TFunction } from 'i18next';
 import type { NavigateFunction } from 'react-router';
-import type { CustomerFormValues } from '../../lib/validations';
 import { MeasurementsLinkItems } from './MeasurementsLinkItems';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Customers.tsx. */
@@ -35,9 +34,7 @@ interface CustomersListProps {
   customerTotalPurchases: Record<string, number>;
   customers: Customer[];
   canCreate: boolean;
-  setEditingCustomer: React.Dispatch<React.SetStateAction<Customer | null>>;
-  reset: (values?: Partial<CustomerFormValues>) => void;
-  setIsModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  openAddPage: () => void;
   setSearch: React.Dispatch<React.SetStateAction<string>>;
   setFilter: React.Dispatch<React.SetStateAction<"all" | "measurements" | "recent" | "test" | "b2b" | "b2c">>;
   setBalanceFilter: React.Dispatch<React.SetStateAction<"all" | "debtor" | "creditor" | "balanced">>;
@@ -46,7 +43,7 @@ interface CustomersListProps {
   setCustomersPage: React.Dispatch<React.SetStateAction<number>>;
 }
 
-export default function CustomersList({ filteredCustomers, toggleSelectAll, selectedCustomerIds, t, pagedCustomers, customerBalances, openDetails, activeMenuId, toggleSelectCustomer, getInitials, setActiveMenuId, isRtl, openStatement, navigate, hasBodyMeasurements, sendMeasurementsLink, canEdit, openEditModal, canDelete, handleDelete, customerOrderCounts, customerTotalPurchases, customers, canCreate, setEditingCustomer, reset, setIsModalOpen, setSearch, setFilter, setBalanceFilter, customersPage, CUSTOMERS_PAGE_SIZE, setCustomersPage }: CustomersListProps) {
+export default function CustomersList({ filteredCustomers, toggleSelectAll, selectedCustomerIds, t, pagedCustomers, customerBalances, openDetails, activeMenuId, toggleSelectCustomer, getInitials, setActiveMenuId, isRtl, openStatement, navigate, hasBodyMeasurements, sendMeasurementsLink, canEdit, openEditModal, canDelete, handleDelete, customerOrderCounts, customerTotalPurchases, customers, canCreate, openAddPage, setSearch, setFilter, setBalanceFilter, customersPage, CUSTOMERS_PAGE_SIZE, setCustomersPage }: CustomersListProps) {
   return (
     <div className="space-y-3">
       {/* Row Header - Desktop only */}
@@ -603,7 +600,7 @@ export default function CustomersList({ filteredCustomers, toggleSelectAll, sele
           <p className="text-sm font-bold">{t('customers.add_first_customer_desc')}</p>
           {canCreate && (
             <button 
-              onClick={() => { setEditingCustomer(null); reset({}); setIsModalOpen(true); }}
+              onClick={openAddPage}
               className="mt-6 bg-brand text-white px-6 py-3 rounded-2xl font-black hover:bg-brand/90 transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-brand/10"
             >
               <UserPlus size={18} />
