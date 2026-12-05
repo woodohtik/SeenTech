@@ -73,6 +73,11 @@ test('the shop\'s own measurements: the template, the three views, the order, th
   await expect(page).toHaveURL(new RegExp(`/customers/${CUSTOMER.id}/edit$`));
   await expect(page.getByRole('heading', { level: 2, name: 'تعديل بيانات العميل' })).toBeVisible();
   const form = page.locator('form[data-customer-form]');
+  // At 1440 the measurements share the width with the preferences: about
+  // 609px, under the 640 the figure needs for its boxes (it shows its phone
+  // layout there). The side panel folded, they have the page's width.
+  await form.getByRole('button', { name: 'طي لليسار' }).click();
+  await expect(form.getByRole('button', { name: 'فتح التفضيلات والملاحظات' })).toBeVisible();
   await form.getByRole('tab', { name: 'بيانات', exact: true }).click();
   await form.getByRole('textbox', { name: LIBRARY, exact: true }).fill('24');
   await form.getByRole('textbox', { name: OWN, exact: true }).fill('5');
