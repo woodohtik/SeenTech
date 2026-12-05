@@ -10,7 +10,7 @@
 export const SHOP_TIME_ZONE = 'Asia/Riyadh';
 
 const PAGES: Record<string, { name: string; path: string }> = {
-  home: { name: 'لوحة التحكم', path: '/dashboard' },
+  home: { name: 'الرئيسية', path: '/dashboard' },
   sales: { name: 'المبيعات / نقطة البيع', path: '/sales' },
   orders: { name: 'الطلبات', path: '/orders' },
   customers: { name: 'العملاء', path: '/customers' },

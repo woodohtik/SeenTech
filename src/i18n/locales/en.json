@@ -492,7 +492,7 @@
     "customer": "Customer",
     "customers": "Customers",
     "dark_mode": "Dark Mode",
-    "dashboard": "Dashboard",
+    "dashboard": "Home",
     "date": "Date",
     "date_added": "Date Added",
     "day": "Day",
@@ -1164,7 +1164,7 @@
       "quarterly": "Quarterly",
       "yearly": "Yearly"
     },
-    "title": "Dashboard",
+    "title": "Home",
     "total_customers": "Total Customers",
     "total_in_period": "Period Total",
     "total_revenue": "Total Revenue",
@@ -2831,7 +2831,7 @@
     "badge_tenant": "Applied Instantly, No Refresh",
     "categories": {
       "customers": "Customers",
-      "dashboard": "Dashboard",
+      "dashboard": "Home",
       "financial": "Finance",
       "inventory": "Inventory",
       "orders": "Orders",
@@ -2899,8 +2899,8 @@
           "name": "View Revenue"
         },
         "dashboard_view": {
-          "description": "Allow access to the main dashboard.",
-          "name": "View Dashboard"
+          "description": "Allow access to the home page",
+          "name": "View Home"
         }
       },
       "financial": {
@@ -3079,7 +3079,7 @@
           "name": "Customer Management Tab"
         },
         "dashboard_view": {
-          "description": "Show/hide the home screen and dashboard in the side menu.",
+          "description": "Show/hide the home page in the side menu",
           "name": "Home Tab (Dashboard)"
         },
         "inventory_view": {
@@ -5077,7 +5077,7 @@
         "cannot_delete_core": "Core roles cannot be deleted",
         "categories": {
           "customers": "Customers",
-          "dashboard": "Dashboard",
+          "dashboard": "Home",
           "financial": "Financial",
           "inventory": "Inventory",
           "orders": "Orders",
@@ -5203,11 +5203,11 @@
             },
             "view": {
               "dashboard": {
-                "description": "Allow accessing the main dashboard",
-                "name": "View Dashboard"
+                "description": "Allow access to the home page",
+                "name": "View Home"
               },
               "tabs_screens": {
-                "description": "Show/hide dashboard and control panel in the sidebar",
+                "description": "Show/hide the home page in the side menu",
                 "name": "Dashboard Tab"
               }
             }
@@ -6290,7 +6290,7 @@
       },
       "dashboard": {
         "desc": "The first thing you check each morning: today's sales, orders in progress, outstanding balances and low-stock alerts — a quick pulse on your shop.",
-        "title": "Dashboard 📊"
+        "title": "Home 📊"
       },
       "inventory_actions": {
         "desc": "Start by entering opening balances for what's physically in your shop, add new items, and move quantities between branches with a full audit trail.",
