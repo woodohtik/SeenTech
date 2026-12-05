@@ -13,7 +13,7 @@ describe('a new customer has no style preferences until someone chooses', () => 
   });
 
   it('both customer forms start from it, with no style value of their own', () => {
-    for (const file of ['src/components/Customers.tsx', 'src/components/orders/form/QuickAddCustomerModal.tsx']) {
+    for (const file of ['src/components/customers/customerFormData.ts', 'src/components/orders/form/QuickAddCustomerModal.tsx']) {
       const src = readFileSync(file, 'utf8');
       expect(src, file).toContain('...NEW_CUSTOMER_STYLE');
       expect(src, file).not.toMatch(/collarType: 'classic'|cuffType: 'square'|pocketType: 'hidden'|chestStyle: 'plain'|shoulderStyle: 'plain'/);
@@ -21,9 +21,10 @@ describe('a new customer has no style preferences until someone chooses', () => 
   });
 });
 
-// seen-measurements-default-view-fields-style-on-order-task.md, phase 2: the
-// customer screens no longer show the tailoring options; saving a customer
-// keeps the preferences its orders (or its own link) left, whatever the form held.
+// seen-measurements-default-view-fields-style-on-order-task.md, phase 2: a
+// form that does not show the tailoring options (now the quick «عميل جديد» of
+// the order page and the till; the customer page shows them again,
+// seen-customer-page-style-prefs-home-tab-task.md) keeps the saved preferences.
 import { withStylePrefsKept } from './customerStylePrefs';
 describe('saving a customer keeps its preferences', () => {
   it('a renamed customer keeps the collar and the pocket its last order left', () => {

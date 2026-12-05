@@ -1,4 +1,4 @@
-import { test, expect } from 'vitest';
+import { describe, it, test, expect } from 'vitest';
 import { STYLE_PREF_KEYS, applyStylePrefs, mergeStylePrefs, offeredStylePrefs, stylePrefsOf } from './customerStylePrefs';
 
 // seen-merchant-trial-test-2026-11-26.md, phase 2 item 3 (question 4's
@@ -50,4 +50,33 @@ test("a hidden group's preference is not filled in; the others are", () => {
     pocketType: 'visible', cuttingType: 'saudi', collarPadding: 'hard', closureVisibility: 'hidden',
   });
   expect(offeredStylePrefs(stylePrefsOf(SAVED), new Set())).toEqual(stylePrefsOf(SAVED));
+});
+
+// seen-customer-page-style-prefs-home-tab-task.md, phase 2: the customer page
+// shows the tailoring preferences again; what the form holds is what is saved.
+import { countStylePrefs, withStylePrefsFromForm, withoutStylePrefs } from './customerStylePrefs';
+describe('the customer page saves the preferences it shows', () => {
+  it('a new customer with nothing chosen saves none of the 13', () => {
+    const saved = withStylePrefsFromForm({ length: 150, collarType: '', cuffType: undefined });
+    for (const key of STYLE_PREF_KEYS) expect(saved, key).not.toHaveProperty(key);
+    expect(saved).toEqual({ length: 150 });
+  });
+  it('«قلاب» and «سعودي» chosen are saved, with the measurements as they are', () => {
+    const form = { length: 150, custom: { c_x: 3 }, collarType: 'classic', cuttingType: 'saudi' };
+    expect(withStylePrefsFromForm(form)).toEqual(form);
+  });
+  it('a choice taken back is not saved (an old one is dropped too)', () => {
+    expect(withStylePrefsFromForm({ neck: 40, collarType: '', pocketType: '  ' })).toEqual({ neck: 40 });
+  });
+  it('«مسح التفضيلات» empties the 13 and leaves the measurements', () => {
+    const cleared = withoutStylePrefs({ neck: 40, collarType: 'classic', cuffStyle: 'plain' });
+    expect(cleared.neck).toBe(40);
+    for (const key of STYLE_PREF_KEYS) expect(cleared[key], key).toBeUndefined();
+    expect(withStylePrefsFromForm(cleared)).toEqual({ neck: 40 });
+  });
+  it('counts what was chosen, not empty or unset values', () => {
+    expect(countStylePrefs({ collarType: 'classic', cuttingType: 'saudi', pocketType: '', neck: 40 })).toBe(2);
+    expect(countStylePrefs({ collarType: 'plain' })).toBe(0); // «plain» is no collar choice (an old default)
+    expect(countStylePrefs(null)).toBe(0);
+  });
 });

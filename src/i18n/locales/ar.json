@@ -978,7 +978,20 @@
     },
     "copy_measurements_link": "انسخ رابط المقاسات",
     "measurements_link_copied": "تم نسخ رابط المقاسات، وصالح 7 أيام",
-    "cutting_qatari": "قطري"
+    "cutting_qatari": "قطري",
+    "form_subtitle": "البيانات والمقاسات وتفضيلات التفصيل",
+    "not_found": "ما لقينا هذا العميل، يمكن انحذف.",
+    "style_prefs": {
+      "title": "تفضيلات التفصيل",
+      "hint": "تتعبّى تلقائياً في طلبات العميل، وتقدر تغيّرها في كل طلب",
+      "count": "{{count}} مختارة",
+      "none": "ما فيه تفضيلات مختارة",
+      "clear": "مسح التفضيلات",
+      "fold_side": "طي لليسار",
+      "open_side": "فتح التفضيلات والملاحظات",
+      "notes_written": "فيه ملاحظات مكتوبة"
+    },
+    "customer_data": "بيانات العميل"
   },
   "dashboard": {
     "above_avg": "فوق المتوسط",
@@ -2297,7 +2310,14 @@
       "shoulderStyle": "تصميم الكتف",
       "cuttingType": "نوع التفصيل"
     },
-    "figure_unit": "الوحدة: {{unit}}"
+    "figure_unit": "الوحدة: {{unit}}",
+    "style_part": {
+      "neck": "الرقبة",
+      "chest": "الصدر والجيب",
+      "sleeve": "الكم والكتف",
+      "closure": "الجبزور والإغلاق",
+      "cutting": "التفصيل"
+    }
   },
   "onboarding": {
     "categories": {

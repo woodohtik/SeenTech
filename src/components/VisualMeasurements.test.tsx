@@ -3,7 +3,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import VisualMeasurements from './VisualMeasurements';
-import { STYLE_GROUPS, type StyleOptionRow } from '../constants/styleOptions';
+import { STYLE_GROUPS, STYLE_PARTS, type StyleOptionRow } from '../constants/styleOptions';
 import { hasStyleDrawing } from './measurements/styleDrawings';
 
 vi.mock('react-i18next', () => ({
@@ -124,5 +124,37 @@ describe('VisualMeasurements, groups to a row', () => {
     expect(px > 900 && px <= 1000).toBe(true);
     expect(grid.classList.contains('md:grid-cols-2')).toBe(true);
     expect(container.querySelectorAll('[class*="fixed"]')).toHaveLength(0); // nothing fixed inside a container
+  });
+
+  // seen-customer-page-style-prefs-home-tab-task.md, phase 2: the customer page's five parts.
+  it('the five parts hold every group once', () => {
+    const inParts = STYLE_PARTS.flatMap((p) => p.groups);
+    expect([...inParts].sort()).toEqual(STYLE_GROUPS.map((g) => g.key).sort());
+    expect(STYLE_PARTS.map((p) => p.key)).toEqual(['neck', 'chest', 'sleeve', 'closure', 'cutting']);
+  });
+
+  it('layout="parts": a heading per part, its groups under it; a part with nothing to offer is left out', () => {
+    render(<VisualMeasurements layout="parts" values={{}} onChange={() => {}} styleRows={[]} styleGroups={[{ group_key: 'cuttingType', hidden: true }]} />);
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(headings).toEqual(['measurements.style_part.neck', 'measurements.style_part.chest', 'measurements.style_part.sleeve', 'measurements.style_part.closure']);
+    const neck = screen.getByRole('region', { name: 'measurements.style_part.neck' });
+    expect(neck.querySelectorAll('[role="group"]')).toHaveLength(3);
+  });
+
+  it('the default look has no parts (the order page and the public link as they are)', () => {
+    render(<VisualMeasurements values={{}} onChange={() => {}} styleRows={[]} />);
+    expect(screen.queryAllByRole('heading', { level: 4 })).toHaveLength(0);
+    expect(screen.queryByRole('region', { name: 'measurements.style_part.neck' })).toBeNull();
+  });
+
+  it('clearable: pressing the chosen option takes it back; otherwise it stays', () => {
+    const onChange = vi.fn();
+    const { unmount } = render(<VisualMeasurements clearable values={{ collarType: 'classic' }} onChange={onChange} styleRows={[]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'measurements.style.collarType.classic' }));
+    expect(onChange).toHaveBeenLastCalledWith('collarType', '');
+    unmount();
+    render(<VisualMeasurements values={{ collarType: 'classic' }} onChange={onChange} styleRows={[]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'measurements.style.collarType.classic' }));
+    expect(onChange).toHaveBeenLastCalledWith('collarType', 'classic');
   });
 });

@@ -990,7 +990,20 @@
     },
     "copy_measurements_link": "Copy measurements link",
     "measurements_link_copied": "Measurements link copied, valid for 7 days",
-    "cutting_qatari": "Qatari"
+    "cutting_qatari": "Qatari",
+    "form_subtitle": "Details, measurements and tailoring preferences",
+    "not_found": "This customer was not found; it may have been deleted.",
+    "style_prefs": {
+      "title": "Tailoring preferences",
+      "hint": "Filled into the customer's orders automatically; you can change them on each order",
+      "count": "{{count}} chosen",
+      "none": "No preferences chosen",
+      "clear": "Clear preferences",
+      "fold_side": "Fold to the side",
+      "open_side": "Open preferences and notes",
+      "notes_written": "Notes written"
+    },
+    "customer_data": "Customer details"
   },
   "dashboard": {
     "above_avg": "Above Average",
@@ -2305,7 +2318,14 @@
       "shoulderStyle": "Shoulder Design",
       "cuttingType": "Cutting Style"
     },
-    "figure_unit": "Unit: {{unit}}"
+    "figure_unit": "Unit: {{unit}}",
+    "style_part": {
+      "neck": "Neck",
+      "chest": "Chest and pocket",
+      "sleeve": "Sleeve and shoulder",
+      "closure": "Jabzor and closure",
+      "cutting": "Cut"
+    }
   },
   "onboarding": {
     "categories": {

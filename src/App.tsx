@@ -114,6 +114,7 @@ const Dashboard = lazyWithPreload(() => import('./components/Dashboard'));
 const Customers = lazyWithPreload(() => import('./components/Customers'));
 const Orders = lazyWithPreload(() => import('./components/Orders'));
 const NewOrderPage = React.lazy(() => import('./components/orders/NewOrderPage')); // seen-order-page-no-scroll-task.md
+const CustomerFormPage = React.lazy(() => import('./components/customers/CustomerFormPage')); // seen-customer-page-style-prefs-home-tab-task.md
 const Settings = React.lazy(() => import('./components/Settings'));
 const Sales = React.lazy(() => import('./components/Sales'));
 const Suppliers = React.lazy(() => import('./components/Suppliers'));
@@ -923,13 +924,9 @@ function AppContent() {
                                   </ProtectedRoute>
                                 </RouteBoundary>
                               } />
-                              <Route path="/customers" element={
-                                <RouteBoundary>
-                                  <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} permission="customers.view" userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
-                                    <Customers tenantId={effectiveTenantId!} />
-                                  </ProtectedRoute>
-                                </RouteBoundary>
-                              } />
+                              <Route path="/customers" element={<RouteBoundary><ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} permission="customers.view" userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}><Customers tenantId={effectiveTenantId!} /></ProtectedRoute></RouteBoundary>} />
+                              <Route path="/customers/new" element={<RouteBoundary><ProtectedRoute permission="customers.create" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}><CustomerFormPage tenantId={effectiveTenantId!} /></ProtectedRoute></RouteBoundary>} />
+                              <Route path="/customers/:id/edit" element={<RouteBoundary><ProtectedRoute permission="customers.edit" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}><CustomerFormPage tenantId={effectiveTenantId!} /></ProtectedRoute></RouteBoundary>} />
                               <Route path="/inventory" element={
                                 <RouteBoundary>
                                   <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'warehouse_manager']} permission="inventory.view" userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
@@ -1054,13 +1051,9 @@ function AppContent() {
                               </ProtectedRoute>
                             </RouteBoundary>
                           } />
-                          <Route path="/customers" element={
-                            <RouteBoundary>
-                              <ProtectedRoute permission="customers.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
-                                <Customers tenantId={effectiveTenantId!} />
-                              </ProtectedRoute>
-                            </RouteBoundary>
-                          } />
+                          <Route path="/customers" element={<RouteBoundary><ProtectedRoute permission="customers.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}><Customers tenantId={effectiveTenantId!} /></ProtectedRoute></RouteBoundary>} />
+                          <Route path="/customers/new" element={<RouteBoundary><ProtectedRoute permission="customers.create" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}><CustomerFormPage tenantId={effectiveTenantId!} /></ProtectedRoute></RouteBoundary>} />
+                          <Route path="/customers/:id/edit" element={<RouteBoundary><ProtectedRoute permission="customers.edit" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}><CustomerFormPage tenantId={effectiveTenantId!} /></ProtectedRoute></RouteBoundary>} />
                           <Route path="/inventory" element={
                             <RouteBoundary>
                               <ProtectedRoute permission="inventory.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'warehouse_manager']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>

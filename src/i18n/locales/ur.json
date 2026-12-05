@@ -990,7 +990,20 @@
     },
     "copy_measurements_link": "پیمائش کا لنک کاپی کریں",
     "measurements_link_copied": "پیمائش کا لنک کاپی ہو گیا، 7 دن کے لیے درست",
-    "cutting_qatari": "قطری"
+    "cutting_qatari": "قطری",
+    "form_subtitle": "تفصیلات، پیمائش اور سلائی کی ترجیحات",
+    "not_found": "یہ گاہک نہیں ملا، شاید حذف ہو گیا ہے۔",
+    "style_prefs": {
+      "title": "سلائی کی ترجیحات",
+      "hint": "گاہک کے آرڈرز میں خود بھر جاتی ہیں، اور ہر آرڈر میں بدل سکتے ہیں",
+      "count": "{{count}} منتخب",
+      "none": "کوئی ترجیح منتخب نہیں",
+      "clear": "ترجیحات صاف کریں",
+      "fold_side": "سائیڈ پر سمیٹیں",
+      "open_side": "ترجیحات اور نوٹس کھولیں",
+      "notes_written": "نوٹس لکھے ہوئے ہیں"
+    },
+    "customer_data": "گاہک کی تفصیلات"
   },
   "dashboard": {
     "above_avg": "اوسط سے زیادہ",
@@ -2305,7 +2318,14 @@
       "shoulderStyle": "کندھے کا ڈیزائن",
       "cuttingType": "تفصیل کی قسم"
     },
-    "figure_unit": "اکائی: {{unit}}"
+    "figure_unit": "اکائی: {{unit}}",
+    "style_part": {
+      "neck": "گلا",
+      "chest": "سینہ اور جیب",
+      "sleeve": "آستین اور کندھا",
+      "closure": "جبزور اور بندش",
+      "cutting": "کٹائی"
+    }
   },
   "onboarding": {
     "categories": {
