@@ -5,6 +5,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 // seen-reports-by-role-study.md, section 3.2: the manager's «الرئيسية».
 let perms: string[] = [];
+let failing = false;
 let ordersModule = true;
 const today = new Date();
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -27,7 +28,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: an
 vi.mock('../Header', () => ({ default: ({ title }: { title: string }) => <h1>{title}</h1> }));
 vi.mock('./cards/TodayAppointmentsCard', () => ({ TodayAppointmentsCard: () => <div>appointments</div> }));
 vi.mock('./useHomeData', () => ({
-  useOpenOrders: (tenant: string) => ({
+  useOpenOrders: (tenant: string) => (failing ? { isLoading: false, isError: true, data: undefined } : {
     isLoading: false,
     data: tenant ? {
       orders: [
@@ -77,4 +78,16 @@ test('with the orders module off: no orders\' parts', () => {
   render(<ManagerHome tenantId="T" />);
   expect(screen.queryByTestId('home-workshop-load')).toBeNull();
   expect(screen.getByTestId('home-today-sales')).toBeTruthy();
+});
+
+test('when the orders cannot load it says so, not «nothing late»', () => {
+  failing = true;
+  perms = ['dashboard.orders', 'dashboard.revenue'];
+  ordersModule = true;
+  try {
+    render(<ManagerHome tenantId="T" />);
+    expect(screen.getByText('home.load_failed')).toBeTruthy();
+    expect(screen.queryByText('home.nothing_late')).toBeNull();
+    expect(screen.queryByText('home.nothing_waiting')).toBeNull();
+  } finally { failing = false; }
 });

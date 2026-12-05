@@ -33,7 +33,7 @@ export function AccountantHome({ tenantId }: { tenantId: string }) {
   return (
     <div className="space-y-6" dir={dir} data-testid="accountant-home">
       <Header tenantId={tenantId} title={t('home.accountant_title')} subtitle={t('home.accountant_subtitle')} />
-      {!d ? <HomeEmpty>{t('home.loading')}</HomeEmpty> : (
+      {q.isError ? <HomeEmpty>{t('home.load_failed')}</HomeEmpty> : !d ? <HomeEmpty>{t('home.loading')}</HomeEmpty> : (
         <>
           {can.money && <MoneyByMethodCard today={d.today} month={d.month} />}
           <div className="grid grid-cols-1 main-1024:grid-cols-2 gap-4">

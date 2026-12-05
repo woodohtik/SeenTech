@@ -6930,7 +6930,8 @@
     "remnants": "Cloth remnants",
     "no_remnants": "No remnants",
     "open_inventory": "Open the stock",
-    "transfer_route": "From {{from}} to {{to}}"
+    "transfer_route": "From {{from}} to {{to}}",
+    "load_failed": "The figures could not load; refresh the page in a moment"
   },
   "my_shift": {
     "title": "My shift",

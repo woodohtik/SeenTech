@@ -39,7 +39,7 @@ export async function loadWarehouseData(tenantId: string): Promise<WarehouseData
   const [lowRes, shortages, pos, lastTake, transfers, remnantItems, branches] = await Promise.all([
     supabase.rpc('get_low_stock_items' as any, { p_tenant_id: tenantId, p_limit: 500 }),
     rows<any>(supabase.from('fabric_shortages').select('fabric_id, order_id, needed, deducted').eq('tenant_id', tenantId).is('resolved_at', null)),
-    rows<any>(supabase.from('purchase_orders').select('id, po_number, expected_date, suppliers(name)').eq('tenant_id', tenantId).in('status', ['confirmed', 'sent']).order('expected_date', { ascending: true, nullsFirst: false }).limit(20)),
+    rows<any>(supabase.from('purchase_orders').select('id, po_number, expected_date, suppliers(name)').eq('tenant_id', tenantId).eq('status', 'sent').order('expected_date', { ascending: true, nullsFirst: false }).limit(20)),
     rows<any>(supabase.from('inventory_adjustments').select('id, reference_number, created_at').eq('tenant_id', tenantId).eq('status', 'Approved').eq('adjustment_type', 'Physical Count').order('created_at', { ascending: false }).limit(1)),
     rows<any>(supabase.from('stock_transfers').select('id, status, from_branch_id, to_branch_id').eq('tenant_id', tenantId).in('status', ['pending', 'in_transit']).order('created_at', { ascending: true }).limit(20)),
     rows<any>(supabase.from('inventory_items').select('id, name').eq('tenant_id', tenantId).not('remnant_of', 'is', null)),

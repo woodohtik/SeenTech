@@ -5,6 +5,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 // seen-reports-by-role-study.md, section 3.3: the accountant's «الرئيسية», money only.
 let perms: string[] = [];
+let failing = false;
 vi.mock('../../contexts/StaffContext', () => ({ useStaff: () => ({ currentStaff: { id: 's', role: 'accountant' } }) }));
 vi.mock('../../hooks/usePermissions', () => ({ usePermissions: () => ({ hasPermission: (p: string) => perms.includes(p) }) }));
 vi.mock('../../lib/direction', () => ({ useDirection: () => ({ t: (k: string) => k, dir: 'rtl' }) }));
@@ -12,7 +13,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: an
 vi.mock('../Header', () => ({ default: ({ title }: { title: string }) => <h1>{title}</h1> }));
 vi.mock('../PriceDisplay', () => ({ PriceDisplay: ({ amount }: { amount: number }) => <span>{amount}</span> }));
 vi.mock('./useAccountantData', () => ({
-  useAccountantData: (tenant: string) => ({
+  useAccountantData: (tenant: string) => (failing ? { isError: true, data: undefined } : {
     data: tenant ? {
       today: { netSales: 100, collected: { cash: 60, network: 40 } },
       month: { netSales: 900, collected: { cash: 500, network: 400 } },
@@ -57,4 +58,14 @@ test('no measurements, no customers, no workshop on it', () => {
   render(<AccountantHome tenantId="T" />);
   expect(screen.queryByTestId('home-workshop-load')).toBeNull();
   expect(screen.queryByText(/measurement|customers/i)).toBeNull();
+});
+
+test('when its figures cannot load it says so, not «loading» forever', () => {
+  failing = true;
+  perms = ['dashboard.inventory', 'dashboard.revenue', 'reports.tax', 'reports.financial', 'suppliers.manage', 'inventory.transfer'];
+  try {
+    render(<AccountantHome tenantId="T" />);
+    expect(screen.getByText('home.load_failed')).toBeTruthy();
+    expect(screen.queryByText('home.loading')).toBeNull();
+  } finally { failing = false; }
 });

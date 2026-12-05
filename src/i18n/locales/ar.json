@@ -7021,7 +7021,8 @@
     "remnants": "بواقي القماش",
     "no_remnants": "ما فيه بواقي",
     "open_inventory": "فتح المخزون",
-    "transfer_route": "من {{from}} إلى {{to}}"
+    "transfer_route": "من {{from}} إلى {{to}}",
+    "load_failed": "تعذّر تحميل الأرقام، حدّث الصفحة بعد شوي"
   },
   "my_shift": {
     "title": "ورديتي",

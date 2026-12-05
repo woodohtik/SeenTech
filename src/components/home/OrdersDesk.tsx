@@ -35,7 +35,7 @@ export function OrdersDesk({ tenantId }: { tenantId: string }) {
         <div className="grid grid-cols-1 main-640:grid-cols-2 main-1024:grid-cols-4 gap-4">
           <TodayAppointmentsCard tenantId={tenantId} />
         </div>
-        {open.isLoading ? <HomeEmpty>{t('home.loading')}</HomeEmpty> : (
+        {open.isError ? <HomeEmpty>{t('home.load_failed')}</HomeEmpty> : open.isLoading ? <HomeEmpty>{t('home.loading')}</HomeEmpty> : (
           <div className="grid grid-cols-1 main-1024:grid-cols-3 gap-4">
             <ReadyOrdersList list={r.today} testId="desk-ready-today" title={t('orders_desk.ready_today')} empty={t('orders_desk.nothing_ready_today')}
               icon={<CalendarCheck size={18} className="text-success" aria-hidden="true" />} />

@@ -6930,7 +6930,8 @@
     "remnants": "کپڑے کے بچے ٹکڑے",
     "no_remnants": "کوئی بچا ٹکڑا نہیں",
     "open_inventory": "اسٹاک کھولیں",
-    "transfer_route": "{{from}} سے {{to}} تک"
+    "transfer_route": "{{from}} سے {{to}} تک",
+    "load_failed": "اعداد لوڈ نہیں ہو سکے؛ تھوڑی دیر بعد صفحہ ریفریش کریں"
   },
   "my_shift": {
     "title": "میری شفٹ",

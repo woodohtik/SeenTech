@@ -6,6 +6,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 // seen-reports-by-role-study.md, section 3.7: the warehouse keeper's «الرئيسية».
 let perms: string[] = [];
+let failing = false;
 vi.mock('../../contexts/StaffContext', () => ({ useStaff: () => ({ currentStaff: { id: 's', role: 'warehouse_manager' } }) }));
 vi.mock('../../hooks/usePermissions', () => ({ usePermissions: () => ({ hasPermission: (p: string) => perms.includes(p) }) }));
 vi.mock('../../lib/direction', () => ({ useDirection: () => ({ t: (k: string) => k, dir: 'rtl' }) }));
@@ -13,7 +14,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: an
 vi.mock('../Header', () => ({ default: ({ title }: { title: string }) => <h1>{title}</h1> }));
 vi.mock('../PriceDisplay', () => ({ PriceDisplay: ({ amount }: { amount: number }) => <span>{amount}</span> }));
 vi.mock('./useWarehouseData', () => ({
-  useWarehouseData: (tenant: string) => ({
+  useWarehouseData: (tenant: string) => (failing ? { isError: true, data: undefined } : {
     data: tenant ? {
       low: [{ id: 'i1', name: 'أزرار', unit: 'piece', min: 50, qty: 10 }],
       fabric: [{ fabricId: 'f1', name: 'قطن ياباني', short: 4.5, orders: 2, inStock: 1 }],
@@ -53,4 +54,14 @@ test('no money in: no sales, no collection', () => {
   view();
   expect(screen.queryByTestId('home-today-sales')).toBeNull();
   expect(screen.queryByTestId('home-money-by-method')).toBeNull();
+});
+
+test('when its figures cannot load it says so, not «loading» forever', () => {
+  failing = true;
+  perms = ['dashboard.inventory', 'dashboard.revenue', 'reports.tax', 'reports.financial', 'suppliers.manage', 'inventory.transfer'];
+  try {
+    render(<MemoryRouter><WarehouseHome tenantId="T" /></MemoryRouter>);
+    expect(screen.getByText('home.load_failed')).toBeTruthy();
+    expect(screen.queryByText('home.loading')).toBeNull();
+  } finally { failing = false; }
 });

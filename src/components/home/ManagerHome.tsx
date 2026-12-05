@@ -57,7 +57,7 @@ export function ManagerHome({ tenantId }: { tenantId: string }) {
             <DueTodayCard due={r.due} />
             <TodayAppointmentsCard tenantId={tenantId} />
           </div>
-          {open.isLoading ? <HomeEmpty>{t('home.loading')}</HomeEmpty> : (
+          {open.isError ? <HomeEmpty>{t('home.load_failed')}</HomeEmpty> : open.isLoading ? <HomeEmpty>{t('home.loading')}</HomeEmpty> : (
             <>
               <div className="grid grid-cols-1 main-1024:grid-cols-2 gap-4">
                 <LateByTailorCard rows={r.late} names={names} />
