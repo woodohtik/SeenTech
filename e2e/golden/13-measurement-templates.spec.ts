@@ -69,7 +69,10 @@ test('the shop\'s own measurements: the template, the three views, the order, th
   // The name is also in a copy hidden at this width: the visible one.
   await page.getByText(CUSTOMER.name).filter({ visible: true }).first().click();
   await page.getByRole('button', { name: 'تعديل البيانات' }).click();
-  const form = page.getByRole('dialog', { name: 'تعديل بيانات العميل' });
+  // A page, not a window (seen-customer-page-style-prefs-home-tab-task.md).
+  await expect(page).toHaveURL(new RegExp(`/customers/${CUSTOMER.id}/edit$`));
+  await expect(page.getByRole('heading', { level: 2, name: 'تعديل بيانات العميل' })).toBeVisible();
+  const form = page.locator('form[data-customer-form]');
   await form.getByRole('tab', { name: 'بيانات', exact: true }).click();
   await form.getByRole('textbox', { name: LIBRARY, exact: true }).fill('24');
   await form.getByRole('textbox', { name: OWN, exact: true }).fill('5');
@@ -82,6 +85,7 @@ test('the shop\'s own measurements: the template, the three views, the order, th
   await expect(form.getByRole('textbox', { name: LIBRARY, exact: true })).toHaveValue('24');
   await form.getByRole('button', { name: 'حفظ', exact: true }).click();
   await expect(form).toBeHidden({ timeout: 20_000 });
+  await expect(page).toHaveURL(/\/customers$/); // back to the list after the save
 
   const { data: saved } = await db().from('customers').select('measurements').eq('id', CUSTOMER.id).single();
   const custom = (saved?.measurements as { custom?: Record<string, number> } | null)?.custom ?? {};

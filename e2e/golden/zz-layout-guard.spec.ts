@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { customerPage } from './customerPageGuard';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { signIn } from './helpers';
@@ -37,6 +38,13 @@ const ORDER_PAGE: Screen = {
   checks: orderPage,
 };
 
+// seen-customer-page-style-prefs-home-tab-task.md: «إضافة عميل» is a page; its preferences opened.
+const CUSTOMER_PAGE: Screen = {
+  name: 'customers-new', url: '/customers/new',
+  open: (p) => p.getByRole('button', { name: /^تفضيلات التفصيل/ }).first().click(),
+  checks: customerPage,
+};
+
 const SCREENS: Screen[] = [
   { name: 'dashboard', url: '/dashboard' },
   { name: 'sales', url: '/sales' },
@@ -53,7 +61,7 @@ const SCREENS: Screen[] = [
   } },
   ORDER_PAGE,
   { name: 'modal-add-product', url: '/inventory', open: (p) => p.getByRole('button', { name: 'إضافة منتج' }).first().click() },
-  { name: 'modal-add-customer', url: '/customers', open: (p) => p.getByRole('button', { name: 'إضافة عميل جديد' }).first().click() },
+  CUSTOMER_PAGE,
   { name: 'modal-add-supplier', url: '/suppliers', open: (p) => p.getByRole('button', { name: /إضافة مورد/ }).first().click() },
   { name: 'modal-add-staff', url: '/settings?tab=staff', open: (p) => p.getByRole('button', { name: 'إضافة موظف' }).first().click() },
   // seen-measurement-templates-task.md, phase 7: the new screens -- the measurement templates and
@@ -65,10 +73,7 @@ const SCREENS: Screen[] = [
   // shop owner signed in still sees it) and the transfer request (it opens at
   // a balance of the minimum: set here, the guard runs last).
   // seen-figure-template-thobe-redesign-task.md, phase 6: the figure view (the boxes on the thobe).
-  { name: 'modal-customer-figure', url: '/customers', open: async (p) => {
-    await p.getByRole('button', { name: 'إضافة عميل جديد' }).first().click();
-    await p.getByRole('tab', { name: 'رسومي' }).first().click();
-  } },
+  { name: 'modal-customer-figure', url: '/customers/new', open: (p) => p.getByRole('tab', { name: 'رسومي' }).first().click() },
   { name: 'partner-login', url: '/partner/login', open: (p) => p.getByRole('button', { name: 'إنشاء حساب جديد' }).click() },
   { name: 'modal-withdraw', url: '/referral', open: async (p) => {
     await db().from('referral_wallets').upsert({ tenant_id: SHOP.tenantId, balance: 1000, total_earned: 1000 });
@@ -370,6 +375,7 @@ for (const [width, height] of [[1366, 657], [1920, 969]] as const) {
     page.setDefaultTimeout(8_000);
     await signIn(page, 'owner');
     await measureScreen(page, width, ORDER_PAGE);
+    await measureScreen(page, width, CUSTOMER_PAGE); // and the customer page's (its task's 1366 and 1920)
   });
 }
 
