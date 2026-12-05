@@ -25,6 +25,7 @@ export const STAFF = {
   warehouse: { staffId: '0e000000-0000-4000-8000-0000000000c4', email: 'warehouse@golden.test', name: 'أمين المخزن', role: 'warehouse_manager' },
   // seen-reports-by-role-study.md, phase 3: «تشغيل اليوم».
   manager: { staffId: '0e000000-0000-4000-8000-0000000000c5', email: 'manager@golden.test', name: 'المدير', role: 'manager' },
+  accountant: { staffId: '0e000000-0000-4000-8000-0000000000c6', email: 'accountant@golden.test', name: 'المحاسب', role: 'accountant' },
 } as const;
 
 export const CUSTOMER = { id: '0e000000-0000-4000-8000-0000000000e1', name: 'عميل الاختبار', phone: '0501111111' } as const;

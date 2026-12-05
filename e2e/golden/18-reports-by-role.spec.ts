@@ -44,3 +44,13 @@ test('the cashier has no «الرئيسية»: the menu has none, the link refus
   await page.goto('/dashboard');
   await expect(page.getByRole('heading', { name: 'عفواً، لا تملك الصلاحية للوصول' })).toBeVisible();
 });
+
+test('the accountant opens the money: sales and collection, the tax, the debts', async ({ page }) => {
+  await signIn(page, 'accountant');
+  await page.goto('/dashboard');
+  await expect(page.getByTestId('accountant-home')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('home-money-by-method')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('home-vat-due')).toBeVisible();
+  await expect(page.getByTestId('home-debt-aging')).toBeVisible();
+  await expect(page.getByTestId('home-workshop-load')).toHaveCount(0);
+});

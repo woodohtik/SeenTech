@@ -6886,6 +6886,27 @@
     "nothing_collected": "Nothing collected today",
     "open_list": "Show the list",
     "order_number": "Order {{number}}",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "accountant_title": "Finance",
+    "accountant_subtitle": "Sales, collection, tax and what is owed",
+    "sales_and_collection": "Sales and collection",
+    "today": "Today",
+    "this_month": "This month",
+    "network_total": "Card total, to match the bank statement",
+    "shift_differences": "Shift differences: the last 7 closings",
+    "no_closed_shifts": "No closed shift",
+    "difference": "Difference",
+    "vat_due": "VAT due (estimate)",
+    "vat_period": "Q{{quarter}} {{year}}, return due {{date}} ({{count}} days left)",
+    "vat_off": "Tax is off in the shop's settings",
+    "debt_aging": "What customers owe, by age",
+    "aging_30": "Up to 30 days",
+    "aging_60": "31 to 60 days",
+    "aging_over": "Over 60 days",
+    "supplier_dues": "Owed to suppliers",
+    "commissions_month": "Tailors' commissions this month",
+    "no_commissions": "No commissions this month",
+    "returns_month": "Returns this month",
+    "returns_count": "{{count}} returns"
   }
 }

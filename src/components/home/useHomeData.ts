@@ -68,6 +68,11 @@ export interface TodayMoney {
 
 export async function loadTodayMoney(tenantId: string, now = new Date()): Promise<TodayMoney> {
   const { from, to } = appointmentDayRange(now);
+  return loadMoney(tenantId, from, to);
+}
+
+/** Net sales and money in by method over [from, to) -- the day, or the accountant's month. */
+export async function loadMoney(tenantId: string, from: string, to: string): Promise<TodayMoney> {
   const [orders, returns, payments] = await Promise.all([
     readAll<any>((a, b) => supabase.from('orders').select('total_amount').eq('tenant_id', tenantId)
       .neq('status', 'cancelled').gte('order_date', from).lt('order_date', to).order('id').range(a, b)),

@@ -6977,6 +6977,27 @@
     "nothing_collected": "ما فيه تحصيل اليوم",
     "open_list": "عرض القائمة",
     "order_number": "طلب {{number}}",
-    "loading": "جاري التحميل…"
+    "loading": "جاري التحميل…",
+    "accountant_title": "المالية",
+    "accountant_subtitle": "المبيعات والتحصيل والضريبة والمستحقات",
+    "sales_and_collection": "المبيعات والتحصيل",
+    "today": "اليوم",
+    "this_month": "هذا الشهر",
+    "network_total": "مجموع الشبكة، لمطابقة كشف البنك",
+    "shift_differences": "فروقات الورديات: آخر 7 إقفالات",
+    "no_closed_shifts": "ما فيه وردية مقفلة",
+    "difference": "الفرق",
+    "vat_due": "الضريبة المستحقة (تقديري)",
+    "vat_period": "الربع {{quarter}} من {{year}}، آخر موعد للإقرار {{date}} (باقي {{count}} يوم)",
+    "vat_off": "الضريبة مقفلة في إعدادات المحل",
+    "debt_aging": "أعمار الديون على العملاء",
+    "aging_30": "حتى 30 يوم",
+    "aging_60": "من 31 إلى 60 يوم",
+    "aging_over": "أكثر من 60 يوم",
+    "supplier_dues": "مستحقات الموردين",
+    "commissions_month": "عمولات الخياطين هذا الشهر",
+    "no_commissions": "ما فيه عمولات هذا الشهر",
+    "returns_month": "المرتجعات هذا الشهر",
+    "returns_count": "{{count}} مرتجع"
   }
 }

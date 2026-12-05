@@ -8,6 +8,7 @@ let role: string | undefined = 'owner';
 vi.mock('../contexts/StaffContext', () => ({ useStaff: () => ({ currentStaff: role ? { id: 's', role } : null }) }));
 vi.mock('./DashboardOwner', () => ({ default: () => <div>owner-page</div> }));
 vi.mock('./home/ManagerHome', () => ({ ManagerHome: () => <div>manager-page</div> }));
+vi.mock('./home/AccountantHome', () => ({ AccountantHome: () => <div>accountant-page</div> }));
 
 import Dashboard from './Dashboard';
 afterEach(() => cleanup());
@@ -31,4 +32,10 @@ test('with no staff row (the shop\'s owner account) the shop\'s page', async () 
   role = undefined;
   render(<Dashboard tenantId="T" />);
   expect(await screen.findByText('owner-page')).toBeTruthy();
+});
+
+test('the accountant opens the money', async () => {
+  role = 'accountant';
+  render(<Dashboard tenantId="T" />);
+  expect(await screen.findByText('accountant-page')).toBeTruthy();
 });

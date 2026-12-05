@@ -6886,6 +6886,27 @@
     "nothing_collected": "آج کوئی وصولی نہیں",
     "open_list": "فہرست دکھائیں",
     "order_number": "آرڈر {{number}}",
-    "loading": "لوڈ ہو رہا ہے…"
+    "loading": "لوڈ ہو رہا ہے…",
+    "accountant_title": "مالیات",
+    "accountant_subtitle": "فروخت، وصولی، ٹیکس اور واجبات",
+    "sales_and_collection": "فروخت اور وصولی",
+    "today": "آج",
+    "this_month": "اس مہینے",
+    "network_total": "کارڈ کا مجموعہ، بینک اسٹیٹمنٹ سے ملانے کے لیے",
+    "shift_differences": "شفٹ کا فرق: آخری 7 بندشیں",
+    "no_closed_shifts": "کوئی بند شفٹ نہیں",
+    "difference": "فرق",
+    "vat_due": "واجب ٹیکس (اندازہ)",
+    "vat_period": "سہ ماہی {{quarter}}، {{year}}، ریٹرن کی آخری تاریخ {{date}} ({{count}} دن باقی)",
+    "vat_off": "دکان کی ترتیبات میں ٹیکس بند ہے",
+    "debt_aging": "گاہکوں پر واجبات، مدت کے لحاظ سے",
+    "aging_30": "30 دن تک",
+    "aging_60": "31 سے 60 دن",
+    "aging_over": "60 دن سے زیادہ",
+    "supplier_dues": "سپلائرز کو واجب",
+    "commissions_month": "اس مہینے درزیوں کا کمیشن",
+    "no_commissions": "اس مہینے کوئی کمیشن نہیں",
+    "returns_month": "اس مہینے کی واپسیاں",
+    "returns_count": "{{count}} واپسیاں"
   }
 }

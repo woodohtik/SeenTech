@@ -4,6 +4,7 @@ import PageSkeleton from './PageSkeleton';
 import { useStaff } from '../contexts/StaffContext';
 import { homeLayoutFor } from './home/homeLayout';
 import { ManagerHome } from './home/ManagerHome';
+import { AccountantHome } from './home/AccountantHome';
 
 interface DashboardProps {
   tenantId: string;
@@ -12,7 +13,7 @@ interface DashboardProps {
 /**
  * «الرئيسية», chosen by the employee's job (seen-reports-by-role-study.md,
  * phase 3, ف12; home/homeLayout.ts): the manager and the branch manager open
- * today's operations; the owner, and anyone else, the shop's page, whose
+ * today's operations, the accountant the money; the owner, and anyone else, the shop's page, whose
  * cards follow their permissions. With no staff row (the shop's own
  * account), the owner's.
  */
@@ -21,7 +22,9 @@ export default function Dashboard({ tenantId }: DashboardProps) {
   const layout = homeLayoutFor(currentStaff?.role);
   return (
     <React.Suspense fallback={<PageSkeleton />}>
-      {layout === 'manager' ? <ManagerHome tenantId={tenantId} /> : <DashboardOwner tenantId={tenantId} />}
+      {layout === 'manager' ? <ManagerHome tenantId={tenantId} />
+        : layout === 'accountant' ? <AccountantHome tenantId={tenantId} />
+        : <DashboardOwner tenantId={tenantId} />}
     </React.Suspense>
   );
 }
