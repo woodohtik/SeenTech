@@ -25,3 +25,56 @@ test('the owner: every reports tab, and the tax tab says when the next return is
   await page.locator('#tab-btn-vat').click();
   await expect(page.getByTestId('vat-return-due')).toContainText('الإقرار القادم');
 });
+
+// seen-reports-by-role-study.md, phase 3: «الرئيسية» by job.
+test("the manager opens today's operations", async ({ page }) => {
+  await signIn(page, 'manager');
+  await page.goto('/dashboard');
+  await expect(page.getByTestId('manager-home')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('تشغيل اليوم').first()).toBeVisible();
+  await expect(page.getByTestId('home-workshop-load')).toBeVisible();
+  await expect(page.getByTestId('home-today-sales')).toBeVisible();
+});
+
+test('the cashier has no «الرئيسية»: the menu has none, the link refuses', async ({ page }) => {
+  await signIn(page, 'cashier');
+  const nav = page.getByRole('navigation').first();
+  await expect(nav.getByRole('link', { name: 'المبيعات' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'الرئيسية' })).toHaveCount(0);
+  await page.goto('/dashboard');
+  await expect(page.getByRole('heading', { name: 'عفواً، لا تملك الصلاحية للوصول' })).toBeVisible();
+});
+
+test('the accountant opens the money: sales and collection, the tax, the debts', async ({ page }) => {
+  await signIn(page, 'accountant');
+  await page.goto('/dashboard');
+  await expect(page.getByTestId('accountant-home')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('home-money-by-method')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('home-vat-due')).toBeVisible();
+  await expect(page.getByTestId('home-debt-aging')).toBeVisible();
+  await expect(page.getByTestId('home-workshop-load')).toHaveCount(0);
+});
+
+test('the warehouse keeper opens the stock: low items, the cloth short, no sales', async ({ page }) => {
+  await signIn(page, 'warehouse');
+  await page.goto('/dashboard');
+  await expect(page.getByTestId('warehouse-home')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('home-low-stock')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('home-fabric-need')).toBeVisible();
+  await expect(page.getByTestId('home-today-sales')).toHaveCount(0);
+});
+
+test('the cashier\'s orders page opens on «مكتب الطلبات»; the owner\'s does not', async ({ page }) => {
+  await signIn(page, 'cashier');
+  await page.goto('/orders');
+  await expect(page.getByTestId('orders-desk')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('desk-ready-today')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('desk-collect')).toBeVisible();
+});
+
+test('the owner\'s orders page has no desk', async ({ page }) => {
+  await signIn(page, 'owner');
+  await page.goto('/orders');
+  await expect(page.getByRole('heading', { level: 2, name: 'الطلبات' }).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('orders-desk')).toHaveCount(0);
+});

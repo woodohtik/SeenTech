@@ -354,7 +354,7 @@ INSERT INTO public.role_default_permissions (role_key, permission_key, allowed) 
   ('warehouse_manager', 'branches.view', false),
   ('warehouse_manager', 'branches.manage', false),
   ('warehouse_manager', 'system.delete', false),
-  ('cashier', 'dashboard.view', true),
+  ('cashier', 'dashboard.view', false),
   ('cashier', 'sales.view', true),
   ('cashier', 'orders.view', true),
   ('cashier', 'customers.view', true),

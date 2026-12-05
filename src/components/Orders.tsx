@@ -93,6 +93,7 @@ import { applyPayment } from './orders/orderPaymentPatch';
 import { historyUpdaterRole } from './orders/historyUpdaterRole';
 import { historyNoteText } from './orders/historyNoteText';
 import { orderBadgeDue } from '../utils/orderDues';
+import { OrdersDesk } from './home/OrdersDesk';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -2049,11 +2050,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             : t('printing.whatsapp_modal_desc', 'أدخل رقم جوال العميل لفتح واتساب مع تفاصيل الفاتورة جاهزة للإرسال.')}
         />
       )}
-      <Header
-        tenantId={tenantId} 
-        title={t('common.orders')} 
-        subtitle={t('orders.subtitle')}
-      >
+      <Header tenantId={tenantId} title={t('common.orders')} subtitle={t('orders.subtitle')}>
         <div className="flex flex-wrap items-center gap-3">
           <button 
             onClick={() => {
@@ -2116,6 +2113,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           )}
         </div>
       </Header>
+      {currentStaff?.role === 'cashier' && <OrdersDesk tenantId={tenantId} />}{/* seen-reports-by-role-study.md, 3.4 */}
 
       <OrdersFilters
         voiceSupported={voiceSupported}

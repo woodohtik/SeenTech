@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { PriceDisplay } from '../PriceDisplay';
 import type { TFunction } from 'i18next';
 import type { Staff } from '../../types';
+import { MyShiftSummary } from './myShift/MyShiftSummary';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/POS.tsx. */
 interface CashDrawerDetailsProps {
@@ -70,6 +71,9 @@ export default function CashDrawerDetails({ shouldReduceMotion, isRtl, t, setSho
             </p>
           </div>
     
+          {/* «ورديتي» (seen-reports-by-role-study.md, section 3.4) */}
+          <MyShiftSummary shiftId={shiftId} />
+
           {/* Operations Breakdown Grid */}
           <div className="space-y-3.5">
             <h3 className="text-sm font-black text-content-muted uppercase">{t('sales.flow_details')}</h3>

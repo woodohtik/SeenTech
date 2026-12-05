@@ -278,7 +278,6 @@
       "reports.inventory"
     ],
     "cashier": [
-      "dashboard.view",
       "sales.view",
       "orders.view",
       "customers.view",
