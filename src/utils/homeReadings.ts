@@ -32,6 +32,12 @@ export function dueToday(orders: HomeOrder[], stages: ReadonlyArray<WorkflowStag
   return { orders: due, ready: due.filter((o) => getOrderPhase(o, stages) === 'ready').length };
 }
 
+/** The orders desk's «جاهز للتسليم اليوم» (section 3.4): ready and due today, with what they still owe. */
+export function readyDueToday(orders: HomeOrder[], stages: ReadonlyArray<WorkflowStage>, now: Date = new Date()) {
+  const ready = dueToday(orders, stages, now).orders.filter((o) => getOrderPhase(o, stages) === 'ready');
+  return { orders: ready, remaining: sumRemaining(ready) };
+}
+
 /** «المتأخر حسب الخياط»: late orders (orderLateness) by tailor, the most first; no tailor last. */
 export function lateByTailor(orders: HomeOrder[], stages: ReadonlyArray<WorkflowStage>, now: Date = new Date()) {
   const counts = new Map<string | null, number>();

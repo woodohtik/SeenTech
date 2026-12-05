@@ -6931,5 +6931,22 @@
     "no_remnants": "کوئی بچا ٹکڑا نہیں",
     "open_inventory": "اسٹاک کھولیں",
     "transfer_route": "{{from}} سے {{to}} تک"
+  },
+  "my_shift": {
+    "title": "میری شفٹ",
+    "invoices": "میری انوائسز",
+    "discounts": "میری رعایتیں",
+    "discounts_count": "{{count}} انوائسز پر",
+    "by_method": "طریقے کے لحاظ سے میری فروخت",
+    "no_sales": "ابھی کوئی فروخت نہیں",
+    "returns": "میری واپسیاں",
+    "loading": "لوڈ ہو رہا ہے…"
+  },
+  "orders_desk": {
+    "title": "آرڈر ڈیسک",
+    "ready_today": "آج حوالے کرنے کے لیے تیار",
+    "nothing_ready_today": "آج کوئی تیار آرڈر واجب نہیں",
+    "collect": "حوالگی پر وصول کرنا ہے",
+    "nothing_to_collect": "ہر تیار آرڈر ادا شدہ ہے"
   }
 }

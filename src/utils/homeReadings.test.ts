@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectOnDelivery, dueToday, lateByTailor, readyNotCollected, workshopLoad, type HomeOrder } from './homeReadings';
+import { collectOnDelivery, dueToday, readyDueToday, lateByTailor, readyNotCollected, workshopLoad, type HomeOrder } from './homeReadings';
 import type { WorkflowStage } from '../types/expansion';
 
 // seen-reports-by-role-study.md, phase 3 (ف10): the day's readings, one
@@ -74,5 +74,16 @@ describe('workshopLoad', () => {
       { tailorId: 't1', counts: { cutting: 1, sewing: 2 }, total: 3 },
       { tailorId: null, counts: { sewing: 1 }, total: 1 },
     ]);
+  });
+});
+
+describe('readyDueToday', () => {
+  it("the orders desk's «جاهز للتسليم اليوم»: ready and due today, with what they still owe", () => {
+    const r = readyDueToday([
+      o('a', 'ready', '2026-12-05', { remainingAmount: 40 }), o('b', 'sewing', '2026-12-05'),
+      o('c', 'ready', '2026-12-04', { remainingAmount: 10 }), o('d', 'delivered', '2026-12-05'),
+    ], stages, now);
+    expect(r.orders.map((x) => x.id)).toEqual(['a']);
+    expect(r.remaining).toBe(40);
   });
 });

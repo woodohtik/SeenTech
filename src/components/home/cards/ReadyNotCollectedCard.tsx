@@ -14,11 +14,19 @@ import { READY_NOT_COLLECTED_DAYS, type HomeOrder } from '../../../utils/homeRea
  */
 export function ReadyNotCollectedCard({ list }: { list: { orders: HomeOrder[]; remaining: number } }) {
   const { t } = useTranslation();
+  return <ReadyOrdersList list={list} testId="home-ready-not-collected" title={t('home.ready_not_collected', { days: READY_NOT_COLLECTED_DAYS })} empty={t('home.nothing_waiting')} />;
+}
+
+/** A list of ready orders with what each still owes and «ذكّر العميل» -- the home page's and the orders desk's. */
+export function ReadyOrdersList({ list, testId, title, empty, icon }: {
+  list: { orders: HomeOrder[]; remaining: number }; testId: string; title: string; empty: string; icon?: React.ReactNode;
+}) {
+  const { t } = useTranslation();
   return (
-    <HomeSection testId="home-ready-not-collected" title={t('home.ready_not_collected', { days: READY_NOT_COLLECTED_DAYS })}
-      icon={<PackageOpen size={18} className="text-warning" aria-hidden="true" />}
+    <HomeSection testId={testId} title={title}
+      icon={icon ?? <PackageOpen size={18} className="text-warning" aria-hidden="true" />}
       action={list.remaining > 0 ? <span className="text-sm font-black text-content">{t('home.still_owed')}: <PriceDisplay amount={list.remaining} /></span> : undefined}>
-      {list.orders.length === 0 ? <HomeEmpty>{t('home.nothing_waiting')}</HomeEmpty> : (
+      {list.orders.length === 0 ? <HomeEmpty>{empty}</HomeEmpty> : (
         <ul className="space-y-1.5">
           {list.orders.slice(0, 10).map((o) => (
             <li key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-11 px-4 py-2 rounded-xl border border-border">

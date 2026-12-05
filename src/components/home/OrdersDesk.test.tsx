@@ -1,0 +1,46 @@
+// @vitest-environment jsdom
+import React from 'react';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
+
+// seen-reports-by-role-study.md, section 3.4: the cashier's «مكتب الطلبات».
+const today = new Date();
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const past = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 5);
+
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'ar' } }) }));
+vi.mock('../../hooks/useVerticalConfig', () => ({
+  useVerticalConfig: () => ({ workflowStages: [{ stage_key: 'sewing', phase: 'in_progress', sort: 1 }, { stage_key: 'ready', phase: 'ready', sort: 2 }] }),
+}));
+vi.mock('./cards/TodayAppointmentsCard', () => ({ TodayAppointmentsCard: () => <div>fittings-today</div> }));
+vi.mock('../PriceDisplay', () => ({ PriceDisplay: ({ amount }: { amount: number }) => <span>{amount}</span> }));
+vi.mock('./useHomeData', () => ({
+  useOpenOrders: () => ({
+    isLoading: false,
+    data: {
+      orders: [
+        { id: 'a', status: 'ready', deliveryDate: iso(today), remainingAmount: 0, orderNumber: 1, customerName: 'جاهز اليوم', customerPhone: '0500000001' },
+        { id: 'b', status: 'ready', deliveryDate: iso(past), remainingAmount: 75, orderNumber: 2, customerName: 'عليه باقي' },
+        { id: 'c', status: 'sewing', deliveryDate: iso(today), remainingAmount: 20, orderNumber: 3, customerName: 'لسا يخيط' },
+      ],
+      readySince: new Map([['b', past.toISOString()]]),
+      tailorNames: new Map(),
+    },
+  }),
+}));
+
+import { OrdersDesk } from './OrdersDesk';
+afterEach(() => cleanup());
+
+test('ready today, to collect on hand-over, ready for 3 days, today\'s fittings', () => {
+  render(<OrdersDesk tenantId="T" />);
+  expect(screen.getByTestId('desk-ready-today').textContent).toContain('جاهز اليوم');
+  expect(screen.getByTestId('desk-ready-today').textContent).not.toContain('لسا يخيط');
+  const collect = screen.getByTestId('desk-collect');
+  expect(collect.textContent).toContain('عليه باقي');
+  expect(collect.textContent).toContain('75');
+  expect(collect.textContent).not.toContain('لسا يخيط');
+  expect(screen.getByTestId('desk-ready-waiting').textContent).toContain('عليه باقي');
+  expect(screen.getByText('fittings-today')).toBeTruthy();
+  expect(screen.getAllByRole('button', { name: /home.remind/ }).length).toBeGreaterThan(0);
+});

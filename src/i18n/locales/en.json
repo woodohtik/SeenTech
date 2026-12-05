@@ -6931,5 +6931,22 @@
     "no_remnants": "No remnants",
     "open_inventory": "Open the stock",
     "transfer_route": "From {{from}} to {{to}}"
+  },
+  "my_shift": {
+    "title": "My shift",
+    "invoices": "My invoices",
+    "discounts": "My discounts",
+    "discounts_count": "on {{count}} invoices",
+    "by_method": "My sales by method",
+    "no_sales": "No sales yet",
+    "returns": "My returns",
+    "loading": "Loading…"
+  },
+  "orders_desk": {
+    "title": "Orders desk",
+    "ready_today": "Ready to hand over today",
+    "nothing_ready_today": "No ready order is due today",
+    "collect": "To collect on hand-over",
+    "nothing_to_collect": "Every ready order is paid"
   }
 }

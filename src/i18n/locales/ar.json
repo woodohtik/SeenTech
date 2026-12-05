@@ -7022,5 +7022,22 @@
     "no_remnants": "ما فيه بواقي",
     "open_inventory": "فتح المخزون",
     "transfer_route": "من {{from}} إلى {{to}}"
+  },
+  "my_shift": {
+    "title": "ورديتي",
+    "invoices": "عدد فواتيري",
+    "discounts": "خصوماتي",
+    "discounts_count": "على {{count}} فاتورة",
+    "by_method": "مبيعاتي حسب الطريقة",
+    "no_sales": "ما فيه مبيعات بعد",
+    "returns": "مرتجعاتي",
+    "loading": "جاري التحميل…"
+  },
+  "orders_desk": {
+    "title": "مكتب الطلبات",
+    "ready_today": "جاهز للتسليم اليوم",
+    "nothing_ready_today": "ما فيه طلب جاهز موعده اليوم",
+    "collect": "المطلوب تحصيله عند التسليم",
+    "nothing_to_collect": "كل الجاهز مدفوع"
   }
 }

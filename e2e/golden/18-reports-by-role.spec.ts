@@ -63,3 +63,18 @@ test('the warehouse keeper opens the stock: low items, the cloth short, no sales
   await expect(page.getByTestId('home-fabric-need')).toBeVisible();
   await expect(page.getByTestId('home-today-sales')).toHaveCount(0);
 });
+
+test('the cashier\'s orders page opens on «مكتب الطلبات»; the owner\'s does not', async ({ page }) => {
+  await signIn(page, 'cashier');
+  await page.goto('/orders');
+  await expect(page.getByTestId('orders-desk')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('desk-ready-today')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('desk-collect')).toBeVisible();
+});
+
+test('the owner\'s orders page has no desk', async ({ page }) => {
+  await signIn(page, 'owner');
+  await page.goto('/orders');
+  await expect(page.getByRole('heading', { level: 2, name: 'الطلبات' }).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('orders-desk')).toHaveCount(0);
+});
