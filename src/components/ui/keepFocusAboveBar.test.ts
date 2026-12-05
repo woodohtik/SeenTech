@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { keepAboveBar } from './keepFocusAboveBar';
+import { keepAboveBar, scrollToPageTop } from './keepFocusAboveBar';
 
 /**
  * seen-customer-page-style-prefs-home-tab-task.md, phase 4: the layout guard
@@ -44,6 +44,15 @@ describe('keepAboveBar', () => {
     bar.append(save);
     save.getBoundingClientRect = () => rect(740, 44);
     keepAboveBar(save, bar);
+    expect(scroller.scrollTop).toBe(0);
+  });
+});
+
+describe('scrollToPageTop', () => {
+  it('a page opened from a scrolled list starts at its top (its header seen)', () => {
+    const { scroller, field } = setup(700, 40, 720);
+    scroller.scrollTop = 135;
+    scrollToPageTop(field);
     expect(scroller.scrollTop).toBe(0);
   });
 });

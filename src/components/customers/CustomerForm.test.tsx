@@ -43,7 +43,8 @@ vi.mock('../../contexts/ToastContext', () => ({
 }));
 
 const keepAboveBar = vi.fn();
-vi.mock('../ui/keepFocusAboveBar', () => ({ keepAboveBar: (f: HTMLElement, b: HTMLElement | null) => keepAboveBar(f, b) }));
+const scrollToPageTop = vi.fn();
+vi.mock('../ui/keepFocusAboveBar', () => ({ keepAboveBar: (f: HTMLElement, b: HTMLElement | null) => keepAboveBar(f, b), scrollToPageTop: (el: HTMLElement) => scrollToPageTop(el) }));
 
 const { default: CustomerForm } = await import('./CustomerForm');
 
@@ -154,5 +155,10 @@ describe('the customer page', () => {
     const notes = document.getElementById('customer-notes')!;
     act(() => notes.focus());
     expect(keepAboveBar).toHaveBeenLastCalledWith(notes, document.querySelector('[data-customer-actions]'));
+  });
+
+  it('opens at its top, not at the scroll of the list it came from', () => {
+    page();
+    expect(scrollToPageTop).toHaveBeenCalledWith(document.querySelector('form[data-customer-form]'));
   });
 });

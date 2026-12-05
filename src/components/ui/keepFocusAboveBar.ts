@@ -19,3 +19,8 @@ export function keepAboveBar(field: HTMLElement, bar: HTMLElement | null): void 
   const over = field.getBoundingClientRect().bottom - (bar.getBoundingClientRect().top - GAP);
   if (over > 0) scrollerOf(field).scrollTop += over;
 }
+
+/** A page opened from a scrolled list starts at its top, its header seen (the app keeps one scroller for every page). */
+export function scrollToPageTop(el: HTMLElement | null): void {
+  if (el) scrollerOf(el).scrollTop = 0;
+}
