@@ -27,7 +27,7 @@ test('the owner: every reports tab, and the tax tab says when the next return is
 });
 
 // seen-reports-by-role-study.md, phase 3: «الرئيسية» by job.
-test('the manager opens today's operations', async ({ page }) => {
+test("the manager opens today's operations", async ({ page }) => {
   await signIn(page, 'manager');
   await page.goto('/dashboard');
   await expect(page.getByTestId('manager-home')).toBeVisible({ timeout: 20_000 });
