@@ -17,9 +17,9 @@ afterEach(cleanup);
 
 test('shows the saved cutting, padding and closure', () => {
   render(<CustomerStylePreferences measurements={{ cuttingType: 'saudi', collarPadding: 'hard', closureType: 'buttons', closureVisibility: 'visible' }} />);
-  expect(screen.getByText(ar.customers.cutting_saudi)).toBeTruthy();
-  expect(screen.getByText(ar.orders.padding_hard)).toBeTruthy();
-  expect(screen.getByText(ar.inventory.button)).toBeTruthy();
+  expect(screen.getByText(ar.measurements.style.cuttingType.saudi)).toBeTruthy();
+  expect(screen.getByText(ar.measurements.style.collarPadding.hard)).toBeTruthy();
+  expect(screen.getByText(ar.measurements.style.closureType.buttons)).toBeTruthy();
 });
 
 test('nothing saved reads "not specified", never an invented default', () => {

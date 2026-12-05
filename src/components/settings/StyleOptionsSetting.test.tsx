@@ -23,7 +23,7 @@ const T = 'ad100000-0000-4000-8000-000000000001';
 describe('StyleOptionsSetting', () => {
   it('moving an option up saves the group in its new order', async () => {
     render(<StyleOptionsSetting tenantId={T} canEdit />);
-    fireEvent.click(screen.getByRole('button', { name: 'settings_page.style_options.up:customers.visual_mandarin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'settings_page.style_options.up:measurements.style.collarType.mandarin' }));
     await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1));
     const rows = upsert.mock.calls[0][0] as { option_key: string; sort: number }[];
     expect(rows.map((r) => [r.option_key, r.sort])).toEqual([['mandarin', 0], ['classic', 10], ['mandarin2', 20]]);
@@ -31,7 +31,7 @@ describe('StyleOptionsSetting', () => {
   });
   it('hiding an option saves it hidden', async () => {
     render(<StyleOptionsSetting tenantId={T} canEdit />);
-    fireEvent.click(screen.getByRole('button', { name: 'settings_page.style_options.hide:customers.visual_classic' }));
+    fireEvent.click(screen.getByRole('button', { name: 'settings_page.style_options.hide:measurements.style.collarType.classic' }));
     await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1));
     expect((upsert.mock.calls[0][0] as { option_key: string; hidden: boolean }[]).find((r) => r.option_key === 'classic')!.hidden).toBe(true);
   });
@@ -43,7 +43,7 @@ describe('StyleOptionsSetting', () => {
   });
   it('without the settings permission nothing can change', () => {
     render(<StyleOptionsSetting tenantId={T} canEdit={false} />);
-    expect((screen.getByRole('button', { name: 'settings_page.style_options.hide:customers.visual_classic' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'settings_page.style_options.hide:measurements.style.collarType.classic' }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.queryByRole('button', { name: 'settings_page.style_options.add' })).toBeNull();
   });
 });

@@ -82,7 +82,7 @@ test('abandoning the form takes its uploaded photo away again', async ({ page })
   const tiny = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==', 'base64');
   await form.getByTestId('order-images-input').setInputFiles({ name: 'tiny.jpg', mimeType: 'image/jpeg', buffer: tiny });
   await expect(form.getByText(/\d+ ك\.ب/)).toBeVisible({ timeout: 30_000 });
-  await form.getByRole('button', { name: 'إغلاق' }).first().click();
+  await form.getByRole('button', { name: 'رجوع للطلبات' }).click();
   await expect.poll(async () => {
     const now = await db().storage.from('order-images').list(SHOP.tenantId, { limit: 1000 });
     return (now.data?.length ?? 0) - (before.data?.length ?? 0);

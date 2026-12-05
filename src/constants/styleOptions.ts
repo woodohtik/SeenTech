@@ -5,8 +5,8 @@
  * option with a name and a picture.
  *
  * Storage does not change:
- *   * today's options keep their ids (classic, mandarin, square ...) and
- *     their translation keys, so old orders and customers read right;
+ *   * today's options keep their ids (classic, mandarin, square ...), so
+ *     old orders and customers read right (named by measurements.style.*);
  *   * the groups that existed stay in their order_items columns and their
  *     customer keys; the new ones (collarTip, pocketShape, cuffStyle,
  *     jabzorShape) ride in the line's attributes and the customer's
@@ -21,36 +21,39 @@ export type StyleGroupKey =
 export interface StyleOptionDef { id: string; labelKey: string }
 export interface StyleGroupDef { key: StyleGroupKey; labelKey: string; storage: 'column' | 'attribute'; enumType: boolean; options: StyleOptionDef[] }
 
-const o = (id: string, labelKey: string): StyleOptionDef => ({ id, labelKey });
-const n = (group: string, id: string) => o(id, `measurements.style.${group}.${id}`);
+// Each group and option by a key of its own, with the names Saudi tailors use (قلاب، حبة،
+// الكم ...) -- not the keys the inventory screens share (seen-order-page-look-saudi-names-task.md).
+// The stored ids stay (classic, mandarin ...): an old order reads with the new names.
+const n = (group: string, id: string): StyleOptionDef => ({ id, labelKey: `measurements.style.${group}.${id}` });
+const grp = (group: string) => `measurements.style_group.${group}`;
 
 export const STYLE_GROUPS: readonly StyleGroupDef[] = [
-  { key: 'collarType', labelKey: 'inventory.collar_type', storage: 'column', enumType: false,
-    options: [o('classic', 'customers.visual_classic'), o('mandarin', 'customers.visual_mandarin'), n('collarType', 'mandarin2')] },
-  { key: 'collarTip', labelKey: 'measurements.style_group.collarTip', storage: 'attribute', enumType: false,
+  { key: 'collarType', labelKey: grp('collarType'), storage: 'column', enumType: false,
+    options: [n('collarType', 'classic'), n('collarType', 'mandarin'), n('collarType', 'mandarin2')] },
+  { key: 'collarTip', labelKey: grp('collarTip'), storage: 'attribute', enumType: false,
     options: [n('collarTip', 'square'), n('collarTip', 'round'), n('collarTip', 'angled')] },
-  { key: 'collarPadding', labelKey: 'orders.padding_type', storage: 'column', enumType: true,
-    options: [o('hard', 'orders.padding_hard'), o('soft', 'orders.padding_soft')] },
-  { key: 'pocketShape', labelKey: 'measurements.style_group.pocketShape', storage: 'attribute', enumType: false,
+  { key: 'collarPadding', labelKey: grp('collarPadding'), storage: 'column', enumType: true,
+    options: [n('collarPadding', 'hard'), n('collarPadding', 'soft')] },
+  { key: 'pocketShape', labelKey: grp('pocketShape'), storage: 'attribute', enumType: false,
     options: [n('pocketShape', 'pointed'), n('pocketShape', 'square'), n('pocketShape', 'round'), n('pocketShape', 'flap')] },
-  { key: 'pocketType', labelKey: 'inventory.pocket_type', storage: 'column', enumType: false,
-    options: [o('hidden', 'inventory.pocket_hidden'), o('visible', 'inventory.status_visible'), n('pocketType', 'none')] },
-  { key: 'cuffStyle', labelKey: 'measurements.style_group.cuffStyle', storage: 'attribute', enumType: false,
+  { key: 'pocketType', labelKey: grp('pocketType'), storage: 'column', enumType: false,
+    options: [n('pocketType', 'hidden'), n('pocketType', 'visible'), n('pocketType', 'none')] },
+  { key: 'cuffStyle', labelKey: grp('cuffStyle'), storage: 'attribute', enumType: false,
     options: [n('cuffStyle', 'plain'), n('cuffStyle', 'button'), n('cuffStyle', 'cufflink')] },
-  { key: 'cuffType', labelKey: 'inventory.cuff_type', storage: 'column', enumType: false,
-    options: [o('square', 'customers.visual_square'), o('round', 'customers.visual_round'), n('cuffType', 'angled')] },
-  { key: 'jabzorShape', labelKey: 'measurements.style_group.jabzorShape', storage: 'attribute', enumType: false,
+  { key: 'cuffType', labelKey: grp('cuffType'), storage: 'column', enumType: false,
+    options: [n('cuffType', 'square'), n('cuffType', 'round'), n('cuffType', 'angled')] },
+  { key: 'jabzorShape', labelKey: grp('jabzorShape'), storage: 'attribute', enumType: false,
     options: [n('jabzorShape', 'pointed'), n('jabzorShape', 'square'), n('jabzorShape', 'round')] },
-  { key: 'closureType', labelKey: 'measurements.closure_type', storage: 'column', enumType: true,
-    options: [o('buttons', 'inventory.button'), o('zipper', 'measurements.zipper'), n('closureType', 'snaps')] },
-  { key: 'closureVisibility', labelKey: 'measurements.closure_visibility', storage: 'column', enumType: true,
-    options: [o('visible', 'inventory.status_visible'), o('hidden', 'inventory.pocket_hidden')] },
-  { key: 'chestStyle', labelKey: 'measurements.chest_design', storage: 'column', enumType: false,
-    options: [o('plain', 'inventory.chest_plain'), o('pleated', 'customers.visual_pleated')] },
-  { key: 'shoulderStyle', labelKey: 'measurements.shoulder_design', storage: 'column', enumType: false,
-    options: [o('plain', 'inventory.chest_plain'), o('padded', 'customers.visual_padded'), o('double', 'customers.visual_double')] },
-  { key: 'cuttingType', labelKey: 'measurements.cutting_type', storage: 'column', enumType: false,
-    options: [o('saudi', 'customers.cutting_saudi'), o('kuwaiti', 'customers.cutting_kuwaiti'), o('qatari', 'customers.cutting_qatari'), o('omani', 'customers.cutting_omani'), o('emirati', 'customers.cutting_emirati')] },
+  { key: 'closureType', labelKey: grp('closureType'), storage: 'column', enumType: true,
+    options: [n('closureType', 'buttons'), n('closureType', 'zipper'), n('closureType', 'snaps')] },
+  { key: 'closureVisibility', labelKey: grp('closureVisibility'), storage: 'column', enumType: true,
+    options: [n('closureVisibility', 'visible'), n('closureVisibility', 'hidden')] },
+  { key: 'chestStyle', labelKey: grp('chestStyle'), storage: 'column', enumType: false,
+    options: [n('chestStyle', 'plain'), n('chestStyle', 'pleated')] },
+  { key: 'shoulderStyle', labelKey: grp('shoulderStyle'), storage: 'column', enumType: false,
+    options: [n('shoulderStyle', 'plain'), n('shoulderStyle', 'padded'), n('shoulderStyle', 'double')] },
+  { key: 'cuttingType', labelKey: grp('cuttingType'), storage: 'column', enumType: false,
+    options: [n('cuttingType', 'saudi'), n('cuttingType', 'kuwaiti'), n('cuttingType', 'qatari'), n('cuttingType', 'omani'), n('cuttingType', 'emirati')] },
 ];
 
 /** The new groups, in an order line's attributes (no column each). */

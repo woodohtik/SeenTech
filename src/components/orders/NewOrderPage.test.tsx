@@ -5,6 +5,7 @@ import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
 const formProps = vi.fn();
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 vi.mock('../TailoringOrderForm', () => ({
   default: (p: any) => { formProps(p); return (
     <div>
@@ -47,6 +48,10 @@ describe('NewOrderPage', () => {
     at([{ pathname: '/orders/new', search: '?from=pos&customerId=c1', state: { lines: [{ garmentType: 'ثوب' }] } }]);
     const p = formProps.mock.calls[0][0];
     expect([p.tenantId, p.initialCustomerId, p.initialLines, p.showReceipt]).toEqual(['t1', 'c1', [{ garmentType: 'ثوب' }], true]);
+  });
+  it('the form\'s way back is named by where it was opened from', () => {
+    at(['/orders/new?from=customers']);
+    expect(formProps.mock.calls[0][0].backLabel).toBe('orders.back_to_customers');
   });
   it('× opened from the orders list: back there', () => {
     at(['/orders', '/orders/new?from=orders']);

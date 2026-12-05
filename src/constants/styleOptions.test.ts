@@ -21,7 +21,7 @@ describe('the style groups', () => {
     expect(ids('collarType').slice(0, 2)).toEqual(['classic', 'mandarin']);
     expect(ids('cuffType').slice(0, 2)).toEqual(['square', 'round']);
     expect(ids('closureType')).toEqual(['buttons', 'zipper', 'snaps']);
-    expect(STYLE_GROUPS.find((g) => g.key === 'collarType')!.options[0].labelKey).toBe('customers.visual_classic');
+    expect(STYLE_GROUPS.find((g) => g.key === 'collarType')!.options[0].labelKey).toBe('measurements.style.collarType.classic');
   });
   it('the new groups ride in the line\'s attributes; the database enums take no shop option', () => {
     expect(STYLE_ATTRIBUTE_KEYS).toEqual(['collarTip', 'pocketShape', 'cuffStyle', 'jabzorShape']);
@@ -54,7 +54,7 @@ describe('resolveStyleOptions', () => {
 describe('styleOptionLabel', () => {
   const t = (k: string) => `t:${k}`;
   it('a built-in option by its name', () => {
-    expect(styleOptionLabel('collarType', 'classic', resolveStyleOptions([]), t)).toBe('t:customers.visual_classic');
+    expect(styleOptionLabel('collarType', 'classic', resolveStyleOptions([]), t)).toBe('t:measurements.style.collarType.classic');
   });
   it('a shop option by its name, even hidden later', () => {
     const groups = resolveStyleOptions([row({ group_key: 'collarType', option_key: 'c_abc123', kind: 'custom', label_ar: 'ياقة المحل', hidden: true })]);
@@ -72,9 +72,9 @@ describe('styleEntries', () => {
     const groups = resolveStyleOptions([row({ group_key: 'collarTip', option_key: 'c_ab12cd', kind: 'custom', label_ar: 'طرف المحل' })]);
     const entries = styleEntries({ closureType: 'snaps', collarType: 'classic', collarTip: 'c_ab12cd', cuffType: '', length: 140 }, groups, t);
     expect(entries.map((e) => [e.group, e.groupLabel, e.label])).toEqual([
-      ['collarType', 't:inventory.collar_type', 't:customers.visual_classic'],
+      ['collarType', 't:measurements.style_group.collarType', 't:measurements.style.collarType.classic'],
       ['collarTip', 't:measurements.style_group.collarTip', 'طرف المحل'],
-      ['closureType', 't:measurements.closure_type', 't:measurements.style.closureType.snaps'],
+      ['closureType', 't:measurements.style_group.closureType', 't:measurements.style.closureType.snaps'],
     ]);
   });
   it('only the groups asked for', async () => {

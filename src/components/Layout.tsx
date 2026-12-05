@@ -591,7 +591,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           tabIndex={-1}
           id="tour-dashboard-container"
           data-tour="dashboard-container"
-          className={cn("flex-1 overflow-x-clip flex flex-col outline-none focus-visible:shadow-none p-4 main-640:px-8 main-640:pt-8 pb-[calc(5.5rem+env(safe-area-inset-bottom))]", location.pathname.startsWith('/sales') ? 'lg:pb-8' : 'lg:pb-24')}
+          className={cn("flex-1 overflow-x-clip flex flex-col outline-none focus-visible:shadow-none p-4 main-640:px-8 main-640:pt-8 pb-[calc(5.5rem+env(safe-area-inset-bottom))]", location.pathname === '/orders/new' ? 'pb-0' : location.pathname.startsWith('/sales') ? 'lg:pb-8' : 'lg:pb-24')}
         >
           {layoutMode === 'grid' && location.pathname === '/' ? (
             <div className="max-w-7xl mx-auto space-y-12 py-8 flex-1">

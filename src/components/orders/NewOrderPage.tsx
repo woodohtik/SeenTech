@@ -13,7 +13,9 @@
  */
 import React, { useCallback, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import TailoringOrderForm from '../TailoringOrderForm';
+import { orderBackLabelKey } from './OrderPageHeader';
 
 export type NewOrderFrom = 'orders' | 'customers' | 'pos';
 
@@ -44,6 +46,7 @@ export function takeCreatedOrder(handoff: CreatedOrderHandoff): boolean {
 }
 
 export default function NewOrderPage({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
@@ -70,6 +73,7 @@ export default function NewOrderPage({ tenantId }: { tenantId: string }) {
     <div className="w-full min-w-0">
       <TailoringOrderForm
         onClose={onClose}
+        backLabel={t(orderBackLabelKey(from))}
         tenantId={tenantId}
         initialCustomerId={params.get('customerId') || undefined}
         initialLines={lines}

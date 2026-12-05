@@ -30,7 +30,7 @@ describe('VisualMeasurements', () => {
     const onChange = vi.fn();
     render(<VisualMeasurements values={{ collarType: 'classic' }} onChange={onChange} styleRows={[]} />);
     expect(screen.getAllByRole('group')).toHaveLength(STYLE_GROUPS.length);
-    expect(screen.getByRole('button', { name: 'customers.visual_classic' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'measurements.style.collarType.classic' }).getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'measurements.style.closureType.snaps' }));
     expect(onChange).toHaveBeenCalledWith('closureType', 'snaps');
   });
@@ -40,7 +40,7 @@ describe('VisualMeasurements', () => {
       row({ group_key: 'collarType', option_key: 'mandarin2', kind: 'builtin', hidden: true }),
       row({ group_key: 'collarType', option_key: 'c_ab12cd', kind: 'custom', label_ar: 'ياقة المحل', image_url: 'https://example.invalid/y.webp' }),
     ]} />);
-    const collar = group('inventory.collar_type');
+    const collar = group('measurements.style_group.collarType');
     const mine = collar.querySelector('button[aria-label="ياقة المحل"]') ?? screen.getByRole('button', { name: 'ياقة المحل' });
     expect(mine.querySelector('img')?.getAttribute('src')).toBe('https://example.invalid/y.webp');
     expect(screen.queryByRole('button', { name: 'measurements.style.collarType.mandarin2' })).toBeNull();
@@ -54,7 +54,7 @@ describe('VisualMeasurements', () => {
   it('read only: nothing can be chosen', () => {
     const onChange = vi.fn();
     render(<VisualMeasurements values={{}} onChange={onChange} readOnly styleRows={[]} />);
-    fireEvent.click(screen.getByRole('button', { name: 'customers.visual_classic' }));
+    fireEvent.click(screen.getByRole('button', { name: 'measurements.style.collarType.classic' }));
     expect(onChange).not.toHaveBeenCalled();
   });
 });
@@ -80,13 +80,13 @@ describe('VisualMeasurements, a group the shop hid', () => {
   it('is not offered on a new order or customer -- not even with a default value pre-filled', () => {
     render(<VisualMeasurements values={{ collarType: 'classic' }} onChange={() => {}} styleRows={[]} styleGroups={collarHidden} />);
     expect(screen.getAllByRole('group')).toHaveLength(STYLE_GROUPS.length - 1);
-    expect(screen.queryByRole('group', { name: 'inventory.collar_type' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'measurements.style_group.collarType' })).toBeNull();
   });
 
   it('a stored value keeps it on the line or customer being edited, marked «مخفية»', () => {
     render(<VisualMeasurements values={{ collarType: 'classic' }} saved={{ collarType: 'classic' }} onChange={() => {}} styleRows={[]} styleGroups={collarHidden} />);
     expect(screen.getAllByRole('group')).toHaveLength(STYLE_GROUPS.length);
-    expect(screen.getByRole('button', { name: 'customers.visual_classic' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'measurements.style.collarType.classic' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('measurements.style_group_hidden')).toBeTruthy();
   });
 

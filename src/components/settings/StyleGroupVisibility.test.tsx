@@ -38,12 +38,12 @@ describe('a whole style group, shown or hidden', () => {
   it('a hidden group: «(مخفية)» in the list of groups, its options faded under a line saying so, and the switch shows it again', async () => {
     groupRows = [{ group_key: 'collarType', hidden: true }];
     render(<StyleOptionsSetting tenantId={T} canEdit />);
-    const option = screen.getByRole('option', { name: /inventory.collar_type/ });
+    const option = screen.getByRole('option', { name: /measurements.style_group.collarType/ });
     expect(option.textContent).toContain('settings_page.style_options.group_hidden_suffix');
     expect(screen.getByText('settings_page.style_options.group_hidden_note')).toBeTruthy();
     expect(screen.getByRole('list').className).toContain('opacity-60');
     // Its options can still be edited.
-    expect((screen.getByRole('button', { name: 'settings_page.style_options.hide:customers.visual_classic' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: 'settings_page.style_options.hide:measurements.style.collarType.classic' }) as HTMLButtonElement).disabled).toBe(false);
     expect(toggle().getAttribute('aria-checked')).toBe('false');
     fireEvent.click(toggle());
     await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1));

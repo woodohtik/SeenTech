@@ -2225,12 +2225,18 @@
     "required_missing": "پہلے لازمی ناپ درج کریں: {{names}}",
     "style": {
       "collarType": {
-        "mandarin2": "دو حصوں والا چائنیز"
+        "classic": "قلاب",
+        "mandarin": "حبہ (ایک بٹن)",
+        "mandarin2": "حبتین (دو بٹن)"
       },
       "collarTip": {
         "square": "چوکور",
         "round": "گول",
         "angled": "ترچھا"
+      },
+      "collarPadding": {
+        "hard": "سخت",
+        "soft": "نرم"
       },
       "pocketShape": {
         "pointed": "نوکدار",
@@ -2239,14 +2245,18 @@
         "flap": "ڈھکن والی"
       },
       "pocketType": {
+        "hidden": "خفیہ",
+        "visible": "ظاہر",
         "none": "جیب کے بغیر"
       },
       "cuffStyle": {
-        "plain": "سادہ، بغیر کف",
-        "button": "بٹن کف",
-        "cufflink": "کف لنک کف"
+        "plain": "سادہ",
+        "button": "کبک زرار (بٹن کف)",
+        "cufflink": "کبک (کف لنک)"
       },
       "cuffType": {
+        "square": "چوکور",
+        "round": "گول",
         "angled": "ترچھا"
       },
       "jabzorShape": {
@@ -2255,14 +2265,45 @@
         "round": "گول"
       },
       "closureType": {
+        "buttons": "زرار (بٹن)",
+        "zipper": "زپ",
         "snaps": "ٹک بٹن"
+      },
+      "closureVisibility": {
+        "visible": "ظاہر",
+        "hidden": "خفیہ"
+      },
+      "chestStyle": {
+        "plain": "سادہ",
+        "pleated": "پلیٹڈ"
+      },
+      "shoulderStyle": {
+        "plain": "سادہ",
+        "padded": "پیڈڈ",
+        "double": "ڈبل"
+      },
+      "cuttingType": {
+        "saudi": "سعودی",
+        "kuwaiti": "کویتی",
+        "qatari": "قطری",
+        "omani": "عمانی",
+        "emirati": "اماراتی"
       }
     },
     "style_group": {
+      "collarType": "گلے کی قسم",
       "collarTip": "گلے کی نوک",
+      "collarPadding": "گلے کی بھرائی",
       "pocketShape": "جیب کی شکل",
-      "cuffStyle": "کف",
-      "jabzorShape": "پٹی کی شکل"
+      "pocketType": "جیب کی قسم",
+      "cuffStyle": "آستین",
+      "cuffType": "کف کی شکل",
+      "jabzorShape": "پٹی کی شکل",
+      "closureType": "بندش کی قسم",
+      "closureVisibility": "بندش کی نمائش",
+      "chestStyle": "سینے کا ڈیزائن",
+      "shoulderStyle": "کندھے کا ڈیزائن",
+      "cuttingType": "تفصیل کی قسم"
     },
     "figure_unit": "اکائی: {{unit}}"
   },
@@ -2770,7 +2811,11 @@
     },
     "cancel_refund_method": "رقم واپسی کا طریقہ",
     "cancel_refund_note_transfer": "اس آرڈر پر {{amount}} ادا ہوئے ہیں؛ یہ بینک ٹرانسفر سے واپس ہوں گے۔ دراز پر اثر نہیں پڑے گا۔",
-    "cancel_done_refunded_transfer": "آرڈر منسوخ ہوا اور {{amount}} کی ٹرانسفر واپسی درج ہوئی"
+    "cancel_done_refunded_transfer": "آرڈر منسوخ ہوا اور {{amount}} کی ٹرانسفر واپسی درج ہوئی",
+    "new_order_subtitle": "گاہک، ناپ، اشیاء اور ادائیگی",
+    "back_to_orders": "آرڈرز پر واپس",
+    "back_to_pos": "پوائنٹ آف سیل پر واپس",
+    "back_to_customers": "گاہکوں پر واپس"
   },
   "permissions": {
     "access_denied_desc": "غیر متعین",

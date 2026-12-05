@@ -2217,12 +2217,18 @@
     "required_missing": "أدخل المقاسات الإلزامية أولاً: {{names}}",
     "style": {
       "collarType": {
-        "mandarin2": "صيني حبتين"
+        "classic": "قلاب",
+        "mandarin": "حبة",
+        "mandarin2": "حبتين"
       },
       "collarTip": {
         "square": "مربع",
         "round": "مدوّر",
         "angled": "مائل"
+      },
+      "collarPadding": {
+        "hard": "قاسي",
+        "soft": "لين"
       },
       "pocketShape": {
         "pointed": "مدبب",
@@ -2231,14 +2237,18 @@
         "flap": "بغطاء"
       },
       "pocketType": {
+        "hidden": "مخفي",
+        "visible": "ظاهر",
         "none": "بدون جيب"
       },
       "cuffStyle": {
-        "plain": "سادة بدون كبك",
-        "button": "كبك زر",
-        "cufflink": "كبك أزرار (كفلنك)"
+        "plain": "سادة",
+        "button": "كبك زرار",
+        "cufflink": "كبك"
       },
       "cuffType": {
+        "square": "مربع",
+        "round": "مدوّر",
         "angled": "مائل"
       },
       "jabzorShape": {
@@ -2247,14 +2257,45 @@
         "round": "مدوّر"
       },
       "closureType": {
+        "buttons": "زرار",
+        "zipper": "سحاب",
         "snaps": "طقطق"
+      },
+      "closureVisibility": {
+        "visible": "ظاهر",
+        "hidden": "مخفي"
+      },
+      "chestStyle": {
+        "plain": "سادة",
+        "pleated": "كسرات"
+      },
+      "shoulderStyle": {
+        "plain": "سادة",
+        "padded": "حشوة",
+        "double": "دبل"
+      },
+      "cuttingType": {
+        "saudi": "سعودي",
+        "kuwaiti": "كويتي",
+        "qatari": "قطري",
+        "omani": "عماني",
+        "emirati": "إماراتي"
       }
     },
     "style_group": {
+      "collarType": "نوع الرقبة",
       "collarTip": "طرف الرقبة",
+      "collarPadding": "حشوة الرقبة",
       "pocketShape": "شكل الجيب",
-      "cuffStyle": "الكبك",
-      "jabzorShape": "شكل الجبزور"
+      "pocketType": "نوع الجيب",
+      "cuffStyle": "الكم",
+      "cuffType": "شكل الكبك",
+      "jabzorShape": "شكل الجبزور",
+      "closureType": "نوع الإغلاق",
+      "closureVisibility": "ظهور الإغلاق",
+      "chestStyle": "تصميم الصدر",
+      "shoulderStyle": "تصميم الكتف",
+      "cuttingType": "نوع التفصيل"
     },
     "figure_unit": "الوحدة: {{unit}}"
   },
@@ -2762,7 +2803,11 @@
     },
     "cancel_refund_method": "طريقة رد المبلغ",
     "cancel_refund_note_transfer": "على هذا الطلب {{amount}} مدفوعة، وتُرد بحوالة. الدرج ما يتأثر.",
-    "cancel_done_refunded_transfer": "أُلغي الطلب وسُجّل رد {{amount}} بحوالة"
+    "cancel_done_refunded_transfer": "أُلغي الطلب وسُجّل رد {{amount}} بحوالة",
+    "new_order_subtitle": "العميل والمقاسات والأصناف والدفع",
+    "back_to_orders": "رجوع للطلبات",
+    "back_to_pos": "رجوع لنقطة البيع",
+    "back_to_customers": "رجوع للعملاء"
   },
   "permissions": {
     "access_denied_desc": "غير محدد",
