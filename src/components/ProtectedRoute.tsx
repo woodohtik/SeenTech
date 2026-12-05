@@ -11,7 +11,8 @@ interface ProtectedRouteProps {
   allowedRoles?: string[];
   userRole?: string | null;
   staff?: Staff | null;
-  permission?: string;
+  /** Several: any one of them opens the page (the reports: reports.view or reports.inventory). */
+  permission?: string | string[];
   isImpersonating?: boolean;
   redirectTo?: string;
 }
@@ -55,7 +56,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   // 1. Specific Fine-Grained Permission Check (if provided)
   if (permission) {
-    if (hasPermission(permission as PermissionKey)) {
+    if ((Array.isArray(permission) ? permission : [permission]).some((p) => hasPermission(p as PermissionKey))) {
       return <>{children}</>;
     } else {
       return (

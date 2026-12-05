@@ -81,6 +81,8 @@ export const SYSTEM_PERMISSIONS: Permission[] = [
   definePermission('reports.financial', 'reports.reports_financial', 'permissions.categories.reports'),
   definePermission('reports.tax', 'reports.reports_tax', 'permissions.categories.reports'),
   definePermission('reports.export', 'reports.reports_export', 'permissions.categories.reports'),
+  // seen-reports-by-role-study.md, ف4 (Q9): the stock and suppliers reports, without the rest.
+  definePermission('reports.inventory', 'reports.reports_inventory', 'permissions.categories.reports'),
 
   // Staff & Settings
   definePermission('settings.edit', 'settings.settings_edit', 'permissions.categories.settings'),

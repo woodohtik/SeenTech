@@ -36,6 +36,7 @@
     "reports.financial",
     "reports.tax",
     "reports.export",
+    "reports.inventory",
     "settings.edit",
     "settings.manage",
     "settings.billing",
@@ -89,6 +90,7 @@
       "reports.financial",
       "reports.tax",
       "reports.export",
+      "reports.inventory",
       "settings.edit",
       "settings.manage",
       "settings.billing",
@@ -142,6 +144,7 @@
       "reports.financial",
       "reports.tax",
       "reports.export",
+      "reports.inventory",
       "settings.edit",
       "settings.manage",
       "settings.tax",
@@ -193,6 +196,7 @@
       "reports.financial",
       "reports.tax",
       "reports.export",
+      "reports.inventory",
       "settings.edit",
       "settings.manage",
       "settings.whatsapp",
@@ -236,6 +240,7 @@
       "dashboard.customers",
       "reports.financial",
       "reports.export",
+      "reports.inventory",
       "staff.view",
       "staff.create",
       "staff.edit",
@@ -254,6 +259,7 @@
       "reports.financial",
       "reports.tax",
       "reports.export",
+      "reports.inventory",
       "settings.tax"
     ],
     "warehouse_manager": [
@@ -268,7 +274,8 @@
       "inventory.delete",
       "inventory.reconcile",
       "inventory.transfer",
-      "dashboard.inventory"
+      "dashboard.inventory",
+      "reports.inventory"
     ],
     "cashier": [
       "dashboard.view",

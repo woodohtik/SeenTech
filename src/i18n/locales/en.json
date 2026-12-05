@@ -3025,6 +3025,10 @@
         "reports_view": {
           "description": "Allow access to the reports and analytics screen.",
           "name": "Reports Centre"
+        },
+        "reports_inventory": {
+          "name": "Stock & Supplier Reports",
+          "description": "Opens the stock and suppliers tabs of the reports, without sales, customers or orders. On for the warehouse keeper by default."
         }
       },
       "settings": {
@@ -4080,7 +4084,9 @@
     "no_shifts_found": "No closed shifts were found for this date to build the combined report",
     "z_report_success": "The combined financial report was generated",
     "z_report_error": "Something went wrong while generating the combined financial report",
-    "vat_input_estimate_note": "An estimate: it assumes every purchase includes VAT at the shop's rate. Check supplier invoices before filing."
+    "vat_input_estimate_note": "An estimate: it assumes every purchase includes VAT at the shop's rate. Check supplier invoices before filing.",
+    "vat_return_next": "Next return: Q{{quarter}} {{year}}, due by {{date}} ({{count}} days left).",
+    "vat_return_basis": "Quarterly for a business with annual supplies up to SAR 40 million. Above that the return is monthly, due by the last day of the following month."
   },
   "saas": {
     "account_health_score": "Account Health (Health Score)",

@@ -21,6 +21,8 @@ export const STAFF = {
   owner: { staffId: '0e000000-0000-4000-8000-0000000000c1', email: 'owner@golden.test', name: 'صاحب المحل', role: 'owner' },
   cashier: { staffId: '0e000000-0000-4000-8000-0000000000c2', email: 'cashier@golden.test', name: 'الكاشير', role: 'cashier' },
   tailor: { staffId: '0e000000-0000-4000-8000-0000000000c3', email: 'tailor@golden.test', name: 'الخياط', role: 'tailor' },
+  // seen-reports-by-role-study.md, ف4: the stock and suppliers reports, nothing else.
+  warehouse: { staffId: '0e000000-0000-4000-8000-0000000000c4', email: 'warehouse@golden.test', name: 'أمين المخزن', role: 'warehouse_manager' },
 } as const;
 
 export const CUSTOMER = { id: '0e000000-0000-4000-8000-0000000000e1', name: 'عميل الاختبار', phone: '0501111111' } as const;
