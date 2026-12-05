@@ -4,7 +4,7 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { AutoGrid } from './ui/AutoGrid';
 import { StatBadge, StatCard, StatIcon } from './ui/StatCard';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Users, ShoppingBag, Clock, DollarSign, TrendingUp, AlertTriangle, Package, CheckCircle2, Info, Bell, Download, ArrowUpDown, ExternalLink, Store, Calendar, ChevronRight, ChevronDown } from 'lucide-react';
+import { Users, ShoppingBag, Clock, DollarSign, TrendingUp, AlertTriangle, Package, CheckCircle2, Info, Bell, Download, ArrowUpDown, ExternalLink, Calendar, ChevronRight, ChevronDown } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { readTenantRow } from '../lib/tenantRow';
 import { deleteTestDataForTenant } from '../services/trialService';
@@ -76,7 +76,8 @@ import { SUPPORT_EMAIL } from '../constants/support';
 import { explainOr } from '../lib/userFacingError';
 import DrillDownModal from './dashboard/DrillDownModal';
 import { notificationText, notificationRecord } from '../utils/notificationText';
-import { customerDisplayName, branchDisplayName } from '../utils/fixedNames';
+import { customerDisplayName } from '../utils/fixedNames';
+import { DashboardBranchPicker } from './dashboard/DashboardBranchPicker';
 
 interface DashboardProps {
   tenantId: string;
@@ -976,14 +977,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
           <div className="grid grid-cols-2 gap-2 main-640:flex main-640:gap-3">
           {/* Branch Filter */}
           <div className="min-w-0 main-640:w-52 shrink-0">
-            <SmartSelect
-              value={selectedBranchId}
-              onChange={setSelectedBranchId}
-              options={[
-                { value: 'all', label: t('common.all_branches', 'جميع الفروع'), icon: <Store size={16} className="text-brand shrink-0" /> },
-                ...branches.map(b => ({ value: b.id, label: branchDisplayName(b.name, t), icon: <Store size={16} className="text-brand shrink-0" /> }))
-              ]}
-            />
+            <DashboardBranchPicker value={selectedBranchId} onChange={setSelectedBranchId} branches={branches} />
           </div>
 
           {/* Timeframe Filter */}

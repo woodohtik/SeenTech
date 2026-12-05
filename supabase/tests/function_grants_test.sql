@@ -31,7 +31,7 @@ SELECT ok(NOT has_function_privilege('authenticated', 'public.zatca_advance_chai
           'the ZATCA chain is server-only');
 SELECT ok(NOT has_function_privilege('authenticated', 'public.allocate_tenant_invoice_number(uuid)', 'EXECUTE'),
           'invoice numbers are allocated by the server functions only');
-SELECT ok(NOT has_function_privilege('authenticated', 'public.assistant_get_sales_summary(uuid,date,date)', 'EXECUTE'),
+SELECT ok(NOT has_function_privilege('authenticated', 'public.assistant_get_sales_summary(uuid,date,date,uuid)', 'EXECUTE'),
           'assistant reports are server-only');
 SELECT ok(NOT has_function_privilege('authenticated', 'public.reset_pin_verify_attempts(text)', 'EXECUTE')
           AND NOT has_function_privilege('authenticated', 'public.record_pin_verify_failure(text,integer,integer)', 'EXECUTE'),

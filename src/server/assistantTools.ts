@@ -1,6 +1,8 @@
 import { supabaseAdmin } from './supabase-admin.ts';
 import { logger } from './logger.ts';
 import { shopToday } from './assistantContext.ts';
+import { clampDateRange, sanitizeForOrFilter } from './assistantToolInput.ts';
+import { assistantBranchScope, branchMatch } from './assistantBranch.ts';
 
 // ملاحظة بناء: 'ai' و'zod' كلاهما حزمتان ESM-only فقط (package.json: "type":
 // "module"). هذا الملف يُحزَّم ضمن server.ts بصيغة CJS عبر esbuild
@@ -50,13 +52,6 @@ async function hasOperationalPermission(ctx: AssistantToolContext, permKey: stri
   }
 }
 
-// يزيل الأحرف ذات المعنى الخاص في صياغة PostgREST لـ.or() (فاصلة، أقواس)
-// قبل تضمين مُدخَل المستخدم (عبر نموذج اللغة) مباشرة في نص الفلتر -- بلا هذا
-// كانت قيمة تحتوي فاصلة/قوس تقدر تكسر بنية الفلتر أو تُضيف شرطاً غير مقصود.
-function sanitizeForOrFilter(value: string): string {
-  return value.replace(/[,()]/g, '').slice(0, 200);
-}
-
 async function logToolCall(
   ctx: AssistantToolContext,
   toolName: string,
@@ -81,24 +76,6 @@ async function logToolCall(
 
 const DENIED_ROLE_MESSAGE = 'هذه البيانات غير متاحة لدورك الحالي. يرجى التواصل مع صاحب المحل أو المدير للاطلاع عليها.';
 
-// حد أقصى سنة واحدة لأي نطاق تاريخي، لمنع استعلامات ضخمة/مكلفة أو تسريب
-// كميات كبيرة من البيانات دفعة واحدة.
-function clampDateRange(startDate: string, endDate: string): { start: string; end: string } {
-  const start = new Date(startDate);
-  const end = new Date(endDate);
-  if (isNaN(start.getTime()) || isNaN(end.getTime())) {
-    throw new Error('صيغة التاريخ غير صحيحة، استخدم YYYY-MM-DD');
-  }
-  const oneYearMs = 366 * 24 * 60 * 60 * 1000;
-  if (end.getTime() - start.getTime() > oneYearMs) {
-    throw new Error('النطاق الزمني المطلوب أطول من سنة واحدة — رجاءً حدّد نطاقاً أضيق');
-  }
-  if (end.getTime() < start.getTime()) {
-    throw new Error('تاريخ النهاية قبل تاريخ البداية');
-  }
-  return { start: startDate, end: endDate };
-}
-
 // The shop's day, not UTC's: between midnight and 3am in Riyadh the UTC
 // date is still yesterday, and "today's sales" would show the wrong day.
 function todayStr(): string {
@@ -108,6 +85,7 @@ function todayStr(): string {
 export async function buildAssistantTools(ctx: AssistantToolContext) {
   const { z } = await import('zod');
   const { tool } = await import('ai');
+  const branch = await assistantBranchScope(ctx.staffId); // seen-reports-by-role-study.md, phase 2
 
   const getSalesSummary = tool({
     description: 'إجمالي المبيعات وعدد الفواتير خلال فترة زمنية محددة. الكاشير يحصل على بيانات اليوم الحالي فقط بغض النظر عن التواريخ المطلوبة.',
@@ -128,7 +106,7 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
       }
       await logToolCall(ctx, 'getSalesSummary', { startDate: start, endDate: end }, false);
       const { data, error } = await supabaseAdmin.rpc('assistant_get_sales_summary', {
-        p_tenant_id: ctx.tenantId, p_start: start, p_end: end,
+        p_tenant_id: ctx.tenantId, p_start: start, p_end: end, p_branch_id: branch,
       });
       if (error) throw new Error(error.message);
       return { ...data, appliedStartDate: start, appliedEndDate: end };
@@ -155,6 +133,7 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
         .select('order_number, customer_name, status, payment_method, total_amount, paid_amount, remaining_amount, order_date')
         .eq('tenant_id', ctx.tenantId)
         .neq('is_test', true)
+        .match(branchMatch(branch))
         .order('order_date', { ascending: false })
         .limit(50);
 
@@ -251,7 +230,7 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
       const { start, end } = clampDateRange(startDate, endDate);
       await logToolCall(ctx, 'getTopSellingItems', { startDate: start, endDate: end }, false);
       const { data, error } = await supabaseAdmin.rpc('assistant_get_top_selling_items', {
-        p_tenant_id: ctx.tenantId, p_start: start, p_end: end, p_limit: 10,
+        p_tenant_id: ctx.tenantId, p_start: start, p_end: end, p_limit: 10, p_branch_id: branch,
       });
       if (error) throw new Error(error.message);
       return { items: data || [] };
@@ -286,6 +265,7 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
         .select('customer_id, order_number, status, total_amount, paid_amount, remaining_amount, order_date')
         .eq('tenant_id', ctx.tenantId)
         .neq('is_test', true)
+        .match(branchMatch(branch))
         .in('customer_id', customerIds)
         .order('order_date', { ascending: false })
         .limit(20);
@@ -316,6 +296,7 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
         .select('order_number, customer_name, status, delivery_date, total_amount, remaining_amount')
         .eq('tenant_id', ctx.tenantId)
         .neq('is_test', true)
+        .match(branchMatch(branch))
         .not('status', 'in', '(delivered,cancelled)')
         .order('delivery_date', { ascending: true })
         .limit(50);
@@ -338,7 +319,7 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
       const { start, end } = clampDateRange(startDate, endDate);
       await logToolCall(ctx, 'getRevenueReport', { startDate: start, endDate: end }, false);
       const { data, error } = await supabaseAdmin.rpc('assistant_get_revenue_report', {
-        p_tenant_id: ctx.tenantId, p_start: start, p_end: end,
+        p_tenant_id: ctx.tenantId, p_start: start, p_end: end, p_branch_id: branch,
       });
       if (error) throw new Error(error.message);
       return data;
@@ -357,7 +338,7 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
       }
       await logToolCall(ctx, 'getDailyClosingReport', { date }, false);
       const { data, error } = await supabaseAdmin.rpc('assistant_get_daily_closing', {
-        p_tenant_id: ctx.tenantId, p_date: date,
+        p_tenant_id: ctx.tenantId, p_date: date, p_branch_id: branch,
       });
       if (error) throw new Error(error.message);
       return data;
@@ -444,8 +425,8 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
       await logToolCall(ctx, 'comparePeriods', { periodA: a, periodB: b }, false);
 
       const [resA, resB] = await Promise.all([
-        supabaseAdmin.rpc('assistant_get_sales_summary', { p_tenant_id: ctx.tenantId, p_start: a.start, p_end: a.end }),
-        supabaseAdmin.rpc('assistant_get_sales_summary', { p_tenant_id: ctx.tenantId, p_start: b.start, p_end: b.end }),
+        supabaseAdmin.rpc('assistant_get_sales_summary', { p_tenant_id: ctx.tenantId, p_start: a.start, p_end: a.end, p_branch_id: branch }),
+        supabaseAdmin.rpc('assistant_get_sales_summary', { p_tenant_id: ctx.tenantId, p_start: b.start, p_end: b.end, p_branch_id: branch }),
       ]);
       if (resA.error) throw new Error(resA.error.message);
       if (resB.error) throw new Error(resB.error.message);

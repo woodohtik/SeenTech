@@ -39,5 +39,6 @@ AS $function$
     WHERE se.shift_id = s.id AND se.entry_type = 'payout'
   ) payouts ON true
   WHERE s.id = p_shift_id
-    AND s.tenant_id = public.app_current_tenant_id();
+    AND s.tenant_id = public.app_current_tenant_id()
+    AND ((SELECT public.app_current_branch_scope()) IS NULL OR s.branch_id = (SELECT public.app_current_branch_scope()));
 $function$;

@@ -24,6 +24,10 @@ BEGIN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
   END IF;
 
+  -- seen-reports-by-role-study.md, phase 2: a branch manager's figures are
+  -- their own branch's, whichever branch the request names.
+  p_branch_id := COALESCE(public.app_current_branch_scope(), p_branch_id);
+
   -- p_date_from/p_date_to are Riyadh calendar dates (what a "من/إلى" date
   -- picker in the UI means) -- converting them AT TIME ZONE 'Asia/Riyadh'
   -- treats the plain timestamp as Riyadh wall-clock time and yields the
