@@ -25,3 +25,22 @@ test('the owner: every reports tab, and the tax tab says when the next return is
   await page.locator('#tab-btn-vat').click();
   await expect(page.getByTestId('vat-return-due')).toContainText('الإقرار القادم');
 });
+
+// seen-reports-by-role-study.md, phase 3: «الرئيسية» by job.
+test('the manager opens today's operations', async ({ page }) => {
+  await signIn(page, 'manager');
+  await page.goto('/dashboard');
+  await expect(page.getByTestId('manager-home')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('تشغيل اليوم').first()).toBeVisible();
+  await expect(page.getByTestId('home-workshop-load')).toBeVisible();
+  await expect(page.getByTestId('home-today-sales')).toBeVisible();
+});
+
+test('the cashier has no «الرئيسية»: the menu has none, the link refuses', async ({ page }) => {
+  await signIn(page, 'cashier');
+  const nav = page.getByRole('navigation').first();
+  await expect(nav.getByRole('link', { name: 'المبيعات' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'الرئيسية' })).toHaveCount(0);
+  await page.goto('/dashboard');
+  await expect(page.getByRole('heading', { name: 'عفواً، لا تملك الصلاحية للوصول' })).toBeVisible();
+});
