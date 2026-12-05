@@ -5,6 +5,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'ar' } }) }));
 
+const scrollToPageTop = vi.fn();
+vi.mock('../ui/keepFocusAboveBar', () => ({ scrollToPageTop: (el: HTMLElement | null) => scrollToPageTop(el) }));
+
 import { OrderPageHeader, orderBackLabelKey } from './OrderPageHeader';
 
 afterEach(cleanup);
@@ -20,6 +23,13 @@ describe('OrderPageHeader', () => {
     fireEvent.click(screen.getByRole('button', { name: 'رجوع للطلبات' }));
     expect(onBack).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: 'common.close' })).toBeNull();
+  });
+
+  // After PR #26: opened from a scrolled list, the page started where that
+  // list was, its header out of sight.
+  it('the page opens at its top, not at the scroll of the page it came from', () => {
+    render(<OrderPageHeader saved={false} backLabel="رجوع للطلبات" onBack={() => {}} />);
+    expect(scrollToPageTop).toHaveBeenCalledWith(screen.getByRole('button', { name: 'رجوع للطلبات' }));
   });
 
   it('after a save at the till: «تم حفظ الطلب»', () => {

@@ -5,10 +5,11 @@
  * page's background, and the save bar the content's width. No window title
  * strip, no ×.
  */
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../ui/PageHeader';
+import { scrollToPageTop } from '../ui/keepFocusAboveBar';
 
 /** A part of the page: a white card, like the other pages' (the customer, the items, the notes). */
 export const ORDER_CARD = 'bg-surface rounded-2xl border border-border shadow-sm p-4 main-640:p-6';
@@ -23,9 +24,13 @@ export function orderBackLabelKey(from: string | null): string {
 export function OrderPageHeader({ saved, backLabel, onBack }: { saved: boolean; backLabel: string; onBack: () => void }) {
   const { t, i18n } = useTranslation();
   const Back = i18n.language === 'en' ? ArrowLeft : ArrowRight;
+  // Opened from a scrolled list, the page starts at its top, its header seen.
+  const back = useRef<HTMLButtonElement>(null);
+  useEffect(() => scrollToPageTop(back.current), []);
   return (
     <PageHeader title={saved ? t('orders.receipt_saved') : t('orders.create_new_order')} subtitle={t('orders.new_order_subtitle')}>
       <button
+        ref={back}
         type="button"
         onClick={onBack}
         className="min-h-11 px-4 main-640:px-6 py-2.5 rounded-2xl border border-border bg-surface text-content font-bold flex items-center gap-2 hover:bg-surface-muted transition-all"
