@@ -25,6 +25,7 @@ import { MeasurementSelector } from '../measurements/MeasurementSelector';
 import { useRequiredMeasurements } from '../measurements/useRequiredMeasurements';
 import { ORDER_CARD, ORDER_SAVE_BAR } from '../orders/OrderPageHeader';
 import { PageHeader } from '../ui/PageHeader';
+import { keepAboveBar } from '../ui/keepFocusAboveBar';
 import { IconInput } from '../ui/IconInput';
 import { VoiceMicButton } from '../ui/VoiceMicButton';
 import { formatSaudiPhone } from '../../utils/phoneUtils';
@@ -85,6 +86,7 @@ export default function CustomerForm({ tenantId, customer, onBack }: { tenantId:
   const strip = useRef<HTMLDivElement>(null);
   const foldButton = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
+  const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
@@ -120,6 +122,8 @@ export default function CustomerForm({ tenantId, customer, onBack }: { tenantId:
       onSubmit={handleSubmit((data) => (requiredMeasurements.ok(data.measurements) ? onSubmit(data) : undefined), onInvalidSubmit)}
       className="w-full min-w-0 text-start [&_*]:scroll-mb-28"
       dir={isRtl ? 'rtl' : 'ltr'}
+      // A field reached with Tab is not left under the save bar.
+      onFocus={(e) => keepAboveBar(e.target as HTMLElement, bar.current)}
     >
       <PageHeader title={customer ? t('customers.edit_customer') : t('pos.add_new_customer')} subtitle={t('customers.form_subtitle')}>
         <button
@@ -333,7 +337,7 @@ export default function CustomerForm({ tenantId, customer, onBack }: { tenantId:
         )}
       </div>
 
-      <div data-customer-actions className={ORDER_SAVE_BAR}>
+      <div ref={bar} data-customer-actions className={ORDER_SAVE_BAR}>
         <div>
           {Object.keys(errors).length > 0 && (
             <p className="text-sm text-danger font-bold flex items-center gap-1">

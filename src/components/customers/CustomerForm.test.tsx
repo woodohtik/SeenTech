@@ -42,6 +42,9 @@ vi.mock('../../contexts/ToastContext', () => ({
   useToast: () => ({ formError: vi.fn(), error: vi.fn(), success: vi.fn(), warning: vi.fn(), handleError: vi.fn() }),
 }));
 
+const keepAboveBar = vi.fn();
+vi.mock('../ui/keepFocusAboveBar', () => ({ keepAboveBar: (f: HTMLElement, b: HTMLElement | null) => keepAboveBar(f, b) }));
+
 const { default: CustomerForm } = await import('./CustomerForm');
 
 beforeEach(() => { insert.mockReset(); update.mockReset(); localStorage.clear(); });
@@ -144,5 +147,12 @@ describe('the customer page', () => {
     expect(panel.className).not.toContain('main-1024:hidden');
     expect(screen.queryByRole('button', { name: 'customers.style_prefs.open_side' })).toBeNull();
     expect(localStorage.getItem('seen.customerPage.sideFolded.s1')).toBe('0');
+  });
+
+  it('a field reached with Tab is kept above the save bar', () => {
+    page();
+    const notes = document.getElementById('customer-notes')!;
+    act(() => notes.focus());
+    expect(keepAboveBar).toHaveBeenLastCalledWith(notes, document.querySelector('[data-customer-actions]'));
   });
 });
