@@ -1,5 +1,6 @@
 import { countByPhase, isActiveOrder, isCompletedOrder, isDeliveredOrder } from '../utils/reportPhases';
-import { finishedStageKeys, getOrderPhase } from '../utils/orderStage';
+import { finishedStageKeys } from '../utils/orderStage';
+import { isLateOrder } from '../utils/orderLateness';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase/client';
@@ -585,13 +586,8 @@ export default function Reports({ tenantId }: { tenantId: string }) {
       { name: t('common.status_cancelled'), value: phaseCounts.cancelled, key: 'cancelled' },
     ];
 
-    // Delayed Orders (Simplified: orders older than 7 days and not delivered)
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-    const delayedOrders = filteredOrders.filter(o => 
-      !['delivered', 'cancelled'].includes(getOrderPhase(o as any, workflowStages)) && 
-      new Date(o.orderDate) < sevenDaysAgo
-    );
+    // Late: past its delivery date and not delivered (seen-reports-by-role-study.md, ف1; was «older than 7 days»).
+    const delayedOrders = filteredOrders.filter((o) => isLateOrder(o as any, workflowStages));
 
     // Average Completion Time
     const completedOrders = filteredOrders.filter(o => isDeliveredOrder(o as any, workflowStages));

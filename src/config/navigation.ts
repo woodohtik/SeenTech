@@ -1,5 +1,6 @@
 import { type IconName } from '../components/ui/Icon';
 import { UserRole } from '../types/supabase';
+import matrix from '../shared/permissionsMatrix.json';
 
 export interface NavItemConfig {
   id: string;
@@ -16,6 +17,18 @@ export interface NavItemConfig {
   module?: 'pos' | 'orders' | 'inventory' | 'customers';
   /** Only for these activities (e.g. quotes: furniture); every activity when absent. */
   verticals?: string[];
+}
+
+/**
+ * The roles a shop section is for: those whose default permissions include
+ * its permission (src/shared/permissionsMatrix.json), plus the platform's
+ * admins. The permission decides in Layout; this list only follows it
+ * (seen-reports-by-role-study.md, ف5: the lists had drifted from it).
+ */
+function rolesWith(...permissions: string[]): NavItemConfig['allowedRoles'] {
+  const roles = matrix.roles as Record<string, string[]>;
+  const merchant = Object.keys(roles).filter((r) => permissions.some((p) => roles[r].includes(p)));
+  return ['super_admin', 'tenant_admin', ...(merchant as UserRole[])];
 }
 
 /**
@@ -63,7 +76,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     to: '/dashboard',
     labelKey: 'common.dashboard',
     icon: 'home',
-    allowedRoles: ['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'branch_manager'],
+    allowedRoles: rolesWith('dashboard.view'),
     permission: 'dashboard.view',
     group: 'tenant'
   },
@@ -73,7 +86,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     to: '/sales',
     labelKey: 'common.sales',
     icon: 'monitor',
-    allowedRoles: ['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'branch_manager'],
+    allowedRoles: rolesWith('sales.view'),
     permission: 'sales.view',
     group: 'tenant'
   },
@@ -83,7 +96,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     to: '/orders',
     labelKey: 'common.orders',
     icon: 'shopping-bag',
-    allowedRoles: ['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor', 'branch_manager'],
+    allowedRoles: rolesWith('orders.view'),
     permission: 'orders.view',
     group: 'tenant'
   },
@@ -93,7 +106,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     to: '/quotes',
     labelKey: 'common.quotes',
     icon: 'file-text',
-    allowedRoles: ['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor', 'branch_manager'],
+    allowedRoles: rolesWith('orders.view'),
     permission: 'orders.view',
     group: 'tenant',
     verticals: ['furniture', 'specialty_clothing'],
@@ -104,7 +117,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     to: '/customers',
     labelKey: 'common.customers',
     icon: 'user-circle',
-    allowedRoles: ['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'branch_manager'],
+    allowedRoles: rolesWith('customers.view'),
     permission: 'customers.view',
     group: 'tenant'
   },
@@ -114,7 +127,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     to: '/inventory',
     labelKey: 'common.inventory',
     icon: 'package',
-    allowedRoles: ['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'warehouse_manager', 'branch_manager'],
+    allowedRoles: rolesWith('inventory.view'),
     permission: 'inventory.view',
     group: 'tenant'
   },
@@ -123,7 +136,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     to: '/suppliers',
     labelKey: 'common.suppliers',
     icon: 'briefcase',
-    allowedRoles: ['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'accountant'],
+    allowedRoles: rolesWith('suppliers.manage'),
     permission: 'suppliers.manage',
     group: 'tenant'
   },
@@ -132,7 +145,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     to: '/reports',
     labelKey: 'common.reports',
     icon: 'bar-chart-3',
-    allowedRoles: ['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'accountant'],
+    allowedRoles: rolesWith('reports.view'),
     permission: 'reports.view',
     group: 'tenant'
   },
@@ -141,7 +154,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     to: '/settings',
     labelKey: 'common.settings',
     icon: 'settings',
-    allowedRoles: ['super_admin', 'tenant_admin', 'owner', 'admin'],
+    allowedRoles: rolesWith('settings.view'),
     permission: 'settings.view',
     group: 'tenant'
   },
@@ -150,7 +163,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     to: '/referral',
     labelKey: 'referral.title',
     icon: 'seen-riyal',
-    allowedRoles: ['super_admin', 'tenant_admin', 'owner', 'admin'],
+    allowedRoles: rolesWith('settings.view'),
     permission: 'settings.view',
     group: 'tenant'
   }

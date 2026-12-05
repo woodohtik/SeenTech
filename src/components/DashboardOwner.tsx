@@ -44,6 +44,7 @@ interface DashboardStatsData {
   bInv: BranchInventory[];
 }
 import { STATUS_CONFIG, getOrderStatusDisplay } from './orderStatusConfig';
+import { dashboardAccess } from './dashboard/dashboardAccess';
 import { UpcomingAppointments, useTodayAppointments } from './dashboard/UpcomingAppointments';
 import { buildDashboardPlan, figuresFrom, planRanges, statsFromRows, trendLabel, type ChartLabel, type DashboardFigures, type DashboardStatsResult } from './dashboard/dashboardStats';
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
@@ -364,11 +365,9 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
   const { currentStaff } = useStaff();
   const { hasPermission } = usePermissions(currentStaff);
 
-  const hasRevenuePermission = hasPermission('dashboard.revenue');
-  // A shop that takes no orders (a fabric store) shows no order cards (Phase 6).
-  const hasOrdersPermission = (hasPermission('dashboard.orders') || hasPermission('dashboard.view')) && isOrdersModuleOn(verticalModules);
-  const hasInventoryPermission = hasPermission('dashboard.inventory') || hasPermission('dashboard.view');
-  const hasCustomersPermission = hasPermission('dashboard.customers') || hasPermission('dashboard.view');
+  // Each card by its own permission (seen-reports-by-role-study.md, ف2).
+  const cards = dashboardAccess(hasPermission, isOrdersModuleOn(verticalModules));
+  const { revenue: hasRevenuePermission, orders: hasOrdersPermission, inventory: hasInventoryPermission, customers: hasCustomersPermission } = cards;
 
   const navigate = useNavigate();
   const isRtl = i18n.language !== 'en';
@@ -1555,8 +1554,8 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
         )}
       </div>
 
-      {/* Overdue balances (seen-open-verticals-task.md, shared item 7); men's tailoring as before. */}
-      {!isLegacyVertical && hasOrdersPermission && <OverdueOrdersCard />}
+      {/* Overdue balances (seen-open-verticals-task.md, shared item 7); every activity since seen-reports-by-role-study.md ف9. */}
+      {cards.debts && <OverdueOrdersCard />}
 
       <div className="grid grid-cols-1 main-900:grid-cols-3 gap-6 main-640:gap-8">
         {/* Recent Orders Table */}
