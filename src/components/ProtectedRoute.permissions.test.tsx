@@ -51,6 +51,35 @@ describe('a tailor given customers.view', () => {
   });
 });
 
+// seen-reports-by-role-study.md, ف4: the reports open with reports.view or
+// reports.inventory (the warehouse keeper: the stock and suppliers tabs only).
+describe('a page that any one of several permissions opens', () => {
+  const warehouse = { ...tailor, id: 'w1', role: 'warehouse_manager' };
+  test('one of them is enough', () => {
+    granted.add('reports.inventory');
+    render(
+      <MemoryRouter>
+        <ProtectedRoute permission={['reports.view', 'reports.inventory']} userRole="warehouse_manager" staff={warehouse}>
+          <div>reports-page</div>
+        </ProtectedRoute>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('reports-page')).toBeTruthy();
+    granted.delete('reports.inventory');
+  });
+
+  test('none of them: refused', () => {
+    render(
+      <MemoryRouter>
+        <ProtectedRoute permission={['reports.view', 'reports.inventory']} userRole="warehouse_manager" staff={warehouse}>
+          <div>reports-page-2</div>
+        </ProtectedRoute>
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText('reports-page-2')).toBeNull();
+  });
+});
+
 // Acceptance: no permission on the permissions screen controls nothing -- every
 // shown key is checked somewhere in the app, the database or the server.
 describe('every permission on the screen has an effect', () => {

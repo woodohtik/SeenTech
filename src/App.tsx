@@ -943,7 +943,7 @@ function AppContent() {
                               } />
                               <Route path="/reports" element={
                                 <RouteBoundary>
-                                  <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'accountant']} permission="reports.view" userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
+                                  <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'accountant']} permission={['reports.view', 'reports.inventory']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
                                     <Reports tenantId={effectiveTenantId!} />
                                   </ProtectedRoute>
                                 </RouteBoundary>
@@ -1070,7 +1070,7 @@ function AppContent() {
                           } />
                           <Route path="/reports" element={
                             <RouteBoundary>
-                              <ProtectedRoute permission="reports.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'accountant']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
+                              <ProtectedRoute permission={['reports.view', 'reports.inventory']} allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'accountant']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
                                 <Reports tenantId={effectiveTenantId!} />
                               </ProtectedRoute>
                             </RouteBoundary>

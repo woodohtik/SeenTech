@@ -13,6 +13,7 @@ import { useVerticalTerms } from '../hooks/useVerticalTerms';
 import { resolveTailoringTax, type TailoringTax } from '../utils/tailoringOrder';
 import { readTenantRow } from '../lib/tenantRow';
 import { useReportsData } from './reports/useReportsData';
+import { visibleReportTabs } from './reports/visibleReportTabs';
 import { LineChart, Line } from 'recharts';
 import { Download, TrendingUp, Users, ShoppingBag, DollarSign, Filter, Search, ArrowUpDown, FileSpreadsheet, FileText, ChevronRight, Package, AlertTriangle, X, Calculator, Scissors, Truck, Landmark } from 'lucide-react';
 import { PriceDisplay } from './PriceDisplay';
@@ -58,12 +59,14 @@ export default function Reports({ tenantId }: { tenantId: string }) {
   const { success: toastSuccess, error: toastError, warning: toastWarning } = useToast();
   
   const canViewReports = hasPermission('reports.view');
+  const stockOnly = !canViewReports && hasPermission('reports.inventory'); // the stock and suppliers tabs and their data only (seen-reports-by-role-study.md, ف4)
   const canExportReports = hasPermission('reports.export');
   // seen-permissions-fix-task.md Phase 4: the financial and tax reports follow their own keys.
   const canFinancialReports = hasPermission('reports.financial');
   const canTaxReports = hasPermission('reports.tax');
 
   const [activeTab, setActiveTab] = useState<ReportTab>('general');
+  useEffect(() => { if (stockOnly && activeTab !== 'inventory' && activeTab !== 'suppliers_purchases') setActiveTab('inventory'); }, [stockOnly, activeTab]);
 
   // Filters
   const [dateRange, setDateRange] = useState({ start: '', end: '' });
@@ -81,7 +84,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
   const [dailyZData, setDailyZData] = useState<any | null>(null);
   const [loadingZ, setLoadingZ] = useState(false);
 
-  const reportsQuery = useReportsData(tenantId, !permsLoading && canViewReports, t);
+  const reportsQuery = useReportsData(tenantId, !permsLoading && (canViewReports || stockOnly), t, stockOnly ? 'inventory' : 'all');
 
   const orders = reportsQuery.data?.orders ?? [];
   const customers = reportsQuery.data?.customers ?? [];
@@ -599,7 +602,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
     );
   }
 
-  if (!canViewReports) {
+  if (!canViewReports && !stockOnly) {
     return (
       <div className="flex flex-col items-center justify-center h-[70vh] text-right" dir={dir}>
         <div className="p-6 bg-[var(--seen-danger-bg)] text-danger rounded-2xl mb-6">
@@ -611,21 +614,18 @@ export default function Reports({ tenantId }: { tenantId: string }) {
     );
   }
 
-  const reportTabs = [
+  const reportTabs = ([
     { id: 'general', label: t('reports.tab_general'), icon: TrendingUp },
-    ...(canFinancialReports ? [
-      { id: 'financial' as ReportTab, label: t('dashboard.grid.finance'), icon: DollarSign },
-      { id: 'profit_loss' as ReportTab, label: t('reports.tab_profit_loss'), icon: TrendingUp },
-    ] : []),
-    // A shop that takes no orders (a fabric store) has no orders / tailors tabs (Phase 6).
-    ...(ordersModuleOn ? [{ id: 'orders' as ReportTab, label: t('reports.tab_orders'), icon: ShoppingBag }] : []),
+    { id: 'financial', label: t('dashboard.grid.finance'), icon: DollarSign },
+    { id: 'profit_loss', label: t('reports.tab_profit_loss'), icon: TrendingUp },
+    { id: 'orders', label: t('reports.tab_orders'), icon: ShoppingBag },
     { id: 'inventory', label: t('inventory.reports'), icon: Package },
     { id: 'staff', label: t('reports.tab_staff_customers'), icon: Users },
     { id: 'suppliers_purchases', label: t('reports.tab_suppliers_purchases'), icon: Truck },
-    ...(canTaxReports ? [{ id: 'vat' as ReportTab, label: t('reports.tab_vat'), icon: Landmark }] : []),
-    ...(canFinancialReports ? [{ id: 'zreports' as ReportTab, label: t('reports.tab_zreports'), icon: Calculator }] : []),
-    ...(ordersModuleOn ? [{ id: 'tailor_commissions' as ReportTab, label: tv('reports.tab_tailor_commissions'), icon: Scissors }] : []),
-  ];
+    { id: 'vat', label: t('reports.tab_vat'), icon: Landmark },
+    { id: 'zreports', label: t('reports.tab_zreports'), icon: Calculator },
+    { id: 'tailor_commissions', label: tv('reports.tab_tailor_commissions'), icon: Scissors },
+  ] as const).filter((tab) => visibleReportTabs({ view: canViewReports, inventory: stockOnly, financial: canFinancialReports, tax: canTaxReports, ordersOn: ordersModuleOn }).includes(tab.id));
   const activeTabLabel = reportTabs.find(tab => tab.id === activeTab)?.label || '';
 
   const printDateRangeLabel = (dateRange.start || dateRange.end)

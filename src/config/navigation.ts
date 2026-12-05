@@ -145,8 +145,9 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     to: '/reports',
     labelKey: 'common.reports',
     icon: 'bar-chart-3',
-    allowedRoles: rolesWith('reports.view'),
-    permission: 'reports.view',
+    allowedRoles: rolesWith('reports.view', 'reports.inventory'),
+    // The warehouse keeper: the stock and suppliers tabs (seen-reports-by-role-study.md, ف4).
+    permissions: ['reports.view', 'reports.inventory'],
     group: 'tenant'
   },
   {
