@@ -4119,7 +4119,27 @@
     "z_report_error": "Something went wrong while generating the combined financial report",
     "vat_input_estimate_note": "An estimate: it assumes every purchase includes VAT at the shop's rate. Check supplier invoices before filing.",
     "vat_return_next": "Next return: Q{{quarter}} {{year}}, due by {{date}} ({{count}} days left).",
-    "vat_return_basis": "Quarterly for a business with annual supplies up to SAR 40 million. Above that the return is monthly, due by the last day of the following month."
+    "vat_return_basis": "Quarterly for a business with annual supplies up to SAR 40 million. Above that the return is monthly, due by the last day of the following month.",
+    "period": {
+      "title": "This period",
+      "net_sales": "Net sales",
+      "before_tax": "Before tax:",
+      "collected": "Money in",
+      "orders": "Orders",
+      "avg_order": "Average order:",
+      "receivables": "Owed by customers",
+      "over_60": "Over 60 days:",
+      "on_time": "On time",
+      "on_time_of": "{{on}} of {{n}} delivered orders on time",
+      "turnaround": "Turnaround",
+      "discounts": "Discounts",
+      "manual": "Manual:",
+      "offers": "Offers:",
+      "returning": "Returning customers",
+      "returning_of": "of {{n}} customers in the period",
+      "filters_note": "These numbers are for the whole period and branch. The employee, payment and search filters apply to the lists below.",
+      "load_failed": "The period's numbers could not load. Refresh the page."
+    }
   },
   "saas": {
     "account_health_score": "Account Health (Health Score)",
