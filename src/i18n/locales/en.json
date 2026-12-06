@@ -4139,6 +4139,24 @@
       "returning_of": "of {{n}} customers in the period",
       "filters_note": "These numbers are for the whole period and branch. The employee, payment and search filters apply to the lists below.",
       "load_failed": "The period's numbers could not load. Refresh the page."
+    },
+    "by_staff": {
+      "title": "By employee",
+      "cash_title": "Cash differences by cashier (red over {{limit}} SAR)",
+      "no_closings": "No shifts closed in this period.",
+      "cashier": "Cashier",
+      "closings": "Closings",
+      "difference": "Total difference",
+      "flagged": "Over the limit",
+      "discounts_title": "Discounts by employee",
+      "no_discounts": "No discounts in this period.",
+      "employee": "Employee",
+      "orders": "Orders",
+      "manual": "Manual",
+      "offers": "Offers",
+      "share": "Manual of their sales",
+      "unknown": "No employee",
+      "load_failed": "Could not load the numbers by employee. Refresh the page."
     }
   },
   "saas": {
@@ -6987,7 +7005,18 @@
     "no_remnants": "No remnants",
     "open_inventory": "Open the stock",
     "transfer_route": "From {{from}} to {{to}}",
-    "load_failed": "The figures could not load; refresh the page in a moment"
+    "load_failed": "The figures could not load; refresh the page in a moment",
+    "attention": {
+      "title": "Needs your attention today",
+      "none": "Nothing needs your attention today.",
+      "vat": "VAT return for Q{{quarter}} {{year}}: due {{date}} ({{count}} days left)",
+      "cash": "Cash difference on {{name}}'s shift",
+      "discount": "{{pct}}% discount on invoice {{number}} by {{name}}",
+      "someone": "an employee",
+      "returns": "Today's returns ({{count}})",
+      "alteration": "Order {{number}} sent back for alteration to {{name}}",
+      "load_failed": "Could not load what needs your attention. Refresh the page."
+    }
   },
   "my_shift": {
     "title": "My shift",

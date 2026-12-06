@@ -4,7 +4,7 @@
 --   CI:    supabase test db
 --   Here:  npx tsx scripts/db/pgtap-linked.ts supabase/tests/report_readings_test.sql   (staging, rolled back)
 BEGIN;
-SELECT plan(32);
+SELECT plan(42);
 
 -- due today, ready among them, late, and the ready not collected for 3 days
 SET LOCAL session_replication_role = replica;
@@ -144,6 +144,73 @@ SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-02'::date, N
 SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-02'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'on_time', '{"delivered":0,"on_time":0}'::jsonb, 'a quiet period: zeros, no average where there is nothing to average; what is owed is today''s, whatever the period: on_time');
 SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-02'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'turnaround_days', 'null'::jsonb, 'a quiet period: zeros, no average where there is nothing to average; what is owed is today''s, whatever the period: turnaround_days');
 SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-02'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'customers', '{"total":0,"returning":0}'::jsonb, 'a quiet period: zeros, no average where there is nothing to average; what is owed is today''s, whatever the period: customers');
+RESET ROLE;
+
+-- a week: a red closing, a big discount, a return, an alteration, the tailors
+SET LOCAL session_replication_role = replica;
+INSERT INTO public.tenants (id, name, owner_email, phone, status, is_test, vertical) VALUES ('ab000000-0000-4000-8000-000000000001', 'Attention 1', 'at-1@example.invalid', '0500300001', 'active', true, 'mens_tailoring');
+INSERT INTO public.staff (id, tenant_id, uid, name, email, role, status) VALUES
+  ('cb000000-0000-4000-8001-000000000001', 'ab000000-0000-4000-8000-000000000001', 'db000000-0000-4000-8001-000000000001', 'Owner', 'at-1-o@example.invalid', 'owner', 'active'),
+  ('cb000000-0000-4000-8001-000000000002', 'ab000000-0000-4000-8000-000000000001', 'db000000-0000-4000-8001-000000000002', 'Cashier A', 'at-1-k1@example.invalid', 'cashier', 'active'),
+  ('cb000000-0000-4000-8001-000000000003', 'ab000000-0000-4000-8000-000000000001', 'db000000-0000-4000-8001-000000000003', 'Cashier B', 'at-1-k2@example.invalid', 'cashier', 'active'),
+  ('cb000000-0000-4000-8001-000000000004', 'ab000000-0000-4000-8000-000000000001', 'db000000-0000-4000-8001-000000000004', 'Tailor A', 'at-1-t1@example.invalid', 'tailor', 'active'),
+  ('cb000000-0000-4000-8001-000000000005', 'ab000000-0000-4000-8000-000000000001', 'db000000-0000-4000-8001-000000000005', 'Tailor B', 'at-1-t2@example.invalid', 'tailor', 'active');
+INSERT INTO public.customers (id, tenant_id, name, phone) VALUES ('eb000000-0000-4000-8000-000000000001', 'ab000000-0000-4000-8000-000000000001', 'عميل', '0500400001');
+INSERT INTO public.shifts (id, tenant_id, staff_id, staff_name, status, start_time, end_time, discrepancy) VALUES
+  ('fb000000-0000-4000-8001-000000000001', 'ab000000-0000-4000-8000-000000000001', 'cb000000-0000-4000-8001-000000000002', 'Cashier A', 'closed', '2026-11-01T08:00:00+03:00', '2026-12-02T22:00:00+03:00', -15),
+  ('fb000000-0000-4000-8001-000000000002', 'ab000000-0000-4000-8000-000000000001', 'cb000000-0000-4000-8001-000000000002', 'Cashier A', 'closed', '2026-11-01T08:00:00+03:00', '2026-12-05T22:00:00+03:00', 5),
+  ('fb000000-0000-4000-8001-000000000003', 'ab000000-0000-4000-8000-000000000001', 'cb000000-0000-4000-8001-000000000003', 'Cashier B', 'closed', '2026-11-01T08:00:00+03:00', '2026-12-06T21:00:00+03:00', 10),
+  ('fb000000-0000-4000-8001-000000000004', 'ab000000-0000-4000-8000-000000000001', 'cb000000-0000-4000-8001-000000000003', 'Cashier B', 'closed', '2026-11-01T08:00:00+03:00', '2026-12-07T01:00:00+03:00', 40),
+  ('fb000000-0000-4000-8001-000000000005', 'ab000000-0000-4000-8000-000000000001', 'cb000000-0000-4000-8001-000000000003', 'Cashier B', 'open', '2026-11-01T08:00:00+03:00', NULL, NULL);
+INSERT INTO public.orders (id, tenant_id, customer_id, customer_name, order_number, order_date, delivery_date, total_amount, paid_amount, tax_amount, tax_rate, discount_amount, offer_discount_amount, status, status_key, kind, created_by, assigned_tailor_id, is_test) VALUES
+  ('9b000000-0000-4000-8001-000000000001', 'ab000000-0000-4000-8000-000000000001', 'eb000000-0000-4000-8000-000000000001', 'عميل', 1, '2026-12-01T10:00:00+03:00', '2026-12-01T00:00:00+00:00', 115, 0, 15, 0.15, 30, 0, 'sewing', 'sewing', 'tailoring', 'cb000000-0000-4000-8001-000000000002', NULL, false),
+  ('9b000000-0000-4000-8001-000000000002', 'ab000000-0000-4000-8000-000000000001', 'eb000000-0000-4000-8000-000000000001', 'عميل', 2, '2026-12-02T10:00:00+03:00', '2026-12-02T00:00:00+00:00', 230, 0, 30, 0.15, 40, 0, 'sewing', 'sewing', 'tailoring', 'cb000000-0000-4000-8001-000000000003', NULL, false),
+  ('9b000000-0000-4000-8001-000000000003', 'ab000000-0000-4000-8000-000000000001', 'eb000000-0000-4000-8000-000000000001', 'عميل', 3, '2026-12-03T10:00:00+03:00', '2026-12-03T00:00:00+00:00', 100, 0, 0, 0, 0, 10, 'ready', 'ready', 'tailoring', 'cb000000-0000-4000-8001-000000000002', 'cb000000-0000-4000-8001-000000000004', false),
+  ('9b000000-0000-4000-8001-000000000004', 'ab000000-0000-4000-8000-000000000001', 'eb000000-0000-4000-8000-000000000001', 'عميل', 4, '2026-11-25T10:00:00+03:00', '2026-11-25T00:00:00+00:00', 100, 0, 0, 0, 50, 0, 'delivered', 'delivered', 'tailoring', 'cb000000-0000-4000-8001-000000000002', 'cb000000-0000-4000-8001-000000000005', false),
+  ('9b000000-0000-4000-8001-000000000005', 'ab000000-0000-4000-8000-000000000001', 'eb000000-0000-4000-8000-000000000001', 'عميل', 5, '2026-12-04T10:00:00+03:00', '2026-12-04T00:00:00+00:00', 50, 0, 0, 0, 50, 0, 'cancelled', 'cancelled', 'tailoring', 'cb000000-0000-4000-8001-000000000003', NULL, false),
+  ('9b000000-0000-4000-8001-000000000006', 'ab000000-0000-4000-8000-000000000001', 'eb000000-0000-4000-8000-000000000001', 'عميل', 6, '2026-12-04T10:00:00+03:00', '2026-12-04T00:00:00+00:00', 10, 0, 0, 0, 90, 0, 'sewing', 'sewing', 'tailoring', 'cb000000-0000-4000-8001-000000000002', NULL, true),
+  ('9b000000-0000-4000-8001-000000000007', 'ab000000-0000-4000-8000-000000000001', 'eb000000-0000-4000-8000-000000000001', 'عميل', 7, '2026-12-05T10:00:00+03:00', '2026-12-05T00:00:00+00:00', 200, 0, 0, 0, 0, 0, 'ready', 'ready', 'tailoring', 'cb000000-0000-4000-8001-000000000001', 'cb000000-0000-4000-8001-000000000004', false),
+  ('9b000000-0000-4000-8001-000000000008', 'ab000000-0000-4000-8000-000000000001', 'eb000000-0000-4000-8000-000000000001', 'عميل', 8, '2026-11-20T10:00:00+03:00', '2026-11-20T00:00:00+00:00', 100, 0, 0, 0, 0, 0, 'ready', 'ready', 'tailoring', 'cb000000-0000-4000-8001-000000000001', 'cb000000-0000-4000-8001-000000000005', false);
+INSERT INTO public.order_history (tenant_id, order_id, status, updated_at) VALUES
+  ('ab000000-0000-4000-8000-000000000001', '9b000000-0000-4000-8001-000000000003', 'ready', '2026-12-04T10:00:00+03:00'),
+  ('ab000000-0000-4000-8000-000000000001', '9b000000-0000-4000-8001-000000000004', 'ready', '2026-12-05T10:00:00+03:00'),
+  ('ab000000-0000-4000-8000-000000000001', '9b000000-0000-4000-8001-000000000007', 'ready', '2026-12-06T08:00:00+03:00'),
+  ('ab000000-0000-4000-8000-000000000001', '9b000000-0000-4000-8001-000000000008', 'ready', '2026-11-30T10:00:00+03:00');
+INSERT INTO public.sales_returns (tenant_id, invoice_id, return_number, order_id, total_amount, returned_at) VALUES
+  ('ab000000-0000-4000-8000-000000000001', 'fc000000-0000-4000-8001-000000000001', 'AR-1-1', '9b000000-0000-4000-8001-000000000002', 23, '2026-12-04T10:00:00+03:00'),
+  ('ab000000-0000-4000-8000-000000000001', 'fc000000-0000-4000-8001-000000000002', 'AR-1-2', '9b000000-0000-4000-8001-000000000006', 10, '2026-12-04T11:00:00+03:00');
+INSERT INTO public.order_alterations (tenant_id, order_id, tailor_id, reason, created_at) VALUES
+  ('ab000000-0000-4000-8000-000000000001', '9b000000-0000-4000-8001-000000000004', 'cb000000-0000-4000-8001-000000000005', 'الكم طويل', '2026-12-06T09:00:00+03:00'),
+  ('ab000000-0000-4000-8000-000000000001', '9b000000-0000-4000-8001-000000000008', 'cb000000-0000-4000-8001-000000000005', 'قبل الفترة', '2026-11-30T09:00:00+03:00');
+SET LOCAL session_replication_role = DEFAULT;
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claims = '{"sub":"db000000-0000-4000-8001-000000000001"}';
+SELECT is(public.report_attention('2026-12-01'::date, '2026-12-06'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'cash', '{"limit":10,"flagged":[{"shift_id":"fb000000-0000-4000-8001-000000000001","staff_id":"cb000000-0000-4000-8001-000000000002","staff_name":"Cashier A","day":"2026-12-02","difference":-15}],"by_cashier":[{"staff_id":"cb000000-0000-4000-8001-000000000002","staff_name":"Cashier A","shifts":2,"total":-10,"flagged":1},{"staff_id":"cb000000-0000-4000-8001-000000000003","staff_name":"Cashier B","shifts":1,"total":10,"flagged":0}]}'::jsonb, 'a week: a red closing, a big discount, a return, an alteration, the tailors: cash');
+SELECT is(public.report_attention('2026-12-01'::date, '2026-12-06'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'discounts', '{"limit_pct":20,"big":[{"order_id":"9b000000-0000-4000-8001-000000000001","order_number":1,"staff_id":"cb000000-0000-4000-8001-000000000002","staff_name":"Cashier A","discount":30,"pct":23.1}],"by_staff":[{"staff_id":"cb000000-0000-4000-8001-000000000002","staff_name":"Cashier A","orders":2,"manual":30,"offers":10,"pct":13},{"staff_id":"cb000000-0000-4000-8001-000000000003","staff_name":"Cashier B","orders":1,"manual":40,"offers":0,"pct":16.7}]}'::jsonb, 'a week: a red closing, a big discount, a return, an alteration, the tailors: discounts');
+SELECT is(public.report_attention('2026-12-01'::date, '2026-12-06'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'returns', '{"count":1,"total":23}'::jsonb, 'a week: a red closing, a big discount, a return, an alteration, the tailors: returns');
+SELECT is(public.report_attention('2026-12-01'::date, '2026-12-06'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'alterations', '[{"order_id":"9b000000-0000-4000-8001-000000000004","order_number":4,"tailor_id":"cb000000-0000-4000-8001-000000000005","tailor_name":"Tailor B","reason":"الكم طويل"}]'::jsonb, 'a week: a red closing, a big discount, a return, an alteration, the tailors: alterations');
+SELECT is(public.report_attention('2026-12-01'::date, '2026-12-06'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'tailors_ready', '[{"tailor_id":"cb000000-0000-4000-8001-000000000004","tailor_name":"Tailor A","orders":2},{"tailor_id":"cb000000-0000-4000-8001-000000000005","tailor_name":"Tailor B","orders":1}]'::jsonb, 'a week: a red closing, a big discount, a return, an alteration, the tailors: tailors_ready');
+RESET ROLE;
+
+-- a quiet day: nothing to look at
+SET LOCAL session_replication_role = replica;
+INSERT INTO public.tenants (id, name, owner_email, phone, status, is_test, vertical) VALUES ('ab000000-0000-4000-8000-000000000002', 'Attention 2', 'at-2@example.invalid', '0500300002', 'active', true, 'mens_tailoring');
+INSERT INTO public.staff (id, tenant_id, uid, name, email, role, status) VALUES
+  ('cb000000-0000-4000-8002-000000000001', 'ab000000-0000-4000-8000-000000000002', 'db000000-0000-4000-8002-000000000001', 'Owner', 'at-2-o@example.invalid', 'owner', 'active'),
+  ('cb000000-0000-4000-8002-000000000002', 'ab000000-0000-4000-8000-000000000002', 'db000000-0000-4000-8002-000000000002', 'Cashier A', 'at-2-k1@example.invalid', 'cashier', 'active');
+INSERT INTO public.customers (id, tenant_id, name, phone) VALUES ('eb000000-0000-4000-8000-000000000002', 'ab000000-0000-4000-8000-000000000002', 'عميل', '0500400002');
+INSERT INTO public.shifts (id, tenant_id, staff_id, staff_name, status, start_time, end_time, discrepancy) VALUES
+  ('fb000000-0000-4000-8002-000000000001', 'ab000000-0000-4000-8000-000000000002', 'cb000000-0000-4000-8002-000000000002', 'Cashier A', 'closed', '2026-11-01T08:00:00+03:00', '2026-12-06T22:00:00+03:00', 50);
+INSERT INTO public.orders (id, tenant_id, customer_id, customer_name, order_number, order_date, delivery_date, total_amount, paid_amount, tax_amount, tax_rate, discount_amount, offer_discount_amount, status, status_key, kind, created_by, assigned_tailor_id, is_test) VALUES
+  ('9b000000-0000-4000-8002-000000000001', 'ab000000-0000-4000-8000-000000000002', 'eb000000-0000-4000-8000-000000000002', 'عميل', 1, '2026-12-06T10:00:00+03:00', '2026-12-06T00:00:00+00:00', 100, 0, 0, 0, 50, 0, 'sewing', 'sewing', 'tailoring', 'cb000000-0000-4000-8002-000000000002', NULL, false);
+SET LOCAL session_replication_role = DEFAULT;
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claims = '{"sub":"db000000-0000-4000-8002-000000000001"}';
+SELECT is(public.report_attention('2026-12-07'::date, '2026-12-07'::date, NULL, '2026-12-07T12:00:00+03:00'::timestamptz) -> 'cash', '{"limit":10,"flagged":[],"by_cashier":[]}'::jsonb, 'a quiet day: nothing to look at: cash');
+SELECT is(public.report_attention('2026-12-07'::date, '2026-12-07'::date, NULL, '2026-12-07T12:00:00+03:00'::timestamptz) -> 'discounts', '{"limit_pct":20,"big":[],"by_staff":[]}'::jsonb, 'a quiet day: nothing to look at: discounts');
+SELECT is(public.report_attention('2026-12-07'::date, '2026-12-07'::date, NULL, '2026-12-07T12:00:00+03:00'::timestamptz) -> 'returns', '{"count":0,"total":0}'::jsonb, 'a quiet day: nothing to look at: returns');
+SELECT is(public.report_attention('2026-12-07'::date, '2026-12-07'::date, NULL, '2026-12-07T12:00:00+03:00'::timestamptz) -> 'alterations', '[]'::jsonb, 'a quiet day: nothing to look at: alterations');
+SELECT is(public.report_attention('2026-12-07'::date, '2026-12-07'::date, NULL, '2026-12-07T12:00:00+03:00'::timestamptz) -> 'tailors_ready', '[]'::jsonb, 'a quiet day: nothing to look at: tailors_ready');
 RESET ROLE;
 
 SELECT * FROM finish();
