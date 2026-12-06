@@ -42,14 +42,25 @@ export function toWeekly(week: { from: string; to: string }, money: RawMoneyRead
   };
 }
 
+/**
+ * The shop's words for the summary: `workshop` false (no orders module, a
+ * fabric shop) leaves out on time, late and the best tailor; `term` turns a
+ * key into the activity's own (a furniture workshop's «فني», useVerticalTerms).
+ */
+export interface WeeklyWords { workshop: boolean; term: (key: string) => string }
+const TAILORING: WeeklyWords = { workshop: true, term: (k) => k };
+
 /** The summary as a WhatsApp message, one reading a line. */
-export function weeklyText(t: TFunction, w: Weekly, money: (n: number) => string): string {
+export function weeklyText(t: TFunction, w: Weekly, money: (n: number) => string, words: WeeklyWords = TAILORING): string {
+  const k = words.term;
   return [
     t('home.weekly.title_for', { from: w.from, to: w.to }),
     t('home.weekly.sales', { amount: money(w.net), count: w.orders }),
-    w.onTimePct === null ? t('home.weekly.no_deliveries') : t('home.weekly.on_time', { pct: w.onTimePct, on: w.onTime, n: w.delivered }),
-    t('home.weekly.late', { count: w.late }),
-    w.bestTailor ? t('home.weekly.best_tailor', { name: w.bestTailor.name, count: w.bestTailor.orders }) : t('home.weekly.no_tailor'),
+    ...(words.workshop ? [
+      w.onTimePct === null ? t('home.weekly.no_deliveries') : t('home.weekly.on_time', { pct: w.onTimePct, on: w.onTime, n: w.delivered }),
+      t('home.weekly.late', { count: w.late }),
+      w.bestTailor ? t(k('home.weekly.best_tailor'), { name: w.bestTailor.name, count: w.bestTailor.orders }) : t(k('home.weekly.no_tailor')),
+    ] : []),
     t('home.weekly.cash', { count: w.cashFlagged, amount: money(w.cashTotal) }),
   ].join('\n');
 }

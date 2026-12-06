@@ -7035,7 +7035,10 @@
       "best_tailor": "Best tailor: {{name}} ({{count}} orders ready)",
       "no_tailor": "Best tailor: none",
       "cash_label": "Cash differences ({{count}} over the limit)",
-      "cash": "Cash differences: {{amount}} ({{count}} over the limit)"
+      "cash": "Cash differences: {{amount}} ({{count}} over the limit)",
+      "best_tailor_label__technician": "Best technician",
+      "best_tailor__technician": "Best technician: {{name}} ({{count}} orders ready)",
+      "no_tailor__technician": "Best technician: none"
     }
   },
   "my_shift": {

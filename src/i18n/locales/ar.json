@@ -7126,7 +7126,10 @@
       "best_tailor": "أفضل خياط: {{name}} ({{count}} طلب جاهز)",
       "no_tailor": "أفضل خياط: ما فيه",
       "cash_label": "فروقات الكاش ({{count}} فوق الحد)",
-      "cash": "فروقات الكاش: {{amount}} ({{count}} فوق الحد)"
+      "cash": "فروقات الكاش: {{amount}} ({{count}} فوق الحد)",
+      "best_tailor_label__technician": "أفضل فني",
+      "best_tailor__technician": "أفضل فني: {{name}} ({{count}} طلب جاهز)",
+      "no_tailor__technician": "أفضل فني: ما فيه"
     }
   },
   "my_shift": {

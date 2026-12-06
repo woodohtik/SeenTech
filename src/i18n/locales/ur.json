@@ -7035,7 +7035,10 @@
       "best_tailor": "بہترین درزی: {{name}} ({{count}} آرڈر تیار)",
       "no_tailor": "بہترین درزی: کوئی نہیں",
       "cash_label": "نقد کے فرق ({{count}} حد سے زیادہ)",
-      "cash": "نقد کے فرق: {{amount}} ({{count}} حد سے زیادہ)"
+      "cash": "نقد کے فرق: {{amount}} ({{count}} حد سے زیادہ)",
+      "best_tailor_label__technician": "بہترین ٹیکنیشن",
+      "best_tailor__technician": "بہترین ٹیکنیشن: {{name}} ({{count}} آرڈر تیار)",
+      "no_tailor__technician": "بہترین ٹیکنیشن: کوئی نہیں"
     }
   },
   "my_shift": {
