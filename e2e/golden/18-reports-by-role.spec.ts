@@ -78,3 +78,16 @@ test('the owner\'s orders page has no desk', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 2, name: 'الطلبات' }).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByTestId('orders-desk')).toHaveCount(0);
 });
+
+// seen-reports-by-role-study.md, phase 4: the tailor starts on «شغلي».
+test('the tailor lands on «شغلي»: by stage, what is due, their own commission', async ({ page }) => {
+  await signIn(page, 'tailor');
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/my-work/, { timeout: 20_000 });
+  await expect(page.getByTestId('my-work')).toBeVisible();
+  await expect(page.getByTestId('my-by-stage')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('my-due-soon')).toBeVisible();
+  await expect(page.locator('#my-commission')).toBeVisible();
+  const nav = page.getByRole('navigation').first();
+  await expect(nav.getByRole('link', { name: 'شغلي' })).toBeVisible();
+});

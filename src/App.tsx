@@ -114,6 +114,7 @@ const Dashboard = lazyWithPreload(() => import('./components/Dashboard'));
 const Customers = lazyWithPreload(() => import('./components/Customers'));
 const Orders = lazyWithPreload(() => import('./components/Orders'));
 const NewOrderPage = React.lazy(() => import('./components/orders/NewOrderPage')); // seen-order-page-no-scroll-task.md
+const MyWork = React.lazy(() => import('./components/myWork/MyWork')); // seen-reports-by-role-study.md, phase 4
 const CustomerFormPage = React.lazy(() => import('./components/customers/CustomerFormPage')); // seen-customer-page-style-prefs-home-tab-task.md
 const Settings = React.lazy(() => import('./components/Settings'));
 const Sales = React.lazy(() => import('./components/Sales'));
@@ -889,7 +890,7 @@ function AppContent() {
                               <Route path="/" element={
                                 userRole === 'super_admin' && !impersonationTenantId ? <Navigate to="/admin/dashboard" /> :
                                 (effectiveRole === 'cashier' ? <Navigate to="/sales" /> :
-                                 effectiveRole === 'tailor' ? <Navigate to="/orders" /> :
+                                 effectiveRole === 'tailor' ? <Navigate to="/my-work" /> :
                                  <RouteBoundary><Dashboard tenantId={effectiveTenantId!} /></RouteBoundary>)
                               } />
                               <Route path="/dashboard" element={
@@ -906,13 +907,8 @@ function AppContent() {
                                   </ProtectedRoute>
                                 </RouteBoundary>
                               } />
-                              <Route path="/orders" element={
-                                <RouteBoundary>
-                                  <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor']} permission="orders.view" userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
-                                    <Orders tenantId={effectiveTenantId!} />
-                                  </ProtectedRoute>
-                                </RouteBoundary>
-                              } />
+                              <Route path="/orders" element={<RouteBoundary><ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor']} permission="orders.view" userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}><Orders tenantId={effectiveTenantId!} /></ProtectedRoute></RouteBoundary>} />
+                              <Route path="/my-work" element={<RouteBoundary><ProtectedRoute permission="orders.my_work" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'branch_manager', 'accountant', 'warehouse_manager', 'cashier', 'tailor']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}><MyWork tenantId={effectiveTenantId!} /></ProtectedRoute></RouteBoundary>} />{/* «شغلي», phase 4 */}
                               <Route path="/orders/new" element={<RouteBoundary><ProtectedRoute permission="orders.create" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}><NewOrderPage tenantId={effectiveTenantId!} /></ProtectedRoute></RouteBoundary>} />
                               {/* Quotes (seen-open-verticals-task.md, shared item 3). */}
                               <Route path="/quotes" element={
@@ -1016,7 +1012,7 @@ function AppContent() {
                           <Route path="/" element={
                             userRole === 'super_admin' && !impersonationTenantId ? <Navigate to="/admin/dashboard" /> :
                             (effectiveRole === 'cashier' ? <Navigate to="/sales" /> :
-                             effectiveRole === 'tailor' ? <Navigate to="/orders" /> :
+                             effectiveRole === 'tailor' ? <Navigate to="/my-work" /> :
                              <RouteBoundary><Dashboard tenantId={effectiveTenantId!} /></RouteBoundary>)
                           } />
                           <Route path="/dashboard" element={
@@ -1033,13 +1029,8 @@ function AppContent() {
                               </ProtectedRoute>
                             </RouteBoundary>
                           } />
-                          <Route path="/orders" element={
-                            <RouteBoundary>
-                              <ProtectedRoute permission="orders.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
-                                <Orders tenantId={effectiveTenantId!} />
-                              </ProtectedRoute>
-                            </RouteBoundary>
-                          } />
+                          <Route path="/orders" element={<RouteBoundary><ProtectedRoute permission="orders.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}><Orders tenantId={effectiveTenantId!} /></ProtectedRoute></RouteBoundary>} />
+                          <Route path="/my-work" element={<RouteBoundary><ProtectedRoute permission="orders.my_work" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'branch_manager', 'accountant', 'warehouse_manager', 'cashier', 'tailor']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}><MyWork tenantId={effectiveTenantId!} /></ProtectedRoute></RouteBoundary>} />{/* «شغلي», phase 4 */}
                           <Route path="/orders/new" element={<RouteBoundary><ProtectedRoute permission="orders.create" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'tailor']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}><NewOrderPage tenantId={effectiveTenantId!} /></ProtectedRoute></RouteBoundary>} />
                           {/* Quotes (seen-open-verticals-task.md, shared item 3) -- in both route sets. */}
                           <Route path="/quotes" element={

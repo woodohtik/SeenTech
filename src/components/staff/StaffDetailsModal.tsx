@@ -5,6 +5,7 @@ import type { StaffMember } from './staffMember';
 import type { Order, Role } from '../../types';
 import type { TFunction } from 'i18next';
 import { dateText } from '../../lib/dateText';
+import { StaffCutToggle } from './StaffCutToggle';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Staff.tsx. */
 interface StaffDetailsModalProps {
@@ -64,6 +65,8 @@ export default function StaffDetailsModal({ setSelectedStaffForDetails, selected
             </div>
           </div>
     
+          <StaffCutToggle staffId={selectedStaffForDetails.id} />
+
           <div className="space-y-4">
             <h3 className="font-black text-content flex items-center gap-2">
               <Clock size={18} className="text-brand" />

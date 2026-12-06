@@ -94,6 +94,7 @@ import { historyUpdaterRole } from './orders/historyUpdaterRole';
 import { historyNoteText } from './orders/historyNoteText';
 import { orderBadgeDue } from '../utils/orderDues';
 import { OrdersDesk } from './home/OrdersDesk';
+import { OrderAlterations } from './orders/OrderAlterations';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -1525,9 +1526,8 @@ export default function Orders({ tenantId }: { tenantId: string }) {
               openNow={deliveryFor === order.id} onDismiss={() => setDeliveryFor(null)}
               onRecorded={() => { setDeliveryFor(null); if (order.status !== 'partial_delivered') void updateStatus(order.id, workflowStages.find((st) => st.legacy_status === 'partial_delivered')?.stage_key ?? 'partial_delivered', undefined, true); }} />
             {/* Furniture: the delivery receipt the customer signs (seen-open-verticals-task.md, wave 2). */}
-            {vertical === 'furniture' && (
-              <DeliveryReceipt order={order as any} tenantId={tenantId} shopName={tenant?.name || ''} canSign={canEdit || hasPermission('orders.update_status')} />
-            )}
+            {vertical === 'furniture' && <DeliveryReceipt order={order as any} tenantId={tenantId} shopName={tenant?.name || ''} canSign={canEdit || hasPermission('orders.update_status')} />}
+            <OrderAlterations order={order as any} canRecord={hasPermission('orders.update_status') && currentStaff?.role !== 'tailor'} canFinishAll={hasPermission('orders.update_status') && currentStaff?.role !== 'tailor'} staffId={currentStaff?.id} />{/* phase 4, question 5 */}
             {/* Payment Status Card */}
             <section className={cn(
               "p-6 rounded-3xl border-2 transition-all",

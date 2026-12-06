@@ -43,6 +43,7 @@ export const PERMISSION_KEYS = [
   'reports.tax',
   'reports.export',
   'reports.inventory',
+  'orders.my_work',
   'settings.edit',
   'settings.manage',
   'settings.billing',

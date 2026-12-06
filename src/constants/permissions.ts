@@ -47,6 +47,7 @@ export const SYSTEM_PERMISSIONS: Permission[] = [
   definePermission('orders.update_status', 'orders.orders_update_status', 'permissions.categories.orders'),
   definePermission('orders.edit', 'orders.orders_edit', 'permissions.categories.orders'),
   definePermission('orders.delete', 'orders.orders_delete', 'permissions.categories.orders'),
+  definePermission('orders.my_work', 'orders.orders_my_work', 'permissions.categories.orders'),
   definePermission('invoices.view', 'orders.invoices_view', 'permissions.categories.orders'),
 
   // Payments
