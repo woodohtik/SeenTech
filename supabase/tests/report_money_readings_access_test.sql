@@ -7,7 +7,7 @@
 --   CI:    supabase test db
 --   Here:  npx tsx scripts/db/pgtap-linked.ts supabase/tests/report_money_readings_access_test.sql   (staging, rolled back)
 BEGIN;
-SELECT plan(9);
+SELECT plan(11);
 
 SET session_replication_role = replica;
 INSERT INTO public.tenants (id, name, owner_email, phone, status, is_test, vertical) VALUES
@@ -33,6 +33,11 @@ SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claims = '{"sub":"d8000000-0000-4000-8000-0000000000a1"}';
 SELECT is(public.report_money_readings('2026-12-01', '2026-12-06') -> 'sales' -> 'gross', '400'::jsonb, 'the accountant: both branches'' sales');
 SELECT is(public.report_money_readings('2026-12-01', '2026-12-06') -> 'receivables' -> 'total', '400'::jsonb, 'and what is owed');
+
+-- The longest period it reads, which the reports page asks for with no «من»
+-- (src/components/reports/usePeriodReadings.ts, MAX_PERIOD_DAYS; CI 47638173084).
+SELECT lives_ok($$SELECT public.report_money_readings('2016-11-28', '2026-12-06')$$, 'ten years (3660 days) are read');
+SELECT throws_ok($$SELECT public.report_money_readings('2026-12-06', '2026-12-01')$$, '22023', NULL, 'a period that ends before it starts is not');
 
 SET LOCAL request.jwt.claims = '{"sub":"d8000000-0000-4000-8000-0000000000a2"}';
 SELECT is(public.report_money_readings('2026-12-01', '2026-12-06') -> 'sales' -> 'orders', '2'::jsonb, 'the keeper: the counts');

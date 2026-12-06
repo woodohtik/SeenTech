@@ -17,7 +17,7 @@ vi.mock('./usePeriodReadings', () => ({
     asked.push([from, to]);
     return failing ? { isError: true, data: undefined } : { isError: false, data: reading };
   },
-  periodOf: (start: string, end: string, today: string) => ({ from: start ? start.slice(0, 10) : '2000-01-01', to: end ? end.slice(0, 10) : today }),
+  periodOf: (start: string, end: string) => ({ from: start.slice(0, 10), to: end.slice(0, 10) }),
 }));
 
 import { PeriodReadings } from './PeriodReadings';
