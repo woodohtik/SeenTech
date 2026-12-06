@@ -66,7 +66,9 @@ test('a shop\'s link: the landing page\'s button keeps the code; signed up, paid
   await page.goto(`/?ref=${SHOP_CODE}`);
   await page.locator('#seen-landing a[data-track="cta_hero"]').click();
   await expect(page).toHaveURL(new RegExp(`/login\\?view=register&ref=${SHOP_CODE}`));
-  expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toContain(SHOP_CODE);
+  // The button is a real link now (pressed here before the app has started): the sign-up
+  // screen keeps the code once it is up, so the read waits for it.
+  await expect.poll(async () => (await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)) ?? '').toContain(SHOP_CODE);
 
   // 2. A new shop signs up through the real form: the referral is recorded, pending.
   const email = `ref-shop-${unique()}@golden.test`;
