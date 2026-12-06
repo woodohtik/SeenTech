@@ -893,13 +893,13 @@ function AppContent() {
                                  effectiveRole === 'tailor' ? <Navigate to="/my-work" /> :
                                  <RouteBoundary><Dashboard tenantId={effectiveTenantId!} /></RouteBoundary>)
                               } />
-                              <Route path="/dashboard" element={
+                              <Route path="/dashboard" element={currentStaff?.role === 'tailor' ? <Navigate to="/my-work" replace /> : ( // the tailor has no home: «شغلي» (sign-in lands here)
                                 <RouteBoundary>
                                   <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager']} permission="dashboard.view" userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
                                     {userRole === 'super_admin' && !impersonationTenantId ? <Navigate to="/admin/dashboard" /> : <Dashboard tenantId={effectiveTenantId!} />}
                                   </ProtectedRoute>
                                 </RouteBoundary>
-                              } />
+                              )} />
                               <Route path="/sales" element={
                                 <RouteBoundary>
                                   <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} permission="sales.view" userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
@@ -1015,13 +1015,13 @@ function AppContent() {
                              effectiveRole === 'tailor' ? <Navigate to="/my-work" /> :
                              <RouteBoundary><Dashboard tenantId={effectiveTenantId!} /></RouteBoundary>)
                           } />
-                          <Route path="/dashboard" element={
+                          <Route path="/dashboard" element={currentStaff?.role === 'tailor' ? <Navigate to="/my-work" replace /> : ( // the tailor has no home: «شغلي» (sign-in lands here)
                             <RouteBoundary>
                               <ProtectedRoute permission="dashboard.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
                                 {userRole === 'super_admin' && !impersonationTenantId ? <Navigate to="/admin/dashboard" /> : <Dashboard tenantId={effectiveTenantId!} />}
                               </ProtectedRoute>
                             </RouteBoundary>
-                          } />
+                          )} />
                           <Route path="/sales" element={
                             <RouteBoundary>
                               <ProtectedRoute permission="sales.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
