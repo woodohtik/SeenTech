@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 // seen-readiness-fixes-task.md P6 (ZATCA-19): nothing the customer reads
@@ -24,11 +24,15 @@ describe('no "approved by ZATCA" claim', () => {
     expect(hits).toEqual([]);
   });
 
-  it('on the landing page, in either language', () => {
-    const html = readFileSync('src/components/LandingPage.html', 'utf8');
-    expect(html.match(CLAIMS.ar)).toBeNull();
-    expect(html.match(CLAIMS.en)).toBeNull();
-    expect(html).not.toMatch(/ZATKA/); // the authority's name, spelled right
+  // The home page and the six pages (content/pages/), and the home page's template.
+  it('on the site pages', () => {
+    const files = [...readdirSync('content/pages').map((f) => `content/pages/${f}`), 'scripts/site/templates/homePage.ts'];
+    for (const file of files) {
+      const text = readFileSync(file, 'utf8');
+      expect(text.match(CLAIMS.ar), file).toBeNull();
+      expect(text.match(CLAIMS.en), file).toBeNull();
+      expect(text, file).not.toMatch(/ZATKA/); // the authority's name, spelled right
+    }
   });
 
   // The guard itself: each pattern catches the wording that used to be there

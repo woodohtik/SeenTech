@@ -1,15 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import htmlContent from './LandingPage.html?raw';
+import { useEffect } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { isUpdateAvailable, onUpdateAvailable, applyPendingUpdate } from '../lib/pwaUpdate';
 import { captureReferralCode } from '../lib/referralCode';
+import { landingNode, showApp, showLanding } from '../landing/landingGate';
 
 /**
  * Where a landing page link goes (seen-referral-program-fix-unify-task.md):
  * only this site ("//x" and "/\x" resolve to another one); a register link
- * carries the kept referral code; a target="_parent" link (the static blog,
- * the register buttons) is a real page load, as before, and the rest go
- * through the app's router.
+ * carries the kept referral code; a link to a static page (the blog, the
+ * site's pages) is a real page load, and the rest go through the app's router.
  */
 export function resolveLandingNavigation(raw: string, hard: boolean, origin: string, ref: string | null): { kind: 'none' | 'router' | 'page'; path: string } {
   let url: URL;
@@ -19,9 +18,19 @@ export function resolveLandingNavigation(raw: string, hard: boolean, origin: str
   return { kind: hard ? 'page' : 'router', path: url.pathname + url.search + url.hash };
 }
 
+const LEAD_FORM_SCRIPT = '/assets/lead-form.js';
+
+/**
+ * The home page for a visitor (seen-seo-home-landing-pages-task.md, phase 3).
+ * Its content is not rendered here: the build wrote it into index.html
+ * (content/pages/home.md, scripts/site/templates/homePage.ts), so it is on
+ * screen before any JavaScript and search engines read it. This component
+ * shows it while mounted and gives it its behaviour: links through the app's
+ * router, the menu button, the «احجز عرضاً» form, the video.
+ */
 export default function LandingPage() {
   const navigate = useNavigate();
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const node = landingNode();
 
   // App.tsx only ever mounts this component for an unauthenticated visitor
   // (the "/" route's else-branch) -- there's no cashier session or in-progress
@@ -34,57 +43,58 @@ export default function LandingPage() {
     }
     return onUpdateAvailable(() => applyPendingUpdate());
   }, []);
-  // 100vh is only the fallback before the iframe's first real RESIZE report
-  // (landing-bridge.js) arrives -- keeping a fixed height afterward is what
-  // caused the nested-scroll mobile/tablet sizing bug (see landing-bridge.js
-  // for the full explanation).
-  const [iframeHeight, setIframeHeight] = useState<number | null>(null);
 
   // Keep ?ref= the moment the page opens (lib/referralCode.ts).
   useEffect(() => { captureReferralCode(); }, []);
 
   useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      // SECURITY: only accept messages from this exact iframe (srcDoc
-      // content shares the parent's origin, so an origin check alone
-      // wouldn't exclude other same-origin windows/iframes — pin to the
-      // specific source window too) and only ever to a relative in-app path
-      // (for NAVIGATE) or a plain number (for RESIZE).
-      if (event.origin !== window.location.origin) return;
-      if (event.source !== iframeRef.current?.contentWindow) return;
-      if (event.data?.type === 'NAVIGATE' && typeof event.data.path === 'string' && event.data.path.startsWith('/')) {
-        // seen-fields-categories-referral-task.md #5 -- carry the referral
-        // code onto the "ابدأ الآن" register link, so Login.tsx can record it.
-        // The iframe is srcDoc (no real location/query of its own), so this
-        // happens here on the parent side. The code is also kept in this
-        // browser (lib/referralCode.ts), which is what survives a visitor who
-        // browses first (seen-referral-program-fix-unify-task.md).
-        const go = resolveLandingNavigation(event.data.path, event.data.hard === true, window.location.origin, captureReferralCode());
-        if (go.kind === 'page') window.location.assign(go.path);
-        else if (go.kind === 'router') navigate(go.path);
-      } else if (event.data?.type === 'RESIZE' && typeof event.data.height === 'number' && event.data.height > 0) {
-        setIframeHeight(event.data.height);
-      }
+    if (!node) return;
+    showLanding();
+    // The form's sender (POST /api/leads), once.
+    if (!document.querySelector(`script[src="${LEAD_FORM_SCRIPT}"]`)) {
+      const script = document.createElement('script');
+      script.src = LEAD_FORM_SCRIPT;
+      document.body.appendChild(script);
+    }
+    // The video is not in the page's first download (it is every route's file).
+    const video = node.querySelector<HTMLVideoElement>('video[data-hero-video]');
+    if (video && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) void video.play?.()?.catch(() => {});
+    const nav = node.querySelector('#nav');
+    const burger = node.querySelector('#burger');
+    const menu = (open: boolean) => {
+      nav?.classList.toggle('open', open);
+      burger?.setAttribute('aria-expanded', String(open));
     };
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
-  }, [navigate]);
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as Element;
+      if (target.closest('#burger')) { menu(!nav?.classList.contains('open')); return; }
+      const link = target.closest('a');
+      const href = link?.getAttribute('href');
+      if (!link || !href) return;
+      if (link.closest('.nav-links')) menu(false);
+      if (href.startsWith('#')) {
+        event.preventDefault();
+        if (href === '#top') window.scrollTo({ top: 0, behavior: 'smooth' });
+        else node.querySelector(href)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      // A static page, a new tab, or another site: the browser's own navigation.
+      if (!href.startsWith('/') || link.hasAttribute('data-page') || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      // seen-fields-categories-referral-task.md #5 -- the kept referral code
+      // goes onto the «ابدأ الآن» register link, so Login.tsx can record it.
+      const go = resolveLandingNavigation(href, false, window.location.origin, captureReferralCode());
+      event.preventDefault();
+      if (go.kind === 'router') navigate(go.path);
+    };
+    node.addEventListener('click', onClick);
+    return () => {
+      node.removeEventListener('click', onClick);
+      menu(false);
+      video?.pause?.();
+      showApp();
+    };
+  }, [node, navigate]);
 
-  // External file, not an inline block: srcDoc iframes inherit the parent
-  // document's CSP, and script-src has no 'unsafe-inline' (server.ts) --
-  // an inline <script> here would be silently blocked on every real
-  // deployment, same issue fixed for LandingPage.html's own inline script.
-  const modifiedHtml = htmlContent.replace(
-    '</body>',
-    `<script src="assets/landing-bridge.js"></script></body>`
-  );
-
-  return (
-    <iframe
-      ref={iframeRef}
-      srcDoc={modifiedHtml}
-      style={{ width: '100%', height: iframeHeight ? `${iframeHeight}px` : '100vh', border: 'none', display: 'block' }}
-      title="Landing Page"
-    />
-  );
+  // An index.html without the page in it (never built that way): the sign-in screen.
+  return node ? null : <Navigate to="/login" replace />;
 }

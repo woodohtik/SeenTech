@@ -21,15 +21,16 @@
     <link rel="icon" href="/favicon-96x96.png?v=2" type="image/png" sizes="96x96" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     <meta name="theme-color" content="#0E2A42" />
-    <title>سين | نظام إدارة محلات تفصيل الثياب</title>
-    <!-- One description for every search engine, read before any JavaScript
-         runs (Bing mostly does not run it). -->
-    <meta name="description" content="سين نظام لإدارة محلات تفصيل الثياب: طلبات التفصيل والمقاسات ونقطة البيع والفواتير الإلكترونية المربوطة مع زاتكا." />
+    <title>نظام إدارة محلات الخياطة والتفصيل | سين</title>
+    <!-- The title, description, Open Graph and structured data are the home
+         page's, from content/pages/home.md: the build writes them here
+         (scripts/site/viteHomePlugin.ts), read before any JavaScript runs. -->
+    <meta name="description" content="سين نظام لإدارة محلات تفصيل الثياب في السعودية: الطلبات والمقاسات ومراحل التفصيل ونقطة البيع، وفوترة زاتكا مربوطة ومجربة. نجهزه في محلك وندرب موظفينك." />
     <link rel="canonical" href="https://www.seentech.io/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="سين" />
-    <meta property="og:title" content="سين | نظام إدارة محلات تفصيل الثياب" />
-    <meta property="og:description" content="سين نظام لإدارة محلات تفصيل الثياب: طلبات التفصيل والمقاسات ونقطة البيع والفواتير الإلكترونية المربوطة مع زاتكا." />
+    <meta property="og:title" content="نظام إدارة محلات الخياطة والتفصيل | سين" />
+    <meta property="og:description" content="سين نظام لإدارة محلات تفصيل الثياب في السعودية: الطلبات والمقاسات ومراحل التفصيل ونقطة البيع، وفوترة زاتكا مربوطة ومجربة. نجهزه في محلك وندرب موظفينك." />
     <meta property="og:url" content="https://www.seentech.io/" />
     <meta property="og:image" content="https://www.seentech.io/icon-512.png" />
     <meta property="og:locale" content="ar_SA" />
@@ -46,15 +47,20 @@
       @media (prefers-reduced-motion:reduce){#seen-splash .bar i{animation:none;width:100%;opacity:.4}}
       html.dark #seen-splash{background:#0F172A}
       html.dark #seen-splash .name{color:#F8FAFC}
-      .seen-static-desc{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+      /* The home page's content sits in #root beside the splash. <html data-app>
+         (assets/landing-gate.js, then React) says which of the two shows. */
+      html[data-app] #seen-landing{display:none}
+      html:not([data-app]) #root>:not(#seen-landing){display:none}
+      html:not([data-app]) body{overflow:visible}
     </style>
     <script>
       // next-themes keeps the choice under "theme"; match the splash to it.
       try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
     </script>
+    <script src="/assets/landing-gate.js"></script>
   </head>
   <body class="min-h-screen overflow-x-hidden antialiased flex flex-col w-full">
-    <div id="root"><div id="seen-splash" role="status" aria-label="جاري تحميل نظام سين"><img src="/icon-192.png" width="72" height="72" alt=""><div class="name">سِين</div><div class="bar"><i></i></div></div><p class="seen-static-desc"><strong>سين</strong> سين نظام لإدارة محلات تفصيل الثياب: طلبات التفصيل والمقاسات ونقطة البيع والفواتير الإلكترونية المربوطة مع زاتكا.</p></div>
+    <div id="root"><div id="seen-splash" role="status" aria-label="جاري تحميل نظام سين"><img src="/icon-192.png" width="72" height="72" alt=""><div class="name">سِين</div><div class="bar"><i></i></div></div><!--seen-landing--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

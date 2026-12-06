@@ -64,7 +64,7 @@ test('a shop\'s link: the landing page\'s button keeps the code; signed up, paid
   test.setTimeout(180_000);
   // 1. The landing page's register button carries the code (it used to drop it).
   await page.goto(`/?ref=${SHOP_CODE}`);
-  await page.frameLocator('iframe').locator('a[href="/login?view=register"]').first().click();
+  await page.locator('#seen-landing a[href="/login?view=register"]').first().click();
   await expect(page).toHaveURL(new RegExp(`/login\\?view=register&ref=${SHOP_CODE}`));
   expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toContain(SHOP_CODE);
 

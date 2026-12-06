@@ -17,7 +17,7 @@ test('the landing form sends a demo request, and says so only once it is saved',
   const mobile = phone();
   sent.push(mobile);
   await page.goto('/');
-  const form = page.frameLocator('iframe').locator('#leadForm');
+  const form = page.locator('#seen-landing #leadForm');
   await form.locator('#name').fill('محل الفحص الذهبي');
   await form.locator('#phone').fill(mobile);
   await form.locator('#activity').selectOption({ label: 'كنب وستائر' });

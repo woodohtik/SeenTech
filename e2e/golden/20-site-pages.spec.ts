@@ -1,10 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { db } from './db';
+import { signIn } from './helpers';
 
 // Golden path 20 (seen-seo-home-landing-pages-task.md, phases 2 and 4): the
 // six static pages open at their Arabic addresses (typed, and percent-encoded
 // as a search engine links them), each with one H1; a waiting page's
-// «سجل اهتمامك» lands in public.leads and only then says so.
+// «سجل اهتمامك» lands in public.leads and only then says so. Phase 3: "/"
+// answers with the home page's text before any JavaScript; a visitor sees it
+// without an iframe; someone signed in never sees it, not for one frame.
+const HOME_H1 = 'نظام إدارة محلات الخياطة والتفصيل في السعودية';
 const PAGES = [
   ['/برنامج-محل-خياطة-رجالي', 'برنامج محل خياطة رجالي يمسك الطلب من المقاس لين التسليم'],
   ['/فاتورة-زاتكا-لمحل-الخياطة', 'فاتورة زاتكا لمحل الخياطة من نفس طلب الثوب'],
@@ -54,4 +58,58 @@ test('a waiting page: the sign-up is saved with its city and kind of work, then 
   await expect(success).toBeVisible({ timeout: 20_000 });
   const { data } = await db().from('leads').select('source, status, city, interest').eq('phone', mobile);
   expect(data).toEqual([{ source: 'waitlist_womens', status: 'waitlist', city: 'جدة', interest: 'dresses' }]);
+});
+
+test('"/" without JavaScript: one H1 with the new text, the four sections, the five questions, the structured data', async ({ request }) => {
+  const res = await request.get('/');
+  expect(res.status()).toBe(200);
+  const html = await res.text();
+  expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+  expect(html).toContain(`<h1>${HOME_H1}</h1>`);
+  for (const h2 of ['وين يضيع الشغل في محل الخياطة؟', 'ايش يسوي سين في محلك؟', 'كيف نبدأ معك؟', 'كم سعر سين؟']) expect(html).toContain(`<h2>${h2}</h2>`);
+  expect(html.match(/<details class="q">/g)).toHaveLength(5);
+  expect(html).toContain('<link rel="canonical" href="https://www.seentech.io/" />');
+  const data = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  expect(data.map((d) => d['@type'])).toEqual(['Organization', 'SoftwareApplication', 'FAQPage']);
+  for (const old of ['معتمد من زاتكا', 'على مدار الساعة', 'نسخ احتياطي تلقائي', '<iframe']) expect(html).not.toContain(old);
+});
+
+test("a visitor: the home page shows without an iframe, stays through the app's start, and its links work", async ({ page }) => {
+  await page.goto('/');
+  const landing = page.locator('#seen-landing');
+  await expect(landing.getByRole('heading', { level: 1 })).toHaveText(HOME_H1);
+  // The app has started (the form's sender is loaded by it) and the page is still there.
+  await expect(page.locator('script[src="/assets/lead-form.js"]')).toHaveCount(1);
+  await expect(landing).toBeVisible();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  // A link in the text is a real page; back, and the sign-up button is the app's own screen.
+  await landing.locator('.sec-body a[data-page]').first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(PAGES[0][1]);
+  await page.goto('/');
+  await landing.locator('a[data-track="cta_hero"]').click();
+  await expect(page).toHaveURL(/\/login\?view=register/);
+  await expect(landing).toBeHidden();
+});
+
+test('signed in: "/" goes to the shop, and the home page is never on screen on the way', async ({ page }) => {
+  await signIn(page, 'owner');
+  // Every frame from the page's first one: was the home page displayed?
+  await page.addInitScript(() => {
+    const w = window as unknown as { __landingSeen: boolean };
+    w.__landingSeen = false;
+    const look = () => {
+      const node = document.getElementById('seen-landing');
+      if (node && getComputedStyle(node).display !== 'none') w.__landingSeen = true;
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await page.goto('/');
+  await expect(page.getByText('محل الاختبار الآلي').first()).toBeVisible();
+  await expect(page.locator('#seen-landing')).toBeHidden();
+  expect(await page.evaluate(() => (window as unknown as { __landingSeen: boolean }).__landingSeen)).toBe(false);
+  // And another address of the app never shows it either.
+  await page.goto('/customers');
+  await expect(page.locator('#seen-landing')).toBeHidden();
+  expect(await page.evaluate(() => (window as unknown as { __landingSeen: boolean }).__landingSeen)).toBe(false);
 });

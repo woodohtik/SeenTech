@@ -16,7 +16,7 @@
   "src/components/Inventory/InventoryAdjustment.tsx": 1466,
   "src/components/PrinterSettings.tsx": 1381,
   "src/components/PurchaseOrders.tsx": 1421,
-  "src/App.tsx": 1141,
+  "src/App.tsx": 1137,
   "src/server/printRelay.ts": 1059,
   "src/components/Login.tsx": 927,
   "src/components/Onboarding.tsx": 718,
