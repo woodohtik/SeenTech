@@ -1,12 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase/client';
-import type { HomeOrder } from '../../utils/homeReadings';
 import { appointmentDayRange } from '../dashboard/UpcomingAppointments';
 
 /**
  * The data behind the home pages (seen-reports-by-role-study.md, phase 3).
  * Read under the caller's own policies -- a locked branch manager gets their
- * branch's rows (phase 2) -- and counted by utils/homeReadings.
+ * branch's rows (phase 2). The open orders' readings: openOrderReadings.ts.
  */
 
 const PAGE = 1000;
@@ -18,45 +17,6 @@ async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data
     out.push(...(data || []));
     if (!data || data.length < PAGE) return out;
   }
-}
-
-export interface OpenOrders {
-  orders: HomeOrder[];
-  /** When each ready order reached «جاهز» (its latest such history row). */
-  readySince: Map<string, string>;
-  tailorNames: Map<string, string>;
-}
-
-export async function loadOpenOrders(tenantId: string): Promise<OpenOrders> {
-  const [rows, staff] = await Promise.all([
-    readAll<any>((a, b) => supabase.from('orders')
-      .select('id, order_number, customer_name, delivery_date, status, status_key, remaining_amount, total_amount, assigned_tailor_id, tracking_token, customers(phone)')
-      .eq('tenant_id', tenantId).not('status', 'in', '(delivered,cancelled)').order('id').range(a, b)),
-    supabase.from('staff').select('id, name').eq('tenant_id', tenantId),
-  ]);
-  const orders: HomeOrder[] = rows.map((r) => ({
-    id: r.id, status: r.status, status_key: r.status_key, deliveryDate: r.delivery_date,
-    remainingAmount: Number(r.remaining_amount) || 0, totalAmount: Number(r.total_amount) || 0,
-    assignedTailorId: r.assigned_tailor_id, orderNumber: r.order_number, customerName: r.customer_name,
-    customerPhone: r.customers?.phone ?? null, trackingToken: r.tracking_token,
-  }));
-  const readyIds = rows.filter((r) => r.status === 'ready').map((r) => r.id as string);
-  const readySince = new Map<string, string>();
-  for (let i = 0; i < readyIds.length; i += 200) {
-    const { data, error } = await supabase.from('order_history').select('order_id, updated_at')
-      .eq('status', 'ready').in('order_id', readyIds.slice(i, i + 200));
-    if (error) throw error;
-    for (const h of data || []) {
-      const prev = readySince.get(h.order_id);
-      if (!prev || h.updated_at > prev) readySince.set(h.order_id, h.updated_at);
-    }
-  }
-  const tailorNames = new Map<string, string>(((staff.data || []) as Array<{ id: string; name: string }>).map((s) => [s.id, s.name]));
-  return { orders, readySince, tailorNames };
-}
-
-export function useOpenOrders(tenantId: string) {
-  return useQuery({ queryKey: ['home_open_orders', tenantId], enabled: !!tenantId, staleTime: 30_000, queryFn: () => loadOpenOrders(tenantId) });
 }
 
 export interface TodayMoney {

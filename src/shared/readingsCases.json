@@ -1,0 +1,289 @@
+{
+  "_doc": "seen-reports-by-role-study.md, phase 5: the readings' truth table. Each case is a shop's rows and what the database's reading functions return for them. scripts/reports/gen-readings-test.ts turns it into supabase/tests/report_readings_test.sql. Orders are named by key; dates: delivery as YYYY-MM-DD (stored midnight UTC, as the date picker does), times with their offset.",
+  "openOrders": [
+    {
+      "name": "due today, ready among them, late, and the ready not collected for 3 days",
+      "now": "2026-12-06T10:00:00+03:00",
+      "orders": [
+        {
+          "key": "dueSewing",
+          "number": 1,
+          "status": "sewing",
+          "delivery": "2026-12-06",
+          "remaining": 50,
+          "tailor": "A"
+        },
+        {
+          "key": "dueReady",
+          "number": 2,
+          "status": "ready",
+          "delivery": "2026-12-06",
+          "remaining": 30,
+          "tailor": "A",
+          "readyAt": "2026-12-05T12:00:00+03:00"
+        },
+        {
+          "key": "late2",
+          "number": 3,
+          "status": "cutting",
+          "delivery": "2026-12-04",
+          "remaining": 0,
+          "tailor": "B"
+        },
+        {
+          "key": "lateA",
+          "number": 4,
+          "status": "sewing",
+          "delivery": "2026-12-05",
+          "remaining": 10,
+          "tailor": "A"
+        },
+        {
+          "key": "lateNone",
+          "number": 5,
+          "status": "measurements_taken",
+          "delivery": "2026-12-01",
+          "remaining": 0
+        },
+        {
+          "key": "lateB",
+          "number": 6,
+          "status": "embroidery",
+          "delivery": "2026-12-03",
+          "remaining": 0,
+          "tailor": "B"
+        },
+        {
+          "key": "readyOld",
+          "number": 7,
+          "status": "ready",
+          "delivery": "2026-12-08",
+          "remaining": 120,
+          "tailor": "B",
+          "readyAt": "2026-12-03T23:30:00+03:00"
+        },
+        {
+          "key": "readyNew",
+          "number": 8,
+          "status": "ready",
+          "delivery": "2026-12-09",
+          "remaining": 0,
+          "tailor": "B",
+          "readyAt": "2026-12-04T00:30:00+03:00"
+        },
+        {
+          "key": "future",
+          "number": 9,
+          "status": "measurements_taken",
+          "delivery": "2026-12-20",
+          "remaining": 200,
+          "tailor": "A"
+        },
+        {
+          "key": "delivered",
+          "number": 10,
+          "status": "delivered",
+          "delivery": "2026-12-01",
+          "remaining": 40,
+          "tailor": "A"
+        },
+        {
+          "key": "cancelled",
+          "number": 11,
+          "status": "cancelled",
+          "delivery": "2026-12-01",
+          "remaining": 0,
+          "tailor": "A"
+        },
+        {
+          "key": "test",
+          "number": 12,
+          "status": "sewing",
+          "delivery": "2026-12-01",
+          "remaining": 0,
+          "tailor": "A",
+          "test": true
+        }
+      ],
+      "expected": {
+        "dueToday": {
+          "ids": [
+            "dueSewing",
+            "dueReady"
+          ],
+          "ready": 1
+        },
+        "readyDueToday": {
+          "ids": [
+            "dueReady"
+          ],
+          "remaining": 30
+        },
+        "late": {
+          "ids": [
+            "late2",
+            "lateA",
+            "lateNone",
+            "lateB"
+          ],
+          "byTailor": [
+            [
+              "B",
+              2
+            ],
+            [
+              "A",
+              1
+            ],
+            [
+              null,
+              1
+            ]
+          ]
+        },
+        "readyNotCollected": {
+          "ids": [
+            "readyOld"
+          ],
+          "remaining": 120,
+          "days": 3
+        },
+        "collectOnDelivery": {
+          "ids": [
+            "dueReady",
+            "readyOld"
+          ],
+          "remaining": 150
+        },
+        "workshopLoad": [
+          [
+            "A",
+            "measurements_taken",
+            1
+          ],
+          [
+            "A",
+            "sewing",
+            2
+          ],
+          [
+            "B",
+            "cutting",
+            1
+          ],
+          [
+            "B",
+            "embroidery",
+            1
+          ],
+          [
+            null,
+            "measurements_taken",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "just after midnight in Riyadh is already the next day",
+      "now": "2026-12-06T21:30:00+00:00",
+      "orders": [
+        {
+          "key": "dueTomorrowUtc",
+          "number": 1,
+          "status": "sewing",
+          "delivery": "2026-12-07",
+          "remaining": 0,
+          "tailor": "A"
+        },
+        {
+          "key": "dueTodayUtc",
+          "number": 2,
+          "status": "sewing",
+          "delivery": "2026-12-06",
+          "remaining": 0,
+          "tailor": "A"
+        }
+      ],
+      "expected": {
+        "dueToday": {
+          "ids": [
+            "dueTomorrowUtc"
+          ],
+          "ready": 0
+        },
+        "readyDueToday": {
+          "ids": [],
+          "remaining": 0
+        },
+        "late": {
+          "ids": [
+            "dueTodayUtc"
+          ],
+          "byTailor": [
+            [
+              "A",
+              1
+            ]
+          ]
+        },
+        "readyNotCollected": {
+          "ids": [],
+          "remaining": 0,
+          "days": 3
+        },
+        "collectOnDelivery": {
+          "ids": [],
+          "remaining": 0
+        },
+        "workshopLoad": [
+          [
+            "A",
+            "sewing",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "name": "a ready order with no «ready» history is to collect, but not counted as not collected",
+      "now": "2026-12-06T10:00:00+03:00",
+      "orders": [
+        {
+          "key": "readyNoHistory",
+          "number": 1,
+          "status": "ready",
+          "delivery": "2026-12-10",
+          "remaining": 25,
+          "tailor": "A"
+        }
+      ],
+      "expected": {
+        "dueToday": {
+          "ids": [],
+          "ready": 0
+        },
+        "readyDueToday": {
+          "ids": [],
+          "remaining": 0
+        },
+        "late": {
+          "ids": [],
+          "byTailor": []
+        },
+        "readyNotCollected": {
+          "ids": [],
+          "remaining": 0,
+          "days": 3
+        },
+        "collectOnDelivery": {
+          "ids": [
+            "readyNoHistory"
+          ],
+          "remaining": 25
+        },
+        "workshopLoad": []
+      }
+    }
+  ]
+}

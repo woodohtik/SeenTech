@@ -5,16 +5,16 @@ import { HomeEmpty, HomeSection } from './HomeSection';
 import { PriceDisplay } from '../../PriceDisplay';
 import { openWhatsApp } from '../../../utils/whatsapp';
 import { readyMessage } from '../../orders/OrderReadyPrompt';
-import { READY_NOT_COLLECTED_DAYS, type HomeOrder } from '../../../utils/homeReadings';
+import type { HomeOrder } from '../../../utils/homeReadings';
 
 /**
  * «جاهز وما انستلم» (question 4: from 3 days), with what is still owed and a
  * button to remind the customer -- WhatsApp opens with the shop's «ready»
  * message, the employee sends it (nothing is sent on its own).
  */
-export function ReadyNotCollectedCard({ list }: { list: { orders: HomeOrder[]; remaining: number } }) {
+export function ReadyNotCollectedCard({ list }: { list: { orders: HomeOrder[]; remaining: number; days: number } }) {
   const { t } = useTranslation();
-  return <ReadyOrdersList list={list} testId="home-ready-not-collected" title={t('home.ready_not_collected', { days: READY_NOT_COLLECTED_DAYS })} empty={t('home.nothing_waiting')} />;
+  return <ReadyOrdersList list={list} testId="home-ready-not-collected" title={t('home.ready_not_collected', { days: list.days })} empty={t('home.nothing_waiting')} />;
 }
 
 /** A list of ready orders with what each still owes and «ذكّر العميل» -- the home page's and the orders desk's. */
