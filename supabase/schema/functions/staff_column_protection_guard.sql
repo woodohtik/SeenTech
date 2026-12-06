@@ -78,6 +78,7 @@ BEGIN
      OR NEW.commission_type IS DISTINCT FROM OLD.commission_type
      OR NEW.commission_value IS DISTINCT FROM OLD.commission_value
      OR NEW.commission_balance IS DISTINCT FROM OLD.commission_balance
+     OR NEW.can_cut IS DISTINCT FROM OLD.can_cut
   THEN
     RAISE EXCEPTION 'يمكنك فقط تعديل رمز الدخول الخاص بك أو حالة التعريف التمهيدي' USING ERRCODE = '42501';
   END IF;

@@ -27,19 +27,32 @@ vi.mock('../../lib/direction', () => ({ useDirection: () => ({ t: (k: string) =>
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: any) => (o && typeof o === 'object' && 'count' in o ? `${k}:${o.count}` : k), i18n: { language: 'ar' } }) }));
 vi.mock('../Header', () => ({ default: ({ title }: { title: string }) => <h1>{title}</h1> }));
 vi.mock('./cards/TodayAppointmentsCard', () => ({ TodayAppointmentsCard: () => <div>appointments</div> }));
-vi.mock('./useHomeData', () => ({
-  useOpenOrders: (tenant: string) => (failing ? { isLoading: false, isError: true, data: undefined } : {
+// Phase 5a: the database counts (report_open_order_readings); these are its answers for:
+// a (sewing, due today, t1), b (sewing, late, t1), c (ready 5 days, 50 left, no tailor).
+vi.mock('./openOrderReadings', async (actual) => ({
+  ...(await actual<typeof import('./openOrderReadings')>()),
+  useOpenOrderReadings: (tenant: string) => (failing ? { isLoading: false, isError: true, data: undefined } : {
     isLoading: false,
     data: tenant ? {
-      orders: [
-        { id: 'a', status: 'sewing', deliveryDate: iso(today), assignedTailorId: 't1', orderNumber: 1, customerName: 'عميل أ' },
-        { id: 'b', status: 'sewing', deliveryDate: iso(past), assignedTailorId: 't1', orderNumber: 2, customerName: 'عميل ب' },
-        { id: 'c', status: 'ready', deliveryDate: iso(past), remainingAmount: 50, orderNumber: 3, customerName: 'عميل ج', customerPhone: '0500000000' },
-      ],
-      readySince: new Map([['c', past.toISOString()]]),
+      raw: {
+        today: '',
+        due_today: { ids: ['a'], ready: 0 },
+        ready_due_today: { ids: [], remaining: 0 },
+        late: { ids: ['b', 'c'], by_tailor: [{ tailor_id: 't1', count: 1 }, { tailor_id: null, count: 1 }] },
+        ready_not_collected: { ids: ['c'], remaining: 50, days: 3 },
+        collect_on_delivery: { ids: ['c'], remaining: 50 },
+        workshop_load: [{ tailor_id: 't1', stage_key: 'sewing', count: 2 }],
+      },
+      orders: new Map([
+        ['a', { id: 'a', status: 'sewing', deliveryDate: iso(today), assignedTailorId: 't1', orderNumber: 1, customerName: 'عميل أ' }],
+        ['b', { id: 'b', status: 'sewing', deliveryDate: iso(past), assignedTailorId: 't1', orderNumber: 2, customerName: 'عميل ب' }],
+        ['c', { id: 'c', status: 'ready', deliveryDate: iso(past), remainingAmount: 50, orderNumber: 3, customerName: 'عميل ج', customerPhone: '0500000000' }],
+      ]),
       tailorNames: new Map([['t1', 'الخياط سالم']]),
     } : undefined,
   }),
+}));
+vi.mock('./useHomeData', () => ({
   useTodayMoney: (tenant: string) => ({ data: tenant ? { netSales: 300, collected: { cash: 200 } } : undefined }),
   useTodayShifts: (tenant: string) => ({ data: tenant ? [{ id: 'x', staffName: 'الكاشير', status: 'open', startTime: '', sales: 200 }] : undefined }),
 }));

@@ -7,8 +7,8 @@ import { useVerticalConfig } from '../../hooks/useVerticalConfig';
 import { isOrdersModuleOn } from '../../services/verticalService';
 import { dashboardAccess } from '../dashboard/dashboardAccess';
 import { useDirection } from '../../lib/direction';
-import { dueToday, lateByTailor, readyNotCollected, workshopLoad } from '../../utils/homeReadings';
-import { useOpenOrders, useTodayMoney, useTodayShifts } from './useHomeData';
+import { useTodayMoney, useTodayShifts } from './useHomeData';
+import { fromReadings, useOpenOrderReadings } from './openOrderReadings';
 import { DueTodayCard } from './cards/DueTodayCard';
 import { TodayAppointmentsCard } from './cards/TodayAppointmentsCard';
 import { LateByTailorCard } from './cards/LateByTailorCard';
@@ -21,7 +21,7 @@ import { HomeEmpty } from './cards/HomeSection';
 /**
  * The manager's and the branch manager's «الرئيسية»: today's operations
  * (seen-reports-by-role-study.md, section 3.2 and phase 3). A branch manager
- * reads their own branch (phase 2, in the database). Each part still needs
+ * reads their own branch (phase 2, in the database), counted there (phase 5a). Each part still needs
  * its own permission (phase 1): the orders' parts dashboard.orders and the
  * orders module, the money's dashboard.revenue. No profit margin here.
  */
@@ -33,19 +33,12 @@ export function ManagerHome({ tenantId }: { tenantId: string }) {
   const { workflowStages, modules } = useVerticalConfig();
   const cards = dashboardAccess(hasPermission, isOrdersModuleOn(modules));
 
-  const open = useOpenOrders(cards.orders ? tenantId : '');
+  // Counted in the database (phase 5a); the page loads only the orders on its lists.
+  const open = useOpenOrderReadings(cards.orders ? tenantId : '');
   const money = useTodayMoney(cards.revenue ? tenantId : '');
   const shifts = useTodayShifts(cards.revenue ? tenantId : '');
 
-  const r = useMemo(() => {
-    const orders = open.data?.orders ?? [];
-    return {
-      due: dueToday(orders, workflowStages),
-      late: lateByTailor(orders, workflowStages),
-      waiting: readyNotCollected(orders, workflowStages, open.data?.readySince ?? new Map()),
-      load: workshopLoad(orders, workflowStages),
-    };
-  }, [open.data, workflowStages]);
+  const r = useMemo(() => (open.data ? fromReadings(open.data.raw, open.data.orders, workflowStages) : null), [open.data, workflowStages]);
   const names = open.data?.tailorNames ?? new Map<string, string>();
 
   return (
@@ -54,10 +47,10 @@ export function ManagerHome({ tenantId }: { tenantId: string }) {
       {cards.orders && (
         <>
           <div className="grid grid-cols-1 main-640:grid-cols-2 main-1024:grid-cols-4 gap-4">
-            <DueTodayCard due={r.due} />
+            <DueTodayCard due={r?.due ?? { orders: [], ready: 0 }} />
             <TodayAppointmentsCard tenantId={tenantId} />
           </div>
-          {open.isError ? <HomeEmpty>{t('home.load_failed')}</HomeEmpty> : open.isLoading ? <HomeEmpty>{t('home.loading')}</HomeEmpty> : (
+          {open.isError ? <HomeEmpty>{t('home.load_failed')}</HomeEmpty> : !r ? <HomeEmpty>{t('home.loading')}</HomeEmpty> : (
             <>
               <div className="grid grid-cols-1 main-1024:grid-cols-2 gap-4">
                 <LateByTailorCard rows={r.late} names={names} />

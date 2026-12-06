@@ -44,7 +44,7 @@ import {
   resolveTailoringTax, type TailoringTax,
 } from '../utils/tailoringOrder';
 import { PriceDisplay } from './PriceDisplay';
-import VisualMeasurements from './VisualMeasurements';
+import StyleFigurePicker from './measurements/StyleFigurePicker';
 import { SmartSelect } from './ui/SmartSelect';
 import { OrderImagesField } from './orders/OrderImagesField';
 import { deleteOrderImage } from '../lib/orderImages';
@@ -910,7 +910,7 @@ function TailoringOrderFormBody({
 
                       {isLegacyVertical ? (
                         <div className="main-720:col-span-4 pt-4 border-t border-border space-y-4">
-                          <VisualMeasurements
+                          <StyleFigurePicker // seen-thobe-tap-style-prefs-task.md, phase 4: each line's own small thobe (question 2)
                             values={item}
                             onChange={(key, val) => setValue(`items.${index}.${key}` as any, val)}
                           />

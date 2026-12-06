@@ -5,7 +5,8 @@ import { signIn } from './helpers';
 
 // Golden path 17 (seen-customer-page-style-prefs-home-tab-task.md, phases 4
 // and 5): «إضافة عميل» is a page; the owner adds a customer with «قلاب» and
-// «سعودي» as preferences; a new order for them comes filled with them; the
+// «سعودي» as preferences (from the thobe's neck, seen-thobe-tap-style-prefs-task.md);
+// a new order for them comes filled with them, drawn on its line's thobe; the
 // edit page shows them folded and «مسح التفضيلات» takes them away. Checked
 // in the database. The customer is deleted afterwards.
 
@@ -41,8 +42,16 @@ test('the customer page: add with preferences, an order filled with them, cleare
   const prefs = form.getByRole('button', { name: /^تفضيلات التفصيل/ });
   await expect(prefs).toHaveAttribute('aria-expanded', 'false');
   await expect(form.getByText('ما فيه تفضيلات مختارة')).toBeVisible();
-  await prefs.click();
+  // seen-thobe-tap-style-prefs-task.md, phase 3: pressing the thobe's neck on the
+  // measurement drawing opens the card on the neck's options only.
+  await form.locator('[data-zone="neck"]').first().dispatchEvent('click');
+  await expect(prefs).toHaveAttribute('aria-expanded', 'true');
+  await expect(form.getByRole('group', { name: 'نوع الرقبة' })).toBeVisible();
+  await expect(form.getByRole('group', { name: 'نوع التفصيل' })).toHaveCount(0);
   await form.getByRole('button', { name: 'قلاب', exact: true }).click();
+  // The drawing follows the choice.
+  await expect(form.locator('[data-collar="classic"]').first()).toBeAttached();
+  await form.getByRole('button', { name: 'الكل', exact: true }).click();
   await form.getByRole('button', { name: 'سعودي', exact: true }).click();
   await form.getByRole('button', { name: 'حفظ', exact: true }).click();
   await expect(page).toHaveURL(/\/customers$/, { timeout: 20_000 });
@@ -56,7 +65,12 @@ test('the customer page: add with preferences, an order filled with them, cleare
   await page.goto(`/orders/new?from=customers&customerId=${added.id}`);
   const order = page.getByRole('region', { name: 'إنشاء طلب جديد' });
   await expect(order.getByText(`تم تعبئة تفضيلات ${NEW.name}`)).toBeVisible({ timeout: 15_000 });
+  // phase 4: the line's small thobe, drawn with them; its neck mark counts one, the cut is named under it.
+  await expect(order.locator('[data-style-figure-picker] [data-collar="classic"]').first()).toBeAttached();
+  await expect(order.locator('[data-style-caption]').first()).toContainText('سعودي');
+  await order.getByRole('button', { name: /^تفضيلات الرقبة، 1/ }).first().click();
   await expect(order.getByRole('button', { name: 'قلاب', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await order.getByRole('button', { name: 'عرض كل الخيارات' }).first().click();
   await expect(order.getByRole('button', { name: 'سعودي', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
   // The edit page shows them folded; «مسح التفضيلات» and a save take them away.

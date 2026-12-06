@@ -18,10 +18,14 @@ test('the warehouse keeper: the stock and suppliers reports, nothing else', asyn
   await expect(page.locator('#tab-btn-inventory')).toHaveClass(/bg-brand/);
 });
 
-test('the owner: every reports tab, and the tax tab says when the next return is due', async ({ page }) => {
+test("the owner: every reports tab, the period's readings, and the tax tab says when the next return is due", async ({ page }) => {
   await signIn(page, 'owner');
   await page.goto('/reports');
   await expect(page.locator('#tab-btn-general')).toBeVisible({ timeout: 20_000 });
+  // Phase 5d: the headline numbers are the database's (report_money_readings).
+  await expect(page.getByRole('heading', { name: 'قراءات الفترة' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('#period-net-sales')).toBeVisible();
+  await expect(page.locator('#period-on-time')).toBeVisible();
   await page.locator('#tab-btn-vat').click();
   await expect(page.getByTestId('vat-return-due')).toContainText('الإقرار القادم');
 });
@@ -77,4 +81,17 @@ test('the owner\'s orders page has no desk', async ({ page }) => {
   await page.goto('/orders');
   await expect(page.getByRole('heading', { level: 2, name: 'الطلبات' }).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByTestId('orders-desk')).toHaveCount(0);
+});
+
+// seen-reports-by-role-study.md, phase 4: the tailor starts on «شغلي».
+test('the tailor lands on «شغلي»: by stage, what is due, their own commission', async ({ page }) => {
+  await signIn(page, 'tailor');
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/my-work/, { timeout: 20_000 });
+  await expect(page.getByTestId('my-work')).toBeVisible();
+  await expect(page.getByTestId('my-by-stage')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('my-due-soon')).toBeVisible();
+  await expect(page.locator('#my-commission')).toBeVisible();
+  const nav = page.getByRole('navigation').first();
+  await expect(nav.getByRole('link', { name: 'شغلي' })).toBeVisible();
 });

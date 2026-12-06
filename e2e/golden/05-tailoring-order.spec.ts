@@ -45,6 +45,8 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   await form.getByRole('button', { name: 'اختر عميل...' }).click();
   await page.getByRole('option', { name: CUSTOMER.name }).click();
   await expect(form.getByText(`تم تعبئة تفضيلات ${CUSTOMER.name}`)).toBeVisible();
+  // The line's options show on its small thobe (seen-thobe-tap-style-prefs-task.md); the whole list is one press away.
+  await form.getByRole('button', { name: 'عرض كل الخيارات' }).first().click();
   await expect(form.getByRole('button', { name: 'قاسي' })).toHaveAttribute('aria-pressed', 'true');
   await expect(form.getByRole('button', { name: 'سعودي' })).toHaveAttribute('aria-pressed', 'true');
 

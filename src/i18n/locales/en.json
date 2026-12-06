@@ -2325,6 +2325,20 @@
       "sleeve": "Sleeve and shoulder",
       "closure": "Jabzor and closure",
       "cutting": "Cut"
+    },
+    "style_tap": {
+      "hint": "Press any part of the thobe to choose its options",
+      "part_title": "{{part}} options",
+      "clear_part": "Clear the {{part}} options",
+      "done": "Done",
+      "close": "Close",
+      "show_all": "Show all options",
+      "show_figure": "Show on the thobe",
+      "all": "All",
+      "parts_label": "Parts of the thobe",
+      "empty_title": "Press any part of the thobe",
+      "empty_body": "That part's options show here: the neck, the pocket, the sleeve, the placket, or the cut.",
+      "mark_count": "{{count}} chosen"
     }
   },
   "onboarding": {
@@ -2835,7 +2849,22 @@
     "new_order_subtitle": "Customer, measurements, items and payment",
     "back_to_orders": "Back to orders",
     "back_to_pos": "Back to the till",
-    "back_to_customers": "Back to customers"
+    "back_to_customers": "Back to customers",
+    "alterations": {
+      "title": "Back for alteration",
+      "record": "Back for alteration",
+      "reason": "What needs altering?",
+      "reason_hint": "e.g. the sleeve is long, the collar tight",
+      "save": "Record the alteration",
+      "saved": "The alteration is recorded on the order",
+      "counts_on": "Counts against the tailor: {{name}}",
+      "no_tailor": "The order has no tailor",
+      "by": "Recorded by {{name}}",
+      "open": "Waiting",
+      "done": "Altered",
+      "finish": "Mark altered",
+      "finished": "Done, the alteration is closed"
+    }
   },
   "permissions": {
     "access_denied_desc": "Not specified",
@@ -3007,6 +3036,10 @@
         "orders_view_details": {
           "description": "Allow viewing measurements and technical details.",
           "name": "View Order Details"
+        },
+        "orders_my_work": {
+          "name": "«My work» page",
+          "description": "Their orders by stage, what is due today and tomorrow, late orders, what they finished, alterations sent back to them, and their own commission. The tailor's by default; give it to whoever cuts."
         }
       },
       "reports": {
@@ -4086,7 +4119,27 @@
     "z_report_error": "Something went wrong while generating the combined financial report",
     "vat_input_estimate_note": "An estimate: it assumes every purchase includes VAT at the shop's rate. Check supplier invoices before filing.",
     "vat_return_next": "Next return: Q{{quarter}} {{year}}, due by {{date}} ({{count}} days left).",
-    "vat_return_basis": "Quarterly for a business with annual supplies up to SAR 40 million. Above that the return is monthly, due by the last day of the following month."
+    "vat_return_basis": "Quarterly for a business with annual supplies up to SAR 40 million. Above that the return is monthly, due by the last day of the following month.",
+    "period": {
+      "title": "This period",
+      "net_sales": "Net sales",
+      "before_tax": "Before tax:",
+      "collected": "Money in",
+      "orders": "Orders",
+      "avg_order": "Average order:",
+      "receivables": "Owed by customers",
+      "over_60": "Over 60 days:",
+      "on_time": "On time",
+      "on_time_of": "{{on}} of {{n}} delivered orders on time",
+      "turnaround": "Turnaround",
+      "discounts": "Discounts",
+      "manual": "Manual:",
+      "offers": "Offers:",
+      "returning": "Returning customers",
+      "returning_of": "of {{n}} customers in the period",
+      "filters_note": "These numbers are for the whole period and branch. The employee, payment and search filters apply to the lists below.",
+      "load_failed": "The period's numbers could not load. Refresh the page."
+    }
   },
   "saas": {
     "account_health_score": "Account Health (Health Score)",
@@ -6036,7 +6089,10 @@
     "pin_required_for_tailor": "A tailor with no email needs a 4-digit quick PIN.",
     "email_optional_tailor_label": "Email (optional for a tailor)",
     "password_optional_tailor_label": "Password (optional for a tailor)",
-    "tailor_pin_hint": "A tailor signs in with a PIN on the shop's device, so email and password are optional."
+    "tailor_pin_hint": "A tailor signs in with a PIN on the shop's device, so email and password are optional.",
+    "can_cut": "Cuts cloth",
+    "can_cut_hint": "Their «My work» page gets «To cut»: the orders at cutting and their cloth",
+    "can_cut_saved": "Saved"
   },
   "subscription": {
     "account_email_label": "Account Email:",
@@ -6949,5 +7005,35 @@
     "nothing_ready_today": "No ready order is due today",
     "collect": "To collect on hand-over",
     "nothing_to_collect": "Every ready order is paid"
+  },
+  "my_work": {
+    "title": "My work",
+    "subtitle": "Your orders, what is due today and tomorrow, what you finished",
+    "by_stage": "My orders by stage",
+    "stage_line": "{{pieces}} pieces, {{orders}} orders",
+    "nothing_open": "You have no open order",
+    "due_soon": "Due today and tomorrow",
+    "nothing_due": "Nothing due today or tomorrow",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "late": "My late orders",
+    "nothing_late": "Nothing late",
+    "done": "What I finished",
+    "done_today": "Today",
+    "done_week": "Last 7 days",
+    "done_month": "This month",
+    "pieces": "{{count}} pieces",
+    "alterations": "Back to me for alteration",
+    "no_alterations": "Nothing came back to you",
+    "commission": "My commission this month",
+    "commission_pieces": "for {{count}} pieces",
+    "cutting": "To cut",
+    "nothing_to_cut": "No order is at cutting",
+    "cut_today": "Cut today: {{count}} pieces",
+    "fabric_short": "Cloth short",
+    "meters": "{{count}} m",
+    "open_orders": "Open the orders",
+    "load_failed": "Your work could not load; refresh the page in a moment",
+    "loading": "Loading…"
   }
 }

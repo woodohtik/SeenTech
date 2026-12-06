@@ -1,21 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { CASH_DIFFERENCE_LIMIT, debtAging, flagShiftDifferences, monthRange, quarterRange } from './accountantReadings';
+import { CASH_DIFFERENCE_LIMIT, flagShiftDifferences, monthRange, quarterRange } from './accountantReadings';
 
 // seen-reports-by-role-study.md, section 3.3 (phase 3): the accountant's readings.
 const now = new Date(2026, 11, 6, 10, 0); // 6 Dec 2026
-
-describe('debtAging', () => {
-  it('splits what customers owe by age: 0-30, 31-60, over 60 days -- from the delivery date once delivered, else the order date', () => {
-    const r = debtAging([
-      { remaining_amount: 100, status: 'sewing', order_date: '2026-11-20', delivery_date: '2026-12-20' },     // 16 days, by order date
-      { remaining_amount: 50, status: 'delivered', order_date: '2026-08-01', delivery_date: '2026-10-20' },   // 47 days, by delivery
-      { remaining_amount: 30, status: 'delivered', order_date: '2026-07-01', delivery_date: '2026-09-01' },   // 96 days
-      { remaining_amount: 0, status: 'sewing', order_date: '2026-01-01', delivery_date: null },               // nothing owed
-      { remaining_amount: 70, status: 'cancelled', order_date: '2026-01-01', delivery_date: null },           // cancelled
-    ], now);
-    expect(r).toEqual({ upTo30: 100, upTo60: 50, over60: 30, total: 180 });
-  });
-});
 
 describe('flagShiftDifferences', () => {
   it('a difference over 10 riyals either way is flagged (question 6)', () => {

@@ -2,8 +2,7 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarCheck, Wallet } from 'lucide-react';
 import { useVerticalConfig } from '../../hooks/useVerticalConfig';
-import { collectOnDelivery, readyDueToday, readyNotCollected, READY_NOT_COLLECTED_DAYS } from '../../utils/homeReadings';
-import { useOpenOrders } from './useHomeData';
+import { fromReadings, useOpenOrderReadings } from './openOrderReadings';
 import { HomeEmpty } from './cards/HomeSection';
 import { ReadyOrdersList } from './cards/ReadyNotCollectedCard';
 import { TodayAppointmentsCard } from './cards/TodayAppointmentsCard';
@@ -18,15 +17,9 @@ import { TodayAppointmentsCard } from './cards/TodayAppointmentsCard';
 export function OrdersDesk({ tenantId }: { tenantId: string }) {
   const { t } = useTranslation();
   const { workflowStages } = useVerticalConfig();
-  const open = useOpenOrders(tenantId);
-  const r = useMemo(() => {
-    const orders = open.data?.orders ?? [];
-    return {
-      today: readyDueToday(orders, workflowStages),
-      collect: collectOnDelivery(orders, workflowStages),
-      waiting: readyNotCollected(orders, workflowStages, open.data?.readySince ?? new Map()),
-    };
-  }, [open.data, workflowStages]);
+  // Counted in the database (seen-reports-by-role-study.md, phase 5a).
+  const open = useOpenOrderReadings(tenantId);
+  const r = useMemo(() => (open.data ? fromReadings(open.data.raw, open.data.orders, workflowStages) : null), [open.data, workflowStages]);
 
   return (
     <details open className="group rounded-3xl border border-border bg-surface-muted/20" data-testid="orders-desk">
@@ -35,13 +28,13 @@ export function OrdersDesk({ tenantId }: { tenantId: string }) {
         <div className="grid grid-cols-1 main-640:grid-cols-2 main-1024:grid-cols-4 gap-4">
           <TodayAppointmentsCard tenantId={tenantId} />
         </div>
-        {open.isError ? <HomeEmpty>{t('home.load_failed')}</HomeEmpty> : open.isLoading ? <HomeEmpty>{t('home.loading')}</HomeEmpty> : (
+        {open.isError ? <HomeEmpty>{t('home.load_failed')}</HomeEmpty> : !r ? <HomeEmpty>{t('home.loading')}</HomeEmpty> : (
           <div className="grid grid-cols-1 main-1024:grid-cols-3 gap-4">
-            <ReadyOrdersList list={r.today} testId="desk-ready-today" title={t('orders_desk.ready_today')} empty={t('orders_desk.nothing_ready_today')}
+            <ReadyOrdersList list={r.readyToday} testId="desk-ready-today" title={t('orders_desk.ready_today')} empty={t('orders_desk.nothing_ready_today')}
               icon={<CalendarCheck size={18} className="text-success" aria-hidden="true" />} />
             <ReadyOrdersList list={r.collect} testId="desk-collect" title={t('orders_desk.collect')} empty={t('orders_desk.nothing_to_collect')}
               icon={<Wallet size={18} className="text-brand" aria-hidden="true" />} />
-            <ReadyOrdersList list={r.waiting} testId="desk-ready-waiting" title={t('home.ready_not_collected', { days: READY_NOT_COLLECTED_DAYS })} empty={t('home.nothing_waiting')} />
+            <ReadyOrdersList list={r.waiting} testId="desk-ready-waiting" title={t('home.ready_not_collected', { days: r.waiting.days })} empty={t('home.nothing_waiting')} />
           </div>
         )}
       </div>

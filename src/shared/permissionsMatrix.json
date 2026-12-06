@@ -37,6 +37,7 @@
     "reports.tax",
     "reports.export",
     "reports.inventory",
+    "orders.my_work",
     "settings.edit",
     "settings.manage",
     "settings.billing",
@@ -91,6 +92,7 @@
       "reports.tax",
       "reports.export",
       "reports.inventory",
+      "orders.my_work",
       "settings.edit",
       "settings.manage",
       "settings.billing",
@@ -298,6 +300,7 @@
       "customers.view",
       "orders.view_details",
       "orders.update_status",
+      "orders.my_work",
       "customers.view_measurements"
     ]
   }

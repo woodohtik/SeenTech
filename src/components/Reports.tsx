@@ -833,8 +833,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
             // amounts used to be cut ("truncate") inside a fixed four-column row.
             <ReportsGeneralTab
               t={t}
-              financialStats={financialStats}
-              filteredOrders={filteredOrders}
+              dateRange={dateRange} filtered={selectedStaff !== 'all' || paymentStatus !== 'all' || !!searchTerm}
               orderStats={orderStats}
               locale={locale}
             />

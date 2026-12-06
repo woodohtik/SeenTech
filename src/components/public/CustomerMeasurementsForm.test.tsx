@@ -44,6 +44,7 @@ test('editing a value after a successful save brings the Save button back instea
   expect(screen.queryByText('حفظ المقاسات')).toBeNull();
 
   // Edit a value via VisualMeasurements (a real option button, not a mock).
+  fireEvent.click(screen.getByRole('button', { name: 'تفضيلات الرقبة' })); // the thobe to press (seen-thobe-tap-style-prefs-task.md, phase 5)
   fireEvent.click(screen.getByText('حبة'));
 
   expect(screen.queryByText('تم حفظ مقاساتك بنجاح.')).toBeNull();
@@ -67,7 +68,8 @@ test('switching the language keeps what the customer chose, with no second reque
   try {
     render(<CustomerMeasurementsForm token="lang-token" />);
     await screen.findByText('حفظ المقاسات');
-    fireEvent.click(screen.getByText('حبة'));
+    fireEvent.click(screen.getByRole('button', { name: 'تفضيلات الرقبة' })); // the thobe to press (seen-thobe-tap-style-prefs-task.md, phase 5)
+  fireEvent.click(screen.getByText('حبة'));
     expect(screen.getByRole('button', { name: 'حبة' }).getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'English' }));
     await waitFor(() => expect(screen.queryByText('حفظ المقاسات')).toBeNull());
