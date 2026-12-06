@@ -212,11 +212,12 @@ footer a{color:#fff}
 // Verbatim from seen-blog-reference/01_المدونة_من_الخارج.html lines 189-193
 // (identical header markup in 02_المقالة_من_الداخل.html lines 190-194,
 // aria-current="page" sits on "المدونة" unconditionally in both).
-export function renderSiteHeader(): string {
+/** `current` marks the blog link as the open page; the site's own pages (scripts/site) pass 'site'. */
+export function renderSiteHeader(current: 'blog' | 'site' = 'blog'): string {
   const siteUrl = getSiteUrl();
   return `<header class="top"><div class="wrap">
   <a class="logo" href="${siteUrl}/" aria-label="سين"><img src="${HEADER_LOGO_DATA_URI}" alt="سين" width="79" height="34"></a>
-  <nav class="nav" aria-label="الرئيسية"><a href="${siteUrl}/">الرئيسية</a><a href="${siteUrl}/blog/" aria-current="page">المدونة</a></nav>
+  <nav class="nav" aria-label="الرئيسية"><a href="${siteUrl}/">الرئيسية</a><a href="${siteUrl}/blog/"${current === 'blog' ? ' aria-current="page"' : ''}>المدونة</a></nav>
   <a class="btn btn-cta btn-sm" href="${blogConfig.ctaUrl}" data-track="cta_header">${blogConfig.ctaLabel}</a>
 </div></header>`;
 }

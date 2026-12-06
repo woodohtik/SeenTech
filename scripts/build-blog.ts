@@ -13,6 +13,7 @@ import { buildAnalyticsInitScript } from './blog/analytics';
 import { isProductionBuild } from './blog/templates/shared';
 import { CATEGORIES } from './blog/categories';
 import { SITE_ORIGIN } from './blog/siteOrigin';
+import { SITE_PAGES } from './site/clusterLinks';
 
 // This project is "type": "module" -- __dirname doesn't exist under ESM
 // (same class of bug as the entry-point check below: a CommonJS global
@@ -76,6 +77,8 @@ export async function buildBlog(contentDir: string, outDir: string): Promise<voi
   const urls: SitemapUrl[] = [
     // The home page (the app's own pages -- login, dashboard -- stay out).
     { url: `${SITE_ORIGIN}/`, lastmod: latestPublishDate(articles) },
+    // The six static pages (scripts/build-site-pages.ts, seen-seo-home-landing-pages-task.md).
+    ...Object.values(SITE_PAGES).filter(p => p.kind !== 'home').map(p => ({ url: `${SITE_ORIGIN}${p.path}` })),
     { url: `${SITE_ORIGIN}/blog/`, lastmod: latestPublishDate(articles) },
     ...articles.map(a => ({ url: a.canonicalUrl, lastmod: a.frontmatter.publishDate })),
     // A category with no articles yet renders a "coming soon" page --

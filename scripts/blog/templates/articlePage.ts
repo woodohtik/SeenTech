@@ -59,7 +59,7 @@ function buildSummarizeLinks(canonicalUrl: string): string {
 <a href="https://www.perplexity.ai/search?q=${query}" target="_blank" rel="noopener" data-track="summ_perplexity">Perplexity</a></div>`;
 }
 
-function renderRelatedCard(article: LoadedArticle): string {
+export function renderRelatedCard(article: LoadedArticle): string {
   const category = getCategory(article.frontmatter.cluster);
   const icon = category?.icon ?? '';
   const label = category?.label ?? '';

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "vite build && tsx scripts/build-blog.ts && tsx scripts/build-server.ts",
+    "build": "vite build && tsx scripts/build-blog.ts && tsx scripts/build-site-pages.ts && tsx scripts/build-server.ts",
     "build:customer": "vite build --config vite.customer.config.ts && node -e \"require('fs').renameSync('dist-customer/index.customer.html','dist-customer/index.html')\"",
     "start": "node server-build/server.cjs",
     "preview": "vite preview",
