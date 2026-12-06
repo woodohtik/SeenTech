@@ -7087,5 +7087,41 @@
     "open_orders": "Open the orders",
     "load_failed": "Your work could not load; refresh the page in a moment",
     "loading": "Loading…"
+  },
+  "leads_inbox": {
+    "title": "Incoming requests",
+    "new_count": "New: {{count}}",
+    "loading": "Loading requests…",
+    "error": "Could not load the requests",
+    "empty": "No requests yet",
+    "status_label": "Request status",
+    "status": {
+      "new": "New",
+      "contacted": "Contacted",
+      "closed": "Closed"
+    },
+    "source": {
+      "landing_demo": "Demo requests",
+      "waitlist_womens": "Waiting list: women's workshops",
+      "waitlist_curtains": "Waiting list: curtains and upholstery",
+      "landing": "Older requests"
+    },
+    "interest": {
+      "abayas": "Abayas",
+      "dresses": "Dresses",
+      "evening_wear": "Evening wear",
+      "alterations": "Alterations",
+      "other": "Other",
+      "curtains": "Curtains",
+      "upholstery": "Upholstery",
+      "both": "Curtains and upholstery"
+    },
+    "activity": {
+      "mens": "Men's tailoring",
+      "womens": "Women's tailoring",
+      "curtains": "Sofa and curtains",
+      "fabric": "Fabric store",
+      "specialty": "Specialty clothing"
+    }
   }
 }

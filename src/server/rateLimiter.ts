@@ -49,6 +49,15 @@ const ratelimit = redis
   : null;
 
 /**
+ * POST /api/leads (seen-trust-compliance-task.md, phase 5 item 2): 5 sign-ups
+ * an hour from one address. Null without Upstash -- the route then leans on
+ * its hidden field and on updating the same phone's row.
+ */
+export const leadsRateLimit = redis
+  ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(5, '3600 s'), prefix: 'seen-leads-rl' })
+  : null;
+
+/**
  * Global per-IP rate limiter, fail-open by explicit product decision
  * (seen-rate-limiting-redis-task.md #5): this is defense-in-depth, not core
  * functionality -- a transient Upstash outage must never take the whole

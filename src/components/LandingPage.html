@@ -163,6 +163,7 @@ header{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);backdro
 .field .err{color:#d33;font-size:.8rem;margin-top:5px;display:none}
 .field.invalid .err{display:block}.field.invalid input,.field.invalid select{border-color:#d33}
 .form .btn-cta{width:100%}.form-note{font-size:.82rem;color:var(--gray);text-align:center;margin-top:12px}
+.lead-trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.lead-error{color:#b42318;font-size:.9rem;margin:0 0 10px;text-align:center}
 .success{display:none;text-align:center;padding:30px 10px}.success.show{display:block}
 .success .ok{width:64px;height:64px;border-radius:50%;background:var(--sky-soft);color:var(--cta);display:grid;place-items:center;font-size:2rem;margin:0 auto 14px}
 
@@ -828,8 +829,8 @@ footer{background:#08202f;color:#9fc2da;padding:46px 0 30px}
       </p>
     </div>
     <div>
-      <form class="form" id="leadForm" novalidate data-endpoint="REPLACE_WITH_API_ENDPOINT">
-        <div id="formFields">
+      <form class="form" id="leadForm" novalidate data-lead-kind="landing_demo">
+        <div id="formFields" data-lead-fields>
           <div class="field">
             <label for="name">
               <span class="lang-ar">الاسم</span>
@@ -876,16 +877,21 @@ footer{background:#08202f;color:#9fc2da;padding:46px 0 30px}
               <span class="lang-en">Please choose activity type</span>
             </span>
           </div>
-          <a href="/login?view=register" target="_parent" style="display: block; text-align: center; text-decoration: none;" class="btn btn-cta">
-            <span class="lang-ar">ابدأ الآن مجاناً</span>
-            <span class="lang-en">Get Started Free</span>
-          </a>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="lead-trap">
+          <p class="lead-error" data-lead-error hidden role="alert">
+            <span class="lang-ar">ما وصلنا طلبك. تأكد من الاتصال وجرّب مرة ثانية، وبياناتك باقية في الحقول.</span>
+            <span class="lang-en">Your request did not reach us. Check your connection and try again; your details are still here.</span>
+          </p>
+          <button type="submit" class="btn btn-cta">
+            <span data-lead-label><span class="lang-ar">احجز العرض</span><span class="lang-en">Book the demo</span></span>
+            <span data-lead-busy hidden><span class="lang-ar">جارٍ الإرسال…</span><span class="lang-en">Sending…</span></span>
+          </button>
           <p class="form-note">
-            <span class="lang-ar">نتواصل معك خلال يوم عمل · بياناتك لا تُشارك</span>
-            <span class="lang-en">We will contact you within 1 business day · Your data is safe</span>
+            <span class="lang-ar">بإرسال النموذج توافق أن نتواصل معك على جوالك بخصوص طلبك. <a href="/privacy" target="_parent">سياسة الخصوصية</a></span>
+            <span class="lang-en">By sending this form you agree that we contact you on your mobile about your request. <a href="/privacy" target="_parent">Privacy policy</a></span>
           </p>
         </div>
-        <div class="success" id="success">
+        <div class="success" id="success" data-lead-success>
           <div class="ok"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
           <h3 class="lang-ar">تم استلام طلبك ✦</h3>
           <h3 class="lang-en">Request Received ✦</h3>
@@ -1009,5 +1015,6 @@ footer{background:#08202f;color:#9fc2da;padding:46px 0 30px}
      though nothing failed loudly -- moved to a same-origin external file so
      'self' actually covers it. -->
 <script src="assets/landing-behaviors.js"></script>
+<script src="assets/lead-form.js"></script>
 </body>
 </html>

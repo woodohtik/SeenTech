@@ -7178,5 +7178,41 @@
     "open_orders": "فتح الطلبات",
     "load_failed": "تعذّر تحميل شغلك، حدّث الصفحة بعد شوي",
     "loading": "جاري التحميل…"
+  },
+  "leads_inbox": {
+    "title": "الطلبات الواردة",
+    "new_count": "جديد: {{count}}",
+    "loading": "نجيب الطلبات…",
+    "error": "ما قدرنا نجيب الطلبات",
+    "empty": "ما فيه طلبات للحين",
+    "status_label": "حالة الطلب",
+    "status": {
+      "new": "جديد",
+      "contacted": "تم التواصل",
+      "closed": "مغلق"
+    },
+    "source": {
+      "landing_demo": "طلبات العروض",
+      "waitlist_womens": "انتظار: المشاغل النسائية",
+      "waitlist_curtains": "انتظار: الستائر والتنجيد",
+      "landing": "طلبات قديمة"
+    },
+    "interest": {
+      "abayas": "عبايات",
+      "dresses": "فساتين",
+      "evening_wear": "سهرة",
+      "alterations": "تعديلات",
+      "other": "غير ذلك",
+      "curtains": "ستائر",
+      "upholstery": "تنجيد",
+      "both": "ستائر وتنجيد"
+    },
+    "activity": {
+      "mens": "خياطة رجالية",
+      "womens": "خياطة نسائية",
+      "curtains": "كنب وستائر",
+      "fabric": "محل أقمشة",
+      "specialty": "ملابس متخصصة"
+    }
   }
 }

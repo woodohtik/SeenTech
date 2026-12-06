@@ -20,6 +20,7 @@ import { registerZatcaRoutes } from "./src/server/routes/zatca.ts";
 import { registerStaffPushSubscribeRoutes, registerStaffCreateRoutes, registerStaffPinRoutes } from "./src/server/routes/staff.ts";
 import { registerOrderStatusNotifyRoutes, registerOrderNewNotifyRoutes } from "./src/server/routes/orders.ts";
 import { registerPublicInvoiceRoutes, registerPublicRoutes } from "./src/server/routes/public.ts";
+import { registerLeadRoutes } from "./src/server/routes/leads.ts";
 import { registerAuthRoutes } from "./src/server/routes/auth.ts";
 
 // { path: [...] }, not bare dotenv.config() -- this repo has no .env file,
@@ -211,12 +212,11 @@ app.use('/api/public', (req, res, next) => {
    ================================================================ */
 
 registerPrintRelay(app);
-
 registerPublicInvoiceRoutes(app);
-
 registerAuthRoutes(app);
 
 registerPublicRoutes(app);
+registerLeadRoutes(app); // POST /api/leads (seen-seo-home-landing-pages-task.md, phase 4)
 
 registerOrderStatusNotifyRoutes(app);
 

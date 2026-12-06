@@ -19,6 +19,7 @@ import {
   Tag
 } from 'lucide-react';
 import { PriceDisplay } from './PriceDisplay';
+import LeadsInbox from './superadmin/LeadsInbox';
 import { IconInput } from './ui/IconInput';
 import { 
   fetchSubscriptionRequests, 
@@ -127,8 +128,6 @@ export default function SubscriptionRequestsAdminManager() {
           <span>{toastMessage}</span>
         </div>
       )}
-
-      {/* Header Metrics Panel */}
       <div className="grid grid-cols-1 main-640:grid-cols-3 gap-4">
         <div className="bg-surface p-6 rounded-3xl border border-border shadow-sm flex items-center justify-between">
           <div>
@@ -529,6 +528,7 @@ export default function SubscriptionRequestsAdminManager() {
           </div>
         </div>
       )}
+      <LeadsInbox />
     </div>
   );
 }

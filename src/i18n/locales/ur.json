@@ -7087,5 +7087,41 @@
     "open_orders": "آرڈر کھولیں",
     "load_failed": "آپ کا کام لوڈ نہیں ہو سکا؛ تھوڑی دیر بعد ریفریش کریں",
     "loading": "لوڈ ہو رہا ہے…"
+  },
+  "leads_inbox": {
+    "title": "موصولہ درخواستیں",
+    "new_count": "نئی: {{count}}",
+    "loading": "درخواستیں لائی جا رہی ہیں…",
+    "error": "درخواستیں نہیں لائی جا سکیں",
+    "empty": "ابھی کوئی درخواست نہیں",
+    "status_label": "درخواست کی حالت",
+    "status": {
+      "new": "نئی",
+      "contacted": "رابطہ ہو گیا",
+      "closed": "بند"
+    },
+    "source": {
+      "landing_demo": "ڈیمو کی درخواستیں",
+      "waitlist_womens": "انتظار: خواتین کی ورکشاپس",
+      "waitlist_curtains": "انتظار: پردے اور اپہولسٹری",
+      "landing": "پرانی درخواستیں"
+    },
+    "interest": {
+      "abayas": "عبایا",
+      "dresses": "لباس",
+      "evening_wear": "شام کے لباس",
+      "alterations": "تبدیلیاں",
+      "other": "دیگر",
+      "curtains": "پردے",
+      "upholstery": "اپہولسٹری",
+      "both": "پردے اور اپہولسٹری"
+    },
+    "activity": {
+      "mens": "مردانہ سلائی",
+      "womens": "زنانہ سلائی",
+      "curtains": "صوفے اور پردے",
+      "fabric": "کپڑے کی دکان",
+      "specialty": "مخصوص لباس"
+    }
   }
 }
