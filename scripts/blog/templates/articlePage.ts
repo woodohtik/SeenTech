@@ -1,4 +1,5 @@
 import { getCategory } from '../categories';
+import { clusterBoxHtml } from '../../site/clusterLinks';
 import type { LoadedArticle } from '../frontmatter';
 import type { ParsedArticle } from '../parseArticleSections';
 import { buildArticleJsonLd, buildFaqJsonLd } from '../jsonLd';
@@ -188,6 +189,7 @@ ${renderSiteHeader()}
   <article class="prose">
     ${leadingBox}
     ${summaryBox}
+    ${clusterBoxHtml(article.frontmatter.cluster)}
     ${sectionsHtml}
     ${whereSeenFitsBox}
     ${aboutBox}

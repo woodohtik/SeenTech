@@ -56,6 +56,14 @@ describe('ignore-build.sh', () => {
     const r = repo(); r.commit(['content/blog/post.md'], 'feat(blog): add مقال [blog-pending]');
     expect(r.run({ VERCEL_GIT_COMMIT_REF: 'main', VERCEL_GIT_PREVIOUS_SHA: r.base })).toMatchObject({ code: 0, out: 'ignore-build: skip (blog pending: 1 files)' });
   });
+  it('a pending page text (content/pages) is treated like a blog post: skips', () => {
+    const r = repo(); r.commit(['content/pages/mens.md', 'content/blog/post.md'], 'docs(pages): longer text [blog-pending]');
+    expect(r.run({ VERCEL_GIT_COMMIT_REF: 'main', VERCEL_GIT_PREVIOUS_SHA: r.base })).toMatchObject({ code: 0, out: 'ignore-build: skip (blog pending: 2 files)' });
+  });
+  it('a page text without the tag: builds', () => {
+    const r = repo(); r.commit(['content/pages/mens.md'], 'docs(pages): longer text');
+    expect(r.run({ VERCEL_GIT_COMMIT_REF: 'main', VERCEL_GIT_PREVIOUS_SHA: r.base }).code).toBe(1);
+  });
   it('a blog post without the tag (the sweep): builds', () => {
     const r = repo(); r.commit(['content/blog/post.md'], 'chore(blog): rebuild');
     expect(r.run({ VERCEL_GIT_COMMIT_REF: 'main', VERCEL_GIT_PREVIOUS_SHA: r.base }).code).toBe(1);
