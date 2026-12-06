@@ -1,0 +1,38 @@
+// @vitest-environment jsdom
+import React from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const opened: Array<{ phone?: string | null; message: string; kind: string }> = [];
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (k: string, o?: Record<string, unknown>) => (o ? `${k}:${JSON.stringify(o)}` : k), i18n: { language: 'ar' } }),
+}));
+vi.mock('../../PriceDisplay', () => ({ PriceDisplay: ({ amount }: { amount: number }) => <span>{`SAR ${amount}`}</span> }));
+vi.mock('../../../utils/whatsapp', () => ({ openWhatsApp: (a: { phone?: string | null; message: string; kind: string }) => { opened.push(a); return true; } }));
+import { WeeklySummaryCard } from './WeeklySummaryCard';
+
+afterEach(() => { cleanup(); opened.length = 0; });
+
+const week = {
+  from: '2026-11-28', to: '2026-12-04', orders: 12, net: 4600, delivered: 10, onTime: 8, onTimePct: 80, late: 2,
+  bestTailor: { name: 'Tailor A', orders: 7 }, cashFlagged: 1, cashTotal: -15,
+};
+
+// seen-reports-by-role-study.md, phase 6b: «ملخص الأسبوع» for the owner.
+describe('«ملخص الأسبوع»', () => {
+  it("shows the week's readings", () => {
+    render(<WeeklySummaryCard week={week} />);
+    const card = screen.getByTestId('home-weekly');
+    for (const part of ['SAR 4600', '80%', 'Tailor A', 'SAR -15']) expect(card.textContent).toContain(part);
+  });
+
+  it('«أرسله بالواتساب» opens WhatsApp with the text, to no one chosen in advance', () => {
+    render(<WeeklySummaryCard week={week} />);
+    fireEvent.click(screen.getByRole('button', { name: /home.weekly.send/ }));
+    expect(opened).toHaveLength(1);
+    expect(opened[0].kind).toBe('internal');
+    expect(opened[0].phone).toBeUndefined();
+    expect(opened[0].message).toContain('4,600.00 home.weekly.sar');
+    expect(opened[0].message).toContain('Tailor A');
+  });
+});

@@ -7107,6 +7107,26 @@
       "returns": "مرتجعات اليوم ({{count}})",
       "alteration": "الطلب {{number}} رجع للتعديل عند {{name}}",
       "load_failed": "ما قدرنا نجيب «يحتاج انتباهك». حدّث الصفحة."
+    },
+    "weekly": {
+      "title": "ملخص الأسبوع",
+      "title_for": "ملخص الأسبوع من {{from}} إلى {{to}}",
+      "range": "من السبت {{from}} إلى الجمعة {{to}}",
+      "send": "أرسله بالواتساب",
+      "sar": "ريال",
+      "net_sales": "صافي المبيعات",
+      "sales": "صافي المبيعات: {{amount}} ({{count}} طلب)",
+      "on_time_label": "الالتزام بالموعد",
+      "on_time": "الالتزام بالموعد: {{pct}}% ({{on}} من {{n}})",
+      "no_deliveries": "الالتزام بالموعد: ما انسلّم شي",
+      "late_label": "انسلّم متأخر",
+      "late": "انسلّم متأخر: {{count}}",
+      "best_tailor_label": "أفضل خياط",
+      "tailor_orders": "{{name}} ({{count}} طلب جاهز)",
+      "best_tailor": "أفضل خياط: {{name}} ({{count}} طلب جاهز)",
+      "no_tailor": "أفضل خياط: ما فيه",
+      "cash_label": "فروقات الكاش ({{count}} فوق الحد)",
+      "cash": "فروقات الكاش: {{amount}} ({{count}} فوق الحد)"
     }
   },
   "my_shift": {

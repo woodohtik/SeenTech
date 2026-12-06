@@ -50,8 +50,9 @@ export function toMoney(raw: RawMoneyReadings): PeriodMoney {
 }
 
 /** The money readings over Riyadh days [from, to]. */
-export async function loadMoneyReadings(from: string, to: string): Promise<RawMoneyReadings> {
-  const { data, error } = await supabase.rpc('report_money_readings' as never, { p_from: from, p_to: to } as never);
+export async function loadMoneyReadings(from: string, to: string, branchId?: string | null): Promise<RawMoneyReadings> {
+  const args = branchId ? { p_from: from, p_to: to, p_branch_id: branchId } : { p_from: from, p_to: to };
+  const { data, error } = await supabase.rpc('report_money_readings' as never, args as never);
   if (error) throw error;
   return data as unknown as RawMoneyReadings;
 }

@@ -7016,6 +7016,26 @@
       "returns": "Today's returns ({{count}})",
       "alteration": "Order {{number}} sent back for alteration to {{name}}",
       "load_failed": "Could not load what needs your attention. Refresh the page."
+    },
+    "weekly": {
+      "title": "This week's summary",
+      "title_for": "Weekly summary, {{from}} to {{to}}",
+      "range": "Saturday {{from}} to Friday {{to}}",
+      "send": "Send on WhatsApp",
+      "sar": "SAR",
+      "net_sales": "Net sales",
+      "sales": "Net sales: {{amount}} ({{count}} orders)",
+      "on_time_label": "On time",
+      "on_time": "On time: {{pct}}% ({{on}} of {{n}})",
+      "no_deliveries": "On time: nothing delivered",
+      "late_label": "Delivered late",
+      "late": "Delivered late: {{count}}",
+      "best_tailor_label": "Best tailor",
+      "tailor_orders": "{{name}} ({{count}} orders ready)",
+      "best_tailor": "Best tailor: {{name}} ({{count}} orders ready)",
+      "no_tailor": "Best tailor: none",
+      "cash_label": "Cash differences ({{count}} over the limit)",
+      "cash": "Cash differences: {{amount}} ({{count}} over the limit)"
     }
   },
   "my_shift": {
