@@ -27,6 +27,17 @@ interface OpenCase {
   };
 }
 
+interface MoneyCase {
+  name: string; from: string; to: string; now: string;
+  orders: Array<{
+    key: string; number: number; customer: string; at: string; delivery: string; status: string;
+    total: number; tax: number; paid: number; discount?: number; offerDiscount?: number; deliveredAt?: string; test?: boolean;
+  }>;
+  returns: Array<{ order: string; total: number; at: string }>;
+  payments: Array<{ order: string; amount: number; method: string; at: string }>;
+  expected: Record<string, unknown>;
+}
+
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../supabase/tests/report_readings_test.sql');
 const hex = (n: number, width = 12) => n.toString(16).padStart(width, '0');
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
@@ -80,6 +91,47 @@ export function render(): string {
     ];
     for (const [field, want, label] of checks) {
       body.push(`SELECT is(${call} -> ${q(field)}, ${json(want)}, ${q(`${c.name}: ${label}`)});`);
+      tests += 1;
+    }
+    body.push('RESET ROLE;');
+  });
+
+  // Slice 5b: money over a period (report_money_readings).
+  const money = (cases as unknown as { money: MoneyCase[] }).money;
+  money.forEach((c, ci) => {
+    const n = ci + 1;
+    const tenant = `a7000000-0000-4000-8000-${hex(n)}`;
+    const owner = `c7000000-0000-4000-8${hex(n, 3)}-${hex(1)}`;
+    const ownerUid = `d7000000-0000-4000-8${hex(n, 3)}-${hex(1)}`;
+    const customers = [...new Set(c.orders.map((o) => o.customer))];
+    const customer = (k: string) => `e7000000-0000-4000-8${hex(n, 3)}-${hex(customers.indexOf(k) + 1)}`;
+    const id = (k: string) => {
+      const o = c.orders.find((x) => x.key === k);
+      if (!o) throw new Error(`${c.name}: no order ${k}`);
+      return `97000000-0000-4000-8${hex(n, 3)}-${hex(o.number)}`;
+    };
+
+    body.push('', `-- ${c.name}`);
+    body.push('SET LOCAL session_replication_role = replica;');
+    body.push(`INSERT INTO public.tenants (id, name, owner_email, phone, status, is_test, vertical) VALUES (${q(tenant)}, ${q(`Money ${n}`)}, ${q(`mr-${n}@example.invalid`)}, ${q(`05002${hex(n, 5)}`)}, 'active', true, 'mens_tailoring');`);
+    body.push(`INSERT INTO public.staff (id, tenant_id, uid, name, email, role, status) VALUES (${q(owner)}, ${q(tenant)}, ${q(ownerUid)}, 'Owner', ${q(`mr-${n}-o@example.invalid`)}, 'owner', 'active');`);
+    body.push(`INSERT INTO public.customers (id, tenant_id, name, phone) VALUES\n  ${customers.map((k, i) => `(${q(customer(k))}, ${q(tenant)}, ${q(k)}, ${q(`0500${n}${hex(i + 1, 5)}`)})`).join(',\n  ')};`);
+    const orderRows = c.orders.map((o) => `(${q(id(o.key))}, ${q(tenant)}, ${q(customer(o.customer))}, ${q(o.customer)}, ${o.number}, ${q(o.at)}, ${q(`${o.delivery}T00:00:00+00:00`)}, ${o.total}, ${o.paid}, ${o.tax}, ${o.tax > 0 ? 0.15 : 0}, ${o.discount ?? 0}, ${o.offerDiscount ?? 0}, ${q(o.status)}, ${q(o.status)}, 'tailoring', ${o.test ? 'true' : 'false'})`);
+    body.push(`INSERT INTO public.orders (id, tenant_id, customer_id, customer_name, order_number, order_date, delivery_date, total_amount, paid_amount, tax_amount, tax_rate, discount_amount, offer_discount_amount, status, status_key, kind, is_test) VALUES\n  ${orderRows.join(',\n  ')};`);
+    const delivered = c.orders.filter((o) => o.deliveredAt).map((o) => `(${q(tenant)}, ${q(id(o.key))}, 'delivered', ${q(o.deliveredAt!)})`);
+    if (delivered.length) body.push(`INSERT INTO public.order_history (tenant_id, order_id, status, updated_at) VALUES\n  ${delivered.join(',\n  ')};`);
+    if (c.returns.length) {
+      body.push(`INSERT INTO public.sales_returns (tenant_id, invoice_id, return_number, order_id, total_amount, returned_at) VALUES\n  ${c.returns.map((r, i) => `(${q(tenant)}, ${q(`f7000000-0000-4000-8${hex(n, 3)}-${hex(i + 1)}`)}, ${q(`R-${n}-${i + 1}`)}, ${q(id(r.order))}, ${r.total}, ${q(r.at)})`).join(',\n  ')};`);
+    }
+    if (c.payments.length) {
+      body.push(`INSERT INTO public.payments (tenant_id, order_id, amount, method, received_at) VALUES\n  ${c.payments.map((p) => `(${q(tenant)}, ${q(id(p.order))}, ${p.amount}, ${q(p.method)}, ${q(p.at)})`).join(',\n  ')};`);
+    }
+    body.push('SET LOCAL session_replication_role = DEFAULT;');
+    body.push('SET LOCAL ROLE authenticated;');
+    body.push(`SET LOCAL request.jwt.claims = ${q(JSON.stringify({ sub: ownerUid }))};`);
+    const call = `public.report_money_readings(${q(c.from)}::date, ${q(c.to)}::date, NULL, ${q(c.now)}::timestamptz)`;
+    for (const [field, want] of Object.entries(c.expected)) {
+      body.push(`SELECT is(${call} -> ${q(field)}, ${json(want)}, ${q(`${c.name}: ${field}`)});`);
       tests += 1;
     }
     body.push('RESET ROLE;');

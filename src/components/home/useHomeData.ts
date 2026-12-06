@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase/client';
 import { appointmentDayRange } from '../dashboard/UpcomingAppointments';
+import { loadMoneyReadings, riyadhDate, toMoney } from './moneyReadings';
 
 /**
  * The data behind the home pages (seen-reports-by-role-study.md, phase 3).
@@ -26,25 +27,11 @@ export interface TodayMoney {
   collected: Record<string, number>;
 }
 
-export async function loadTodayMoney(tenantId: string, now = new Date()): Promise<TodayMoney> {
-  const { from, to } = appointmentDayRange(now);
-  return loadMoney(tenantId, from, to);
-}
-
-/** Net sales and money in by method over [from, to) -- the day, or the accountant's month. */
-export async function loadMoney(tenantId: string, from: string, to: string): Promise<TodayMoney> {
-  const [orders, returns, payments] = await Promise.all([
-    readAll<any>((a, b) => supabase.from('orders').select('total_amount').eq('tenant_id', tenantId)
-      .neq('status', 'cancelled').gte('order_date', from).lt('order_date', to).order('id').range(a, b)),
-    readAll<any>((a, b) => supabase.from('sales_returns').select('total_amount').eq('tenant_id', tenantId)
-      .gte('returned_at', from).lt('returned_at', to).order('id').range(a, b)),
-    readAll<any>((a, b) => supabase.from('payments').select('amount, method').eq('tenant_id', tenantId)
-      .gte('received_at', from).lt('received_at', to).order('id').range(a, b)),
-  ]);
-  const sum = (xs: any[], f: string) => xs.reduce((s, x) => s + (Number(x[f]) || 0), 0);
-  const collected: Record<string, number> = {};
-  for (const p of payments) collected[p.method || 'unknown'] = (collected[p.method || 'unknown'] || 0) + (Number(p.amount) || 0);
-  return { netSales: sum(orders, 'total_amount') - sum(returns, 'total_amount'), collected };
+export async function loadTodayMoney(_tenantId: string, now = new Date()): Promise<TodayMoney> {
+  // Counted in the database (seen-reports-by-role-study.md, phase 5b).
+  const day = riyadhDate(now);
+  const { netSales, collected } = toMoney(await loadMoneyReadings(day, day));
+  return { netSales, collected };
 }
 
 export function useTodayMoney(tenantId: string) {

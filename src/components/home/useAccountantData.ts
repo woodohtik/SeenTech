@@ -4,9 +4,9 @@ import { readTenantRow } from '../../lib/tenantRow';
 import { resolveTailoringTax } from '../../utils/tailoringOrder';
 import { computeVatSummary, ratePercent } from '../../utils/vatReport';
 import { nextVatReturn, type VatReturnDue } from '../../utils/vatReturnDeadline';
-import { debtAging, flagShiftDifferences, monthRange, quarterRange } from '../../utils/accountantReadings';
-import { loadMoney, type TodayMoney } from './useHomeData';
-import { appointmentDayRange } from '../dashboard/UpcomingAppointments';
+import { flagShiftDifferences, monthRange, quarterRange } from '../../utils/accountantReadings';
+import type { TodayMoney } from './useHomeData';
+import { loadMoneyReadings, monthToDate, riyadhDate, toMoney, type Aging } from './moneyReadings';
 
 /**
  * The accountant's «الرئيسية» data (seen-reports-by-role-study.md, section
@@ -18,13 +18,14 @@ export interface AccountantData {
   month: TodayMoney;
   shifts: ReturnType<typeof flagShiftDifferences>;
   vat: { due: VatReturnDue; netVatDue: number; enabled: boolean };
-  aging: ReturnType<typeof debtAging>;
+  aging: Aging;
   supplierDues: number;
   commissions: { total: number; byTailor: Array<{ name: string; amount: number }> };
   returns: { count: number; amount: number };
 }
 
 const num = (v: unknown) => Number(v) || 0;
+const pick = ({ netSales, collected }: TodayMoney): TodayMoney => ({ netSales, collected });
 
 async function rows<T>(q: PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
   const { data, error } = await q;
@@ -33,20 +34,21 @@ async function rows<T>(q: PromiseLike<{ data: T[] | null; error: unknown }>): Pr
 }
 
 export async function loadAccountantData(tenantId: string, now = new Date()): Promise<AccountantData> {
-  const day = appointmentDayRange(now);
+  // The money (today, the month, what is owed) is counted in the database (phase 5b).
+  const day = riyadhDate(now);
+  const mtd = monthToDate(now);
   const month = monthRange(now);
   const due = nextVatReturn(now);
   const quarter = quarterRange(due.year, due.quarter);
 
-  const [today, monthMoney, shiftRows, qOrders, qReturns, qPurchases, tenant, debts, suppliers, commissionRows, staff, monthReturns] = await Promise.all([
-    loadMoney(tenantId, day.from, day.to),
-    loadMoney(tenantId, month.from, month.to),
+  const [todayRaw, monthRaw, shiftRows, qOrders, qReturns, qPurchases, tenant, suppliers, commissionRows, staff, monthReturns] = await Promise.all([
+    loadMoneyReadings(day, day),
+    loadMoneyReadings(mtd.from, mtd.to),
     rows<any>(supabase.from('shifts').select('id, staff_name, end_time, discrepancy').eq('tenant_id', tenantId).eq('status', 'closed').order('end_time', { ascending: false }).limit(7)),
     rows<any>(supabase.from('orders').select('id, tax_amount, tax_rate').eq('tenant_id', tenantId).neq('status', 'cancelled').gte('order_date', quarter.from).lt('order_date', quarter.to)),
     rows<any>(supabase.from('sales_returns').select('refunded_amount, total_amount, order_id').eq('tenant_id', tenantId).gte('returned_at', quarter.from).lt('returned_at', quarter.to)),
     rows<any>(supabase.from('purchase_orders').select('total_amount').eq('tenant_id', tenantId).eq('status', 'received').gte('order_date', quarter.from).lt('order_date', quarter.to)),
     readTenantRow(tenantId),
-    rows<any>(supabase.from('orders').select('remaining_amount, status, order_date, delivery_date').eq('tenant_id', tenantId).gt('remaining_amount', 0).neq('status', 'cancelled')),
     rows<any>(supabase.from('suppliers').select('balance').eq('tenant_id', tenantId).eq('is_active', true)),
     rows<any>(supabase.from('orders').select('assigned_tailor_id, calculated_commission').eq('tenant_id', tenantId).gte('commission_at', month.from).lt('commission_at', month.to)),
     rows<any>(supabase.from('staff').select('id, name').eq('tenant_id', tenantId)),
@@ -74,11 +76,11 @@ export async function loadAccountantData(tenantId: string, now = new Date()): Pr
   }
 
   return {
-    today,
-    month: monthMoney,
+    today: pick(toMoney(todayRaw)),
+    month: pick(toMoney(monthRaw)),
     shifts: flagShiftDifferences(shiftRows),
     vat: { due, netVatDue: vat.netVatDue, enabled: tax.enabled },
-    aging: debtAging(debts, now),
+    aging: toMoney(monthRaw).aging,
     supplierDues: suppliers.reduce((s, x) => s + num(x.balance), 0),
     commissions: {
       total: [...byTailor.values()].reduce((s, v) => s + v, 0),

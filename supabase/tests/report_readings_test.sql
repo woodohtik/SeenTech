@@ -4,7 +4,7 @@
 --   CI:    supabase test db
 --   Here:  npx tsx scripts/db/pgtap-linked.ts supabase/tests/report_readings_test.sql   (staging, rolled back)
 BEGIN;
-SELECT plan(18);
+SELECT plan(32);
 
 -- due today, ready among them, late, and the ready not collected for 3 days
 SET LOCAL session_replication_role = replica;
@@ -81,6 +81,69 @@ SELECT is(public.report_open_order_readings(NULL, '2026-12-06T10:00:00+03:00'::t
 SELECT is(public.report_open_order_readings(NULL, '2026-12-06T10:00:00+03:00'::timestamptz) -> 'ready_not_collected', '{"ids":[],"remaining":0,"days":3}'::jsonb, 'a ready order with no «ready» history is to collect, but not counted as not collected: ready and not collected');
 SELECT is(public.report_open_order_readings(NULL, '2026-12-06T10:00:00+03:00'::timestamptz) -> 'collect_on_delivery', '{"ids":["95000000-0000-4000-8003-000000000001"],"remaining":25}'::jsonb, 'a ready order with no «ready» history is to collect, but not counted as not collected: to collect on delivery');
 SELECT is(public.report_open_order_readings(NULL, '2026-12-06T10:00:00+03:00'::timestamptz) -> 'workshop_load', '[]'::jsonb, 'a ready order with no «ready» history is to collect, but not counted as not collected: the workshop''s load');
+RESET ROLE;
+
+-- a week: sales less returns, money in by method, debts by age, on time, returning customers
+SET LOCAL session_replication_role = replica;
+INSERT INTO public.tenants (id, name, owner_email, phone, status, is_test, vertical) VALUES ('a7000000-0000-4000-8000-000000000001', 'Money 1', 'mr-1@example.invalid', '0500200001', 'active', true, 'mens_tailoring');
+INSERT INTO public.staff (id, tenant_id, uid, name, email, role, status) VALUES ('c7000000-0000-4000-8001-000000000001', 'a7000000-0000-4000-8000-000000000001', 'd7000000-0000-4000-8001-000000000001', 'Owner', 'mr-1-o@example.invalid', 'owner', 'active');
+INSERT INTO public.customers (id, tenant_id, name, phone) VALUES
+  ('e7000000-0000-4000-8001-000000000001', 'a7000000-0000-4000-8000-000000000001', 'C1', '0500100001'),
+  ('e7000000-0000-4000-8001-000000000002', 'a7000000-0000-4000-8000-000000000001', 'C2', '0500100002'),
+  ('e7000000-0000-4000-8001-000000000003', 'a7000000-0000-4000-8000-000000000001', 'C3', '0500100003');
+INSERT INTO public.orders (id, tenant_id, customer_id, customer_name, order_number, order_date, delivery_date, total_amount, paid_amount, tax_amount, tax_rate, discount_amount, offer_discount_amount, status, status_key, kind, is_test) VALUES
+  ('97000000-0000-4000-8001-000000000001', 'a7000000-0000-4000-8000-000000000001', 'e7000000-0000-4000-8001-000000000001', 'C1', 1, '2026-11-20T10:00:00+03:00', '2026-11-25T00:00:00+00:00', 100, 100, 13.04, 0.15, 0, 0, 'delivered', 'delivered', 'tailoring', false),
+  ('97000000-0000-4000-8001-000000000002', 'a7000000-0000-4000-8000-000000000001', 'e7000000-0000-4000-8001-000000000001', 'C1', 2, '2026-09-01T10:00:00+03:00', '2026-09-05T00:00:00+00:00', 200, 50, 0, 0, 0, 0, 'delivered', 'delivered', 'tailoring', false),
+  ('97000000-0000-4000-8001-000000000003', 'a7000000-0000-4000-8000-000000000001', 'e7000000-0000-4000-8001-000000000001', 'C1', 3, '2026-12-01T09:00:00+03:00', '2026-12-03T00:00:00+00:00', 230, 100, 30, 0.15, 10, 0, 'delivered', 'delivered', 'tailoring', false),
+  ('97000000-0000-4000-8001-000000000004', 'a7000000-0000-4000-8000-000000000001', 'e7000000-0000-4000-8001-000000000002', 'C2', 4, '2026-12-02T12:00:00+03:00', '2026-12-03T00:00:00+00:00', 115, 115, 15, 0.15, 0, 5, 'delivered', 'delivered', 'tailoring', false),
+  ('97000000-0000-4000-8001-000000000005', 'a7000000-0000-4000-8000-000000000001', 'e7000000-0000-4000-8001-000000000003', 'C3', 5, '2026-12-05T23:30:00+03:00', '2026-12-10T00:00:00+00:00', 57.5, 0, 7.5, 0.15, 0, 0, 'sewing', 'sewing', 'tailoring', false),
+  ('97000000-0000-4000-8001-000000000006', 'a7000000-0000-4000-8000-000000000001', 'e7000000-0000-4000-8001-000000000002', 'C2', 6, '2026-12-07T00:30:00+03:00', '2026-12-12T00:00:00+00:00', 1000, 1000, 0, 0, 0, 0, 'sewing', 'sewing', 'tailoring', false),
+  ('97000000-0000-4000-8001-000000000007', 'a7000000-0000-4000-8000-000000000001', 'e7000000-0000-4000-8001-000000000003', 'C3', 7, '2026-12-03T10:00:00+03:00', '2026-12-04T00:00:00+00:00', 500, 0, 0, 0, 0, 0, 'cancelled', 'cancelled', 'tailoring', false),
+  ('97000000-0000-4000-8001-000000000008', 'a7000000-0000-4000-8000-000000000001', 'e7000000-0000-4000-8001-000000000003', 'C3', 8, '2026-12-03T10:00:00+03:00', '2026-12-04T00:00:00+00:00', 999, 0, 0, 0, 0, 0, 'sewing', 'sewing', 'tailoring', true);
+INSERT INTO public.order_history (tenant_id, order_id, status, updated_at) VALUES
+  ('a7000000-0000-4000-8000-000000000001', '97000000-0000-4000-8001-000000000001', 'delivered', '2026-11-25T10:00:00+03:00'),
+  ('a7000000-0000-4000-8000-000000000001', '97000000-0000-4000-8001-000000000002', 'delivered', '2026-09-05T10:00:00+03:00'),
+  ('a7000000-0000-4000-8000-000000000001', '97000000-0000-4000-8001-000000000003', 'delivered', '2026-12-03T18:00:00+03:00'),
+  ('a7000000-0000-4000-8000-000000000001', '97000000-0000-4000-8001-000000000004', 'delivered', '2026-12-05T12:00:00+03:00');
+INSERT INTO public.sales_returns (tenant_id, invoice_id, return_number, order_id, total_amount, returned_at) VALUES
+  ('a7000000-0000-4000-8000-000000000001', 'f7000000-0000-4000-8001-000000000001', 'R-1-1', '97000000-0000-4000-8001-000000000003', 23, '2026-12-04T10:00:00+03:00');
+INSERT INTO public.payments (tenant_id, order_id, amount, method, received_at) VALUES
+  ('a7000000-0000-4000-8000-000000000001', '97000000-0000-4000-8001-000000000001', 100, 'cash', '2026-11-20T10:00:00+03:00'),
+  ('a7000000-0000-4000-8000-000000000001', '97000000-0000-4000-8001-000000000003', 100, 'cash', '2026-12-01T09:00:00+03:00'),
+  ('a7000000-0000-4000-8000-000000000001', '97000000-0000-4000-8001-000000000004', 115, 'network', '2026-12-02T12:00:00+03:00'),
+  ('a7000000-0000-4000-8000-000000000001', '97000000-0000-4000-8001-000000000002', 50, 'bank_transfer', '2026-12-06T08:00:00+03:00'),
+  ('a7000000-0000-4000-8000-000000000001', '97000000-0000-4000-8001-000000000006', 1000, 'cash', '2026-12-07T00:30:00+03:00'),
+  ('a7000000-0000-4000-8000-000000000001', '97000000-0000-4000-8001-000000000008', 999, 'cash', '2026-12-03T10:00:00+03:00');
+SET LOCAL session_replication_role = DEFAULT;
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claims = '{"sub":"d7000000-0000-4000-8001-000000000001"}';
+SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-06'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'sales', '{"orders":3,"gross":402.5,"tax":52.5,"returns":23,"returns_tax":3,"net":379.5,"net_ex_tax":330,"avg_order":126.5}'::jsonb, 'a week: sales less returns, money in by method, debts by age, on time, returning customers: sales');
+SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-06'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'discounts', '{"manual":10,"offers":5}'::jsonb, 'a week: sales less returns, money in by method, debts by age, on time, returning customers: discounts');
+SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-06'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'collected', '{"total":265,"by_method":{"bank_transfer":50,"cash":100,"network":115}}'::jsonb, 'a week: sales less returns, money in by method, debts by age, on time, returning customers: collected');
+SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-06'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'receivables', '{"as_of":"2026-12-06","total":337.5,"d0_30":187.5,"d31_60":0,"d61_plus":150}'::jsonb, 'a week: sales less returns, money in by method, debts by age, on time, returning customers: receivables');
+SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-06'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'on_time', '{"delivered":2,"on_time":1}'::jsonb, 'a week: sales less returns, money in by method, debts by age, on time, returning customers: on_time');
+SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-06'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'turnaround_days', '2.7'::jsonb, 'a week: sales less returns, money in by method, debts by age, on time, returning customers: turnaround_days');
+SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-06'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'customers', '{"total":3,"returning":1}'::jsonb, 'a week: sales less returns, money in by method, debts by age, on time, returning customers: customers');
+RESET ROLE;
+
+-- a quiet period: zeros, no average where there is nothing to average; what is owed is today's, whatever the period
+SET LOCAL session_replication_role = replica;
+INSERT INTO public.tenants (id, name, owner_email, phone, status, is_test, vertical) VALUES ('a7000000-0000-4000-8000-000000000002', 'Money 2', 'mr-2@example.invalid', '0500200002', 'active', true, 'mens_tailoring');
+INSERT INTO public.staff (id, tenant_id, uid, name, email, role, status) VALUES ('c7000000-0000-4000-8002-000000000001', 'a7000000-0000-4000-8000-000000000002', 'd7000000-0000-4000-8002-000000000001', 'Owner', 'mr-2-o@example.invalid', 'owner', 'active');
+INSERT INTO public.customers (id, tenant_id, name, phone) VALUES
+  ('e7000000-0000-4000-8002-000000000001', 'a7000000-0000-4000-8000-000000000002', 'C1', '0500200001');
+INSERT INTO public.orders (id, tenant_id, customer_id, customer_name, order_number, order_date, delivery_date, total_amount, paid_amount, tax_amount, tax_rate, discount_amount, offer_discount_amount, status, status_key, kind, is_test) VALUES
+  ('97000000-0000-4000-8002-000000000001', 'a7000000-0000-4000-8000-000000000002', 'e7000000-0000-4000-8002-000000000001', 'C1', 1, '2026-12-05T10:00:00+03:00', '2026-12-08T00:00:00+00:00', 80, 0, 0, 0, 0, 0, 'sewing', 'sewing', 'tailoring', false);
+SET LOCAL session_replication_role = DEFAULT;
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claims = '{"sub":"d7000000-0000-4000-8002-000000000001"}';
+SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-02'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'sales', '{"orders":0,"gross":0,"tax":0,"returns":0,"returns_tax":0,"net":0,"net_ex_tax":0,"avg_order":null}'::jsonb, 'a quiet period: zeros, no average where there is nothing to average; what is owed is today''s, whatever the period: sales');
+SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-02'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'discounts', '{"manual":0,"offers":0}'::jsonb, 'a quiet period: zeros, no average where there is nothing to average; what is owed is today''s, whatever the period: discounts');
+SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-02'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'collected', '{"total":0,"by_method":{}}'::jsonb, 'a quiet period: zeros, no average where there is nothing to average; what is owed is today''s, whatever the period: collected');
+SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-02'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'receivables', '{"as_of":"2026-12-06","total":80,"d0_30":80,"d31_60":0,"d61_plus":0}'::jsonb, 'a quiet period: zeros, no average where there is nothing to average; what is owed is today''s, whatever the period: receivables');
+SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-02'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'on_time', '{"delivered":0,"on_time":0}'::jsonb, 'a quiet period: zeros, no average where there is nothing to average; what is owed is today''s, whatever the period: on_time');
+SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-02'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'turnaround_days', 'null'::jsonb, 'a quiet period: zeros, no average where there is nothing to average; what is owed is today''s, whatever the period: turnaround_days');
+SELECT is(public.report_money_readings('2026-12-01'::date, '2026-12-02'::date, NULL, '2026-12-06T12:00:00+03:00'::timestamptz) -> 'customers', '{"total":0,"returning":0}'::jsonb, 'a quiet period: zeros, no average where there is nothing to average; what is owed is today''s, whatever the period: customers');
 RESET ROLE;
 
 SELECT * FROM finish();

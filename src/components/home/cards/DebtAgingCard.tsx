@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { Hourglass } from 'lucide-react';
 import { HomeSection } from './HomeSection';
 import { PriceDisplay } from '../../PriceDisplay';
-import type { debtAging } from '../../../utils/accountantReadings';
+import type { Aging } from '../moneyReadings';
 
 /** «أعمار الديون» (section 2): what customers owe, by age. */
-export function DebtAgingCard({ aging }: { aging: ReturnType<typeof debtAging> }) {
+export function DebtAgingCard({ aging }: { aging: Aging }) {
   const { t } = useTranslation();
   const rows: Array<[string, number, string]> = [
     [t('home.aging_30'), aging.upTo30, 'text-content'],

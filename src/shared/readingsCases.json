@@ -1,5 +1,5 @@
 {
-  "_doc": "seen-reports-by-role-study.md, phase 5: the readings' truth table. Each case is a shop's rows and what the database's reading functions return for them. scripts/reports/gen-readings-test.ts turns it into supabase/tests/report_readings_test.sql. Orders are named by key; dates: delivery as YYYY-MM-DD (stored midnight UTC, as the date picker does), times with their offset.",
+  "_doc": "seen-reports-by-role-study.md, phase 5: the readings' truth table. Each case is a shop's rows and what the database's reading functions return for them. scripts/reports/gen-readings-test.ts turns it into supabase/tests/report_readings_test.sql. Orders are named by key; dates: delivery as YYYY-MM-DD (stored midnight UTC, as the date picker does), times with their offset. Money cases: a period of Riyadh days [from, to]; orders by key with their customer (C1..), order time, delivery day, totals; returns and payments by order; deliveredAt is the order's «delivered» history row.",
   "openOrders": [
     {
       "name": "due today, ready among them, late, and the ready not collected for 3 days",
@@ -283,6 +283,253 @@
           "remaining": 25
         },
         "workshopLoad": []
+      }
+    }
+  ],
+  "money": [
+    {
+      "name": "a week: sales less returns, money in by method, debts by age, on time, returning customers",
+      "from": "2026-12-01",
+      "to": "2026-12-06",
+      "now": "2026-12-06T12:00:00+03:00",
+      "orders": [
+        {
+          "key": "before",
+          "number": 1,
+          "customer": "C1",
+          "at": "2026-11-20T10:00:00+03:00",
+          "delivery": "2026-11-25",
+          "status": "delivered",
+          "total": 100,
+          "tax": 13.04,
+          "paid": 100,
+          "deliveredAt": "2026-11-25T10:00:00+03:00"
+        },
+        {
+          "key": "old",
+          "number": 2,
+          "customer": "C1",
+          "at": "2026-09-01T10:00:00+03:00",
+          "delivery": "2026-09-05",
+          "status": "delivered",
+          "total": 200,
+          "tax": 0,
+          "paid": 50,
+          "deliveredAt": "2026-09-05T10:00:00+03:00"
+        },
+        {
+          "key": "s1",
+          "number": 3,
+          "customer": "C1",
+          "at": "2026-12-01T09:00:00+03:00",
+          "delivery": "2026-12-03",
+          "status": "delivered",
+          "total": 230,
+          "tax": 30,
+          "paid": 100,
+          "discount": 10,
+          "deliveredAt": "2026-12-03T18:00:00+03:00"
+        },
+        {
+          "key": "s2",
+          "number": 4,
+          "customer": "C2",
+          "at": "2026-12-02T12:00:00+03:00",
+          "delivery": "2026-12-03",
+          "status": "delivered",
+          "total": 115,
+          "tax": 15,
+          "paid": 115,
+          "offerDiscount": 5,
+          "deliveredAt": "2026-12-05T12:00:00+03:00"
+        },
+        {
+          "key": "s3",
+          "number": 5,
+          "customer": "C3",
+          "at": "2026-12-05T23:30:00+03:00",
+          "delivery": "2026-12-10",
+          "status": "sewing",
+          "total": 57.5,
+          "tax": 7.5,
+          "paid": 0
+        },
+        {
+          "key": "s4",
+          "number": 6,
+          "customer": "C2",
+          "at": "2026-12-07T00:30:00+03:00",
+          "delivery": "2026-12-12",
+          "status": "sewing",
+          "total": 1000,
+          "tax": 0,
+          "paid": 1000
+        },
+        {
+          "key": "cancelled",
+          "number": 7,
+          "customer": "C3",
+          "at": "2026-12-03T10:00:00+03:00",
+          "delivery": "2026-12-04",
+          "status": "cancelled",
+          "total": 500,
+          "tax": 0,
+          "paid": 0
+        },
+        {
+          "key": "test",
+          "number": 8,
+          "customer": "C3",
+          "at": "2026-12-03T10:00:00+03:00",
+          "delivery": "2026-12-04",
+          "status": "sewing",
+          "total": 999,
+          "tax": 0,
+          "paid": 0,
+          "test": true
+        }
+      ],
+      "returns": [
+        {
+          "order": "s1",
+          "total": 23,
+          "at": "2026-12-04T10:00:00+03:00"
+        }
+      ],
+      "payments": [
+        {
+          "order": "before",
+          "amount": 100,
+          "method": "cash",
+          "at": "2026-11-20T10:00:00+03:00"
+        },
+        {
+          "order": "s1",
+          "amount": 100,
+          "method": "cash",
+          "at": "2026-12-01T09:00:00+03:00"
+        },
+        {
+          "order": "s2",
+          "amount": 115,
+          "method": "network",
+          "at": "2026-12-02T12:00:00+03:00"
+        },
+        {
+          "order": "old",
+          "amount": 50,
+          "method": "bank_transfer",
+          "at": "2026-12-06T08:00:00+03:00"
+        },
+        {
+          "order": "s4",
+          "amount": 1000,
+          "method": "cash",
+          "at": "2026-12-07T00:30:00+03:00"
+        },
+        {
+          "order": "test",
+          "amount": 999,
+          "method": "cash",
+          "at": "2026-12-03T10:00:00+03:00"
+        }
+      ],
+      "expected": {
+        "sales": {
+          "orders": 3,
+          "gross": 402.5,
+          "tax": 52.5,
+          "returns": 23,
+          "returns_tax": 3,
+          "net": 379.5,
+          "net_ex_tax": 330,
+          "avg_order": 126.5
+        },
+        "discounts": {
+          "manual": 10,
+          "offers": 5
+        },
+        "collected": {
+          "total": 265,
+          "by_method": {
+            "bank_transfer": 50,
+            "cash": 100,
+            "network": 115
+          }
+        },
+        "receivables": {
+          "as_of": "2026-12-06",
+          "total": 337.5,
+          "d0_30": 187.5,
+          "d31_60": 0,
+          "d61_plus": 150
+        },
+        "on_time": {
+          "delivered": 2,
+          "on_time": 1
+        },
+        "turnaround_days": 2.7,
+        "customers": {
+          "total": 3,
+          "returning": 1
+        }
+      }
+    },
+    {
+      "name": "a quiet period: zeros, no average where there is nothing to average; what is owed is today's, whatever the period",
+      "from": "2026-12-01",
+      "to": "2026-12-02",
+      "now": "2026-12-06T12:00:00+03:00",
+      "orders": [
+        {
+          "key": "later",
+          "number": 1,
+          "customer": "C1",
+          "at": "2026-12-05T10:00:00+03:00",
+          "delivery": "2026-12-08",
+          "status": "sewing",
+          "total": 80,
+          "tax": 0,
+          "paid": 0
+        }
+      ],
+      "returns": [],
+      "payments": [],
+      "expected": {
+        "sales": {
+          "orders": 0,
+          "gross": 0,
+          "tax": 0,
+          "returns": 0,
+          "returns_tax": 0,
+          "net": 0,
+          "net_ex_tax": 0,
+          "avg_order": null
+        },
+        "discounts": {
+          "manual": 0,
+          "offers": 0
+        },
+        "collected": {
+          "total": 0,
+          "by_method": {}
+        },
+        "receivables": {
+          "as_of": "2026-12-06",
+          "total": 80,
+          "d0_30": 80,
+          "d31_60": 0,
+          "d61_plus": 0
+        },
+        "on_time": {
+          "delivered": 0,
+          "on_time": 0
+        },
+        "turnaround_days": null,
+        "customers": {
+          "total": 0,
+          "returning": 0
+        }
       }
     }
   ]
