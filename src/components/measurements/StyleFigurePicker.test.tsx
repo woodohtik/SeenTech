@@ -46,6 +46,16 @@ describe('the thobe to press', () => {
     expect(screen.getByRole('button', { name: `${NECK}، measurements.style_tap.mark_count:1` })).toBeTruthy();
   });
 
+  it("the mark counts a choice written into the same object (the order form's line: react-hook-form changes it in place)", () => {
+    const line: Record<string, string> = {};
+    const rows: never[] = []; // the shop's rows: the same array from one render to the next
+    const { rerender } = render(<StyleFigurePicker values={line} styleRows={rows} onChange={() => {}} />);
+    expect(screen.getByRole('button', { name: NECK })).toBeTruthy();
+    line.collarType = 'classic';
+    rerender(<StyleFigurePicker values={line} styleRows={rows} onChange={() => {}} />);
+    expect(screen.getByRole('button', { name: `${NECK}، measurements.style_tap.mark_count:1` })).toBeTruthy();
+  });
+
   it('«مسح تفضيلات الرقبة» takes the part\'s choices back', () => {
     const onChange = vi.fn();
     render(<Harness initial={{ collarType: 'classic', pocketShape: 'flap' }} onChange={onChange} />);

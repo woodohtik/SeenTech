@@ -25,6 +25,9 @@ export interface StylePartsState {
 /** The parts the shop offers (a group it hid still counts where a value is stored) and what is chosen in each. */
 export function useStyleParts(values: object, opts: { styleRows?: readonly StyleOptionRow[]; styleGroups?: readonly StyleGroupRow[]; saved?: object | null } = {}): StylePartsState {
   const { groups } = useStyleOptions(opts.styleRows, opts.styleGroups);
+  // Keyed on the chosen values, not the object: the order form's line is
+  // react-hook-form's own, changed in place by setValue.
+  const key = STYLE_PARTS.flatMap((p) => p.groups.map((g) => String((values as Record<string, unknown>)[g] ?? ''))).join('|');
   return useMemo(() => {
     const v = values as Record<string, unknown>;
     const stored = (opts.saved || {}) as Record<string, unknown>;
@@ -38,7 +41,8 @@ export function useStyleParts(values: object, opts: { styleRows?: readonly Style
       counts[p.key] = p.groups.filter((g) => chosen(v, g)).length;
     }
     return { parts, counts };
-  }, [groups, values, opts.saved]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- values is read through key
+  }, [groups, key, opts.saved]);
 }
 
 export const partLabelKey = (part: string) => STYLE_PARTS.find((p) => p.key === part)?.labelKey ?? part;
