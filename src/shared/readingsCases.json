@@ -1,5 +1,5 @@
 {
-  "_doc": "seen-reports-by-role-study.md, phase 5: the readings' truth table. Each case is a shop's rows and what the database's reading functions return for them. scripts/reports/gen-readings-test.ts turns it into supabase/tests/report_readings_test.sql. Orders are named by key; dates: delivery as YYYY-MM-DD (stored midnight UTC, as the date picker does), times with their offset. Money cases: a period of Riyadh days [from, to]; orders by key with their customer (C1..), order time, delivery day, totals; returns and payments by order; deliveredAt is the order's «delivered» history row.",
+  "_doc": "seen-reports-by-role-study.md, phase 5: the readings' truth table. Each case is a shop's rows and what the database's reading functions return for them. scripts/reports/gen-readings-test.ts turns it into supabase/tests/report_readings_test.sql. Orders are named by key; dates: delivery as YYYY-MM-DD (stored midnight UTC, as the date picker does), times with their offset. Money cases: a period of Riyadh days [from, to]; orders by key with their customer (C1..), order time, delivery day, totals; returns and payments by order; deliveredAt is the order's «delivered» history row. Attention cases (phase 6a, report_attention): staff by key (K.. cashiers, T.. tailors; O is the owner), closed shifts with their end and difference (end null: still open), orders with who made them (by), alterations by order; ids in expected are keys.",
   "openOrders": [
     {
       "name": "due today, ready among them, late, and the ready not collected for 3 days",
@@ -530,6 +530,322 @@
           "total": 0,
           "returning": 0
         }
+      }
+    }
+  ],
+  "attention": [
+    {
+      "name": "a week: a red closing, a big discount, a return, an alteration, the tailors",
+      "from": "2026-12-01",
+      "to": "2026-12-06",
+      "now": "2026-12-06T12:00:00+03:00",
+      "staff": [
+        {
+          "key": "K1",
+          "name": "Cashier A",
+          "role": "cashier"
+        },
+        {
+          "key": "K2",
+          "name": "Cashier B",
+          "role": "cashier"
+        },
+        {
+          "key": "T1",
+          "name": "Tailor A",
+          "role": "tailor"
+        },
+        {
+          "key": "T2",
+          "name": "Tailor B",
+          "role": "tailor"
+        }
+      ],
+      "shifts": [
+        {
+          "key": "sA1",
+          "staff": "K1",
+          "end": "2026-12-02T22:00:00+03:00",
+          "difference": -15
+        },
+        {
+          "key": "sA2",
+          "staff": "K1",
+          "end": "2026-12-05T22:00:00+03:00",
+          "difference": 5
+        },
+        {
+          "key": "sB1",
+          "staff": "K2",
+          "end": "2026-12-06T21:00:00+03:00",
+          "difference": 10
+        },
+        {
+          "key": "sB2",
+          "staff": "K2",
+          "end": "2026-12-07T01:00:00+03:00",
+          "difference": 40
+        },
+        {
+          "key": "sOpen",
+          "staff": "K2",
+          "end": null,
+          "difference": null
+        }
+      ],
+      "orders": [
+        {
+          "key": "o1",
+          "number": 1,
+          "at": "2026-12-01T10:00:00+03:00",
+          "status": "sewing",
+          "total": 115,
+          "tax": 15,
+          "discount": 30,
+          "by": "K1"
+        },
+        {
+          "key": "o2",
+          "number": 2,
+          "at": "2026-12-02T10:00:00+03:00",
+          "status": "sewing",
+          "total": 230,
+          "tax": 30,
+          "discount": 40,
+          "by": "K2"
+        },
+        {
+          "key": "o3",
+          "number": 3,
+          "at": "2026-12-03T10:00:00+03:00",
+          "status": "ready",
+          "total": 100,
+          "tax": 0,
+          "offerDiscount": 10,
+          "by": "K1",
+          "tailor": "T1",
+          "readyAt": "2026-12-04T10:00:00+03:00"
+        },
+        {
+          "key": "o4",
+          "number": 4,
+          "at": "2026-11-25T10:00:00+03:00",
+          "status": "delivered",
+          "total": 100,
+          "tax": 0,
+          "discount": 50,
+          "by": "K1",
+          "tailor": "T2",
+          "readyAt": "2026-12-05T10:00:00+03:00"
+        },
+        {
+          "key": "o5",
+          "number": 5,
+          "at": "2026-12-04T10:00:00+03:00",
+          "status": "cancelled",
+          "total": 50,
+          "tax": 0,
+          "discount": 50,
+          "by": "K2"
+        },
+        {
+          "key": "o6",
+          "number": 6,
+          "at": "2026-12-04T10:00:00+03:00",
+          "status": "sewing",
+          "total": 10,
+          "tax": 0,
+          "discount": 90,
+          "by": "K1",
+          "test": true
+        },
+        {
+          "key": "o7",
+          "number": 7,
+          "at": "2026-12-05T10:00:00+03:00",
+          "status": "ready",
+          "total": 200,
+          "tax": 0,
+          "by": "O",
+          "tailor": "T1",
+          "readyAt": "2026-12-06T08:00:00+03:00"
+        },
+        {
+          "key": "o8",
+          "number": 8,
+          "at": "2026-11-20T10:00:00+03:00",
+          "status": "ready",
+          "total": 100,
+          "tax": 0,
+          "by": "O",
+          "tailor": "T2",
+          "readyAt": "2026-11-30T10:00:00+03:00"
+        }
+      ],
+      "returns": [
+        {
+          "order": "o2",
+          "total": 23,
+          "at": "2026-12-04T10:00:00+03:00"
+        },
+        {
+          "order": "o6",
+          "total": 10,
+          "at": "2026-12-04T11:00:00+03:00"
+        }
+      ],
+      "alterations": [
+        {
+          "order": "o4",
+          "tailor": "T2",
+          "reason": "الكم طويل",
+          "at": "2026-12-06T09:00:00+03:00"
+        },
+        {
+          "order": "o8",
+          "tailor": "T2",
+          "reason": "قبل الفترة",
+          "at": "2026-11-30T09:00:00+03:00"
+        }
+      ],
+      "expected": {
+        "cash": {
+          "limit": 10,
+          "flagged": [
+            {
+              "shift_id": "sA1",
+              "staff_id": "K1",
+              "staff_name": "Cashier A",
+              "day": "2026-12-02",
+              "difference": -15
+            }
+          ],
+          "by_cashier": [
+            {
+              "staff_id": "K1",
+              "staff_name": "Cashier A",
+              "shifts": 2,
+              "total": -10,
+              "flagged": 1
+            },
+            {
+              "staff_id": "K2",
+              "staff_name": "Cashier B",
+              "shifts": 1,
+              "total": 10,
+              "flagged": 0
+            }
+          ]
+        },
+        "discounts": {
+          "limit_pct": 20,
+          "big": [
+            {
+              "order_id": "o1",
+              "order_number": 1,
+              "staff_id": "K1",
+              "staff_name": "Cashier A",
+              "discount": 30,
+              "pct": 23.1
+            }
+          ],
+          "by_staff": [
+            {
+              "staff_id": "K1",
+              "staff_name": "Cashier A",
+              "orders": 2,
+              "manual": 30,
+              "offers": 10,
+              "pct": 13.0
+            },
+            {
+              "staff_id": "K2",
+              "staff_name": "Cashier B",
+              "orders": 1,
+              "manual": 40,
+              "offers": 0,
+              "pct": 16.7
+            }
+          ]
+        },
+        "returns": {
+          "count": 1,
+          "total": 23
+        },
+        "alterations": [
+          {
+            "order_id": "o4",
+            "order_number": 4,
+            "tailor_id": "T2",
+            "tailor_name": "Tailor B",
+            "reason": "الكم طويل"
+          }
+        ],
+        "tailors_ready": [
+          {
+            "tailor_id": "T1",
+            "tailor_name": "Tailor A",
+            "orders": 2
+          },
+          {
+            "tailor_id": "T2",
+            "tailor_name": "Tailor B",
+            "orders": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "a quiet day: nothing to look at",
+      "from": "2026-12-07",
+      "to": "2026-12-07",
+      "now": "2026-12-07T12:00:00+03:00",
+      "staff": [
+        {
+          "key": "K1",
+          "name": "Cashier A",
+          "role": "cashier"
+        }
+      ],
+      "shifts": [
+        {
+          "key": "s1",
+          "staff": "K1",
+          "end": "2026-12-06T22:00:00+03:00",
+          "difference": 50
+        }
+      ],
+      "orders": [
+        {
+          "key": "o1",
+          "number": 1,
+          "at": "2026-12-06T10:00:00+03:00",
+          "status": "sewing",
+          "total": 100,
+          "tax": 0,
+          "discount": 50,
+          "by": "K1"
+        }
+      ],
+      "returns": [],
+      "alterations": [],
+      "expected": {
+        "cash": {
+          "limit": 10,
+          "flagged": [],
+          "by_cashier": []
+        },
+        "discounts": {
+          "limit_pct": 20,
+          "big": [],
+          "by_staff": []
+        },
+        "returns": {
+          "count": 0,
+          "total": 0
+        },
+        "alterations": [],
+        "tailors_ready": []
       }
     }
   ]

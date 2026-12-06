@@ -26,11 +26,23 @@ test("the owner: every reports tab, the period's readings, and the tax tab says 
   await expect(page.getByRole('heading', { name: 'قراءات الفترة' })).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('#period-net-sales')).toBeVisible();
   await expect(page.locator('#period-on-time')).toBeVisible();
+  // Phase 6a: the cash differences and discounts by employee (report_attention).
+  await expect(page.getByRole('heading', { name: 'حسب الموظف', exact: true })).toBeVisible({ timeout: 20_000 });
   await page.locator('#tab-btn-vat').click();
   await expect(page.getByTestId('vat-return-due')).toContainText('الإقرار القادم');
 });
 
 // seen-reports-by-role-study.md, phase 3: «الرئيسية» by job.
+test("the owner's home lists what needs their attention today, and the week's summary", async ({ page }) => {
+  await signIn(page, 'owner');
+  await page.goto('/dashboard');
+  await expect(page.getByTestId('home-attention')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('home-attention')).toContainText('يحتاج انتباهك اليوم');
+  // Phase 6b: the week's summary, sent only through WhatsApp's own picker.
+  await expect(page.getByTestId('home-weekly')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'أرسله بالواتساب' })).toBeVisible();
+});
+
 test("the manager opens today's operations", async ({ page }) => {
   await signIn(page, 'manager');
   await page.goto('/dashboard');

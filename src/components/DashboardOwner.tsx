@@ -78,6 +78,7 @@ import DrillDownModal from './dashboard/DrillDownModal';
 import { notificationText, notificationRecord } from '../utils/notificationText';
 import { customerDisplayName } from '../utils/fixedNames';
 import { DashboardBranchPicker } from './dashboard/DashboardBranchPicker';
+import { OwnerAttention } from './home/OwnerAttention';
 
 interface DashboardProps {
   tenantId: string;
@@ -1278,7 +1279,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
           </div>
         </motion.div>
       )}
-
+      {(hasPermission('dashboard.revenue') || hasPermission('reports.financial')) && <OwnerAttention tenantId={tenantId} branchId={selectedBranchId} />}
       {/* Number cards: columns of at least 200px, four at most (seen-responsive-layout-task.md Phase 2). */}
       <StatGrid>
         {visibleStatCards.map((stat) => (
@@ -1778,7 +1779,6 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
           )}
         </div>
       </div>
-
 
       <AnimatePresence>
         {drillDown && (
