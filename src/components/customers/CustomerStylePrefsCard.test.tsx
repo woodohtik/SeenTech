@@ -84,3 +84,40 @@ describe('the customer page\'s tailoring preferences', () => {
     expect(screen.queryByTitle('customers.style_prefs.notes_written')).toBeNull();
   });
 });
+
+// seen-thobe-tap-style-prefs-task.md, phase 3: a part pressed on the drawing opens the card on it.
+describe('the card on one part of the thobe', () => {
+  const group = (key: string) => screen.queryByRole('group', { name: `measurements.style_group.${key}` });
+  const parts = ['neck', 'chest', 'sleeve', 'closure', 'cutting'] as const;
+
+  it('opens on the part pressed: its groups only, its button pressed', () => {
+    card({ part: 'chest', parts: [...parts], onPart: vi.fn() });
+    expect(group('pocketShape')).toBeTruthy();
+    expect(group('collarType')).toBeNull();
+    expect(screen.getByRole('button', { name: 'measurements.style_part.chest' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('the part buttons move between parts, «الكل» shows them all', () => {
+    const onPart = vi.fn();
+    card({ part: 'chest', parts: [...parts], onPart });
+    fireEvent.click(screen.getByRole('button', { name: 'measurements.style_part.neck' }));
+    expect(onPart).toHaveBeenLastCalledWith('neck');
+    fireEvent.click(screen.getByRole('button', { name: 'measurements.style_tap.all' }));
+    expect(onPart).toHaveBeenLastCalledWith(null);
+  });
+
+  it('Esc leaves the part (the page puts the focus back on its mark) and is not the page\'s Esc', () => {
+    const onClosePart = vi.fn();
+    card({ part: 'neck', parts: [...parts], onPart: vi.fn(), onClosePart });
+    const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    document.dispatchEvent(e);
+    expect(onClosePart).toHaveBeenCalled();
+    expect(e.defaultPrevented).toBe(true);
+  });
+
+  it('a shop with the data view only: the card brings its own small thobe', () => {
+    card({ withFigure: true });
+    fireEvent.click(toggle());
+    expect(document.querySelector('[data-style-figure-picker] [data-mark="neck"]')).toBeTruthy();
+  });
+});

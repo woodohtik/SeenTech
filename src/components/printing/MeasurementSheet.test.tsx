@@ -39,3 +39,14 @@ it('blank: no values, nothing ticked, no customer', () => {
   expect(container.querySelectorAll('[data-chosen]')).toHaveLength(0);
   expect(container.textContent).not.toContain('أحمد');
 });
+
+// seen-thobe-tap-style-prefs-task.md, question 7 and phase 6 item 4.
+it('the filled sheet draws the order\'s options on the thobe; neither sheet has parts to press', () => {
+  const filled = render(<MeasurementSheet data={sheet('filled')} />).container;
+  expect(filled.querySelector('[data-sheet-thobe] [data-closing="snaps"]')).toBeTruthy();
+  expect(filled.querySelector('[data-sheet-thobe] [data-zone], [data-sheet-thobe] [data-mark]')).toBeNull();
+  cleanup();
+  const blank = render(<MeasurementSheet data={sheet('blank')} />).container;
+  expect(blank.querySelector('[data-sheet-thobe] [data-style-part]')).toBeNull();
+  expect(blank.querySelector('[data-sheet-thobe] [data-zone], [data-sheet-thobe] [data-mark]')).toBeNull();
+});

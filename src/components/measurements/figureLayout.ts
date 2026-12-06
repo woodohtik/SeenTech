@@ -31,11 +31,13 @@ export interface PlacedChip extends ChipItem { fromX: number; fromY: number; /**
  * of the rest takes the nearest free place on the canvas (up and down before
  * sideways at the same distance). Deterministic.
  */
-export function placeChips(items: readonly ChipItem[], bounds: { w: number; h: number }, gap: number = CHIP_GAP): PlacedChip[] {
+export function placeChips(items: readonly ChipItem[], bounds: { w: number; h: number }, gap: number = CHIP_GAP, reserved: readonly Rect[] = []): PlacedChip[] {
   const order = items.map((it, i) => ({ it, i })).sort((a, b) => a.it.priority - b.it.priority || a.i - b.i);
   const placed: PlacedChip[] = [];
+  // `reserved` (x, y: centres): places no box takes -- the thobe's part marks (seen-thobe-tap-style-prefs-task.md).
+  const taken = () => [...reserved, ...placed];
   const clear = (x: number, y: number, w: number, h: number) =>
-    placed.every((q) => !rectsOverlap(
+    taken().every((q) => !rectsOverlap(
       { x: x - w / 2 - gap / 2, y: y - h / 2 - gap / 2, w: w + gap, h: h + gap },
       { x: q.x - q.w / 2 - gap / 2, y: q.y - q.h / 2 - gap / 2, w: q.w + gap, h: q.h + gap },
     ));

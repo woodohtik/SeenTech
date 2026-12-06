@@ -94,13 +94,20 @@ const PAPER_TOKENS = {
   '--seen-neutral-500': '#666666', '--seen-neutral-600': '#666666', '--seen-wash': '#EEEEEE', '--surface': '#FFFFFF', '--content': '#000000',
 } as React.CSSProperties;
 
-/** The thobe with every value on its part (seen-figure-template-thobe-redesign-task.md, phase 4): a blank sheet's boxes empty to write in. */
+/**
+ * The thobe with every value on its part (seen-figure-template-thobe-redesign-task.md, phase 4): a blank sheet's boxes empty to write in.
+ * The filled sheet (the workshop's) draws the order's options on it (seen-thobe-tap-style-prefs-task.md, question 7); the blank one the usual thobe.
+ */
 function ThobeOnPaper({ data, width }: { data: MeasurementSheetData; width: number }) {
+  const chosen = data.kind === 'filled'
+    ? Object.fromEntries(data.groups.flatMap((g) => g.options.filter((o) => o.chosen).map((o) => [g.key, o.id])))
+    : null;
   return (
     <div style={PAPER_TOKENS} data-sheet-thobe="">
       <ThobeFigureBoard
         width={width}
         readOnly
+        styleValues={chosen}
         emptyText={data.kind === 'blank' ? '' : '—'}
         idPrefix="sheet"
         fields={data.fields.filter((f) => f.at).map((f) => ({ field: f.field, label: f.label.ar, value: f.value, filled: !!f.value }))}

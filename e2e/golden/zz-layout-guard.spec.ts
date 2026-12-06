@@ -45,6 +45,15 @@ const CUSTOMER_PAGE: Screen = {
   checks: customerPage,
 };
 
+// seen-thobe-tap-style-prefs-task.md, phase 6: the thobe's neck pressed -- the order line's panel, the customer card on one part.
+const ORDER_PART: Screen = {
+  name: 'orders-new-neck', url: `/orders/new?from=orders&customerId=${CUSTOMER.id}`,
+  open: async (p) => { await p.getByRole('button', { name: 'إضافة صنف' }).first().click(); await p.getByRole('button', { name: /^تفضيلات الرقبة/ }).first().click(); },
+};
+const CUSTOMER_PART: Screen = {
+  name: 'customers-new-neck', url: '/customers/new',
+  open: (p) => p.locator('[data-zone="neck"]').first().dispatchEvent('click'),
+};
 const SCREENS: Screen[] = [
   { name: 'dashboard', url: '/dashboard' },
   { name: 'sales', url: '/sales' },
@@ -62,6 +71,8 @@ const SCREENS: Screen[] = [
   ORDER_PAGE,
   { name: 'modal-add-product', url: '/inventory', open: (p) => p.getByRole('button', { name: 'إضافة منتج' }).first().click() },
   CUSTOMER_PAGE,
+  ORDER_PART,
+  CUSTOMER_PART,
   { name: 'modal-add-supplier', url: '/suppliers', open: (p) => p.getByRole('button', { name: /إضافة مورد/ }).first().click() },
   { name: 'modal-add-staff', url: '/settings?tab=staff', open: (p) => p.getByRole('button', { name: 'إضافة موظف' }).first().click() },
   // seen-measurement-templates-task.md, phase 7: the new screens -- the measurement templates and

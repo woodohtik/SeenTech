@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '../lib/utils';
 import { useDirection } from '../lib/direction';
 import { useStyleOptions } from '../hooks/useStyleOptions';
-import { isUnsetStyleValue, STYLE_PARTS, type StyleGroup, type StyleGroupRow, type StyleOption, type StyleOptionRow } from '../constants/styleOptions';
+import { isUnsetStyleValue, STYLE_PARTS, type StyleGroup, type StyleGroupKey, type StyleGroupRow, type StyleOption, type StyleOptionRow } from '../constants/styleOptions';
 import { StyleDrawing } from './measurements/styleDrawings';
 
 interface VisualMeasurementsProps {
@@ -32,6 +32,8 @@ interface VisualMeasurementsProps {
   layout?: 'grid' | 'parts';
   /** Pressing the chosen option takes it back (the customer's preferences are optional). */
   clearable?: boolean;
+  /** Only these groups (one part of the thobe, seen-thobe-tap-style-prefs-task.md); every group when absent. */
+  only?: readonly StyleGroupKey[];
 }
 
 // One look for every choice in the form, compact (three to a row on a phone):
@@ -48,7 +50,7 @@ const OPTION_OFF = "border-border bg-surface text-content hover:border-brand/30"
  * A stored value no longer offered (hidden, or from before) still shows,
  * chosen, by its name.
  */
-export default function VisualMeasurements({ values, onChange, readOnly, styleRows, styleGroups, saved, heading, layout = 'grid', clearable }: VisualMeasurementsProps) {
+export default function VisualMeasurements({ values, onChange, readOnly, styleRows, styleGroups, saved, heading, layout = 'grid', clearable, only }: VisualMeasurementsProps) {
   const { t, dir } = useDirection();
   const { groups } = useStyleOptions(styleRows, styleGroups);
   const current = values as Record<string, unknown>;
@@ -56,7 +58,7 @@ export default function VisualMeasurements({ values, onChange, readOnly, styleRo
   const hasStored = (key: string) => typeof stored[key] === 'string' && stored[key] !== '' && !isUnsetStyleValue(key, stored[key]);
   // The groups the shop offers, and a hidden one only where a value is stored
   // (seen-splash-pickers-style-groups-google-signup-task.md, phase 4).
-  const shown = groups.filter((g) => !g.hidden || hasStored(g.key));
+  const shown = groups.filter((g) => (!g.hidden || hasStored(g.key)) && (!only || only.includes(g.key)));
   if (shown.length === 0) return null;
 
   const optionsOf = (g: StyleGroup): StyleOption[] => {
@@ -103,7 +105,10 @@ export default function VisualMeasurements({ values, onChange, readOnly, styleRo
     );
   };
 
-  const box = parts ? (
+  // One part's groups (the panel beside the thobe): one under another, no box of their own.
+  const box = only ? (
+    <div className="space-y-6" dir={dir}>{shown.map(renderGroup)}</div>
+  ) : parts ? (
     // Five parts, each a row of its groups: by the box's width, one, two or three groups to a row.
     <div className="@container space-y-6" dir={dir}>
       {STYLE_PARTS.map((p) => {

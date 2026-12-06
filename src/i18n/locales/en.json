@@ -2325,6 +2325,20 @@
       "sleeve": "Sleeve and shoulder",
       "closure": "Jabzor and closure",
       "cutting": "Cut"
+    },
+    "style_tap": {
+      "hint": "Press any part of the thobe to choose its options",
+      "part_title": "{{part}} options",
+      "clear_part": "Clear the {{part}} options",
+      "done": "Done",
+      "close": "Close",
+      "show_all": "Show all options",
+      "show_figure": "Show on the thobe",
+      "all": "All",
+      "parts_label": "Parts of the thobe",
+      "empty_title": "Press any part of the thobe",
+      "empty_body": "That part's options show here: the neck, the pocket, the sleeve, the placket, or the cut.",
+      "mark_count": "{{count}} chosen"
     }
   },
   "onboarding": {

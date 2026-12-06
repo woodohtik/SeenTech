@@ -29,6 +29,7 @@ import { BrandingContext } from '../../contexts/BrandingContext';
 import type { Measurements } from '../../types';
 import type { MeasurementUnit } from '../../utils/measurementUnits';
 import VisualMeasurements from '../VisualMeasurements';
+import StyleFigurePicker from '../measurements/StyleFigurePicker';
 import type { StyleGroupRow, StyleOptionRow } from '../../constants/styleOptions';
 import type { TemplateField } from '../../constants/measurementTemplate';
 
@@ -162,6 +163,15 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
     }
   };
 
+  const stylePick = {
+    styleRows, styleGroups, values: measurements,
+    onChange: (field: string, value: string) => {
+      setMeasurements((m) => ({ ...m, [field]: value }));
+      setSaved(false);
+      setTouched(true);
+    },
+  };
+
   return (
     <BrandingContext.Provider value={STATIC_BRANDING}>
     {/* VisualMeasurements goes to 4 columns at the sm: breakpoint (640px) and
@@ -201,16 +211,8 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
             <p style={styles.muted}>{customerName}</p>
 
             <div style={styles.formWrap}>
-              <VisualMeasurements
-                styleRows={styleRows}
-                styleGroups={styleGroups}
-                values={measurements}
-                onChange={(field, value) => {
-                  setMeasurements((m) => ({ ...m, [field]: value }));
-                  setSaved(false);
-                  setTouched(true);
-                }}
-              />
+              {/* seen-thobe-tap-style-prefs-task.md, phase 5: the thobe to press (question 5); the dress keeps the list (question 6). */}
+              {measurementSet === 'thobe' ? <StyleFigurePicker {...stylePick} /> : <VisualMeasurements {...stylePick} />}
               <MeasurementSelector set={measurementSet}
                 values={measurements}
                 onChange={(next) => {

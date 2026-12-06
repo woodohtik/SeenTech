@@ -62,16 +62,16 @@ export function MeasurementSelector({ set, template: given, views, ...props }: T
   // The shop's own screens only: not the customer's link nor the settings' preview (they pass `views`).
   const canMakeDefault = showTabs && !views && !given && !!tenantId;
 
-  const { fabricEstimate, ...common } = props;
+  const { fabricEstimate, styleZones, ...common } = props;
   let body: React.ReactNode;
   if (view === 'data') {
     body = <MeasurementDataForm {...common} template={template} />;
   } else if (view === 'figure') {
-    body = <MeasurementFigureForm {...common} template={template} setKey={setKey} />;
+    body = <MeasurementFigureForm {...common} template={template} setKey={setKey} styleZones={styleZones} />;
   } else if (setKey === 'womens') {
     body = <WomensMeasurementSelector {...common} template={template} />;
   } else {
-    body = <ThobeMeasurementSelector {...common} fabricEstimate={fabricEstimate} template={template} />;
+    body = <ThobeMeasurementSelector {...common} fabricEstimate={fabricEstimate} template={template} styleZones={styleZones} />;
   }
 
   return (

@@ -9,6 +9,7 @@ import { isSpeechRecognitionSupported } from '../hooks/useSpeechRecognition';
 import { MeasurementUnit, cmToDisplayUnit, displayUnitToCm, formatMeasurement, parseMeasurementInput, roundToQuarter, spokenMeasurement, unitLabelKey } from '../utils/measurementUnits';
 import { FractionPicker } from './ui/FractionPicker';
 import ThobeFigureArt from './measurements/ThobeFigureArt';
+import { ZoneShapes, type FigureStyleZones } from './measurements/ThobeStyleZones';
 import {
   FIELD_NOTE_MAX,
   fieldNoteOf,
@@ -22,6 +23,8 @@ import FigureDims from './measurements/FigureDims';
 
 interface ThobeMeasurementSelectorProps {
   values: Measurements;
+  /** The thobe's parts to press, drawn as chosen (seen-thobe-tap-style-prefs-task.md, phase 3): the areas; the marks are the card's part buttons here. */
+  styleZones?: FigureStyleZones;
   onChange: (values: Measurements) => void;
   readOnly?: boolean;
   measurementUnit: MeasurementUnit;
@@ -59,7 +62,7 @@ const DEFAULT_TEMPLATE = resolveMeasurementTemplate([], 'thobe');
 export default function ThobeMeasurementSelector({
   values, onChange, readOnly = false, measurementUnit, fabricEstimate,
   showNotes = true,
-  template = DEFAULT_TEMPLATE,
+  template = DEFAULT_TEMPLATE, styleZones,
 }: ThobeMeasurementSelectorProps) {
   const { t, i18n } = useTranslation();
   // The shop's measurements in its order (seen-measurement-templates-task.md):
@@ -414,7 +417,9 @@ export default function ThobeMeasurementSelector({
         <ThobeFigureArt
           className={cn("w-auto max-w-full h-auto", readOnly ? "max-h-[70vh]" : "max-h-[28vh] @min-[760px]:max-h-full @min-[760px]:min-h-0 @min-[760px]:flex-1")}
           dimmed={!!activePart}
+          styleValues={readOnly ? undefined : styleZones?.values}
         >
+          {styleZones && !readOnly && <ZoneShapes parts={styleZones.parts} active={styleZones.active} onPick={styleZones.onPick} />}
           {/* Each shown measurement's line; the active one in blue (no zones lit any more). */}
           <FigureDims activeKey={readOnly ? null : activePart} readOnly={readOnly} showLeads={false} onPick={(key) => pickPart(key as ThobePart)}
             items={template.filter((f) => f.slot > 0 && true).flatMap((f) => {

@@ -11,14 +11,17 @@
  *  - From a content width of 1024, a button in its header folds the whole
  *    side panel (these and the notes) to a strip at the screen's side.
  */
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Scissors, StickyNote } from 'lucide-react';
 import VisualMeasurements from '../VisualMeasurements';
+import StyleFigurePicker from '../measurements/StyleFigurePicker';
+import { partLabelKey } from '../measurements/ThobeStyleZones';
+import type { StylePartKey } from '../measurements/figureStyleZones';
 import StyleChoices from '../measurements/StyleChoices';
 import { countStylePrefs } from '../../utils/customerStylePrefs';
 import { cn } from '../../lib/utils';
-import type { StyleGroupRow, StyleOptionRow } from '../../constants/styleOptions';
+import { STYLE_PARTS, type StyleGroupKey, type StyleGroupRow, type StyleOptionRow } from '../../constants/styleOptions';
 
 const CARD = 'bg-surface rounded-2xl border border-border shadow-sm p-4 main-640:p-6';
 
@@ -33,18 +36,55 @@ interface Props {
   /** Given rows instead of the shop's (tests). */
   styleRows?: readonly StyleOptionRow[];
   styleGroups?: readonly StyleGroupRow[];
+  /**
+   * seen-thobe-tap-style-prefs-task.md, phase 3: the part pressed on the
+   * measurement drawing -- the card opens on its groups, with a button for
+   * each part and «الكل». Esc (or «الكل») leaves it; onClosePart puts the
+   * focus back on the drawing's mark.
+   */
+  id?: string;
+  part?: StylePartKey | null;
+  parts?: readonly StylePartKey[];
+  onPart?: (part: StylePartKey | null) => void;
+  onClosePart?: () => void;
+  /** The shop shows the data view only (no drawing): a small thobe to press at the card's top. */
+  withFigure?: boolean;
 }
 
-export function CustomerStylePrefsCard({ values, saved, onChange, onClear, onFoldSide, sidePanelId, styleRows, styleGroups }: Props) {
+export function CustomerStylePrefsCard({ values, saved, onChange, onClear, onFoldSide, sidePanelId, styleRows, styleGroups, id, part = null, parts, onPart, onClosePart, withFigure }: Props) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const bodyId = useId();
   const count = countStylePrefs(values);
   // The panel is at the screen's left in Arabic and Urdu, its right in English.
   const FoldIcon = i18n.language === 'en' ? PanelRightClose : PanelLeftClose;
+  const card = useRef<HTMLElement>(null);
+  // A part pressed on the drawing opens the card on it, in view, the focus on its button.
+  useEffect(() => {
+    if (!part) return;
+    setOpen(true);
+    requestAnimationFrame(() => {
+      card.current?.scrollIntoView?.({ block: 'nearest' });
+      card.current?.querySelector<HTMLButtonElement>(`[data-style-part-button="${part}"]`)?.focus({ preventScroll: true });
+    });
+  }, [part]);
+  useEffect(() => {
+    if (!part || !onClosePart) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); onClosePart(); } };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [part, onClosePart]);
+  const only = part ? (STYLE_PARTS.find((p) => p.key === part)?.groups as readonly StyleGroupKey[]) : undefined;
+  const partButton = (key: StylePartKey | null, label: string) => (
+    <button key={key ?? 'all'} type="button" data-style-part-button={key ?? 'all'} aria-pressed={part === key} onClick={() => onPart?.(key)}
+      className={cn('min-h-11 px-3.5 rounded-full border-[1.5px] text-sm font-bold transition-colors',
+        part === key ? 'border-brand bg-brand/10 text-brand' : 'border-border bg-surface text-content hover:border-brand/40')}>
+      {label}
+    </button>
+  );
 
   return (
-    <section aria-label={t('customers.style_prefs.title')} className={cn(CARD, '@container')}>
+    <section ref={card} id={id} aria-label={t('customers.style_prefs.title')} className={cn(CARD, '@container')}>
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -91,7 +131,19 @@ export function CustomerStylePrefsCard({ values, saved, onChange, onClear, onFol
                 {t('customers.style_prefs.clear')}
               </button>
             </div>
-            <VisualMeasurements layout="parts" clearable values={values} saved={saved} onChange={onChange} styleRows={styleRows} styleGroups={styleGroups} />
+            {withFigure ? (
+              <StyleFigurePicker width={220} values={values} saved={saved} onChange={onChange} styleRows={styleRows} styleGroups={styleGroups} />
+            ) : (
+              <>
+                {onPart && parts && parts.length > 0 && (
+                  <div role="group" aria-label={t('measurements.style_tap.parts_label')} className="flex flex-wrap gap-2 mb-5">
+                    {parts.map((p) => partButton(p, t(partLabelKey(p))))}
+                    {partButton(null, t('measurements.style_tap.all'))}
+                  </div>
+                )}
+                <VisualMeasurements layout="parts" clearable only={only} values={values} saved={saved} onChange={onChange} styleRows={styleRows} styleGroups={styleGroups} />
+              </>
+            )}
           </>
         )}
       </div>

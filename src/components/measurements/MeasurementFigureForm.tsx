@@ -10,6 +10,8 @@ import { useMeasurementInputs } from './useMeasurementInputs';
 import MeasurementFieldCard from './MeasurementFieldCard';
 import ThobeFigureArt from './ThobeFigureArt';
 import ThobeFigureBoard from './ThobeFigureBoard';
+import { STYLE_ZONES } from './figureStyleZones';
+import { ZoneMarks, ZoneShapes, type FigureStyleZones } from './ThobeStyleZones';
 import DressFigureCards from './DressFigureCards';
 import FigureDims from './FigureDims';
 import DressArt, { DRESS_AT } from './DressArt';
@@ -43,6 +45,8 @@ export interface MeasurementFigureFormProps {
   showNotes?: boolean;
   /** A fixed width instead of the element's own (tests). */
   layoutWidth?: number;
+  /** The thobe's parts to press (seen-thobe-tap-style-prefs-task.md, phase 3). */
+  styleZones?: FigureStyleZones;
 }
 
 const THOBE_WIDE_FROM = 640;
@@ -65,7 +69,7 @@ function useElementWidth(ref: React.RefObject<HTMLElement | null>, fixed?: numbe
 
 export default function MeasurementFigureForm({
   values, onChange, measurementUnit, template, setKey = 'thobe', readOnly = false, showNotes = true,
-  layoutWidth,
+  layoutWidth, styleZones,
 }: MeasurementFigureFormProps) {
   const { t, i18n } = useTranslation();
   const inputs = useMeasurementInputs({
@@ -74,6 +78,7 @@ export default function MeasurementFigureForm({
   const box = useRef<HTMLDivElement>(null);
   const width = useElementWidth(box, layoutWidth);
   const dress = setKey === 'womens';
+  const zones = readOnly || dress ? undefined : styleZones;
   const wide = width >= (dress ? DRESS_WIDE_FROM : THOBE_WIDE_FROM);
 
   const atOf = (f: TemplateField) => (dress ? (f.kind === 'builtin' ? DRESS_AT[f.key] ?? null : null) : thobeFieldAt(f));
@@ -115,6 +120,7 @@ export default function MeasurementFigureForm({
         <ThobeFigureBoard
           width={boardWidth}
           idPrefix="mfig"
+          styleZones={zones}
           readOnly={readOnly}
           activeKey={inputs.active}
           onPick={focusField}
@@ -164,7 +170,11 @@ export default function MeasurementFigureForm({
     const dh = (dw * view.h) / view.w;
     const scale = dw / view.w;
     const origin = new Map(onFigure.map((f) => [f.key, { x: atOf(f)!.x * scale, y: atOf(f)!.y * scale }]));
-    const points = spreadPoints(onFigure.map((f) => ({ key: f.key, ...origin.get(f.key)! })), 44);
+    // The part marks spread with the numbers, so neither sits on the other.
+    const markAt = (z: typeof STYLE_ZONES[number]) => ({ key: `mark:${z.part}`, x: z.mark.x * scale, y: z.mark.y * scale });
+    const spread = spreadPoints([...onFigure.map((f) => ({ key: f.key, ...origin.get(f.key)! })), ...(zones ? STYLE_ZONES.filter((z) => zones.parts.includes(z.part)).map(markAt) : [])], 44);
+    const points = spread.filter((p) => !p.key.startsWith('mark:'));
+    const markPositions = Object.fromEntries(spread.filter((p) => p.key.startsWith('mark:')).map((p) => [p.key.slice(5), { x: p.x, y: p.y }]));
     figure = (
       <div className="space-y-3" data-figure-layout="phone">
         {!dress && unitLine}
@@ -172,7 +182,8 @@ export default function MeasurementFigureForm({
           {dress ? (
             <svg viewBox="0 0 100 100" width={dw} height={dh} className="text-content-muted" aria-hidden="true"><DressArt /></svg>
           ) : (
-            <ThobeFigureArt className="absolute inset-0 h-full w-full" dimmed={!!activeField && !readOnly}>
+            <ThobeFigureArt className="absolute inset-0 h-full w-full" dimmed={!!activeField && !readOnly} styleValues={zones?.values}>
+              {zones && <ZoneShapes parts={zones.parts} active={zones.active} onPick={zones.onPick} />}
               <FigureDims
                 activeKey={readOnly ? null : barField?.key ?? null}
                 readOnly={readOnly}
@@ -216,6 +227,7 @@ export default function MeasurementFigureForm({
               </button>
             );
           })}
+          {zones && <ZoneMarks {...zones} width={dw} positions={markPositions} />}
         </div>
         {!readOnly && barField && (
           // One input bar under the drawing; it stays above the keyboard (sticky at the bottom of its screen).
