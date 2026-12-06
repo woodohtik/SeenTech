@@ -8,10 +8,10 @@ import { z } from 'zod';
  * platform admin only (/admin/leads).
  */
 
-/** The kinds of work each waiting page offers (its form's closed list). */
+/** The kinds of work each waiting page offers (its form's closed list; the labels are in content/pages). */
 export const WAITLIST_INTEREST = {
-  waitlist_womens: ['abayas', 'dresses', 'evening_wear', 'alterations', 'other'],
-  waitlist_curtains: ['curtains', 'upholstery', 'both', 'other'],
+  waitlist_womens: ['abayas', 'dresses', 'both'],
+  waitlist_curtains: ['curtains', 'upholstery', 'furnishings'],
 } as const;
 
 /** The landing form's activities, as its options are written (Arabic and English). */

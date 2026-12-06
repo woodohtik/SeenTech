@@ -7200,12 +7200,10 @@
     "interest": {
       "abayas": "عبايات",
       "dresses": "فساتين",
-      "evening_wear": "سهرة",
-      "alterations": "تعديلات",
-      "other": "غير ذلك",
+      "both": "الاثنين",
       "curtains": "ستائر",
       "upholstery": "تنجيد",
-      "both": "ستائر وتنجيد"
+      "furnishings": "مفروشات"
     },
     "activity": {
       "mens": "خياطة رجالية",

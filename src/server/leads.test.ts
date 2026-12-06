@@ -21,7 +21,7 @@ describe('parseLead', () => {
     ['a landline', { phone: '0112345678' }],
     ['no city', { city: '' }],
     ['a kind of work not on the list', { interest: 'cars' }],
-    ["another page's kind of work", { interest: 'curtains' }],
+    ["another page's kind of work", { interest: 'furnishings' }],
     ['an unknown form', { kind: 'newsletter' }],
   ])('refuses %s', (_label, change) => {
     const r = parseLead({ kind: 'waitlist_womens', name: 'مشغل ريم', phone: '0551234567', city: 'جدة', interest: 'abayas', ...change });

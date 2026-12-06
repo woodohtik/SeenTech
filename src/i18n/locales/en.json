@@ -7109,12 +7109,10 @@
     "interest": {
       "abayas": "Abayas",
       "dresses": "Dresses",
-      "evening_wear": "Evening wear",
-      "alterations": "Alterations",
-      "other": "Other",
+      "both": "Both",
       "curtains": "Curtains",
       "upholstery": "Upholstery",
-      "both": "Curtains and upholstery"
+      "furnishings": "Furnishings"
     },
     "activity": {
       "mens": "Men's tailoring",

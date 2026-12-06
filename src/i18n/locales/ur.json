@@ -7109,12 +7109,10 @@
     "interest": {
       "abayas": "عبایا",
       "dresses": "لباس",
-      "evening_wear": "شام کے لباس",
-      "alterations": "تبدیلیاں",
-      "other": "دیگر",
+      "both": "دونوں",
       "curtains": "پردے",
       "upholstery": "اپہولسٹری",
-      "both": "پردے اور اپہولسٹری"
+      "furnishings": "فرنیچر کا سامان"
     },
     "activity": {
       "mens": "مردانہ سلائی",
