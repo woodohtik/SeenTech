@@ -58,6 +58,9 @@
       try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
     </script>
     <script src="/assets/landing-gate.js"></script>
+    <!-- The home page's «احجز عرضاً» form: bound as soon as the page is parsed,
+         so a form filled before the app has started is still sent properly. -->
+    <script src="/assets/lead-form.js" defer></script>
   </head>
   <body class="min-h-screen overflow-x-hidden antialiased flex flex-col w-full">
     <div id="root"><div id="seen-splash" role="status" aria-label="جاري تحميل نظام سين"><img src="/icon-192.png" width="72" height="72" alt=""><div class="name">سِين</div><div class="bar"><i></i></div></div><!--seen-landing--></div>

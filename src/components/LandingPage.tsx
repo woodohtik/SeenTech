@@ -18,15 +18,16 @@ export function resolveLandingNavigation(raw: string, hard: boolean, origin: str
   return { kind: hard ? 'page' : 'router', path: url.pathname + url.search + url.hash };
 }
 
-const LEAD_FORM_SCRIPT = '/assets/lead-form.js';
-
 /**
  * The home page for a visitor (seen-seo-home-landing-pages-task.md, phase 3).
  * Its content is not rendered here: the build wrote it into index.html
  * (content/pages/home.md, scripts/site/templates/homePage.ts), so it is on
  * screen before any JavaScript and search engines read it. This component
  * shows it while mounted and gives it its behaviour: links through the app's
- * router, the menu button, the «احجز عرضاً» form, the video.
+ * router, the menu button, the video. What must work from the first bytes,
+ * before this component exists, is in index.html itself: the «احجز عرضاً»
+ * form's sender (assets/lead-form.js) and a referral link's code on the
+ * sign-up buttons (assets/landing-gate.js).
  */
 export default function LandingPage() {
   const navigate = useNavigate();
@@ -50,12 +51,6 @@ export default function LandingPage() {
   useEffect(() => {
     if (!node) return;
     showLanding();
-    // The form's sender (POST /api/leads), once.
-    if (!document.querySelector(`script[src="${LEAD_FORM_SCRIPT}"]`)) {
-      const script = document.createElement('script');
-      script.src = LEAD_FORM_SCRIPT;
-      document.body.appendChild(script);
-    }
     // The video is not in the page's first download (it is every route's file).
     const video = node.querySelector<HTMLVideoElement>('video[data-hero-video]');
     if (video && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) void video.play?.()?.catch(() => {});

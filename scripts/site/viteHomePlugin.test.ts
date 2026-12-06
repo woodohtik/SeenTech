@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
-import { beforeAll, describe, expect, test } from 'vitest';
+import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { renderSitePages } from './buildPages';
 import { BANNED_PHRASES } from './pageContent';
 import { SITE_PAGES } from './clusterLinks';
@@ -98,6 +98,8 @@ describe('index.html with the home page written into it', () => {
     expect(html).toContain('html[data-app] #seen-landing{display:none}');
     expect(html).toContain('html:not([data-app]) #root>:not(#seen-landing){display:none}');
     expect(doc.head.querySelector('script[src="/assets/landing-gate.js"]')).not.toBeNull();
+    // The form's sender is in the page from its first bytes, not added once the app has started.
+    expect(doc.head.querySelector('script[src="/assets/lead-form.js"]')!.hasAttribute('defer')).toBe(true);
     expect(doc.querySelector('#root > #seen-splash')).not.toBeNull();
   });
 
@@ -113,9 +115,29 @@ describe('assets/landing-gate.js', () => {
     localStorage.clear();
     for (const [k, v] of Object.entries(stored)) localStorage.setItem(k, v);
     document.documentElement.removeAttribute('data-app');
+    // The script runs once per page; here one document serves every case, so
+    // what it asks to do "when the page is parsed" is kept for this run only.
+    whenParsed = [];
+    const listen = vi.spyOn(document, 'addEventListener').mockImplementation((type: string, fn: unknown) => { if (type === 'DOMContentLoaded') whenParsed.push(fn as () => void); });
     new Function(source)();
+    listen.mockRestore();
     return document.documentElement.hasAttribute('data-app');
   };
+  let whenParsed: (() => void)[] = [];
+  test('a referral link: the code is on the sign-up buttons before the app starts; anything else is not', () => {
+    const buttons = () => {
+      document.body.innerHTML = '<div id="seen-landing"><a id="a" href="/login?view=register">ابدأ</a><a id="b" href="/login">دخول</a></div><a id="c" href="/login?view=register">خارج الصفحة</a>';
+      whenParsed.forEach((fn) => fn());
+      return ['a', 'b', 'c'].map((id) => document.getElementById(id)!.getAttribute('href'));
+    };
+    run('/?ref=s0e0001');
+    expect(buttons()).toEqual(['/login?view=register&ref=S0E0001', '/login', '/login?view=register']);
+    for (const bad of ['/?ref=%22%3E%3Cscript%3E', '/?ref=S0E00012', '/?ref=X0E0001', '/?ref=%E0%A4%A', '/']) {
+      run(bad);
+      expect(buttons(), bad).toEqual(['/login?view=register', '/login', '/login?view=register']);
+    }
+  });
+
   test('a visitor on "/" sees the home page, with a referral code too', () => {
     expect(run('/')).toBe(false);
     expect(run('/?ref=ABC123')).toBe(false);

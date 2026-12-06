@@ -78,9 +78,8 @@ test("a visitor: the home page shows without an iframe, stays through the app's 
   await page.goto('/');
   const landing = page.locator('#seen-landing');
   await expect(landing.getByRole('heading', { level: 1 })).toHaveText(HOME_H1);
-  // The app has started (the form's sender is loaded by it) and the page is still there.
-  await expect(page.locator('script[src="/assets/lead-form.js"]')).toHaveCount(1);
-  await expect(landing).toBeVisible();
+  // The app has started (the page has left #root for its place beside it) and it is still there.
+  await expect(page.locator('body > #seen-landing')).toBeVisible();
   await expect(page.locator('iframe')).toHaveCount(0);
   // A link in the text is a real page; back, and the sign-up button is the app's own screen.
   await landing.locator('.sec-body a[data-page]').first().click();
@@ -108,6 +107,8 @@ test('signed in: "/" goes to the shop, and the home page is never on screen on t
   await expect(page.getByText('محل الاختبار الآلي').first()).toBeVisible();
   await expect(page.locator('#seen-landing')).toBeHidden();
   expect(await page.evaluate(() => (window as unknown as { __landingSeen: boolean }).__landingSeen)).toBe(false);
+  // In the app the page is out of the document: its fields cannot be taken for the app's.
+  await expect(page.locator('#leadForm')).toHaveCount(0);
   // And another address of the app never shows it either.
   await page.goto('/customers');
   await expect(page.locator('#seen-landing')).toBeHidden();

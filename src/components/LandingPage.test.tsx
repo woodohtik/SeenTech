@@ -73,8 +73,16 @@ describe('LandingPage shows the page that is already in index.html', () => {
     expect(container.innerHTML).toBe('');
     expect(document.querySelector('iframe')).toBeNull();
     expect(html.hasAttribute('data-app')).toBe(false);
+    const node = document.getElementById('seen-landing')!;
     unmount();
     expect(html.hasAttribute('data-app')).toBe(true);
+    // Hidden means out of the document: the app's own #phone or «رقم الجوال» is never this page's.
+    expect(document.getElementById('seen-landing')).toBeNull();
+    expect(document.querySelector('#leadForm')).toBeNull();
+    // Shown again, it is the same page (its form still bound, its text as it was).
+    render(<LandingPage />);
+    expect(document.getElementById('seen-landing')).toBe(node);
+    expect(html.hasAttribute('data-app')).toBe(false);
   });
 
   test('the video starts when the page is shown, not before, and stops when it is hidden', () => {
@@ -112,14 +120,6 @@ describe('LandingPage shows the page that is already in index.html', () => {
     expect(click('.nav-links a[href="#s1"]').defaultPrevented).toBe(true);
     expect(nav.classList.contains('open')).toBe(false);
     expect(document.querySelector('#s1')!.scrollIntoView).toHaveBeenCalled();
-  });
-
-  test("the form's sender is loaded once, from a file (the page allows no inline script)", () => {
-    render(<LandingPage />).unmount();
-    render(<LandingPage />);
-    const scripts = document.querySelectorAll('script[src="/assets/lead-form.js"]');
-    expect(scripts).toHaveLength(1);
-    expect(scripts[0].textContent).toBe('');
   });
 
   test('an index.html without the page in it goes to the sign-in screen', () => {
