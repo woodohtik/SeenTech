@@ -1,4 +1,12 @@
-.seen-landing{
+/**
+ * The home page's CSS (seen-seo-home-landing-pages-task.md, phase 3): the old
+ * landing page's own stylesheet, every rule under .seen-landing so it does not
+ * touch the app that shares index.html with it. A string, not a file read at
+ * run time: the server renders the same page for the pages screen's preview.
+ * The app's stylesheet is in the same page and sets every control's radius and
+ * height with !important; the last rules answer it.
+ */
+export const LANDING_CSS = `.seen-landing{
   --ink:#0E2A42; --ink-2:#16395a; --brand:#0F6E96; --brand-d:#005E83; --sky-soft:#e7f7fe;
   --cta:#0F6E96; --cta-press:#005E83;
   --surface:#fff; --surface-2:#f5f8fb; --gray:#5b6b7b; --line:#e3eaf1; --line-2:#cfdae6;
@@ -171,6 +179,5 @@
 .seen-landing .form .form-note{font-size:.82rem;color:var(--gray);text-align:center;margin-top:12px}
 .seen-landing .form .form-note a{color:var(--brand-d);text-decoration:underline}
 .seen-landing .lead-error[hidden],.seen-landing [data-lead-busy][hidden],.seen-landing [data-lead-label][hidden]{display:none}
-/* The app's stylesheet is in the same page and sets every control's radius and height with !important. */
 .seen-landing .field input,.seen-landing .field select{border-radius:11px!important;height:auto!important;min-height:48px}
-.seen-landing button.btn{border-radius:999px!important}
+.seen-landing button.btn{border-radius:999px!important}`;

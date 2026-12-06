@@ -165,7 +165,7 @@ const SaaSSystemSettings = React.lazy(() => import('./components/SaaSSystemSetti
 const SaaSAssistantSettings = React.lazy(() => import('./components/SaaSAssistantSettings'));
 const SaaSWithdrawals = React.lazy(() => import('./components/SaaSWithdrawals'));
 const SubscriptionRequestsAdminManager = React.lazy(() => import('./components/SubscriptionRequestsAdminManager'));
-const AdminBlogEditor = React.lazy(() => import('./components/AdminBlogEditor'));
+const AdminBlogEditor = React.lazy(() => import('./components/admin/BlogAdminScreen'));
 const SaaSTeamManagement = React.lazy(() => import('./components/SaaSTeamManagement'));
 const TenantAnalyticsDashboard = React.lazy(() => import('./components/TenantAnalyticsDashboard'));
 const RolePermissionsSettings = React.lazy(() =>

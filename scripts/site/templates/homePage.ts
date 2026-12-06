@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { escapeHtml } from '../../blog/templates/shared';
 import { SITE_PAGES } from '../clusterLinks';
+import { LANDING_CSS } from './landingCss';
 import type { RenderedSitePage } from './pageShell';
 
 /**
@@ -10,14 +8,12 @@ import type { RenderedSitePage } from './pageShell';
  * the new text -- one H1, the four sections, the five questions -- in the
  * landing page's own design, written into index.html at build time
  * (scripts/site/viteHomePlugin.ts) and shown without an iframe
- * (src/components/LandingPage.tsx). Its CSS (landing.css) is scoped under
+ * (src/components/LandingPage.tsx). Its CSS (landingCss.ts) is scoped under
  * .seen-landing, so it does not touch the app. index.html is every route's
  * file, so nothing here downloads while hidden: the fonts are the app's own,
  * the logos are lazy, and the video (6.7 MB) starts only when the page is
  * shown (src/landing/landingGate.ts).
  */
-const here = path.dirname(fileURLToPath(import.meta.url));
-export const landingCss = () => readFileSync(path.join(here, 'landing.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').split(/\r?\n/).filter((line) => line.trim()).join('\n');
 
 const REGISTER = '/login?view=register';
 const GIFT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path></svg>';
@@ -73,7 +69,7 @@ export function renderHomeLanding(r: RenderedSitePage): string {
   const faq = r.faq.map((f) => `<details class="q"><summary>${escapeHtml(f.q)}</summary><div class="a">${pageLinks(f.aHtml)}</div></details>`).join('');
   const pages = Object.values(SITE_PAGES).filter((p) => p.kind !== 'home').map((p) => `<a href="${p.path}" data-page>${escapeHtml(p.name)}</a>`).join('');
   return `<div id="seen-landing" class="seen-landing" lang="ar" dir="rtl">
-<style>${landingCss()}</style>
+<style>${LANDING_CSS}</style>
 <header>
   <div class="wrap"><nav class="nav" id="nav" aria-label="الرئيسية">
     <a class="logo" href="#top"><span class="lmark"><img src="/assets/logo-with-text.png" alt="سين" loading="lazy"></span></a>
@@ -117,4 +113,13 @@ ${demoForm()}
 </footer>
 <div class="mobile-cta"><a href="${REGISTER}" class="btn btn-cta" data-track="cta_sticky">${cta}</a></div>
 </div>`;
+}
+
+const FONT_FACES = [['Tajawal', 'Tajawal-Bold', 700], ['Tajawal', 'Tajawal-ExtraBold', 800], ['Tajawal', 'Tajawal-Black', 900],
+  ['IBM Plex Sans Arabic', 'IBMPlexSansArabic-Regular', 400], ['IBM Plex Sans Arabic', 'IBMPlexSansArabic-Medium', 500], ['IBM Plex Sans Arabic', 'IBMPlexSansArabic-SemiBold', 600]]
+  .map(([family, file, weight]) => `@font-face{font-family:"${family}";src:url("/fonts/${file}.woff2") format("woff2");font-weight:${weight};font-display:swap}`).join('');
+
+/** The home page alone in a document, for the pages screen's preview (the site writes it into index.html instead). */
+export function homePreviewDocument(r: RenderedSitePage): string {
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(r.page.title)}</title><style>${FONT_FACES}body{margin:0}</style></head><body>${renderHomeLanding(r)}</body></html>`;
 }
