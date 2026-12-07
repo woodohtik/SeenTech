@@ -25,7 +25,7 @@ for (const [width, height] of SIZES) {
     await page.goto(`/orders?customerId=${CUSTOMER.id}`, { waitUntil: 'domcontentloaded' });
     const form = page.locator('[data-tailoring-order-form]');
     await form.waitFor();
-    await form.getByRole('button', { name: 'إضافة صنف' }).first().click();
+    await form.getByRole('button', { name: 'تفصيل جديد' }).first().click();
     await page.waitForTimeout(1200);
     const dir = path.join(OUT, String(width));
     mkdirSync(dir, { recursive: true });
@@ -38,9 +38,8 @@ for (const [width, height] of SIZES) {
       return [
         tag('1-header', f.firstElementChild),
         tag('2-fields', label?.closest('.grid')),
-        tag('3-measurements', [...f.querySelectorAll('h4')].find((h) => h.closest('.rounded-3xl') && h.closest('.bg-brand\\/5') && h !== f.firstElementChild)?.closest('.rounded-3xl')),
-        tag('4-item', f.querySelector('.bg-surface-muted.rounded-2xl')),
-        tag('5-style-options', f.querySelector('[role=group][aria-labelledby^="style-group-"]')?.parentElement?.parentElement),
+        tag('3-customer', f.querySelector('[data-order-customer]')),
+        tag('4-item', f.querySelector('.bg-surface-muted.rounded-2xl:not([data-order-customer])')), // the customer's card has the same two classes
         tag('6-money', f.querySelector('.bg-brand.text-white.rounded-2xl')),
         tag('7-notes-images', f.querySelector('#order-notes')?.closest('.space-y-5')),
         tag('8-actions', save?.parentElement?.parentElement),

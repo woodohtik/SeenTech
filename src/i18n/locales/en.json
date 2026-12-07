@@ -2846,7 +2846,7 @@
     "cancel_refund_method": "Refund by",
     "cancel_refund_note_transfer": "{{amount}} was paid on this order; it will be refunded by bank transfer. The drawer is not touched.",
     "cancel_done_refunded_transfer": "The order was cancelled and a {{amount}} transfer refund recorded",
-    "new_order_subtitle": "Customer, measurements, items and payment",
+    "new_order_subtitle": "Pieces, measurements and payment",
     "back_to_orders": "Back to orders",
     "back_to_pos": "Back to the till",
     "back_to_customers": "Back to customers",
@@ -2864,6 +2864,68 @@
       "done": "Altered",
       "finish": "Mark altered",
       "finished": "Done, the alteration is closed"
+    },
+    "back_to_home": "Back to home",
+    "back_to_pick": "Back to choosing the customer",
+    "back_to_order": "Back to the order",
+    "add_tailoring": "New piece",
+    "pick": {
+      "title": "New order",
+      "subtitle": "Choose the customer, or add a new one",
+      "search": "Search by name or mobile number",
+      "new_customer": "New customer",
+      "offline": "Offline: this is the customer list saved on this device",
+      "last_order": "Last order: {{date}}",
+      "no_orders": "No orders yet",
+      "choose": "Choose",
+      "choose_named": "Choose {{name}}",
+      "not_found": "No customer with this name or number",
+      "empty": "No customers yet. Add the first one.",
+      "failed": "The customers could not be loaded. Check the connection and try again.",
+      "add_typed": "Add as a new customer"
+    },
+    "quick_customer": {
+      "title": "New customer",
+      "hint_order": "The name and the mobile number are enough. The measurements are taken with the order.",
+      "hint": "The name and the mobile number are enough. The measurements are taken with the first order.",
+      "name": "Name",
+      "phone": "Mobile number",
+      "is_org": "The customer is a company (tax invoice)",
+      "org_name": "Company name",
+      "trn": "VAT number (15 digits)",
+      "address": "Address",
+      "notes": "Notes",
+      "save_to_order": "Save and continue to the order",
+      "save": "Save customer"
+    },
+    "customer_card": {
+      "change": "Change customer",
+      "choose": "Choose a customer",
+      "none": "This order has no customer"
+    },
+    "line_measure": {
+      "button": "Measurements and preferences",
+      "empty": "Measurements not filled in",
+      "complete": "Measurements complete",
+      "complete_prefs": "Measurements complete · {{count}} preferences",
+      "complete_prefs_one": "Measurements complete · {{count}} preference",
+      "complete_prefs_other": "Measurements complete · {{count}} preferences",
+      "prefs": "{{count}} preferences",
+      "prefs_one": "{{count}} preference",
+      "prefs_other": "{{count}} preferences",
+      "no_prefs": "No preferences",
+      "total": "Piece total",
+      "required_missing": "{{piece}}: fill in the required measurements: {{fields}}"
+    },
+    "line_page": {
+      "title": "Measurements and preferences: {{piece}}",
+      "piece": "Piece",
+      "heading": "Measurements and tailoring preferences",
+      "heading_measurements": "Measurements",
+      "prefs": "This piece's preferences",
+      "hide_all": "Hide all options",
+      "ok": "OK",
+      "discard_confirm": "Discard the changes?"
     }
   },
   "permissions": {
@@ -7039,6 +7101,17 @@
       "best_tailor_label__technician": "Best technician",
       "best_tailor__technician": "Best technician: {{name}} ({{count}} orders ready)",
       "no_tailor__technician": "Best technician: none"
+    },
+    "quick": {
+      "title": "Quick tools",
+      "new_order": "New order",
+      "new_customer": "New customer",
+      "quick_sale": "Quick sale",
+      "deliver_order": "Deliver an order",
+      "purchase_order": "Purchase order",
+      "receive_goods": "Receive goods",
+      "order_for_customer": "{{name}} was added. Create an order for them?",
+      "not_now": "Not now"
     }
   },
   "my_shift": {

@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import Header from '../Header';
+import { QuickActions } from './QuickActions';
 import { useStaff } from '../../contexts/StaffContext';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useVerticalConfig } from '../../hooks/useVerticalConfig';
@@ -44,6 +45,7 @@ export function ManagerHome({ tenantId }: { tenantId: string }) {
   return (
     <div className="space-y-6" dir={dir} data-testid="manager-home">
       <Header tenantId={tenantId} title={t('home.manager_title')} subtitle={t('home.manager_subtitle')} />
+      <QuickActions tenantId={tenantId} set="counter" />
       {cards.orders && (
         <>
           <div className="grid grid-cols-1 main-640:grid-cols-2 main-1024:grid-cols-4 gap-4">

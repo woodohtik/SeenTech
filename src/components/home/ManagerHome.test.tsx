@@ -25,6 +25,7 @@ vi.mock('../../hooks/useVerticalConfig', () => ({
 }));
 vi.mock('../../lib/direction', () => ({ useDirection: () => ({ t: (k: string) => k, dir: 'rtl' }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: any) => (o && typeof o === 'object' && 'count' in o ? `${k}:${o.count}` : k), i18n: { language: 'ar' } }) }));
+vi.mock('./QuickActions', () => ({ QuickActions: ({ set }: { set: string }) => <nav data-testid="quick">{set}</nav> }));
 vi.mock('../Header', () => ({ default: ({ title }: { title: string }) => <h1>{title}</h1> }));
 vi.mock('./cards/TodayAppointmentsCard', () => ({ TodayAppointmentsCard: () => <div>appointments</div> }));
 // Phase 5a: the database counts (report_open_order_readings); these are its answers for:
@@ -103,4 +104,12 @@ test('when the orders cannot load it says so, not «nothing late»', () => {
     expect(screen.queryByText('home.nothing_late')).toBeNull();
     expect(screen.queryByText('home.nothing_waiting')).toBeNull();
   } finally { failing = false; }
+});
+
+// seen-order-flow-customer-first-task.md, phase 5: the quick tools, above the readings.
+test('the quick tools are the first thing under the header', () => {
+  const { container } = render(<ManagerHome tenantId="t1" />);
+  const quick = screen.getByTestId('quick');
+  expect(quick.textContent).toBe('counter');
+  expect(container.querySelector('h1')!.nextElementSibling).toBe(quick);
 });

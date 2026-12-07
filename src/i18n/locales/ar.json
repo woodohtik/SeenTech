@@ -2838,7 +2838,7 @@
     "cancel_refund_method": "طريقة رد المبلغ",
     "cancel_refund_note_transfer": "على هذا الطلب {{amount}} مدفوعة، وتُرد بحوالة. الدرج ما يتأثر.",
     "cancel_done_refunded_transfer": "أُلغي الطلب وسُجّل رد {{amount}} بحوالة",
-    "new_order_subtitle": "العميل والمقاسات والأصناف والدفع",
+    "new_order_subtitle": "القطع والمقاسات والدفع",
     "back_to_orders": "رجوع للطلبات",
     "back_to_pos": "رجوع لنقطة البيع",
     "back_to_customers": "رجوع للعملاء",
@@ -2856,6 +2856,74 @@
       "done": "تم التعديل",
       "finish": "تم التعديل",
       "finished": "تم، انقفل التعديل"
+    },
+    "back_to_home": "رجوع للرئيسية",
+    "back_to_pick": "رجوع لاختيار العميل",
+    "back_to_order": "رجوع للطلب",
+    "add_tailoring": "تفصيل جديد",
+    "pick": {
+      "title": "طلب جديد",
+      "subtitle": "اختر العميل، أو أضف عميل جديد",
+      "search": "ابحث بالاسم أو رقم الجوال",
+      "new_customer": "عميل جديد",
+      "offline": "بدون إنترنت: هذي قائمة العملاء المحفوظة على الجهاز",
+      "last_order": "آخر طلب: {{date}}",
+      "no_orders": "بدون طلبات",
+      "choose": "اختيار",
+      "choose_named": "اختيار {{name}}",
+      "not_found": "ما لقينا عميل بهذا الاسم أو الرقم",
+      "empty": "ما فيه عملاء. أضف أول عميل.",
+      "failed": "ما قدرنا نحمّل العملاء. تأكد من الإنترنت وحاول مرة ثانية.",
+      "add_typed": "أضفه كعميل جديد"
+    },
+    "quick_customer": {
+      "title": "عميل جديد",
+      "hint_order": "الاسم ورقم الجوال يكفون. المقاسات تتعبّى مع الطلب.",
+      "hint": "الاسم ورقم الجوال يكفون. المقاسات تتعبّى مع أول طلب.",
+      "name": "الاسم",
+      "phone": "رقم الجوال",
+      "is_org": "العميل مؤسسة أو شركة (فاتورة ضريبية)",
+      "org_name": "اسم المنشأة",
+      "trn": "الرقم الضريبي (15 رقم)",
+      "address": "العنوان",
+      "notes": "ملاحظات",
+      "save_to_order": "حفظ والمتابعة للطلب",
+      "save": "حفظ العميل"
+    },
+    "customer_card": {
+      "change": "تغيير العميل",
+      "choose": "اختيار عميل",
+      "none": "ما فيه عميل لهذا الطلب"
+    },
+    "line_measure": {
+      "button": "المقاسات والتفضيلات",
+      "empty": "المقاسات ما تعبّت",
+      "complete": "المقاسات مكتملة",
+      "complete_prefs": "المقاسات مكتملة · {{count}} تفضيلات",
+      "complete_prefs_one": "المقاسات مكتملة · تفضيل واحد",
+      "complete_prefs_two": "المقاسات مكتملة · تفضيلين",
+      "complete_prefs_few": "المقاسات مكتملة · {{count}} تفضيلات",
+      "complete_prefs_many": "المقاسات مكتملة · {{count}} تفضيل",
+      "complete_prefs_other": "المقاسات مكتملة · {{count}} تفضيل",
+      "prefs": "{{count}} تفضيلات",
+      "prefs_one": "تفضيل واحد",
+      "prefs_two": "تفضيلين",
+      "prefs_few": "{{count}} تفضيلات",
+      "prefs_many": "{{count}} تفضيل",
+      "prefs_other": "{{count}} تفضيل",
+      "no_prefs": "بدون تفضيلات",
+      "total": "إجمالي القطعة",
+      "required_missing": "{{piece}}: كمّل المقاسات الإلزامية: {{fields}}"
+    },
+    "line_page": {
+      "title": "المقاسات والتفضيلات: {{piece}}",
+      "piece": "قطعة",
+      "heading": "المقاسات وتفضيلات التفصيل",
+      "heading_measurements": "المقاسات",
+      "prefs": "تفضيلات هذي القطعة",
+      "hide_all": "إخفاء كل الخيارات",
+      "ok": "موافق",
+      "discard_confirm": "تتجاهل التعديلات؟"
     }
   },
   "permissions": {
@@ -7130,6 +7198,17 @@
       "best_tailor_label__technician": "أفضل فني",
       "best_tailor__technician": "أفضل فني: {{name}} ({{count}} طلب جاهز)",
       "no_tailor__technician": "أفضل فني: ما فيه"
+    },
+    "quick": {
+      "title": "أدوات سريعة",
+      "new_order": "طلب جديد",
+      "new_customer": "عميل جديد",
+      "quick_sale": "بيع سريع",
+      "deliver_order": "تسليم طلب",
+      "purchase_order": "أمر شراء",
+      "receive_goods": "استلام بضاعة",
+      "order_for_customer": "انضاف {{name}}. تسوي له طلب؟",
+      "not_now": "مو الحين"
     }
   },
   "my_shift": {

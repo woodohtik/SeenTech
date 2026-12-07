@@ -77,7 +77,7 @@ export default function PurchaseOrders({
   // Search & Filters state
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | 'purchase' | 'return'>(defaultTypeFilter);
-  const [statusFilter, setStatusFilter] = useState<'all' | 'draft' | 'confirmed' | 'received'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'draft' | 'confirmed' | 'received'>(() => (new URLSearchParams(window.location.search).get('po') === 'draft' ? 'draft' : 'all')); // «استلام بضاعة»
 
   // Order Details / Confirmation state
   const [selectedOrder, setSelectedOrder] = useState<PurchaseOrder | null>(null);

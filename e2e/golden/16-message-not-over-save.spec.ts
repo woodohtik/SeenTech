@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { chooseOrderCustomer, signIn } from './helpers';
+import { CUSTOMER } from './fixtures';
 
 // Golden path 16 (seen-full-live-audit-2026-12-02-task.md, T4): the message of
 // a failed save never covers the save button. It used to sit at the bottom of
@@ -13,7 +14,7 @@ for (const width of [390, 1280]) {
     await signIn(page, 'owner');
     await page.goto('/orders');
     await page.getByText('إنشاء طلب جديد').first().click();
-    const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
+    const form = await chooseOrderCustomer(page, CUSTOMER.name); // the customer first; the date, the cloth and the price are still missing
     const save = form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' });
     await save.scrollIntoViewIfNeeded();
     await save.click();

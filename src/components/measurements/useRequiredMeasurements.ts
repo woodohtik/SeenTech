@@ -21,5 +21,7 @@ export function useRequiredMeasurements(set: MeasurementSetKey | string | null |
     error(t('measurements.required_missing', { names: missing.map((f) => fieldLabel(f, t, i18n.language)).join('، ') }));
     return false;
   };
-  return { ok };
+  /** The names of the required measurements still empty, without saying anything (a piece's state on the order). */
+  const missing = (values: unknown): string[] => (set ? missingRequired(template, values).map((f) => fieldLabel(f, t, i18n.language)) : []);
+  return { ok, missing };
 }

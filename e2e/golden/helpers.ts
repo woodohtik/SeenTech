@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { STAFF, TEST_PASSWORD } from './fixtures';
 
 /**
@@ -38,4 +38,15 @@ export async function dismissTour(page: Page): Promise<void> {
   } catch {
     /* no tour this time */
   }
+}
+
+/**
+ * «طلب جديد» starts with the customer (seen-order-flow-customer-first-task.md):
+ * finds them on the pick page by name and chooses them. Gives back the order page.
+ */
+export async function chooseOrderCustomer(page: Page, name: string): Promise<Locator> {
+  const pick = page.getByRole('region', { name: 'طلب جديد', exact: true });
+  await pick.getByRole('searchbox').fill(name);
+  await pick.getByRole('button', { name: `اختيار ${name}`, exact: true }).first().click();
+  return page.getByRole('region', { name: 'إنشاء طلب جديد' });
 }

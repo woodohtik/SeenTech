@@ -2846,7 +2846,7 @@
     "cancel_refund_method": "رقم واپسی کا طریقہ",
     "cancel_refund_note_transfer": "اس آرڈر پر {{amount}} ادا ہوئے ہیں؛ یہ بینک ٹرانسفر سے واپس ہوں گے۔ دراز پر اثر نہیں پڑے گا۔",
     "cancel_done_refunded_transfer": "آرڈر منسوخ ہوا اور {{amount}} کی ٹرانسفر واپسی درج ہوئی",
-    "new_order_subtitle": "گاہک، ناپ، اشیاء اور ادائیگی",
+    "new_order_subtitle": "پیسز، ناپ اور ادائیگی",
     "back_to_orders": "آرڈرز پر واپس",
     "back_to_pos": "پوائنٹ آف سیل پر واپس",
     "back_to_customers": "گاہکوں پر واپس",
@@ -2864,6 +2864,68 @@
       "done": "ترمیم ہو گئی",
       "finish": "ترمیم مکمل",
       "finished": "ہو گیا، ترمیم بند"
+    },
+    "back_to_home": "ہوم پر واپس",
+    "back_to_pick": "گاہک کے انتخاب پر واپس",
+    "back_to_order": "آرڈر پر واپس",
+    "add_tailoring": "نئی سلائی",
+    "pick": {
+      "title": "نیا آرڈر",
+      "subtitle": "گاہک منتخب کریں، یا نیا گاہک شامل کریں",
+      "search": "نام یا موبائل نمبر سے تلاش کریں",
+      "new_customer": "نیا گاہک",
+      "offline": "انٹرنیٹ نہیں: یہ اس ڈیوائس پر محفوظ گاہکوں کی فہرست ہے",
+      "last_order": "آخری آرڈر: {{date}}",
+      "no_orders": "کوئی آرڈر نہیں",
+      "choose": "منتخب کریں",
+      "choose_named": "{{name}} کو منتخب کریں",
+      "not_found": "اس نام یا نمبر کا کوئی گاہک نہیں ملا",
+      "empty": "ابھی کوئی گاہک نہیں۔ پہلا گاہک شامل کریں۔",
+      "failed": "گاہک لوڈ نہیں ہو سکے۔ انٹرنیٹ چیک کریں اور دوبارہ کوشش کریں۔",
+      "add_typed": "اسے نئے گاہک کے طور پر شامل کریں"
+    },
+    "quick_customer": {
+      "title": "نیا گاہک",
+      "hint_order": "نام اور موبائل نمبر کافی ہیں۔ ناپ آرڈر کے ساتھ لیے جاتے ہیں۔",
+      "hint": "نام اور موبائل نمبر کافی ہیں۔ ناپ پہلے آرڈر کے ساتھ لیے جاتے ہیں۔",
+      "name": "نام",
+      "phone": "موبائل نمبر",
+      "is_org": "گاہک ادارہ یا کمپنی ہے (ٹیکس انوائس)",
+      "org_name": "ادارے کا نام",
+      "trn": "ٹیکس نمبر (15 ہندسے)",
+      "address": "پتہ",
+      "notes": "نوٹس",
+      "save_to_order": "محفوظ کریں اور آرڈر پر جائیں",
+      "save": "گاہک محفوظ کریں"
+    },
+    "customer_card": {
+      "change": "گاہک تبدیل کریں",
+      "choose": "گاہک منتخب کریں",
+      "none": "اس آرڈر کا کوئی گاہک نہیں"
+    },
+    "line_measure": {
+      "button": "ناپ اور ترجیحات",
+      "empty": "ناپ نہیں بھرے گئے",
+      "complete": "ناپ مکمل ہیں",
+      "complete_prefs": "ناپ مکمل ہیں · {{count}} ترجیحات",
+      "complete_prefs_one": "ناپ مکمل ہیں · {{count}} ترجیح",
+      "complete_prefs_other": "ناپ مکمل ہیں · {{count}} ترجیحات",
+      "prefs": "{{count}} ترجیحات",
+      "prefs_one": "{{count}} ترجیح",
+      "prefs_other": "{{count}} ترجیحات",
+      "no_prefs": "کوئی ترجیح نہیں",
+      "total": "اس پیس کا کل",
+      "required_missing": "{{piece}}: لازمی ناپ مکمل کریں: {{fields}}"
+    },
+    "line_page": {
+      "title": "ناپ اور ترجیحات: {{piece}}",
+      "piece": "پیس",
+      "heading": "ناپ اور سلائی کی ترجیحات",
+      "heading_measurements": "ناپ",
+      "prefs": "اس پیس کی ترجیحات",
+      "hide_all": "تمام اختیارات چھپائیں",
+      "ok": "ٹھیک ہے",
+      "discard_confirm": "تبدیلیاں نظرانداز کریں؟"
     }
   },
   "permissions": {
@@ -7039,6 +7101,17 @@
       "best_tailor_label__technician": "بہترین ٹیکنیشن",
       "best_tailor__technician": "بہترین ٹیکنیشن: {{name}} ({{count}} آرڈر تیار)",
       "no_tailor__technician": "بہترین ٹیکنیشن: کوئی نہیں"
+    },
+    "quick": {
+      "title": "فوری ٹولز",
+      "new_order": "نیا آرڈر",
+      "new_customer": "نیا گاہک",
+      "quick_sale": "فوری فروخت",
+      "deliver_order": "آرڈر کی حوالگی",
+      "purchase_order": "خریداری آرڈر",
+      "receive_goods": "مال کی وصولی",
+      "order_for_customer": "{{name}} شامل ہو گیا۔ اس کے لیے آرڈر بنائیں؟",
+      "not_now": "ابھی نہیں"
     }
   },
   "my_shift": {

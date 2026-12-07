@@ -119,7 +119,10 @@ jobs:
     runs-on: ubuntu-latest
     # 28.6 of 30 minutes in run 46434137076; golden path 13 and three more
     # screens in the layout guard (seen-measurement-templates-task.md) went over.
-    timeout-minutes: 40
+    # 38.5 of 40 in run 47739596023; the pick page, the short customer window
+    # and the piece page (seen-order-flow-customer-first-task.md) went over in
+    # run 47796415315, cancelled in the layout guard's sixth width.
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
 
