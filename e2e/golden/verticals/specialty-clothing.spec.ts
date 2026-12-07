@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { db } from '../db';
-import { signInAs } from '../helpers';
+import { chooseOrderCustomer, signInAs } from '../helpers';
 import { verticalPath } from './flow';
 import { VERTICAL_SHOPS } from './shops';
 
@@ -13,7 +13,7 @@ test('specialty_clothing: a six-size matrix sets the line to 60 pieces', async (
   await signInAs(page, shop.ownerEmail);
   await page.goto('/orders', { waitUntil: 'domcontentloaded' });
   await page.getByText('إنشاء طلب جديد').first().click();
-  const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
+  const form = await chooseOrderCustomer(page, shop.customer.name); // the customer first (seen-order-flow-customer-first-task.md)
   await expect(form).toBeVisible({ timeout: 15_000 });
   const matrix = form.getByTestId('size-matrix');
   await expect(matrix).toBeVisible();
