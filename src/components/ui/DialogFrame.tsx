@@ -14,7 +14,8 @@ import { cn } from '../../lib/utils';
  *     focus that lands there comes back into the window -- unless it is in
  *     another modal (the app's confirmation box) or a menu's own portal;
  *   * Esc closes the top window only. A tap outside does NOT close it (a
- *     half-filled purchase order is not lost by a stray tap).
+ *     half-filled purchase order is not lost by a stray tap) -- unless the
+ *     window asks for it (closeOnOutside: one whose choices are already saved).
  *
  * `overlayClassName` is the old outer div's layout (where the panel sits);
  * `panelClassName` the old panel's.
@@ -34,6 +35,13 @@ export interface DialogFrameProps {
   overlayClassName?: string;
   panelClassName?: string;
   dir?: 'rtl' | 'ltr';
+  /** The window's own id (what opens it names it in aria-controls). */
+  id?: string;
+  /**
+   * A tap outside closes it too. Only for a window that loses nothing when
+   * closed (its choices are saved as they are made) -- never a form.
+   */
+  closeOnOutside?: boolean;
   children: React.ReactNode;
 }
 
@@ -88,15 +96,20 @@ export function useDialogBehavior(panel: React.RefObject<HTMLElement | null>, on
   }, [active]);
 }
 
-export function DialogFrame({ onClose, labelledBy, label, overlayClassName, panelClassName, dir, children }: DialogFrameProps) {
+export function DialogFrame({ onClose, labelledBy, label, overlayClassName, panelClassName, dir, id, closeOnOutside, children }: DialogFrameProps) {
   const panel = useRef<HTMLDivElement>(null);
   useDialogBehavior(panel, onClose);
 
-
   return createPortal(
-    <div className={cn('fixed inset-0 z-[var(--z-modal,200)] bg-black/60 backdrop-blur-sm', overlayClassName)} dir={dir}>
+    <div
+      className={cn('fixed inset-0 z-[var(--z-modal,200)] bg-black/60 backdrop-blur-sm', overlayClassName)}
+      dir={dir}
+      // The press itself, on the overlay itself: not a drag that began inside the window.
+      onMouseDown={closeOnOutside ? (e) => { if (e.target === e.currentTarget) onClose(); } : undefined}
+    >
       <div
         ref={panel}
+        id={id}
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}

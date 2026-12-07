@@ -5,6 +5,8 @@
  * keyboard. Drawn in this order, the last on top: the body under the
  * sleeves, the chest and the placket, the neck above them all.
  */
+import { STYLE_PARTS, type StyleGroupKey } from '../../constants/styleOptions';
+
 export type StylePartKey = 'neck' | 'chest' | 'sleeve' | 'closure' | 'cutting';
 
 export type ZoneShape =
@@ -95,3 +97,38 @@ export function markRects(width: number, parts: readonly StylePartKey[]) {
   const scale = width / 880;
   return STYLE_ZONES.filter((z) => parts.includes(z.part)).map((z) => ({ x: z.mark.x * scale, y: z.mark.y * scale, w: 44, h: 44 }));
 }
+
+/**
+ * Where each group's chosen option points on the thobe, and the side of the
+ * drawing its card goes to (the update of 7 December: the chosen options are
+ * cards on both sides of the thobe, an arrow from each one's place). Fixed,
+ * on the same canvas; no two on a side at the same height, so their lines
+ * leave the drawing apart.
+ */
+export const STYLE_ANCHORS: Readonly<Record<StyleGroupKey, { x: number; y: number; side: 'L' | 'R' }>> = {
+  collarType: { x: 416, y: 92, side: 'L' },
+  collarPadding: { x: 402, y: 112, side: 'L' },
+  collarTip: { x: 456, y: 94, side: 'R' },
+  shoulderStyle: { x: 560, y: 140, side: 'R' },
+  chestStyle: { x: 408, y: 236, side: 'L' },
+  pocketType: { x: 556, y: 214, side: 'R' },
+  pocketShape: { x: 540, y: 272, side: 'R' },
+  closureType: { x: 436, y: 294, side: 'L' },
+  closureVisibility: { x: 436, y: 356, side: 'L' },
+  jabzorShape: { x: 446, y: 452, side: 'R' },
+  cuffStyle: { x: 100, y: 482, side: 'L' },
+  cuffType: { x: 780, y: 482, side: 'R' },
+  cuttingType: { x: 600, y: 760, side: 'R' },
+};
+
+/** The part of the canvas a part's window shows enlarged ("x y w h"). */
+export const PART_VIEWBOX: Readonly<Record<StylePartKey, string>> = {
+  neck: '330 30 220 170',
+  chest: '290 150 300 190',
+  sleeve: '20 100 420 470',
+  closure: '330 100 220 400',
+  cutting: '0 40 880 940',
+};
+
+export const partOfGroup = (group: string): StylePartKey | null =>
+  (STYLE_PARTS.find((p) => (p.groups as readonly string[]).includes(group))?.key as StylePartKey | undefined) ?? null;

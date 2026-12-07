@@ -2336,9 +2336,9 @@
       "show_figure": "Show on the thobe",
       "all": "All",
       "parts_label": "Parts of the thobe",
-      "empty_title": "Press any part of the thobe",
-      "empty_body": "That part's options show here: the neck, the pocket, the sleeve, the placket, or the cut.",
-      "mark_count": "{{count}} chosen"
+      "mark_count": "{{count}} chosen",
+      "chosen": "Preferences ({{count}})",
+      "less": "Less"
     }
   },
   "onboarding": {
