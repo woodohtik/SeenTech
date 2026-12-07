@@ -125,6 +125,28 @@ test("a visitor: the home page shows without an iframe, stays through the app's 
   await expect(landing).toBeHidden();
 });
 
+// seen-landing-restore-design-task.md, phase 1: the partners' programme is a
+// gift alone beside sign-in at every width, and one link in the footer.
+test("a visitor: the partners' gift is 44 by 44 with no text at a phone's and a desktop's width, and opens the partners' sign-in", async ({ page }) => {
+  for (const width of [390, 820, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const gift = page.locator('#seen-landing .nav-cta').getByRole('link', { name: 'برنامج الشركاء' });
+    await expect(gift, `at ${width}`).toBeVisible();
+    await expect(gift).toHaveText('');
+    const box = (await gift.boundingBox())!;
+    expect([Math.round(box.width), Math.round(box.height)], `at ${width}`).toEqual([44, 44]);
+    // Beside «تسجيل الدخول», on its line.
+    const signIn = (await page.locator('#seen-landing .nav-cta a[href="/login"]').boundingBox())!;
+    expect(Math.abs(box.y + box.height / 2 - (signIn.y + signIn.height / 2)), `at ${width}`).toBeLessThan(2);
+    expect(signIn.height, `at ${width}`).toBeGreaterThanOrEqual(44);
+    await expect(page.locator('#seen-landing .nav-links a[href="/partner/login"]')).toHaveCount(0);
+    await expect(page.locator('#seen-landing footer a[href="/partner/login"]')).toHaveText('برنامج الشركاء');
+  }
+  await page.locator('#seen-landing .nav-cta').getByRole('link', { name: 'برنامج الشركاء' }).click();
+  await expect(page).toHaveURL(/\/partner\/login/);
+});
+
 test('signed in: "/" goes to the shop, and the home page is never on screen on the way', async ({ page }) => {
   await signIn(page, 'owner');
   // Every frame from the page's first one: was the home page displayed?

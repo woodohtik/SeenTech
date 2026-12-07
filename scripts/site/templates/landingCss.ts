@@ -33,6 +33,8 @@ export const LANDING_CSS = `.seen-landing{
 .seen-landing .btn-ghost.on-dark:hover{border-color:#fff;background:rgba(255,255,255,.10)}
 .seen-landing .btn-login{background:#fff;color:var(--ink);border:1px solid var(--line);padding:9px 18px;font-size:.95rem;border-radius:999px;display:inline-flex;gap:7px;align-items:center;font-family:'Tajawal';font-weight:700;cursor:pointer}
 .seen-landing .btn-login:hover{border-color:var(--brand);color:var(--brand-d)}
+.seen-landing .btn-login{min-height:44px}
+.seen-landing .btn-partner{width:44px;height:44px;padding:0;justify-content:center}
 .seen-landing > header{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .seen-landing .nav{display:flex;align-items:center;justify-content:space-between;height:74px}
 .seen-landing .logo{display:inline-flex;align-items:center;line-height:1}
@@ -160,7 +162,6 @@ export const LANDING_CSS = `.seen-landing{
   .seen-landing .statbar .row{grid-template-columns:1fr 1fr}
   .seen-landing .founding{flex-direction:column;text-align:center}
   .seen-landing .mobile-cta{display:block}.seen-landing{padding-bottom:74px}
-  .seen-landing .btn-partner{width:40px;height:40px;padding:0;justify-content:center}.seen-landing .btn-partner .partner-label{display:none}
 }
 @media(prefers-reduced-motion:reduce){
   .seen-landing *{animation:none!important;transition:none!important}.seen-landing .hero video{display:none}}

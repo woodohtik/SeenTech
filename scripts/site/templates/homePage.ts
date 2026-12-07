@@ -73,9 +73,9 @@ export function renderHomeLanding(r: RenderedSitePage): string {
 <header>
   <div class="wrap"><nav class="nav" id="nav" aria-label="الرئيسية">
     <a class="logo" href="#top"><span class="lmark"><img src="/assets/logo-with-text.png" alt="سين" loading="lazy"></span></a>
-    <div class="nav-links">${nav}<a href="#faq">أسئلة</a><a href="/blog/" data-page>المدونة</a><a href="/partner/login">برنامج الشركاء</a></div>
+    <div class="nav-links">${nav}<a href="#faq">أسئلة</a><a href="/blog/" data-page>المدونة</a></div>
     <div class="nav-cta">
-      <a href="/partner/login" class="btn-login btn-partner" title="برنامج الشركاء">${GIFT}<span class="partner-label">برنامج الشركاء</span></a>
+      <a href="/partner/login" class="btn-login btn-partner" aria-label="برنامج الشركاء" title="برنامج الشركاء">${GIFT}</a>
       <a href="/login" class="btn-login">${USER} تسجيل الدخول</a>
       <button class="burger" id="burger" type="button" aria-label="القائمة" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
@@ -104,7 +104,7 @@ ${demoForm()}
       <a class="logo" href="#top"><span class="lmark"><img src="/assets/logo-swoosh.png" alt="سين" loading="lazy" style="filter:brightness(0) invert(1)"></span></a>
       <div class="foot-links">
         <a href="/blog/" data-page>المدونة</a>${pages}
-        <a href="/privacy">سياسة الخصوصية</a><a href="/terms">شروط الاستخدام</a>
+        <a href="/privacy">سياسة الخصوصية</a><a href="/terms">شروط الاستخدام</a><a href="/partner/login">برنامج الشركاء</a>
         <a href="mailto:info@seentech.io">info@seentech.io</a>
       </div>
     </div>

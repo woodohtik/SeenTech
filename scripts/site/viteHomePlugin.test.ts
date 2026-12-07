@@ -70,8 +70,28 @@ describe('index.html with the home page written into it', () => {
     for (const page of Object.values(SITE_PAGES).filter((p) => p.kind !== 'home')) expect(footer).toContain(page.path);
     const inText = hrefs('.sec-body a[data-page], #faq .a a[data-page]').map((h) => decodeURI(h!));
     for (const key of ['mens', 'zatca', 'riyadh', 'jeddah'] as const) expect(inText).toContain(SITE_PAGES[key].path);
-    // A static page is a real page load: the app's router has no such route.
-    for (const a of landing.querySelectorAll('footer a[href^="/"]:not([href^="/privacy"]):not([href^="/terms"])')) expect(a.hasAttribute('data-page')).toBe(true);
+    // A static page is a real page load: the app's router has no such route. The app's own screens go through it.
+    for (const a of landing.querySelectorAll('footer a[href^="/"]:not([href^="/privacy"]):not([href^="/terms"]):not([href^="/partner/"])')) expect(a.hasAttribute('data-page')).toBe(true);
+    expect(landing.querySelector('footer a[href="/partner/login"]')!.hasAttribute('data-page')).toBe(false);
+  });
+
+  // seen-landing-restore-design-task.md, phase 1: the gift alone, beside sign-in.
+  test("the partners' programme: a gift with no text beside sign-in at every width, no link in the menu, one in the footer", () => {
+    const landing = doc.getElementById('seen-landing')!;
+    const partner = landing.querySelectorAll('.nav-cta a[href="/partner/login"]');
+    expect(partner).toHaveLength(1);
+    expect(partner[0].textContent!.trim()).toBe('');
+    expect(partner[0].getAttribute('aria-label')).toBe('برنامج الشركاء');
+    expect(partner[0].getAttribute('title')).toBe('برنامج الشركاء');
+    expect(partner[0].querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    expect(partner[0].nextElementSibling!.getAttribute('href')).toBe('/login');
+    expect(landing.querySelector('.nav-links a[href="/partner/login"]')).toBeNull();
+    const inFooter = [...landing.querySelectorAll('footer a[href="/partner/login"]')];
+    expect(inFooter.map((a) => a.textContent)).toEqual(['برنامج الشركاء']);
+    // One size, 44 by 44, stated once: no width has its own.
+    const css = landing.querySelector('style')!.textContent!;
+    expect(css.match(/\.btn-partner\{[^}]*\}/g)).toEqual(['.btn-partner{width:44px;height:44px;padding:0;justify-content:center}']);
+    expect(css).not.toContain('partner-label');
   });
 
   test('the old claims went with the old text, and nothing loads while the page is hidden', () => {
