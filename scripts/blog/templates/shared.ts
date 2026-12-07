@@ -162,6 +162,8 @@ header.top{position:sticky;top:0;z-index:20;background:rgba(246,247,248,.94);bac
 .quick{background:var(--tint);border-radius:var(--r);padding:20px 22px;border-inline-start:4px solid var(--ink)}
 .q-label{display:block;font-family:var(--h);font-size:15px;color:var(--ink-2);margin-bottom:4px}
 .quick p{margin:0;font-size:19px}
+.art-h .answer{margin:0 0 16px}
+.byline a{color:inherit;font-weight:700}
 .cluster-link{margin:18px 0 0;padding:14px 18px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;font-size:17px}
 .cluster-link a{font-weight:700}
 .tbl{overflow-x:auto;margin:6px 0 18px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff}
@@ -222,11 +224,13 @@ export function renderSiteHeader(current: 'blog' | 'site' = 'blog'): string {
 </div></header>`;
 }
 
-// Verbatim from seen-blog-reference/01_المدونة_من_الخارج.html lines 633-637.
+// Verbatim from seen-blog-reference/01_المدونة_من_الخارج.html lines 633-637,
+// plus the links to «الأسعار» and «عن سين» (seen-aeo-ai-search-task.md, phase 2;
+// their addresses are scripts/site/clusterLinks.ts's).
 export function renderSiteFooter(): string {
   return `<footer><div class="wrap">
   <img src="${FOOTER_LOGO_DATA_URI}" alt="سين" width="51" height="64">
-  <div><p>مدونة سين: لصاحب محل التفصيل اللي يبي شغله أهدى.</p><p>سين تكنولوجي، جدة. <a href="mailto:info@seentech.io">info@seentech.io</a> | @getseentech</p></div>
+  <div><p>مدونة سين: لصاحب محل التفصيل اللي يبي شغله أهدى.</p><p>سين تكنولوجي، جدة. <a href="mailto:info@seentech.io">info@seentech.io</a> | @getseentech</p><p><a href="/الأسعار">الأسعار</a> | <a href="/عن-سين">عن سين</a></p></div>
   <p>© 2026 سين</p>
 </div></footer>`;
 }

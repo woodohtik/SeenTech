@@ -5,7 +5,7 @@ import {
 import { renderRelatedCard } from '../../blog/templates/articlePage';
 import type { LoadedArticle } from '../../blog/frontmatter';
 import { SITE_PAGES, type SitePageKey } from '../clusterLinks';
-import { buildBreadcrumbJsonLd, buildSiteFaqJsonLd, jsonLdTag } from '../jsonLd';
+import { buildBreadcrumbJsonLd, buildPageExtraJsonLd, buildSiteFaqJsonLd, jsonLdTag } from '../jsonLd';
 import type { SitePageContent } from '../pageContent';
 
 /**
@@ -28,6 +28,7 @@ export const SITE_STYLE = `.site-page .lede{font-size:20px;color:var(--ink-2);ma
 .site-page .prose h2{font-size:clamp(22px,3vw,28px);margin:0 0 12px}
 .site-page .prose a{color:var(--cta);font-weight:600}
 .site-page .prose .btn-cta{color:#fff}
+.site-page .prose a[href^="https://x.com/"]{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .site-page .faq details p{padding:0 18px 16px}
 .site-source{font-size:15px;color:var(--gray)}
 .site-form{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;max-width:520px}
@@ -103,7 +104,7 @@ ${FONTS_PRECONNECT}
 <style>${STYLE_BLOCK}
 ${SITE_STYLE}</style>
 ${jsonLdTag(buildBreadcrumbJsonLd(SITE_PAGES[r.key].name, page.path))}
-${jsonLdTag(buildSiteFaqJsonLd(page.faq))}
+${[buildSiteFaqJsonLd(page.faq), ...buildPageExtraJsonLd(r.key)].map(jsonLdTag).join('\n')}
 </head>
 <body data-site-page="${page.kind}">
 ${renderSiteHeader('site')}

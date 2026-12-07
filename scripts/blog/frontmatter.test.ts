@@ -141,3 +141,36 @@ test('refuses code front matter instead of running it', () => {
   expect(() => parseArticleFrontmatter('evil.md', raw)).toThrow();
   expect(g.__frontmatterRan).toBeUndefined();
 });
+
+// seen-aeo-ai-search-task.md, phase 3: two optional fields in the head.
+const HEAD = (extra: string) => `---\ntitle: "عنوان"\nmeta_description: "وصف"\ncluster: orders\npublish_date: "2026-11-03"\n${extra}---\n\nنص.\n`;
+const words = (n: number) => Array.from({ length: n }, (_, i) => `كلمة${i}`).join(' ');
+
+test('an article without "answer" and "updated_date" has neither key', () => {
+  const { frontmatter } = parseArticleFrontmatter('a.md', HEAD(''));
+  expect(frontmatter).toEqual({ title: 'عنوان', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-03', related: [] });
+});
+
+test('"answer" and "updated_date" are read when present', () => {
+  const { frontmatter } = parseArticleFrontmatter('a.md', HEAD(`answer: "${words(45)}"\nupdated_date: "2026-12-01"\n`));
+  expect(frontmatter.answer).toBe(words(45));
+  expect(frontmatter.updatedDate).toBe('2026-12-01');
+});
+
+test.each([39, 61])('an "answer" of %i words is refused, naming the count (40 to 60 words)', (n) => {
+  expect(() => parseArticleFrontmatter('a.md', HEAD(`answer: "${words(n)}"\n`))).toThrow(new RegExp(`a\\.md: "answer" must be 40 to 60 words, got ${n}`));
+});
+
+test.each([40, 60])('an "answer" of %i words is accepted', (n) => {
+  expect(parseArticleFrontmatter('a.md', HEAD(`answer: "${words(n)}"\n`)).frontmatter.answer).toBe(words(n));
+});
+
+test('an "answer" that is not text is refused', () => {
+  expect(() => parseArticleFrontmatter('a.md', HEAD('answer: 12\n'))).toThrow(/"answer" must be text/);
+});
+
+test('"updated_date" must be a date, and not before the publish date', () => {
+  expect(() => parseArticleFrontmatter('a.md', HEAD('updated_date: "أمس"\n'))).toThrow(/"updated_date" must be a YYYY-MM-DD date/);
+  expect(() => parseArticleFrontmatter('a.md', HEAD('updated_date: "2026-11-02"\n'))).toThrow(/"updated_date" is before "publish_date"/);
+  expect(parseArticleFrontmatter('a.md', HEAD('updated_date: "2026-11-03"\n')).frontmatter.updatedDate).toBe('2026-11-03');
+});

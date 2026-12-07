@@ -14,6 +14,9 @@ export const SITE_PAGES = {
   jeddah: { path: '/برنامج-خياط-جدة', name: 'برنامج خياط جدة', kind: 'landing' },
   womens: { path: '/نظام-مشغل-نسائي', name: 'نظام مشغل نسائي', kind: 'waitlist' },
   curtains: { path: '/برنامج-ستائر-وتنجيد', name: 'برنامج ستائر وتنجيد', kind: 'waitlist' },
+  // seen-aeo-ai-search-task.md, phase 2: the price and the company, as text a crawler reads.
+  pricing: { path: '/الأسعار', name: 'الأسعار', kind: 'landing' },
+  about: { path: '/عن-سين', name: 'عن سين', kind: 'landing' },
 } as const satisfies Record<string, SitePage>;
 
 export type SitePageKey = keyof typeof SITE_PAGES;

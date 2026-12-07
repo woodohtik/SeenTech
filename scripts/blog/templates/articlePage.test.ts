@@ -171,3 +171,48 @@ test("the link box sits under the intro, before the first section, with its cate
   expect(box).toBeLessThan(html.indexOf('id="s1"'));
   expect(html).toContain('<a href="/برنامج-محل-خياطة-رجالي" data-track="cluster_link">');
 });
+
+// seen-aeo-ai-search-task.md, phase 3.
+const ld = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+const withFields = (extra: object) => ({ ...baseArticle, frontmatter: { ...baseArticle.frontmatter, ...extra } });
+
+test('an article without the new fields: no answer box, the publish date as its last update, no modified time', () => {
+  const html = renderArticlePage(baseArticle, parsed, [baseArticle, otherArticle]);
+  expect(html).not.toContain('class="quick answer"');
+  expect(html).toContain('آخر تحديث 3 نوفمبر 2026');
+  expect(html).not.toContain('article:modified_time');
+  expect(ld(html).find((d) => d['@type'] === 'Article').dateModified).toBe('2026-11-03');
+  // The body's own «الجواب المختصر» box is where it was.
+  expect(html).toContain('<div class="quick"><span class="q-label">الجواب المختصر</span><p>ملخص.</p></div>');
+});
+
+test('"answer" shows in a box right under the H1, escaped', () => {
+  const html = renderArticlePage(withFields({ answer: 'تتابعها من شاشة <الطلبات> & المراحل.' }), parsed, [baseArticle, otherArticle]);
+  expect(html).toMatch(/<h1>[^<]+<\/h1>\s*<div class="quick answer"><span class="q-label">الجواب المباشر<\/span><p>تتابعها من شاشة &lt;الطلبات&gt; &amp; المراحل\.<\/p><\/div>/);
+});
+
+test('"updated_date" is the «آخر تحديث» date, the modified time and dateModified; the publish date stays', () => {
+  const html = renderArticlePage(withFields({ updatedDate: '2026-12-01' }), parsed, [baseArticle, otherArticle]);
+  expect(html).toContain('آخر تحديث 1 ديسمبر 2026');
+  expect(html).toContain('<meta property="article:published_time" content="2026-11-03">');
+  expect(html).toContain('<meta property="article:modified_time" content="2026-12-01">');
+  const article = ld(html).find((d) => d['@type'] === 'Article');
+  expect(article.datePublished).toBe('2026-11-03');
+  expect(article.dateModified).toBe('2026-12-01');
+});
+
+test('BreadcrumbList: the home page, the blog, the category, the article', () => {
+  const crumbs = ld(renderArticlePage(baseArticle, parsed, [baseArticle, otherArticle])).find((d) => d['@type'] === 'BreadcrumbList');
+  expect(crumbs.itemListElement).toEqual([
+    { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: 'https://www.seentech.io/' },
+    { '@type': 'ListItem', position: 2, name: 'المدونة', item: 'https://www.seentech.io/blog/' },
+    { '@type': 'ListItem', position: 3, name: 'الطلبات والتسليم', item: 'https://www.seentech.io/blog/category/orders' },
+    { '@type': 'ListItem', position: 4, name: 'كيف تتابع الطلبات؟', item: 'https://www.seentech.io/blog/how-to' },
+  ]);
+});
+
+test('the writer is «فريق محتوى سين», linked to «عن سين», in the byline and in the structured data', () => {
+  const html = renderArticlePage(baseArticle, parsed, [baseArticle, otherArticle]);
+  expect(html).toContain('<span>كتابة: <a href="/عن-سين" rel="author">فريق محتوى سين</a></span>');
+  expect(ld(html).find((d) => d['@type'] === 'Article').author).toEqual({ '@type': 'Organization', name: 'فريق محتوى سين', url: 'https://www.seentech.io/عن-سين' });
+});

@@ -27,11 +27,13 @@ describe('the six static pages', () => {
     expect(doc).not.toMatch(/✏️|➕/);
   });
 
-  it.each(built.pages.map((p) => [p.key, p.html] as const))('%s: BreadcrumbList and FAQPage, the questions as they are shown', (_key, doc) => {
+  it.each(built.pages.map((p) => [p.key, p.html] as const))('%s: BreadcrumbList and FAQPage, the questions as they are shown', (key, doc) => {
     const data = jsonLd(doc);
-    expect(data.map((d) => d['@type'])).toEqual(['BreadcrumbList', 'FAQPage']);
+    // «الأسعار» and «عن سين» add one more after these two (aeoPages.test.ts).
+    expect(data.map((d) => d['@type']).slice(0, 2)).toEqual(['BreadcrumbList', 'FAQPage']);
+    expect(data).toHaveLength(key === 'pricing' || key === 'about' ? 3 : 2);
     const faq = data[1].mainEntity as Array<{ name: string; acceptedAnswer: { text: string } }>;
-    expect(faq).toHaveLength(3);
+    expect(faq).toHaveLength(key === 'pricing' ? 4 : 3);
     for (const q of faq) {
       expect(doc).toContain(`<summary>${q.name}</summary>`);
       expect(doc.replace(/<[^>]+>/g, '')).toContain(q.acceptedAnswer.text);

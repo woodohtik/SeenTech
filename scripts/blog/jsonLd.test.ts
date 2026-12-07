@@ -12,7 +12,8 @@ test('article json-ld carries headline, description and canonical url', () => {
   expect(ld.datePublished).toBe('2026-11-03');
   expect(ld.inLanguage).toBe('ar-SA');
   expect(ld.image).toBe('https://www.seentech.io/blog/og/x.png');
-  expect(ld.author).toEqual({ '@type': 'Organization', name: 'سين', url: 'https://www.seentech.io' });
+  expect(ld.dateModified).toBe('2026-11-03');
+  expect(ld.author).toEqual({ '@type': 'Organization', name: 'فريق محتوى سين', url: 'https://www.seentech.io/عن-سين' });
   expect(ld.publisher).toEqual({ '@type': 'Organization', name: 'سين', url: 'https://www.seentech.io' });
 });
 

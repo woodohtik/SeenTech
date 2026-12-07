@@ -2,16 +2,21 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { renderOgImagePng } from './blog/ogImage';
+import { loadArticles } from './blog/frontmatter';
 import { renderSitePages } from './site/buildPages';
+import { buildLlmsTxt } from './site/llmsTxt';
+import { loadSitePages } from './site/pageContent';
 
 /**
  * Builds the site's static pages after the blog (seen-seo-home-landing-pages-
  * task.md, phase 2): dist/<address>/index.html for each of the six pages and
  * its share image (dist/site-og/<key>.png, the blog's generator), and the
- * home page's share image.
+ * home page's share image. And dist/llms.txt (seen-aeo-ai-search-task.md):
+ * the pages and the published articles, for AI assistants.
  */
 export async function buildSitePages(pagesDir: string, blogDir: string, outDir: string): Promise<void> {
-  const { pages, home } = await renderSitePages(pagesDir, blogDir, new Date());
+  const now = new Date();
+  const { pages, home } = await renderSitePages(pagesDir, blogDir, now);
   const ogDir = path.join(outDir, 'site-og');
   mkdirSync(ogDir, { recursive: true });
   for (const page of pages) {
@@ -22,7 +27,8 @@ export async function buildSitePages(pagesDir: string, blogDir: string, outDir: 
   }
   // The home page itself is written into index.html by the Vite step (scripts/site/viteHomePlugin.ts).
   writeFileSync(path.join(ogDir, 'home.png'), await renderOgImagePng(home.page.h1));
-  console.log(`[site-pages] built ${pages.length} pages`);
+  writeFileSync(path.join(outDir, 'llms.txt'), buildLlmsTxt(loadSitePages(pagesDir, blogDir), loadArticles(blogDir, now)));
+  console.log(`[site-pages] built ${pages.length} pages and llms.txt`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

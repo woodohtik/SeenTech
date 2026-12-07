@@ -5,7 +5,7 @@
  * the text; bump the versions when it changes, so a new acceptance is asked
  * for. Text in [brackets] is for the founder to fill in.
  */
-import { LEAD_RETENTION_PARAGRAPH } from './leadRetention';
+import { LEAD_RETENTION_PARAGRAPH, TRIAL_IDENTITY_PARAGRAPH } from './leadRetention';
 
 export { TERMS_VERSION, PRIVACY_VERSION } from './legalVersions';
 
@@ -19,7 +19,7 @@ const DRAFT = {
   ur: 'مسودہ — قانونی جائزہ درکار ہے۔ اس متن کی ابھی کسی وکیل نے منظوری نہیں دی۔',
 };
 const UPDATED = { ar: 'آخر تحديث: 23 نوفمبر 2026', en: 'Last updated: 23 November 2026', ur: 'آخری تازہ کاری: 23 نومبر 2026' };
-// The privacy policy alone changed on 7 December 2026: how long a visitor's request is kept (leadRetention.ts).
+// The privacy policy alone changed on 7 December 2026: how long a visitor's request is kept, and what stays after it (leadRetention.ts).
 const PRIVACY_UPDATED = { ar: 'آخر تحديث: 7 ديسمبر 2026', en: 'Last updated: 7 December 2026', ur: 'آخری تازہ کاری: 7 دسمبر 2026' };
 
 export const PRIVACY: Record<LegalLang, LegalDocument> = {
@@ -48,6 +48,7 @@ export const PRIVACY: Record<LegalLang, LegalDocument> = {
         'الفواتير الضريبية تُحفظ المدة التي يفرضها النظام حتى بعد إغلاق الحساب. [يحدد المؤسس المدة النظامية مع المحامي.]',
         'عند حذف المحل يُتاح له تصدير بياناته قبل الحذف.',
         LEAD_RETENTION_PARAGRAPH.ar,
+        TRIAL_IDENTITY_PARAGRAPH.ar,
       ] },
       { heading: 'حقوقك', paragraphs: ['يحق لك طلب الاطلاع على بياناتك أو تصحيحها أو تصديرها أو حذفها، مع مراعاة ما يفرض النظام الاحتفاظ به. يُقدَّم الطلب عبر [بريد الدعم الرسمي].'] },
       { heading: 'الأمان', paragraphs: ['نعزل بيانات كل محل عن غيره، ونشفّر كلمات المرور ورموز PIN، ونقيّد صلاحيات كل موظف حسب دوره. لا يوجد نظام محمي تماماً، ونبلغك إذا تعرّضت بياناتك لحادثة أمنية وفق ما يفرضه النظام.'] },
@@ -79,6 +80,7 @@ export const PRIVACY: Record<LegalLang, LegalDocument> = {
         'Tax invoices are kept for the period the law requires, even after the account is closed. [The founder sets the legal period with the lawyer.]',
         'Before a shop is deleted, it can export its data.',
         LEAD_RETENTION_PARAGRAPH.en,
+        TRIAL_IDENTITY_PARAGRAPH.en,
       ] },
       { heading: 'Your rights', paragraphs: ['You may ask to see, correct, export or delete your data, subject to what the law requires us to keep. Requests go to [official support email].'] },
       { heading: 'Security', paragraphs: ['Each shop\'s data is kept apart from every other shop\'s, passwords and PINs are hashed, and each employee only has the permissions of their role. No system is perfectly secure; we will tell you of a security incident affecting your data as the law requires.'] },
@@ -110,6 +112,7 @@ export const PRIVACY: Record<LegalLang, LegalDocument> = {
         'ٹیکس انوائسز قانون کی مقرر کردہ مدت تک رکھی جاتی ہیں، اکاؤنٹ بند ہونے کے بعد بھی۔ [بانی وکیل کے ساتھ قانونی مدت طے کریں گے۔]',
         'دکان حذف ہونے سے پہلے اپنا ڈیٹا ایکسپورٹ کر سکتی ہے۔',
         LEAD_RETENTION_PARAGRAPH.ur,
+        TRIAL_IDENTITY_PARAGRAPH.ur,
       ] },
       { heading: 'آپ کے حقوق', paragraphs: ['آپ اپنا ڈیٹا دیکھنے، درست کرنے، ایکسپورٹ کرنے یا حذف کرنے کی درخواست کر سکتے ہیں، قانونی طور پر لازمی رکھے جانے والے ڈیٹا کو چھوڑ کر۔ درخواست [سرکاری سپورٹ ای میل] پر بھیجیں۔'] },
       { heading: 'حفاظت', paragraphs: ['ہر دکان کا ڈیٹا دوسری دکانوں سے الگ رکھا جاتا ہے، پاس ورڈ اور PIN ہیش ہوتے ہیں، اور ہر ملازم کو صرف اس کے کردار کی اجازت ملتی ہے۔ کوئی نظام مکمل محفوظ نہیں؛ آپ کے ڈیٹا پر اثر انداز ہونے والے حفاظتی واقعے کی اطلاع ہم قانون کے مطابق دیں گے۔'] },

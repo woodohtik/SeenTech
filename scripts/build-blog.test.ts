@@ -101,7 +101,8 @@ test('robots.txt allows indexing on a production build', async () => {
   await buildBlog(contentDir, outDir);
 
   const robotsTxt = readFileSync(path.join(outDir, 'robots.txt'), 'utf8');
-  expect(robotsTxt).toContain('Allow: /blog/');
+  expect(robotsTxt).toContain('User-agent: *\nAllow: /\n');
+  expect(robotsTxt).toContain('User-agent: OAI-SearchBot');
   expect(robotsTxt).toContain('Sitemap:');
 });
 

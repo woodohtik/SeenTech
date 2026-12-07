@@ -95,7 +95,7 @@ export function pageTexts(p: SitePageContent): string[] {
 export function checkSitePage(p: SitePageContent, articleSlugs: ReadonlySet<string>): string[] {
   const problems: string[] = [];
   const known = Object.values(SITE_PAGES).find((s) => s.path === p.path);
-  if (!known) problems.push(`path "${p.path}" is not one of the site's seven pages`);
+  if (!known) problems.push(`path "${p.path}" is not one of the site's pages`);
   else {
     if (known.kind !== p.kind) problems.push(`kind "${p.kind}" should be "${known.kind}"`);
     const expected = p.path === '/' ? 'home.md' : `${p.path.slice(1)}.md`;

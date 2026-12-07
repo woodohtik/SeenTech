@@ -82,13 +82,13 @@ describe('site page content', () => {
 describe('content/pages', () => {
   const pages = loadSitePages('content/pages', 'content/blog');
 
-  it('holds the seven pages, each passing the build checks', () => {
+  it('holds a file for every page of the site, each passing the build checks', () => {
     expect(pages.map((p) => p.path).sort()).toEqual(Object.values(SITE_PAGES).map((p) => p.path).sort());
-    expect(readdirSync('content/pages').filter((f) => f.endsWith('.md'))).toHaveLength(7);
+    expect(readdirSync('content/pages').filter((f) => f.endsWith('.md'))).toHaveLength(Object.keys(SITE_PAGES).length);
   });
 
-  it('the home page has its four sections and five questions; the others three questions', () => {
-    for (const p of pages) expect(p.faq, p.path).toHaveLength(p.kind === 'home' ? 5 : 3);
+  it('the home page has its four sections and five questions; «الأسعار» four (seen-aeo-ai-search-task.md); the others three', () => {
+    for (const p of pages) expect(p.faq, p.path).toHaveLength(p.kind === 'home' ? 5 : p.path === SITE_PAGES.pricing.path ? 4 : 3);
     expect(pages.find((p) => p.kind === 'home')!.sections).toHaveLength(4);
   });
 

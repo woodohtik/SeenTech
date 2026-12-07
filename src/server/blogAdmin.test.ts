@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import * as blogAdmin from './blogAdmin.ts';
 import { fetchAllArticles, listArticles, getArticle, createArticle, updateArticle, deleteArticle, previewArticle } from './blogAdmin.ts';
 import * as blogGitHub from './blogGitHub.ts';
+import { parseArticleFrontmatter } from '../../scripts/blog/frontmatter.ts';
 import * as blogDeployHook from './blogDeployHook.ts';
 import { BlogGitHubError } from './blogGitHub.ts';
 
@@ -289,6 +290,43 @@ describe('getArticle / updateArticle / deleteArticle', () => {
     const res = mockRes();
     await getArticle({ params: { slug: 'x' } } as any, res);
     expect(res.body.title).toBe('ق');
+  });
+
+  // seen-aeo-ai-search-task.md, phase 3: the two optional fields survive the
+  // editor -- it reads them, and saving writes them back (or leaves them out).
+  test('getArticle returns "answer" and "updatedDate" when the file has them, and neither when it does not', async () => {
+    const answer = Array.from({ length: 42 }, (_, i) => `كلمة${i}`).join(' ');
+    const head = (extra: string) => `---\ntitle: "ق"\nmeta_description: "و"\ncluster: orders\npublish_date: "2026-11-04T10:00:00Z"\nrelated: []\n${extra}---\n\nنص.`;
+    const spy = vi.spyOn(blogGitHub, 'getBlogFile').mockResolvedValue({ path: 'content/blog/x.md', sha: 's1', content: head(`answer: "${answer}"\nupdated_date: "2026-12-01"\n`) });
+    const res = mockRes();
+    await getArticle({ params: { slug: 'x' } } as any, res);
+    expect(res.body).toMatchObject({ answer, updatedDate: '2026-12-01' });
+    spy.mockResolvedValue({ path: 'content/blog/x.md', sha: 's1', content: head('') });
+    const plain = mockRes();
+    await getArticle({ params: { slug: 'x' } } as any, plain);
+    expect(plain.body.answer).toBeUndefined();
+    expect(plain.body.updatedDate).toBeUndefined();
+  });
+
+  test('updateArticle writes "answer" and "updated_date" into the head, and leaves them out when empty', async () => {
+    vi.spyOn(blogGitHub, 'getBlogFile').mockResolvedValue({ path: 'content/blog/x.md', sha: 'current-sha', content: '' });
+    const updateSpy = vi.spyOn(blogGitHub, 'updateBlogFile').mockResolvedValue(undefined);
+    const answer = Array.from({ length: 50 }, (_, i) => `كلمة${i}`).join(' ');
+    const base = { title: 'عنوان', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' };
+    await updateArticle({ params: { slug: 'x' }, body: { ...base, answer, updatedDate: '2026-12-01' } } as any, mockRes());
+    const saved = parseArticleFrontmatter('x.md', updateSpy.mock.calls[0][1] as string).frontmatter;
+    expect(saved).toMatchObject({ answer, updatedDate: '2026-12-01' });
+    await updateArticle({ params: { slug: 'x' }, body: { ...base, answer: '  ', updatedDate: '' } } as any, mockRes());
+    expect(updateSpy.mock.calls[1][1]).not.toMatch(/answer|updated_date/);
+  });
+
+  test('updateArticle refuses an "answer" outside 40 to 60 words with 400, before GitHub', async () => {
+    const getSpy = vi.spyOn(blogGitHub, 'getBlogFile');
+    const res = mockRes();
+    await updateArticle({ params: { slug: 'x' }, body: { title: 'عنوان', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص', answer: 'قصير جدا' } } as any, res);
+    expect(res.statusCode).toBe(400);
+    expect(res.body.error).toMatch(/40 to 60 words, got 2/);
+    expect(getSpy).not.toHaveBeenCalled();
   });
 
   test('updateArticle fetches the current sha first, then updates with it', async () => {
