@@ -22,6 +22,7 @@ import { registerOrderStatusNotifyRoutes, registerOrderNewNotifyRoutes } from ".
 import { registerPublicInvoiceRoutes, registerPublicRoutes } from "./src/server/routes/public.ts";
 import { registerLeadRoutes } from "./src/server/routes/leads.ts";
 import { registerAuthRoutes } from "./src/server/routes/auth.ts";
+import { spaFallback } from "./src/server/missingFile.ts";
 
 // { path: [...] }, not bare dotenv.config() -- this repo has no .env file,
 // only .env.local (written by `vercel env pull`); bare dotenv.config() only
@@ -318,9 +319,7 @@ async function setupServer() {
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
+    app.get('*', spaFallback(distPath));
   }
 }
 

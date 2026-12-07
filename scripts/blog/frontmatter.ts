@@ -10,6 +10,9 @@ export interface ArticleFrontmatter {
   cluster: string;
   publishDate: string;
   related: string[];
+  /** seen-aeo-ai-search-task.md, phase 3: the direct answer under the H1, and the day the text last changed. */
+  answer?: string;
+  updatedDate?: string;
 }
 
 export interface LoadedArticle {

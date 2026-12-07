@@ -18,7 +18,7 @@
       "destination": "/api/index"
     },
     {
-      "source": "/((?!api/|blog(?:/|$)|assets/).*)",
+      "source": "/((?!api/|blog(?:/|$)|assets/)(?!.*\\.(?:txt|xml|json)$).*)",
       "destination": "/index.html"
     }
   ],
@@ -78,6 +78,15 @@
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
         }
       ]
     },

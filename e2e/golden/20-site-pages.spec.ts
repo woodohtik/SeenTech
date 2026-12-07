@@ -36,6 +36,27 @@ test('each page opens at its Arabic address, encoded or not, with one H1 and no 
   }
 });
 
+// seen-aeo-ai-search-task.md, phase 1: what a crawler that runs no JavaScript
+// asks for. (This build is not production, so robots.txt closes the site.)
+test('for crawlers: llms.txt and robots.txt are plain text, and a missing file is 404, not the app', async ({ request }) => {
+  const llms = await request.get('/llms.txt');
+  expect(llms.status()).toBe(200);
+  expect(llms.headers()['content-type']).toMatch(/^text\/plain/);
+  const text = await llms.text();
+  expect(text.startsWith('# سين\n')).toBe(true);
+  for (const [path] of PAGES) expect(text, path).toContain(`](https://www.seentech.io${path})`);
+  expect(text).toMatch(/\]\(https:\/\/www\.seentech\.io\/blog\/[^)]+\): \S/);
+  const robots = await request.get('/robots.txt');
+  expect(robots.headers()['content-type']).toMatch(/^text\/plain/);
+  expect(await robots.text()).toBe('User-agent: *\nDisallow: /\n');
+  expect((await request.get('/sitemap.xml')).headers()['content-type']).toMatch(/xml/);
+  for (const missing of ['/abc.txt', '/nothing.json', '/feed.xml']) {
+    const res = await request.get(missing);
+    expect(res.status(), missing).toBe(404);
+    expect(await res.text(), missing).not.toContain('id="root"');
+  }
+});
+
 test('a landing page: «ابدأ الآن» opens the sign-up screen, and the article box leads back to it', async ({ page }) => {
   await page.goto('/برنامج-محل-خياطة-رجالي');
   await expect(page.locator('a[data-track="cta_page"]')).toHaveAttribute('href', /\/login\?view=register$/);
