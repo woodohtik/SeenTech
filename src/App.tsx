@@ -973,7 +973,9 @@ function AppContent() {
                           )}
                       </>
                     ) : (
-                      <Navigate to="/dashboard" />
+                      // The first page by who signed in (HomeRedirect): the screen, «شغلي», the till, or «الرئيسية».
+                      // (Not before the staff member is known: without one, nobody has a tool and all would go to «الرئيسية».)
+                      !currentStaff && currentUserStaff ? <MainSkeleton /> : <HomeRedirect role={effectiveRole}><Navigate to="/dashboard" replace /></HomeRedirect>
                     )
                   )
                 )

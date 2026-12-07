@@ -98,7 +98,7 @@ test('the search, «طلبات اليوم», and «طلب جديد» that comes 
   await search.fill(CUSTOMER.phone);
   await search.press('Enter');
   await expect(page).toHaveURL(new RegExp(`/customers\\?q=${CUSTOMER.phone}$`));
-  await expect(page.getByText(CUSTOMER.name).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(CUSTOMER.name).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
   // An order number: the orders, searched.
   await page.goto('/start');
   await onStart(page);
