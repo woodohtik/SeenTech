@@ -53,6 +53,9 @@ async function openPiece(page: Page) {
   const piece = page.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 1' });
   await expect(piece).toBeVisible();
   await expect(form).toBeHidden();
+  // The page measures its boxes once drawn: the measurements are in place a frame later.
+  await expect(piece.locator('input[id^="mline-"]').first()).toBeVisible();
+  await page.waitForTimeout(400);
   return { form, piece };
 }
 

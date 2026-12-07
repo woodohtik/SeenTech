@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { CUSTOMER } from './fixtures';
+import { db } from './db';
+import { CUSTOMER, FABRIC, SHOP } from './fixtures';
 import { FIT_SIZES, expectNoPageScroll } from './fitGuard';
 import { signIn } from './helpers';
 
@@ -125,4 +126,68 @@ test('the notes are a press away in a window, and stay as typed', async ({ page 
   await expect(page.locator('#order-notes')).toHaveValue('بدون جيب جانبي');
   await page.getByRole('dialog', { name: 'ملاحظات عامة' }).getByRole('button', { name: 'تم', exact: true }).click();
   await expectFits(page, 'after the notes window');
+});
+
+// Phase 5 item 3: nothing a piece had was lost by moving it to a line, a window or the piece's own
+// page -- the quantity, the price, the fabric and its metres set by hand, the notes, «إضافات أخرى»,
+// «التطريز» and a preference all reach the saved order.
+test('every field of a piece reaches the save, through the windows and the piece\'s page', async ({ page }) => {
+  test.setTimeout(120_000);
+  const startedAt = new Date().toISOString();
+  await page.setViewportSize({ width: 1366, height: 657 });
+  await signIn(page, 'owner');
+  await page.goto(ORDER_URL, { waitUntil: 'domcontentloaded' });
+  const form = page.locator('[data-tailoring-order-form]');
+  await expect(form.locator('[data-order-row]').first()).toBeVisible({ timeout: 20_000 });
+
+  await form.getByRole('button', { name: /اختر التاريخ/ }).click();
+  await page.getByRole('button', { name: 'اليوم' }).click();
+  await form.getByRole('button', { name: 'اختر قماش...' }).click();
+  await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
+  await form.getByRole('spinbutton', { name: 'الكمية (قطعة)' }).fill('2');
+  await form.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('240');
+
+  // The fabric's metres by hand, in their window (where the shop counts fabric on the order).
+  const metres = form.locator('#order-item-0-fabric-line');
+  const byHand = await metres.waitFor({ state: 'visible', timeout: 5_000 }).then(() => true, () => false);
+  if (byHand) {
+    await metres.click();
+    const cloth = page.getByRole('dialog', { name: /^قماش / });
+    await cloth.locator('#order-item-0-fabric-total').fill('7');
+    await cloth.getByRole('button', { name: 'تم', exact: true }).click();
+    await expect(metres).toContainText('يدوي');
+  }
+
+  // The notes, in their window.
+  await form.getByRole('button', { name: 'ملاحظات', exact: true }).click();
+  const notes = page.getByRole('dialog', { name: 'ملاحظات عامة' });
+  await notes.locator('#order-notes').fill('الاستلام بعد العصر');
+  await notes.getByRole('button', { name: 'تم', exact: true }).click();
+
+  // The piece's own page: a collar from the thobe, and the two extras.
+  await form.locator('#order-item-0-measure').click();
+  const piece = page.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 1' });
+  await piece.locator('[data-zone="neck"]').first().dispatchEvent('click');
+  const neck = page.getByRole('dialog', { name: 'تفضيلات الرقبة' });
+  await neck.getByRole('button', { name: 'قلاب', exact: true }).click();
+  await neck.getByRole('button', { name: 'تم', exact: true }).click();
+  await piece.getByRole('textbox', { name: 'إضافات أخرى' }).fill('جيب جوال');
+  await piece.getByRole('textbox', { name: 'التطريز' }).fill('على الصدر');
+  await piece.getByRole('button', { name: 'موافق' }).click();
+  await expect(form).toBeVisible();
+  await expectFits(page, 'back from the piece');
+
+  await form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
+  await expect(form).toBeHidden({ timeout: 20_000 });
+
+  const { data: orders } = await db().from('orders').select('id, notes')
+    .eq('tenant_id', SHOP.tenantId).eq('customer_id', CUSTOMER.id).eq('kind', 'tailoring').gte('created_at', startedAt).order('created_at', { ascending: false }).limit(1);
+  expect(orders, 'the order is saved').toHaveLength(1);
+  expect(orders![0].notes).toBe('الاستلام بعد العصر');
+  const { data: lines } = await db().from('order_items').select('quantity, price, fabric_id, consumed_meters, collar_type, additions, embroidery').eq('order_id', orders![0].id);
+  expect(lines, `one piece: ${JSON.stringify(lines)}`).toHaveLength(1);
+  const line = lines![0];
+  expect({ quantity: Number(line.quantity), price: Number(line.price), fabric: line.fabric_id, collar: line.collar_type, additions: line.additions, embroidery: line.embroidery })
+    .toEqual({ quantity: 2, price: 240, fabric: FABRIC.id, collar: 'classic', additions: 'جيب جوال', embroidery: 'على الصدر' });
+  if (byHand) expect(Number(line.consumed_meters), 'the metres set by hand').toBeGreaterThan(0);
 });
