@@ -29,13 +29,17 @@ test('end to end: one fixture article produces index, its own page, its category
   expect(readFileSync(path.join(outDir, 'blog/category/orders/index.html'), 'utf8')).not.toContain('قريباً');
   expect(readFileSync(path.join(outDir, 'blog/category/management/index.html'), 'utf8')).toContain('قريباً');
   expect(existsSync(path.join(outDir, 'blog/og/sample-article.png'))).toBe(true);
+  // The blog's own share image (seen-seo-geo-final-gaps-task.md), a PNG as the articles' are.
+  expect(readFileSync(path.join(outDir, 'blog/share.png')).subarray(1, 4).toString('latin1')).toBe('PNG');
+  expect(readFileSync(path.join(outDir, 'blog/index.html'), 'utf8')).toContain('<meta property="og:image" content="https://www.seentech.io/blog/share.png">');
   expect(existsSync(path.join(outDir, 'blog/search-index.json'))).toBe(true);
   expect(readFileSync(path.join(outDir, 'sitemap.xml'), 'utf8')).toContain('sample-article');
   expect(readFileSync(path.join(outDir, 'blog/blog.js'), 'utf8')).toContain('window.dataLayer');
   expect(existsSync(path.join(outDir, 'blog/blog-config.js'))).toBe(true);
   expect(existsSync(path.join(outDir, 'blog/far-future/index.html'))).toBe(false);
   expect(readFileSync(path.join(outDir, 'blog/index.html'), 'utf8')).not.toContain('far-future');
-}, 15000);
+  // One more picture to draw than before: the whole suite running beside it took this past 15 seconds.
+}, 40000);
 
 test('sitemap gives the index and the article a lastmod from the article\'s publishDate', async () => {
   const contentDir = mkdtempSync(path.join(tmpdir(), 'blog-content-'));

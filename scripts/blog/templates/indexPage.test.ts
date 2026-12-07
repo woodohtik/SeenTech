@@ -108,14 +108,14 @@ test('index and category pages omit the noindex meta tag on a production build',
 // stay on whichever origin served this build, unlike canonical/JSON-LD/
 // sitemap URLs which intentionally stay pinned to production (see
 // getSiteUrl's comment in shared.ts).
-test('index and category pages carry og:type=website and a Twitter Card without an image', () => {
+// The first page has a share image since seen-seo-geo-final-gaps-task.md (its tests are at the end of this file);
+// a category page is still the small card with no image.
+test('index and category pages carry og:type=website; a category page a Twitter Card without an image', () => {
   const indexHtml = renderIndexPage([article]);
   const categoryHtml = renderCategoryPage(CATEGORIES[0], []);
-  for (const html of [indexHtml, categoryHtml]) {
-    expect(html).toContain('<meta property="og:type" content="website">');
-    expect(html).toContain('<meta name="twitter:card" content="summary">');
-    expect(html).not.toContain('twitter:image');
-  }
+  for (const html of [indexHtml, categoryHtml]) expect(html).toContain('<meta property="og:type" content="website">');
+  expect(categoryHtml).toContain('<meta name="twitter:card" content="summary">');
+  expect(categoryHtml).not.toContain('twitter:image');
   expect(indexHtml).toContain('<meta name="twitter:title" content="مدونة سين | دليل صاحب محل التفصيل">');
 });
 
@@ -127,4 +127,26 @@ test('chips nav and search form follow BLOG_SITE_URL, not a hardcoded production
   expect(html).toContain('href="https://staging.seentech.io/blog/category/orders"');
   expect(html).toContain('action="https://staging.seentech.io/blog/search"');
   expect(html).not.toContain('href="https://www.seentech.io/blog/category/orders"');
+});
+
+// seen-seo-geo-final-gaps-task.md, phase 2 item 1: the blog's first page had no share image,
+// so its link was sent in WhatsApp and X with no picture.
+test('the blog\'s first page names its share image, the large card and its own address', () => {
+  const html = renderIndexPage([article]);
+  expect(html).toContain('<meta property="og:image" content="https://www.seentech.io/blog/share.png">');
+  expect(html).toContain('<meta name="twitter:image" content="https://www.seentech.io/blog/share.png">');
+  expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
+  expect(html).toContain('<meta property="og:url" content="https://www.seentech.io/blog/">');
+  expect(html.match(/property="og:image"/g)).toHaveLength(1);
+});
+
+test('the share image is always the public address, on a staging build too', () => {
+  process.env.BLOG_SITE_URL = 'https://staging.example.test';
+  expect(renderIndexPage([article])).toContain('<meta property="og:image" content="https://www.seentech.io/blog/share.png">');
+});
+
+test('a category page is as it was: the small card, no image', () => {
+  const html = renderCategoryPage(CATEGORIES[0], [article]);
+  expect(html).toContain('<meta name="twitter:card" content="summary">');
+  expect(html).not.toContain('og:image');
 });
