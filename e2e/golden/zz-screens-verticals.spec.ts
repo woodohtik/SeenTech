@@ -53,7 +53,7 @@ for (const shop of VERTICAL_SHOPS) {
           await go(page, '/orders');
           // A delivered order sits in the completed tab.
           if (!(await page.getByRole('button', { name: 'التفاصيل' }).first().isVisible().catch(() => false))) {
-            await page.getByRole('button', { name: 'الطلبات المكتملة' }).first().click();
+            await page.getByRole('button', { name: 'المنتهية', exact: true }).first().click();
           }
           await page.getByRole('button', { name: 'التفاصيل' }).first().click();
         });

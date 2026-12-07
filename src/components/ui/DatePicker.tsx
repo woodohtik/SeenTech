@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
 import { isRtlLang, localeOf } from '../../lib/direction';
+import { DialogFrame } from './DialogFrame';
 
 interface DatePickerProps {
   value: string; // YYYY-MM-DD
@@ -16,6 +17,11 @@ interface DatePickerProps {
   triggerClassName?: string;
   /** The earliest date that can be chosen (YYYY-MM-DD), e.g. today for a delivery date. */
   minDate?: string;
+  /**
+   * On a page that never scrolls (the new order): with no room under the field the calendar
+   * opens as a window in the middle of the screen, where no bar and no tab covers it.
+   */
+  fit?: boolean;
 }
 
 /** Today on this device, as YYYY-MM-DD (the picker's own format). */
@@ -28,13 +34,14 @@ export function todayYmd(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-export function DatePicker({ value, onChange, id, className, placeholder, triggerClassName, minDate }: DatePickerProps) {
+export function DatePicker({ value, onChange, id, className, placeholder, triggerClassName, minDate, fit }: DatePickerProps) {
   const { t, i18n } = useTranslation();
   // seen-readiness-fixes-task.md P4 (UX-07): Urdu is right-to-left too, and
   // the names of months and days come from the language, not two fixed lists.
   const isRtl = isRtlLang(i18n.language);
   const locale = localeOf(i18n.language);
   const [isOpen, setIsOpen] = useState(false);
+  const [inWindow, setInWindow] = useState(false);
   
   // Parse initial date or default to today
   const parsedDate = value ? new Date(value) : new Date();
@@ -55,6 +62,8 @@ export function DatePicker({ value, onChange, id, className, placeholder, trigge
   // Close calendar when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
+      // The calendar as a window is on <body>: a press in it is not a press outside.
+      if ((event.target as Element).closest?.('[data-date-window]')) return;
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
@@ -162,6 +171,99 @@ export function DatePicker({ value, onChange, id, className, placeholder, trigge
     setIsOpen(false);
   };
 
+  const calendar = (
+    <>
+    {/* Header Controls */}
+    <div className="flex items-center justify-between mb-4">
+      {/* seen-merchant-trial-test-2026-11-26.md: the first button is always the
+          previous month -- on the right in Arabic, its arrow pointing right. */}
+      <button
+        type="button"
+        onClick={handlePrevMonth}
+        aria-label={t('common.date_picker.previous_month')}
+        className="min-w-11 min-h-11 inline-flex items-center justify-center hover:bg-surface-muted rounded-xl text-content-muted hover:text-content transition-all outline-none focus-visible:ring-2 focus-visible:ring-brand"
+      >
+        {isRtl ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+      </button>
+
+      <span className="text-sm font-black text-content uppercase">
+        {months[month]} {year}
+      </span>
+
+      <button
+        type="button"
+        onClick={handleNextMonth}
+        aria-label={t('common.date_picker.next_month')}
+        className="min-w-11 min-h-11 inline-flex items-center justify-center hover:bg-surface-muted rounded-xl text-content-muted hover:text-content transition-all outline-none focus-visible:ring-2 focus-visible:ring-brand"
+      >
+        {isRtl ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
+      </button>
+    </div>
+
+    {/* Weekdays row */}
+    <div className="grid grid-cols-7 gap-1 text-center mb-1">
+      {weekDays.map((wd, index) => (
+        <span 
+          key={index} 
+          className="text-sm font-black text-content-muted py-1 truncate min-w-0"
+          title={wd}
+        >
+          {wd}
+        </span>
+      ))}
+    </div>
+
+    {/* Days Grid */}
+    <div className="grid grid-cols-7 gap-1 text-center">
+      {daysArray.map((cell, idx) => {
+        const isSelected = cell.dateString === value;
+        const isTodayStr = cell.dateString === formatDateString(new Date());
+        const blocked = isBeforeMin(cell.dateString);
+        
+        return (
+          <button
+            key={idx}
+            type="button"
+            disabled={blocked}
+            onClick={() => handleSelectDay(cell.dateString)}
+            aria-current={isTodayStr ? 'date' : undefined}
+            aria-selected={isSelected}
+            className={cn(
+              "h-10 w-10 mx-auto flex items-center justify-center text-sm font-bold rounded-xl transition-all outline-none cursor-pointer",
+              cell.isCurrentMonth 
+                ? "text-content hover:bg-brand/10 hover:text-brand" 
+                : "text-content-muted/30 hover:bg-surface-muted",
+              isSelected && "bg-brand text-white font-black shadow-lg shadow-brand/20 hover:bg-brand hover:text-white",
+              isTodayStr && !isSelected && "border-2 border-brand/20 text-brand font-black",
+              blocked && "opacity-30 cursor-not-allowed hover:bg-transparent hover:text-content-muted"
+            )}
+          >
+            {cell.day}
+          </button>
+        );
+      })}
+    </div>
+    
+    {/* Quick Actions Footer */}
+    <div className="border-t border-border mt-3 pt-2 flex items-center justify-between">
+      <button
+        type="button"
+        onClick={() => handleSelectDay(formatDateString(new Date()))}
+        className="text-sm font-black text-brand hover:underline"
+      >
+        {t('common.date_picker.today')}
+      </button>
+      <button
+        type="button"
+        onClick={() => setIsOpen(false)}
+        className="text-sm font-black text-content-muted hover:text-content"
+      >
+        {t('common.date_picker.close')}
+      </button>
+    </div>
+    </>
+  );
+
   return (
     <div className={cn("relative inline-block w-full", className)} ref={containerRef}>
       {/* Hidden real input so automated query selectors matching `#report-date-input` or class still work.
@@ -184,6 +286,10 @@ export function DatePicker({ value, onChange, id, className, placeholder, trigge
         // seen-ui-responsive-alignment-audit-task.md, phase 1: a field like the others (the layout guard measures it).
         data-field-control
         onClick={() => {
+          if (!isOpen && containerRef.current) {
+            const below = window.innerHeight - containerRef.current.getBoundingClientRect().bottom - BAR_UNDER;
+            setInWindow(!!fit && below < CALENDAR_HEIGHT);
+          }
           setIsOpen(!isOpen);
           // Set current view month to the parsed value month when opening
           if (value) {
@@ -233,7 +339,7 @@ export function DatePicker({ value, onChange, id, className, placeholder, trigge
 
       {/* Popover Calendar Grid */}
       <AnimatePresence>
-        {isOpen && (
+        {isOpen && !inWindow && (
           <motion.div
             initial={{ opacity: 0, y: 10, scale: 0.95 }}
             animate={{ opacity: 1, y: 4, scale: 1 }}
@@ -247,97 +353,17 @@ export function DatePicker({ value, onChange, id, className, placeholder, trigge
             role="dialog"
             aria-label={`${months[month]} ${year}`}
           >
-            {/* Header Controls */}
-            <div className="flex items-center justify-between mb-4">
-              {/* seen-merchant-trial-test-2026-11-26.md: the first button is always the
-                  previous month -- on the right in Arabic, its arrow pointing right. */}
-              <button
-                type="button"
-                onClick={handlePrevMonth}
-                aria-label={t('common.date_picker.previous_month')}
-                className="min-w-11 min-h-11 inline-flex items-center justify-center hover:bg-surface-muted rounded-xl text-content-muted hover:text-content transition-all outline-none focus-visible:ring-2 focus-visible:ring-brand"
-              >
-                {isRtl ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-              </button>
-
-              <span className="text-sm font-black text-content uppercase">
-                {months[month]} {year}
-              </span>
-
-              <button
-                type="button"
-                onClick={handleNextMonth}
-                aria-label={t('common.date_picker.next_month')}
-                className="min-w-11 min-h-11 inline-flex items-center justify-center hover:bg-surface-muted rounded-xl text-content-muted hover:text-content transition-all outline-none focus-visible:ring-2 focus-visible:ring-brand"
-              >
-                {isRtl ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
-              </button>
-            </div>
-
-            {/* Weekdays row */}
-            <div className="grid grid-cols-7 gap-1 text-center mb-1">
-              {weekDays.map((wd, index) => (
-                <span 
-                  key={index} 
-                  className="text-sm font-black text-content-muted py-1 truncate min-w-0"
-                  title={wd}
-                >
-                  {wd}
-                </span>
-              ))}
-            </div>
-
-            {/* Days Grid */}
-            <div className="grid grid-cols-7 gap-1 text-center">
-              {daysArray.map((cell, idx) => {
-                const isSelected = cell.dateString === value;
-                const isTodayStr = cell.dateString === formatDateString(new Date());
-                const blocked = isBeforeMin(cell.dateString);
-                
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    disabled={blocked}
-                    onClick={() => handleSelectDay(cell.dateString)}
-                    aria-current={isTodayStr ? 'date' : undefined}
-                    aria-selected={isSelected}
-                    className={cn(
-                      "h-10 w-10 mx-auto flex items-center justify-center text-sm font-bold rounded-xl transition-all outline-none cursor-pointer",
-                      cell.isCurrentMonth 
-                        ? "text-content hover:bg-brand/10 hover:text-brand" 
-                        : "text-content-muted/30 hover:bg-surface-muted",
-                      isSelected && "bg-brand text-white font-black shadow-lg shadow-brand/20 hover:bg-brand hover:text-white",
-                      isTodayStr && !isSelected && "border-2 border-brand/20 text-brand font-black",
-                      blocked && "opacity-30 cursor-not-allowed hover:bg-transparent hover:text-content-muted"
-                    )}
-                  >
-                    {cell.day}
-                  </button>
-                );
-              })}
-            </div>
-            
-            {/* Quick Actions Footer */}
-            <div className="border-t border-border mt-3 pt-2 flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => handleSelectDay(formatDateString(new Date()))}
-                className="text-sm font-black text-brand hover:underline"
-              >
-                {t('common.date_picker.today')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="text-sm font-black text-content-muted hover:text-content"
-              >
-                {t('common.date_picker.close')}
-              </button>
-            </div>
+            {calendar}
           </motion.div>
         )}
       </AnimatePresence>
+      {isOpen && inWindow && (
+        <DialogFrame onClose={() => setIsOpen(false)} label={`${months[month]} ${year}`} closeOnOutside dir={isRtl ? 'rtl' : 'ltr'}
+          overlayClassName="flex items-center justify-center p-3"
+          panelClassName="w-full max-w-[22rem] rounded-2xl border border-border bg-surface p-4 shadow-xl">
+          <div data-date-window="">{calendar}</div>
+        </DialogFrame>
+      )}
     </div>
   );
 }

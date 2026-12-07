@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { db } from './db';
 import { CUSTOMER, FABRIC, SHOP } from './fixtures';
-import { chooseOrderCustomer, signIn } from './helpers';
+import { chooseOrderCustomer, signIn, orderTab } from './helpers';
 
 // Golden path 11 (seen-order-images-upload-task.md): a phone-size photo with a
 // GPS tag is added to an order; what is stored is WebP, at most 300 KB, with
@@ -42,14 +42,21 @@ test('a phone photo on a new order: small WebP, no EXIF, private', async ({ page
   await page.goto('/orders');
   await page.getByText('إنشاء طلب جديد').first().click();
   const form = await chooseOrderCustomer(page, CUSTOMER.name);
+  await orderTab(form, 'pay');
   await form.getByRole('button', { name: /اختر التاريخ/ }).click();
   await page.getByRole('button', { name: 'اليوم' }).click();
+  await orderTab(form, 'pieces');
   await form.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
   await form.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('300');
 
-  await form.getByTestId('order-images-input').setInputFiles({ name: 'IMG_0420.jpg', mimeType: 'image/jpeg', buffer: photo });
-  await expect(form.getByText(/\d+ ك\.ب/)).toBeVisible({ timeout: 60_000 }); // compressed, uploaded, its size shown
+  // The photos are a button that opens their window (seen-quick-start-and-no-scroll-order-task.md, phase 3).
+  await form.getByRole('button', { name: 'صور', exact: true }).click();
+  const photos = page.getByRole('dialog', { name: /صور توضيحية/ });
+  await photos.getByTestId('order-images-input').setInputFiles({ name: 'IMG_0420.jpg', mimeType: 'image/jpeg', buffer: photo });
+  await expect(photos.getByText(/\d+ ك\.ب/)).toBeVisible({ timeout: 60_000 }); // compressed, uploaded, its size shown
+  await photos.getByRole('button', { name: 'تم', exact: true }).click();
+  await expect(form.getByRole('button', { name: 'صور (1)' }), 'the button counts the photo').toBeVisible();
   await form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
   await expect(form).toBeHidden({ timeout: 20_000 });
 
@@ -78,8 +85,11 @@ test('abandoning the form takes its uploaded photo away again', async ({ page })
   await page.getByText('إنشاء طلب جديد').first().click();
   const form = await chooseOrderCustomer(page, CUSTOMER.name);
   const tiny = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==', 'base64');
-  await form.getByTestId('order-images-input').setInputFiles({ name: 'tiny.jpg', mimeType: 'image/jpeg', buffer: tiny });
-  await expect(form.getByText(/\d+ ك\.ب/)).toBeVisible({ timeout: 30_000 });
+  await form.getByRole('button', { name: 'صور', exact: true }).click();
+  const photos = page.getByRole('dialog', { name: /صور توضيحية/ });
+  await photos.getByTestId('order-images-input').setInputFiles({ name: 'tiny.jpg', mimeType: 'image/jpeg', buffer: tiny });
+  await expect(photos.getByText(/\d+ ك\.ب/)).toBeVisible({ timeout: 30_000 });
+  await photos.getByRole('button', { name: 'تم', exact: true }).click();
   await form.getByRole('button', { name: 'إلغاء', exact: true }).click(); // out of the order's steps, back to the orders list
   await expect.poll(async () => {
     const now = await db().storage.from('order-images').list(SHOP.tenantId, { limit: 1000 });

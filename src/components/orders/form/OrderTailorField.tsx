@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { SmartSelect } from '../../ui/SmartSelect';
 import { QuickAddTailor } from '../../staff/QuickAddTailor';
-import { sectionLabelClass } from './formClasses';
+import { stripLabelClass } from './formClasses';
 
 type Tailor = { id: string; name: string };
 
@@ -23,8 +23,8 @@ export function OrderTailorField({ value, onChange, tailors, onAdd, label }: {
 }) {
   const { t } = useTranslation();
   return (
-    <div className="space-y-2">
-      <div className="flex items-center h-6"><label className={sectionLabelClass}>{label ?? t('orders.assigned_tailor')}</label></div>
+    <div className="min-w-0 space-y-1">
+      <label className={stripLabelClass}>{label ?? t('orders.assigned_tailor')}</label>
       <SmartSelect
         value={value}
         onChange={onChange}

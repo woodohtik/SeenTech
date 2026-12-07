@@ -87,9 +87,13 @@ describe('content/pages', () => {
     expect(readdirSync('content/pages').filter((f) => f.endsWith('.md'))).toHaveLength(Object.keys(SITE_PAGES).length);
   });
 
-  it('the home page has its four sections and five questions; «الأسعار» four (seen-aeo-ai-search-task.md); the others three', () => {
-    for (const p of pages) expect(p.faq, p.path).toHaveLength(p.kind === 'home' ? 5 : p.path === SITE_PAGES.pricing.path ? 4 : 3);
+  it('the home page has its four sections and six questions (the SEO five, then one more); «الأسعار» four (seen-aeo-ai-search-task.md); the others three', () => {
+    for (const p of pages) expect(p.faq, p.path).toHaveLength(p.kind === 'home' ? 6 : p.path === SITE_PAGES.pricing.path ? 4 : 3);
     expect(pages.find((p) => p.kind === 'home')!.sections).toHaveLength(4);
+  });
+
+  it('only the home page has the home fields', () => {
+    for (const p of pages) expect(!!p.home, p.path).toBe(p.kind === 'home');
   });
 
   it('every page links three related articles, except the home page', () => {

@@ -2415,7 +2415,7 @@
     "starter_kit_hint": "أقمشة ومواد وخدمات بأسعار مبدئية ورصيد صفر. تعدّلها أو تحذفها متى ما تبغى."
   },
   "orders": {
-    "active_orders": "الطلبات النشطة",
+    "active_orders": "الجارية",
     "add_item": "إضافة صنف",
     "add_new_customer": "إضافة عميل جديد",
     "create_customer": "إنشاء عميل جديد",
@@ -2440,7 +2440,7 @@
     "complete_customer_fields": "يرجى إكمال الحقول التالية للعميل: {{fields}}",
     "complete_following_fields": "يرجى إكمال الحقول التالية: {{fields}}",
     "complete_payment_title": "استكمال الدفع",
-    "completed_orders": "الطلبات المكتملة",
+    "completed_orders": "المنتهية",
     "confirm_add_customer": "تأكيد وإضافة العميل",
     "confirm_create_order": "تأكيد وإنشاء الطلب",
     "confirm_delete_order": "هل أنت متأكد من حذف هذا الطلب والفاتورة الخاصة به؟",
@@ -2913,7 +2913,15 @@
       "prefs_other": "{{count}} تفضيل",
       "no_prefs": "بدون تفضيلات",
       "total": "إجمالي القطعة",
-      "required_missing": "{{piece}}: كمّل المقاسات الإلزامية: {{fields}}"
+      "required_missing": "{{piece}}: كمّل المقاسات الإلزامية: {{fields}}",
+      "short_empty": "ما تعبّت",
+      "short_complete": "مكتملة",
+      "short_complete_prefs": "مكتملة · {{count}} تفضيلات",
+      "short_complete_prefs_one": "مكتملة · تفضيل واحد",
+      "short_complete_prefs_two": "مكتملة · تفضيلين",
+      "short_complete_prefs_few": "مكتملة · {{count}} تفضيلات",
+      "short_complete_prefs_many": "مكتملة · {{count}} تفضيل",
+      "short_complete_prefs_other": "مكتملة · {{count}} تفضيل"
     },
     "line_page": {
       "title": "المقاسات والتفضيلات: {{piece}}",
@@ -2924,6 +2932,53 @@
       "hide_all": "إخفاء كل الخيارات",
       "ok": "موافق",
       "discard_confirm": "تتجاهل التعديلات؟"
+    },
+    "back_to_start": "رجوع للوصول السريع",
+    "due_today_filter": "المطلوب تسليمه اليوم والمتأخر",
+    "clear_filter": "إلغاء التصفية",
+    "new_order_title": "طلب جديد",
+    "fit": {
+      "tab_pieces": "القطع",
+      "tab_pay": "التسليم والدفع",
+      "count": "عدد القطع: {{count}}",
+      "images": "صور",
+      "images_count": "صور ({{count}})",
+      "done": "تم",
+      "details": "تفاصيل",
+      "details_count": "تفاصيل · {{count}}",
+      "details_title": "تفاصيل {{piece}}",
+      "fabric_auto": "{{total}} {{unit}}، تلقائي",
+      "fabric_manual": "{{total}} {{unit}}، يدوي",
+      "fabric_needed": "حدّد أمتار القماش",
+      "fabric_title": "قماش {{piece}}",
+      "occasion": "المناسبة",
+      "subtotal": "المجموع",
+      "total": "الإجمالي",
+      "paid_now": "المدفوع الآن",
+      "tabs_label": "أقسام الطلب",
+      "has_notes": "فيه ملاحظات",
+      "vat_short": "الضريبة",
+      "tab_measures": "المقاسات",
+      "tab_prefs": "التفضيلات",
+      "tab_drawing": "الرسمة",
+      "tab_extras": "إضافات",
+      "measure_tabs_label": "أقسام القطعة",
+      "tiers_label": "مجموعات المقاسات",
+      "tier_basic": "الأساسية ({{count}})",
+      "tier_more": "الإضافية ({{count}})",
+      "tier_more_n": "إضافية {{n}} ({{count}})",
+      "fabric_est": "القماش التقديري: {{meters}} م",
+      "fabric_est_none": "القماش التقديري: —",
+      "on_drawing": "المقاسات تنكتب على الرسمة، كل مقاس في مكانه.",
+      "retired": "مقاسات قديمة ({{count}})",
+      "drawing_label": "الرسمة",
+      "part_short": {
+        "neck": "الرقبة",
+        "chest": "الصدر",
+        "sleeve": "الكم",
+        "closure": "الجبزور",
+        "cutting": "التفصيل"
+      }
     }
   },
   "permissions": {
@@ -3098,7 +3153,7 @@
           "name": "رؤية تفاصيل الطلب"
         },
         "orders_my_work": {
-          "name": "صفحة «شغلي»",
+          "name": "تبويب «شغلي» داخل الطلبات",
           "description": "طلباته حسب المرحلة، المطلوب اليوم وبكرة، المتأخر، إنجازه، ما رجع له للتعديل، وعمولته هو. للخياط افتراضياً، وتعطى لمن يقص."
         }
       },
@@ -6568,8 +6623,8 @@
         "title": "البحث والباركود 🔍"
       },
       "orders_tabs": {
-        "desc": "الطلبات النشطة هي ما زال قيد التنفيذ (قص، خياطة، جاهز للتسليم)، والمكتملة هي ما تم تسليمه واستلام قيمته. بدّل بينهما بضغطة واحدة.",
-        "title": "الطلبات النشطة والمكتملة 📋"
+        "desc": "«الجارية» هي ما زال قيد التنفيذ (قص، خياطة، جاهز للتسليم)، و«المنتهية» هي ما تم تسليمه واستلام قيمته. بدّل بينهما بضغطة واحدة.",
+        "title": "الطلبات الجارية والمنتهية 📋"
       },
       "pos_intro": {
         "desc": "من هنا تنشئ الفواتير وتسجّل المبيعات. لديك ثلاث تبويبات رئيسية: نقطة البيع للبيع المباشر، المرتجعات لاسترجاع الأصناف، والورديات لإدارة الصندوق.",
@@ -7254,7 +7309,6 @@
     "cut_today": "قُصّ اليوم: {{count}} قطعة",
     "fabric_short": "القماش ناقص",
     "meters": "{{count}} م",
-    "open_orders": "فتح الطلبات",
     "load_failed": "تعذّر تحميل شغلك، حدّث الصفحة بعد شوي",
     "loading": "جاري التحميل…"
   },
@@ -7290,6 +7344,52 @@
       "curtains": "كنب وستائر",
       "fabric": "محل أقمشة",
       "specialty": "ملابس متخصصة"
+    }
+  },
+  "start": {
+    "title": "الوصول السريع",
+    "first_page": "الصفحة الأولى",
+    "sections": "الأقسام",
+    "good_morning": "صباح الخير",
+    "good_evening": "مساء الخير",
+    "greeting": "{{greeting}}، {{name}}",
+    "search_label": "بحث برقم الطلب أو جوال العميل",
+    "search_placeholder": "ابحث برقم الطلب أو جوال العميل",
+    "go": "ابدأ",
+    "tip": "ترجع لهذي الشاشة من أي قسم بالضغط على «الوصول السريع» أو على الشعار. على الكمبيوتر: الأرقام من 1 إلى 5 تفتح الأداة مباشرة.",
+    "live": {
+      "ready": "جاهزة الآن: {{count}}",
+      "late": "متأخرة: {{count}}"
+    },
+    "tools": {
+      "new_order": {
+        "name": "طلب جديد",
+        "hint": "اختر العميل، أضف القطع، وخذ المقاسات"
+      },
+      "new_customer": {
+        "name": "عميل جديد",
+        "hint": "الاسم ورقم الجوال"
+      },
+      "deliver_order": {
+        "name": "تسليم طلب",
+        "hint": "الطلبات الجاهزة للتسليم"
+      },
+      "quick_sale": {
+        "name": "بيع سريع",
+        "hint": "قماش أو منتج جاهز من نقطة البيع"
+      },
+      "today_orders": {
+        "name": "طلبات اليوم",
+        "hint": "المطلوب تسليمه اليوم والمتأخر"
+      },
+      "purchase_order": {
+        "name": "أمر شراء",
+        "hint": "أوامر الشراء من الموردين"
+      },
+      "receive_goods": {
+        "name": "استلام بضاعة",
+        "hint": "الأوامر اللي تنتظر الاستلام"
+      }
     }
   }
 }

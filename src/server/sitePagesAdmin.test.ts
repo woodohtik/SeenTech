@@ -105,6 +105,99 @@ describe("applyFields: the fields go into the page, and the build's checks decid
     expect(stored.intro).toBeUndefined();
   });
 
+  // seen-landing-restore-design-task.md, phase 5: the sections the old design
+  // brought back are edited in fields; their counts, links and states are not.
+  describe("the home page's own sections", () => {
+    const home = () => { const current = page('home'); return { current, fields: fieldsOf(current) }; };
+
+    test('they open as fields, grouped as the page shows them, and unchanged they change nothing', () => {
+      const { current, fields } = home();
+      const h = fields.home!;
+      expect(h.slogan).toBe('من الفوضى إلى الوضوح');
+      expect([h.facts.length, h.industries.items.length, h.why.items.length, h.security.badges.length, h.pricing.points.length]).toEqual([4, 5, 6, 4, 4]);
+      expect(h.points.map((p) => p.length)).toEqual([4, 6, 3]);
+      // A point whose title is a link opens as its words; where it leads is shown apart.
+      expect(h.points[1][2]).toEqual({ title: 'مراحل الطلب من القص للتسليم', text: 'تعرف وين وقف كل طلب قبل ما يتصل الزبون.', link: '/برنامج-محل-خياطة-رجالي' });
+      expect(h.points[0][0]).toEqual({ title: 'ورقة المقاس تتبدل', text: 'ورقة مقاس تتبدل، والثوب ينقص على مقاس زبون ثاني.' });
+      const { page: stored, problems } = applyFields(current, fields, SLUGS);
+      expect(problems).toEqual([]);
+      expect(stored).toEqual(current);
+      expect(fieldsOf(page('mens')).home).toBeUndefined();
+    });
+
+    test('an edited text is stored, in the head and in the sections', () => {
+      const { current, fields } = home();
+      fields.home!.why.items[1].text = 'الطلبات والمبيعات في جوالك.';
+      fields.home!.points[1][2].title = 'مراحل الطلب';
+      fields.home!.points[2][0].text = 'تجرب سين على شغلك، بدون بطاقة.';
+      fields.home!.pricing.points[3] = 'بدون رسوم تأسيس';
+      const { page: stored, problems } = applyFields(current, fields, SLUGS);
+      expect(problems).toEqual([]);
+      expect(stored.home!.why.items[1].text).toBe('الطلبات والمبيعات في جوالك.');
+      expect(stored.home!.pricing.points[3]).toBe('بدون رسوم تأسيس');
+      // The link stays where it led; only its words changed.
+      expect(stored.sections[1].body).toContain('- **[مراحل الطلب](/برنامج-محل-خياطة-رجالي):** تعرف وين وقف كل طلب قبل ما يتصل الزبون.');
+      expect(stored.sections[2].body.split('\n')[0]).toBe('- **تجربة 14 يوم على طلبات محلك:** تجرب سين على شغلك، بدون بطاقة.');
+      expect(stored.sections[3]).toEqual(current.sections[3]);
+    });
+
+    test('a link, a state and a count are not the screen\'s to change', () => {
+      const { current, fields } = home();
+      Object.assign(fields.home!.industries.items[3], { status: 'available', link: '/برنامج-خياط-جدة' });
+      fields.home!.points[1][2].link = 'https://evil.example/';
+      fields.home!.points[0][0].link = '/الأسعار';
+      const { page: stored, problems } = applyFields(current, fields, SLUGS);
+      expect(problems).toEqual([]);
+      expect(stored).toEqual(current);
+      for (const change of [
+        (h: any) => h.facts.pop(), (h: any) => h.industries.items.push({ name: 'نشاط', text: 'وصف' }), (h: any) => h.why.items.pop(),
+        (h: any) => h.security.badges.pop(), (h: any) => h.pricing.points.push('نقطة'), (h: any) => h.points[0].pop(), (h: any) => h.points.pop(),
+      ]) {
+        const again = home();
+        change(again.fields.home);
+        const refused = applyFields(again.current, again.fields, SLUGS);
+        expect(refused.problems.join(' · ')).toMatch(/ثابت|ناقصة/);
+        expect(refused.page).toBe(again.current);
+      }
+    });
+
+    test.each([
+      ['an empty box, by its name on the screen', (h: any) => { h.why.items[2].text = ' '; }, 'خانة «لماذا سين، البطاقة 3: النص» فاضية'],
+      ['an empty fact', (h: any) => { h.facts[0].value = ''; }, 'خانة «شريط الحقائق، الخانة 1: الرقم» فاضية'],
+      ['a point without its text', (h: any) => { h.points[0][1].text = ''; }, 'القسم 1: فيه نقطة بدون عنوان أو بدون نص (نقاطه 4، وكل نقطة عنوان ونص)'],
+      ['a linked point without its words', (h: any) => { h.points[1][5].title = ''; }, 'القسم 2: فيه نقطة بدون عنوان أو بدون نص (نقاطه 6، وكل نقطة عنوان ونص)'],
+      ['an old claim in a badge', (h: any) => { h.security.badges[0].text = 'تشفير كامل للبيانات'; }, 'عبارة «تشفير كامل» ممنوعة في صفحات الموقع، غيّر الصياغة'],
+      ['«24/7» in a card', (h: any) => { h.why.items[2].text = 'دعم 24/7 على واتساب'; }, 'عبارة «24/7» ممنوعة في صفحات الموقع، غيّر الصياغة'],
+      ['«نسخ احتياطي» in a point', (h: any) => { h.points[1][0].text = 'مع نسخ احتياطي يومي.'; }, 'عبارة «نسخ احتياطي» ممنوعة في صفحات الموقع، غيّر الصياغة'],
+      ['another price in a fact', (h: any) => { h.facts[1].value = '1,200 ريال'; }, 'السعر المكتوب «1,200 ريال» غير السعر المعتمد (999 ريال)'],
+      ['another price in the price card', (h: any) => { h.pricing.badge = 'بـ 850 ريال لأول 10 محلات'; }, 'السعر المكتوب «850 ريال» غير السعر المعتمد (999 ريال)'],
+    ])('a save is refused for %s', (_label, change, message) => {
+      const { current, fields } = home();
+      change(fields.home);
+      expect(applyFields(current, fields, SLUGS).problems).toContain(message);
+    });
+
+    test('a new line typed in a box does not start a new point or a new section', () => {
+      const { current, fields } = home();
+      fields.home!.points[0][0].text = 'ورقة مقاس تتبدل.\n- **نقطة خامسة:** نص\n## قسم جديد';
+      const { page: stored, problems } = applyFields(current, fields, SLUGS);
+      expect(problems).toEqual([]);
+      expect(stored.sections).toHaveLength(4);
+      expect(stored.sections[0].body.split('\n')).toHaveLength(4);
+    });
+
+    test('the preview shows the restored sections with the typed text', async () => {
+      const { fields } = home();
+      fields.home!.midcta = 'جاهز تشوف محلك؟';
+      const res = reply();
+      await previewSitePage({ params: { key: 'home' }, body: fields }, res);
+      expect(res.body.problems).toEqual([]);
+      expect(res.body.html).toContain('<p class="midcta-title">جاهز تشوف محلك؟</p>');
+      expect(res.body.html).toContain('id="industries"');
+      expect(update).not.toHaveBeenCalled();
+    });
+  });
+
   test('a check the screen has no words for is shown as it is', () => {
     expect(problemInArabic('source url must start with https://')).toBe('source url must start with https://');
   });

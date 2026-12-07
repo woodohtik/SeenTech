@@ -28,7 +28,7 @@ function FabricTotalInput({
         if (Number.isFinite(parsed) && parsed >= 0) onCommit(parsed);
       }}
       onBlur={() => setText(null)}
-      className="w-24 min-h-0 h-9 bg-surface border border-border rounded-lg px-2 text-sm font-black text-content outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+      className="w-28 h-12 bg-surface border border-border rounded-xl px-3 text-sm font-black text-content outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
     />
   );
 }

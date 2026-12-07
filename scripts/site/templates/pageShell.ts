@@ -20,6 +20,18 @@ export interface RenderedSitePage {
   sections: Array<{ id: string; heading: string; html: string }>;
   faq: Array<{ q: string; aHtml: string; cta: boolean }>;
   related: LoadedArticle[];
+  /** The home page only (scripts/site/homeContent.ts): its fields that are Markdown, as HTML. */
+  home?: RenderedHome;
+}
+
+/** A point of a section: its title (it may be a link) and its text. */
+export interface RenderedItem { titleHtml: string; textHtml: string }
+export interface RenderedHome {
+  heroNoteHtml: string;
+  /** The points of the body's first three sections, in their order. */
+  items: RenderedItem[][];
+  /** The fourth section's paragraph, without its wrapping <p>. */
+  priceLeadHtml: string;
 }
 
 /** Added to the blog's CSS: what only these pages have. */

@@ -6,3 +6,24 @@
 export function isFormPage(pathname: string): boolean {
   return pathname === '/orders/new' || pathname === '/customers/new' || /^\/customers\/[^/]+\/edit$/.test(pathname);
 }
+
+/**
+ * The pages that are the window's height and never scroll
+ * (seen-quick-start-and-no-scroll-order-task.md): «الوصول السريع», and the new
+ * order with its pieces' pages. The shell holds them to the window, and hides
+ * the assistant's button there too: it would sit on a tile.
+ */
+export function isFitPage(pathname: string): boolean {
+  return pathname === '/start' || isOrderFocusPage(pathname);
+}
+
+/**
+ * The new order, in all its steps (phase 3 item 6, question 4): the shell
+ * gives it the room -- the sidebar folded to its icons while it is open (the
+ * person's own saved choice untouched, and back as it was on leaving), and
+ * the bars above the page (the setup list, the subscription's notice) kept
+ * for the other pages.
+ */
+export function isOrderFocusPage(pathname: string): boolean {
+  return pathname === '/orders/new';
+}

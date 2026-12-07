@@ -2423,7 +2423,7 @@
     "starter_kit_hint": "Fabrics, materials and services with starting prices and zero stock. Change or delete them any time."
   },
   "orders": {
-    "active_orders": "Active Orders",
+    "active_orders": "Active",
     "add_item": "Add Item",
     "add_new_customer": "Add New Customer",
     "create_customer": "Create a new customer",
@@ -2448,7 +2448,7 @@
     "complete_customer_fields": "Complete the following customer fields: {{fields}}",
     "complete_following_fields": "Complete the following fields: {{fields}}",
     "complete_payment_title": "Complete Payment",
-    "completed_orders": "Completed Orders",
+    "completed_orders": "Completed",
     "confirm_add_customer": "Confirm & Add Customer",
     "confirm_create_order": "Confirm & Create Order",
     "confirm_delete_order": "Are you sure you want to delete this order and its invoice?",
@@ -2915,7 +2915,12 @@
       "prefs_other": "{{count}} preferences",
       "no_prefs": "No preferences",
       "total": "Piece total",
-      "required_missing": "{{piece}}: fill in the required measurements: {{fields}}"
+      "required_missing": "{{piece}}: fill in the required measurements: {{fields}}",
+      "short_empty": "Not filled in",
+      "short_complete": "Complete",
+      "short_complete_prefs": "Complete · {{count}} preferences",
+      "short_complete_prefs_one": "Complete · {{count}} preference",
+      "short_complete_prefs_other": "Complete · {{count}} preferences"
     },
     "line_page": {
       "title": "Measurements and preferences: {{piece}}",
@@ -2926,6 +2931,53 @@
       "hide_all": "Hide all options",
       "ok": "OK",
       "discard_confirm": "Discard the changes?"
+    },
+    "back_to_start": "Back to quick start",
+    "due_today_filter": "Due today, and the late ones",
+    "clear_filter": "Clear the filter",
+    "new_order_title": "New order",
+    "fit": {
+      "tab_pieces": "Pieces",
+      "tab_pay": "Delivery and payment",
+      "count": "Pieces: {{count}}",
+      "images": "Photos",
+      "images_count": "Photos ({{count}})",
+      "done": "Done",
+      "details": "Details",
+      "details_count": "Details · {{count}}",
+      "details_title": "{{piece}}: details",
+      "fabric_auto": "{{total}} {{unit}}, automatic",
+      "fabric_manual": "{{total}} {{unit}}, by hand",
+      "fabric_needed": "Set the fabric length",
+      "fabric_title": "Fabric: {{piece}}",
+      "occasion": "Occasion",
+      "subtotal": "Subtotal",
+      "total": "Total",
+      "paid_now": "Paid now",
+      "tabs_label": "Parts of the order",
+      "has_notes": "Has notes",
+      "vat_short": "VAT",
+      "tab_measures": "Measurements",
+      "tab_prefs": "Preferences",
+      "tab_drawing": "Drawing",
+      "tab_extras": "Extras",
+      "measure_tabs_label": "Parts of the piece",
+      "tiers_label": "Measurement groups",
+      "tier_basic": "Basic ({{count}})",
+      "tier_more": "More ({{count}})",
+      "tier_more_n": "More {{n}} ({{count}})",
+      "fabric_est": "Estimated fabric: {{meters}} m",
+      "fabric_est_none": "Estimated fabric: —",
+      "on_drawing": "Measurements are typed on the drawing, each in its place.",
+      "retired": "Old measurements ({{count}})",
+      "drawing_label": "Drawing",
+      "part_short": {
+        "neck": "Collar",
+        "chest": "Chest",
+        "sleeve": "Sleeve",
+        "closure": "Placket",
+        "cutting": "Cut"
+      }
     }
   },
   "permissions": {
@@ -3100,7 +3152,7 @@
           "name": "View Order Details"
         },
         "orders_my_work": {
-          "name": "«My work» page",
+          "name": "«My work» tab inside Orders",
           "description": "Their orders by stage, what is due today and tomorrow, late orders, what they finished, alterations sent back to them, and their own commission. The tailor's by default; give it to whoever cuts."
         }
       },
@@ -7157,7 +7209,6 @@
     "cut_today": "Cut today: {{count}} pieces",
     "fabric_short": "Cloth short",
     "meters": "{{count}} m",
-    "open_orders": "Open the orders",
     "load_failed": "Your work could not load; refresh the page in a moment",
     "loading": "Loading…"
   },
@@ -7193,6 +7244,52 @@
       "curtains": "Sofa and curtains",
       "fabric": "Fabric store",
       "specialty": "Specialty clothing"
+    }
+  },
+  "start": {
+    "title": "Quick start",
+    "first_page": "First page",
+    "sections": "Sections",
+    "good_morning": "Good morning",
+    "good_evening": "Good evening",
+    "greeting": "{{greeting}}, {{name}}",
+    "search_label": "Search by order number or customer's mobile",
+    "search_placeholder": "Search by order number or customer's mobile",
+    "go": "Start",
+    "tip": "Come back to this screen from any section with «Quick start» or the logo. On a computer, the digits 1 to 5 open a tool directly.",
+    "live": {
+      "ready": "Ready now: {{count}}",
+      "late": "Late: {{count}}"
+    },
+    "tools": {
+      "new_order": {
+        "name": "New order",
+        "hint": "Pick the customer, add the pieces, take the measurements"
+      },
+      "new_customer": {
+        "name": "New customer",
+        "hint": "Name and mobile number"
+      },
+      "deliver_order": {
+        "name": "Hand over an order",
+        "hint": "Orders ready to hand over"
+      },
+      "quick_sale": {
+        "name": "Quick sale",
+        "hint": "Fabric or a ready product from the till"
+      },
+      "today_orders": {
+        "name": "Today's orders",
+        "hint": "Due today, and the late ones"
+      },
+      "purchase_order": {
+        "name": "Purchase order",
+        "hint": "Purchase orders from suppliers"
+      },
+      "receive_goods": {
+        "name": "Receive goods",
+        "hint": "Orders waiting to be received"
+      }
     }
   }
 }

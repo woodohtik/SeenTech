@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, expect, test, vi } from 'vitest';
 
 // seen-reports-by-role-study.md, sections 3.5 and 3.6 (phase 4): «شغلي».
@@ -10,6 +10,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 const past = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 3);
 let canCut = false;
 let failing = false;
+let mine = { has: true, settled: true };
 const rpc = vi.fn(async () => ({ error: null }));
 
 vi.mock('../../contexts/StaffContext', () => ({ useStaff: () => ({ currentStaff: { id: 'T1', role: 'tailor' } }) }));
@@ -25,6 +26,8 @@ vi.mock('../../hooks/useVerticalConfig', () => ({
     { stage_key: 'cutting', phase: 'in_progress', sort: 1, label_ar: 'قص' }, { stage_key: 'sewing', phase: 'in_progress', sort: 2, label_ar: 'خياطة' }, { stage_key: 'ready', phase: 'ready', sort: 3, label_ar: 'جاهز' },
   ] }),
 }));
+vi.mock('./useHasMyWork', () => ({ useHasMyWork: () => mine }));
+vi.mock('../orders/OrdersTabs', () => ({ OrdersTabs: ({ active }: { active: string }) => <nav data-testid="tabs">{active}</nav> }));
 vi.mock('./useMyWork', () => ({
   useCanCut: () => ({ data: canCut, isError: false }),
   useMyWork: () => (failing ? { isError: true, data: undefined } : {
@@ -48,8 +51,15 @@ vi.mock('./useMyWork', () => ({
 }));
 
 import MyWork from './MyWork';
-afterEach(() => { cleanup(); rpc.mockClear(); canCut = false; failing = false; });
-const view = () => render(<MemoryRouter><MyWork tenantId="T" /></MemoryRouter>);
+afterEach(() => { cleanup(); rpc.mockClear(); canCut = false; failing = false; mine = { has: true, settled: true }; });
+const view = () => render(
+  <MemoryRouter initialEntries={['/my-work']}>
+    <Routes>
+      <Route path="/my-work" element={<MyWork tenantId="T" />} />
+      <Route path="/orders" element={<p>the orders page</p>} />
+    </Routes>
+  </MemoryRouter>,
+);
 
 test('my orders by stage, due today and tomorrow, my late orders, what I finished, my commission', () => {
   view();
@@ -79,4 +89,25 @@ test('when it cannot load it says so', () => {
   failing = true;
   view();
   expect(screen.getByText('my_work.load_failed')).toBeTruthy();
+});
+
+// seen-quick-start-and-no-scroll-order-task.md, phase 2: «شغلي» is a tab inside «الطلبات».
+test('the page is the orders\' page on its «شغلي» tab: their title, their tabs', () => {
+  view();
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('common.orders');
+  expect(screen.getByTestId('tabs').textContent).toBe('my_work');
+  expect(screen.queryByText('my_work.open_orders')).toBeNull();
+});
+
+test('opened by its link by someone with no work: the orders instead', () => {
+  mine = { has: false, settled: true };
+  view();
+  expect(screen.getByText('the orders page')).toBeTruthy();
+  expect(screen.queryByTestId('my-work')).toBeNull();
+});
+
+test('nobody is sent away before the answer is known', () => {
+  mine = { has: false, settled: false };
+  view();
+  expect(screen.getByTestId('my-work')).toBeTruthy();
 });

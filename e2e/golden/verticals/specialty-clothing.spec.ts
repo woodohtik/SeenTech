@@ -15,12 +15,18 @@ test('specialty_clothing: a six-size matrix sets the line to 60 pieces', async (
   await page.getByText('إنشاء طلب جديد').first().click();
   const form = await chooseOrderCustomer(page, shop.customer.name); // the customer first (seen-order-flow-customer-first-task.md)
   await expect(form).toBeVisible({ timeout: 15_000 });
-  const matrix = form.getByTestId('size-matrix');
+  // The sizes are behind «تفاصيل» (seen-quick-start-and-no-scroll-order-task.md, phase 3).
+  await form.getByRole('button', { name: /^تفاصيل/ }).first().click();
+  const details = page.getByRole('dialog', { name: /^تفاصيل / });
+  const matrix = details.getByTestId('size-matrix');
   await expect(matrix).toBeVisible();
   for (const [size, qty] of [['S', '10'], ['M', '20'], ['L', '15'], ['XL', '8'], ['2XL', '4'], ['3XL', '3']] as const) {
     await matrix.getByLabel(size, { exact: true }).fill(qty);
   }
   await expect(matrix.getByTestId('size-matrix-total')).toContainText('60');
+  // «تم», and the line itself is 60 pieces.
+  await details.getByRole('button', { name: 'تم', exact: true }).click();
+  await expect(form.getByRole('spinbutton', { name: 'الكمية (قطعة)' }).first()).toHaveValue('60');
 });
 
 // Wave 3 (item 5): the logo approved from its link -- before it, the order

@@ -17,9 +17,12 @@ test('furniture: the curtain calculator matches the hand sum', async ({ page }) 
   await page.getByText('إنشاء طلب جديد').first().click();
   const form = await chooseOrderCustomer(page, shop.customer.name); // the customer first (seen-order-flow-customer-first-task.md)
   await expect(form).toBeVisible({ timeout: 15_000 });
-  await form.getByText('نوع القطعة', { exact: true }).locator('..').getByRole('button').first().click();
+  // The piece's own fields are behind «تفاصيل» (seen-quick-start-and-no-scroll-order-task.md, phase 3).
+  await form.getByRole('button', { name: /^تفاصيل/ }).first().click();
+  const details = page.getByRole('dialog', { name: /^تفاصيل / });
+  await details.getByText('نوع القطعة', { exact: true }).locator('..').getByRole('button').first().click();
   await page.getByRole('option', { name: 'ستارة', exact: true }).click();
-  const calc = form.getByTestId('curtain-calculator');
+  const calc = details.getByTestId('curtain-calculator');
   await expect(calc).toBeVisible();
   await calc.getByLabel('عرض الفتحة (سم)').fill('200');
   await calc.getByLabel('الارتفاع (سم)').fill('250');

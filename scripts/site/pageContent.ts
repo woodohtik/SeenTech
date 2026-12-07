@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { SITE_PAGES, type SitePageKind } from './clusterLinks';
+import { checkHome, homeFields, parseHome, serializeHome, type HomeLanding } from './homeContent';
 import { OTHER_ALLOWED_AMOUNTS, SITE_PRICE_SAR } from './sitePrice';
 import { WAITLIST_INTEREST } from '../../src/server/leads';
 
@@ -21,11 +22,20 @@ export interface SitePageContent {
   subtitle?: string; intro?: string; cta: string; price?: number;
   source?: { label: string; url: string };
   form?: SiteForm;
+  /** The home page's own fields (scripts/site/homeContent.ts); no other page has them. */
+  home?: HomeLanding;
   faq: SiteFaq[]; related: string[]; sections: SiteSection[];
 }
 
-/** Never on a page (the task's rules and acceptance criteria). */
-export const BANNED_PHRASES = ['معتمد من زاتكا', 'على مدار الساعة', 'نسخ احتياطي تلقائي'];
+/**
+ * Never on a page (the tasks' rules and acceptance criteria). The second line
+ * is what the old landing page claimed (seen-landing-restore-design-task.md):
+ * its design is back, these words are not.
+ */
+export const BANNED_PHRASES = [
+  'معتمد من زاتكا', 'على مدار الساعة', 'نسخ احتياطي',
+  '24/7', 'متوافق مع PDPL', 'تشفير كامل', 'متوافق مع زاتكا', 'جاهز لزاتكا', '+10 ساعات', '+60%', '+30%', '+20%', 'seen.sa', 'سين لتقنية المعلومات',
+];
 
 const refuseCode = () => { throw new Error('front matter must be YAML; code front matter is not accepted'); };
 const NO_CODE_ENGINES = { js: refuseCode, javascript: refuseCode, coffee: refuseCode, coffeescript: refuseCode };
@@ -55,6 +65,8 @@ export function parseSitePage(file: string, raw: string): SitePageContent {
   if (str(data.intro)) page.intro = str(data.intro);
   if (typeof data.price === 'number') page.price = data.price;
   if (data.source && typeof data.source === 'object') page.source = { label: str(data.source.label), url: str(data.source.url) };
+  const home = parseHome(data);
+  if (home) page.home = home;
   if (data.form && typeof data.form === 'object') {
     const f = data.form as Record<string, unknown>;
     const interests = (f.interests && typeof f.interests === 'object' ? f.interests : {}) as Record<string, unknown>;
@@ -72,6 +84,7 @@ export function serializeSitePage(p: SitePageContent): string {
   if (p.intro) head.intro = p.intro;
   head.cta = p.cta;
   if (p.price !== undefined) head.price = p.price;
+  if (p.home) Object.assign(head, serializeHome(p.home));
   if (p.source) head.source = p.source;
   if (p.form) head.form = p.form;
   head.faq = p.faq.map((f) => ({ q: f.q, a: f.a, ...(f.cta ? { cta: true } : {}) }));
@@ -88,6 +101,7 @@ export function pageTexts(p: SitePageContent): string[] {
     ...p.faq.flatMap((f) => [f.q, f.a]),
     ...(p.form ? [p.form.heading, p.form.success, p.form.consent, ...Object.values(p.form.interests)] : []),
     p.source?.label ?? '',
+    ...(p.home ? homeFields(p.home).map(([, text]) => text) : []),
   ];
 }
 
@@ -125,6 +139,8 @@ export function checkSitePage(p: SitePageContent, articleSlugs: ReadonlySet<stri
     }
   } else if (p.form) problems.push('only a waiting page has a form');
   if (p.source && !/^https:\/\//.test(p.source.url)) problems.push('source url must start with https://');
+  if (p.kind === 'home') problems.push(...checkHome(p.home, p.sections));
+  else if (p.home) problems.push('only the home page has the home fields (slogan, facts, industries, why, security, pricing)');
   return problems;
 }
 

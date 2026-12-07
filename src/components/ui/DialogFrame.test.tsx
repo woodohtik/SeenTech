@@ -81,3 +81,35 @@ it('a confirmation box inside the app (aria-modal) can still take focus', () => 
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(screen.getByRole('dialog', { name: 'أمر شراء' })).toBeTruthy();
 });
+
+// seen-quick-start-and-no-scroll-order-task.md, phase 3: the order's photos window keeps
+// its content alive while closed -- in the page, hidden, and no dialog until it opens.
+it('open={false}: mounted and hidden, not a dialog, deaf to Esc; then it opens as any window', () => {
+  const onClose = vi.fn();
+  function Kept() {
+    const [open, setOpen] = useState(false);
+    return (
+      <div id="root">
+        <button onClick={() => setOpen(true)}>فتح</button>
+        <DialogFrame open={open} onClose={() => { onClose(); setOpen(false); }} labelledBy="k">
+          <h2 id="k">صور</h2>
+          <input aria-label="ملف" />
+        </DialogFrame>
+      </div>
+    );
+  }
+  render(<Kept />, { container: document.body.appendChild(document.createElement('div')) });
+  const input = screen.getByLabelText('ملف');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect((input.closest('[hidden]') as HTMLElement | null)?.hidden).toBe(true);
+  expect(document.activeElement).not.toBe(input);
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(onClose).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('فتح'));
+  expect(screen.getByRole('dialog', { name: 'صور' }).contains(document.activeElement)).toBe(true);
+  expect(screen.getByLabelText('ملف')).toBe(input);
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByLabelText('ملف')).toBe(input);
+});

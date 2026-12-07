@@ -11,7 +11,6 @@ vi.mock('../../contexts/StaffContext', () => ({ useStaff: () => ({ currentStaff:
 vi.mock('../../hooks/usePermissions', () => ({ usePermissions: () => ({ hasPermission: (p: string) => perms.includes(p) }) }));
 vi.mock('../../lib/direction', () => ({ useDirection: () => ({ t: (k: string) => k, dir: 'rtl' }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: any) => (o && typeof o === 'object' ? `${k}:${JSON.stringify(o)}` : k), i18n: { language: 'ar' } }) }));
-vi.mock('./QuickActions', () => ({ QuickActions: ({ set }: { set: string }) => <nav data-testid="quick">{set}</nav> }));
 vi.mock('../Header', () => ({ default: ({ title }: { title: string }) => <h1>{title}</h1> }));
 vi.mock('../PriceDisplay', () => ({ PriceDisplay: ({ amount }: { amount: number }) => <span>{amount}</span> }));
 vi.mock('./useWarehouseData', () => ({
@@ -67,10 +66,9 @@ test('when its figures cannot load it says so, not «loading» forever', () => {
   } finally { failing = false; }
 });
 
-// seen-order-flow-customer-first-task.md, phase 5: the quick tools, above the readings.
-test('the quick tools are the first thing under the header', () => {
+// seen-quick-start-and-no-scroll-order-task.md, phase 1: the tools left «الرئيسية» for their own screen.
+test('the page has no row of quick tools', () => {
   const { container } = render(<MemoryRouter><WarehouseHome tenantId="t1" /></MemoryRouter>);
-  const quick = screen.getByTestId('quick');
-  expect(quick.textContent).toBe('warehouse');
-  expect(container.querySelector('h1')!.nextElementSibling).toBe(quick);
+  expect(container.querySelector('nav')).toBeNull();
+  expect(container.querySelector('[data-testid="home-quick-actions"]')).toBeNull();
 });

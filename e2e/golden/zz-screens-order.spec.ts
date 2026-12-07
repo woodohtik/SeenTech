@@ -33,16 +33,16 @@ for (const [width, height] of SIZES) {
     const parts = await page.evaluate(() => {
       const f = document.querySelector('[data-tailoring-order-form]')!;
       const tag = (name: string, e: Element | null | undefined) => { if (e) e.setAttribute('data-shot', name); return e ? name : null; };
-      const label = [...f.querySelectorAll('label')].find((l) => l.textContent?.includes('تاريخ التسليم المتوقع'));
-      const save = f.querySelector('button[type=submit]');
+      // seen-quick-start-and-no-scroll-order-task.md, phase 3: the page's parts by their own marks.
       return [
-        tag('1-header', f.firstElementChild),
-        tag('2-fields', label?.closest('.grid')),
+        tag('1-header', f.querySelector('[data-order-top]')),
+        tag('2-fields', f.querySelector('[data-order-strip]')),
         tag('3-customer', f.querySelector('[data-order-customer]')),
-        tag('4-item', f.querySelector('.bg-surface-muted.rounded-2xl:not([data-order-customer])')), // the customer's card has the same two classes
-        tag('6-money', f.querySelector('.bg-brand.text-white.rounded-2xl')),
-        tag('7-notes-images', f.querySelector('#order-notes')?.closest('.space-y-5')),
-        tag('8-actions', save?.parentElement?.parentElement),
+        tag('4-item', f.querySelector('[data-order-row]')),
+        tag('5-pieces', f.querySelector('[data-order-pieces]')),
+        tag('6-money', f.querySelector('[data-order-money]')),
+        tag('7-notes-images', f.querySelector('[data-order-extras]')),
+        tag('8-actions', f.querySelector('[data-order-actions]')),
       ].filter(Boolean) as string[];
     });
     for (const name of parts) {

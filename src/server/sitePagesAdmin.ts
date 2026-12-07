@@ -7,7 +7,9 @@
  *
  * What cannot change from here: the address, the kind of page and its target
  * keyword (a changed address breaks links and the search index), the number
- * of sections and questions, and which pages exist. A save is one commit
+ * of sections and questions, and which pages exist; on the home page also
+ * how many items each of its sections has, their links and the kinds of
+ * work's states (sitePagesHomeFields.ts). A save is one commit
  * tagged [blog-pending]: the sweep, or «انشر الآن», builds once for all of
  * them. Like the blog it writes from the main site only (blogWritesAllowed).
  */
@@ -22,6 +24,7 @@ import { renderWaitlistPage } from '../../scripts/site/templates/waitlistPage.ts
 import * as blogGitHub from './blogGitHub.ts';
 import { BLOG_PENDING_TAG } from './blogSweep';
 import { blogWritesAllowed, refuseBlogWrite } from './blogWrites.ts';
+import { applyHomeFields, homeFieldsOf, homeProblemInArabic, type HomeFields } from './sitePagesHomeFields.ts';
 
 /** What the screen may change. */
 export interface SitePageFields {
@@ -29,6 +32,8 @@ export interface SitePageFields {
   sections: { heading: string; body: string }[];
   faq: { q: string; a: string }[];
   related: string[];
+  /** The home page only: the text of its own sections (sitePagesHomeFields.ts). */
+  home?: HomeFields;
 }
 
 export const pageFile = (key: SitePageKey) => (SITE_PAGES[key].path === '/' ? 'home.md' : `${SITE_PAGES[key].path.slice(1)}.md`);
@@ -40,6 +45,7 @@ export function fieldsOf(page: SitePageContent): SitePageFields {
     sections: page.sections.map((s) => ({ heading: s.heading, body: s.body })),
     faq: page.faq.map((f) => ({ q: f.q, a: f.a })),
     related: [...page.related],
+    ...(page.home ? { home: homeFieldsOf(page) } : {}),
   };
 }
 
@@ -68,6 +74,12 @@ export function applyFields(current: SitePageContent, body: unknown, articleSlug
     faq: faq.map((f, i) => ({ ...current.faq[i], q: text(f.q), a: text(f.a) })),
     related: (Array.isArray(input.related) ? input.related : []).map(text).filter(Boolean),
   };
+  if (current.home && input.home !== undefined) {
+    const applied = applyHomeFields(current, merged.sections, input.home);
+    if ('problems' in applied) return { page: current, problems: applied.problems };
+    merged.home = applied.home;
+    merged.sections = applied.sections;
+  }
   // The home page's opening line is its "subtitle"; the other pages' is "intro".
   if (current.intro === undefined && current.subtitle !== undefined) merged.subtitle = text(input.intro);
   else merged.intro = text(input.intro);
@@ -92,6 +104,8 @@ const FIELD_NAMES: Record<string, string> = { title: 'العنوان', descripti
 /** The build's checks speak to the developer; the screen speaks to the writer. */
 export function problemInArabic(problem: string): string {
   let m: RegExpExecArray | null;
+  const home = homeProblemInArabic(problem);
+  if (home) return home;
   if ((m = /^«(.+)» may not be written on a page$/.exec(problem))) return `عبارة «${m[1]}» ممنوعة في صفحات الموقع، غيّر الصياغة`;
   if ((m = /^missing "(\w+)"$/.exec(problem))) return `خانة ${FIELD_NAMES[m[1]] ?? m[1]} فاضية`;
   if (problem.startsWith('more than one H1')) return 'الصفحة لها H1 واحد فقط: فيه سطر في النص يبدأ بـ «# » أو فيه <h1>';

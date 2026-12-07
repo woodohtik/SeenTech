@@ -137,6 +137,89 @@ test('the home page has no related articles to choose', async () => {
   expect(within(form).queryByLabelText('المقالة 1')).toBeNull();
 });
 
+// seen-landing-restore-design-task.md, phase 5: the sections the old design
+// brought back, in fields under each section's name.
+const card = (n: number) => ({ title: `عنوان ${n}`, text: `نص ${n}` });
+const HOME_FIELDS = {
+  slogan: 'من الفوضى إلى الوضوح', heroSecond: 'شوف كيف يشتغل', heroNote: '14 يوم تجربة',
+  facts: [1, 2, 3, 4].map((n) => ({ value: `رقم ${n}`, label: `وصف ${n}` })),
+  leads: { problem: 'تحت المشكلة', solution: 'تحت الحل', how: 'تحت الخطوات', faq: 'تحت الأسئلة' },
+  dashboardNote: 'مثال توضيحي', midcta: 'جاهز؟',
+  points: [[card(1), card(2)], [{ ...card(3), link: '/برنامج-محل-خياطة-رجالي' }], [card(4)]],
+  industries: { title: 'الأنشطة', lead: 'تحت الأنشطة', items: [{ name: 'خياطة رجالية', text: 'ثياب', status: 'available', link: '/برنامج-محل-خياطة-رجالي' }, { name: 'محلات الأقمشة', text: 'أقمشة', status: 'soon' }] },
+  why: { title: 'لماذا سين', lead: 'تحت لماذا', items: [card(5), card(6)] },
+  security: { title: 'الأمان', lead: 'تحت الأمان', badges: [card(7)] },
+  pricing: { badge: 'لأول 10 محلات', points: ['نقطة أولى', 'نقطة ثانية'], fine: 'سطر صغير' },
+};
+const HOME = {
+  ...MENS, key: 'home', name: 'منصة سين', path: '/', kind: 'home',
+  fields: { ...MENS.fields, related: [], sections: [1, 2, 3, 4].map((n) => ({ heading: `القسم ${n}`, body: `نص ${n}` })), home: HOME_FIELDS },
+};
+const openHome = async () => {
+  replies['GET /api/admin/site-pages/home'] = { body: HOME };
+  replies['PUT /api/admin/site-pages/home'] = { body: { key: 'home' } };
+  render(<SitePagesEditor />);
+  fireEvent.click(await screen.findByRole('button', { name: 'تعديل منصة سين' }));
+  return screen.findByTestId('site-page-form');
+};
+
+test("the home page's own sections open in fields, grouped under each section's name", async () => {
+  const form = await openHome();
+  const groups = within(within(form).getByTestId('home-page-fields')).getAllByRole('group').map((g) => g.querySelector('legend')!.textContent);
+  expect(groups).toEqual(['الواجهة', 'شريط الحقائق', 'شاشة المحل والشريط الأوسط', 'الأنشطة', 'لماذا سين', 'بطاقة السعر', 'الأمان', 'الأسئلة الشائعة']);
+  expect((within(form).getByLabelText('الشارة فوق العنوان') as HTMLInputElement).value).toBe('من الفوضى إلى الوضوح');
+  expect(within(form).getAllByLabelText(/^الخانة \d: الرقم$/)).toHaveLength(4);
+  // The first three sections are their points; the fourth is still a paragraph.
+  expect(within(form).queryByLabelText('نص القسم', { selector: '#site-page-section-0-body' })).toBeNull();
+  expect((within(form).getAllByLabelText('نص القسم') as HTMLTextAreaElement[]).map((t) => t.id)).toEqual(['site-page-section-3-body']);
+  const first = within(form).getByTestId('home-points-1');
+  expect((within(first).getByLabelText('النقطة 2: العنوان') as HTMLInputElement).value).toBe('عنوان 2');
+  expect((within(first).getByLabelText('النص تحت العنوان') as HTMLInputElement).value).toBe('تحت المشكلة');
+  // No other page has them.
+  cleanup();
+  expect(within(await openMens()).queryByTestId('home-page-fields')).toBeNull();
+});
+
+test('what is fixed is shown, not offered: a link, a kind of work\'s state, how many items', async () => {
+  const form = await openHome();
+  expect(within(form).getByTestId('home-industry-1-fixed').textContent).toBe('الحالة: متاح الآن · تفتح /برنامج-محل-خياطة-رجالي (ثابت)');
+  expect(within(form).getByTestId('home-industry-2-fixed').textContent).toBe('الحالة: قريباً · بدون رابط (ثابت)');
+  expect(within(form).getByTestId('home-points-2').textContent).toContain('عنوان هذي النقطة رابط يفتح /برنامج-محل-خياطة-رجالي (الرابط ثابت).');
+  expect(within(form).getByTestId('home-points-1').textContent).toContain('عدد النقاط ثابت (2)');
+  const fields = within(form).getByTestId('home-page-fields');
+  // Nothing adds or removes an item, and no box holds a link or a state.
+  expect(within(fields).queryAllByRole('button')).toEqual([]);
+  expect(within(fields).queryAllByRole('combobox')).toEqual([]);
+  for (const box of within(fields).getAllByRole('textbox') as HTMLInputElement[]) expect(box.value).not.toMatch(/^\/|available|soon/);
+});
+
+test('a link that does not decode is shown as the file has it, and the form still opens', async () => {
+  const points = [HOME_FIELDS.points[0], [{ ...card(3), link: '/خصم-100%' }], HOME_FIELDS.points[2]];
+  replies['GET /api/admin/site-pages/home'] = { body: { ...HOME, fields: { ...HOME.fields, home: { ...HOME_FIELDS, points } } } };
+  render(<SitePagesEditor />);
+  fireEvent.click(await screen.findByRole('button', { name: 'تعديل منصة سين' }));
+  const form = await screen.findByTestId('site-page-form');
+  expect(within(form).getByTestId('home-points-2').textContent).toContain('رابط يفتح /خصم-100% (الرابط ثابت)');
+});
+
+test('a save sends the edited home fields with the rest', async () => {
+  const form = await openHome();
+  fireEvent.change(within(form).getByLabelText('نص الشريط الأوسط'), { target: { value: 'جاهز تشوف محلك؟' } });
+  fireEvent.change(within(within(form).getByTestId('home-points-3')).getByLabelText('النقطة 1: النص'), { target: { value: 'نص جديد' } });
+  fireEvent.change(within(form).getByLabelText('الشارة 1: العنوان'), { target: { value: 'اتصال مشفّر' } });
+  fireEvent.change(within(form).getByLabelText('النقطة 2', { selector: '#home-pricing-point-2' }), { target: { value: 'تدريب الكاشير' } });
+  fireEvent.click(within(form).getByRole('button', { name: 'حفظ التعديلات' }));
+  await waitFor(() => expect(calls('PUT', '/api/admin/site-pages/home')).toHaveLength(1));
+  const sent = JSON.parse(calls('PUT', '/api/admin/site-pages/home')[0][1]!.body as string);
+  expect(sent.home).toEqual({
+    ...HOME_FIELDS, midcta: 'جاهز تشوف محلك؟',
+    points: [HOME_FIELDS.points[0], HOME_FIELDS.points[1], [{ title: 'عنوان 4', text: 'نص جديد' }]],
+    security: { ...HOME_FIELDS.security, badges: [{ title: 'اتصال مشفّر', text: 'نص 7' }] },
+    pricing: { ...HOME_FIELDS.pricing, points: ['نقطة أولى', 'تدريب الكاشير'] },
+  });
+  expect(sent.sections).toHaveLength(4);
+});
+
 test('the blog screen has two tabs: the articles first, the pages on a click', async () => {
   render(<BlogAdminScreen />);
   expect(screen.getByRole('tab', { name: 'المقالات' }).getAttribute('aria-selected')).toBe('true');

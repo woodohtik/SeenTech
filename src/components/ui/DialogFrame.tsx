@@ -42,6 +42,13 @@ export interface DialogFrameProps {
    * closed (its choices are saved as they are made) -- never a form.
    */
   closeOnOutside?: boolean;
+  /**
+   * For a window whose content must stay alive while it is closed (a photo
+   * still uploading in it): given false, it stays in the page, hidden, and is
+   * no dialog -- no role, no focus, no Esc -- until it opens. Left out: the
+   * window is open for as long as it is mounted, as every other window is.
+   */
+  open?: boolean;
   children: React.ReactNode;
 }
 
@@ -96,24 +103,25 @@ export function useDialogBehavior(panel: React.RefObject<HTMLElement | null>, on
   }, [active]);
 }
 
-export function DialogFrame({ onClose, labelledBy, label, overlayClassName, panelClassName, dir, id, closeOnOutside, children }: DialogFrameProps) {
+export function DialogFrame({ onClose, labelledBy, label, overlayClassName, panelClassName, dir, id, closeOnOutside, open = true, children }: DialogFrameProps) {
   const panel = useRef<HTMLDivElement>(null);
-  useDialogBehavior(panel, onClose);
+  useDialogBehavior(panel, onClose, open);
 
   return createPortal(
     <div
       className={cn('fixed inset-0 z-[var(--z-modal,200)] bg-black/60 backdrop-blur-sm', overlayClassName)}
       dir={dir}
+      hidden={!open}
       // The press itself, on the overlay itself: not a drag that began inside the window.
       onMouseDown={closeOnOutside ? (e) => { if (e.target === e.currentTarget) onClose(); } : undefined}
     >
       <div
         ref={panel}
         id={id}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={labelledBy}
-        aria-label={labelledBy ? undefined : label}
+        role={open ? 'dialog' : undefined}
+        aria-modal={open ? 'true' : undefined}
+        aria-labelledby={open ? labelledBy : undefined}
+        aria-label={open && !labelledBy ? label : undefined}
         tabIndex={-1}
         className={cn('outline-none', panelClassName)}
       >

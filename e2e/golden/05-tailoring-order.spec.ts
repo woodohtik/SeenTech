@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { db } from './db';
 import { CUSTOMER, FABRIC, SHOP } from './fixtures';
-import { chooseOrderCustomer, signIn } from './helpers';
+import { chooseOrderCustomer, signIn, orderTab, pieceTab } from './helpers';
 
 // Golden path 5 (seen-merchant-trial-test-2026-11-26.md, phase 2 items 2, 3
 // and 6): a tailoring order for a returning customer comes filled with their
@@ -43,19 +43,25 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   const form = await chooseOrderCustomer(page, CUSTOMER.name);
   await expect(form.getByRole('group', { name: 'العميل' })).toContainText(CUSTOMER.name);
   await expect(form.getByText(`تم تعبئة تفضيلات ${CUSTOMER.name}`)).toBeVisible();
-  await expect(form.getByText(/^المقاسات مكتملة · /), 'the piece says its measurements are in, and counts its preferences').toBeVisible();
-  // The piece's own page: its options on the thobe, the whole list one press away. Nothing changed: «إلغاء» goes straight back.
+  await expect(form.getByText(/^مكتملة · /), 'the piece says its measurements are in, and counts its preferences').toBeVisible();
+  // The piece's own page: its options on the thobe, the whole list one press away -- in a window, the page
+  // never growing (seen-quick-start-and-no-scroll-order-task.md, phase 4). Nothing changed: «إلغاء» goes straight back.
   await form.getByRole('button', { name: 'المقاسات والتفضيلات' }).click();
   const piece = page.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 1' });
   await expect(form).toBeHidden();
+  await pieceTab(piece, 'figure'); // this path is an iPad upright: the thobe is its own tab
   await piece.getByRole('button', { name: 'عرض كل الخيارات' }).first().click();
-  await expect(piece.locator('button[aria-pressed="true"]').filter({ hasText: 'قاسي' }).first()).toBeVisible();
-  await expect(piece.locator('button[aria-pressed="true"]').filter({ hasText: 'سعودي' }).first()).toBeVisible();
+  const allOptions = page.getByRole('dialog', { name: 'تفضيلات هذي القطعة' });
+  await expect(allOptions.locator('button[aria-pressed="true"]').filter({ hasText: 'قاسي' }).first()).toBeVisible();
+  await expect(allOptions.locator('button[aria-pressed="true"]').filter({ hasText: 'سعودي' }).first()).toBeVisible();
+  await allOptions.getByRole('button', { name: 'تم', exact: true }).click();
   await piece.getByRole('button', { name: 'إلغاء', exact: true }).click();
   await expect(form).toBeVisible();
 
+  await orderTab(form, 'pay');
   await form.getByRole('button', { name: /اختر التاريخ/ }).click();
   await page.getByRole('button', { name: 'اليوم' }).click();
+  await orderTab(form, 'pieces');
   await form.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
   await form.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('250');
@@ -141,9 +147,10 @@ test('a new customer from the short window, a new tailor from the list, two piec
   // Saved: straight on to the order, the customer on its card.
   const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
   await expect(form.getByRole('group', { name: 'العميل' }), 'the new customer is the order\'s').toContainText(NEW_CUSTOMER.name, { timeout: 20_000 });
-  await expect(form.getByText('المقاسات ما تعبّت')).toBeVisible();
+  await expect(form.getByText(/ما تعبّت/), 'the piece says its measurements are not in').toBeVisible();
 
   // The tailor: «إضافة خياط», the first row of its list (no link above it).
+  await orderTab(form, 'pay');
   await expect(form.getByRole('button', { name: 'إضافة خياط' }), 'no link above the list').toHaveCount(0);
   await form.getByRole('button', { name: 'بلا تعيين' }).click();
   await expect(page.getByRole('option').first()).toHaveText(/إضافة خياط/);
@@ -161,6 +168,7 @@ test('a new customer from the short window, a new tailor from the list, two piec
 
   await form.getByRole('button', { name: /اختر التاريخ/ }).click();
   await page.getByRole('button', { name: 'اليوم' }).click();
+  await orderTab(form, 'pieces');
   await form.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
   await form.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('220');
@@ -176,10 +184,13 @@ test('a new customer from the short window, a new tailor from the list, two piec
   await expect(form).toBeVisible();
   await expect(form.getByRole('spinbutton', { name: 'سعر القطعة' }).first()).toHaveValue('220');
   await expect(form.getByRole('spinbutton', { name: 'سعر القطعة' }).nth(1)).toHaveValue('180');
+  await orderTab(form, 'pay');
   await expect(form.getByRole('button', { name: NEW_TAILOR.name })).toBeVisible();
+  await orderTab(form, 'pieces');
   // The first piece gets a collar on its own page: pressing the thobe's neck opens its window. «موافق» returns to the order.
   await form.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click();
   const piece = page.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 1' });
+  await pieceTab(piece, 'figure');
   await piece.locator('[data-zone="neck"]').first().dispatchEvent('click');
   const neck = page.getByRole('dialog', { name: 'تفضيلات الرقبة' });
   await neck.getByRole('button', { name: 'قلاب', exact: true }).click();

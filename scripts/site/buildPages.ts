@@ -4,13 +4,27 @@ import { mdBlock, mdInline } from './markdown';
 import { loadSitePages, type SitePageContent } from './pageContent';
 import { renderLandingPage } from './templates/landingPage';
 import { renderWaitlistPage } from './templates/waitlistPage';
-import type { RenderedSitePage } from './templates/pageShell';
+import { sectionItems } from './homeContent';
+import type { RenderedHome, RenderedSitePage } from './templates/pageShell';
 
 export const pageKey = (path: string) => (Object.keys(SITE_PAGES) as SitePageKey[]).find((k) => SITE_PAGES[k].path === path)!;
 
+/** The home page's Markdown fields as HTML; the checks (homeContent.ts) have already passed their shape. */
+async function renderedHome(page: SitePageContent): Promise<RenderedHome | undefined> {
+  if (!page.home) return undefined;
+  const points = page.sections.slice(0, 3).map((s) => sectionItems(s.body) ?? []);
+  return {
+    heroNoteHtml: await mdInline(page.home.heroNote),
+    items: await Promise.all(points.map((list) => Promise.all(list.map(async (item) => ({ titleHtml: await mdInline(item.title), textHtml: await mdInline(item.text) }))))),
+    priceLeadHtml: await mdInline(page.sections[3]?.body ?? ''),
+  };
+}
+
 /** A page with its Markdown turned to HTML and its related articles found (only those published by `now`). */
 export async function renderedPage(page: SitePageContent, published: LoadedArticle[]): Promise<RenderedSitePage> {
+  const home = await renderedHome(page);
   return {
+    ...(home ? { home } : {}),
     key: pageKey(page.path),
     page,
     introHtml: await mdInline(page.intro ?? page.subtitle ?? ''),

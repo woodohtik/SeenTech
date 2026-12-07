@@ -68,6 +68,8 @@ describe('NewOrderPage', () => {
     expect(newOrderBackTo('customers')).toBe('/customers');
     expect(newOrderBackTo('orders')).toBe('/orders');
     expect(newOrderBackTo('home')).toBe('/dashboard');
+    expect(newOrderBackTo('start')).toBe('/start');
+    expect(newOrderPath('start', 'c1')).toBe('/orders/new?from=start&customerId=c1');
     expect(newOrderBackTo(null)).toBe('/orders');
   });
   it('the link to it', () => {
@@ -97,6 +99,18 @@ describe('NewOrderPage', () => {
     at(['/customers', '/orders/new?from=customers&customerId=c1']);
     press('save');
     expect(where()).toBe('/orders|{"createdOrder":{"order":{"id":"o9"},"queuedOffline":true}}');
+  });
+  // seen-quick-start-and-no-scroll-order-task.md, phase 1 (question 7): started from «الوصول السريع», back to it.
+  it('saved from «الوصول السريع»: back to it, not to the orders list', () => {
+    at(['/start', '/orders/new?from=start&customerId=c1']);
+    press('save');
+    expect(where()).toBe('/start|null');
+  });
+  it('cancelled from «الوصول السريع»: back to it, and its way back says so', () => {
+    at(['/orders/new?from=start']);
+    expect(screen.getByTestId('pick-back').textContent).toBe('orders.back_to_start');
+    press('pick-back');
+    expect(where()).toBe('/start|null');
   });
 });
 

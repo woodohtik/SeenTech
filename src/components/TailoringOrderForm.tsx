@@ -3,7 +3,7 @@ import { CurtainCalculator, useCurtainHems } from './orders/CurtainCalculator';
 import { CURTAIN_PIECE } from '../utils/curtainCalc';
 import { AddServiceButton, ServiceLineRow, serviceLine, useShopServices } from './orders/OrderServiceLines';
 import { useGarmentFabricDefaults } from '../hooks/useGarmentFabricDefaults';
-import { defaultPerPieceMeters, lineTypeOf } from '../utils/garmentFields';
+import { defaultPerPieceMeters, fieldsForGarment, lineTypeOf } from '../utils/garmentFields';
 import { OccasionFields } from './orders/OccasionFields';
 import { canSeeMeasurements } from '../utils/measurementPrivacy';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -11,8 +11,9 @@ import { useUnsavedWork } from '../lib/unsavedWork';
 import { useTranslation } from 'react-i18next';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Image as ImageIcon, Loader2, Minus, Plus, Printer, RotateCcw, ShoppingBag, Trash2, Zap } from 'lucide-react';
-import { ORDER_CARD, ORDER_SAVE_BAR, OrderPageHeader } from './orders/OrderPageHeader';
+import { AlertCircle, Loader2, Plus, Printer, ShoppingBag } from 'lucide-react';
+import { FIT_GAP, ORDER_FIT_BAR, ORDER_FIT_CARD, OrderPageHeader, orderTabWithError, type OrderTab } from './orders/OrderPageHeader';
+import { useMediaQuery } from '../lib/useMediaQuery';
 import { supabase } from '../lib/supabase/client';
 import { handleFirestoreError, OperationType } from '../lib/appErrors';
 import { cn } from '../lib/utils';
@@ -33,31 +34,26 @@ import { lengthCategoryKeyList } from '../utils/itemUnits';
 import { useVerticalTerms } from '../hooks/useVerticalTerms';
 import { createTailoringOrder } from '../services/tailoringOrderService';
 import { useCartOffers } from '../hooks/useCartOffers'; import { orderOfferLines } from '../lib/offers/offersCart';
-import OffersSummary from './offers/OffersSummary';
 import { formatItemStock, type ContentUnit } from '../utils/fabricUomConverter';
 import { measurementRows, measurementSetFor } from '../constants/measurementFields';
 import { estimateFabricMeters, fabricInputFromMeasurements } from '../utils/fabricEstimate';
-import {
-  computeLineFabric, computeTailoringTotals, fabricFromContentUnit, fabricInContentUnit,
-  resolveTailoringTax, type TailoringTax,
-} from '../utils/tailoringOrder';
+import { computeLineFabric, computeTailoringTotals, resolveTailoringTax, type TailoringTax } from '../utils/tailoringOrder';
 import { PriceDisplay } from './PriceDisplay';
-import { SmartSelect } from './ui/SmartSelect';
-import { OrderImagesField } from './orders/OrderImagesField';
 import { deleteOrderImage } from '../lib/orderImages';
 import { useCustomerStylePrefill, rememberCustomerStylePrefs } from './orders/useCustomerStylePrefill';
 import { applyStylePrefs, countStylePrefs } from '../utils/customerStylePrefs';
 import { DatePicker, todayYmd } from './ui/DatePicker';
-import { VoiceMicButton } from './ui/VoiceMicButton';
-import FabricTotalInput from './orders/form/FabricTotalInput';
-import { inputClass, smallLabelClass, sectionLabelClass } from './orders/form/formClasses';
+import { stripLabelClass } from './orders/form/formClasses';
 import DynamicOrderItemFields from './orders/form/DynamicOrderItemFields';
 import { OrderCustomerCard } from './orders/form/OrderCustomerCard';
-import { OrderLineMeasureButton, lineMeasureState } from './orders/form/OrderLineMeasureButton';
+import { lineMeasureState } from './orders/form/OrderLineMeasureButton';
+import { OrderPieceRow } from './orders/form/OrderPieceRow';
+import { OrderMoneyCard } from './orders/form/OrderMoneyCard';
+import { OrderExtraButtons, OrderImagesWindow, OrderNotesWindow, type OrderExtra } from './orders/form/OrderExtras';
+import { OrderWindow } from './orders/form/OrderWindow';
 import { OrderLineMeasurePage } from './orders/OrderLineMeasurePage';
 import { getCachedCustomers } from '../lib/offline/cacheSync';
 import { OrderTailorField, OrderTailorWindow } from './orders/form/OrderTailorField';
-import { PAYMENT_METHODS } from './orders/form/paymentMethods';
 import { useRequiredMeasurements } from './measurements/useRequiredMeasurements';
 
 /**
@@ -209,6 +205,15 @@ function TailoringOrderFormBody({
   const sessionUploadsRef = useRef<string[]>([]);
   const savedRef = useRef(false);
   const [imagesBusy, setImagesBusy] = useState(false);
+  // The page's shape (phase 3 of the no-scroll task): beside each other from 900px, two tabs under it.
+  const wide = useMediaQuery('(min-width: 900px)');
+  const wideStrip = useMediaQuery('(min-width: 1440px)');
+  const roomy = useMediaQuery('(min-height: 800px)') && wide;
+  // A short phone (360x640): the money card's lines close up so «التسليم والدفع» fits its tab.
+  const dense = !useMediaQuery('(min-height: 700px)') && !wide;
+  const [tab, setTab] = useState<OrderTab>('pieces');
+  const [extra, setExtra] = useState<OrderExtra | null>(null);
+  const rowsRef = useRef<HTMLDivElement>(null);
   const dropUploads = useCallback(() => {
     if (savedRef.current || !sessionUploadsRef.current.length) return;
     const paths = sessionUploadsRef.current;
@@ -378,6 +383,13 @@ function TailoringOrderFormBody({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [measuring]);
 
+  // A piece added at the list's end is brought into view (the list scrolls, the page does not).
+  const lineCount = useRef(fields.length);
+  useEffect(() => {
+    if (fields.length > lineCount.current) rowsRef.current?.scrollTo?.({ top: rowsRef.current.scrollHeight });
+    lineCount.current = fields.length;
+  }, [fields.length]);
+
   // ---- per-line fabric ----
   const fabricOptions = useMemo(() => [ // T9: «اختر قماش...» is the field's hint, not a choice with a tick
     ...fabrics.map((item) => ({
@@ -437,8 +449,11 @@ function TailoringOrderFormBody({
     toastError(missing.length > 0
       ? t('orders.complete_following_fields', { fields: missing.join(t('common.list_separator')) })
       : t('orders.fill_required_fields'));
+    // A phone shows one tab at a time: «تأكيد» opens the one that holds the missing field (phase 3 item 7).
+    setTab((now) => orderTabWithError(now, { pieces: !!formErrors.items, pay: !!formErrors.deliveryDate }));
     setTimeout(() => {
-      const bad = document.querySelector<HTMLElement>('[data-tailoring-order-form] [aria-invalid="true"]'); bad?.scrollIntoView({ behavior: 'smooth', block: 'center' }); // A6: and the cursor goes there
+      // The first one on screen (the other tab's are not drawn).
+      const bad = [...document.querySelectorAll<HTMLElement>('[data-tailoring-order-form] [aria-invalid="true"]')].find((el) => el.getClientRects().length > 0); bad?.scrollIntoView({ behavior: 'smooth', block: 'center' }); // A6: and the cursor goes there
       (bad?.matches('input,select,textarea,button') ? bad : bad?.querySelector<HTMLElement>('input,select,textarea,button'))?.focus({ preventScroll: true });
     }, 100);
   }, [t, toastError]);
@@ -558,18 +573,87 @@ function TailoringOrderFormBody({
   const unitText = (unit: ContentUnit) => t(unit === 'yard' ? 'inventory.unit_yard' : 'inventory.unit_meter');
   const paidAmount = Number(watch('paidAmount' as any) || 0);
   const images: string[] = watch('images' as any) || [];
-  // seen-order-page-look-saudi-names-task.md: a page like the others -- the app's
-  // page header, its parts white cards on the page's background, the save bar the
-  // content's width on the screen's bottom edge (the page scrolls). No window frame.
-  // scroll-mb: a field reached with Tab is not left under the save bar.
+  const pieceCount = watchItems.reduce((sum, l) => sum + (l?.serviceId ? 0 : Math.max(1, Math.floor(Number(l?.quantity) || 1))), 0);
+  const occasionSet = !!watch('occasionDate' as any) || !!watch('isUrgent' as any);
+  const occasionOnStrip = wide && wideStrip;
+  const extras = (variant: 'row' | 'icons') => (
+    <OrderExtraButtons variant={variant} hasNotes={!!String(watch('notes' as any) || '').trim()} imageCount={images.length} onOpen={setExtra}
+      occasion={vertical === 'womens_tailoring' && !occasionOnStrip ? { set: occasionSet } : undefined} />
+  );
+  const when = (
+    <>
+      <div className="min-w-0 space-y-1" aria-invalid={!!errors.deliveryDate}>
+        <label className={stripLabelClass}>{t('orders.expected_delivery_date')}</label>
+        <DatePicker
+          value={watch('deliveryDate' as any) || ''}
+          onChange={(val) => setValue('deliveryDate' as any, val, { shouldValidate: true, shouldDirty: true })}
+          // No delivery date in the past (seen-merchant-trial-test-2026-11-26.md, phase 3 item 6).
+          minDate={todayYmd()} fit
+          triggerClassName={errors.deliveryDate ? 'border-danger ring-2 ring-danger' : undefined}
+        />
+        {errors.deliveryDate && <p role="alert" className="sr-only">{String(errors.deliveryDate.message)}</p>}
+      </div>
+      {/* One tailor per order: the commission trigger works at order level. */}
+      <OrderTailorField
+        value={watch('assignedTailorId' as any) || ''}
+        onChange={chooseTailor}
+        tailors={tailors}
+        onAdd={hasPermission('staff.create') ? () => setIsAddingTailor(true) : undefined}
+        label={tv('orders.assigned_tailor')}
+      />
+    </>
+  );
+  // The occasion and «مستعجل» -- women's tailoring (seen-open-verticals-task.md, wave 1).
+  const occasion = (compact: boolean) => vertical === 'womens_tailoring' && (
+    <OccasionFields
+      compact={compact}
+      occasionDate={watch('occasionDate' as any) || ''}
+      isUrgent={!!watch('isUrgent' as any)}
+      onChange={(next) => {
+        if (next.occasionDate !== undefined) setValue('occasionDate' as any, next.occasionDate, { shouldDirty: true });
+        if (next.isUrgent !== undefined) {
+          setValue('isUrgent' as any, next.isUrgent, { shouldDirty: true });
+          // The shop's urgent fee (a service marked for it) follows the mark.
+          const fee = shopServices.find((s) => s.addsToUrgent);
+          if (fee) {
+            const at = (watchItems as any[]).findIndex((l) => l?.serviceId === fee.id);
+            if (next.isUrgent && at < 0) append(serviceLine(fee) as any);
+            if (!next.isUrgent && at >= 0 && fields.length > 1) remove(at);
+          }
+        }
+      }}
+    />
+  );
+  // What the list of pieces offers: the customer's remembered preferences, a service, another piece.
+  const lineTools = (
+    <>
+      <p role="status" className="m-0 min-w-0 flex-1 basis-40 truncate text-sm font-bold text-brand">
+        {stylePrefill.filledFor && t('orders.customer_prefs_filled', { name: stylePrefill.filledFor })}
+      </p>
+      <AddServiceButton services={shopServices} onAdd={(s) => append(serviceLine(s) as any)} />
+      <button type="button" onClick={() => append(applyStylePrefs(newLine(), stylePrefill.prefs()))}
+        className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-brand/5 px-4 text-sm font-black text-brand hover:bg-brand/10">
+        <Plus size={14} aria-hidden="true" /> {t(offersLinePage ? 'orders.add_tailoring' : 'orders.add_item')}
+      </button>
+    </>
+  );
+  // seen-quick-start-and-no-scroll-order-task.md, phase 3: the page is the window's
+  // height and never scrolls -- a top line, one strip (the customer, the delivery,
+  // the tailor), the pieces beside the money, and the bar at the bottom as part of
+  // the page. Only the list of pieces scrolls. Under 900px the pieces and «التسليم
+  // والدفع» are two tabs. Notes, photos, a piece's details and its fabric by hand
+  // are windows (OrderWindow): nothing the old page had is gone.
   return (
     <>
-      <section aria-label={t('orders.create_new_order')} data-tailoring-order-form hidden={measuring} className="w-full text-start [&_*]:scroll-mb-28" dir={isRtl ? 'rtl' : 'ltr'}>
-        <OrderPageHeader saved={!!savedOrder} backLabel={backLabel ?? t('orders.back_to_orders')} onBack={onClose} />
+      <section aria-label={t('orders.create_new_order')} data-tailoring-order-form hidden={measuring} dir={isRtl ? 'rtl' : 'ltr'}
+        className={cn('flex min-h-0 w-full flex-1 flex-col text-start', FIT_GAP)}>
+        <OrderPageHeader saved={!!savedOrder} backLabel={backLabel ?? t('orders.back_to_orders')} onBack={onClose}>
+          {!savedOrder && !wide && extras('icons')}
+        </OrderPageHeader>
 
         {savedOrder ? (
-          <div className={ORDER_CARD}>
-            <div id="tailoring-order-receipt" className="max-w-md mx-auto bg-surface border border-border rounded-2xl p-5 space-y-4 text-content" dir={isRtl ? 'rtl' : 'ltr'}>
+          <div className="flex min-h-0 flex-1 flex-col items-center gap-3 pb-4" data-order-saved>
+            <div id="tailoring-order-receipt" className="min-h-0 w-full max-w-md overflow-y-auto bg-surface border border-border rounded-2xl p-5 space-y-4 text-content" dir={isRtl ? 'rtl' : 'ltr'}>
               <div className="text-center space-y-1">
                 <h4 className="text-lg font-black">{tv('orders.receipt_title')}</h4>
                 {savedOrder.order.order_number && (
@@ -604,11 +688,11 @@ function TailoringOrderFormBody({
               </dl>
             </div>
             {savedOrder.depositSkipped && (
-              <p role="alert" className="max-w-md mx-auto mt-3 text-sm font-bold text-warning bg-[var(--seen-warning-bg)] border border-warning/20 rounded-xl p-3">
+              <p role="alert" className="w-full max-w-md shrink-0 text-sm font-bold text-warning bg-[var(--seen-warning-bg)] border border-warning/20 rounded-xl p-3">
                 {t('orders.deposit_needs_shift_desc')}
               </p>
             )}
-            <div className="max-w-md mx-auto mt-4 flex flex-wrap gap-3">
+            <div className="flex w-full max-w-md shrink-0 flex-wrap gap-3">
               <button type="button" onClick={printReceipt} className="flex-1 min-w-[140px] bg-brand text-white py-3 rounded-xl font-bold hover:bg-brand/90 transition-colors flex items-center justify-center gap-2">
                 <Printer size={18} /> {t('orders.receipt_print')}
               </button>
@@ -618,89 +702,49 @@ function TailoringOrderFormBody({
             </div>
           </div>
         ) : (
-        <form onSubmit={handleSubmit(onSubmit, onInvalidSubmit)} className="flex flex-col">
-          {/* From 1280 the money, notes and images are a column at the side that stays in view. */}
-          <div className="space-y-6 main-1280:space-y-0 main-1280:grid main-1280:grid-cols-[minmax(0,1fr)_400px] main-1280:gap-6 main-1280:items-start">
-            <div data-layout-column className="space-y-6 min-w-0">
-              {topSlot}
+        <form onSubmit={handleSubmit(onSubmit, onInvalidSubmit)} className={cn('flex min-h-0 flex-1 flex-col', FIT_GAP)}>
+          {topSlot}
 
-              <section aria-label={t('common.customer')} className={cn(ORDER_CARD, 'space-y-6')}>
-              {/* The customer, chosen on the step before (seen-order-flow-customer-first-task.md, phase 3). */}
-              <OrderCustomerCard
-                customer={selectedCustomer ? { id: selectedCustomer.id, name: selectedCustomer.name, phone: selectedCustomer.phone, companyName: (selectedCustomer as any).company_name ?? selectedCustomer.companyName } : null}
-                loading={isLoading || customerLookup}
-                error={errors.customerId ? String(errors.customerId.message) : undefined}
-                onChange={onChangeCustomer}
-              >
-                {stylePrefill.filledFor && (
-                  <p role="status" className="m-0 mt-1 text-sm font-bold text-brand">{t('orders.customer_prefs_filled', { name: stylePrefill.filledFor })}</p>
-                )}
-              </OrderCustomerCard>
+          {/* The customer, chosen on the step before (seen-order-flow-customer-first-task.md, phase 3), then when and who. */}
+          <section aria-label={t('common.customer')} data-order-strip
+            className={cn(ORDER_FIT_CARD, 'grid shrink-0 items-end gap-3', wide ? 'p-2 main-640:px-3' : 'px-2', wide && (occasionOnStrip && vertical === 'womens_tailoring' ? 'grid-cols-[minmax(0,1.8fr)_repeat(3,minmax(0,1fr))_minmax(0,0.8fr)]' : 'grid-cols-[minmax(0,1.3fr)_repeat(2,minmax(0,1fr))]'))}>
+            <OrderCustomerCard
+              customer={selectedCustomer ? { id: selectedCustomer.id, name: selectedCustomer.name, phone: selectedCustomer.phone, companyName: (selectedCustomer as any).company_name ?? selectedCustomer.companyName } : null}
+              loading={isLoading || customerLookup}
+              error={errors.customerId ? String(errors.customerId.message) : undefined}
+              onChange={onChangeCustomer}
+            />
+            {wide && when}
+            {occasionOnStrip && occasion(true)}
+          </section>
 
-              <div className="grid grid-cols-1 main-720:grid-cols-2 gap-4">
-                <div className="space-y-2" aria-invalid={!!errors.deliveryDate}>
-                  <div className="flex items-center h-6"><label className={sectionLabelClass}>{t('orders.expected_delivery_date')}</label></div>
-                  <DatePicker
-                    value={watch('deliveryDate' as any) || ''}
-                    onChange={(val) => setValue('deliveryDate' as any, val, { shouldValidate: true, shouldDirty: true })}
-                    // No delivery date in the past (seen-merchant-trial-test-2026-11-26.md, phase 3 item 6).
-                    minDate={todayYmd()}
-                  />
-                  {errors.deliveryDate && <p className="text-sm text-danger font-bold">{String(errors.deliveryDate.message)}</p>}
+          {!wide && (
+            <div role="group" aria-label={t('orders.fit.tabs_label')} data-order-tabs className="flex shrink-0 overflow-hidden rounded-2xl border border-border bg-surface">
+              {(['pieces', 'pay'] as const).map((key) => (
+                <button key={key} type="button" data-tab={key} aria-pressed={tab === key} onClick={() => setTab(key)}
+                  className={cn('h-12 min-w-0 flex-1 truncate rounded-none! px-2 text-sm font-bold', tab === key ? 'bg-brand text-white' : 'text-content-muted hover:text-content')}>
+                  {key === 'pieces' ? `${t('orders.fit.tab_pieces')} (${fields.length})` : t('orders.fit.tab_pay')}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className={cn('grid min-h-0 flex-1', FIT_GAP, wide && 'grid-cols-[minmax(0,1fr)_20rem]')}>
+            {/* Items: the one part of the page that scrolls. */}
+            <section aria-label={t('orders.required_items')} data-layout-column data-order-pieces hidden={!wide && tab !== 'pieces'}
+              className={cn(ORDER_FIT_CARD, 'flex min-h-0 min-w-0 flex-col')}>
+              {/* The list's own line: over it on a computer, under the pieces on a phone (the list keeps the height). */}
+              {wide && (
+                <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-1.5">
+                  <h3 className="m-0 flex shrink-0 items-center gap-2 text-base font-black text-content">
+                    <ShoppingBag size={16} aria-hidden="true" />
+                    {t('orders.fit.tab_pieces')} <span className="text-sm font-medium text-content-muted">({fields.length})</span>
+                  </h3>
+                  {lineTools}
                 </div>
-
-                {/* One tailor per order: the commission trigger works at order level. */}
-                <OrderTailorField
-                  value={watch('assignedTailorId' as any) || ''}
-                  onChange={chooseTailor}
-                  tailors={tailors}
-                  onAdd={hasPermission('staff.create') ? () => setIsAddingTailor(true) : undefined}
-                  label={tv('orders.assigned_tailor')}
-                />
-              </div>
-
-              {/* The occasion and «مستعجل» -- women's tailoring (seen-open-verticals-task.md, wave 1). */}
-              {vertical === 'womens_tailoring' && (
-                <OccasionFields
-                  occasionDate={watch('occasionDate' as any) || ''}
-                  isUrgent={!!watch('isUrgent' as any)}
-                  onChange={(next) => {
-                    if (next.occasionDate !== undefined) setValue('occasionDate' as any, next.occasionDate, { shouldDirty: true });
-                    if (next.isUrgent !== undefined) {
-                      setValue('isUrgent' as any, next.isUrgent, { shouldDirty: true });
-                      // The shop's urgent fee (a service marked for it) follows the mark.
-                      const fee = shopServices.find((s) => s.addsToUrgent);
-                      if (fee) {
-                        const at = (watchItems as any[]).findIndex((l) => l?.serviceId === fee.id);
-                        if (next.isUrgent && at < 0) append(serviceLine(fee) as any);
-                        if (!next.isUrgent && at >= 0 && fields.length > 1) remove(at);
-                      }
-                    }
-                  }}
-                />
               )}
 
-              </section>
-
-              {/* Items */}
-              <section aria-label={t('orders.required_items')} className={cn(ORDER_CARD, 'space-y-4')}>
-                <div className="flex justify-between items-center">
-                  <h4 className={cn(sectionLabelClass, "flex items-center gap-2")}>
-                    <ShoppingBag size={16} />
-                    {t('orders.required_items')}
-                  </h4>
-                  <div className="flex flex-wrap items-center gap-2">
-                  <AddServiceButton services={shopServices} onAdd={(s) => append(serviceLine(s) as any)} />
-                  <button
-                    type="button"
-                    onClick={() => append(applyStylePrefs(newLine(), stylePrefill.prefs()))}
-                    className="bg-brand/5 text-brand px-4 py-2 rounded-xl text-sm font-black hover:bg-brand/10 transition-all flex items-center gap-2"
-                  >
-                    <Plus size={14} /> {t(offersLinePage ? 'orders.add_tailoring' : 'orders.add_item')}
-                  </button>
-                  </div>
-                </div>
-
+              <div ref={rowsRef} data-order-rows className="order-rows min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-2">
                 {fields.map((field, index) => {
                   const item = watchItems[index] || {};
                   // A service line: its name, how many and its price (wave 1).
@@ -714,378 +758,153 @@ function TailoringOrderFormBody({
                         lineTotal={q * (Number(item.price) || 0)} />
                     );
                   }
-                  const itemErrors = (errors.items as any)?.[index];
                   const fabric = lineFabric(item);
-                  const quantity = Math.max(1, Math.floor(Number(item.quantity) || 1));
-                  const setQuantity = (next: number) =>
-                    setValue(`items.${index}.quantity` as any, Math.max(1, Math.floor(next) || 1), { shouldValidate: true, shouldDirty: true });
-                  const unit = unitText(fabric.contentUnit);
-                  const inUnit = (meters: number) => fabricInContentUnit(meters, fabric.contentUnit);
+                  // The activity's own fields for this piece, its size table, its curtain: behind «تفاصيل».
+                  const ownFields = isLegacyVertical ? [] : fieldsForGarment(orderItemFields, lineTypeOf(item));
+                  const sizes = vertical === 'specialty_clothing';
+                  const curtain = vertical === 'furniture' && lineTypeOf(item) === CURTAIN_PIECE;
+                  const filled = (v: unknown) => v !== undefined && v !== null && v !== '' && v !== false;
                   return (
-                    <div key={field.id} className="grid grid-cols-1 main-720:grid-cols-4 gap-4 bg-surface-muted p-4 main-640:p-5 rounded-2xl relative border border-transparent hover:border-brand/10 transition-all">
-                      <div className="space-y-1">
-                        <label htmlFor={`order-item-${index}-type`} className={smallLabelClass}>{t('orders.item_type')}</label>
-                        <input
-                          id={`order-item-${index}-type`}
-                          {...register(`items.${index}.garmentType` as any)}
-                          aria-invalid={!!itemErrors?.garmentType}
-                          className={cn(inputClass, itemErrors?.garmentType && "ring-2 ring-danger border-danger")}
-                          placeholder={t(isLegacyVertical ? 'orders.item_type_placeholder' : 'orders.item_type_placeholder_generic')}
-                        />
-                      </div>
-
-                      <div className="space-y-1" aria-invalid={!!itemErrors?.fabric}>
-                        <label className={smallLabelClass}>{t('orders.fabric')}</label>
-                        <SmartSelect
-                          value={item.fabric === EXTERNAL_FABRIC ? EXTERNAL_FABRIC : (item.fabricId || '')}
-                          onChange={(val) => {
-                            const row = fabrics.find((f) => f.id === val);
-                            setValue(`items.${index}.fabricId` as any, row ? row.id : '');
-                            setValue(`items.${index}.fabric` as any, row ? row.name : (val === EXTERNAL_FABRIC ? EXTERNAL_FABRIC : ''), { shouldValidate: true, shouldDirty: true });
-                            // A typed total belonged to the previous cloth.
-                            setValue(`items.${index}.fabricManual` as any, false);
-                            setValue(`items.${index}.consumedMeters` as any, 0);
-                          }}
-                          className={cn("w-full bg-surface rounded-xl shadow-sm", itemErrors?.fabric && "ring-2 ring-danger")}
-                          options={fabricOptions} placeholder={t('orders.choose_fabric')}
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label htmlFor={`order-item-${index}-qty`} className={smallLabelClass}>{t('orders.quantity_pieces')}</label>
-                        <div className="flex items-stretch gap-1">
-                          <button
-                            type="button"
-                            onClick={() => setQuantity(quantity - 1)}
-                            disabled={quantity <= 1}
-                            aria-label={t('orders.decrease_quantity')}
-                            className="w-11 shrink-0 rounded-xl border border-border bg-surface text-content flex items-center justify-center hover:border-brand/40 disabled:opacity-40"
-                          >
-                            <Minus size={16} />
-                          </button>
-                          <input
-                            id={`order-item-${index}-qty`}
-                            type="number"
-                            min="1"
-                            step="1"
-                            inputMode="numeric"
-                            value={item.quantity ?? ''}
-                            onChange={(e) => {
-                              // Whole pieces only: anything after a decimal point is dropped.
-                              const digits = e.target.value.replace(/[.,].*$/, '').replace(/\D/g, '');
-                              setValue(`items.${index}.quantity` as any, digits === '' ? '' : Number(digits), { shouldValidate: true, shouldDirty: true });
-                            }}
-                            onBlur={() => setQuantity(Number(item.quantity))}
-                            aria-invalid={!!itemErrors?.quantity}
-                            className={cn(inputClass, "text-center font-black", itemErrors?.quantity && "ring-2 ring-danger border-danger")}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setQuantity(quantity + 1)}
-                            aria-label={t('orders.increase_quantity')}
-                            className="w-11 shrink-0 rounded-xl border border-border bg-surface text-content flex items-center justify-center hover:border-brand/40"
-                          >
-                            <Plus size={16} />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label htmlFor={`order-item-${index}-price`} className={smallLabelClass}>{t('orders.piece_price')}</label>
-                        <input
-                          id={`order-item-${index}-price`}
-                          type="number"
-                          min="0"
-                          step="any"
-                          inputMode="decimal"
-                          {...register(`items.${index}.price` as any)}
-                          aria-invalid={!!itemErrors?.price}
-                          className={cn(inputClass, itemErrors?.price && "ring-2 ring-danger border-danger")}
-                        />
-                        {!isLegacyVertical && item.fabric === EXTERNAL_FABRIC && (
-                          <p className="text-sm font-bold text-content-muted" data-testid="labour-only-hint">{t('orders.labour_only_price')}</p>
-                        )}
-                      </div>
-
-                      {/* Fabric for the line */}
-                      {capabilities.fabric_consumption && fabric.hasFabric && (
-                        <div className="main-720:col-span-4 rounded-xl border border-brand/15 bg-surface px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-                          <p className="text-sm font-bold text-content flex-1 min-w-[220px]" role="status">
-                            {fabric.perPieceMeters === null ? (
-                              <span className="text-sm text-content-muted">
-                                {estimatesFabricFromMeasurements
-                                  ? t('measurements.fabric_estimate_missing')
-                                  : t('orders.fabric_enter_manually', 'أدخل الأمتار المستهلكة لهذا الصنف يدوياً')}
-                              </span>
-                            ) : (
-                              <>
-                                {t('orders.fabric_line', {
-                                  perPiece: inUnit(fabric.perPieceMeters).toFixed(2),
-                                  count: quantity,
-                                  total: inUnit(fabric.computedMeters ?? 0).toFixed(2),
-                                  unit,
-                                })}
-                                {fabric.contentUnit === 'yard' && (
-                                  <span className="text-content-muted"> {t('orders.fabric_line_in_meters', { meters: (fabric.computedMeters ?? 0).toFixed(2) })}</span>
-                                )}
-                              </>
-                            )}
-                          </p>
-                          {fabric.isExternal ? (
-                            <p className="text-sm font-bold text-content-muted">{t('orders.fabric_external_note')}</p>
-                          ) : (
-                            <div className="flex items-center gap-2">
-                              <label htmlFor={`order-item-${index}-fabric-total`} className="text-sm font-bold text-content-muted">
-                                {t('orders.fabric_total_label', { unit })}
-                              </label>
-                              <FabricTotalInput
-                                id={`order-item-${index}-fabric-total`}
-                                value={fabric.totalMeters === null ? null : inUnit(fabric.totalMeters)}
-                                onCommit={(value) => {
-                                  setValue(`items.${index}.consumedMeters` as any, fabricFromContentUnit(value, fabric.contentUnit), { shouldDirty: true });
-                                  setValue(`items.${index}.fabricManual` as any, true, { shouldDirty: true });
-                                }}
-                              />
-                              {fabric.isManual && (
-                                <>
-                                  <span className="text-sm font-black text-warning bg-[var(--seen-warning-bg)] border border-warning/20 rounded-lg px-2 py-1">
-                                    {t('orders.fabric_manual_badge')}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setValue(`items.${index}.fabricManual` as any, false, { shouldDirty: true });
-                                      setValue(`items.${index}.consumedMeters` as any, 0);
-                                    }}
-                                    className="text-sm font-bold text-brand flex items-center gap-1 hover:underline"
-                                  >
-                                    <RotateCcw size={13} /> {t('orders.fabric_reset')}
-                                  </button>
-                                </>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {!isLegacyVertical && (
+                    <OrderPieceRow
+                      key={field.id}
+                      index={index}
+                      item={item}
+                      errors={(errors.items as any)?.[index]}
+                      register={register as any}
+                      setValue={setValue as any}
+                      pieceName={pieceName(index)}
+                      typePlaceholder={t(isLegacyVertical ? 'orders.item_type_placeholder' : 'orders.item_type_placeholder_generic')}
+                      fabricOptions={fabricOptions}
+                      fabricValue={item.fabric === EXTERNAL_FABRIC ? EXTERNAL_FABRIC : (item.fabricId || '')}
+                      onFabric={(val) => {
+                        const row = fabrics.find((f) => f.id === val);
+                        setValue(`items.${index}.fabricId` as any, row ? row.id : '');
+                        setValue(`items.${index}.fabric` as any, row ? row.name : (val === EXTERNAL_FABRIC ? EXTERNAL_FABRIC : ''), { shouldValidate: true, shouldDirty: true });
+                        // A typed total belonged to the previous cloth.
+                        setValue(`items.${index}.fabricManual` as any, false);
+                        setValue(`items.${index}.consumedMeters` as any, 0);
+                      }}
+                      fabric={fabric}
+                      showFabric={capabilities.fabric_consumption && fabric.hasFabric}
+                      unit={unitText(fabric.contentUnit)}
+                      fabricHint={estimatesFabricFromMeasurements ? t('measurements.fabric_estimate_missing') : t('orders.fabric_enter_manually', 'أدخل الأمتار المستهلكة لهذا الصنف يدوياً')}
+                      labourOnly={!isLegacyVertical && item.fabric === EXTERNAL_FABRIC}
+                      measure={offersLinePage ? {
+                        forward: isRtl ? 'left' : 'right',
+                        onOpen: () => onMeasureLine?.(index),
+                        state: lineMeasureState({
+                          takesMeasurements: hasBodyMeasurements,
+                          hasAny: measurementRows(activeMeasurements, false, measurementSet).length > 0,
+                          missing: requiredMeasurements.missing(activeMeasurements).length,
+                          prefs: isLegacyVertical ? countStylePrefs(item) : 0,
+                        }),
+                      } : undefined}
+                      detailsFilled={ownFields.filter((f) => filled(item.attributes?.[f.field_key])).length}
+                      details={ownFields.length > 0 || sizes || curtain ? (
                         <>
-                        <DynamicOrderItemFields index={index} fields={orderItemFields} watch={watch} setValue={setValue} />
-                        {vertical === 'specialty_clothing' && (
-                          <SizeMatrixField
-                            index={index}
-                            value={item.attributes?.size_matrix}
-                            settings={sizeSettings}
-                            onChange={(matrix, total, meters) => {
-                              setValue(`items.${index}.attributes.size_matrix` as any, matrix, { shouldDirty: true });
-                              if (total > 0) setValue(`items.${index}.quantity` as any, total, { shouldValidate: true, shouldDirty: true });
-                              // The cloth from stock follows the sizes (qty x metres each).
-                              if (meters > 0 && item.fabricId) {
+                          <DynamicOrderItemFields index={index} fields={orderItemFields} watch={watch} setValue={setValue} />
+                          {sizes && (
+                            <SizeMatrixField
+                              index={index}
+                              value={item.attributes?.size_matrix}
+                              settings={sizeSettings}
+                              onChange={(matrix, total, meters) => {
+                                setValue(`items.${index}.attributes.size_matrix` as any, matrix, { shouldDirty: true });
+                                if (total > 0) setValue(`items.${index}.quantity` as any, total, { shouldValidate: true, shouldDirty: true });
+                                // The cloth from stock follows the sizes (qty x metres each).
+                                if (meters > 0 && item.fabricId) {
+                                  setValue(`items.${index}.fabricManual` as any, true, { shouldDirty: true });
+                                  setValue(`items.${index}.consumedMeters` as any, meters, { shouldValidate: true, shouldDirty: true });
+                                }
+                              }}
+                            />
+                          )}
+                          {curtain && (
+                            <CurtainCalculator
+                              index={index}
+                              value={item.attributes?.curtain}
+                              hems={curtainHems}
+                              fabricWidthCm={Number(fabrics.find((f) => f.id === item.fabricId)?.fabric_width_cm) || null}
+                              onChange={(next) => setValue(`items.${index}.attributes.curtain` as any, next, { shouldDirty: true })}
+                              onApplyMeters={(meters) => {
                                 setValue(`items.${index}.fabricManual` as any, true, { shouldDirty: true });
                                 setValue(`items.${index}.consumedMeters` as any, meters, { shouldValidate: true, shouldDirty: true });
-                              }
-                            }}
-                          />
-                        )}
-                        {vertical === 'furniture' && lineTypeOf(item) === CURTAIN_PIECE && (
-                          <CurtainCalculator
-                            index={index}
-                            value={item.attributes?.curtain}
-                            hems={curtainHems}
-                            fabricWidthCm={Number(fabrics.find((f) => f.id === item.fabricId)?.fabric_width_cm) || null}
-                            onChange={(next) => setValue(`items.${index}.attributes.curtain` as any, next, { shouldDirty: true })}
-                            onApplyMeters={(meters) => {
-                              setValue(`items.${index}.fabricManual` as any, true, { shouldDirty: true });
-                              setValue(`items.${index}.consumedMeters` as any, meters, { shouldValidate: true, shouldDirty: true });
-                            }}
-                          />
-                        )}
+                              }}
+                            />
+                          )}
                         </>
-                      )}
-
-                      {/* The piece's own page (its measurements and preferences), and its total. */}
-                      <div className="main-720:col-span-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-3">
-                        {offersLinePage ? (
-                          <OrderLineMeasureButton
-                            index={index}
-                            forward={isRtl ? 'left' : 'right'}
-                            onOpen={() => onMeasureLine?.(index)}
-                            state={lineMeasureState({
-                              takesMeasurements: hasBodyMeasurements,
-                              hasAny: measurementRows(activeMeasurements, false, measurementSet).length > 0,
-                              missing: requiredMeasurements.missing(activeMeasurements).length,
-                              prefs: isLegacyVertical ? countStylePrefs(item) : 0,
-                            })}
-                          />
-                        ) : <span />}
-                        <p className="m-0 text-sm font-bold text-content-muted">
-                          {t('orders.line_measure.total')} <span className="font-black text-content"><PriceDisplay amount={quantity * (Number(item.price) || 0)} /></span>
-                        </p>
-                      </div>
-
-                      {fields.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => remove(index)}
-                          aria-label={t('common.delete')}
-                          className="absolute -top-2 end-[-0.5rem] bg-danger text-white p-2 rounded-full shadow-lg hover:scale-110 transition-transform"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      )}
-                    </div>
+                      ) : null}
+                      canRemove={fields.length > 1}
+                      onRemove={() => remove(index)}
+                    />
                   );
                 })}
-              </section>
-            </div>
-
-            {/* Money, notes, images */}
-            <div data-order-money data-layout-column className="grid grid-cols-1 main-720:grid-cols-2 main-1280:grid-cols-1 gap-6 main-1280:sticky main-1280:top-4">
-              <div className="bg-brand text-white p-5 main-640:p-6 rounded-2xl space-y-4">
-                <OffersSummary offers={orderOffers.offers} onToggle={orderOffers.toggle} tone="onBrand" />
-                {(tax.enabled || totals.discount > 0 || totals.offerDiscount > 0) && (
-                  <div className="flex justify-between items-center text-sm border-b border-white/10 pb-2">
-                    <span className="text-white/90 font-medium">{t('orders.subtotal')}</span>
-                    <span className="font-bold"><PriceDisplay amount={totals.subtotal} /></span>
-                  </div>
-                )}
-                {tax.enabled && (
-                  <div className="flex justify-between items-center text-sm border-b border-white/10 pb-2">
-                    <span className="text-white/90 font-medium">{t('orders.vat_label')} ({tax.vatRatePercentage}%)</span>
-                    <span className="font-bold"><PriceDisplay amount={totals.vat} /></span>
-                  </div>
-                )}
-                <div className="flex justify-between items-center">
-                  <span className="text-white/90 font-black text-sm uppercase">{t('orders.grand_total')}</span>
-                  <span className="text-3xl font-black"><PriceDisplay amount={totals.total} /></span>
-                </div>
-
-                {canDiscount && (
-                  <div className="space-y-2">
-                    <label htmlFor="order-discount" className="text-sm font-bold text-white/90 uppercase">{t('orders.discount_label')}</label>
-                    <input
-                      id="order-discount"
-                      type="number"
-                      min="0"
-                      step="any"
-                      inputMode="decimal"
-                      {...register('discountAmount' as any)}
-                      className="w-full bg-surface/10 border border-surface/20 rounded-xl p-3 font-black text-surface placeholder:text-surface/30 focus:ring-2 focus:ring-surface/40 outline-none"
-                    />
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <span className="text-sm font-bold text-white/90 uppercase">{t('orders.payment_method_label')}</span>
-                  <div className="grid grid-cols-2 gap-2">
-                    {PAYMENT_METHODS.map((method) => (
-                      <button
-                        key={method.id}
-                        type="button"
-                        aria-pressed={watch('paymentMethod' as any) === method.id}
-                        onClick={() => setValue('paymentMethod' as any, method.id)}
-                        className={cn(
-                          "flex items-center gap-2 p-3 rounded-xl border-2 transition-all text-sm font-bold",
-                          watch('paymentMethod' as any) === method.id ? "border-surface bg-surface text-brand" : "border-surface/20 bg-surface/10 text-surface"
-                        )}
-                      >
-                        <method.icon size={16} />
-                        {t(method.labelKey)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-2 pt-4 border-t border-white/10">
-                  <label htmlFor="order-paid" className="text-sm font-bold text-white/90 uppercase">{t('orders.amount_paid')}</label>
-                  <input
-                    id="order-paid"
-                    type="number"
-                    min="0"
-                    step="any"
-                    inputMode="decimal"
-                    {...register('paidAmount' as any)}
-                    className="w-full bg-surface/10 border border-surface/20 rounded-xl p-3 font-black text-surface placeholder:text-surface/30 focus:ring-2 focus:ring-surface/40 outline-none"
-                  />
-                  <div className="flex justify-between text-sm font-bold pt-1">
-                    <span className="text-white/90">{t('orders.remaining_label')}</span>
-                    {/* Red only when something is owed: a zero is not an error (audit finding 14). */}
-                    <span className={cn("px-2 py-0.5 rounded-lg", totals.total - paidAmount > 0.005 ? "bg-danger" : "bg-white/15")}><PriceDisplay amount={totals.total - paidAmount} /></span>
-                  </div>
-                </div>
+                {!wide && <div className="flex flex-wrap items-center justify-end gap-2" data-order-line-tools>{lineTools}</div>}
               </div>
+            </section>
 
-              <div className={cn(ORDER_CARD, 'space-y-5')}>
-                <div className="space-y-2">
-                  <label htmlFor="order-notes" className={sectionLabelClass}>{t('orders.general_notes')}</label>
-                  <div className="relative">
-                    <textarea
-                      id="order-notes"
-                      {...register('notes' as any)}
-                      placeholder={t('orders.additional_instructions')}
-                      className={cn(inputClass, "h-28 resize-none pe-10")}
-                    />
-                    {voiceSupported && (
-                      <div className="absolute top-2 end-2">
-                        <VoiceMicButton onResult={(text) => setValue('notes' as any, [getValues('notes' as any), text].filter(Boolean).join(' '))} />
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <h4 className={cn(sectionLabelClass, "flex items-center gap-2")}>
-                    <ImageIcon size={16} />
-                    {t('orders.illustration_images')}
-                  </h4>
-                  <OrderImagesField
-                    tenantId={tenantId}
-                    orderId={orderIdRef.current}
-                    value={images}
-                    onChange={(next) => setValue('images' as any, next, { shouldDirty: true })}
-                    onBusyChange={setImagesBusy}
-                    onUploaded={(path) => { sessionUploadsRef.current.push(path); }}
-                  />
-                </div>
-
-                {/* The whole strip toggles it: a 48px target (seen-responsive-layout-task.md Phase 5). */}
-                <label htmlFor="order-is-test" data-test-tool className="flex min-h-12 cursor-pointer items-center gap-3 p-3 bg-warning/10 rounded-2xl border border-warning/20">
-                  <input type="checkbox" id="order-is-test" {...register('isTest' as any)} className="w-5 h-5 text-brand border-border rounded focus:ring-brand" />
-                  <span className="text-sm font-bold text-warning flex items-center gap-2">
-                    <Zap size={16} aria-hidden="true" />
-                    {t('common.test_data')}
-                  </span>
-                </label>
-              </div>
+            {/* When, the money, and the notes and photos. */}
+            <div data-layout-column data-order-side hidden={!wide && tab !== 'pay'} className={cn('flex min-h-0 min-w-0 flex-col overflow-y-auto', FIT_GAP)}>
+              {!wide && <div className="grid shrink-0 grid-cols-2 gap-2" data-order-when>{when}</div>}
+              <OrderMoneyCard
+                totals={totals}
+                tax={tax}
+                offers={orderOffers.offers}
+                onToggleOffer={orderOffers.toggle}
+                canDiscount={canDiscount}
+                register={register as any}
+                paymentMethod={watch('paymentMethod' as any)}
+                onPaymentMethod={(id) => setValue('paymentMethod' as any, id)}
+                paidAmount={paidAmount}
+                tight={!roomy}
+                dense={dense}
+              />
+              {wide && extras('row')}
             </div>
           </div>
 
-          <div data-order-actions className={ORDER_SAVE_BAR}>
-            <div>
-              {Object.keys(errors).length > 0 && (
-                <p className="text-sm text-danger font-bold flex items-center gap-1">
-                  <AlertCircle size={14} />
-                  {t('orders.fill_required_fields')}
+          <div data-order-actions className={ORDER_FIT_BAR}>
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="m-0 text-lg font-black text-content" data-order-bar-total><PriceDisplay amount={totals.total} /></p>
+              {Object.keys(errors).length > 0 ? (
+                <p className="m-0 flex items-center gap-1 truncate text-sm font-bold text-danger">
+                  <AlertCircle size={14} aria-hidden="true" className="shrink-0" />
+                  <span className="truncate">{t('orders.fill_required_fields')}</span>
                 </p>
+              ) : (
+                <p className="m-0 truncate text-sm font-medium text-content-muted">{t('orders.fit.count', { count: pieceCount })}</p>
               )}
             </div>
-            <div className="flex gap-3">
-              <button type="button" onClick={onCancel} className="px-6 py-2.5 main-640:px-8 main-640:py-3 text-content-muted font-bold hover:text-content transition-colors text-sm main-640:text-base rounded-xl hover:bg-surface-muted">
-                {t('common.cancel')}
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmitting || imagesBusy}
-                className="bg-brand text-white px-8 py-2.5 main-640:px-12 main-640:py-3 rounded-xl font-bold hover:bg-brand/90 shadow-lg shadow-brand/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm main-640:text-base"
-              >
-                {imagesBusy ? t('orders.images.waiting_upload') : isSubmitting ? t('orders.saving') : t('orders.confirm_create_order')}
-              </button>
-            </div>
+            <button type="button" onClick={onCancel} className="min-h-12 shrink-0 rounded-xl px-3 main-640:px-6 text-sm main-640:text-base font-bold text-content-muted hover:bg-surface-muted hover:text-content">
+              {t('common.cancel')}
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting || imagesBusy}
+              className="min-h-12 shrink-0 rounded-xl bg-brand px-5 main-640:px-10 text-sm main-640:text-base font-bold text-white shadow-lg shadow-brand/20 hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {imagesBusy ? t('orders.images.waiting_upload') : isSubmitting ? t('orders.saving') : t('orders.confirm_create_order')}
+            </button>
           </div>
         </form>
         )}
       </section>
 
+      {!savedOrder && (
+        <>
+          <OrderNotesWindow open={extra === 'notes'} onClose={() => setExtra(null)} register={register as any}
+            onVoice={voiceSupported ? (text) => setValue('notes' as any, [getValues('notes' as any), text].filter(Boolean).join(' '), { shouldDirty: true }) : undefined} />
+          <OrderImagesWindow open={extra === 'images'} onClose={() => setExtra(null)}
+            tenantId={tenantId}
+            orderId={orderIdRef.current}
+            value={images}
+            onChange={(next) => setValue('images' as any, next, { shouldDirty: true })}
+            onBusyChange={setImagesBusy}
+            onUploaded={(path) => { sessionUploadsRef.current.push(path); }}
+          />
+          <OrderWindow open={extra === 'occasion'} onClose={() => setExtra(null)} title={t('orders.fit.occasion')} name="occasion">{occasion(false)}</OrderWindow>
+        </>
+      )}
       <OrderTailorWindow open={isAddingTailor} onClose={() => setIsAddingTailor(false)} tailors={tailors} onReload={reloadTailors} onChoose={chooseTailor} tenantId={tenantId} currentStaffEmail={currentStaff?.email} />
       {measuring && selectedCustomer && measuredItem && measureLine !== null && (
         <OrderLineMeasurePage

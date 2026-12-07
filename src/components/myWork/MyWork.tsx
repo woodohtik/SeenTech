@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, CalendarClock, CheckCircle2, Coins, Layers, RotateCcw, Scissors } from 'lucide-react';
 import Header from '../Header';
@@ -17,6 +17,8 @@ import { HomeEmpty, HomeSection } from '../home/cards/HomeSection';
 import { StatCard } from '../ui/StatCard';
 import { PriceDisplay } from '../PriceDisplay';
 import { useCanCut, useMyWork } from './useMyWork';
+import { useHasMyWork } from './useHasMyWork';
+import { OrdersTabs } from '../orders/OrdersTabs';
 
 /**
  * «شغلي» (seen-reports-by-role-study.md, sections 3.5 and 3.6, phase 4):
@@ -24,6 +26,10 @@ import { useCanCut, useMyWork } from './useMyWork';
  * tomorrow, my late orders, what I finished, what came back to me for
  * alteration, and my own commission -- no order's price, no other tailor's
  * figures. Whoever has «يقص» also gets «للقص».
+ *
+ * It is a tab of «الطلبات» (seen-quick-start-and-no-scroll-order-task.md,
+ * phase 2): the page's title is the orders', the tabs are theirs, and whoever
+ * has no work here (myWork/useHasMyWork) is sent to the orders.
  */
 export default function MyWork({ tenantId }: { tenantId: string }) {
   const { t, i18n } = useTranslation();
@@ -32,6 +38,7 @@ export default function MyWork({ tenantId }: { tenantId: string }) {
   const { success, handleError } = useToast();
   const qc = useQueryClient();
   const { workflowStages } = useVerticalConfig();
+  const mine = useHasMyWork(currentStaff?.id);
   const canCut = useCanCut(currentStaff?.id);
   const q = useMyWork(tenantId, currentStaff?.id, canCut.data);
   const d = q.data;
@@ -65,10 +72,11 @@ export default function MyWork({ tenantId }: { tenantId: string }) {
     </li>
   );
 
+  if (mine.settled && !mine.has) return <Navigate to="/orders" replace />;
   return (
     <div className="space-y-6" dir={dir} data-testid="my-work">
-      <Header tenantId={tenantId} title={t('my_work.title')} subtitle={t('my_work.subtitle')}>
-        <Link to="/orders" className="min-h-11 px-4 inline-flex items-center rounded-xl border border-border bg-surface font-bold text-content hover:border-brand">{t('my_work.open_orders')}</Link>
+      <Header tenantId={tenantId} title={t('common.orders')} subtitle={t('my_work.subtitle')}>
+        <OrdersTabs active="my_work" />
       </Header>
       {q.isError || canCut.isError ? <HomeEmpty>{t('my_work.load_failed')}</HomeEmpty> : !d || !r ? <HomeEmpty>{t('my_work.loading')}</HomeEmpty> : (
         <>

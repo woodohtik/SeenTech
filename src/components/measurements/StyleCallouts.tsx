@@ -124,11 +124,13 @@ export function StyleCalloutStage({ zones, figureWidth, gutter = CALLOUT.gutter,
 }
 
 /** No room beside the thobe: the chosen options in one line under it, and «الكل» for the rest. */
-export function StylePrefsStrip({ zones, className, hint = true }: {
+export function StylePrefsStrip({ zones, className, hint = true, expandable = true }: {
   zones: FigureStyleZones;
   className?: string;
   /** With nothing chosen, the line says what to do; false where the screen already says it. */
   hint?: boolean;
+  /** false: always one line, no «الكل» of its own (the piece page, which never grows: its «الكل» opens a window). */
+  expandable?: boolean;
 }) {
   const { t } = useTranslation();
   const { onPick, panelId } = zones;
@@ -165,7 +167,7 @@ export function StylePrefsStrip({ zones, className, hint = true }: {
           </button>
         ))}
       </div>
-      {(over || all) && (
+      {expandable && (over || all) && (
         <button type="button" onClick={() => setAll((a) => !a)} aria-expanded={all}
           className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-bold text-brand hover:bg-brand/10">
           {all ? t('measurements.style_tap.less') : t('measurements.style_tap.all')}

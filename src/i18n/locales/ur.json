@@ -2423,7 +2423,7 @@
     "starter_kit_hint": "کپڑے، مواد اور سروسز ابتدائی قیمتوں اور صفر اسٹاک کے ساتھ۔ جب چاہیں بدلیں یا حذف کریں۔"
   },
   "orders": {
-    "active_orders": "فعال آرڈرز",
+    "active_orders": "زیرِ عمل",
     "add_item": "آئٹم شامل کریں",
     "add_new_customer": "نیا گاہک شامل کریں",
     "create_customer": "نیا گاہک بنائیں",
@@ -2448,7 +2448,7 @@
     "complete_customer_fields": "براہ کرم گاہک کے یہ خانے مکمل کریں: {{fields}}",
     "complete_following_fields": "براہ کرم درج ذیل خانے مکمل کریں: {{fields}}",
     "complete_payment_title": "ادائیگی مکمل کریں",
-    "completed_orders": "مکمل شدہ آرڈرز",
+    "completed_orders": "مکمل",
     "confirm_add_customer": "تصدیق کریں اور گاہک شامل کریں",
     "confirm_create_order": "تصدیق کریں اور آرڈر بنائیں",
     "confirm_delete_order": "کیا آپ واقعی اس آرڈر اور اس کی انوائس کو حذف کرنا چاہتے ہیں؟",
@@ -2915,7 +2915,12 @@
       "prefs_other": "{{count}} ترجیحات",
       "no_prefs": "کوئی ترجیح نہیں",
       "total": "اس پیس کا کل",
-      "required_missing": "{{piece}}: لازمی ناپ مکمل کریں: {{fields}}"
+      "required_missing": "{{piece}}: لازمی ناپ مکمل کریں: {{fields}}",
+      "short_empty": "نہیں بھرے گئے",
+      "short_complete": "مکمل",
+      "short_complete_prefs": "مکمل · {{count}} ترجیحات",
+      "short_complete_prefs_one": "مکمل · {{count}} ترجیح",
+      "short_complete_prefs_other": "مکمل · {{count}} ترجیحات"
     },
     "line_page": {
       "title": "ناپ اور ترجیحات: {{piece}}",
@@ -2926,6 +2931,53 @@
       "hide_all": "تمام اختیارات چھپائیں",
       "ok": "ٹھیک ہے",
       "discard_confirm": "تبدیلیاں نظرانداز کریں؟"
+    },
+    "back_to_start": "فوری رسائی پر واپس",
+    "due_today_filter": "آج دینے والے اور تاخیر والے",
+    "clear_filter": "فلٹر ہٹائیں",
+    "new_order_title": "نیا آرڈر",
+    "fit": {
+      "tab_pieces": "پیس",
+      "tab_pay": "ڈیلیوری اور ادائیگی",
+      "count": "پیس کی تعداد: {{count}}",
+      "images": "تصاویر",
+      "images_count": "تصاویر ({{count}})",
+      "done": "ہو گیا",
+      "details": "تفصیلات",
+      "details_count": "تفصیلات · {{count}}",
+      "details_title": "{{piece}} کی تفصیلات",
+      "fabric_auto": "{{total}} {{unit}}، خودکار",
+      "fabric_manual": "{{total}} {{unit}}، دستی",
+      "fabric_needed": "کپڑے کی مقدار درج کریں",
+      "fabric_title": "{{piece}} کا کپڑا",
+      "occasion": "تقریب",
+      "subtotal": "مجموعہ",
+      "total": "کل",
+      "paid_now": "ابھی ادا شدہ",
+      "tabs_label": "آرڈر کے حصے",
+      "has_notes": "نوٹس موجود ہیں",
+      "vat_short": "ٹیکس",
+      "tab_measures": "ناپ",
+      "tab_prefs": "ترجیحات",
+      "tab_drawing": "خاکہ",
+      "tab_extras": "اضافی",
+      "measure_tabs_label": "ٹکڑے کے حصے",
+      "tiers_label": "ناپ کے گروپ",
+      "tier_basic": "بنیادی ({{count}})",
+      "tier_more": "اضافی ({{count}})",
+      "tier_more_n": "اضافی {{n}} ({{count}})",
+      "fabric_est": "اندازاً کپڑا: {{meters}} میٹر",
+      "fabric_est_none": "اندازاً کپڑا: —",
+      "on_drawing": "ناپ خاکے پر لکھے جاتے ہیں، ہر ناپ اپنی جگہ پر۔",
+      "retired": "پرانے ناپ ({{count}})",
+      "drawing_label": "خاکہ",
+      "part_short": {
+        "neck": "گلا",
+        "chest": "سینہ",
+        "sleeve": "آستین",
+        "closure": "پٹی",
+        "cutting": "کٹائی"
+      }
     }
   },
   "permissions": {
@@ -3100,7 +3152,7 @@
           "name": "آرڈر کی تفصیلات دیکھیں"
         },
         "orders_my_work": {
-          "name": "«میرا کام» صفحہ",
+          "name": "آرڈرز کے اندر «میرا کام» ٹیب",
           "description": "مرحلے کے لحاظ سے ان کے آرڈر، آج اور کل کا کام، تاخیر، کارکردگی، ترمیم کے لیے واپس آئے آرڈر، اور ان کا اپنا کمیشن۔ درزی کے لیے پہلے سے؛ کاٹنے والے کو دیں۔"
         }
       },
@@ -7157,7 +7209,6 @@
     "cut_today": "آج کٹے: {{count}} ٹکڑے",
     "fabric_short": "کپڑا کم",
     "meters": "{{count}} میٹر",
-    "open_orders": "آرڈر کھولیں",
     "load_failed": "آپ کا کام لوڈ نہیں ہو سکا؛ تھوڑی دیر بعد ریفریش کریں",
     "loading": "لوڈ ہو رہا ہے…"
   },
@@ -7193,6 +7244,52 @@
       "curtains": "صوفے اور پردے",
       "fabric": "کپڑے کی دکان",
       "specialty": "مخصوص لباس"
+    }
+  },
+  "start": {
+    "title": "فوری رسائی",
+    "first_page": "پہلا صفحہ",
+    "sections": "حصے",
+    "good_morning": "صبح بخیر",
+    "good_evening": "شام بخیر",
+    "greeting": "{{greeting}}، {{name}}",
+    "search_label": "آرڈر نمبر یا گاہک کے موبائل سے تلاش",
+    "search_placeholder": "آرڈر نمبر یا گاہک کے موبائل سے تلاش کریں",
+    "go": "شروع کریں",
+    "tip": "کسی بھی حصے سے «فوری رسائی» یا لوگو دبا کر اس اسکرین پر واپس آئیں۔ کمپیوٹر پر 1 سے 5 تک کے ہندسے ٹول براہِ راست کھولتے ہیں۔",
+    "live": {
+      "ready": "ابھی تیار: {{count}}",
+      "late": "تاخیر والے: {{count}}"
+    },
+    "tools": {
+      "new_order": {
+        "name": "نیا آرڈر",
+        "hint": "گاہک چنیں، کپڑے شامل کریں، اور ناپ لیں"
+      },
+      "new_customer": {
+        "name": "نیا گاہک",
+        "hint": "نام اور موبائل نمبر"
+      },
+      "deliver_order": {
+        "name": "آرڈر حوالے کریں",
+        "hint": "حوالگی کے لیے تیار آرڈرز"
+      },
+      "quick_sale": {
+        "name": "فوری فروخت",
+        "hint": "کاؤنٹر سے کپڑا یا تیار مال"
+      },
+      "today_orders": {
+        "name": "آج کے آرڈرز",
+        "hint": "آج دینے والے اور تاخیر والے"
+      },
+      "purchase_order": {
+        "name": "خریداری کا آرڈر",
+        "hint": "سپلائرز سے خریداری کے آرڈرز"
+      },
+      "receive_goods": {
+        "name": "مال کی وصولی",
+        "hint": "وصولی کے منتظر آرڈرز"
+      }
     }
   }
 }

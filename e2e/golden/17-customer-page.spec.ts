@@ -91,7 +91,8 @@ test('the customer page: add with preferences, an order filled with them, cleare
   await lineNeck.getByRole('button', { name: 'تم', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await piece.getByRole('button', { name: 'عرض كل الخيارات' }).first().click();
-  await expect(piece.locator('button[aria-pressed="true"]').filter({ hasText: 'سعودي' }).first()).toBeVisible();
+  // The whole list is a window now (seen-quick-start-and-no-scroll-order-task.md, phase 4).
+  await expect(page.getByRole('dialog', { name: 'تفضيلات هذي القطعة' }).locator('button[aria-pressed="true"]').filter({ hasText: 'سعودي' }).first()).toBeVisible();
 
   // The edit page shows them folded; «مسح التفضيلات» and a save take them away.
   await page.goto(`/customers/${added.id}/edit`);

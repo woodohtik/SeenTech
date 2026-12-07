@@ -2,7 +2,7 @@
  * «طلب جديد» is this page, /orders/new, in steps (seen-order-page-no-scroll-task.md;
  * seen-order-flow-customer-first-task.md):
  *
- *   /orders/new?from=orders|customers|pos|home         the customer first (OrderCustomerPick)
+ *   /orders/new?from=orders|customers|pos|home|start         the customer first (OrderCustomerPick)
  *   …&customerId=<id>                                  the order (the one TailoringOrderForm)
  *   …&customerId=<id>&pick=1                           «تغيير العميل»: the pick again, the order kept behind it
  *   …&customerId=<id>&line=<n>                         a piece's measurements and preferences
@@ -95,6 +95,8 @@ export default function NewOrderPage({ tenantId }: { tenantId: string }) {
 
   /** Out of the steps: back to the page the staff member came from, as it was; opened by a link: the page it names. */
   const leave = useCallback(() => {
+    // Started from «الوصول السريع»: back to it once saved (question 7 of the quick-start task).
+    if (created.current && from === 'start') { navigate(newOrderBackTo(from), { replace: true }); return; }
     if (created.current && !fromPos) {
       navigate('/orders', { replace: true, state: { createdOrder: created.current } });
       return;
@@ -136,9 +138,10 @@ export default function NewOrderPage({ tenantId }: { tenantId: string }) {
 
   const backLabel = t(steps > 0 && !saved ? 'orders.back_to_pick' : orderBackLabelKey(from));
   return (
-    <div className="w-full min-w-0">
+    // The window's height (phases 3 and 4 of the no-scroll task): the order and a piece's page fill it; the pick scrolls inside it.
+    <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col">
       {customerId && (
-        <div hidden={picking}>
+        <div hidden={picking} className="flex min-h-0 flex-1 flex-col">
           <TailoringOrderForm
             onClose={back}
             onCancel={leave}
@@ -156,12 +159,14 @@ export default function NewOrderPage({ tenantId }: { tenantId: string }) {
         </div>
       )}
       {picking && (
-        <OrderCustomerPick
-          tenantId={tenantId}
-          backLabel={t(customerId ? 'orders.back_to_order' : orderBackLabelKey(from))}
-          onBack={back}
-          onPick={onPick}
-        />
+        <div className="min-h-0 flex-1 overflow-y-auto pb-6" data-order-pick-scroll>
+          <OrderCustomerPick
+            tenantId={tenantId}
+            backLabel={t(customerId ? 'orders.back_to_order' : orderBackLabelKey(from))}
+            onBack={back}
+            onPick={onPick}
+          />
+        </div>
       )}
     </div>
   );

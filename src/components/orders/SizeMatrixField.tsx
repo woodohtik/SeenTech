@@ -48,7 +48,7 @@ export function SizeMatrixField({ index, value, settings, onChange }: {
   const cell = 'w-full h-12 px-1 rounded-xl border border-border bg-surface text-center font-bold text-content tabular-nums';
 
   return (
-    <div className="main-720:col-span-4 mt-2 p-4 rounded-2xl border border-brand/20 bg-brand/5 space-y-3" data-testid="size-matrix">
+    <div className="p-4 rounded-2xl border border-brand/20 bg-brand/5 space-y-3" data-testid="size-matrix">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h5 className="font-black text-content flex items-center gap-2"><Grid3x3 size={16} className="text-brand" aria-hidden="true" />{t('orders.sizes.title')}</h5>
         <label className="flex items-center gap-2 min-h-11 text-sm font-bold text-content cursor-pointer">

@@ -32,9 +32,10 @@ vi.mock('react-router-dom', () => ({
 }));
 
 // The page as the build writes it into index.html (scripts/site/templates/homePage.ts), in short.
-const PAGE = `<div id="seen-landing"><header><nav id="nav"><div class="nav-links"><a href="#s1">المشكلة</a><a href="/blog/" data-page>المدونة</a></div>
+const PAGE = `<div id="seen-landing"><a class="skip" href="#main">تخطَّ إلى المحتوى</a><header><nav id="nav"><div class="nav-links"><a href="#s1">المشكلة</a><a href="/blog/" data-page>المدونة</a></div>
 <button id="burger" type="button" aria-expanded="false"></button></nav></header>
-<video data-hero-video></video>
+<video data-hero-video></video><button data-hero-video-toggle data-pause-label="إيقاف الفيديو" data-play-label="تشغيل الفيديو" aria-label="إيقاف الفيديو" hidden></button>
+<main id="main" tabindex="-1"><div class="reveal" id="block"></div></main>
 <a id="start" href="/login?view=register">ابدأ الآن</a><a id="privacy" href="/privacy">سياسة الخصوصية</a>
 <a id="page" data-page href="/برنامج-خياط-الرياض">الرياض</a><a id="mail" href="mailto:info@seentech.io">mail</a>
 <section id="s1"></section><form id="leadForm" data-lead-kind="landing_demo"></form></div>`;
@@ -61,6 +62,7 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   video.play.mockClear();
   video.pause.mockClear();
+  window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
   HTMLMediaElement.prototype.play = video.play;
   HTMLMediaElement.prototype.pause = video.pause;
 });
@@ -120,6 +122,44 @@ describe('LandingPage shows the page that is already in index.html', () => {
     expect(click('.nav-links a[href="#s1"]').defaultPrevented).toBe(true);
     expect(nav.classList.contains('open')).toBe(false);
     expect(document.querySelector('#s1')!.scrollIntoView).toHaveBeenCalled();
+  });
+
+  // seen-landing-restore-design-task.md, phases 3 and 4.
+  test('the video has a button to stop it, shown while the page is, and less motion means no video and no button', () => {
+    const button = () => document.querySelector<HTMLButtonElement>('[data-hero-video-toggle]')!;
+    const { unmount } = render(<LandingPage />);
+    expect(button().hidden).toBe(false);
+    button().click();
+    expect(video.pause).toHaveBeenCalledTimes(1);
+    expect(button().getAttribute('aria-label')).toBe('تشغيل الفيديو');
+    const kept = button();
+    unmount();
+    expect(kept.hidden).toBe(true);
+    video.play.mockClear();
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+    render(<LandingPage />);
+    expect(video.play).not.toHaveBeenCalled();
+    expect(button().hidden).toBe(true);
+    expect(document.getElementById('seen-landing')!.classList.contains('reveal-on')).toBe(false);
+  });
+
+  test('blocks fade in only while the page is shown: the class that hides them goes with it', () => {
+    vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
+    const { unmount } = render(<LandingPage />);
+    const node = document.getElementById('seen-landing')!;
+    expect(node.classList.contains('reveal-on')).toBe(true);
+    unmount();
+    expect(node.classList.contains('reveal-on')).toBe(false);
+    vi.unstubAllGlobals();
+  });
+
+  test('«تخطَّ إلى المحتوى» scrolls to the content and takes the keyboard there', () => {
+    render(<LandingPage />);
+    const main = document.querySelector<HTMLElement>('#main')!;
+    expect(click('a.skip').defaultPrevented).toBe(true);
+    expect(main.scrollIntoView).toHaveBeenCalled();
+    expect(document.activeElement).toBe(main);
+    expect(mocks.navigate).not.toHaveBeenCalled();
   });
 
   test('an index.html without the page in it goes to the sign-in screen', () => {

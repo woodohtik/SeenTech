@@ -4,13 +4,15 @@
  * server to GitHub like the articles (src/server/sitePagesAdmin.ts). The
  * address, the kind of page and its target keyword are shown and cannot be
  * changed; no page is added or removed. A save the checks refuse says why,
- * and the preview shows the page as the site would build it.
+ * and the preview shows the page as the site would build it. The home page
+ * also has the text of its own sections (HomePageFields.tsx).
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle, FileText, Pencil, XCircle } from 'lucide-react';
 import { extractErrorMessage, FIELD_CLASS, getAuthHeader } from '../AdminBlogEditor';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import HomePageFields, { HomeSectionPoints, type HomeFieldsValue } from './HomePageFields';
 
 interface PageRow { key: string; path: string; name: string; kind: 'home' | 'landing' | 'waitlist' }
 interface PageFields {
@@ -18,6 +20,7 @@ interface PageFields {
   sections: { heading: string; body: string }[];
   faq: { q: string; a: string }[];
   related: string[];
+  home?: HomeFieldsValue;
 }
 interface OpenPage { key: string; name: string; path: string; kind: PageRow['kind']; keyword: string; fields: PageFields; articles: string[] }
 
@@ -194,13 +197,20 @@ export default function SitePagesEditor(): React.JSX.Element {
                   <label htmlFor={`site-page-section-${i}-heading`} className={LABEL}>عنوان القسم</label>
                   <input id={`site-page-section-${i}-heading`} type="text" className={FIELD_CLASS} value={section.heading} onChange={(e) => setRow('sections', i, { heading: e.target.value })} />
                 </div>
-                <div>
-                  <label htmlFor={`site-page-section-${i}-body`} className={LABEL}>نص القسم</label>
-                  <textarea id={`site-page-section-${i}-body`} className={FIELD_CLASS} rows={7} value={section.body} onChange={(e) => setRow('sections', i, { body: e.target.value })} />
-                </div>
+                {/* The home page's first three sections are points, each a title and a text. */}
+                {fields.home && i < fields.home.points.length ? (
+                  <HomeSectionPoints index={i} value={fields.home} onChange={(home) => setField({ home })} />
+                ) : (
+                  <div>
+                    <label htmlFor={`site-page-section-${i}-body`} className={LABEL}>نص القسم</label>
+                    <textarea id={`site-page-section-${i}-body`} className={FIELD_CLASS} rows={7} value={section.body} onChange={(e) => setRow('sections', i, { body: e.target.value })} />
+                  </div>
+                )}
               </fieldset>
             ))}
           </section>
+
+          {fields.home && <HomePageFields value={fields.home} onChange={(home) => setField({ home })} />}
 
           <section className="space-y-4" aria-labelledby="site-page-faq">
             <h3 id="site-page-faq" className="text-xl font-black text-content">الأسئلة الشائعة</h3>

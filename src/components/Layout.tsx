@@ -5,7 +5,7 @@ import { useMeasuredSteps, useShellLayout } from '../hooks/useShellLayout';
 import { assistantWidthCss } from '../lib/shellLayout';
 import SubscriptionExpiryBanner from './SubscriptionExpiryBanner';
 import { setShopWhatsAppSettings } from '../utils/whatsapp';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   LogOut,
   ChevronLeft,
@@ -28,7 +28,7 @@ const OfflineStatusIndicator = React.lazy(() => import('./OfflineStatusIndicator
 import UpdateAvailableBanner from './UpdateAvailableBanner';
 import { supabase } from '../lib/supabase/client';
 import { readTenantRow, setTestTools, setVatOff } from '../lib/tenantRow';
-import { cn } from '../lib/utils'; import { isFormPage } from '../lib/formPages';
+import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isOrderFocusPage } from '../lib/formPages'; import { QuickStartLink } from './start/QuickStartLink';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLocation } from 'react-router-dom';
@@ -106,7 +106,9 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
     // The person's choice is kept per shop and employee, once both are known.
     owner: tenantId && currentStaff?.id ? `${tenantId}_${currentStaff.id}` : null,
   });
-  const isCollapsed = shell.sidebar === 'collapsed';
+  // The new order folds the sidebar while it is open; the saved choice is not touched (isOrderFocusPage).
+  const orderFocus = isOrderFocusPage(location.pathname);
+  const isCollapsed = shell.sidebar === 'collapsed' || orderFocus;
   const setIsCollapsed = (collapsed: boolean) => setSidebar(collapsed ? 'collapsed' : 'open');
   const mainRef = useMeasuredSteps<HTMLElement>();
 
@@ -308,7 +310,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           aria-controls="tour-sidebar"
           data-touch-ok
           className={cn(
-            "hidden lg:flex absolute top-10 bg-surface border border-border rounded-full p-1 shadow-sm hover:bg-surface-muted transition-colors z-20",
+            orderFocus ? "hidden" : "hidden lg:flex", "absolute top-10 bg-surface border border-border rounded-full p-1 shadow-sm hover:bg-surface-muted transition-colors z-20",
             // A 24px circle to look at, 44px to press.
             "after:absolute after:-inset-2.5",
             isRtl ? "-left-3" : "-right-3"
@@ -332,7 +334,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           "p-4 flex items-center border-b border-border min-h-[5.5rem] relative",
           isCollapsed && !isMobileMenuOpen ? "justify-center" : "justify-center w-full"
         )}>
-          <div className="flex justify-center items-center py-1 w-full overflow-hidden">
+          <Link to="/" data-testid="sidebar-logo" aria-label={t('start.first_page')} onClick={() => setIsMobileMenuOpen(false)} className="flex justify-center items-center py-1 w-full overflow-hidden rounded-2xl">
             <img
               src="/Logo.svg"
               alt="Seen Logo"
@@ -341,7 +343,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
                 (isCollapsed && !isMobileMenuOpen) ? "h-5 max-w-[24px] w-auto" : "w-[120px] h-[80px]"
               )}
             />
-          </div>
+          </Link>
           
           {/* Close button for mobile */}
           <button
@@ -378,6 +380,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           </div>
         )}
 
+        <QuickStartLink variant="sidebar" collapsed={isCollapsed && !isMobileMenuOpen} onNavigate={() => setIsMobileMenuOpen(false)} />
         <nav className="flex-1 p-4 space-y-2 overflow-y-auto overflow-x-hidden">
           {permissionsLoading ? (
             <div className="space-y-3 px-2">
@@ -390,15 +393,8 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
             </div>
           ) : (
             navItems.map((item) => {
-              let tourId: string | undefined = undefined;
-              if (item.to === '/dashboard') tourId = 'tour-dashboard-nav';
-              else if (item.to === '/sales') tourId = 'tour-pos-nav';
-              else if (item.to === '/orders') tourId = 'tour-orders-nav';
-              else if (item.to === '/customers') tourId = 'tour-customers-nav';
-              else if (item.to === '/inventory') tourId = 'tour-inventory-nav';
-              else if (item.to === '/suppliers') tourId = 'tour-suppliers-nav';
-              else if (item.to === '/reports') tourId = 'tour-reports-nav';
-              else if (item.to === '/settings') tourId = 'tour-settings-nav';
+              // The tour's targets, written whole: config/tourSteps looks for these ids in the code.
+              const tourId = ({ '/dashboard': 'tour-dashboard-nav', '/sales': 'tour-pos-nav', '/orders': 'tour-orders-nav', '/customers': 'tour-customers-nav', '/inventory': 'tour-inventory-nav', '/suppliers': 'tour-suppliers-nav', '/reports': 'tour-reports-nav', '/settings': 'tour-settings-nav' } as Record<string, string | undefined>)[item.to];
 
               return (
                 <React.Fragment key={item.to}>
@@ -414,7 +410,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
                     }}
                     className={({ isActive }) => cn(
                       "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group relative",
-                      (isActive || (item.to === '/dashboard' && location.pathname === '/'))
+                      (isActive || (item.to === '/dashboard' && location.pathname === '/') || (item.to === '/orders' && location.pathname === '/my-work'))
                         ? "bg-brand/10 text-brand font-medium" 
                         : "text-content-muted hover:bg-surface-muted hover:text-content",
                       isCollapsed && "lg:justify-center lg:px-0"
@@ -450,7 +446,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
       {/* overflow-x-clip, not -hidden: "hidden" made this column (and <main>) scroll boxes of their own,
           so on a phone the page never scrolled -- the address bar stayed, a tap on the status bar did not
           go to the top (seen-ui-responsive-alignment-audit-task.md, finding 06). */}
-      <div className="flex-1 flex flex-col overflow-x-clip relative min-w-0">
+      <div className={cn("flex-1 flex flex-col overflow-x-clip relative min-w-0", isFitPage(location.pathname) && "h-full min-h-0 overflow-y-hidden")}>
         {/* Mobile Header (Fixed Top Bar) */}
         {layoutMode === 'sidebar' && (
           <header
@@ -493,6 +489,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
             </div>
             
             <div className="flex shrink-0 items-center gap-3">
+              <QuickStartLink variant="bar" />
               <div className={cn("hidden sm:flex flex-col", isRtl ? "items-start ml-2" : "items-end mr-2")}>
                 <span className="text-sm font-black text-content leading-none">{currentStaff?.name || dbUser?.display_name || dbUser?.email || 'User'}</span>
                 <span className="text-sm font-bold text-content-muted uppercase mt-1">
@@ -575,14 +572,14 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
             mobile header's height is compensated for exactly once, whether
             or not the checklist bar itself is currently shown. */}
         <div className={cn(
-          "flex-1 flex flex-col overflow-x-hidden",
+          "flex-1 flex flex-col overflow-x-hidden", isFitPage(location.pathname) && "min-h-0 overflow-y-hidden",
           layoutMode === 'sidebar' ? "mt-20 lg:mt-0" : "" // Add margin for fixed mobile header only in sidebar mode
         )}>
-        {!isActingAsSaaS && !impersonationTenantId && currentStaff?.has_seen_onboarding && (
+        {!orderFocus && !isActingAsSaaS && !impersonationTenantId && currentStaff?.has_seen_onboarding && (
           <SetupChecklistBar tenantId={tenantId} hasPermission={tourHasPermission} />
         )}
         {/* P5 (PLATFORM-02): warn before the subscription ends and during the grace days. */}
-        {!isActingAsSaaS && !impersonationTenantId && canViewBilling && (
+        {!orderFocus && !isActingAsSaaS && !impersonationTenantId && canViewBilling && (
           <SubscriptionExpiryBanner tenantId={tenantId} />
         )}
 
@@ -591,7 +588,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           tabIndex={-1}
           id="tour-dashboard-container"
           data-tour="dashboard-container"
-          className={cn("flex-1 overflow-x-clip flex flex-col outline-none focus-visible:shadow-none p-4 main-640:px-8 main-640:pt-8 pb-[calc(5.5rem+env(safe-area-inset-bottom))]", isFormPage(location.pathname) ? 'pb-0' : location.pathname.startsWith('/sales') ? 'lg:pb-8' : 'lg:pb-24')}
+          className={cn("flex-1 overflow-x-clip flex flex-col outline-none focus-visible:shadow-none p-4 main-640:px-8 main-640:pt-8 ", isFitPage(location.pathname) && 'min-h-0', isFormPage(location.pathname) ? 'pb-0' : isFitPage(location.pathname) ? 'pb-[calc(1rem+env(safe-area-inset-bottom))]' : cn('pb-[calc(5.5rem+env(safe-area-inset-bottom))]', location.pathname.startsWith('/sales') ? 'lg:pb-8' : 'lg:pb-24'), orderFocus && 'max-[899px]:pt-2 [@media(max-height:680px)]:main-640:pt-4')}
         >
           {layoutMode === 'grid' && location.pathname === '/' ? (
             <div className="max-w-7xl mx-auto space-y-12 py-8 flex-1">
@@ -632,7 +629,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
               </div>
             </div>
           ) : (
-            <div className="flex-1">
+            <div className={cn("flex-1", isFitPage(location.pathname) && "min-h-0 flex flex-col")}>
               {children}
             </div>
           )}
@@ -657,7 +654,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           (seen-ui-responsive-alignment-audit-task.md, finding 01; seen-order-page-no-scroll-task.md). */}
       <div data-ai-fab className={cn(
         "fixed bottom-6 right-6 z-50",
-        (dialogOpen || isFormPage(location.pathname)) && !assistantOpen && "hidden",
+        (dialogOpen || isFormPage(location.pathname) || isFitPage(location.pathname)) && !assistantOpen && "hidden",
         location.pathname.startsWith('/sales')
           ? (isRtl ? (isCollapsed ? "lg:right-[6.5rem]" : "lg:right-[17.5rem]") : cn("lg:right-auto", isCollapsed ? "lg:left-[6.5rem]" : "lg:left-[17.5rem]"))
           : (isRtl && "lg:left-6 lg:right-auto")
