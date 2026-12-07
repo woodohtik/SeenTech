@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { db } from './db';
 import { CUSTOMER, FABRIC, SHOP } from './fixtures';
-import { signIn } from './helpers';
+import { chooseOrderCustomer, signIn } from './helpers';
 
 // Golden path 11 (seen-order-images-upload-task.md): a phone-size photo with a
 // GPS tag is added to an order; what is stored is WebP, at most 300 KB, with
@@ -41,9 +41,7 @@ test('a phone photo on a new order: small WebP, no EXIF, private', async ({ page
 
   await page.goto('/orders');
   await page.getByText('إنشاء طلب جديد').first().click();
-  const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
-  await form.getByRole('button', { name: 'اختر عميل...' }).click();
-  await page.getByRole('option', { name: CUSTOMER.name }).click();
+  const form = await chooseOrderCustomer(page, CUSTOMER.name);
   await form.getByRole('button', { name: /اختر التاريخ/ }).click();
   await page.getByRole('button', { name: 'اليوم' }).click();
   await form.getByRole('button', { name: 'اختر قماش...' }).click();
@@ -78,11 +76,11 @@ test('abandoning the form takes its uploaded photo away again', async ({ page })
   const before = await db().storage.from('order-images').list(SHOP.tenantId, { limit: 1000 });
   await page.goto('/orders');
   await page.getByText('إنشاء طلب جديد').first().click();
-  const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
+  const form = await chooseOrderCustomer(page, CUSTOMER.name);
   const tiny = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==', 'base64');
   await form.getByTestId('order-images-input').setInputFiles({ name: 'tiny.jpg', mimeType: 'image/jpeg', buffer: tiny });
   await expect(form.getByText(/\d+ ك\.ب/)).toBeVisible({ timeout: 30_000 });
-  await form.getByRole('button', { name: 'رجوع للطلبات' }).click();
+  await form.getByRole('button', { name: 'إلغاء', exact: true }).click(); // out of the order's steps, back to the orders list
   await expect.poll(async () => {
     const now = await db().storage.from('order-images').list(SHOP.tenantId, { limit: 1000 });
     return (now.data?.length ?? 0) - (before.data?.length ?? 0);

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { db } from './db';
 import { CUSTOMER, FABRIC, SHOP } from './fixtures';
-import { signIn } from './helpers';
+import { chooseOrderCustomer, signIn } from './helpers';
 
 // Golden path 5 (seen-merchant-trial-test-2026-11-26.md, phase 2 items 2, 3
 // and 6): a tailoring order for a returning customer comes filled with their
@@ -39,16 +39,20 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   await signIn(page, 'owner');
   await page.goto('/orders');
   await page.getByText('إنشاء طلب جديد').first().click();
-  const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
-
-  // The customer's preferences fill the line, and the form says so.
-  await form.getByRole('button', { name: 'اختر عميل...' }).click();
-  await page.getByRole('option', { name: CUSTOMER.name }).click();
+  // The customer first (seen-order-flow-customer-first-task.md); their preferences fill the piece, and the order says so.
+  const form = await chooseOrderCustomer(page, CUSTOMER.name);
+  await expect(form.getByRole('group', { name: 'العميل' })).toContainText(CUSTOMER.name);
   await expect(form.getByText(`تم تعبئة تفضيلات ${CUSTOMER.name}`)).toBeVisible();
-  // The line's options show on its small thobe (seen-thobe-tap-style-prefs-task.md); the whole list is one press away.
-  await form.getByRole('button', { name: 'عرض كل الخيارات' }).first().click();
-  await expect(form.getByRole('button', { name: 'قاسي' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(form.getByRole('button', { name: 'سعودي' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(form.getByText(/^المقاسات مكتملة · /), 'the piece says its measurements are in, and counts its preferences').toBeVisible();
+  // The piece's own page: its options on the thobe, the whole list one press away. Nothing changed: «إلغاء» goes straight back.
+  await form.getByRole('button', { name: 'المقاسات والتفضيلات' }).click();
+  const piece = page.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 1' });
+  await expect(form).toBeHidden();
+  await piece.getByRole('button', { name: 'عرض كل الخيارات' }).first().click();
+  await expect(piece.locator('button[aria-pressed="true"]').filter({ hasText: 'قاسي' }).first()).toBeVisible();
+  await expect(piece.locator('button[aria-pressed="true"]').filter({ hasText: 'سعودي' }).first()).toBeVisible();
+  await piece.getByRole('button', { name: 'إلغاء', exact: true }).click();
+  await expect(form).toBeVisible();
 
   await form.getByRole('button', { name: /اختر التاريخ/ }).click();
   await page.getByRole('button', { name: 'اليوم' }).click();
@@ -93,10 +97,10 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   expect(await buttonsStock(), 'the buttons are taken once only').toBe(before - 5);
 });
 
-// seen-splash-pickers-style-groups-google-signup-task.md, phase 6: a new
-// customer and a new tailor, each from its own list -- «إنشاء عميل جديد» and
-// «إضافة خياط» are rows of the lists now, not buttons beside them -- both
-// chosen for the order. Everything made here is removed afterwards, so the
+// seen-order-flow-customer-first-task.md: a new customer from the short window
+// of the pick page (the name and the mobile), a new tailor from the tailors'
+// list («إضافة خياط» is its first row), and two pieces, each with its own
+// preferences. Everything made here is removed afterwards, so the
 // screens that follow (zz-screens) still match the shop as seeded.
 const NEW_CUSTOMER = { name: 'عميل من القائمة', phone: '0502223344' };
 const NEW_TAILOR = { name: 'خياط من القائمة', email: 'list-tailor@golden.test', phone: '0503334455' };
@@ -118,25 +122,26 @@ test.afterAll(async () => {
   }
 });
 
-test('a new customer and a new tailor, each from its list, both on the order', async ({ page }) => {
+test('a new customer from the short window, a new tailor from the list, two pieces with their own preferences', async ({ page }) => {
   test.setTimeout(150_000);
   listPathStartedAt = new Date().toISOString();
   await signIn(page, 'owner');
   await page.goto('/orders');
   await page.getByText('إنشاء طلب جديد').first().click();
-  const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
-  await expect(form.getByRole('button', { name: 'إضافة عميل جديد' }), 'no add button beside the list').toHaveCount(0);
-
-  // The customer: «إنشاء عميل جديد», the first row of the list.
-  await form.getByRole('button', { name: 'اختر عميل...' }).click();
-  await expect(page.getByRole('option').first()).toHaveText(/إنشاء عميل جديد/);
-  await page.getByRole('option', { name: 'إنشاء عميل جديد' }).click();
-  const quick = page.getByRole('dialog', { name: 'إضافة عميل جديد' });
-  await quick.getByLabel('الاسم الكامل').fill(NEW_CUSTOMER.name);
-  await quick.getByLabel('رقم الهاتف').fill(NEW_CUSTOMER.phone);
-  await quick.getByRole('button', { name: 'تأكيد وإضافة العميل' }).click();
+  // The customer first: «عميل جديد» beside the search, filled with the name typed there. No measurements in it.
+  const pick = page.getByRole('region', { name: 'طلب جديد', exact: true });
+  await pick.getByRole('searchbox').fill(NEW_CUSTOMER.name);
+  await pick.getByRole('button', { name: 'عميل جديد', exact: true }).click();
+  const quick = page.getByRole('dialog', { name: 'عميل جديد' });
+  await expect(quick.getByLabel('الاسم')).toHaveValue(NEW_CUSTOMER.name);
+  await expect(quick.getByLabel('اسم المنشأة'), 'the organisation\'s fields only when it is ticked').toHaveCount(0);
+  await quick.getByLabel('رقم الجوال').fill(NEW_CUSTOMER.phone);
+  await quick.getByRole('button', { name: 'حفظ والمتابعة للطلب' }).click();
   await expect(quick).toBeHidden({ timeout: 20_000 });
-  await expect(form.getByRole('button', { name: NEW_CUSTOMER.name }), 'the new customer is chosen').toBeVisible();
+  // Saved: straight on to the order, the customer on its card.
+  const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
+  await expect(form.getByRole('group', { name: 'العميل' }), 'the new customer is the order\'s').toContainText(NEW_CUSTOMER.name, { timeout: 20_000 });
+  await expect(form.getByText('المقاسات ما تعبّت')).toBeVisible();
 
   // The tailor: «إضافة خياط», the first row of its list (no link above it).
   await expect(form.getByRole('button', { name: 'إضافة خياط' }), 'no link above the list').toHaveCount(0);
@@ -159,13 +164,41 @@ test('a new customer and a new tailor, each from its list, both on the order', a
   await form.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
   await form.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('220');
+
+  // A second piece. The browser's back from its page returns to the order, which has lost nothing.
+  await form.getByRole('button', { name: 'تفصيل جديد' }).click();
+  await form.getByRole('button', { name: 'اختر قماش...' }).click();
+  await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
+  await form.getByRole('spinbutton', { name: 'سعر القطعة' }).nth(1).fill('180');
+  await form.getByRole('button', { name: 'المقاسات والتفضيلات' }).nth(1).click();
+  await expect(page.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 2' })).toBeVisible();
+  await page.goBack();
+  await expect(form).toBeVisible();
+  await expect(form.getByRole('spinbutton', { name: 'سعر القطعة' }).first()).toHaveValue('220');
+  await expect(form.getByRole('spinbutton', { name: 'سعر القطعة' }).nth(1)).toHaveValue('180');
+  await expect(form.getByRole('button', { name: NEW_TAILOR.name })).toBeVisible();
+  // The first piece gets a collar on its own page: pressing the thobe's neck opens its window. «موافق» returns to the order.
+  await form.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click();
+  const piece = page.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 1' });
+  await piece.locator('[data-zone="neck"]').first().dispatchEvent('click');
+  const neck = page.getByRole('dialog', { name: 'تفضيلات الرقبة' });
+  await neck.getByRole('button', { name: 'قلاب', exact: true }).click();
+  await neck.getByRole('button', { name: 'تم', exact: true }).click();
+  await piece.getByRole('button', { name: 'موافق' }).click();
+  await expect(form).toBeVisible();
+
   await form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
   await expect(form).toBeHidden({ timeout: 20_000 });
 
   const { data: customer } = await db().from('customers').select('id').eq('tenant_id', SHOP.tenantId).eq('name', NEW_CUSTOMER.name).single();
   const { data: tailor } = await db().from('staff').select('id, role').eq('tenant_id', SHOP.tenantId).eq('email', NEW_TAILOR.email).single();
   expect(tailor?.role, 'added as a tailor').toBe('tailor');
-  const { data: orders } = await db().from('orders').select('customer_id, assigned_tailor_id').eq('tenant_id', SHOP.tenantId).gte('created_at', listPathStartedAt);
+  const { data: orders } = await db().from('orders').select('id, customer_id, assigned_tailor_id').eq('tenant_id', SHOP.tenantId).gte('created_at', listPathStartedAt);
   expect(orders, 'one order').toHaveLength(1);
   expect(orders![0]).toMatchObject({ customer_id: customer!.id, assigned_tailor_id: tailor!.id });
+  // Each piece keeps its own preferences: the collar is the first piece's only.
+  const { data: pieces } = await db().from('order_items').select('price, collar_type').eq('order_id', orders![0].id);
+  const collarOf = (price: number) => pieces?.find((l) => Number(l.price) === price)?.collar_type ?? null;
+  expect(pieces, `two pieces: ${JSON.stringify(pieces)}`).toHaveLength(2);
+  expect([collarOf(220), collarOf(180)]).toEqual(['classic', null]);
 });

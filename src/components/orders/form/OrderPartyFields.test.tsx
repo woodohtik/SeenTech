@@ -12,48 +12,17 @@ vi.mock('../../staff/QuickAddTailor', () => ({
   QuickAddTailor: ({ open, onAdded }: { open: boolean; onAdded: () => void }) => (open ? <form onSubmit={(e) => { e.preventDefault(); onAdded(); }}><button type="submit">stub-save-tailor</button></form> : null),
 }));
 
-import { OrderCustomerField, customerQueryPrefill } from './OrderCustomerField';
+import { customerQueryPrefill } from '../customerPickList';
 import { OrderTailorField, OrderTailorWindow } from './OrderTailorField';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 afterEach(() => cleanup());
 const tick = () => act(async () => { await new Promise((r) => setTimeout(r, 20)); });
 
-// seen-splash-pickers-style-groups-google-signup-task.md, phase 3.
-describe('the order customer field', () => {
-  const customers = [{ id: 'c1', name: 'فيصل' }, { id: 'c2', name: 'سالم' }];
-
-  it('«إنشاء عميل جديد» is the first row of the list, and no button beside it', async () => {
-    const onCreate = vi.fn(); const onChange = vi.fn();
-    render(<OrderCustomerField value="" onChange={onChange} customers={customers} loading={false} onCreate={onCreate} />);
-    expect(screen.queryByRole('button', { name: 'orders.add_new_customer' })).toBeNull();
-    const field = screen.getByRole('button', { name: 'orders.choose_customer' });
-    fireEvent.click(field);
-    const rows = await screen.findAllByRole('option');
-    expect(rows[0].textContent).toContain('orders.create_customer');
-    // «اختر عميل...» is the field's hint, not a row.
-    expect(rows.map((r) => r.textContent)).not.toContain('orders.choose_customer');
-    fireEvent.click(rows[0]);
-    expect(onCreate).toHaveBeenCalledWith('');
-    expect(onChange).not.toHaveBeenCalled();
-  });
-
-  it('while the customers load, the field says so', () => {
-    render(<OrderCustomerField value="" onChange={() => {}} customers={[]} loading onCreate={() => {}} />);
-    expect(screen.getByRole('button', { name: 'common.loading' })).toBeTruthy();
-  });
-
-  it('a long list: a name not found offers «إنشاء عميل: <the name>»', async () => {
-    const many = Array.from({ length: 14 }, (_, i) => ({ id: `c${i}`, name: `عميل ${i}` }));
-    const onCreate = vi.fn();
-    render(<OrderCustomerField value="" onChange={() => {}} customers={many} loading={false} onCreate={onCreate} />);
-    const input = screen.getByRole('combobox');
-    input.focus();
-    fireEvent.change(input, { target: { value: 'سلمان' } });
-    await tick();
-    expect(screen.getAllByRole('option')[1].textContent).toContain('orders.create_customer_named:سلمان');
-  });
-
+// seen-order-flow-customer-first-task.md: the customer is chosen on the page before
+// the order (OrderCustomerPick, its own tests) and shown here as a card
+// (OrderCustomerCard, in OrderLineParts.test.tsx). The dropdown is gone; its rule stays.
+describe('the new customer from the search', () => {
   it('what was typed fills the new customer: digits the phone, anything else the name', () => {
     expect(customerQueryPrefill('سلمان العتيبي')).toEqual({ initialName: 'سلمان العتيبي' });
     expect(customerQueryPrefill('+966 50 123 4567')).toEqual({ initialPhone: '+966 50 123 4567' });

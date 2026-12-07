@@ -18,17 +18,21 @@ export const ORDER_CARD = 'bg-surface rounded-2xl border border-border shadow-sm
 export const ORDER_SAVE_BAR = 'sticky bottom-0 z-10 mt-6 -mx-4 main-640:-mx-8 px-4 main-640:px-8 py-4 bg-surface border-t border-border shadow-[0_-8px_24px_rgba(14,42,66,0.06)] flex flex-wrap items-center justify-between gap-4';
 
 export function orderBackLabelKey(from: string | null): string {
-  return from === 'pos' ? 'orders.back_to_pos' : from === 'customers' ? 'orders.back_to_customers' : 'orders.back_to_orders';
+  return from === 'pos' ? 'orders.back_to_pos' : from === 'customers' ? 'orders.back_to_customers' : from === 'home' ? 'orders.back_to_home' : 'orders.back_to_orders';
 }
 
-export function OrderPageHeader({ saved, backLabel, onBack }: { saved: boolean; backLabel: string; onBack: () => void }) {
-  const { t, i18n } = useTranslation();
+/**
+ * A step of the new order as a page (seen-order-flow-customer-first-task.md):
+ * the app's page header with the way back at its end. Opened from a scrolled
+ * list or from another step, it starts at its top, its header seen.
+ */
+export function OrderStepHeader({ title, subtitle, backLabel, onBack }: { title: string; subtitle?: string; backLabel: string; onBack: () => void }) {
+  const { i18n } = useTranslation();
   const Back = i18n.language === 'en' ? ArrowLeft : ArrowRight;
-  // Opened from a scrolled list, the page starts at its top, its header seen.
   const back = useRef<HTMLButtonElement>(null);
   useEffect(() => scrollToPageTop(back.current), []);
   return (
-    <PageHeader title={saved ? t('orders.receipt_saved') : t('orders.create_new_order')} subtitle={t('orders.new_order_subtitle')}>
+    <PageHeader title={title} subtitle={subtitle}>
       <button
         ref={back}
         type="button"
@@ -40,4 +44,9 @@ export function OrderPageHeader({ saved, backLabel, onBack }: { saved: boolean; 
       </button>
     </PageHeader>
   );
+}
+
+export function OrderPageHeader({ saved, backLabel, onBack }: { saved: boolean; backLabel: string; onBack: () => void }) {
+  const { t } = useTranslation();
+  return <OrderStepHeader title={saved ? t('orders.receipt_saved') : t('orders.create_new_order')} subtitle={t('orders.new_order_subtitle')} backLabel={backLabel} onBack={onBack} />;
 }

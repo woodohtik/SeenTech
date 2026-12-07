@@ -99,7 +99,10 @@ for (const width of WIDTHS) {
     await shot(page, width, '13-orders', () => go(page, '/orders'));
     await shot(page, width, '14-order-details', async () => { await go(page, '/orders'); await page.getByText(CUSTOMER.name).first().click(); });
     await closeModal(page);
-    await shot(page, width, '15-new-order', async () => { await go(page, '/orders'); await page.getByText('إنشاء طلب جديد').first().click(); });
+    await shot(page, width, '15a-new-order-pick', async () => { await go(page, '/orders'); await page.getByText('إنشاء طلب جديد').first().click(); });
+    await shot(page, width, '15b-new-customer-window', () => page.getByRole('button', { name: 'عميل جديد', exact: true }).first().click());
+    await closeModal(page);
+    await shot(page, width, '15-new-order', async () => { await go(page, `/orders/new?from=orders&customerId=${CUSTOMER.id}`); await page.getByRole('button', { name: 'تفصيل جديد' }).first().click(); });
     await shot(page, width, '16-calendar', () => page.getByRole('button', { name: /اختر التاريخ|تاريخ/ }).first().click());
     await closeModal(page);
     await shot(page, width, '17-pos', async () => {
@@ -135,10 +138,9 @@ for (const width of WIDTHS) {
         await page.getByRole('button', { name: /خياطة/ }).last().click();
       });
       await closeModal(page);
-      await shot(page, width, '20-new-order-customer', async () => {
-        await go(page, '/orders');
-        await page.getByText('إنشاء طلب جديد').first().click();
-        await page.getByRole('button', { name: /اختر عميل/ }).first().click();
+      await shot(page, width, '20-new-order-piece', async () => {
+        await go(page, `/orders/new?from=orders&customerId=${CUSTOMER.id}`);
+        await page.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click();
       });
     }
   });

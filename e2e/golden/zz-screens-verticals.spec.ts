@@ -46,7 +46,8 @@ for (const shop of VERTICAL_SHOPS) {
       await shot(page, dir, '03-settings', () => go(page, '/settings'));
       if (shop.order) {
         await shot(page, dir, '04-orders', () => go(page, '/orders'));
-        await shot(page, dir, '05-new-order', () => page.getByText('إنشاء طلب جديد').first().click());
+        await shot(page, dir, '05a-new-order-pick', () => page.getByText('إنشاء طلب جديد').first().click());
+        await shot(page, dir, '05-new-order', () => page.getByRole('button', { name: /^اختيار / }).first().click());
         await page.keyboard.press('Escape').catch(() => {});
         await shot(page, dir, '06-order-details', async () => {
           await go(page, '/orders');

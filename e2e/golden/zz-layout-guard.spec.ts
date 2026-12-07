@@ -30,12 +30,24 @@ type Finding = { width: number; screen: string; level: 'fail' | 'warn'; check: s
 const findings: Finding[] = [];
 
 type Screen = { name: string; url: string; open?: (p: Page) => Promise<unknown>; checks?: () => Promise<Array<{ level: 'fail' | 'warn'; check: string; detail: string }>> };
-// seen-order-page-no-scroll-task.md: «إنشاء طلب جديد» is a page -- with a customer (the
-// measurements) and two items, and its own checks (orderPage below).
+// seen-order-page-no-scroll-task.md: «إنشاء طلب جديد» is a page -- with a customer and two
+// pieces, and its own checks (orderPage below).
+const ORDER_URL = `/orders/new?from=orders&customerId=${CUSTOMER.id}`;
 const ORDER_PAGE: Screen = {
-  name: 'orders-new', url: `/orders/new?from=orders&customerId=${CUSTOMER.id}`,
-  open: (p) => p.getByRole('button', { name: 'إضافة صنف' }).first().click(),
+  name: 'orders-new', url: ORDER_URL,
+  open: (p) => p.getByRole('button', { name: 'تفصيل جديد' }).first().click(),
   checks: orderPage,
+};
+// seen-order-flow-customer-first-task.md: the customer first (the pick page), the short
+// «عميل جديد» window with the organisation's fields open, and a piece's own page.
+const ORDER_PICK: Screen = { name: 'orders-new-pick', url: '/orders/new?from=orders' };
+const QUICK_CUSTOMER: Screen = {
+  name: 'modal-quick-customer', url: '/orders/new?from=orders',
+  open: async (p) => { await p.getByRole('button', { name: 'عميل جديد', exact: true }).first().click(); await p.getByRole('checkbox', { name: /العميل مؤسسة أو شركة/ }).check(); },
+};
+const ORDER_PIECE: Screen = {
+  name: 'orders-new-piece', url: ORDER_URL,
+  open: (p) => p.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click(),
 };
 
 // seen-customer-page-style-prefs-home-tab-task.md: «إضافة عميل» is a page; its preferences opened.
@@ -48,8 +60,8 @@ const CUSTOMER_PAGE: Screen = {
 // seen-thobe-tap-style-prefs-task.md, phase 6 (7 December): the thobe's neck pressed -- its window open, on the order line and on
 // the customer page; and the customer page after a choice (the cards beside the thobe, or the line under it).
 const ORDER_PART: Screen = {
-  name: 'orders-new-neck', url: `/orders/new?from=orders&customerId=${CUSTOMER.id}`,
-  open: async (p) => { await p.getByRole('button', { name: 'إضافة صنف' }).first().click(); await p.getByRole('button', { name: /^تفضيلات الرقبة/ }).first().click(); },
+  name: 'orders-new-neck', url: ORDER_URL,
+  open: async (p) => { await p.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click(); await p.locator('[data-zone="neck"]').first().dispatchEvent('click'); },
 };
 const CUSTOMER_PART: Screen = {
   name: 'customers-new-neck', url: '/customers/new',
@@ -80,6 +92,9 @@ const SCREENS: Screen[] = [
     await p.getByRole('button', { name: 'إنشاء أمر شراء' }).first().click();
   } },
   ORDER_PAGE,
+  ORDER_PICK,
+  QUICK_CUSTOMER,
+  ORDER_PIECE,
   { name: 'modal-add-product', url: '/inventory', open: (p) => p.getByRole('button', { name: 'إضافة منتج' }).first().click() },
   CUSTOMER_PAGE,
   ORDER_PART,
@@ -273,10 +288,11 @@ async function underAssistant() {
 
 /**
  * The new-order page (seen-order-page-no-scroll-task.md), by the content's width
- * (the main-* steps on <html>): the measurements 3 / 5 / 9 to a row (9 from 1024);
- * the tailoring groups 3 to a row when their box is 992px or wider; from 1280 the
- * money a column at the side that stays in view; the button bar on screen at the
- * top of the page and half way down.
+ * (the main-* steps on <html>): the customer a card and each piece with its
+ * «المقاسات والتفضيلات» (seen-order-flow-customer-first-task.md -- the measurements and
+ * the tailoring groups are on the piece's own page now); from 1280 the money a column at
+ * the side that stays in view; the button bar on screen at the top of the page and half
+ * way down.
  */
 async function orderPage() {
   const out: Array<{ level: 'fail' | 'warn'; check: string; detail: string }> = [];
@@ -287,22 +303,13 @@ async function orderPage() {
   const title = form.querySelector('h2')?.textContent?.trim();
   if (title !== 'إنشاء طلب جديد') out.push({ level: 'fail', check: 'order-page-frame', detail: `h2 «${title ?? ''}»` });
   if (document.querySelector('[role=dialog]') || form.querySelector('button[aria-label="إغلاق"]')) out.push({ level: 'fail', check: 'order-page-frame', detail: 'a window or its × is shown' });
-  const firstRow = (els: Element[]) => { const t = els[0]?.getBoundingClientRect().top; return els.filter((e) => Math.abs(e.getBoundingClientRect().top - t) < 2).length; };
-
-  const cells = [...form.querySelectorAll('[data-order-measurements] > *')];
-  const wantCells = Math.min(cells.length, steps.includes('1024') ? 9 : steps.includes('640') ? 5 : 3);
-  if (cells.length === 0) out.push({ level: 'fail', check: 'order-measurements', detail: 'no measurements shown' });
-  else if (firstRow(cells) !== wantCells) out.push({ level: 'fail', check: 'order-measurements', detail: `${firstRow(cells)} to a row, want ${wantCells} (main ${steps.join(' ')})` });
-
-  const groups = [...form.querySelectorAll('[role=group][aria-labelledby^="style-group-"]')];
-  const box = groups[0]?.parentElement?.parentElement as HTMLElement | undefined;
-  if (box) {
-    const st = getComputedStyle(box);
-    const inner = box.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
-    const want = Math.min(groups.length, inner >= 992 ? 3 : window.innerWidth >= 768 ? 2 : 1);
-    const got = firstRow(groups.filter((g) => g.parentElement === groups[0].parentElement));
-    if (got !== want) out.push({ level: 'fail', check: 'order-style-groups', detail: `${got} to a row, want ${want} (box ${Math.round(inner)}px)` });
-  }
+  // seen-order-flow-customer-first-task.md, phase 3: the customer is a card, each piece has its
+  // «المقاسات والتفضيلات», and neither the measurements nor the options are spread on the order.
+  if (!form.querySelector('[data-order-customer]')) out.push({ level: 'fail', check: 'order-customer-card', detail: 'no customer card' });
+  const pieces = form.querySelectorAll('[id^="order-item-"][id$="-type"]').length;
+  const pages = form.querySelectorAll('[id^="order-item-"][id$="-measure"]').length;
+  if (pages === 0 || pages !== pieces) out.push({ level: 'fail', check: 'order-piece-page', detail: `${pages} «المقاسات والتفضيلات» for ${pieces} pieces` });
+  if (form.querySelector('[data-order-measurements], [role=group][aria-labelledby^="style-group-"]')) out.push({ level: 'fail', check: 'order-piece-page', detail: 'the measurements or the options are still on the order' });
 
   // What scrolls: from lg up, Layout's content box, not the document.
   let doc = document.scrollingElement as HTMLElement;

@@ -1,42 +1,45 @@
-import { MeasurementSelector } from '../../measurements/MeasurementSelector';
-import { motion } from 'motion/react';
+import React, { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ShoppingBag, UserPlus, X, Zap } from 'lucide-react';
+import { UserPlus, X, Zap } from 'lucide-react';
 import { supabase } from '../../../lib/supabase/client';
 import { getFriendlyErrorMessage } from '../../../lib/appErrors';
 import { cn } from '../../../lib/utils';
 import { isRtlLang } from '../../../lib/direction';
 import { customerSchema } from '../../../lib/validations';
-import { Customer, Measurements } from '../../../types';
+import { Customer } from '../../../types';
 import { useToast } from '../../../contexts/ToastContext';
-import { useMeasurementUnit } from '../../../hooks/useMeasurementUnit';
-import { useFabricEstimateSettings } from '../../../hooks/useFabricEstimateSettings';
-import { useVerticalConfig } from '../../../hooks/useVerticalConfig';
 import { formatSaudiPhone } from '../../../utils/phoneUtils';
 import { NEW_CUSTOMER_STYLE } from '../../../utils/newCustomerDefaults';
 import { withStylePrefsKept } from '../../../utils/customerStylePrefs';
+import { DialogFrame } from '../../ui/DialogFrame';
 import { inputClass } from './formClasses';
-import { useRequiredMeasurements } from '../../measurements/useRequiredMeasurements';
 
+const LABEL = 'text-sm font-bold text-content-muted';
+
+/**
+ * «عميل جديد» on the way to an order (seen-order-flow-customer-first-task.md,
+ * phase 2, question 5): the name and the mobile are enough. An organisation
+ * ticks «العميل مؤسسة أو شركة» for its name, tax number and address. No
+ * measurements here -- they are taken on the order's piece. The customers
+ * page keeps its full «إضافة عميل» form.
+ */
 function QuickAddCustomerModal({
-  tenantId, onClose, onAdded, initialName = '', initialPhone = '',
+  tenantId, onClose, onAdded, initialName = '', initialPhone = '', forOrder = true,
 }: {
   tenantId: string;
   onClose: () => void;
   onAdded: (customer: Customer) => void;
-  /** What was typed in the order's customer search
-   *  (seen-splash-pickers-style-groups-google-signup-task.md, question 3). */
+  /** What was typed in the search (all digits: the mobile; anything else: the name). */
   initialName?: string;
   initialPhone?: string;
+  /** Saving goes on to the order (the button says so); false from «الرئيسية». */
+  forOrder?: boolean;
 }) {
   const { t, i18n } = useTranslation();
-  const { capabilities } = useVerticalConfig();
-  const requiredMeasurements = useRequiredMeasurements(capabilities.body_measurements);
+  const titleId = useId();
   const { error: toastError, formError, success: toastSuccess } = useToast();
-  const measurementUnit = useMeasurementUnit(tenantId);
-  const fabricEstimateSettings = useFabricEstimateSettings(tenantId);
   const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(customerSchema),
     defaultValues: {
@@ -46,38 +49,40 @@ function QuickAddCustomerModal({
       styles: { neckShape: 'round', sleeveStyle: 'normal', pocketType: 'none' },
     } as any,
   });
-  const measurements = watch('measurements' as any);
+  const isOrg = !!watch('isB2B' as any);
 
   const onInvalid = (errs: any) => {
     const missing: string[] = [];
-    if (errs.name) missing.push(t('login.full_name'));
-    if (errs.phone) missing.push(t('onboarding.fields.phone'));
+    if (errs.name) missing.push(t('orders.quick_customer.name'));
+    if (errs.phone) missing.push(t('orders.quick_customer.phone'));
+    if (errs.trn) missing.push(t('orders.quick_customer.trn'));
     formError(missing.length > 0
       ? t('orders.complete_customer_fields', { fields: missing.join(t('common.list_separator')) })
       : t('orders.customer_name_phone_invalid'));
   };
 
   const onSubmit = async (data: any) => {
-    const { address, city, latitude, longitude, companyName, trn, isTest } = data;
+    // An unticked organisation saves none of its fields, whatever was typed before unticking.
+    const org = data.isB2B ? { companyName: data.companyName, trn: data.trn, address: data.address } : { companyName: '', trn: '', address: '' };
     const customerData: any = {
       name: data.name,
       phone: formatSaudiPhone(data.phone),
-      email: data.email || null,
+      email: null,
       notes: data.notes || null,
       measurements: withStylePrefsKept(data.measurements, undefined),
       // Address data lives inside styles, as the customers screen stores it.
-      styles: { ...(data.styles || {}), address, city, latitude, longitude },
-      company_name: companyName ? companyName : null,
-      vat_number: trn ? trn : null,
+      styles: { ...(data.styles || {}), address: org.address || '', city: '' },
+      company_name: org.companyName ? org.companyName : null,
+      vat_number: org.trn ? org.trn : null,
       tenant_id: tenantId,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
-      is_test: !!isTest,
+      is_test: !!data.isTest,
     };
-
     try {
       const { data: row, error } = await supabase.from('customers').insert(customerData).select().single();
       if (error) throw error;
+      toastSuccess(t('orders.customer_added_success'));
       onAdded({
         ...row,
         companyName: row.company_name,
@@ -87,7 +92,6 @@ function QuickAddCustomerModal({
         createdAt: row.created_at,
         tenantId: row.tenant_id,
       } as unknown as Customer);
-      toastSuccess(t('orders.customer_added_success'));
     } catch (error: any) {
       console.error(error);
       toastError(error ? getFriendlyErrorMessage(error) : t('orders.customer_add_failed'));
@@ -95,97 +99,81 @@ function QuickAddCustomerModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm overflow-y-auto font-sans"
-      onClick={onClose}
-    >
-      <motion.div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('pos.add_new_customer')}
-        onClick={(e) => e.stopPropagation()}
-        initial={{ scale: 0.95, opacity: 0, y: 20 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        className="relative w-full max-w-[clamp(320px,94vw,1100px)] max-h-[90vh] rounded-[var(--radius-card)] bg-[var(--surface)] shadow-2xl flex flex-col my-auto border border-border overflow-hidden text-start"
-        dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'}
-      >
-        <div className="flex items-center justify-between p-4 main-640:p-6 border-b border-[var(--border)] bg-brand/5 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-brand text-white rounded-2xl shrink-0 shadow-sm"><UserPlus size={20} /></div>
-            <h3 className="text-base main-640:text-lg main-900:text-xl font-black text-content">{t('pos.add_new_customer')}</h3>
+    <DialogFrame onClose={onClose} labelledBy={titleId} dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'}
+      overlayClassName="flex items-end main-640:items-center justify-center p-0 main-640:p-4"
+      panelClassName="bg-surface w-full max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl main-640:rounded-3xl shadow-2xl border border-border text-start font-sans">
+      <div className="flex items-start justify-between gap-3 p-4 main-640:p-6 border-b border-border shrink-0">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="p-2.5 bg-brand text-white rounded-2xl shrink-0"><UserPlus size={20} aria-hidden="true" /></div>
+          <div className="min-w-0">
+            <h3 id={titleId} className="m-0 text-lg font-black text-content">{t('orders.quick_customer.title')}</h3>
+            <p className="m-0 mt-1 text-sm font-medium text-content-muted">{t(forOrder ? 'orders.quick_customer.hint_order' : 'orders.quick_customer.hint')}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label={t('common.close')} className="p-2 hover:bg-surface-muted rounded-full transition-colors text-content-muted">
-            <X size={20} />
-          </button>
+        </div>
+        <button type="button" onClick={onClose} aria-label={t('common.close')} className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-content-muted hover:bg-surface-muted">
+          <X size={20} aria-hidden="true" />
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="flex-1 min-h-0 flex flex-col" noValidate>
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 main-640:p-6 space-y-4">
+          <div className="space-y-1">
+            <label htmlFor="quick-customer-name" className={LABEL}>{t('orders.quick_customer.name')} <span aria-hidden="true" className="text-danger">*</span></label>
+            <input id="quick-customer-name" {...register('name' as any)} aria-required="true" aria-invalid={!!errors.name} autoComplete="off" className={inputClass} />
+            {errors.name && <p className="text-sm text-danger font-bold">{String(errors.name.message)}</p>}
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="quick-customer-phone" className={LABEL}>{t('orders.quick_customer.phone')} <span aria-hidden="true" className="text-danger">*</span></label>
+            <input
+              id="quick-customer-phone"
+              {...register('phone' as any, { onBlur: (e) => setValue('phone' as any, formatSaudiPhone(e.target.value)) })}
+              dir="ltr" inputMode="tel" autoComplete="off" aria-required="true" aria-invalid={!!errors.phone} // «+966...» reads left to right
+              className={inputClass}
+            />
+            {errors.phone && <p className="text-sm text-danger font-bold">{String(errors.phone.message)}</p>}
+          </div>
+
+          <label htmlFor="quick-customer-org" className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border px-3 py-2">
+            <input type="checkbox" id="quick-customer-org" {...register('isB2B' as any)} className="w-5 h-5 text-brand border-border rounded focus:ring-brand" />
+            <span className="text-sm font-bold text-content">{t('orders.quick_customer.is_org')}</span>
+          </label>
+          {isOrg && (
+            <div className="space-y-4 rounded-xl border border-border bg-surface-muted p-3">
+              <div className="space-y-1">
+                <label htmlFor="quick-customer-company" className={LABEL}>{t('orders.quick_customer.org_name')}</label>
+                <input id="quick-customer-company" type="text" {...register('companyName' as any)} className={inputClass} />
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="quick-customer-trn" className={LABEL}>{t('orders.quick_customer.trn')}</label>
+                <input id="quick-customer-trn" type="text" inputMode="numeric" {...register('trn' as any)} aria-invalid={!!errors.trn} className={inputClass} dir="ltr" />
+                {errors.trn && <p className="text-sm text-danger font-bold">{String(errors.trn.message)}</p>}
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="quick-customer-address" className={LABEL}>{t('orders.quick_customer.address')}</label>
+                <input id="quick-customer-address" type="text" {...register('address' as any)} className={inputClass} />
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-1">
+            <label htmlFor="quick-customer-notes" className={LABEL}>{t('orders.quick_customer.notes')}</label>
+            <textarea id="quick-customer-notes" {...register('notes' as any)} className={cn(inputClass, 'h-20 resize-none')} />
+          </div>
+
+          <label htmlFor="quick-customer-test" data-test-tool className="flex min-h-11 cursor-pointer items-center gap-3 p-3 bg-warning/5 rounded-2xl border border-warning/10">
+            <input type="checkbox" id="quick-customer-test" {...register('isTest' as any)} className="w-5 h-5 text-brand border-border rounded focus:ring-brand" />
+            <span className="text-sm font-bold text-warning flex items-center gap-2"><Zap size={16} aria-hidden="true" />{t('common.test_data')}</span>
+          </label>
         </div>
 
-        {/* The shop's required measurements stop the save, by name (seen-measurement-templates-task.md). */}
-        <form onSubmit={handleSubmit((data: any) => (requiredMeasurements.ok(data.measurements) ? onSubmit(data) : undefined), onInvalid)} className="flex-1 overflow-y-auto p-4 main-640:p-6 space-y-6">
-          <div className="grid grid-cols-1 main-720:grid-cols-2 gap-6">
-            <div className="space-y-1">
-              <label htmlFor="quick-customer-name" className="text-sm font-bold text-content-muted">{t('login.full_name')}</label>
-              <input id="quick-customer-name" {...register('name' as any)} className={inputClass} />
-              {errors.name && <p className="text-sm text-danger font-bold">{String(errors.name.message)}</p>}
-            </div>
-            <div className="space-y-1">
-              <label htmlFor="quick-customer-phone" className="text-sm font-bold text-content-muted">{t('onboarding.fields.phone')}</label>
-              <input
-                id="quick-customer-phone"
-                {...register('phone' as any, { onBlur: (e) => setValue('phone' as any, formatSaudiPhone(e.target.value)) })}
-                dir="ltr" inputMode="tel" // round 5 T1/T3: «+966...» reads left to right; the form keeps its own blur
-                className={inputClass}
-              />
-              {errors.phone && <p className="text-sm text-danger font-bold">{String(errors.phone.message)}</p>}
-            </div>
-          </div>
-
-          <h4 className="text-lg font-bold text-content pt-4 border-t border-border flex items-center gap-2">
-            <ShoppingBag size={20} className="text-brand" />
-            {t('orders.b2b_data_title')}
-          </h4>
-          <div className="grid grid-cols-1 main-720:grid-cols-2 gap-6 pb-4 border-b border-border">
-            <div className="space-y-2">
-              <label htmlFor="quick-customer-company" className="text-sm font-bold text-content-muted">{t('orders.company_name_label')} <span className="opacity-70 text-sm">{t('common.optional')}</span></label>
-              <input id="quick-customer-company" type="text" {...register('companyName' as any)} className={inputClass} placeholder={t('orders.company_name_placeholder')} />
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="quick-customer-trn" className="text-sm font-bold text-content-muted">{t('orders.company_trn_label')} <span className="opacity-70 text-sm">{t('common.optional')}</span></label>
-              <input id="quick-customer-trn" type="text" {...register('trn' as any)} className={inputClass} dir="ltr" placeholder={t('common.trn_placeholder')} />
-              {errors.trn && <p className="text-sm text-danger font-bold">{String(errors.trn.message)}</p>}
-            </div>
-          </div>
-
-          <MeasurementSelector set={capabilities.body_measurements}
-            values={(measurements as Measurements) || {}}
-            onChange={(next) => {
-              Object.entries(next).forEach(([key, value]) => setValue(`measurements.${key}` as any, value));
-            }}
-            measurementUnit={measurementUnit}
-            fabricEstimate={{ settings: fabricEstimateSettings }}
-          />
-
-          <div className="space-y-2 pt-6 border-t border-border">
-            <label htmlFor="quick-customer-notes" className="text-sm font-bold text-content-muted">{t('orders.extra_notes')}</label>
-            <textarea id="quick-customer-notes" {...register('notes' as any)} className={cn(inputClass, "h-24")} />
-          </div>
-
-          <div data-test-tool className="flex items-center gap-3 p-4 bg-warning/5 rounded-2xl border border-warning/10">
-            <input type="checkbox" id="quick-customer-test" {...register('isTest' as any)} className="w-5 h-5 text-brand border-border rounded focus:ring-brand" />
-            <label htmlFor="quick-customer-test" className="text-sm font-bold text-warning flex items-center gap-2">
-              <Zap size={16} />
-              {t('common.test_data')}
-            </label>
-          </div>
-
-          <div className="sticky bottom-0 z-10 -mx-4 main-640:-mx-6 px-4 main-640:px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-[var(--border)] bg-[var(--surface)] flex items-center justify-end gap-3">
-            <button type="button" onClick={onClose} className="px-6 py-2.5 text-content-muted font-bold hover:text-content transition-colors text-sm">{t('common.cancel')}</button>
-            <button type="submit" disabled={isSubmitting} className="bg-brand text-white px-8 py-2.5 rounded-xl font-bold hover:bg-brand/90 shadow-lg shadow-brand/20 transition-all disabled:opacity-50 text-sm">
-              {isSubmitting ? t('common.saving') : t('orders.confirm_add_customer')}
-            </button>
-          </div>
-        </form>
-      </motion.div>
-    </div>
+        <div className="shrink-0 flex items-center justify-end gap-3 border-t border-border p-4 main-640:px-6 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          <button type="button" onClick={onClose} className="min-h-11 px-5 rounded-xl text-content-muted font-bold hover:bg-surface-muted text-sm">{t('common.cancel')}</button>
+          <button type="submit" disabled={isSubmitting} className="min-h-11 bg-brand text-white px-6 rounded-xl font-bold hover:bg-brand/90 disabled:opacity-50 text-sm">
+            {isSubmitting ? t('common.saving') : t(forOrder ? 'orders.quick_customer.save_to_order' : 'orders.quick_customer.save')}
+          </button>
+        </div>
+      </form>
+    </DialogFrame>
   );
 }
 

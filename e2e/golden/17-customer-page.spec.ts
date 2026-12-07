@@ -79,16 +79,19 @@ test('the customer page: add with preferences, an order filled with them, cleare
   await page.goto(`/orders/new?from=customers&customerId=${added.id}`);
   const order = page.getByRole('region', { name: 'إنشاء طلب جديد' });
   await expect(order.getByText(`تم تعبئة تفضيلات ${NEW.name}`)).toBeVisible({ timeout: 15_000 });
-  // phase 4: the line's small thobe, drawn with them; its neck mark counts one, the cut is named under it.
-  await expect(order.locator('[data-style-figure-picker] [data-collar="classic"]').first()).toBeAttached();
-  await expect(order.locator('[data-style-caption]').first()).toContainText('سعودي');
-  await order.getByRole('button', { name: /^تفضيلات الرقبة، 1/ }).first().click();
+  // seen-order-flow-customer-first-task.md, phase 4: the piece's own page -- its thobe drawn with them,
+  // the neck pressed opens the neck's window, and the whole list is one press away.
+  await order.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click();
+  const piece = page.getByRole('region', { name: /^المقاسات والتفضيلات: / });
+  await expect(piece.getByText(NEW.name)).toBeVisible();
+  await expect(piece.locator('[data-collar="classic"]').first()).toBeAttached();
+  await piece.locator('[data-zone="neck"]').first().dispatchEvent('click');
   const lineNeck = page.getByRole('dialog', { name: 'تفضيلات الرقبة' });
   await expect(lineNeck.getByRole('button', { name: 'قلاب', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await lineNeck.getByRole('button', { name: 'تم', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await order.getByRole('button', { name: 'عرض كل الخيارات' }).first().click();
-  await expect(order.getByRole('button', { name: 'سعودي', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await piece.getByRole('button', { name: 'عرض كل الخيارات' }).first().click();
+  await expect(piece.locator('button[aria-pressed="true"]').filter({ hasText: 'سعودي' }).first()).toBeVisible();
 
   // The edit page shows them folded; «مسح التفضيلات» and a save take them away.
   await page.goto(`/customers/${added.id}/edit`);

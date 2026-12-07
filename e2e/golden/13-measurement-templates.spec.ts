@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { db } from './db';
 import { CUSTOMER, FABRIC, SHOP } from './fixtures';
-import { signIn } from './helpers';
+import { chooseOrderCustomer, signIn } from './helpers';
 
 // Golden path 13 (seen-measurement-templates-task.md, phase 7): the owner adds
 // a measurement from the library and one of the shop's own, orders them and
@@ -101,9 +101,7 @@ test('the shop\'s own measurements: the template, the three views, the order, th
   // 3. An order for the customer shows them in its details.
   await page.goto('/orders');
   await page.getByText('إنشاء طلب جديد').filter({ visible: true }).first().click();
-  const orderForm = page.getByRole('region', { name: 'إنشاء طلب جديد' });
-  await orderForm.getByRole('button', { name: 'اختر عميل...' }).click();
-  await page.getByRole('option', { name: CUSTOMER.name }).click();
+  const orderForm = await chooseOrderCustomer(page, CUSTOMER.name);
   await orderForm.getByRole('button', { name: /اختر التاريخ/ }).click();
   await page.getByRole('button', { name: 'اليوم' }).click();
   await orderForm.getByRole('button', { name: 'اختر قماش...' }).click();
