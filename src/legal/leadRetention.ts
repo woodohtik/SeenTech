@@ -23,3 +23,17 @@ export const LEAD_RETENTION_PARAGRAPH: Record<LegalLang, string> = {
   en: `Requests from website visitors (demo requests and waiting-list sign-ups): if the visitor does not become a customer, we delete the request ${M} months after it last changed. A sign-up on the waiting list of a section that has not opened yet is kept until the section opens and for ${M} months after that, and never longer than ${MAX} months from the day of signing up.`,
   ur: `ویب سائٹ کے زائرین کی درخواستیں (ڈیمو کی درخواست اور انتظار کی فہرست میں اندراج): اگر درخواست دینے والا گاہک نہ بنے تو ہم اس کی درخواست آخری تبدیلی کے ${M} ماہ بعد حذف کر دیتے ہیں۔ جو شعبہ ابھی نہیں کھلا اس کی انتظار کی فہرست کا اندراج شعبہ کھلنے تک اور اس کے بعد ${M} ماہ تک رکھا جاتا ہے، اور اندراج کی تاریخ سے زیادہ سے زیادہ ${MAX} ماہ تک۔`,
 };
+
+/**
+ * What stays after the request is gone (the founder's decision of 7 December
+ * 2026): the clean-up deletes from leads only, and a demo request's phone
+ * (and email, when there is one) stays in trial_identities, written there by
+ * trg_register_trial_identity() to stop a second free trial. A waiting-list
+ * sign-up never reaches that list. The list has no period of its own, so the
+ * paragraph promises none.
+ */
+export const TRIAL_IDENTITY_PARAGRAPH: Record<LegalLang, string> = {
+  ar: 'بعد حذف طلب «احجز عرضاً» يبقى رقم الجوال (والبريد الإلكتروني إن وُجد) في قائمة تمنع تكرار التجربة المجانية، بدون الاسم أو تفاصيل الطلب. المسجَّل في قائمة الانتظار لا يدخل رقمه في هذه القائمة.',
+  en: 'After a demo request is deleted, its phone number (and email address, if one was given) stays on a list that prevents a second free trial, without the name or the details of the request. A waiting-list sign-up is not put on that list.',
+  ur: 'ڈیمو کی درخواست حذف ہونے کے بعد اس کا موبائل نمبر (اور ای میل، اگر دی گئی ہو) ایک ایسی فہرست میں رہتا ہے جو مفت آزمائش دوبارہ لینے سے روکتی ہے، نام یا درخواست کی تفصیلات کے بغیر۔ انتظار کی فہرست کا اندراج اس فہرست میں شامل نہیں ہوتا۔',
+};

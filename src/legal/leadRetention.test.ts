@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { PRIVACY, PRIVACY_VERSION } from './legalDocuments';
-import { LEAD_RETENTION_MONTHS, WAITLIST_MAX_MONTHS } from './leadRetention';
+import { LEAD_RETENTION_MONTHS, LEAD_RETENTION_PARAGRAPH, TRIAL_IDENTITY_PARAGRAPH, WAITLIST_MAX_MONTHS } from './leadRetention';
 
 // seen-trust-compliance-task.md, phase 5 item 7: what the privacy policy says
 // about a visitor's request is what the database does
@@ -35,8 +35,38 @@ describe("how long a visitor's request is kept", () => {
   });
 
   test('the policy changed, so its version and date did; the terms did not', () => {
-    expect(PRIVACY_VERSION >= '2026-12-07').toBe(true);
+    // Twice on 7 December: the retention line, then the repeat-trial line.
+    expect(PRIVACY_VERSION > '2026-12-07-draft').toBe(true);
     expect(PRIVACY.ar.updated).toContain('7 ديسمبر 2026');
     expect(PRIVACY.en.updated).toContain('7 December 2026');
+  });
+});
+
+// The founder's decision of 7 December 2026: the clean-up deletes from leads
+// only, and a demo request's number stays in trial_identities, to stop a
+// second free trial. The policy says so, right after the retention line.
+describe("what stays after a visitor's request is deleted", () => {
+  const SAYS = { ar: 'تكرار التجربة المجانية', en: 'a second free trial', ur: 'مفت آزمائش' } as const;
+
+  test.each(['ar', 'en', 'ur'] as const)('the privacy policy in %s says the number stays on the repeat-trial list', (lang) => {
+    const section = PRIVACY[lang].sections.find((s) => s.heading === RETENTION_HEADING[lang])!;
+    const at = section.paragraphs.indexOf(TRIAL_IDENTITY_PARAGRAPH[lang]);
+    expect(at, 'the paragraph is in the retention section').toBeGreaterThan(0);
+    expect(section.paragraphs[at - 1]).toBe(LEAD_RETENTION_PARAGRAPH[lang]);
+    expect(TRIAL_IDENTITY_PARAGRAPH[lang]).toContain(SAYS[lang]);
+    // No period is promised for the list (it has none), and nothing is left for the lawyer to fill in.
+    expect(TRIAL_IDENTITY_PARAGRAPH[lang]).not.toMatch(/\d|\[/);
+  });
+
+  test('it is what the database does: phone and email only, and not for a waiting-list sign-up', () => {
+    const root = path.resolve(__dirname, '../../supabase');
+    const fn = readFileSync(path.join(root, 'schema/functions/trg_register_trial_identity.sql'), 'utf8');
+    expect(fn).toContain('INSERT INTO trial_identities(phone, email, first_tenant_id) VALUES (NEW.phone, NEW.email, NEW.tenant_id)');
+    expect(fn).not.toMatch(/NEW\.(name|city|interest|business_type|notes)/);
+    const waitlist = readFileSync(path.join(root, 'migrations/20270215000000_leads_waitlist.sql'), 'utf8');
+    expect(waitlist).toMatch(/CREATE TRIGGER leads_register_trial_identity AFTER INSERT ON public\.leads\s+FOR EACH ROW WHEN \(NEW\.status IS DISTINCT FROM 'waitlist'\)/);
+    // The clean-up does not touch the list.
+    const sweep = readFileSync(path.join(root, 'schema/functions/leads_retention_sweep.sql'), 'utf8');
+    expect(sweep).not.toContain('trial_identities');
   });
 });
