@@ -6,3 +6,13 @@
 export function isFormPage(pathname: string): boolean {
   return pathname === '/orders/new' || pathname === '/customers/new' || /^\/customers\/[^/]+\/edit$/.test(pathname);
 }
+
+/**
+ * The pages that are the window's height and never scroll
+ * (seen-quick-start-and-no-scroll-order-task.md): «الوصول السريع». The shell
+ * holds them to the window, and hides the assistant's button there too: it
+ * would sit on a tile.
+ */
+export function isFitPage(pathname: string): boolean {
+  return pathname === '/start';
+}

@@ -110,6 +110,7 @@ const Customers = lazyWithPreload(() => import('./components/Customers'));
 const Orders = lazyWithPreload(() => import('./components/Orders'));
 const NewOrderPage = React.lazy(() => import('./components/orders/NewOrderPage')); // seen-order-page-no-scroll-task.md
 const MyWork = React.lazy(() => import('./components/myWork/MyWork')); // seen-reports-by-role-study.md, phase 4
+const QuickStart = React.lazy(() => import('./components/start/QuickStart')); // seen-quick-start-and-no-scroll-order-task.md: the first page, by HomeRedirect
 const CustomerFormPage = React.lazy(() => import('./components/customers/CustomerFormPage')); // seen-customer-page-style-prefs-home-tab-task.md
 const Settings = React.lazy(() => import('./components/Settings'));
 const Sales = React.lazy(() => import('./components/Sales'));
@@ -153,6 +154,7 @@ import { useDirection, localeOf } from './lib/direction';
 const SaaSLayout = React.lazy(() => import('./components/SaaSLayout'));
 import RoleGuard from './components/RoleGuard';
 import ProtectedRoute from './components/ProtectedRoute';
+import { HomeRedirect } from './components/start/HomeRedirect';
 import AccessDenied from './components/AccessDenied';
 
 // Lazy loaded SaaS Super Admin components
@@ -883,12 +885,8 @@ function AppContent() {
                         >
                           <React.Suspense fallback={<PageSkeleton />}>
                             <Routes>
-                              <Route path="/" element={
-                                userRole === 'super_admin' && !impersonationTenantId ? <Navigate to="/admin/dashboard" /> :
-                                (effectiveRole === 'cashier' ? <Navigate to="/sales" /> :
-                                 effectiveRole === 'tailor' ? <Navigate to="/my-work" /> :
-                                 <RouteBoundary><Dashboard tenantId={effectiveTenantId!} /></RouteBoundary>)
-                              } />
+                              <Route path="/" element={userRole === 'super_admin' && !impersonationTenantId ? <Navigate to="/admin/dashboard" /> : <HomeRedirect role={effectiveRole}><RouteBoundary><Dashboard tenantId={effectiveTenantId!} /></RouteBoundary></HomeRedirect>} />
+                              <Route path="/start" element={<RouteBoundary><QuickStart tenantId={effectiveTenantId!} /></RouteBoundary>} />
                               <Route path="/dashboard" element={currentStaff?.role === 'tailor' ? <Navigate to="/my-work" replace /> : ( // the tailor has no home: «شغلي» (sign-in lands here)
                                 <RouteBoundary>
                                   <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager']} permission="dashboard.view" userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
@@ -1005,12 +1003,8 @@ function AppContent() {
                     >
                       <React.Suspense fallback={<PageSkeleton />}>
                         <Routes>
-                          <Route path="/" element={
-                            userRole === 'super_admin' && !impersonationTenantId ? <Navigate to="/admin/dashboard" /> :
-                            (effectiveRole === 'cashier' ? <Navigate to="/sales" /> :
-                             effectiveRole === 'tailor' ? <Navigate to="/my-work" /> :
-                             <RouteBoundary><Dashboard tenantId={effectiveTenantId!} /></RouteBoundary>)
-                          } />
+                          <Route path="/" element={userRole === 'super_admin' && !impersonationTenantId ? <Navigate to="/admin/dashboard" /> : <HomeRedirect role={effectiveRole}><RouteBoundary><Dashboard tenantId={effectiveTenantId!} /></RouteBoundary></HomeRedirect>} />
+                          <Route path="/start" element={<RouteBoundary><QuickStart tenantId={effectiveTenantId!} /></RouteBoundary>} />
                           <Route path="/dashboard" element={currentStaff?.role === 'tailor' ? <Navigate to="/my-work" replace /> : ( // the tailor has no home: «شغلي» (sign-in lands here)
                             <RouteBoundary>
                               <ProtectedRoute permission="dashboard.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>

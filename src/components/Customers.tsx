@@ -57,7 +57,7 @@ export default function Customers({ tenantId }: CustomersProps) {
   const { confirm } = useConfirm();
   const measurementUnit = useMeasurementUnit(tenantId);
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('q') ?? ''); // «الوصول السريع»'s search by mobile
   // مراجعة-الفريق-التقني-الكامل-2026-10-19.md (أداء): نفس إصلاح Orders.tsx/
   // Suppliers.tsx -- الحقل يبقى فورياً، الفلترة تتأخر 250ms فقط.
   const debouncedSearch = useDebouncedValue(search, 250);

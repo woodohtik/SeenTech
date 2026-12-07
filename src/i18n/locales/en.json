@@ -2423,7 +2423,7 @@
     "starter_kit_hint": "Fabrics, materials and services with starting prices and zero stock. Change or delete them any time."
   },
   "orders": {
-    "active_orders": "Active Orders",
+    "active_orders": "Active",
     "add_item": "Add Item",
     "add_new_customer": "Add New Customer",
     "create_customer": "Create a new customer",
@@ -2448,7 +2448,7 @@
     "complete_customer_fields": "Complete the following customer fields: {{fields}}",
     "complete_following_fields": "Complete the following fields: {{fields}}",
     "complete_payment_title": "Complete Payment",
-    "completed_orders": "Completed Orders",
+    "completed_orders": "Completed",
     "confirm_add_customer": "Confirm & Add Customer",
     "confirm_create_order": "Confirm & Create Order",
     "confirm_delete_order": "Are you sure you want to delete this order and its invoice?",
@@ -2926,7 +2926,10 @@
       "hide_all": "Hide all options",
       "ok": "OK",
       "discard_confirm": "Discard the changes?"
-    }
+    },
+    "back_to_start": "Back to quick start",
+    "due_today_filter": "Due today, and the late ones",
+    "clear_filter": "Clear the filter"
   },
   "permissions": {
     "access_denied_desc": "Not specified",
@@ -3100,7 +3103,7 @@
           "name": "View Order Details"
         },
         "orders_my_work": {
-          "name": "«My work» page",
+          "name": "«My work» tab inside Orders",
           "description": "Their orders by stage, what is due today and tomorrow, late orders, what they finished, alterations sent back to them, and their own commission. The tailor's by default; give it to whoever cuts."
         }
       },
@@ -7157,7 +7160,6 @@
     "cut_today": "Cut today: {{count}} pieces",
     "fabric_short": "Cloth short",
     "meters": "{{count}} m",
-    "open_orders": "Open the orders",
     "load_failed": "Your work could not load; refresh the page in a moment",
     "loading": "Loading…"
   },
@@ -7193,6 +7195,52 @@
       "curtains": "Sofa and curtains",
       "fabric": "Fabric store",
       "specialty": "Specialty clothing"
+    }
+  },
+  "start": {
+    "title": "Quick start",
+    "first_page": "First page",
+    "sections": "Sections",
+    "good_morning": "Good morning",
+    "good_evening": "Good evening",
+    "greeting": "{{greeting}}, {{name}}",
+    "search_label": "Search by order number or customer's mobile",
+    "search_placeholder": "Search by order number or customer's mobile",
+    "go": "Start",
+    "tip": "Come back to this screen from any section with «Quick start» or the logo. On a computer, the digits 1 to 5 open a tool directly.",
+    "live": {
+      "ready": "Ready now: {{count}}",
+      "late": "Late: {{count}}"
+    },
+    "tools": {
+      "new_order": {
+        "name": "New order",
+        "hint": "Pick the customer, add the pieces, take the measurements"
+      },
+      "new_customer": {
+        "name": "New customer",
+        "hint": "Name and mobile number"
+      },
+      "deliver_order": {
+        "name": "Hand over an order",
+        "hint": "Orders ready to hand over"
+      },
+      "quick_sale": {
+        "name": "Quick sale",
+        "hint": "Fabric or a ready product from the till"
+      },
+      "today_orders": {
+        "name": "Today's orders",
+        "hint": "Due today, and the late ones"
+      },
+      "purchase_order": {
+        "name": "Purchase order",
+        "hint": "Purchase orders from suppliers"
+      },
+      "receive_goods": {
+        "name": "Receive goods",
+        "hint": "Orders waiting to be received"
+      }
     }
   }
 }

@@ -20,3 +20,13 @@ describe('the shop sections follow the permissions', () => {
     });
   }
 });
+
+// seen-quick-start-and-no-scroll-order-task.md, phases 1 and 2.
+describe('what is not a section', () => {
+  it('«شغلي» is a tab inside «الطلبات», for no role a section of its own', () => {
+    expect(NAVIGATION_CONFIG.some((i) => i.id === 'my_work' || i.to === '/my-work')).toBe(false);
+  });
+  it('«الوصول السريع» is a button above the sections, not one of them', () => {
+    expect(NAVIGATION_CONFIG.some((i) => i.to === '/start')).toBe(false);
+  });
+});

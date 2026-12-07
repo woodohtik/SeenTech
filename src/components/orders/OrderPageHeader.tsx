@@ -18,7 +18,7 @@ export const ORDER_CARD = 'bg-surface rounded-2xl border border-border shadow-sm
 export const ORDER_SAVE_BAR = 'sticky bottom-0 z-10 mt-6 -mx-4 main-640:-mx-8 px-4 main-640:px-8 py-4 bg-surface border-t border-border shadow-[0_-8px_24px_rgba(14,42,66,0.06)] flex flex-wrap items-center justify-between gap-4';
 
 export function orderBackLabelKey(from: string | null): string {
-  return from === 'pos' ? 'orders.back_to_pos' : from === 'customers' ? 'orders.back_to_customers' : from === 'home' ? 'orders.back_to_home' : 'orders.back_to_orders';
+  return from === 'pos' ? 'orders.back_to_pos' : from === 'customers' ? 'orders.back_to_customers' : from === 'home' ? 'orders.back_to_home' : from === 'start' ? 'orders.back_to_start' : 'orders.back_to_orders';
 }
 
 /**

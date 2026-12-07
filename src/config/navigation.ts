@@ -90,17 +90,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     permission: 'sales.view',
     group: 'tenant'
   },
-  // «شغلي» (seen-reports-by-role-study.md, phase 4): where the tailor starts; orders.my_work.
-  {
-    id: 'my_work',
-    module: 'orders',
-    to: '/my-work',
-    labelKey: 'my_work.title',
-    icon: 'scissors',
-    allowedRoles: rolesWith('orders.my_work'),
-    permission: 'orders.my_work',
-    group: 'tenant'
-  },
+  // «شغلي» is not a section: a tab inside «الطلبات» (orders/OrdersTabs), for whoever has work.
   {
     id: 'orders',
     module: 'orders',

@@ -13,6 +13,7 @@ import { contentReached } from '../lib/shellLayout';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { fuzzyIncludes } from '../utils/fuzzySearch';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
+import { OrdersTabs } from './orders/OrdersTabs'; import { DueTodayChip, isDueByToday, readOrdersLink, useOpenOrderByNumber } from './orders/ordersLink';
 import { useMeasurementUnit } from '../hooks/useMeasurementUnit';
 import { measurementText, unitLabelKey } from '../utils/measurementUnits';
 import { measurementRows, measurementSetFor } from '../constants/measurementFields';
@@ -126,7 +127,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   const [dueDetailsCustomer, setDueDetailsCustomer] = useState<Customer | null>(null);
   const [staff, setStaff] = useState<Staff[]>([]);
   const [tenant, setTenant] = useState<Tenant | null>(null);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => readOrdersLink().q); // «الوصول السريع»'s search
   // مراجعة-الفريق-التقني-الكامل-2026-10-19.md (أداء): debounce قبل الفلترة --
   // الحقل نفسه يبقى مربوطاً بـsearch (استجابة فورية للكتابة)، filteredOrders
   // وحدها تستخدم القيمة المؤجَّلة.
@@ -178,7 +179,8 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   const [statusFilter, setStatusFilter] = useState<string>(() => new URLSearchParams(window.location.search).get('stage') ?? ''); // «تسليم طلب» from «الرئيسية»
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
-  const [activeTab, setActiveTab] = useState<'active' | 'completed'>('active');
+  const [activeTab, setActiveTab] = useState<'active' | 'completed'>(() => readOrdersLink().tab);
+  const [dueToday, setDueToday] = useState(() => readOrdersLink().dueToday); // «طلبات اليوم»
   const [isConfirmDeliveryOpen, setIsConfirmDeliveryOpen] = useState(false);
   const [openStatusDropdownId, setOpenStatusDropdownId] = useState<string | null>(null);
   // seen-readiness-fixes-task.md P1.4 / OPERATIONS-03: cancelling is confirmed, with a reason and a refund (orders/useOrderCancel).
@@ -233,6 +235,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     setSelectedOrder(order);
     setIsDetailsOpen(true);
   };
+  useOpenOrderByNumber(orders, isLoading, openDetails);
 
   // The new order is its own page, /orders/new (seen-order-page-no-scroll-task.md);
   // this page opens it (a customer, «كرر الطلب»'s lines) and lists what it saves.
@@ -1067,7 +1070,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       const done = o.status === 'delivered' || o.status === 'cancelled'; // round 5 M1: a cancelled order is not active
       const matchesTab = activeTab === 'active' ? !done : done;
 
-      return matchesStatus && matchesDate && matchesTab;
+      return matchesStatus && matchesDate && matchesTab && (!dueToday || isDueByToday(o.deliveryDate));
     };
 
     const searchLower = debouncedSearch.toLowerCase();
@@ -1094,7 +1097,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     // letter in the customer's name. Order/invoice numbers aren't
     // fuzzy-matched: they're scanned or typed exactly, never spoken.
     return arrange(orders.filter(o => matchesNonSearch(o) && fuzzyIncludes(o.customerName || '', debouncedSearch)));
-  }, [orders, debouncedSearch, statusFilter, startDate, endDate, activeTab, sortMode]);
+  }, [orders, debouncedSearch, statusFilter, startDate, endDate, activeTab, sortMode, dueToday]);
 
   // Sprint 2 pagination project (seen-cto-sprint2-pagination-task.md,
   // second batch): renders filteredOrders a page at a time instead of
@@ -2080,26 +2083,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             <FileSpreadsheet size={18} className="text-success" />
             <span className="hidden main-640:inline">{t('orders.export_excel')}</span>
           </button>
-          <div id="tour-orders-tabs" data-tour="orders-tabs" className="flex flex-1 main-640:flex-none bg-surface p-1 rounded-2xl border border-border shadow-sm">
-            <button
-              onClick={() => setActiveTab('active')}
-              className={cn(
-                "flex-1 main-640:flex-none px-3 main-640:px-6 py-2 rounded-xl font-bold text-sm transition-all whitespace-nowrap",
-                activeTab === 'active' ? "bg-brand text-white shadow-lg shadow-brand/10" : "text-content-muted hover:bg-surface-muted"
-              )}
-            >
-              {t('orders.active_orders')}
-            </button>
-            <button
-              onClick={() => setActiveTab('completed')}
-              className={cn(
-                "flex-1 main-640:flex-none px-3 main-640:px-6 py-2 rounded-xl font-bold text-sm transition-all whitespace-nowrap",
-                activeTab === 'completed' ? "bg-brand text-white shadow-lg shadow-brand/10" : "text-content-muted hover:bg-surface-muted"
-              )}
-            >
-              {t('orders.completed_orders')}
-            </button>
-          </div>
+          <OrdersTabs active={activeTab} onSelect={(tab) => { setActiveTab(tab); setDueToday(false); }} />
           {canCreate && (
           <button
             id="tour-orders-new-btn"
@@ -2114,6 +2098,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         </div>
       </Header>
       {currentStaff?.role === 'cashier' && <OrdersDesk tenantId={tenantId} />}{/* seen-reports-by-role-study.md, 3.4 */}
+      {dueToday && <DueTodayChip onClear={() => setDueToday(false)} />}
 
       <OrdersFilters
         voiceSupported={voiceSupported}

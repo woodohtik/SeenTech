@@ -104,6 +104,8 @@ test('the tailor lands on «شغلي»: by stage, what is due, their own commiss
   await expect(page.getByTestId('my-by-stage')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByTestId('my-due-soon')).toBeVisible();
   await expect(page.locator('#my-commission')).toBeVisible();
+  // seen-quick-start-and-no-scroll-order-task.md, phase 2: «شغلي» is a tab inside «الطلبات», not a section.
   const nav = page.getByRole('navigation').first();
-  await expect(nav.getByRole('link', { name: 'شغلي' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'شغلي' })).toHaveCount(0);
+  await expect(page.locator('#tour-orders-tabs').getByRole('link', { name: 'شغلي' })).toHaveAttribute('aria-current', 'page');
 });

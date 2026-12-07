@@ -58,7 +58,6 @@ import { motion, AnimatePresence } from 'motion/react';
 import { SmartSelect } from './ui/SmartSelect';
 import { DatePicker } from './ui/DatePicker';
 import Header from './Header';
-import { QuickActions } from './home/QuickActions';
 import { useStaff } from '../contexts/StaffContext';
 import { usePermissions } from '../hooks/usePermissions';
 import { useNavigate } from 'react-router-dom';
@@ -1113,7 +1112,6 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
           </div>
         </div>
       </Header>
-      <QuickActions tenantId={tenantId} set="counter" />
 
       {trialDays !== null && trialDays < 3 && (
         <motion.div 

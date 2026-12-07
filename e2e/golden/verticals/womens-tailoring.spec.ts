@@ -28,7 +28,7 @@ test('womens_tailoring: a fitting booked on the order', async ({ page }) => {
   await signInAs(page, shop.ownerEmail);
   await page.goto('/orders', { waitUntil: 'domcontentloaded' });
   // The flow above delivered this order: it is in the completed tab.
-  await page.getByRole('button', { name: 'الطلبات المكتملة' }).first().click();
+  await page.getByRole('button', { name: 'المنتهية', exact: true }).first().click();
   await page.getByRole('button', { name: 'التفاصيل' }).first().click();
   const section = page.getByTestId('order-appointments');
   await expect(section).toBeVisible({ timeout: 15_000 });

@@ -1,0 +1,259 @@
+// @vitest-environment jsdom
+import React from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+
+// seen-quick-start-and-no-scroll-order-task.md, phase 1: «الوصول السريع».
+let perms: string[] = [];
+let config: any;
+let staff: any = { id: 's', role: 'owner', name: 'نعمان الخياط' };
+let loading = false;
+let ready: number | undefined;
+let late: string[] | undefined;
+const readingsFor = vi.fn();
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: any) => (o && typeof o === 'object' ? `${k}:${JSON.stringify(o)}` : k), i18n: { language: 'ar' } }) }));
+vi.mock('../../contexts/StaffContext', () => ({ useStaff: () => ({ currentStaff: staff }) }));
+vi.mock('../../hooks/usePermissions', () => ({ usePermissions: () => ({ hasPermission: (p: string) => perms.includes(p), loading }) }));
+vi.mock('../../hooks/useVerticalConfig', () => ({ useVerticalConfig: () => ({ loading: false, ...config }) }));
+vi.mock('../../lib/direction', () => ({ useDirection: () => ({ dir: 'rtl' }), localeOf: () => 'ar-SA-u-ca-gregory-nu-latn' }));
+vi.mock('../../lib/supabase/client', () => ({ supabase: {} }));
+vi.mock('../../lib/tenantRow', () => ({ readTenantRow: async () => ({ data: { name: 'خياط الأناقة' } }) }));
+vi.mock('@tanstack/react-query', () => ({ useQuery: (o: any) => ({ data: o.enabled ? ready : undefined }) }));
+vi.mock('../home/openOrderReadings', () => ({ useOpenOrderReadings: (id: string) => { readingsFor(id); return { data: id && late ? { raw: { late: { ids: late } } } : undefined }; } }));
+vi.mock('../PageSkeleton', () => ({ default: () => <p>skeleton</p> }));
+const confirm = vi.fn();
+vi.mock('../../contexts/ConfirmContext', () => ({ useConfirm: () => ({ confirm }) }));
+const modalProps = vi.fn();
+vi.mock('../orders/form/QuickAddCustomerModal', () => ({
+  default: (p: any) => { modalProps(p); return <div role="dialog"><button onClick={() => p.onAdded({ id: 'c9', name: 'فهد' })}>stub-save</button></div>; },
+}));
+
+import QuickStart, { looksLikeMobile, searchTarget } from './QuickStart';
+
+const COUNTER = ['orders.create', 'customers.create', 'sales.view', 'orders.view', 'orders.update_status'];
+const mens = { modules: ['pos', 'orders', 'inventory', 'customers'], isLegacyVertical: true, workflowStages: [] };
+afterEach(() => {
+  cleanup(); confirm.mockReset(); modalProps.mockClear(); readingsFor.mockClear();
+  staff = { id: 's', role: 'owner', name: 'نعمان الخياط' }; loading = false; ready = undefined; late = undefined;
+});
+function Where() { const l = useLocation(); return <p data-testid="where">{l.pathname}{l.search}</p>; }
+const show = () => render(
+  <MemoryRouter initialEntries={['/start']}>
+    <Routes>
+      <Route path="/start" element={<><QuickStart tenantId="t1" /><Where /></>} />
+      <Route path="*" element={<Where />} />
+    </Routes>
+  </MemoryRouter>,
+);
+const tiles = () => [...document.querySelectorAll('[data-tool]')].map((e) => e.getAttribute('data-tool') as string);
+const tile = (key: string) => document.querySelector(`[data-tool="${key}"]`) as HTMLElement;
+const where = () => screen.getByTestId('where').textContent;
+
+describe('the tools of «الوصول السريع»', () => {
+  it('the counter\'s five tiles, «طلب جديد» first, each going to its place', () => {
+    perms = COUNTER; config = mens;
+    show();
+    expect(tiles()).toEqual(['new_order', 'new_customer', 'deliver_order', 'quick_sale', 'today_orders']);
+    // «طلب جديد»: the customer first, and back here after it.
+    expect(tile('new_order').getAttribute('href')).toBe('/orders/new?from=start');
+    expect(tile('deliver_order').getAttribute('href')).toBe('/orders?stage=ready');
+    expect(tile('quick_sale').getAttribute('href')).toBe('/sales');
+    expect(tile('today_orders').getAttribute('href')).toBe('/orders?due=today');
+  });
+
+  it('each tile is a link or a button with its name and its line', () => {
+    perms = COUNTER; config = mens;
+    show();
+    expect(screen.getByRole('link', { name: /start\.tools\.new_order\.name.*start\.tools\.new_order\.hint/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /start\.tools\.new_customer\.name/ })).toBeTruthy();
+    for (const key of tiles()) expect(tile(key).tabIndex, key).toBe(0);
+  });
+
+  it('a tool without its permission is not there, and the rest close up', () => {
+    perms = ['sales.view', 'orders.view']; config = mens;
+    show();
+    expect(tiles()).toEqual(['quick_sale', 'today_orders']);
+  });
+
+  it('and only in a shop that has its module', () => {
+    perms = COUNTER; config = { ...mens, modules: ['pos', 'customers'] };
+    show();
+    expect(tiles()).toEqual(['new_customer', 'quick_sale']);
+  });
+
+  it('another activity: «تسليم طلب» opens the list on its own ready stage', () => {
+    perms = COUNTER;
+    config = { modules: [], isLegacyVertical: false, workflowStages: [{ stage_key: 'intake', legacy_status: 'pending' }, { stage_key: 'ready_for_pickup', legacy_status: 'ready' }] };
+    show();
+    expect(tile('deliver_order').getAttribute('href')).toBe('/orders?stage=ready_for_pickup');
+  });
+
+  it('the warehouse keeper: purchase orders, and those waiting to be received', () => {
+    staff = { id: 's', role: 'warehouse_manager', name: 'سالم' };
+    perms = ['suppliers.manage']; config = mens;
+    show();
+    expect(tiles()).toEqual(['purchase_order', 'receive_goods']);
+    expect(tile('purchase_order').getAttribute('href')).toBe('/suppliers?tab=purchase_orders');
+    expect(tile('receive_goods').getAttribute('href')).toBe('/suppliers?tab=purchase_orders&po=draft');
+  });
+
+  it('an owner who manages suppliers does not get the keeper\'s two', () => {
+    perms = [...COUNTER, 'suppliers.manage']; config = mens;
+    show();
+    expect(tiles()).not.toContain('purchase_order');
+  });
+});
+
+describe('who has the screen', () => {
+  it('one tool or none: no screen, the first page instead', () => {
+    perms = ['sales.view']; config = mens;
+    show();
+    expect(where()).toBe('/');
+  });
+
+  it('the tailor and the accountant have their own first page', () => {
+    perms = COUNTER; config = mens;
+    staff = { id: 's', role: 'tailor', name: 'خالد' };
+    show();
+    expect(where()).toBe('/');
+    cleanup();
+    staff = { id: 's', role: 'accountant', name: 'منى' };
+    show();
+    expect(where()).toBe('/');
+  });
+
+  it('waits for the permissions before deciding', () => {
+    perms = []; config = mens; loading = true;
+    show();
+    expect(screen.getByText('skeleton')).toBeTruthy();
+    expect(where()).toBe('/start');
+  });
+});
+
+describe('the greeting, the numbers and the search', () => {
+  it('greets by the first name, with the shop and the day', async () => {
+    perms = COUNTER; config = mens;
+    show();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toMatch(/^start\.greeting:\{"greeting":"start\.good_(morning|evening)","name":"نعمان"\}$/);
+    await waitFor(() => expect(screen.getByText(/خياط الأناقة · /)).toBeTruthy());
+  });
+
+  it('«تسليم طلب» carries the ready orders, «طلبات اليوم» the late ones', () => {
+    perms = [...COUNTER, 'dashboard.orders']; config = mens; ready = 5; late = ['a', 'b'];
+    show();
+    expect(tile('deliver_order').querySelector('[data-live="ready"]')!.textContent).toBe('start.live.ready:{"count":5}');
+    expect(tile('today_orders').querySelector('[data-live="late"]')!.textContent).toBe('start.live.late:{"count":2}');
+    expect(readingsFor).toHaveBeenLastCalledWith('t1');
+  });
+
+  it('no number when there is nothing, and no reading for whoever may not read it', () => {
+    perms = COUNTER; config = mens; ready = 0; late = ['a'];
+    show();
+    expect(document.querySelector('[data-live]')).toBeNull();
+    expect(readingsFor).toHaveBeenLastCalledWith('');
+  });
+
+  it('a mobile number goes to the customers, anything else to the orders', () => {
+    expect(looksLikeMobile('0551234567')).toBe(true);
+    expect(looksLikeMobile('+966 55 123 4567')).toBe(true);
+    expect(looksLikeMobile('551234567')).toBe(true);
+    expect(looksLikeMobile('1042')).toBe(false);
+    expect(searchTarget('  ')).toBeNull();
+    expect(searchTarget('#1042')).toBe('/orders?q=1042');
+    expect(searchTarget('055 123 4567')).toBe('/customers?q=055%20123%204567');
+  });
+
+  it('the search box sends the order number to the orders', () => {
+    perms = COUNTER; config = mens;
+    show();
+    const box = screen.getByRole('searchbox', { name: 'start.search_label' });
+    fireEvent.change(box, { target: { value: '1042' } });
+    fireEvent.submit(box.closest('form')!);
+    expect(where()).toBe('/orders?q=1042');
+  });
+
+  it('an empty search goes nowhere', () => {
+    perms = COUNTER; config = mens;
+    show();
+    fireEvent.submit(screen.getByRole('search'));
+    expect(where()).toBe('/start');
+  });
+});
+
+describe('the digits 1 to 5', () => {
+  it('open the tool in that place', () => {
+    perms = COUNTER; config = mens;
+    show();
+    fireEvent.keyDown(window, { key: '4' });
+    expect(where()).toBe('/sales');
+  });
+
+  it('2 opens the short «عميل جديد» window', () => {
+    perms = COUNTER; config = mens;
+    show();
+    fireEvent.keyDown(window, { key: '2' });
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    // And a digit typed while a window is open is that window's.
+    fireEvent.keyDown(window, { key: '4' });
+    expect(where()).toBe('/start');
+  });
+
+  it('do nothing while a box is being typed in: the barcode reader types digits', () => {
+    perms = COUNTER; config = mens;
+    show();
+    const box = screen.getByRole('searchbox');
+    box.focus();
+    fireEvent.keyDown(box, { key: '4' });
+    expect(where()).toBe('/start');
+  });
+
+  it('do nothing with Ctrl, and a digit past the tools is nothing', () => {
+    perms = ['sales.view', 'orders.view']; config = mens;
+    show();
+    fireEvent.keyDown(window, { key: '1', ctrlKey: true });
+    fireEvent.keyDown(window, { key: '5' });
+    expect(where()).toBe('/start');
+  });
+
+  it('only on this screen: off it, a digit is a digit', () => {
+    perms = COUNTER; config = mens;
+    show();
+    fireEvent.keyDown(window, { key: '4' });
+    expect(where()).toBe('/sales');
+    fireEvent.keyDown(window, { key: '1' });
+    expect(where()).toBe('/sales');
+  });
+});
+
+describe('«عميل جديد» from the screen', () => {
+  it('the short window, then «تسوي له طلب؟» -- yes opens the order with them, from here', async () => {
+    perms = COUNTER; config = mens;
+    confirm.mockResolvedValue(true);
+    show();
+    fireEvent.click(tile('new_customer'));
+    expect(modalProps.mock.calls.at(-1)![0]).toMatchObject({ tenantId: 't1', forOrder: false });
+    fireEvent.click(screen.getByText('stub-save'));
+    await waitFor(() => expect(where()).toBe('/orders/new?from=start&customerId=c9'));
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ description: 'home.quick.order_for_customer:{"name":"فهد"}' }));
+  });
+
+  it('no: stays on the screen, the window closed', async () => {
+    perms = COUNTER; config = mens;
+    confirm.mockResolvedValue(false);
+    show();
+    fireEvent.click(tile('new_customer'));
+    fireEvent.click(screen.getByText('stub-save'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(where()).toBe('/start');
+  });
+
+  it('whoever may not create an order is not asked', async () => {
+    perms = ['customers.create', 'sales.view']; config = mens;
+    show();
+    fireEvent.click(tile('new_customer'));
+    fireEvent.click(screen.getByText('stub-save'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(confirm).not.toHaveBeenCalled();
+  });
+});

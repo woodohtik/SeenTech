@@ -1,7 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import Header from '../Header';
-import { QuickActions } from './QuickActions';
 import { useStaff } from '../../contexts/StaffContext';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useDirection } from '../../lib/direction';
@@ -27,7 +26,6 @@ export function WarehouseHome({ tenantId }: { tenantId: string }) {
   return (
     <div className="space-y-6" dir={dir} data-testid="warehouse-home">
       <Header tenantId={tenantId} title={t('home.warehouse_title')} subtitle={t('home.warehouse_subtitle')} />
-      <QuickActions tenantId={tenantId} set="warehouse" />
       {q.isError ? <HomeEmpty>{t('home.load_failed')}</HomeEmpty> : !d ? <HomeEmpty>{t('home.loading')}</HomeEmpty> : (
         <div className="grid grid-cols-1 main-1024:grid-cols-2 gap-4">
           {can.stock && <LowStockCard low={d.low} />}
