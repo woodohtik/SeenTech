@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { isUpdateAvailable, onUpdateAvailable, applyPendingUpdate } from '../lib/pwaUpdate';
 import { captureReferralCode } from '../lib/referralCode';
 import { landingNode, showApp, showLanding } from '../landing/landingGate';
+import { startReveal, startVideoButton } from '../landing/reveal';
 
 /**
  * Where a landing page link goes (seen-referral-program-fix-unify-task.md):
@@ -24,7 +25,9 @@ export function resolveLandingNavigation(raw: string, hard: boolean, origin: str
  * (content/pages/home.md, scripts/site/templates/homePage.ts), so it is on
  * screen before any JavaScript and search engines read it. This component
  * shows it while mounted and gives it its behaviour: links through the app's
- * router, the menu button, the video. What must work from the first bytes,
+ * router, the menu button, the video and its pause button, and the blocks
+ * that fade in as they are reached (src/landing/reveal.ts; every block is
+ * visible without it). What must work from the first bytes,
  * before this component exists, is in index.html itself: the «احجز عرضاً»
  * form's sender (assets/lead-form.js) and a referral link's code on the
  * sign-up buttons (assets/landing-gate.js).
@@ -53,7 +56,11 @@ export default function LandingPage() {
     showLanding();
     // The video is not in the page's first download (it is every route's file).
     const video = node.querySelector<HTMLVideoElement>('video[data-hero-video]');
-    if (video && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) void video.play?.()?.catch(() => {});
+    const lessMotion = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (video && !lessMotion) void video.play?.()?.catch(() => {});
+    // Whoever watches a video that plays by itself can stop it.
+    const stopVideoButton = lessMotion ? () => {} : startVideoButton(node, video);
+    const stopReveal = startReveal(node);
     const nav = node.querySelector('#nav');
     const burger = node.querySelector('#burger');
     const menu = (open: boolean) => {
@@ -70,7 +77,12 @@ export default function LandingPage() {
       if (href.startsWith('#')) {
         event.preventDefault();
         if (href === '#top') window.scrollTo({ top: 0, behavior: 'smooth' });
-        else node.querySelector(href)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        else {
+          const to = node.querySelector<HTMLElement>(href);
+          to?.scrollIntoView({ behavior: lessMotion ? 'auto' : 'smooth', block: 'start' });
+          // «تخطَّ إلى المحتوى»: the keyboard goes with the screen.
+          if (link.classList.contains('skip')) to?.focus({ preventScroll: true });
+        }
         return;
       }
       // A static page, a new tab, or another site: the browser's own navigation.
@@ -85,6 +97,8 @@ export default function LandingPage() {
     return () => {
       node.removeEventListener('click', onClick);
       menu(false);
+      stopReveal();
+      stopVideoButton();
       video?.pause?.();
       showApp();
     };
