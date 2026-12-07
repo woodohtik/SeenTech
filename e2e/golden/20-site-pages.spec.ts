@@ -196,7 +196,8 @@ test("a phone: the first kind of work is across, the other four in two columns, 
     expect(part[1]).toBeLessThanOrEqual(390);
   }
   await expect(page.locator('#seen-landing #dashboard')).toHaveAttribute('aria-hidden', 'true');
-  // The menu button opens the sections' links.
+  // The menu button opens the sections' links (it is the app's script that opens it: wait for it to have started).
+  await expect(page.locator('body > #seen-landing [data-hero-video-toggle]')).toBeVisible();
   await page.locator('#seen-landing #burger').click();
   await page.locator('#seen-landing .nav-links a[href="#pricing"]').click();
   await expect(page.locator('#seen-landing #pricing h2')).toBeInViewport();
