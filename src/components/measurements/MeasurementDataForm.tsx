@@ -20,16 +20,18 @@ export interface MeasurementDataFormProps {
   template: readonly TemplateField[];
   readOnly?: boolean;
   showNotes?: boolean;
+  /** The required measurements left empty after a save was refused (a piece's page): each one's field is marked. Left out: nothing is marked. */
+  invalid?: ReadonlySet<string>;
 }
 
 export default function MeasurementDataForm({
-  values, onChange, measurementUnit, template, readOnly = false, showNotes = true,
+  values, onChange, measurementUnit, template, readOnly = false, showNotes = true, invalid,
 }: MeasurementDataFormProps) {
   const inputs = useMeasurementInputs({
     template, values, onChange, measurementUnit, readOnly,
   });
   const card = (f: TemplateField) => (
-    <MeasurementFieldCard key={f.key} field={f} inputs={inputs} measurementUnit={measurementUnit} idPrefix="mdata" readOnly={readOnly} showNotes={showNotes} />
+    <MeasurementFieldCard key={f.key} field={f} inputs={inputs} measurementUnit={measurementUnit} idPrefix="mdata" readOnly={readOnly} showNotes={showNotes} invalid={invalid?.has(f.key)} />
   );
   return (
     <div className="@container w-full space-y-3" data-measurement-view="data">

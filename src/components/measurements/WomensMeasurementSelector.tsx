@@ -24,6 +24,10 @@ export interface WomensMeasurementSelectorProps {
   showNotes?: boolean;
   /** The shop's measurement template (seen-measurement-templates-task.md); left out: today's list. */
   template?: readonly TemplateField[];
+  /** The required measurements left empty after a save was refused (a piece's page): each one's field is marked. Left out: nothing is marked. */
+  invalid?: ReadonlySet<string>;
+  /** The drawing stays in view while the fields scroll by (a piece's page). Left out: it is as it was. */
+  stickyFigure?: boolean;
 }
 
 /** A measurement's key: the list's, or the shop template's own. */
@@ -33,7 +37,7 @@ const DEFAULT_TEMPLATE = resolveMeasurementTemplate([], 'womens');
 
 export function WomensMeasurementSelector({
   values, onChange, readOnly = false, measurementUnit, showNotes = false,
-  template = DEFAULT_TEMPLATE,
+  template = DEFAULT_TEMPLATE, invalid, stickyFigure = false,
 }: WomensMeasurementSelectorProps) {
   const { t, i18n } = useTranslation();
   // The shop's measurements in its order (seen-measurement-templates-task.md).
@@ -114,6 +118,7 @@ export function WomensMeasurementSelector({
             autoComplete="off"
             readOnly={readOnly}
             aria-required={f.required || undefined}
+            aria-invalid={invalid?.has(key) || undefined}
             value={display(key)}
             onFocus={() => setActive(key)}
             onChange={(e) => setDrafts((d) => ({ ...d, [key]: e.target.value }))}
@@ -124,7 +129,7 @@ export function WomensMeasurementSelector({
               commit(key);
               move(key, e.shiftKey ? -1 : 1);
             }}
-            className="h-12 min-w-0 flex-1 rounded-[8px] border border-border bg-surface px-3 text-lg font-bold text-content tabular-nums outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+            className={cn('h-12 min-w-0 flex-1 rounded-[8px] border border-border bg-surface px-3 text-lg font-bold text-content tabular-nums outline-none focus:border-brand focus:ring-2 focus:ring-brand/20', invalid?.has(key) && 'border-danger')}
           />
           <span className="shrink-0 text-sm font-medium text-content-muted">{unit}</span>
         </div>
@@ -154,7 +159,7 @@ export function WomensMeasurementSelector({
     <div className="@container space-y-4" data-measurement-set="womens">
       <div className="grid grid-cols-1 gap-4 @[760px]:grid-cols-[1fr_220px_1fr]">
         <div className="order-2 @[760px]:order-1">{column('start')}</div>
-        <figure className="order-1 @[760px]:order-2 m-0 mx-auto w-full max-w-[220px]" aria-label={t('measurements.womens_figure')}>
+        <figure className={cn('order-1 @[760px]:order-2 m-0 mx-auto w-full max-w-[220px]', stickyFigure && '@[760px]:sticky @[760px]:top-0 @[760px]:self-start')} aria-label={t('measurements.womens_figure')}>
           <DressFigure active={active} shown={shown} slotOf={(key) => FIELD_OF[key]?.slot ?? 0} />
         </figure>
         <div className="order-3">{column('end')}</div>

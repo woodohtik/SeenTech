@@ -54,6 +54,8 @@ export interface MeasurementFigureFormProps {
   layoutWidth?: number;
   /** The thobe's parts to press (seen-thobe-tap-style-prefs-task.md, phase 3). */
   styleZones?: FigureStyleZones;
+  /** The required measurements left empty after a save was refused (a piece's page): each one's field is marked. Left out: nothing is marked. */
+  invalid?: ReadonlySet<string>;
 }
 
 const THOBE_WIDE_FROM = 640;
@@ -61,7 +63,7 @@ const DRESS_WIDE_FROM = 768;
 
 export default function MeasurementFigureForm({
   values, onChange, measurementUnit, template, setKey = 'thobe', readOnly = false, showNotes = true,
-  layoutWidth, styleZones,
+  layoutWidth, styleZones, invalid,
 }: MeasurementFigureFormProps) {
   const { t, i18n } = useTranslation();
   const inputs = useMeasurementInputs({
@@ -94,7 +96,7 @@ export default function MeasurementFigureForm({
   const card = (f: TemplateField, style?: React.CSSProperties, extraClass?: string) => (
     <MeasurementFieldCard
       key={f.key} field={f} inputs={inputs} measurementUnit={measurementUnit} idPrefix="mfig"
-      readOnly={readOnly} showNotes={showNotes} noteMode="toggle" style={style} className={extraClass} onFigure={!!style}
+      readOnly={readOnly} showNotes={showNotes} noteMode="toggle" style={style} className={extraClass} onFigure={!!style} invalid={invalid?.has(f.key)}
     />
   );
   const unitLine = (
@@ -121,7 +123,7 @@ export default function MeasurementFigureForm({
           onPick={focusField}
           fields={onFigure.map((f) => ({
             field: f, label: label(f), value: readOnly ? (inputs.valueOf(f.key) > 0 ? formatMeasurement(inputs.valueOf(f.key), measurementUnit) : '') : inputs.display(f.key),
-            filled: inputs.valueOf(f.key) > 0, hasNote: showNotes && inputs.noteOf(f.key) !== '',
+            filled: inputs.valueOf(f.key) > 0, hasNote: showNotes && inputs.noteOf(f.key) !== '', missing: !!invalid?.has(f.key),
           }))}
           chipProps={(key) => ({
             inputRef: (el) => { inputs.inputs.current[key] = el; },
@@ -222,7 +224,7 @@ export default function MeasurementFigureForm({
               >
                 <span aria-hidden="true" dir="ltr" className={cn('flex h-7 min-w-7 items-center justify-center rounded-full border-[1.5px] px-1.5 text-sm font-semibold tabular-nums',
                   on ? 'border-brand bg-brand text-white'
-                    : value > 0 ? 'min-w-10 border-brand bg-[#DAF1FF] text-brand' : 'border-[var(--seen-ink-900)] bg-surface text-content')}>
+                    : value > 0 ? 'min-w-10 border-brand bg-[#DAF1FF] text-brand' : invalid?.has(p.key) ? 'border-danger bg-surface text-danger' : 'border-[var(--seen-ink-900)] bg-surface text-content')}>
                   {value > 0 ? formatMeasurement(value, measurementUnit) : f.slot}
                 </span>
               </button>
@@ -247,6 +249,7 @@ export default function MeasurementFigureForm({
                   ref={(el) => { inputs.inputs.current[barField.key] = el; }}
                   type="text" inputMode="decimal" enterKeyHint="next" dir="ltr" autoComplete="off"
                   aria-required={barField.required || undefined}
+                  aria-invalid={invalid?.has(barField.key) || undefined}
                   value={inputs.display(barField.key)}
                   placeholder="—"
                   onFocus={() => inputs.setActive(barField.key)}

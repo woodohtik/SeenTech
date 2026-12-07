@@ -26,10 +26,12 @@ export interface MeasurementFieldCardProps {
   style?: React.CSSProperties;
   /** Placed on the figure view's drawing (data-figure-card, for its layout checks). */
   onFigure?: boolean;
+  /** Required and left empty after a save was refused: the field is marked. */
+  invalid?: boolean;
 }
 
 export default function MeasurementFieldCard({
-  field, inputs, measurementUnit, idPrefix, readOnly = false, showNotes = true, noteMode = 'inline', className, style, onFigure = false,
+  field, inputs, measurementUnit, idPrefix, readOnly = false, showNotes = true, noteMode = 'inline', className, style, onFigure = false, invalid = false,
 }: MeasurementFieldCardProps) {
   const { t, i18n } = useTranslation();
   const [noteOpen, setNoteOpen] = useState(false);
@@ -84,13 +86,14 @@ export default function MeasurementFieldCard({
           autoComplete="off"
           readOnly={readOnly}
           aria-required={field.required || undefined}
+          aria-invalid={invalid || undefined}
           value={inputs.display(field.key)}
           placeholder="—"
           onFocus={() => inputs.setActive(field.key)}
           onChange={(e) => inputs.type(field.key, e.target.value)}
           onBlur={() => inputs.leave(field.key)}
           onKeyDown={inputs.onKeyDown(field.key)}
-          className="h-12 min-w-0 flex-1 rounded-[8px] border border-[var(--seen-neutral-500)] bg-surface px-3 text-center font-heading text-lg font-bold text-content tabular-nums outline-none placeholder:text-content-muted/50 focus:border-brand focus:ring-2 focus:ring-brand/20"
+          className={cn('h-12 min-w-0 flex-1 rounded-[8px] border border-[var(--seen-neutral-500)] bg-surface px-3 text-center font-heading text-lg font-bold text-content tabular-nums outline-none placeholder:text-content-muted/50 focus:border-brand focus:ring-2 focus:ring-brand/20', invalid && 'border-danger')}
         />
         )}
         <span className="shrink-0 text-sm font-medium text-content-muted">{t(unitLabelKey(measurementUnit))}</span>
