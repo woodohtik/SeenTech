@@ -188,6 +188,29 @@ for (const [width, height] of FIT_SIZES) {
   });
 }
 
+// The seven others are off until the shop turns them on in its template: with them on, sixteen measurements in each view.
+test.describe('the shop turned the other measurements on', () => {
+  const OTHERS = ['sleeveCuff', 'sleeveTopWidth', 'sleeveHem', 'cuffWidth', 'waist', 'bottomHem', 'neckFold'];
+  test.beforeEach(async () => {
+    const { error } = await db().from('tenant_measurement_fields').upsert(
+      OTHERS.map((field_key, i) => ({ tenant_id: SHOP.tenantId, set_key: 'thobe', field_key, kind: 'builtin', hidden: false, sort: 10 + i, column_side: i < 4 ? 'start' : 'end' })),
+      { onConflict: 'tenant_id,set_key,field_key' },
+    );
+    expect(error, 'the others are turned on').toBeNull();
+  });
+  test.afterEach(async () => { await db().from('tenant_measurement_fields').delete().eq('tenant_id', SHOP.tenantId).eq('set_key', 'thobe').in('field_key', OTHERS); });
+
+  for (const [width, height] of [[1366, 657], [390, 750]] as const) {
+    test(`${width}x${height}: sixteen measurements in each of the three views, the page never scrolling`, async ({ browser }) => {
+      test.setTimeout(150_000);
+      const page = await (await browser.newContext({ viewport: { width, height } })).newPage();
+      const { piece } = await openPiece(page);
+      await everyView(page, piece, 'sixteen', 16);
+      await page.context().close();
+    });
+  }
+});
+
 // What the shop chose is kept: the first view is its default, and «اجعله الافتراضي» writes it.
 test.describe('the shop\'s default view', () => {
   const settings = () => db().from('tenant_measurement_settings').select('default_view').eq('tenant_id', SHOP.tenantId).maybeSingle();

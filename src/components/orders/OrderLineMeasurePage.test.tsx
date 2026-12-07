@@ -168,8 +168,6 @@ describe('the page is the window\'s height', () => {
   it('the view\'s drawing is told its room: it stays in view, no taller than the measurements\' box', () => {
     show();
     expect(given().stickyFigure).toBe(true);
-    // «رسومي»: its thobe is told the box's height less what the view puts around it (500 - 232).
-    expect(given().figureRoom).toBe(268);
     expect(given().compactTabs).toBe(false);
     // The box is 500px tall here (the stub): less its own padding.
     expect((document.querySelector('[data-measure-fields]') as HTMLElement).style.getPropertyValue('--figure-room')).toBe('476px');

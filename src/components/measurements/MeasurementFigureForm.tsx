@@ -56,8 +56,6 @@ export interface MeasurementFigureFormProps {
   styleZones?: FigureStyleZones;
   /** The required measurements left empty after a save was refused (a piece's page): each one's field is marked. Left out: nothing is marked. */
   invalid?: ReadonlySet<string>;
-  /** The wide thobe is drawn no taller than this (px), down to the 640px width that keeps its boxes apart. Left out: up to 800 wide, as before. */
-  maxBoardHeight?: number;
 }
 
 const THOBE_WIDE_FROM = 640;
@@ -65,7 +63,7 @@ const DRESS_WIDE_FROM = 768;
 
 export default function MeasurementFigureForm({
   values, onChange, measurementUnit, template, setKey = 'thobe', readOnly = false, showNotes = true,
-  layoutWidth, styleZones, invalid, maxBoardHeight,
+  layoutWidth, styleZones, invalid,
 }: MeasurementFigureFormProps) {
   const { t, i18n } = useTranslation();
   const inputs = useMeasurementInputs({
@@ -112,10 +110,9 @@ export default function MeasurementFigureForm({
     // The chosen options' cards go beside the thobe when it keeps its 640px with a column each side.
     const chosen = zones ? chosenStyleGroups(zones) : [];
     const beside = !!zones && chosen.length > 0 && calloutsFit(width, THOBE_WIDE_FROM);
-    const widest = maxBoardHeight === undefined ? 800 : Math.min(800, Math.max(THOBE_WIDE_FROM, Math.floor((maxBoardHeight * THOBE_VIEW.w) / THOBE_VIEW.h)));
     const boardWidth = beside
-      ? Math.min(widest, width - 2 * (CALLOUT.sideMin + CALLOUT.gutter))
-      : Math.min(widest, Math.max(THOBE_WIDE_FROM, width));
+      ? Math.min(800, width - 2 * (CALLOUT.sideMin + CALLOUT.gutter))
+      : Math.min(800, Math.max(THOBE_WIDE_FROM, width));
     const board = (
         <ThobeFigureBoard
           width={boardWidth}

@@ -43,7 +43,7 @@ const VIEW_LABEL: Record<TemplateView, string> = {
  * customer's link, or a shop that shows one): no tabs. Read only: today's
  * screen.
  */
-export function MeasurementSelector({ set, template: given, views, onView, retired = true, compactTabs = false, figureRoom, ...props }: ThobeProps & {
+export function MeasurementSelector({ set, template: given, views, onView, retired = true, compactTabs = false, ...props }: ThobeProps & {
   set: MeasurementSetKey | string | null | undefined;
   /** The template, when not the signed-in shop's (the customer's link). */
   template?: TemplateField[];
@@ -55,8 +55,6 @@ export function MeasurementSelector({ set, template: given, views, onView, retir
   retired?: boolean;
   /** The views' switch in one line on a narrow screen: each button as wide as its name (a piece's page on a phone). */
   compactTabs?: boolean;
-  /** The height the «رسومي» view's thobe may take, in px: it is drawn no taller, down to the 640px that keeps its boxes apart (a piece's page). */
-  figureRoom?: number;
 }) {
   const { t } = useTranslation();
   const setKey: MeasurementSetKey = set === 'womens' ? 'womens' : 'thobe';
@@ -78,7 +76,7 @@ export function MeasurementSelector({ set, template: given, views, onView, retir
   if (view === 'data') {
     body = <MeasurementDataForm {...common} template={template} />;
   } else if (view === 'figure') {
-    body = <MeasurementFigureForm {...common} template={template} setKey={setKey} styleZones={styleZones} maxBoardHeight={figureRoom} />;
+    body = <MeasurementFigureForm {...common} template={template} setKey={setKey} styleZones={styleZones} />;
   } else if (setKey === 'womens') {
     body = <WomensMeasurementSelector {...common} template={template} stickyFigure={stickyFigure} />;
   } else {
