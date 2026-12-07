@@ -154,7 +154,7 @@ import { useDirection, localeOf } from './lib/direction';
 const SaaSLayout = React.lazy(() => import('./components/SaaSLayout'));
 import RoleGuard from './components/RoleGuard';
 import ProtectedRoute from './components/ProtectedRoute';
-import { HomeRedirect } from './components/start/HomeRedirect';
+import { HomeRedirect, HomeRedirectOutside } from './components/start/HomeRedirect';
 import AccessDenied from './components/AccessDenied';
 
 // Lazy loaded SaaS Super Admin components
@@ -975,7 +975,8 @@ function AppContent() {
                     ) : (
                       // The first page by who signed in (HomeRedirect): the screen, «شغلي», the till, or «الرئيسية».
                       // (Not before the staff member is known: without one, nobody has a tool and all would go to «الرئيسية».)
-                      !currentStaff && currentUserStaff ? <MainSkeleton /> : <HomeRedirect role={effectiveRole}><Navigate to="/dashboard" replace /></HomeRedirect>
+                      // No shell here, so the rule loads the shop's activity itself (HomeRedirectOutside).
+                      !currentStaff && currentUserStaff ? <MainSkeleton /> : <HomeRedirectOutside role={effectiveRole} tenantId={effectiveTenantId}><Navigate to="/dashboard" replace /></HomeRedirectOutside>
                     )
                   )
                 )
