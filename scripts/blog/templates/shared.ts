@@ -222,11 +222,13 @@ export function renderSiteHeader(current: 'blog' | 'site' = 'blog'): string {
 </div></header>`;
 }
 
-// Verbatim from seen-blog-reference/01_المدونة_من_الخارج.html lines 633-637.
+// Verbatim from seen-blog-reference/01_المدونة_من_الخارج.html lines 633-637,
+// plus the links to «الأسعار» and «عن سين» (seen-aeo-ai-search-task.md, phase 2;
+// their addresses are scripts/site/clusterLinks.ts's).
 export function renderSiteFooter(): string {
   return `<footer><div class="wrap">
   <img src="${FOOTER_LOGO_DATA_URI}" alt="سين" width="51" height="64">
-  <div><p>مدونة سين: لصاحب محل التفصيل اللي يبي شغله أهدى.</p><p>سين تكنولوجي، جدة. <a href="mailto:info@seentech.io">info@seentech.io</a> | @getseentech</p></div>
+  <div><p>مدونة سين: لصاحب محل التفصيل اللي يبي شغله أهدى.</p><p>سين تكنولوجي، جدة. <a href="mailto:info@seentech.io">info@seentech.io</a> | @getseentech</p><p><a href="/الأسعار">الأسعار</a> | <a href="/عن-سين">عن سين</a></p></div>
   <p>© 2026 سين</p>
 </div></footer>`;
 }

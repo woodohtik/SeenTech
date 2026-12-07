@@ -23,31 +23,45 @@ export function buildBreadcrumbJsonLd(name: string, path: string): object {
   };
 }
 
-/** The home page's Organization and SoftwareApplication (the task's reference file). No ratings: there are none. */
-export function buildHomeJsonLd(): object[] {
-  return [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: 'سين',
-      legalName: 'شركة سين تكنولوجي',
-      url: `${SITE_ORIGIN}/`,
-      logo: `${SITE_ORIGIN}/icon-512.png`,
-      email: 'info@seentech.io',
-      address: { '@type': 'PostalAddress', addressLocality: 'جدة', addressCountry: 'SA' },
-      sameAs: ['https://x.com/getseentech'],
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      name: 'سين',
-      applicationCategory: 'BusinessApplication',
-      operatingSystem: 'Web',
-      url: `${SITE_ORIGIN}/`,
-      description: 'نظام لإدارة محلات تفصيل الثياب: الطلبات والمقاسات ومراحل التفصيل ونقطة البيع وفوترة زاتكا.',
-      offers: { '@type': 'Offer', priceCurrency: 'SAR', price: String(SITE_PRICE_SAR) },
-    },
-  ];
+/** The company, on the home page and on «عن سين». Only the accounts that exist. */
+export function buildOrganizationJsonLd(): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'سين',
+    legalName: 'شركة سين تكنولوجي',
+    url: `${SITE_ORIGIN}/`,
+    logo: `${SITE_ORIGIN}/icon-512.png`,
+    email: 'info@seentech.io',
+    address: { '@type': 'PostalAddress', addressLocality: 'جدة', addressCountry: 'SA' },
+    sameAs: ['https://x.com/getseentech'],
+  };
+}
+
+/** The product and its one price. `offer` adds to the Offer (the pricing page names its own address). No ratings: there are none. */
+export function buildSoftwareJsonLd(offer: Record<string, string> = {}): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'سين',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web',
+    url: `${SITE_ORIGIN}/`,
+    description: 'نظام لإدارة محلات تفصيل الثياب: الطلبات والمقاسات ومراحل التفصيل ونقطة البيع وفوترة زاتكا.',
+    offers: { '@type': 'Offer', priceCurrency: 'SAR', price: String(SITE_PRICE_SAR), ...offer },
+  };
+}
+
+/** The home page's Organization and SoftwareApplication (the task's reference file). */
+export const buildHomeJsonLd = (): object[] => [buildOrganizationJsonLd(), buildSoftwareJsonLd()];
+
+/** What a page adds to its BreadcrumbList and FAQPage (seen-aeo-ai-search-task.md, phase 2). */
+export function buildPageExtraJsonLd(key: string): object[] {
+  if (key === 'pricing') {
+    return [buildSoftwareJsonLd({ url: `${SITE_ORIGIN}/الأسعار`, description: 'اشتراك سنوي يشمل ربط زاتكا والتجهيز في المحل والتدريب.' })];
+  }
+  if (key === 'about') return [buildOrganizationJsonLd()];
+  return [];
 }
 
 /** A JSON-LD script tag; "<" is escaped so the text cannot close the tag. */

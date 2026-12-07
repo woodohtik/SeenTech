@@ -5,7 +5,7 @@ import {
 import { renderRelatedCard } from '../../blog/templates/articlePage';
 import type { LoadedArticle } from '../../blog/frontmatter';
 import { SITE_PAGES, type SitePageKey } from '../clusterLinks';
-import { buildBreadcrumbJsonLd, buildSiteFaqJsonLd, jsonLdTag } from '../jsonLd';
+import { buildBreadcrumbJsonLd, buildPageExtraJsonLd, buildSiteFaqJsonLd, jsonLdTag } from '../jsonLd';
 import type { SitePageContent } from '../pageContent';
 
 /**
@@ -103,7 +103,7 @@ ${FONTS_PRECONNECT}
 <style>${STYLE_BLOCK}
 ${SITE_STYLE}</style>
 ${jsonLdTag(buildBreadcrumbJsonLd(SITE_PAGES[r.key].name, page.path))}
-${jsonLdTag(buildSiteFaqJsonLd(page.faq))}
+${[buildSiteFaqJsonLd(page.faq), ...buildPageExtraJsonLd(r.key)].map(jsonLdTag).join('\n')}
 </head>
 <body data-site-page="${page.kind}">
 ${renderSiteHeader('site')}

@@ -1,6 +1,6 @@
 /**
  * Is the text in the raw HTML, with no JavaScript run? (seen-seo-home-landing-
- * pages-task.md, phase 5.) Checks the blog's index, "/" and the six site pages:
+ * pages-task.md, phase 5.) Checks the blog's index, "/" and the site's pages:
  * each answers, has exactly one H1, its canonical address, and structured data
  * that parses (on "/": Organization, SoftwareApplication and FAQPage).
  *
@@ -26,6 +26,9 @@ export function assertStaticContentPresent(filePath: string, expectedSubstrings:
   }
 }
 
+/** What «الأسعار» and «عن سين» carry besides (seen-aeo-ai-search-task.md, phase 2). */
+const EXTRA_DATA: Record<string, string[]> = { [SITE_PAGES.pricing.path]: ['SoftwareApplication'], [SITE_PAGES.about.path]: ['Organization'] };
+
 /** What is wrong with a page's raw HTML; empty when nothing is. */
 export function sitePageProblems(html: string, path: string): string[] {
   const problems: string[] = [];
@@ -40,7 +43,7 @@ export function sitePageProblems(html: string, path: string): string[] {
   for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try { types.push(String((JSON.parse(json) as { '@type'?: string })['@type'])); } catch { problems.push('structured data that does not parse'); }
   }
-  const wanted = path === '/' ? ['Organization', 'SoftwareApplication', 'FAQPage'] : ['BreadcrumbList', 'FAQPage'];
+  const wanted = path === '/' ? ['Organization', 'SoftwareApplication', 'FAQPage'] : ['BreadcrumbList', 'FAQPage', ...(EXTRA_DATA[path] ?? [])];
   for (const type of wanted) if (!types.includes(type)) problems.push(`no ${type} structured data`);
   return problems;
 }
@@ -72,7 +75,7 @@ async function main(): Promise<void> {
     console.error(`[verify-blog-ssr] ${problems.length} problem(s) on ${host ?? 'dist/'}:\n  ${problems.join('\n  ')}`);
     process.exit(1);
   }
-  console.log(`[verify-blog-ssr] OK on ${host ?? 'dist/'}: the blog, "/" and the six pages have their text, one H1, canonical and structured data in the raw HTML.`);
+  console.log(`[verify-blog-ssr] OK on ${host ?? 'dist/'}: the blog, "/" and the ${Object.keys(SITE_PAGES).length - 1} pages have their text, one H1, canonical and structured data in the raw HTML.`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) void main();

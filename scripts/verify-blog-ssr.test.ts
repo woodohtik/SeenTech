@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { renderSitePages } from './site/buildPages';
+import { SITE_PAGES } from './site/clusterLinks';
 import { sitePageProblems } from './verify-blog-ssr';
 
 // seen-seo-home-landing-pages-task.md, phase 5: the check that runs on the
@@ -9,9 +10,9 @@ const page = (body: string, head = '<link rel="canonical" href="https://www.seen
   `<html><head>${head}${ld('BreadcrumbList')}${ld('FAQPage')}</head><body>${body}</body></html>`;
 
 describe('sitePageProblems', () => {
-  test('the six pages as built have none', async () => {
+  test('the pages as built have none', async () => {
     const { pages } = await renderSitePages('content/pages', 'content/blog', new Date('2026-12-07T00:00:00Z'));
-    expect(pages).toHaveLength(6);
+    expect(pages).toHaveLength(Object.keys(SITE_PAGES).length - 1);
     for (const p of pages) expect(sitePageProblems(p.html, `/${p.outPath.replace('/index.html', '')}`), p.outPath).toEqual([]);
   });
 

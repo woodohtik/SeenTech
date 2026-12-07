@@ -16,6 +16,9 @@ const PAGES = [
   ['/برنامج-خياط-جدة', 'برنامج لمحلات الخياطة في جدة، من شركة من جدة'],
   ['/نظام-مشغل-نسائي', 'نظام للمشاغل النسائية من سين: سجل اهتمامك'],
   ['/برنامج-ستائر-وتنجيد', 'برنامج لمحلات الستائر والتنجيد من سين: سجل اهتمامك'],
+  // seen-aeo-ai-search-task.md, phase 2.
+  ['/الأسعار', 'كم سعر سين لمحل الخياطة؟'],
+  ['/عن-سين', 'عن سين'],
 ] as const;
 
 const phone = () => `05${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`;
@@ -55,6 +58,17 @@ test('for crawlers: llms.txt and robots.txt are plain text, and a missing file i
     expect(res.status(), missing).toBe(404);
     expect(await res.text(), missing).not.toContain('id="root"');
   }
+});
+
+test('«الأسعار» states the price as text and «عن سين» the company, with no JavaScript, and both are in the sitemap', async ({ request }) => {
+  const pricing = await (await request.get(encodeURI('/الأسعار'))).text();
+  expect(pricing).toContain('999 ريال بالسنة');
+  expect(pricing).toContain('"@type":"Offer"');
+  const about = await (await request.get(encodeURI('/عن-سين'))).text();
+  expect(about).toContain('شركة سين تكنولوجي');
+  expect(about).toContain('"legalName":"شركة سين تكنولوجي"');
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  for (const path of ['/الأسعار', '/عن-سين']) expect(sitemap, path).toContain(`<loc>https://www.seentech.io${path}</loc>`);
 });
 
 test('a landing page: «ابدأ الآن» opens the sign-up screen, and the article box leads back to it', async ({ page }) => {

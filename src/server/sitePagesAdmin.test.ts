@@ -111,10 +111,10 @@ describe("applyFields: the fields go into the page, and the build's checks decid
 });
 
 describe('the routes', () => {
-  test('the list is the seven pages, no more', async () => {
+  test("the list is the site's pages, no more", async () => {
     const res = reply();
     await listSitePages({}, res);
-    expect(res.body.pages.map((p: { key: string }) => p.key)).toEqual(['home', 'mens', 'zatca', 'riyadh', 'jeddah', 'womens', 'curtains']);
+    expect(res.body.pages.map((p: { key: string }) => p.key)).toEqual(['home', 'mens', 'zatca', 'riyadh', 'jeddah', 'womens', 'curtains', 'pricing', 'about']);
     expect(res.body.writesAllowed).toBe(true);
   });
 
