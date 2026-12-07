@@ -39,7 +39,7 @@ for (const [width, height] of SIZES) {
         tag('1-header', f.firstElementChild),
         tag('2-fields', label?.closest('.grid')),
         tag('3-customer', f.querySelector('[data-order-customer]')),
-        tag('4-item', f.querySelector('.bg-surface-muted.rounded-2xl')),
+        tag('4-item', f.querySelector('.bg-surface-muted.rounded-2xl:not([data-order-customer])')), // the customer's card has the same two classes
         tag('6-money', f.querySelector('.bg-brand.text-white.rounded-2xl')),
         tag('7-notes-images', f.querySelector('#order-notes')?.closest('.space-y-5')),
         tag('8-actions', save?.parentElement?.parentElement),
