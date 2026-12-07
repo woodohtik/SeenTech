@@ -43,14 +43,17 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   const form = await chooseOrderCustomer(page, CUSTOMER.name);
   await expect(form.getByRole('group', { name: 'العميل' })).toContainText(CUSTOMER.name);
   await expect(form.getByText(`تم تعبئة تفضيلات ${CUSTOMER.name}`)).toBeVisible();
-  await expect(form.getByText(/^المقاسات مكتملة · /), 'the piece says its measurements are in, and counts its preferences').toBeVisible();
-  // The piece's own page: its options on the thobe, the whole list one press away. Nothing changed: «إلغاء» goes straight back.
+  await expect(form.getByText(/^مكتملة · /), 'the piece says its measurements are in, and counts its preferences').toBeVisible();
+  // The piece's own page: its options on the thobe, the whole list one press away -- in a window, the page
+  // never growing (seen-quick-start-and-no-scroll-order-task.md, phase 4). Nothing changed: «إلغاء» goes straight back.
   await form.getByRole('button', { name: 'المقاسات والتفضيلات' }).click();
   const piece = page.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 1' });
   await expect(form).toBeHidden();
   await piece.getByRole('button', { name: 'عرض كل الخيارات' }).first().click();
-  await expect(piece.locator('button[aria-pressed="true"]').filter({ hasText: 'قاسي' }).first()).toBeVisible();
-  await expect(piece.locator('button[aria-pressed="true"]').filter({ hasText: 'سعودي' }).first()).toBeVisible();
+  const allOptions = page.getByRole('dialog', { name: 'تفضيلات هذي القطعة' });
+  await expect(allOptions.locator('button[aria-pressed="true"]').filter({ hasText: 'قاسي' }).first()).toBeVisible();
+  await expect(allOptions.locator('button[aria-pressed="true"]').filter({ hasText: 'سعودي' }).first()).toBeVisible();
+  await allOptions.getByRole('button', { name: 'تم', exact: true }).click();
   await piece.getByRole('button', { name: 'إلغاء', exact: true }).click();
   await expect(form).toBeVisible();
 

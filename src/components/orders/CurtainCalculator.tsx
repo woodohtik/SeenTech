@@ -55,7 +55,7 @@ export function CurtainCalculator({ index, value, hems, fabricWidthCm, onChange,
   const id = (k: string) => `curtain-${index}-${k}`;
 
   return (
-    <div className="main-720:col-span-4 mt-2 p-4 rounded-2xl border border-brand/20 bg-brand/5 space-y-4" data-testid="curtain-calculator">
+    <div className="p-4 rounded-2xl border border-brand/20 bg-brand/5 space-y-4" data-testid="curtain-calculator">
       <h5 className="font-black text-content flex items-center gap-2"><Calculator size={16} className="text-brand" aria-hidden="true" />{t('orders.curtain.title')}</h5>
       <div className="grid grid-cols-2 main-720:grid-cols-4 gap-3">
         <div className="space-y-1">

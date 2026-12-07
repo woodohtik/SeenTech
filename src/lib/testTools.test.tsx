@@ -46,7 +46,7 @@ describe('the test-data tools', () => {
       expect(i, `${file}: ${near}`).toBeGreaterThan(-1);
       return src.slice(Math.max(0, i - 700), i + 200).includes('data-test-tool');
     };
-    expect(marked('src/components/TailoringOrderForm.tsx', 'id="order-is-test"')).toBe(true);
+    expect(marked('src/components/orders/form/OrderExtras.tsx', 'id="order-is-test"')).toBe(true);
     expect(marked('src/components/customers/CustomerForm.tsx', 'id="isTest"')).toBe(true);
     expect(marked('src/components/orders/form/QuickAddCustomerModal.tsx', 'id="quick-customer-test"')).toBe(true);
     expect(marked('src/components/DashboardOwner.tsx', "t('dashboard.delete_test_data')}\n            </button>")).toBe(true);

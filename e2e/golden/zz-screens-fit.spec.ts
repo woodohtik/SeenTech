@@ -51,6 +51,19 @@ for (const [width, height] of SIZES) {
       await page.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click();
       await measure(page, `5-piece-${size}`);
     });
+    // Under 900px the piece's page is a tab each (phase 4): the thobe, then the extras.
+    await step('a piece: the thobe', async () => {
+      const tab = page.locator('[data-measure-tabs] [data-tab="figure"]');
+      if (!(await tab.count())) return;
+      await tab.click();
+      await measure(page, `6-piece-prefs-${size}`);
+    });
+    await step('a piece: the extras', async () => {
+      const tab = page.locator('[data-measure-tabs] [data-tab="extras"]');
+      if (!(await tab.count())) return;
+      await tab.click();
+      await measure(page, `7-piece-extras-${size}`);
+    });
     writeFileSync(path.join(OUT, `measures-${size}.json`), JSON.stringify(measures, null, 2));
     console.log(`[fit] ${JSON.stringify(measures)}`);
   });

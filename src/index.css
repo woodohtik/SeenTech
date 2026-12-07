@@ -954,3 +954,38 @@ html.seen-vat-off [data-vat-only] {
 html:not(.seen-vat-off) [data-vat-off-only] {
   display: none !important;
 }
+
+/* ============================================================
+   صف القطعة في «طلب جديد» (seen-quick-start-and-no-scroll-order-task.md، المرحلة 3)
+   القياس على عرض قائمة القطع نفسها (container query)، مو عرض الشاشة:
+   سطر واحد من 760px، سطرين تحته، وثلاثة تحت 420px (الجوال).
+   ============================================================ */
+.order-rows { container-type: inline-size; }
+.order-row {
+  display: grid; align-items: start; gap: 0.375rem;
+  grid-template-columns: 1.5rem 6rem 1.625rem minmax(0, 1fr) 1.75rem 2.75rem;
+  grid-template-areas:
+    "n type fab   fab   fab fab"
+    "n qty  qty   price price del"
+    "n meas meas  meas  tot tot";
+}
+/* The button's arrow goes where its name would not fit beside it. */
+.order-row .order-row-next { display: none; }
+@container (min-width: 420px) {
+  .order-row {
+    gap: 0.5rem;
+    grid-template-columns: 1.5rem 8rem minmax(4.5rem, 0.7fr) minmax(0, 1.3fr) minmax(4.5rem, auto) 2.75rem;
+    grid-template-areas: "n type fab   fab  tot  del" "n qty  price meas meas meas";
+  }
+  .order-row .order-row-next { display: block; }
+}
+@container (min-width: 760px) {
+  .order-row {
+    grid-template-columns: 1.5rem minmax(4.5rem, 0.6fr) minmax(6.5rem, 1fr) 7.5rem 5rem minmax(10.5rem, 1.9fr) minmax(4.5rem, auto) 2.75rem;
+    grid-template-areas: "n type fab qty price meas tot del";
+  }
+  .order-row .order-row-next { display: none; }
+}
+@container (min-width: 900px) {
+  .order-row .order-row-next { display: block; }
+}

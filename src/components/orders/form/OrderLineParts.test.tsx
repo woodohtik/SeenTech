@@ -52,7 +52,7 @@ describe('a piece\'s «المقاسات والتفضيلات» button', () => {
     const button = screen.getByRole('button', { name: /orders\.line_measure\.button/ });
     expect(button.id).toBe('order-item-1-measure');
     expect(button.getAttribute('aria-describedby')).toBe('order-item-1-measure-state');
-    expect(document.getElementById('order-item-1-measure-state')!.textContent).toBe('orders.line_measure.complete_prefs:3');
+    expect(document.getElementById('order-item-1-measure-state')!.textContent).toBe('orders.line_measure.short_complete_prefs:3');
     fireEvent.click(button);
     expect(onOpen).toHaveBeenCalled();
   });

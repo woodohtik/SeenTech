@@ -57,9 +57,13 @@ test('womens_tailoring: the urgent fee follows «مستعجل»', async ({ page 
   const form = await chooseOrderCustomer(page, shop.customer.name); // the customer first (seen-order-flow-customer-first-task.md)
   await expect(form).toBeVisible({ timeout: 15_000 });
   await expect(form.getByTestId('order-service-line')).toHaveCount(0);
-  await form.getByRole('checkbox', { name: 'مستعجل' }).click();
+  // The occasion and «مستعجل» are behind «المناسبة» where the top strip has no room for them
+  // (seen-quick-start-and-no-scroll-order-task.md, phase 3).
+  await form.getByRole('button', { name: 'المناسبة' }).click();
+  const occasion = page.getByRole('dialog', { name: 'المناسبة' });
+  await occasion.getByRole('checkbox', { name: 'مستعجل' }).click();
   await expect(form.getByTestId('order-service-line')).toHaveCount(1);
   await expect(form.getByTestId('order-service-line')).toContainText('رسوم استعجال');
-  await form.getByRole('checkbox', { name: 'مستعجل' }).click();
+  await occasion.getByRole('checkbox', { name: 'مستعجل' }).click();
   await expect(form.getByTestId('order-service-line')).toHaveCount(0);
 });

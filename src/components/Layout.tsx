@@ -28,7 +28,7 @@ const OfflineStatusIndicator = React.lazy(() => import('./OfflineStatusIndicator
 import UpdateAvailableBanner from './UpdateAvailableBanner';
 import { supabase } from '../lib/supabase/client';
 import { readTenantRow, setTestTools, setVatOff } from '../lib/tenantRow';
-import { cn } from '../lib/utils'; import { isFitPage, isFormPage } from '../lib/formPages'; import { QuickStartLink } from './start/QuickStartLink';
+import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isOrderFocusPage } from '../lib/formPages'; import { QuickStartLink } from './start/QuickStartLink';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLocation } from 'react-router-dom';
@@ -106,7 +106,9 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
     // The person's choice is kept per shop and employee, once both are known.
     owner: tenantId && currentStaff?.id ? `${tenantId}_${currentStaff.id}` : null,
   });
-  const isCollapsed = shell.sidebar === 'collapsed';
+  // The new order folds the sidebar while it is open; the saved choice is not touched (isOrderFocusPage).
+  const orderFocus = isOrderFocusPage(location.pathname);
+  const isCollapsed = shell.sidebar === 'collapsed' || orderFocus;
   const setIsCollapsed = (collapsed: boolean) => setSidebar(collapsed ? 'collapsed' : 'open');
   const mainRef = useMeasuredSteps<HTMLElement>();
 
@@ -308,7 +310,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           aria-controls="tour-sidebar"
           data-touch-ok
           className={cn(
-            "hidden lg:flex absolute top-10 bg-surface border border-border rounded-full p-1 shadow-sm hover:bg-surface-muted transition-colors z-20",
+            orderFocus ? "hidden" : "hidden lg:flex", "absolute top-10 bg-surface border border-border rounded-full p-1 shadow-sm hover:bg-surface-muted transition-colors z-20",
             // A 24px circle to look at, 44px to press.
             "after:absolute after:-inset-2.5",
             isRtl ? "-left-3" : "-right-3"
@@ -573,11 +575,11 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           "flex-1 flex flex-col overflow-x-hidden", isFitPage(location.pathname) && "min-h-0 overflow-y-hidden",
           layoutMode === 'sidebar' ? "mt-20 lg:mt-0" : "" // Add margin for fixed mobile header only in sidebar mode
         )}>
-        {!isActingAsSaaS && !impersonationTenantId && currentStaff?.has_seen_onboarding && (
+        {!orderFocus && !isActingAsSaaS && !impersonationTenantId && currentStaff?.has_seen_onboarding && (
           <SetupChecklistBar tenantId={tenantId} hasPermission={tourHasPermission} />
         )}
         {/* P5 (PLATFORM-02): warn before the subscription ends and during the grace days. */}
-        {!isActingAsSaaS && !impersonationTenantId && canViewBilling && (
+        {!orderFocus && !isActingAsSaaS && !impersonationTenantId && canViewBilling && (
           <SubscriptionExpiryBanner tenantId={tenantId} />
         )}
 
@@ -586,7 +588,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           tabIndex={-1}
           id="tour-dashboard-container"
           data-tour="dashboard-container"
-          className={cn("flex-1 overflow-x-clip flex flex-col outline-none focus-visible:shadow-none p-4 main-640:px-8 main-640:pt-8 ", isFitPage(location.pathname) ? 'min-h-0 pb-[calc(1rem+env(safe-area-inset-bottom))]' : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]', isFormPage(location.pathname) ? 'pb-0' : isFitPage(location.pathname) ? '' : location.pathname.startsWith('/sales') ? 'lg:pb-8' : 'lg:pb-24')}
+          className={cn("flex-1 overflow-x-clip flex flex-col outline-none focus-visible:shadow-none p-4 main-640:px-8 main-640:pt-8 ", isFitPage(location.pathname) && 'min-h-0', isFormPage(location.pathname) ? 'pb-0' : isFitPage(location.pathname) ? 'pb-[calc(1rem+env(safe-area-inset-bottom))]' : cn('pb-[calc(5.5rem+env(safe-area-inset-bottom))]', location.pathname.startsWith('/sales') ? 'lg:pb-8' : 'lg:pb-24'), orderFocus && 'max-[899px]:pt-2 [@media(max-height:680px)]:main-640:pt-4')}
         >
           {layoutMode === 'grid' && location.pathname === '/' ? (
             <div className="max-w-7xl mx-auto space-y-12 py-8 flex-1">

@@ -24,7 +24,7 @@ function DynamicOrderItemFields({
   if (shown.length === 0) return null;
 
   return (
-    <div className="main-720:col-span-4 mt-4 pt-4 border-t border-border grid grid-cols-1 main-720:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 main-720:grid-cols-3 gap-4" data-order-item-fields>
       {shown.map((f) => {
         const path = `items.${index}.attributes.${f.field_key}`;
         const value = watch(path);

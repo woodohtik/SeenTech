@@ -287,12 +287,11 @@ async function underAssistant() {
 }
 
 /**
- * The new-order page (seen-order-page-no-scroll-task.md), by the content's width
- * (the main-* steps on <html>): the customer a card and each piece with its
- * «المقاسات والتفضيلات» (seen-order-flow-customer-first-task.md -- the measurements and
- * the tailoring groups are on the piece's own page now); from 1280 the money a column at
- * the side that stays in view; the button bar on screen at the top of the page and half
- * way down.
+ * The new-order page (seen-quick-start-and-no-scroll-order-task.md, phase 3; before it
+ * seen-order-page-no-scroll-task.md): a page and not a window; the customer a line and each
+ * piece with its «المقاسات والتفضيلات» (seen-order-flow-customer-first-task.md); the page the
+ * window's height with only the list of pieces scrolling; the money whole on screen; the
+ * button bar on the screen's bottom edge; and no field left under it by Tab.
  */
 async function orderPage() {
   const out: Array<{ level: 'fail' | 'warn'; check: string; detail: string }> = [];
@@ -301,7 +300,7 @@ async function orderPage() {
   if (!form) return [{ level: 'fail' as const, check: 'order-page', detail: 'no form' }];
   // A page, not a window (seen-order-page-look-saudi-names-task.md): the app's page header, no × and no dialog.
   const title = form.querySelector('h2')?.textContent?.trim();
-  if (title !== 'إنشاء طلب جديد') out.push({ level: 'fail', check: 'order-page-frame', detail: `h2 «${title ?? ''}»` });
+  if (title !== 'طلب جديد') out.push({ level: 'fail', check: 'order-page-frame', detail: `h2 «${title ?? ''}»` });
   if (document.querySelector('[role=dialog]') || form.querySelector('button[aria-label="إغلاق"]')) out.push({ level: 'fail', check: 'order-page-frame', detail: 'a window or its × is shown' });
   // seen-order-flow-customer-first-task.md, phase 3: the customer is a card, each piece has its
   // «المقاسات والتفضيلات», and neither the measurements nor the options are spread on the order.
@@ -311,62 +310,52 @@ async function orderPage() {
   if (pages === 0 || pages !== pieces) out.push({ level: 'fail', check: 'order-piece-page', detail: `${pages} «المقاسات والتفضيلات» for ${pieces} pieces` });
   if (form.querySelector('[data-order-measurements], [role=group][aria-labelledby^="style-group-"]')) out.push({ level: 'fail', check: 'order-piece-page', detail: 'the measurements or the options are still on the order' });
 
-  // What scrolls: from lg up, Layout's content box, not the document.
-  let doc = document.scrollingElement as HTMLElement;
-  for (let p = form.parentElement; p; p = p.parentElement) {
-    if (/(auto|scroll)/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight) { doc = p; break; }
-  }
+  // seen-quick-start-and-no-scroll-order-task.md, phase 3: the page is the window's height and
+  // never scrolls -- only the list of pieces does. The money is whole on screen (beside the
+  // pieces from 900px, in its own tab under that), and the bar is on the screen's bottom edge.
+  const de = document.documentElement;
+  if (de.scrollHeight > window.innerHeight + 1) out.push({ level: 'fail', check: 'order-page-fit', detail: `the page is ${de.scrollHeight} of ${window.innerHeight}` });
   const bar = form.querySelector('[data-order-actions]') as HTMLElement | null;
   const save = [...(bar?.querySelectorAll('button[type=submit]') ?? [])][0] as HTMLElement | undefined;
+  const side = form.querySelector('[data-order-side]') as HTMLElement | null;
   const money = form.querySelector('[data-order-money]') as HTMLElement | null;
-  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  for (const at of ['top', 'middle'] as const) {
-    doc.scrollTop = at === 'top' ? 0 : Math.round((doc.scrollHeight - doc.clientHeight) / 2);
-    await frames();
-    if (!save) { out.push({ level: 'fail', check: 'order-actions', detail: 'no save button in the bar' }); break; }
+  const rows = form.querySelector('[data-order-rows]') as HTMLElement | null;
+  if (!save) out.push({ level: 'fail', check: 'order-actions', detail: 'no save button in the bar' });
+  else {
     const r = save.getBoundingClientRect();
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (r.top < 0 || r.bottom > window.innerHeight + 0.5 || !hit || !save.contains(hit)) {
-      out.push({ level: 'fail', check: 'order-actions', detail: `${at}: the save button at ${Math.round(r.top)}-${Math.round(r.bottom)} of ${window.innerHeight}` });
-    }
-    if (at === 'middle' && money) {
-      const side = steps.includes('1280');
-      const m = money.getBoundingClientRect();
-      const sticky = getComputedStyle(money).position === 'sticky';
-      if (side && (!sticky || m.top < 0 || m.top > 40)) out.push({ level: 'fail', check: 'order-money-side', detail: `sticky ${sticky}, top ${Math.round(m.top)}` });
-      if (!side && sticky) out.push({ level: 'fail', check: 'order-money-side', detail: 'sticky below 1280' });
+      out.push({ level: 'fail', check: 'order-actions', detail: `the save button at ${Math.round(r.top)}-${Math.round(r.bottom)} of ${window.innerHeight}` });
     }
   }
-  // At the form's end the save bar sits on the screen's bottom edge (no gap under it).
   if (bar) {
-    doc.scrollTop = doc.scrollHeight;
-    await frames();
     const gap = window.innerHeight - bar.getBoundingClientRect().bottom;
-    if (Math.abs(gap) > 1) out.push({ level: 'fail', check: 'order-save-bar', detail: `${Math.round(gap)}px under the bar at the end` });
+    if (Math.abs(gap) > 1) out.push({ level: 'fail', check: 'order-save-bar', detail: `${Math.round(gap)}px under the bar` });
   }
-  // Keyboard: a field reached with Tab is not left under the button bar.
-  // (The side column stays put while the page scrolls: its bottom may sit under
-  // the bar on a short screen until the form's end -- a warning, not a failure.)
+  if (!rows || !/(auto|scroll)/.test(getComputedStyle(rows).overflowY)) out.push({ level: 'fail', check: 'order-page-fit', detail: 'the list of pieces is not what scrolls' });
+  // The money column, where it shows (beside the pieces from 900px): whole, above the bar, with no scroll of its own.
+  if (side && side.clientHeight > 0) {
+    if (side.scrollHeight > side.clientHeight + 1) out.push({ level: 'fail', check: 'order-money-side', detail: `the column is ${side.scrollHeight} of ${side.clientHeight}` });
+    const m = money?.getBoundingClientRect();
+    const top = bar?.getBoundingClientRect().top ?? window.innerHeight;
+    if (!m || m.height === 0 || m.top < 0 || m.bottom > top + 1) out.push({ level: 'fail', check: 'order-money-side', detail: `the money at ${m ? `${Math.round(m.top)}-${Math.round(m.bottom)}` : 'nowhere'}, the bar at ${Math.round(top)}` });
+  } else if (window.innerWidth >= 900) {
+    out.push({ level: 'fail', check: 'order-money-side', detail: 'no money column beside the pieces' });
+  }
+  // Keyboard: a field reached with Tab is not left under the button bar (the list brings its own into view).
   if (bar) {
-    doc.scrollTop = 0;
-    await frames();
     const fields = [...form.querySelectorAll('button, input, textarea, select')]
       // Only what Tab reaches: not the image inputs behind «تصوير» (tabindex -1).
       .filter((e) => !(e as HTMLButtonElement).disabled && (e as HTMLElement).offsetParent && !bar.contains(e) && (e as HTMLElement).tabIndex >= 0 && !e.closest('[aria-hidden="true"]')) as HTMLElement[];
-    const under: string[] = [], underSide: string[] = [];
+    const under: string[] = [];
     for (const e of fields) {
       e.focus();
       const r = e.getBoundingClientRect(), b = bar.getBoundingClientRect();
-      if (r.bottom > b.top + 2) {
-        (money?.contains(e) && getComputedStyle(money).position === 'sticky' ? underSide : under)
-          .push(`${(e.getAttribute('aria-label') || e.textContent || (e as HTMLInputElement).placeholder || e.tagName).trim().slice(0, 20)} ${Math.round(r.top)}-${Math.round(r.bottom)}/bar ${Math.round(b.top)}/${window.innerHeight} scroll ${Math.round(doc.scrollTop)}`);
-      }
+      if (r.bottom > b.top + 2) under.push(`${(e.getAttribute('aria-label') || e.textContent || (e as HTMLInputElement).placeholder || e.tagName).trim().slice(0, 20)} ${Math.round(r.top)}-${Math.round(r.bottom)}/bar ${Math.round(b.top)}/${window.innerHeight}`);
     }
     (document.activeElement as HTMLElement | null)?.blur();
     if (under.length) out.push({ level: 'fail', check: 'order-focus-under-bar', detail: `${under.length} of ${fields.length}: ${under.slice(0, 4).join(' | ')}` });
-    if (underSide.length) out.push({ level: 'warn', check: 'order-side-under-bar', detail: `${underSide.length}: ${underSide.slice(0, 4).join(' | ')}` });
   }
-  doc.scrollTop = 0;
   return out;
 }
 

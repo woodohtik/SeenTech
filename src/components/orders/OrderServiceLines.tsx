@@ -60,7 +60,10 @@ export function AddServiceButton({ services, onAdd }: { services: ShopService[];
   );
 }
 
-/** A service line in the order's lines: its name, how many, its price, remove. */
+/**
+ * A service line in the order's lines: its name, how many, its price, remove.
+ * The same short row as a piece (form/OrderPieceRow), without fabric or measurements.
+ */
 export function ServiceLineRow({ index, name, quantity, register, onQuantity, onRemove, canRemove, lineTotal }: {
   index: number;
   name: string;
@@ -72,32 +75,35 @@ export function ServiceLineRow({ index, name, quantity, register, onQuantity, on
   lineTotal: number;
 }) {
   const { t } = useTranslation();
+  const field = 'h-12 w-full min-w-0 rounded-xl border border-border bg-surface px-2.5 text-center text-sm font-bold text-content tabular-nums outline-none focus:border-brand focus:ring-2 focus:ring-brand/20';
   return (
-    <div className="flex flex-wrap items-end gap-4 bg-surface-muted p-4 main-640:p-5 rounded-2xl border border-transparent" data-testid="order-service-line">
-      <div className="flex-1 min-w-[10rem] flex items-center gap-2 min-h-12">
+    <div className="order-row rounded-2xl bg-surface-muted p-2" data-testid="order-service-line" data-order-row={index}>
+      <span aria-hidden="true" className="[grid-area:n] mt-3 grid size-6 place-items-center rounded-lg border border-border bg-surface text-sm font-bold text-content">{index + 1}</span>
+      <div className="[grid-area:type] flex h-12 min-w-0 items-center gap-2">
         <Wrench size={16} className="text-brand shrink-0" aria-hidden="true" />
-        <span className="font-black text-content">{name}</span>
+        <span className="min-w-0 truncate font-black text-content">{name}</span>
+      </div>
+      <div className="[grid-area:fab] flex h-12 min-w-0 items-center">
         <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-brand/10 text-brand">{t('inventory.service_badge')}</span>
       </div>
-      <div className="space-y-1">
-        <label htmlFor={`order-item-${index}-svc-qty`} className="block text-sm font-bold text-content">{t('orders.edit_quantity')}</label>
+      <div className="[grid-area:qty] min-w-0">
+        <label htmlFor={`order-item-${index}-svc-qty`} className="sr-only">{t('orders.edit_quantity')}</label>
         <input id={`order-item-${index}-svc-qty`} type="number" inputMode="numeric" min={1} dir="ltr" value={quantity}
-          onChange={(e) => onQuantity(Number(e.target.value))}
-          className="w-20 h-12 px-2 rounded-xl border border-border bg-surface text-center font-bold text-content tabular-nums" />
+          onChange={(e) => onQuantity(Number(e.target.value))} className={field} />
       </div>
-      <div className="space-y-1">
-        <label htmlFor={`order-item-${index}-svc-price`} className="block text-sm font-bold text-content">{t('orders.piece_price')}</label>
+      <div className="[grid-area:price] min-w-0">
+        <label htmlFor={`order-item-${index}-svc-price`} className="sr-only">{t('orders.piece_price')}</label>
         <input id={`order-item-${index}-svc-price`} type="number" inputMode="decimal" min={0} step="0.01" dir="ltr"
-          {...register(`items.${index}.price`)}
-          className="w-28 h-12 px-2 rounded-xl border border-border bg-surface text-center font-bold text-content tabular-nums" />
+          {...register(`items.${index}.price`)} className={field} />
       </div>
-      <div className="min-h-12 flex items-center font-black text-content"><PriceDisplay amount={lineTotal} /></div>
-      {canRemove && (
+      <span className="[grid-area:meas]" />
+      <p className="[grid-area:tot] m-0 flex h-12 items-center justify-end whitespace-nowrap text-sm font-black text-content"><PriceDisplay amount={lineTotal} /></p>
+      {canRemove ? (
         <button type="button" onClick={onRemove} aria-label={t('common.delete')}
-          className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl text-danger hover:bg-danger/10">
-          <Trash2 size={16} aria-hidden="true" />
+          className="[grid-area:del] grid size-11 place-items-center self-start rounded-xl text-content-muted hover:bg-danger/10 hover:text-danger">
+          <Trash2 size={18} aria-hidden="true" />
         </button>
-      )}
+      ) : <span className="[grid-area:del]" />}
     </div>
   );
 }
