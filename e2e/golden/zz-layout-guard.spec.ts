@@ -61,7 +61,14 @@ const CUSTOMER_PAGE: Screen = {
 // the customer page; and the customer page after a choice (the cards beside the thobe, or the line under it).
 const ORDER_PART: Screen = {
   name: 'orders-new-neck', url: ORDER_URL,
-  open: async (p) => { await p.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click(); await p.locator('[data-zone="neck"]').first().dispatchEvent('click'); },
+  open: async (p) => {
+    await p.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click();
+    await p.locator('[data-order-line-page]').waitFor();
+    // Under 900px the thobe is its own tab, drawn once it is opened (seen-quick-start-and-no-scroll-order-task.md, phase 4).
+    const thobe = p.locator('[data-measure-tabs] [data-tab="figure"]');
+    if (await thobe.count()) await thobe.click();
+    await p.locator('[data-zone="neck"]').first().dispatchEvent('click');
+  },
 };
 const CUSTOMER_PART: Screen = {
   name: 'customers-new-neck', url: '/customers/new',
