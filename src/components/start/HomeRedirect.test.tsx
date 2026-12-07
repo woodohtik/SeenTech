@@ -63,8 +63,13 @@ describe('the first page, by who signed in', () => {
 
   it('"/" is the only address that sends there: a link to a named page opens itself', () => {
     const app = readFileSync('src/App.tsx', 'utf8');
-    expect(app.match(/<HomeRedirect /g)).toHaveLength(2);
+    // The shell's two "/" routes, and the app's outer "/" route that used to send everyone to
+    // /dashboard before either was reached (CI run 47837077734: the owner never opened on the screen).
+    expect(app.match(/<HomeRedirect /g)).toHaveLength(3);
     expect(app.match(/<Route path="\/" element=\{[^\n]*<HomeRedirect /g)).toHaveLength(2);
+    expect(app).toContain('<HomeRedirect role={effectiveRole}><Navigate to="/dashboard" replace /></HomeRedirect>');
+    // Nobody is sent to «الرئيسية» from "/" without going through the rule.
+    expect(app.match(/^\s*<Navigate to="\/dashboard" \/>\s*$/gm)).toBeNull();
     expect(app.match(/<Route path="\/start" element=/g)).toHaveLength(2);
   });
 });
