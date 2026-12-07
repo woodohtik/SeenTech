@@ -6,13 +6,15 @@ import { loadArticles } from './blog/frontmatter';
 import { renderSitePages } from './site/buildPages';
 import { buildLlmsTxt } from './site/llmsTxt';
 import { loadSitePages } from './site/pageContent';
+import { renderNotFoundPage } from './site/templates/notFoundPage';
 
 /**
  * Builds the site's static pages after the blog (seen-seo-home-landing-pages-
  * task.md, phase 2): dist/<address>/index.html for each of the six pages and
  * its share image (dist/site-og/<key>.png, the blog's generator), and the
  * home page's share image. And dist/llms.txt (seen-aeo-ai-search-task.md):
- * the pages and the published articles, for AI assistants.
+ * the pages and the published articles, for AI assistants. And dist/404.html
+ * (seen-seo-geo-final-gaps-task.md): the page of an address the site does not have.
  */
 export async function buildSitePages(pagesDir: string, blogDir: string, outDir: string): Promise<void> {
   const now = new Date();
@@ -28,7 +30,8 @@ export async function buildSitePages(pagesDir: string, blogDir: string, outDir: 
   // The home page itself is written into index.html by the Vite step (scripts/site/viteHomePlugin.ts).
   writeFileSync(path.join(ogDir, 'home.png'), await renderOgImagePng(home.page.h1));
   writeFileSync(path.join(outDir, 'llms.txt'), buildLlmsTxt(loadSitePages(pagesDir, blogDir), loadArticles(blogDir, now)));
-  console.log(`[site-pages] built ${pages.length} pages and llms.txt`);
+  writeFileSync(path.join(outDir, '404.html'), renderNotFoundPage());
+  console.log(`[site-pages] built ${pages.length} pages, llms.txt and 404.html`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
