@@ -43,7 +43,7 @@ const EMPTY_FORM: ArticleFormState = {
 // Reused everywhere this screen renders a plain text input/select/textarea --
 // this app's Tailwind reset otherwise leaves them borderless/invisible.
 // Copied verbatim from src/components/forms/CustomerForm.tsx's own pattern.
-const FIELD_CLASS = 'mt-1 block w-full rounded-md border-border shadow-sm focus:border-info focus:ring-info main-640:text-sm';
+export const FIELD_CLASS = 'mt-1 block w-full rounded-md border-border shadow-sm focus:border-info focus:ring-info main-640:text-sm';
 
 /** `status === 'published' ? 'منشورة' : 'مجدولة لـ <formatted publishDate>'`. */
 function statusLabel(article: ArticleListItem): string {
@@ -77,7 +77,7 @@ function isoToLocalInputValue(iso: string | undefined | null): string {
  * shape every `src/server/blogAdmin.ts` handler uses for 400/404/409/502),
  * falling back to `fallback` when the body isn't JSON or has no `error`.
  */
-async function extractErrorMessage(res: Response, fallback: string): Promise<string> {
+export async function extractErrorMessage(res: Response, fallback: string): Promise<string> {
   try {
     const data = await res.json();
     return typeof data?.error === 'string' && data.error ? data.error : fallback;
@@ -91,7 +91,7 @@ async function extractErrorMessage(res: Response, fallback: string): Promise<str
  * token, or `authenticate` (src/server/middleware/authMiddleware.ts) 401s it
  * in real use -- same pattern as SaaSTeamManagement.tsx's own fetch calls.
  */
-async function getAuthHeader(): Promise<Record<string, string>> {
+export async function getAuthHeader(): Promise<Record<string, string>> {
   const { data: { session } } = await supabase.auth.getSession();
   return { Authorization: `Bearer ${session?.access_token || ''}` };
 }

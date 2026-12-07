@@ -63,6 +63,11 @@ jobs:
       - name: Build (main app)
         run: npm run build
 
+      # "/" and the six site pages: one H1, canonical and structured data in the
+      # raw HTML, before any JavaScript (seen-seo-home-landing-pages-task.md phase 5).
+      - name: The site pages' text is in the raw HTML
+        run: npx tsx scripts/verify-blog-ssr.ts
+
       # Startup JS <= 250KB gzip, no vendor-firebase at startup, core language
       # file <= 40KB (seen-performance-first-open-login-task.md Phase 2.5).
       - name: Startup JS budget

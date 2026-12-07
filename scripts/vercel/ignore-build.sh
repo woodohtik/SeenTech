@@ -8,7 +8,8 @@
 #      No previous deployment, or not in the (shallow) clone after a deepen: build.
 #   3. Every changed file outside the site (docs, tests, release notes, CI,
 #      the knowledge graph, root *.md, playwright configs): skip.
-#   4. Every changed file a blog post, and HEAD's message has [blog-pending]:
+#   4. Every changed file a blog post or a site page's text (content/pages,
+#      seen-seo-home-landing-pages-task.md), and HEAD's message has [blog-pending]:
 #      skip (the sweep builds them together, once).
 #   5. Anything else: build.
 # It prints only the branch and how many files -- never another variable.
@@ -49,7 +50,7 @@ while IFS= read -r f; do
   [ -z "$f" ] && continue
   total=$((total + 1))
   case "$f" in
-    content/blog/*) blog=$((blog + 1)) ;;
+    content/blog/*|content/pages/*) blog=$((blog + 1)) ;;
     docs/*|e2e/*|supabase/tests/*|scripts/release/*|.github/*|graphify-out/*|playwright*.config.ts) ;;
     */*) site=$((site + 1)) ;;
     *.md) ;;

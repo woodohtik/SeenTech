@@ -12,6 +12,7 @@ import { initPwaUpdates } from './lib/pwaUpdate';
 import { startVersionChecks } from './lib/appVersion';
 import { reportUpdate } from './lib/updateManager';
 import { installActingSessionFetch } from './lib/actingSession';
+import { keepLanding } from './landing/landingGate';
 import './index.css';
 
 initLogger();
@@ -32,7 +33,10 @@ installActingSessionFetch(String(import.meta.env.VITE_SUPABASE_URL || ''));
 // the static splash in index.html is on screen.
 // P3.4 (RELIABILITY-17): render even if the translations failed to load.
 i18nReady.catch((err) => console.error('[i18n] not ready', err)).then(() => {
-  createRoot(document.getElementById('root')!).render(
+  const root = document.getElementById('root')!;
+  // The home page's content, written into #root by the build, stays in the page.
+  keepLanding(root);
+  createRoot(root).render(
     <StrictMode>
       <ErrorBoundary>
         <App />

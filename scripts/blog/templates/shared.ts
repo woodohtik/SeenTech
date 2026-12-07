@@ -162,6 +162,8 @@ header.top{position:sticky;top:0;z-index:20;background:rgba(246,247,248,.94);bac
 .quick{background:var(--tint);border-radius:var(--r);padding:20px 22px;border-inline-start:4px solid var(--ink)}
 .q-label{display:block;font-family:var(--h);font-size:15px;color:var(--ink-2);margin-bottom:4px}
 .quick p{margin:0;font-size:19px}
+.cluster-link{margin:18px 0 0;padding:14px 18px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;font-size:17px}
+.cluster-link a{font-weight:700}
 .tbl{overflow-x:auto;margin:6px 0 18px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff}
 table{width:100%;border-collapse:collapse;font-size:16px;min-width:480px}
 th{background:var(--paper);text-align:start;font-weight:700;padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -210,11 +212,12 @@ footer a{color:#fff}
 // Verbatim from seen-blog-reference/01_المدونة_من_الخارج.html lines 189-193
 // (identical header markup in 02_المقالة_من_الداخل.html lines 190-194,
 // aria-current="page" sits on "المدونة" unconditionally in both).
-export function renderSiteHeader(): string {
+/** `current` marks the blog link as the open page; the site's own pages (scripts/site) pass 'site'. */
+export function renderSiteHeader(current: 'blog' | 'site' = 'blog'): string {
   const siteUrl = getSiteUrl();
   return `<header class="top"><div class="wrap">
   <a class="logo" href="${siteUrl}/" aria-label="سين"><img src="${HEADER_LOGO_DATA_URI}" alt="سين" width="79" height="34"></a>
-  <nav class="nav" aria-label="الرئيسية"><a href="${siteUrl}/">الرئيسية</a><a href="${siteUrl}/blog/" aria-current="page">المدونة</a></nav>
+  <nav class="nav" aria-label="الرئيسية"><a href="${siteUrl}/">الرئيسية</a><a href="${siteUrl}/blog/"${current === 'blog' ? ' aria-current="page"' : ''}>المدونة</a></nav>
   <a class="btn btn-cta btn-sm" href="${blogConfig.ctaUrl}" data-track="cta_header">${blogConfig.ctaLabel}</a>
 </div></header>`;
 }

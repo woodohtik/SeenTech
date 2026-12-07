@@ -85,34 +85,48 @@ describe('the customer page\'s tailoring preferences', () => {
   });
 });
 
-// seen-thobe-tap-style-prefs-task.md, phase 3: a part pressed on the drawing opens the card on it.
-describe('the card on one part of the thobe', () => {
+// seen-thobe-tap-style-prefs-task.md, phase 3 (7 December): the card is the summary; the parts open in a window the page owns.
+describe('the card and the thobe\'s parts', () => {
   const group = (key: string) => screen.queryByRole('group', { name: `measurements.style_group.${key}` });
   const parts = ['neck', 'chest', 'sleeve', 'closure', 'cutting'] as const;
 
-  it('opens on the part pressed: its groups only, its button pressed', () => {
-    card({ part: 'chest', parts: [...parts], onPart: vi.fn() });
-    expect(group('pocketShape')).toBeTruthy();
-    expect(group('collarType')).toBeNull();
-    expect(screen.getByRole('button', { name: 'measurements.style_part.chest' }).getAttribute('aria-pressed')).toBe('true');
+  it('folded: pressing a chosen one opens the window of its part', () => {
+    const onPart = vi.fn();
+    card({ values: { pocketShape: 'flap', cuffType: 'round' }, parts: [...parts], onPart });
+    fireEvent.click(document.querySelector('[data-style-choice="pocketShape"]')!);
+    expect(onPart).toHaveBeenLastCalledWith('chest');
+    fireEvent.click(document.querySelector('[data-style-choice="cuffType"]')!);
+    expect(onPart).toHaveBeenLastCalledWith('sleeve');
   });
 
-  it('the part buttons move between parts, «الكل» shows them all', () => {
+  it('a chosen one in a part the shop does not offer opens nothing', () => {
     const onPart = vi.fn();
-    card({ part: 'chest', parts: [...parts], onPart });
+    card({ values: { cuttingType: 'saudi' }, parts: ['neck'], onPart });
+    fireEvent.click(document.querySelector('[data-style-choice="cuttingType"]')!);
+    expect(onPart).not.toHaveBeenCalled();
+  });
+
+  it('without a page to open the window (the order\'s details), the chosen ones are not buttons', () => {
+    card({ values: { pocketShape: 'flap' } });
+    expect(document.querySelector('[data-style-choice]')).toBeNull();
+  });
+
+  it('open: a button for each part opens its window; the list under them is whole, with no «الكل»', () => {
+    const onPart = vi.fn();
+    card({ parts: [...parts], onPart });
+    fireEvent.click(toggle());
     fireEvent.click(screen.getByRole('button', { name: 'measurements.style_part.neck' }));
     expect(onPart).toHaveBeenLastCalledWith('neck');
-    fireEvent.click(screen.getByRole('button', { name: 'measurements.style_tap.all' }));
-    expect(onPart).toHaveBeenLastCalledWith(null);
+    expect(group('pocketShape') && group('collarType') && group('cuttingType')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'measurements.style_tap.all' })).toBeNull();
   });
 
-  it('Esc leaves the part (the page puts the focus back on its mark) and is not the page\'s Esc', () => {
-    const onClosePart = vi.fn();
-    card({ part: 'neck', parts: [...parts], onPart: vi.fn(), onClosePart });
+  it('the card takes no Esc of its own (the window answers it)', () => {
+    card({ parts: [...parts], onPart: vi.fn() });
+    fireEvent.click(toggle());
     const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
     document.dispatchEvent(e);
-    expect(onClosePart).toHaveBeenCalled();
-    expect(e.defaultPrevented).toBe(true);
+    expect(e.defaultPrevented).toBe(false);
   });
 
   it('a shop with the data view only: the card brings its own small thobe', () => {

@@ -42,17 +42,31 @@ test('the customer page: add with preferences, an order filled with them, cleare
   const prefs = form.getByRole('button', { name: /^تفضيلات التفصيل/ });
   await expect(prefs).toHaveAttribute('aria-expanded', 'false');
   await expect(form.getByText('ما فيه تفضيلات مختارة')).toBeVisible();
-  // seen-thobe-tap-style-prefs-task.md, phase 3: pressing the thobe's neck on the
-  // measurement drawing opens the card on the neck's options only.
+  // seen-thobe-tap-style-prefs-task.md, phase 3 (7 December): pressing the thobe's neck on the
+  // measurement drawing opens a window with the neck's options only; the side card stays the summary.
   await form.locator('[data-zone="neck"]').first().dispatchEvent('click');
-  await expect(prefs).toHaveAttribute('aria-expanded', 'true');
-  await expect(form.getByRole('group', { name: 'نوع الرقبة' })).toBeVisible();
-  await expect(form.getByRole('group', { name: 'نوع التفصيل' })).toHaveCount(0);
-  await form.getByRole('button', { name: 'قلاب', exact: true }).click();
-  // The drawing follows the choice.
+  const neck = page.getByRole('dialog', { name: 'تفضيلات الرقبة' });
+  await expect(neck).toBeVisible();
+  await expect(neck.getByRole('group', { name: 'نوع الرقبة' })).toBeVisible();
+  await expect(neck.getByRole('group', { name: 'نوع التفصيل' })).toHaveCount(0);
+  await neck.getByRole('button', { name: 'قلاب', exact: true }).click();
+  // The window stays open, and the drawing follows the choice (the page's thobe and the close-up).
   await expect(form.locator('[data-collar="classic"]').first()).toBeAttached();
-  await form.getByRole('button', { name: 'الكل', exact: true }).click();
-  await form.getByRole('button', { name: 'سعودي', exact: true }).click();
+  await expect(neck.locator('[data-style-preview] [data-collar="classic"]')).toBeAttached();
+  await neck.getByRole('button', { name: 'تم', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(prefs).toHaveAttribute('aria-expanded', 'false');
+  // The chosen one in the summary opens its part's window again; Esc closes the window, not the page.
+  await form.locator('[data-style-choice="collarType"]').click();
+  await expect(neck).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 2, name: 'إضافة عميل جديد' })).toBeVisible();
+  // The cut: the thobe's body.
+  await form.locator('[data-zone="cutting"]').first().dispatchEvent('click');
+  const cut = page.getByRole('dialog', { name: 'تفضيلات التفصيل' });
+  await cut.getByRole('button', { name: 'سعودي', exact: true }).click();
+  await cut.getByRole('button', { name: 'تم', exact: true }).click();
   await form.getByRole('button', { name: 'حفظ', exact: true }).click();
   await expect(page).toHaveURL(/\/customers$/, { timeout: 20_000 });
 
@@ -69,7 +83,10 @@ test('the customer page: add with preferences, an order filled with them, cleare
   await expect(order.locator('[data-style-figure-picker] [data-collar="classic"]').first()).toBeAttached();
   await expect(order.locator('[data-style-caption]').first()).toContainText('سعودي');
   await order.getByRole('button', { name: /^تفضيلات الرقبة، 1/ }).first().click();
-  await expect(order.getByRole('button', { name: 'قلاب', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  const lineNeck = page.getByRole('dialog', { name: 'تفضيلات الرقبة' });
+  await expect(lineNeck.getByRole('button', { name: 'قلاب', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await lineNeck.getByRole('button', { name: 'تم', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await order.getByRole('button', { name: 'عرض كل الخيارات' }).first().click();
   await expect(order.getByRole('button', { name: 'سعودي', exact: true })).toHaveAttribute('aria-pressed', 'true');
 

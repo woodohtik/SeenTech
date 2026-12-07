@@ -5,6 +5,7 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 import {visualizer} from 'rollup-plugin-visualizer';
 import {i18nCorePlugin} from './scripts/vite-i18n-core';
+import { seenHomePlugin } from './scripts/site/viteHomePlugin';
 import {buildIdPlugin, buildIdentity, sentryRelease} from './scripts/vite-build-id';
 import {sentryVitePlugin} from '@sentry/vite-plugin';
 
@@ -21,6 +22,8 @@ export default defineConfig(({mode}) => {
       react(),
       tailwindcss(),
       i18nCorePlugin(__dirname),
+      // The home page's content and <head>, written into index.html (seen-seo-home-landing-pages-task.md phase 3).
+      seenHomePlugin(__dirname),
       // __BUILD_ID__ and dist/version.json (seen-update-delivery-fix-task.md phase 1).
       buildIdPlugin(__dirname),
       // Bundle composition report (seen-offline-coverage-and-performance-
@@ -168,7 +171,9 @@ export default defineConfig(({mode}) => {
               urlPattern: ({ request, url }) =>
                 request.mode === 'navigate'
                 && url.origin === self.location.origin
-                && !/^\/(api\/|blog(\/|$)|sitemap\.xml$|robots\.txt$)/.test(url.pathname),
+                // %D8-%DB: an address that starts with an Arabic letter is one of
+                // the site's static pages (content/pages/), never the app's.
+                && !/^\/(api\/|blog(\/|$)|sitemap\.xml$|robots\.txt$|%D[89AB])/i.test(url.pathname),
               // NetworkFirst only because Workbox allows the 3-second timeout
               // with it; the plugin below stores no page, so after the
               // timeout the answer is the precached index.html.

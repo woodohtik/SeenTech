@@ -9,13 +9,13 @@ import { DialogFrame } from './DialogFrame';
 // focus comes back to what opened it, and the page behind is inert.
 afterEach(() => { cleanup(); document.body.innerHTML = ''; });
 
-function Harness({ onClose }: { onClose?: () => void }) {
+function Harness({ onClose, closeOnOutside }: { onClose?: () => void; closeOnOutside?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <div id="root">
       <button onClick={() => setOpen(true)}>فتح</button>
       {open && (
-        <DialogFrame onClose={() => { onClose?.(); setOpen(false); }} labelledBy="t">
+        <DialogFrame onClose={() => { onClose?.(); setOpen(false); }} labelledBy="t" id="win" closeOnOutside={closeOnOutside}>
           <h2 id="t">أمر شراء</h2>
           <input aria-label="الكمية" />
         </DialogFrame>
@@ -45,6 +45,27 @@ describe('DialogFrame', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(opener);
+  });
+
+  // seen-thobe-tap-style-prefs-task.md (7 December): a window whose choices are saved as they are made may ask for it.
+  it('a tap outside does not close it, unless the window asks (closeOnOutside); a tap inside never does', () => {
+    const onClose = vi.fn();
+    const first = render(<Harness onClose={onClose} />, { container: document.body.appendChild(document.createElement('div')) });
+    fireEvent.click(screen.getByText('فتح'));
+    fireEvent.mouseDown(screen.getByRole('dialog').parentElement!);
+    expect(onClose).not.toHaveBeenCalled();
+    first.unmount();
+
+    render(<Harness onClose={onClose} closeOnOutside />, { container: document.body.appendChild(document.createElement('div')) });
+    fireEvent.click(screen.getByText('فتح'));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.id).toBe('win');
+    fireEvent.mouseDown(dialog);
+    fireEvent.mouseDown(screen.getByLabelText('الكمية'));
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.mouseDown(dialog.parentElement!);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
 

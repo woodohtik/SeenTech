@@ -2,6 +2,7 @@ import type express from 'express';
 import { authenticate, authorize } from "../middleware/authMiddleware.ts";
 import { listArticles, getArticle, createArticle, updateArticle, deleteArticle, previewArticle } from "../blogAdmin.ts";
 import { asyncHandler } from '../http';
+import { listSitePages, getSitePage, saveSitePage, previewSitePage } from '../sitePagesAdmin.ts';
 import { sweepBlog } from "./cron.ts";
 import { blogWritesAllowed, refuseBlogWrite } from '../blogWrites.ts';
 
@@ -20,6 +21,11 @@ export function registerAdminRoutes(app: express.Express) {
   app.put("/api/admin/blog/articles/:slug", authenticate, authorize(['super_admin']), asyncHandler(updateArticle));
   app.delete("/api/admin/blog/articles/:slug", authenticate, authorize(['super_admin']), asyncHandler(deleteArticle));
   app.post("/api/admin/blog/preview", authenticate, authorize(['super_admin']), asyncHandler(previewArticle));
+  // The «الصفحات» tab of the same screen, with the blog's own permission (src/server/sitePagesAdmin.ts).
+  app.get("/api/admin/site-pages", authenticate, authorize(['super_admin']), asyncHandler(listSitePages));
+  app.get("/api/admin/site-pages/:key", authenticate, authorize(['super_admin']), asyncHandler(getSitePage));
+  app.put("/api/admin/site-pages/:key", authenticate, authorize(['super_admin']), asyncHandler(saveSitePage));
+  app.post("/api/admin/site-pages/:key/preview", authenticate, authorize(['super_admin']), asyncHandler(previewSitePage));
 }
 
 export function registerBlogPublishNowRoutes(app: express.Express) {

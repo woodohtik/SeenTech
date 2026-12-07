@@ -23,7 +23,8 @@ import { useCustomerForm } from './useCustomerForm';
 import { useMeasurementsLink } from './useMeasurementsLink';
 import { MeasurementSelector } from '../measurements/MeasurementSelector';
 import { useStyleParts, type FigureStyleZones } from '../measurements/ThobeStyleZones';
-import type { StylePartKey } from '../measurements/figureStyleZones';
+import StylePartDialog from '../measurements/StylePartDialog';
+import { useStylePart } from '../measurements/useStylePart';
 import { useMeasurementTemplate } from '../../hooks/useMeasurementTemplate';
 import { useRequiredMeasurements } from '../measurements/useRequiredMeasurements';
 import { ORDER_CARD, ORDER_SAVE_BAR } from '../orders/OrderPageHeader';
@@ -121,21 +122,15 @@ export default function CustomerForm({ tenantId, customer, onBack }: { tenantId:
   const Back = isRtl ? ArrowRight : ArrowLeft;
 
   // seen-thobe-tap-style-prefs-task.md, phase 3: the thobe's parts on the
-  // measurement drawing, drawn as chosen; pressing one opens the side panel
-  // (if folded) and the preferences card on that part.
+  // measurement drawing, drawn as chosen; pressing one opens its window
+  // (so does a chosen one in the side card's summary).
   const savedPrefs = customer ? stylePrefsOf(customer.measurements as Record<string, unknown>) : null;
   const styleState = useStyleParts(watchMeasurements || {}, { saved: savedPrefs });
-  const [stylePart, setStylePart] = useState<StylePartKey | null>(null);
-  const styleMarks = useRef(new Map<StylePartKey, HTMLButtonElement | null>());
-  const prefsCardId = `${sidePanelId}-prefs`;
-  const closeStylePart = React.useCallback(() => setStylePart((cur) => {
-    if (cur) requestAnimationFrame(() => styleMarks.current.get(cur)?.focus());
-    return null;
-  }), []);
+  const stylePart = useStylePart();
+  const styleDialogId = `${sidePanelId}-style-part`;
   const styleZones: FigureStyleZones | undefined = showPrefs ? {
-    ...styleState, values: watchMeasurements || {}, active: stylePart, panelId: prefsCardId,
-    onPick: (part) => { if (folded) setSideFolded(false); setStylePart(part); },
-    markRef: (part, el) => { styleMarks.current.set(part, el); },
+    ...styleState, values: watchMeasurements || {}, active: stylePart.active, panelId: styleDialogId,
+    onPick: stylePart.open, markRef: stylePart.markRef,
   } : undefined;
   // A shop that shows the data view only has no drawing: the card brings its own small thobe.
   const { settings: templateSettings } = useMeasurementTemplate('thobe');
@@ -317,7 +312,7 @@ export default function CustomerForm({ tenantId, customer, onBack }: { tenantId:
                 values={watchMeasurements || {}}
                 saved={savedPrefs}
                 onChange={setStyle}
-                id={prefsCardId} part={stylePart} parts={styleState.parts} onPart={setStylePart} onClosePart={closeStylePart} withFigure={dataOnly}
+                parts={styleState.parts} onPart={stylePart.open} withFigure={dataOnly}
                 onClear={clearStyles}
                 onFoldSide={() => foldSide(true)}
                 sidePanelId={sidePanelId}
@@ -386,6 +381,10 @@ export default function CustomerForm({ tenantId, customer, onBack }: { tenantId:
           </button>
         </div>
       </div>
+      {showPrefs && stylePart.active && (
+        <StylePartDialog id={styleDialogId} part={stylePart.active} values={watchMeasurements || {}} saved={savedPrefs}
+          onChange={setStyle} onClose={stylePart.close} />
+      )}
     </form>
   );
 }

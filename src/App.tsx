@@ -68,14 +68,9 @@ const MeasurementsRoute = () => {
 // إطلاقاً بلا أي شرط على المسار نفسه.
 const PUBLIC_ROUTE_PREFIXES = ['/track/', '/p/inv/', '/measurements/', '/partner/', '/privacy', '/terms', '/q/', '/d/'];
 
-// توجيه تلقائي لصفحة الهبوط للزوار غير المسجلين
-const LandingRedirect = () => {
-  return (
-    <React.Suspense fallback={<MainSkeleton />}>
-      <LandingPage />
-    </React.Suspense>
-  );
-};
+// The home page for a visitor: its content is already in index.html (landing/landingGate.ts).
+const LandingRedirect = () => <React.Suspense fallback={null}><LandingPage /></React.Suspense>;
+import { useAppShown } from './landing/landingGate';
 import { logError } from './lib/logger';
 import Login from './components/Login';
 import { PermissionGuard } from './components/PermissionGuard';
@@ -170,7 +165,7 @@ const SaaSSystemSettings = React.lazy(() => import('./components/SaaSSystemSetti
 const SaaSAssistantSettings = React.lazy(() => import('./components/SaaSAssistantSettings'));
 const SaaSWithdrawals = React.lazy(() => import('./components/SaaSWithdrawals'));
 const SubscriptionRequestsAdminManager = React.lazy(() => import('./components/SubscriptionRequestsAdminManager'));
-const AdminBlogEditor = React.lazy(() => import('./components/AdminBlogEditor'));
+const AdminBlogEditor = React.lazy(() => import('./components/admin/BlogAdminScreen'));
 const SaaSTeamManagement = React.lazy(() => import('./components/SaaSTeamManagement'));
 const TenantAnalyticsDashboard = React.lazy(() => import('./components/TenantAnalyticsDashboard'));
 const RolePermissionsSettings = React.lazy(() =>
@@ -262,6 +257,7 @@ function AppContent() {
     user, isApproved, userRole, tenantId, onboardingStep, hasStaffWithPin, currentUserStaff, hasNoProfile, resolveError,
     loading, conflictUser, resolveConflict, rejectConflict, impersonationTenantId, logout: authLogout, refreshDbUser,
   } = useAuth();
+  useAppShown(!loading && ((!!user && isApproved) || window.location.pathname !== '/'));
 
   // AuthContext.logout() clears the auth session but has no access to
   // StaffContext (AuthProvider wraps StaffProvider, not the other way

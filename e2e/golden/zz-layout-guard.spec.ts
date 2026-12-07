@@ -45,7 +45,8 @@ const CUSTOMER_PAGE: Screen = {
   checks: customerPage,
 };
 
-// seen-thobe-tap-style-prefs-task.md, phase 6: the thobe's neck pressed -- the order line's panel, the customer card on one part.
+// seen-thobe-tap-style-prefs-task.md, phase 6 (7 December): the thobe's neck pressed -- its window open, on the order line and on
+// the customer page; and the customer page after a choice (the cards beside the thobe, or the line under it).
 const ORDER_PART: Screen = {
   name: 'orders-new-neck', url: `/orders/new?from=orders&customerId=${CUSTOMER.id}`,
   open: async (p) => { await p.getByRole('button', { name: 'إضافة صنف' }).first().click(); await p.getByRole('button', { name: /^تفضيلات الرقبة/ }).first().click(); },
@@ -53,6 +54,16 @@ const ORDER_PART: Screen = {
 const CUSTOMER_PART: Screen = {
   name: 'customers-new-neck', url: '/customers/new',
   open: (p) => p.locator('[data-zone="neck"]').first().dispatchEvent('click'),
+};
+const CUSTOMER_CHOSEN: Screen = {
+  name: 'customers-new-chosen', url: '/customers/new',
+  open: async (p) => {
+    await p.getByRole('tab', { name: 'رسومي' }).first().click();
+    await p.locator('[data-zone="neck"]').first().dispatchEvent('click');
+    const win = p.getByRole('dialog', { name: 'تفضيلات الرقبة' });
+    await win.getByRole('button', { name: 'قلاب', exact: true }).click();
+    await win.getByRole('button', { name: 'تم', exact: true }).click();
+  },
 };
 const SCREENS: Screen[] = [
   { name: 'dashboard', url: '/dashboard' },
@@ -73,6 +84,7 @@ const SCREENS: Screen[] = [
   CUSTOMER_PAGE,
   ORDER_PART,
   CUSTOMER_PART,
+  CUSTOMER_CHOSEN,
   { name: 'modal-add-supplier', url: '/suppliers', open: (p) => p.getByRole('button', { name: /إضافة مورد/ }).first().click() },
   { name: 'modal-add-staff', url: '/settings?tab=staff', open: (p) => p.getByRole('button', { name: 'إضافة موظف' }).first().click() },
   // seen-measurement-templates-task.md, phase 7: the new screens -- the measurement templates and

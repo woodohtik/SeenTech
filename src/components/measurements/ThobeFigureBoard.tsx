@@ -7,6 +7,7 @@ import { THOBE_VIEW, thobeFieldGeometry } from './figureGeometry';
 import { chipSize, placeChips } from './figureLayout';
 import { markRects, type StylePartKey } from './figureStyleZones';
 import { ZoneMarks, ZoneShapes, type FigureStyleZones } from './ThobeStyleZones';
+import { CalloutLeads } from './StyleCallouts';
 
 /**
  * The thobe with every measurement's box on its part (seen-figure-template-thobe-redesign-task.md,
@@ -62,6 +63,7 @@ export default function ThobeFigureBoard({ width, fields, activeKey = null, read
   return (
     <div className="relative mx-auto" dir="ltr" style={{ width, height }} data-figure-layout="wide">
       <ThobeFigureArt className="absolute inset-0 h-full w-full" dimmed={!!activeKey && !readOnly} styleValues={zones?.values ?? styleValues}>
+        {zones?.leads && zones.leads.length > 0 && <CalloutLeads groups={zones.leads} scale={scale} />}
         {zones && <ZoneShapes parts={zones.parts} active={zones.active} onPick={zones.onPick} />}
         <FigureDims
           activeKey={activeKey}

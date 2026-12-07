@@ -2336,9 +2336,9 @@
       "show_figure": "ثوب پر دکھائیں",
       "all": "سب",
       "parts_label": "ثوب کے حصے",
-      "empty_title": "ثوب کے کسی بھی حصے کو دبائیں",
-      "empty_body": "اس حصے کے اختیارات یہاں دکھیں گے: گلا، جیب، آستین، پٹی، یا کٹائی۔",
-      "mark_count": "{{count}} منتخب"
+      "mark_count": "{{count}} منتخب",
+      "chosen": "ترجیحات ({{count}})",
+      "less": "چھپائیں"
     }
   },
   "onboarding": {
@@ -7087,5 +7087,39 @@
     "open_orders": "آرڈر کھولیں",
     "load_failed": "آپ کا کام لوڈ نہیں ہو سکا؛ تھوڑی دیر بعد ریفریش کریں",
     "loading": "لوڈ ہو رہا ہے…"
+  },
+  "leads_inbox": {
+    "title": "موصولہ درخواستیں",
+    "new_count": "نئی: {{count}}",
+    "loading": "درخواستیں لائی جا رہی ہیں…",
+    "error": "درخواستیں نہیں لائی جا سکیں",
+    "empty": "ابھی کوئی درخواست نہیں",
+    "status_label": "درخواست کی حالت",
+    "status": {
+      "new": "نئی",
+      "contacted": "رابطہ ہو گیا",
+      "closed": "بند"
+    },
+    "source": {
+      "landing_demo": "ڈیمو کی درخواستیں",
+      "waitlist_womens": "انتظار: خواتین کی ورکشاپس",
+      "waitlist_curtains": "انتظار: پردے اور اپہولسٹری",
+      "landing": "پرانی درخواستیں"
+    },
+    "interest": {
+      "abayas": "عبایا",
+      "dresses": "لباس",
+      "both": "دونوں",
+      "curtains": "پردے",
+      "upholstery": "اپہولسٹری",
+      "furnishings": "فرنیچر کا سامان"
+    },
+    "activity": {
+      "mens": "مردانہ سلائی",
+      "womens": "زنانہ سلائی",
+      "curtains": "صوفے اور پردے",
+      "fabric": "کپڑے کی دکان",
+      "specialty": "مخصوص لباس"
+    }
   }
 }

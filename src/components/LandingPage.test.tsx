@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, cleanup } from '@testing-library/react';
 import LandingPage from './LandingPage';
 
 // Visitors here are never authenticated (App.tsx only renders this component
@@ -11,7 +11,11 @@ let updateListener: (() => void) | null = null;
 const mocks = vi.hoisted(() => ({
   isUpdateAvailable: vi.fn(() => false),
   applyPendingUpdate: vi.fn(),
+  navigate: vi.fn(),
+  referral: vi.fn((): string | null => null),
 }));
+
+vi.mock('../lib/referralCode', () => ({ captureReferralCode: mocks.referral }));
 
 vi.mock('../lib/pwaUpdate', () => ({
   isUpdateAvailable: mocks.isUpdateAvailable,
@@ -23,13 +27,106 @@ vi.mock('../lib/pwaUpdate', () => ({
 }));
 
 vi.mock('react-router-dom', () => ({
-  useNavigate: () => vi.fn(),
+  useNavigate: () => mocks.navigate,
+  Navigate: ({ to }: { to: string }) => <div data-testid="redirect" data-to={to} />,
 }));
 
+// The page as the build writes it into index.html (scripts/site/templates/homePage.ts), in short.
+const PAGE = `<div id="seen-landing"><header><nav id="nav"><div class="nav-links"><a href="#s1">المشكلة</a><a href="/blog/" data-page>المدونة</a></div>
+<button id="burger" type="button" aria-expanded="false"></button></nav></header>
+<video data-hero-video></video>
+<a id="start" href="/login?view=register">ابدأ الآن</a><a id="privacy" href="/privacy">سياسة الخصوصية</a>
+<a id="page" data-page href="/برنامج-خياط-الرياض">الرياض</a><a id="mail" href="mailto:info@seentech.io">mail</a>
+<section id="s1"></section><form id="leadForm" data-lead-kind="landing_demo"></form></div>`;
+const html = document.documentElement;
+/** Clicks, and says whether the page's own handler took the click (jsdom itself cannot navigate, so it is stopped after). */
+const click = (selector: string, init: MouseEventInit = {}) => {
+  let taken = false;
+  const after = (e: Event) => { taken = e.defaultPrevented; e.preventDefault(); };
+  document.addEventListener('click', after, { once: true });
+  document.querySelector(selector)!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...init }));
+  return { defaultPrevented: taken };
+};
+const video = { play: vi.fn(() => Promise.resolve()), pause: vi.fn() };
+
 beforeEach(() => {
+  cleanup();
   mocks.isUpdateAvailable.mockReturnValue(false);
   mocks.applyPendingUpdate.mockClear();
+  mocks.navigate.mockClear();
+  mocks.referral.mockReturnValue(null);
   updateListener = null;
+  document.body.innerHTML = PAGE;
+  html.setAttribute('data-app', '');
+  Element.prototype.scrollIntoView = vi.fn();
+  video.play.mockClear();
+  video.pause.mockClear();
+  HTMLMediaElement.prototype.play = video.play;
+  HTMLMediaElement.prototype.pause = video.pause;
+});
+
+// seen-seo-home-landing-pages-task.md, phase 3: no iframe -- the page is
+// already in index.html, and this component shows it and gives it its behaviour.
+describe('LandingPage shows the page that is already in index.html', () => {
+  test('it renders nothing of its own (no iframe), shows the page while mounted and hides it after', () => {
+    const { container, unmount } = render(<LandingPage />);
+    expect(container.innerHTML).toBe('');
+    expect(document.querySelector('iframe')).toBeNull();
+    expect(html.hasAttribute('data-app')).toBe(false);
+    const node = document.getElementById('seen-landing')!;
+    unmount();
+    expect(html.hasAttribute('data-app')).toBe(true);
+    // Hidden means out of the document: the app's own #phone or «رقم الجوال» is never this page's.
+    expect(document.getElementById('seen-landing')).toBeNull();
+    expect(document.querySelector('#leadForm')).toBeNull();
+    // Shown again, it is the same page (its form still bound, its text as it was).
+    render(<LandingPage />);
+    expect(document.getElementById('seen-landing')).toBe(node);
+    expect(html.hasAttribute('data-app')).toBe(false);
+  });
+
+  test('the video starts when the page is shown, not before, and stops when it is hidden', () => {
+    expect(video.play).not.toHaveBeenCalled();
+    const { unmount } = render(<LandingPage />);
+    expect(video.play).toHaveBeenCalledTimes(1);
+    unmount();
+    expect(video.pause).toHaveBeenCalled();
+  });
+
+  test('«ابدأ الآن» opens the sign-up screen through the router, with the kept referral code', () => {
+    mocks.referral.mockReturnValue('S4D5F40');
+    render(<LandingPage />);
+    expect(click('#start').defaultPrevented).toBe(true);
+    expect(mocks.navigate).toHaveBeenCalledWith('/login?view=register&ref=S4D5F40');
+    click('#privacy');
+    expect(mocks.navigate).toHaveBeenLastCalledWith('/privacy');
+  });
+
+  test('a static page, a new tab and a mail link are left to the browser', () => {
+    render(<LandingPage />);
+    expect(click('#page').defaultPrevented).toBe(false);
+    expect(click('.nav-links a[data-page]').defaultPrevented).toBe(false);
+    expect(click('#mail').defaultPrevented).toBe(false);
+    expect(click('#start', { ctrlKey: true }).defaultPrevented).toBe(false);
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+
+  test('the menu button opens the menu, and a link in it closes it and scrolls to its section', () => {
+    render(<LandingPage />);
+    const nav = document.querySelector('#nav')!;
+    click('#burger');
+    expect(nav.classList.contains('open')).toBe(true);
+    expect(document.querySelector('#burger')!.getAttribute('aria-expanded')).toBe('true');
+    expect(click('.nav-links a[href="#s1"]').defaultPrevented).toBe(true);
+    expect(nav.classList.contains('open')).toBe(false);
+    expect(document.querySelector('#s1')!.scrollIntoView).toHaveBeenCalled();
+  });
+
+  test('an index.html without the page in it goes to the sign-in screen', () => {
+    document.body.innerHTML = '';
+    const { getByTestId } = render(<LandingPage />);
+    expect(getByTestId('redirect').getAttribute('data-to')).toBe('/login');
+  });
 });
 
 describe('LandingPage auto-update', () => {

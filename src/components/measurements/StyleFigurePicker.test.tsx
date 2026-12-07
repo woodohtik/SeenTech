@@ -19,9 +19,11 @@ function Harness({ initial = {}, onChange = () => {}, ...rest }: { initial?: Rec
 }
 
 describe('the thobe to press', () => {
-  it('the neck\'s mark opens the neck\'s three groups only', () => {
+  it('the neck\'s mark opens a window with the neck\'s three groups only', () => {
     render(<Harness />);
+    expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: NECK }));
+    expect(screen.getByRole('dialog').id).toBe(screen.getByRole('button', { name: NECK, hidden: true }).getAttribute('aria-controls'));
     expect(group('collarType')).toBeTruthy();
     expect(group('collarTip')).toBeTruthy();
     expect(group('collarPadding')).toBeTruthy();
@@ -64,7 +66,7 @@ describe('the thobe to press', () => {
     expect(onChange.mock.calls).toEqual([['collarType', ''], ['collarTip', ''], ['collarPadding', '']]);
   });
 
-  it('Esc closes the panel and puts the focus back on the mark', async () => {
+  it('Esc closes the window and puts the focus back on the mark', async () => {
     vi.useFakeTimers({ toFake: ['requestAnimationFrame'] });
     render(<Harness />);
     const mark = screen.getByRole('button', { name: NECK });
@@ -73,6 +75,7 @@ describe('the thobe to press', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     act(() => { vi.runAllTimers(); });
     expect(group('collarType')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(mark);
     vi.useRealTimers();
   });
@@ -103,5 +106,45 @@ describe('the thobe to press', () => {
   it('the padding and the cut are named under the thobe', () => {
     const { container } = render(<Harness initial={{ cuttingType: 'saudi' }} />);
     expect(container.querySelector('[data-style-caption]')?.textContent).toContain('measurements.style.cuttingType.saudi');
+  });
+});
+
+// The update of 7 December: what is chosen shows around the thobe; no panel, no list, no part buttons under it.
+describe('what is chosen, around the small thobe', () => {
+  it.each([[358], [627]])('no room beside it (a box %ipx wide): one line under the thobe; a chip opens its part\'s window', (w) => {
+    const { container } = render(<Harness layoutWidth={w} initial={{ pocketShape: 'flap' }} />);
+    expect(container.querySelector('[data-style-callouts="beside"]')).toBeNull();
+    expect(container.querySelector('[data-callout-leads]')).toBeNull();
+    fireEvent.click(container.querySelector('[data-strip-chip="pocketShape"]')!);
+    expect(group('pocketShape')).toBeTruthy();
+    expect(group('collarType')).toBeNull();
+  });
+
+  it('room on both sides: a card for each chosen one with its dot and line on the thobe, and no line under it', () => {
+    const { container } = render(<Harness layoutWidth={628} initial={{ collarType: 'classic', pocketShape: 'flap' }} />);
+    expect(container.querySelector('[data-callout-side="L"] [data-callout="collarType"]')).toBeTruthy();
+    expect(container.querySelector('[data-callout-side="R"] [data-callout="pocketShape"]')).toBeTruthy();
+    expect(container.querySelectorAll('[data-callout-leads] [data-lead]')).toHaveLength(2);
+    expect(container.querySelector('[data-style-strip]')).toBeNull();
+    fireEvent.click(container.querySelector('[data-callout="collarType"]')!);
+    expect(group('collarTip')).toBeTruthy();
+  });
+
+  it('nothing chosen: no card, no arrow, no line of chips (the hint is at the top)', () => {
+    const { container } = render(<Harness layoutWidth={700} />);
+    expect(container.querySelector('[data-callout], [data-lead], [data-style-strip]')).toBeNull();
+    expect(container.textContent).toContain('measurements.style_tap.hint');
+  });
+
+  it('a choice made in the window shows around the thobe at once', () => {
+    const { container } = render(<Harness layoutWidth={700} />);
+    fireEvent.click(screen.getByRole('button', { name: NECK }));
+    fireEvent.click(screen.getByRole('button', { name: 'measurements.style.collarType.classic' }));
+    expect(container.querySelector('[data-callout="collarType"]')).toBeTruthy();
+  });
+
+  it('read only: no cards, no line, no window', () => {
+    const { container } = render(<Harness readOnly layoutWidth={700} initial={{ collarType: 'classic' }} />);
+    expect(container.querySelector('[data-callout], [data-lead], [data-style-strip]')).toBeNull();
   });
 });

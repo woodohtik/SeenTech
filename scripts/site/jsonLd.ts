@@ -1,0 +1,54 @@
+import { SITE_ORIGIN } from '../blog/siteOrigin';
+import { SITE_PRICE_SAR } from './sitePrice';
+import { plainText } from './markdown';
+import type { SiteFaq } from './pageContent';
+
+/** FAQPage with the questions and answers exactly as the page shows them. */
+export function buildSiteFaqJsonLd(faq: SiteFaq[]): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plainText(f.a) } })),
+  };
+}
+
+export function buildBreadcrumbJsonLd(name: string, path: string): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: `${SITE_ORIGIN}/` },
+      { '@type': 'ListItem', position: 2, name, item: `${SITE_ORIGIN}${path}` },
+    ],
+  };
+}
+
+/** The home page's Organization and SoftwareApplication (the task's reference file). No ratings: there are none. */
+export function buildHomeJsonLd(): object[] {
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'سين',
+      legalName: 'شركة سين تكنولوجي',
+      url: `${SITE_ORIGIN}/`,
+      logo: `${SITE_ORIGIN}/icon-512.png`,
+      email: 'info@seentech.io',
+      address: { '@type': 'PostalAddress', addressLocality: 'جدة', addressCountry: 'SA' },
+      sameAs: ['https://x.com/getseentech'],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'سين',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      url: `${SITE_ORIGIN}/`,
+      description: 'نظام لإدارة محلات تفصيل الثياب: الطلبات والمقاسات ومراحل التفصيل ونقطة البيع وفوترة زاتكا.',
+      offers: { '@type': 'Offer', priceCurrency: 'SAR', price: String(SITE_PRICE_SAR) },
+    },
+  ];
+}
+
+/** A JSON-LD script tag; "<" is escaped so the text cannot close the tag. */
+export const jsonLdTag = (data: object) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;

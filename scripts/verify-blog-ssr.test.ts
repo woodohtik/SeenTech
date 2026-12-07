@@ -1,0 +1,38 @@
+import { describe, expect, test } from 'vitest';
+import { renderSitePages } from './site/buildPages';
+import { sitePageProblems } from './verify-blog-ssr';
+
+// seen-seo-home-landing-pages-task.md, phase 5: the check that runs on the
+// build and on a live site -- it passes the pages as built and names each fault.
+const ld = (type: string) => `<script type="application/ld+json">{"@type":"${type}"}</script>`;
+const page = (body: string, head = '<link rel="canonical" href="https://www.seentech.io/برنامج-خياط-جدة">') =>
+  `<html><head>${head}${ld('BreadcrumbList')}${ld('FAQPage')}</head><body>${body}</body></html>`;
+
+describe('sitePageProblems', () => {
+  test('the six pages as built have none', async () => {
+    const { pages } = await renderSitePages('content/pages', 'content/blog', new Date('2026-12-07T00:00:00Z'));
+    expect(pages).toHaveLength(6);
+    for (const p of pages) expect(sitePageProblems(p.html, `/${p.outPath.replace('/index.html', '')}`), p.outPath).toEqual([]);
+  });
+
+  test('no H1, two H1s and an empty H1 are each named', () => {
+    expect(sitePageProblems(page('<p>نص</p>'), '/برنامج-خياط-جدة')).toEqual(['0 H1 (one expected)']);
+    expect(sitePageProblems(page('<h1>أ</h1><h1 class="x">ب</h1>'), '/برنامج-خياط-جدة')).toEqual(['2 H1 (one expected)']);
+    expect(sitePageProblems(page('<h1><span> </span></h1>'), '/برنامج-خياط-جدة')).toEqual(['the H1 is empty']);
+  });
+
+  test('a missing or wrong canonical is named; an encoded one is the same address', () => {
+    expect(sitePageProblems(page('<h1>أ</h1>', ''), '/برنامج-خياط-جدة')).toEqual(['no canonical']);
+    expect(sitePageProblems(page('<h1>أ</h1>', '<link rel="canonical" href="https://www.seentech.io/">'), '/برنامج-خياط-جدة')[0]).toMatch(/^canonical is /);
+    const encoded = `<link rel="canonical" href="https://www.seentech.io${encodeURI('/برنامج-خياط-جدة')}">`;
+    expect(sitePageProblems(page('<h1>أ</h1>', encoded), '/برنامج-خياط-جدة')).toEqual([]);
+  });
+
+  test('structured data that does not parse, or is not there, is named', () => {
+    const broken = page('<h1>أ</h1>').replace('{"@type":"FAQPage"}', '{"@type":');
+    expect(sitePageProblems(broken, '/برنامج-خياط-جدة')).toEqual(['structured data that does not parse', 'no FAQPage structured data']);
+    expect(sitePageProblems(page('<h1>أ</h1>', '<link rel="canonical" href="https://www.seentech.io/">'), '/')).toEqual([
+      'no Organization structured data', 'no SoftwareApplication structured data',
+    ]);
+  });
+});

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Scissors } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useStyleOptions } from '../../hooks/useStyleOptions';
-import { isUnsetStyleValue, STYLE_PARTS, type StyleGroupRow, type StyleOptionRow } from '../../constants/styleOptions';
+import { isUnsetStyleValue, STYLE_PARTS, type StyleGroupKey, type StyleGroupRow, type StyleOptionRow } from '../../constants/styleOptions';
 import { STYLE_ZONES, type StylePartKey } from './figureStyleZones';
 
 /**
@@ -12,7 +12,8 @@ import { STYLE_ZONES, type StylePartKey } from './figureStyleZones';
  * tinted on hover and when open -- for the mouse and the finger. ZoneMarks
  * are real buttons over the drawing (44x44, each with its part's name and
  * how many of its options are chosen): the keyboard's and the screen
- * reader's way in. A part whose groups the shop hid has neither.
+ * reader's way in. A part whose groups the shop hid has neither. Pressing
+ * one opens the part's window (StylePartDialog).
  */
 
 export interface StylePartsState {
@@ -99,6 +100,7 @@ export function ZoneMarks({ parts, active, counts, width, panelId, onPick, markR
             data-mark={z.part}
             onClick={() => onPick(z.part)}
             aria-label={n ? `${title}، ${t('measurements.style_tap.mark_count', { count: n })}` : title}
+            aria-haspopup="dialog"
             aria-expanded={on}
             aria-controls={panelId}
             className="group absolute -translate-x-1/2 -translate-y-1/2 w-11 h-11 grid place-items-center rounded-full focus-visible:outline-3 focus-visible:outline-brand focus-visible:outline-offset-2"
@@ -128,8 +130,13 @@ export function ZoneMarks({ parts, active, counts, width, panelId, onPick, markR
 export interface FigureStyleZones extends StylePartsState {
   values: object;
   active: StylePartKey | null;
-  /** The id of what a mark opens (aria-controls). */
+  /** The id of the window a mark opens (aria-controls). */
   panelId: string;
   onPick: (part: StylePartKey) => void;
   markRef?: (part: StylePartKey, el: HTMLButtonElement | null) => void;
+  /** Given rows instead of the shop's (the customer's link, tests): the chosen options' names and drawings. */
+  styleRows?: readonly StyleOptionRow[];
+  styleGroups?: readonly StyleGroupRow[];
+  /** The groups whose cards sit beside the drawing: each gets its dot and its line on the thobe (StyleCallouts). */
+  leads?: readonly StyleGroupKey[];
 }

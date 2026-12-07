@@ -163,3 +163,11 @@ test('the article head carries the icon lines and a www canonical', () => {
   // Every link and address on the page is www; no bare seentech.io left.
   expect(html).not.toMatch(/https:\/\/seentech\.io/);
 });
+
+test("the link box sits under the intro, before the first section, with its category's page", () => {
+  const html = renderArticlePage(baseArticle, parsed, [baseArticle, otherArticle]);
+  const box = html.indexOf('class="cluster-link"');
+  expect(box).toBeGreaterThan(html.indexOf('الجواب المختصر'));
+  expect(box).toBeLessThan(html.indexOf('id="s1"'));
+  expect(html).toContain('<a href="/برنامج-محل-خياطة-رجالي" data-track="cluster_link">');
+});

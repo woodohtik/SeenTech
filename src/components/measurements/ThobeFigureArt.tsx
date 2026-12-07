@@ -26,13 +26,15 @@ export interface ThobeFigureArtProps {
   dimmed?: boolean;
   /** The customer's or the order line's tailoring options: the parts drawn as chosen. */
   styleValues?: object | null;
+  /** A part of the canvas enlarged (a part's window, PART_VIEWBOX); the whole thobe without it. */
+  viewBox?: string;
   children?: React.ReactNode;
 }
 
-export default function ThobeFigureArt({ className, style, dimmed = false, styleValues, children }: ThobeFigureArtProps) {
+export default function ThobeFigureArt({ className, style, dimmed = false, styleValues, viewBox = '0 0 880 1000', children }: ThobeFigureArtProps) {
   const chosen = drawnStyle(styleValues);
   return (
-    <svg viewBox="0 0 880 1000" className={className} style={style} aria-hidden="true">
+    <svg viewBox={viewBox} className={className} style={style} aria-hidden="true">
       <g data-thobe-art="" fill="none" strokeLinecap="round" strokeLinejoin="round"
         style={{ opacity: dimmed ? 0.9 : 1 }} className="transition-opacity duration-200 motion-reduce:transition-none">
         {/* The sleeves and cuffs (behind the body) */}

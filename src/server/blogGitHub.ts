@@ -66,6 +66,10 @@ function authHeaders(token: string): Record<string, string> {
   };
 }
 
+/** The site's pages live beside the blog (seen-seo-home-landing-pages-task.md, phase 6). */
+export const BLOG_DIR = 'content/blog';
+export const SITE_PAGES_DIR = 'content/pages';
+
 export async function listBlogFiles(): Promise<BlogFileListing[]> {
   const { token, repo, branch } = requireBlogGitHubConfig();
   const res = await fetch(`${contentsUrl(repo, 'content/blog')}?ref=${branch}`, {
@@ -88,9 +92,9 @@ export async function listBlogFiles(): Promise<BlogFileListing[]> {
     .map((entry: { name: string; sha: string }) => ({ name: entry.name, sha: entry.sha }));
 }
 
-export async function getBlogFile(filename: string): Promise<BlogFileContent> {
+export async function getBlogFile(filename: string, dir: string = BLOG_DIR): Promise<BlogFileContent> {
   const { token, repo, branch } = requireBlogGitHubConfig();
-  const res = await fetch(`${contentsUrl(repo, `content/blog/${encodeURIComponent(filename)}`)}?ref=${branch}`, {
+  const res = await fetch(`${contentsUrl(repo, `${dir}/${encodeURIComponent(filename)}`)}?ref=${branch}`, {
     headers: authHeaders(token),
   });
   if (!res.ok) {
@@ -108,9 +112,9 @@ export async function getBlogFile(filename: string): Promise<BlogFileContent> {
   };
 }
 
-async function putBlogFile(filename: string, content: string, message: string, sha: string | undefined): Promise<void> {
+async function putBlogFile(filename: string, content: string, message: string, sha: string | undefined, dir: string = BLOG_DIR): Promise<void> {
   const { token, repo, branch } = requireBlogGitHubConfig();
-  const res = await fetch(contentsUrl(repo, `content/blog/${encodeURIComponent(filename)}`), {
+  const res = await fetch(contentsUrl(repo, `${dir}/${encodeURIComponent(filename)}`), {
     method: 'PUT',
     headers: {
       ...authHeaders(token),
@@ -133,8 +137,8 @@ export async function createBlogFile(filename: string, content: string, message:
   return putBlogFile(filename, content, message, undefined);
 }
 
-export async function updateBlogFile(filename: string, content: string, sha: string, message: string): Promise<void> {
-  return putBlogFile(filename, content, message, sha);
+export async function updateBlogFile(filename: string, content: string, sha: string, message: string, dir: string = BLOG_DIR): Promise<void> {
+  return putBlogFile(filename, content, message, sha, dir);
 }
 
 export async function deleteBlogFile(filename: string, sha: string, message: string): Promise<void> {

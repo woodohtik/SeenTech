@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -17,6 +17,9 @@ import FigureDims from './FigureDims';
 import DressArt, { DRESS_AT } from './DressArt';
 import { THOBE_VIEW, thobeFieldAt, thobeFieldGeometry } from './figureGeometry';
 import { spreadPoints } from './figureLayout';
+import { useElementWidth } from './useElementWidth';
+import { chosenStyleGroups, StyleCalloutStage, StylePrefsStrip } from './StyleCallouts';
+import { CALLOUT, calloutsFit } from './styleCalloutLayout';
 
 /**
  * The figure view: the drawing is the screen, each measurement written on
@@ -34,6 +37,10 @@ import { spreadPoints } from './figureLayout';
  *     a part): under it, in «مقاسات إضافية».
  *   * Tab and Enter follow the template's order, never the drawing's.
  *   * Read only: the values on their places -- the paper.
+ *   * The thobe's chosen tailoring options (seen-thobe-tap-style-prefs-task.md,
+ *     7 December): cards on both sides of the wide thobe with an arrow from
+ *     each one's place, when the box has room for the 640px thobe and a
+ *     column each side; one line under the thobe when it has not.
  */
 export interface MeasurementFigureFormProps {
   values: Measurements;
@@ -51,21 +58,6 @@ export interface MeasurementFigureFormProps {
 
 const THOBE_WIDE_FROM = 640;
 const DRESS_WIDE_FROM = 768;
-
-function useElementWidth(ref: React.RefObject<HTMLElement | null>, fixed?: number) {
-  const [width, setWidth] = useState(fixed ?? 0);
-  useLayoutEffect(() => {
-    if (fixed !== undefined) { setWidth(fixed); return; }
-    const el = ref.current;
-    if (!el) return;
-    setWidth(el.getBoundingClientRect().width);
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ref, fixed]);
-  return width;
-}
 
 export default function MeasurementFigureForm({
   values, onChange, measurementUnit, template, setKey = 'thobe', readOnly = false, showNotes = true,
@@ -113,14 +105,17 @@ export default function MeasurementFigureForm({
   if (width > 0 && wide && dress) {
     figure = <DressFigureCards width={width} onFigure={onFigure} atOf={atOf} activeKey={inputs.active} card={card} />;
   } else if (width > 0 && wide) {
-    const boardWidth = Math.min(800, Math.max(THOBE_WIDE_FROM, width));
-    figure = (
-      <div className="space-y-2">
-        {unitLine}
+    // The chosen options' cards go beside the thobe when it keeps its 640px with a column each side.
+    const chosen = zones ? chosenStyleGroups(zones) : [];
+    const beside = !!zones && chosen.length > 0 && calloutsFit(width, THOBE_WIDE_FROM);
+    const boardWidth = beside
+      ? Math.min(800, width - 2 * (CALLOUT.sideMin + CALLOUT.gutter))
+      : Math.min(800, Math.max(THOBE_WIDE_FROM, width));
+    const board = (
         <ThobeFigureBoard
           width={boardWidth}
           idPrefix="mfig"
-          styleZones={zones}
+          styleZones={zones && beside ? { ...zones, leads: chosen } : zones}
           readOnly={readOnly}
           activeKey={inputs.active}
           onPick={focusField}
@@ -136,6 +131,12 @@ export default function MeasurementFigureForm({
             onKeyDown: inputs.onKeyDown(key),
           })}
         />
+    );
+    figure = (
+      <div className="space-y-2">
+        {unitLine}
+        {zones && beside ? <StyleCalloutStage zones={zones} figureWidth={boardWidth}>{board}</StyleCalloutStage> : board}
+        {zones && !beside && <StylePrefsStrip zones={zones} className="mx-auto max-w-[800px]" />}
         {!readOnly && (
           // The active measurement's description and note (question 4); the same height empty, so the page never jumps.
           <div className="mx-auto min-h-[104px] max-w-[800px] rounded-[8px] border border-border bg-surface p-3" role="status" aria-live="polite">
@@ -229,6 +230,7 @@ export default function MeasurementFigureForm({
           })}
           {zones && <ZoneMarks {...zones} width={dw} positions={markPositions} />}
         </div>
+        {zones && <StylePrefsStrip zones={zones} />}
         {!readOnly && barField && (
           // One input bar under the drawing; it stays above the keyboard (sticky at the bottom of its screen).
           <div className="sticky bottom-0 z-10 flex items-end gap-2 rounded-[8px] border border-border bg-surface p-2 shadow-[var(--seen-shadow-float)]">

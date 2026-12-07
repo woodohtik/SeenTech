@@ -2328,9 +2328,9 @@
       "show_figure": "عرض على الثوب",
       "all": "الكل",
       "parts_label": "أجزاء الثوب",
-      "empty_title": "اضغط على أي جزء من الثوب",
-      "empty_body": "تظهر هنا تفضيلات ذلك الجزء: الرقبة، الجيب، الكم، الجبزور، أو نوع التفصيل.",
-      "mark_count": "{{count}} مختار"
+      "mark_count": "{{count}} مختار",
+      "chosen": "التفضيلات ({{count}})",
+      "less": "إخفاء"
     }
   },
   "onboarding": {
@@ -7178,5 +7178,39 @@
     "open_orders": "فتح الطلبات",
     "load_failed": "تعذّر تحميل شغلك، حدّث الصفحة بعد شوي",
     "loading": "جاري التحميل…"
+  },
+  "leads_inbox": {
+    "title": "الطلبات الواردة",
+    "new_count": "جديد: {{count}}",
+    "loading": "نجيب الطلبات…",
+    "error": "ما قدرنا نجيب الطلبات",
+    "empty": "ما فيه طلبات للحين",
+    "status_label": "حالة الطلب",
+    "status": {
+      "new": "جديد",
+      "contacted": "تم التواصل",
+      "closed": "مغلق"
+    },
+    "source": {
+      "landing_demo": "طلبات العروض",
+      "waitlist_womens": "انتظار: المشاغل النسائية",
+      "waitlist_curtains": "انتظار: الستائر والتنجيد",
+      "landing": "طلبات قديمة"
+    },
+    "interest": {
+      "abayas": "عبايات",
+      "dresses": "فساتين",
+      "both": "الاثنين",
+      "curtains": "ستائر",
+      "upholstery": "تنجيد",
+      "furnishings": "مفروشات"
+    },
+    "activity": {
+      "mens": "خياطة رجالية",
+      "womens": "خياطة نسائية",
+      "curtains": "كنب وستائر",
+      "fabric": "محل أقمشة",
+      "specialty": "ملابس متخصصة"
+    }
   }
 }

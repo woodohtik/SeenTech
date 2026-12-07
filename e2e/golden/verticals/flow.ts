@@ -132,8 +132,14 @@ export function verticalPath(shop: VerticalShop): void {
           await page.getByRole('button', { name: 'التفاصيل' }).first().click();
         }
 
-        await details.getByRole('button', { name: ready }).click();
-        await page.getByRole('option', { name: delivered }).click();
+        // The list of stages is redrawn when the order's change comes back (and the "ready" prompt may
+        // still arrive over it): an option that went away mid-press is opened and pressed again.
+        await expect(async () => {
+          if (await readyPrompt.isVisible().catch(() => false)) await readyPrompt.getByRole('button', { name: 'إغلاق' }).click({ timeout: 3_000 });
+          const option = page.getByRole('option', { name: delivered });
+          if (!(await option.isVisible().catch(() => false))) await details.getByRole('button', { name: ready }).click({ timeout: 5_000 });
+          await option.click({ timeout: 5_000 });
+        }).toPass({ timeout: 60_000 });
         // Paid in full: the app asks to confirm the delivery.
         await page.getByRole('dialog', { name: 'تأكيد تسليم الطلب' }).getByRole('button', { name: 'تأكيد التسليم' }).click();
         await expect.poll(statusKey, { timeout: 20_000, message: 'delivered' }).toBe(deliveredKey);
