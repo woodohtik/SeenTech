@@ -1,102 +1,155 @@
-import { expect, test, type Page } from '@playwright/test';
-import { CUSTOMER } from './fixtures';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { db } from './db';
+import { CUSTOMER, SHOP } from './fixtures';
 import { FIT_SIZES, expectNoPageScroll } from './fitGuard';
-import { signIn } from './helpers';
+import { signIn, signInAs } from './helpers';
+import { VERTICAL_SHOPS } from './verticals/shops';
 
-// seen-quick-start-and-no-scroll-order-task.md, phases 4 and 5: a piece's «المقاسات والتفضيلات»
-// is the window's height at the task's eight sizes. The page scrolls neither way; the measurements,
-// the thobe with its parts and the extras are all reached without a scroll (side by side on a
-// computer, a tab each under 900px); the bar is on the bottom edge; and the whole list of options
-// is a window, not more page.
-const ORDER_URL = `/orders/new?from=orders&customerId=${CUSTOMER.id}`;
+// seen-piece-measure-views-restore-task.md: a piece's «المقاسات والتفضيلات» shows the shop's three
+// views -- «بيانات», «رسومي», «بيانات ورسم» -- by the customer page's own component, in a page that is
+// the window's height at the eight sizes of seen-quick-start-and-no-scroll-order-task.md.
+// The page scrolls neither way and «موافق» is whole on screen; a view taller than its box (the views
+// keep the size they have on the customer's page -- the founder's decision of 8 December) scrolls
+// inside that box only, every field reached by it, none on another, nothing wider than the box.
+const WOMENS = VERTICAL_SHOPS.find((s) => s.vertical === 'womens_tailoring')!;
+const VIEWS = ['بيانات', 'رسومي', 'بيانات ورسم'] as const;
 
-type Fit = { inner: number; bar: [number, number]; ok: [number, number]; panel: [number, number] | null; grid: [number, number] | null; fields: number; out: string[]; under14: string[] };
+type Fit = {
+  inner: [number, number]; bar: number; ok: [number, number, number, number];
+  box: [number, number, number, number] | null; panel: [number, number] | null;
+  tabs: number; fields: number; out: string[]; over: string[]; under14: string[];
+};
 const fit = (page: Page) => page.evaluate((): Fit => {
   const piece = document.querySelector('[data-order-line-page]')!;
   const shown = (e: Element) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-  const box = (e: Element): [number, number] => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; };
-  const span = (e: HTMLElement | null): [number, number] | null => (e && e.clientHeight ? [e.scrollHeight, e.clientHeight] : null);
+  const name = (e: Element) => e.id || e.getAttribute('aria-label') || e.getAttribute('data-part') || (e.textContent || '').trim().slice(0, 20);
   const bar = piece.querySelector('[data-order-actions]')!;
-  const barTop = bar.getBoundingClientRect().top;
-  // What is typed in or pressed: on screen, above the bar.
-  const controls = [...piece.querySelectorAll('input, [data-part], [data-measure-tabs] button, [data-measure-tiers] button')].filter(shown).filter((e) => !bar.contains(e));
-  const out = controls.filter((e) => { const r = e.getBoundingClientRect(); return r.top < -1 || r.bottom > barTop + 1 || r.left < -1 || r.right > innerWidth + 1; })
-    .map((e) => e.id || e.getAttribute('data-part') || e.textContent!.trim().slice(0, 20));
+  const barBox = bar.getBoundingClientRect();
+  const ok = bar.querySelector('button:last-of-type')!.getBoundingClientRect();
+  const box = piece.querySelector<HTMLElement>('[data-measure-fields]');
+  const panel = piece.querySelector<HTMLElement>('[data-measure-panel]');
+  const out: string[] = []; const over: string[] = [];
+  let fields = 0;
+  if (box && shown(box)) {
+    // Each field and each of the views' buttons is reached by the box's own scroll, and is then whole inside it.
+    const controls = [...box.querySelectorAll('input, [role="tab"], [data-figure-layout="phone"] button[aria-pressed]')].filter(shown);
+    for (const c of controls) {
+      const b = box.getBoundingClientRect();
+      let r = c.getBoundingClientRect();
+      box.scrollTop += r.top - b.top - (b.height - r.height) / 2;
+      r = c.getBoundingClientRect();
+      if (r.top < b.top - 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1 || r.right > b.right + 1 || r.bottom > barBox.top + 1) out.push(name(c));
+    }
+    box.scrollTop = 0;
+    // No field on another: the inputs, and the boxes on the «رسومي» thobe.
+    for (const group of [[...box.querySelectorAll('input')], [...box.querySelectorAll('[data-figure-chip]')]]) {
+      const rects = group.filter(shown).map((e) => ({ n: name(e), r: e.getBoundingClientRect() }));
+      for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
+        const a = rects[i].r; const z = rects[j].r;
+        if (a.left < z.right - 1 && z.left < a.right - 1 && a.top < z.bottom - 1 && z.top < a.bottom - 1) over.push(`${rects[i].n} / ${rects[j].n}`);
+      }
+    }
+    fields = Math.max(
+      [...box.querySelectorAll('input[inputmode="decimal"]')].filter(shown).length,
+      [...box.querySelectorAll('[data-figure-layout="phone"] button[aria-pressed]')].filter(shown).length,
+    );
+  }
+  // The side column: its parts and its two fields on screen, above the bar.
+  const side = panel && shown(panel) ? [...panel.querySelectorAll('input, [data-part]')].filter(shown) : [];
+  for (const c of side) { const r = c.getBoundingClientRect(); if (r.top < -1 || r.bottom > barBox.top + 1 || r.left < -1 || r.right > innerWidth + 1) out.push(name(c)); }
   const under14 = [...piece.querySelectorAll('label, button, p, span, input')].filter(shown)
     .filter((e) => (e.textContent || '').trim() && e.children.length === 0 && parseFloat(getComputedStyle(e).fontSize) < 14)
     .map((e) => `${e.textContent!.trim().slice(0, 16)} ${getComputedStyle(e).fontSize}`);
   return {
-    inner: innerHeight, bar: box(bar), ok: box(bar.querySelector('button:last-of-type')!),
-    panel: span(piece.querySelector('[data-measure-panel]')), grid: span(piece.querySelector('[data-measure-grid-box]')),
-    fields: [...piece.querySelectorAll('input[id^="mline-"]')].filter(shown).length, out, under14,
+    inner: [innerWidth, innerHeight], bar: Math.round(barBox.bottom),
+    ok: [Math.round(ok.left), Math.round(ok.top), Math.round(ok.right), Math.round(ok.bottom)],
+    box: box && shown(box) ? [box.scrollHeight, box.clientHeight, box.scrollWidth, box.clientWidth] : null,
+    panel: panel && shown(panel) && panel.clientHeight ? [panel.scrollHeight, panel.clientHeight] : null,
+    tabs: box ? [...box.querySelectorAll('[role="tab"]')].filter(shown).length : 0,
+    fields, out, over, under14: [...new Set(under14)],
   };
 });
 
 async function expectFits(page: Page, what: string) {
   await expectNoPageScroll(page, what);
   const m = await fit(page);
-  expect(Math.abs(m.inner - m.bar[1]), `${what}: the bar is on the bottom edge`).toBeLessThanOrEqual(1);
-  expect(m.ok[1], `${what}: «موافق» ends on screen (${m.ok[1]} of ${m.inner})`).toBeLessThanOrEqual(m.inner);
-  if (m.panel) expect(m.panel[0], `${what}: the panel holds more than it shows (${m.panel[0]} of ${m.panel[1]})`).toBeLessThanOrEqual(m.panel[1] + 1);
-  if (m.grid) expect(m.grid[0], `${what}: the measurements leave their box (${m.grid[0]} of ${m.grid[1]})`).toBeLessThanOrEqual(m.grid[1] + 1);
-  expect(m.out, `${what}: off the screen or under the bar`).toEqual([]);
+  expect(Math.abs(m.inner[1] - m.bar), `${what}: the bar is on the bottom edge`).toBeLessThanOrEqual(1);
+  expect(m.ok[0], `${what}: «موافق» starts on screen`).toBeGreaterThanOrEqual(0);
+  expect(m.ok[1], `${what}: «موافق» starts on screen`).toBeGreaterThanOrEqual(0);
+  expect(m.ok[2], `${what}: «موافق» ends on screen (${m.ok[2]} of ${m.inner[0]})`).toBeLessThanOrEqual(m.inner[0]);
+  expect(m.ok[3], `${what}: «موافق» ends on screen (${m.ok[3]} of ${m.inner[1]})`).toBeLessThanOrEqual(m.inner[1]);
+  if (m.box) expect(m.box[2], `${what}: the view is wider than its box (${m.box[2]} of ${m.box[3]})`).toBeLessThanOrEqual(m.box[3] + 1);
+  if (m.panel) expect(m.panel[0], `${what}: the side column holds more than it shows (${m.panel[0]} of ${m.panel[1]})`).toBeLessThanOrEqual(m.panel[1] + 1);
+  expect(m.out, `${what}: not reached, off the screen or under the bar`).toEqual([]);
+  expect(m.over, `${what}: a field on another`).toEqual([]);
   expect(m.under14, `${what}: text under 14px`).toEqual([]);
   return m;
 }
 
-async function openPiece(page: Page) {
-  await signIn(page, 'owner');
-  await page.goto(ORDER_URL, { waitUntil: 'domcontentloaded' });
+async function openPiece(page: Page, who: 'thobe' | 'womens' = 'thobe') {
+  if (who === 'thobe') await signIn(page, 'owner'); else await signInAs(page, WOMENS.ownerEmail);
+  await page.goto(`/orders/new?from=orders&customerId=${who === 'thobe' ? CUSTOMER.id : WOMENS.customer.id}`, { waitUntil: 'domcontentloaded' });
   const form = page.locator('[data-tailoring-order-form]');
   await expect(form.locator('[data-order-row]').first()).toBeVisible({ timeout: 20_000 });
   await form.locator('#order-item-0-measure').click();
-  const piece = page.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 1' });
+  const piece = page.getByRole('region', { name: /^المقاسات والتفضيلات: / });
   await expect(piece).toBeVisible();
   await expect(form).toBeHidden();
-  // The page measures its boxes once drawn: the measurements are in place a frame later.
-  await expect(piece.locator('input[id^="mline-"]').first()).toBeVisible();
+  // The views' switch is drawn once the shop's template is read.
+  await expect(viewTab(piece, 'بيانات')).toBeVisible();
   await page.waitForTimeout(400);
   return { form, piece };
 }
 
+const viewTab = (piece: Locator, view: typeof VIEWS[number]) =>
+  piece.locator('[data-measure-fields]').getByRole('tab', { name: view === 'بيانات' ? /^بيانات(\s*\(|$)/ : new RegExp(`^${view}`) });
+
+/** The three views one after the other, each by the page's measure; back on the shop's default at the end. */
+async function everyView(page: Page, piece: Locator, what: string, least: number) {
+  await expect(piece.locator('[data-measure-fields] [role="tab"]'), 'the three views\' buttons').toHaveCount(3);
+  await expect(viewTab(piece, 'بيانات ورسم'), 'the shop\'s default is the one opened').toHaveAttribute('aria-selected', 'true');
+  await expect(viewTab(piece, 'بيانات ورسم')).toContainText('(الافتراضي)');
+  for (const view of VIEWS) {
+    await viewTab(piece, view).click();
+    await expect(viewTab(piece, view)).toHaveAttribute('aria-selected', 'true');
+    await page.waitForTimeout(300);
+    const m = await expectFits(page, `${what} «${view}»`);
+    expect(m.tabs, `${what} «${view}»: the views' buttons stay`).toBe(3);
+    expect(m.fields, `${what} «${view}»: no measurement is dropped`).toBeGreaterThanOrEqual(least);
+  }
+  await viewTab(piece, 'بيانات ورسم').click();
+}
+
 for (const [width, height] of FIT_SIZES) {
-  test(`${width}x${height}: a piece's measurements and preferences fit the window`, async ({ browser }) => {
-    test.setTimeout(120_000);
+  test(`${width}x${height}: a piece's three views and its preferences, the page never scrolling`, async ({ browser }) => {
+    test.setTimeout(150_000);
     const page = await (await browser.newContext({ viewport: { width, height } })).newPage();
     const { piece } = await openPiece(page);
     const wide = width >= 900;
     const tab = (name: 'measures' | 'figure' | 'extras') => piece.locator(`[data-measure-tabs] [data-tab="${name}"]`);
-    const thobe = piece.locator('[data-measure-thobe], [data-measure-board]').first();
+    const ownThobe = piece.locator('[data-measure-thobe]');
     const extras = piece.getByRole('textbox', { name: 'إضافات أخرى' });
 
-    // Every group of measurements (one, or «الأساسية» then «الإضافية») fits without a scroll, and no measurement is dropped.
-    const everyGroup = async (what: string) => {
-      const tiers = piece.locator('[data-measure-tiers] button');
-      const groups = await tiers.count();
-      let fields = 0;
-      for (let i = 0; i < Math.max(1, groups); i++) {
-        if (groups) await tiers.nth(i).click();
-        fields += (await expectFits(page, `${what}${groups ? `, group ${i + 1}` : ''}`)).fields;
-      }
-      if (groups) await tiers.first().click();
-      return fields;
-    };
-
     if (wide) {
-      // A computer: the drawing, the measurements, the parts and the extras together.
+      // A computer: the views, the parts and the extras together.
       await expect(piece.locator('[data-measure-tabs]')).toHaveCount(0);
-      await expect(thobe).toBeVisible();
       await expect(piece.locator('[data-part]')).toHaveCount(5);
       await expect(extras).toBeVisible();
       await expect(piece.getByRole('textbox', { name: 'التطريز' })).toBeVisible();
-      expect(await everyGroup('side by side'), 'the measurements are on screen').toBeGreaterThanOrEqual(9);
+      await everyView(page, piece, 'side by side', 9);
+      // «بيانات» has no drawing: the piece brings its own small thobe; a view with a drawing uses its own.
+      await viewTab(piece, 'بيانات').click();
+      await expect(ownThobe).toBeVisible();
+      await expectFits(page, '«بيانات» with the small thobe');
+      await viewTab(piece, 'بيانات ورسم').click();
+      await expect(ownThobe).toHaveCount(0);
     } else {
-      // A phone or an iPad upright: a tab each, every one the window's height.
+      // A phone or an iPad upright: a tab each, the views' switch inside «المقاسات».
       await expect(tab('measures')).toHaveAttribute('aria-pressed', 'true');
-      await expect(thobe).toBeHidden();
-      expect(await everyGroup('«المقاسات»'), 'the measurements are on screen').toBeGreaterThanOrEqual(9);
+      await everyView(page, piece, '«المقاسات»', 9);
       await tab('figure').click();
-      await expect(thobe).toBeVisible();
+      await expect(ownThobe).toBeVisible();
+      await expect(piece.locator('[data-part]')).toHaveCount(5);
       await expectFits(page, '«التفضيلات»');
       await tab('extras').click();
       await expect(extras).toBeVisible();
@@ -122,20 +175,75 @@ for (const [width, height] of FIT_SIZES) {
     await expectFits(page, 'after the windows');
     await page.context().close();
   });
+
+  test(`${width}x${height}: a women's piece -- the dress's three views, the page never scrolling`, async ({ browser }) => {
+    test.setTimeout(150_000);
+    const page = await (await browser.newContext({ viewport: { width, height } })).newPage();
+    const { piece } = await openPiece(page, 'womens');
+    await everyView(page, piece, 'the dress', 10);
+    // The dress has no parts to press and no extras: the measurements take the page.
+    await expect(piece.locator('[data-measure-panel]')).toHaveCount(0);
+    await expect(piece.getByRole('button', { name: 'موافق' })).toBeVisible();
+    await page.context().close();
+  });
 }
 
-// Phase 5, the keyboard: Esc is a step back -- a window first, then the page; Enter walks the measurements.
-test('Esc closes a window, then goes back to the order; Enter moves to the next measurement', async ({ page }) => {
+// What the shop chose is kept: the first view is its default, and «اجعله الافتراضي» writes it.
+test.describe('the shop\'s default view', () => {
+  const settings = () => db().from('tenant_measurement_settings').select('default_view').eq('tenant_id', SHOP.tenantId).maybeSingle();
+  test.afterEach(async () => { await db().from('tenant_measurement_settings').delete().eq('tenant_id', SHOP.tenantId); });
+
+  test('«اجعله الافتراضي» on a piece\'s page saves the view, and the next piece opens on it', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 1366, height: 657 });
+    const { form, piece } = await openPiece(page);
+    // On the default itself there is nothing to make the default.
+    await expect(piece.getByRole('button', { name: 'اجعله الافتراضي' })).toHaveCount(0);
+    await viewTab(piece, 'رسومي').click();
+    await expectFits(page, '«رسومي» with «اجعله الافتراضي» beside the switch');
+    await piece.getByRole('button', { name: 'اجعله الافتراضي' }).click();
+    await expect(viewTab(piece, 'رسومي')).toContainText('(الافتراضي)');
+    await expect.poll(async () => (await settings()).data?.default_view, { message: 'the shop\'s default is saved' }).toBe('figure');
+    // Nothing of the piece changed: «إلغاء» goes straight back, and the piece opens on the new default.
+    await piece.getByRole('button', { name: 'إلغاء', exact: true }).click();
+    await expect(form).toBeVisible();
+    await form.locator('#order-item-0-measure').click();
+    await expect(viewTab(piece, 'رسومي')).toHaveAttribute('aria-selected', 'true');
+  });
+});
+
+// A measurement typed on a piece's page is saved on the customer as before, whichever view it was typed in.
+test('a measurement typed in «بيانات» is there in «بيانات ورسم», and «موافق» saves it on the customer', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1366, height: 657 });
+  const saved = async () => ((await db().from('customers').select('measurements').eq('id', CUSTOMER.id).single()).data?.measurements ?? {}) as Record<string, unknown>;
+  const stored = (await db().from('customers').select('measurements').eq('id', CUSTOMER.id).single()).data?.measurements ?? null;
+  const before = await saved();
+  try {
+    const { form, piece } = await openPiece(page);
+    await viewTab(piece, 'بيانات').click();
+    const chest = piece.locator('[data-measure-fields] #mdata-chest');
+    // Not what is there already, in whichever unit the shop measures.
+    const typed = (await chest.inputValue()) === '43' ? '44' : '43';
+    await chest.fill(typed);
+    await viewTab(piece, 'بيانات ورسم').click();
+    await expect(piece.locator('[data-measure-fields] #thobe-part-chest')).toHaveValue(typed);
+    await piece.getByRole('button', { name: 'موافق' }).click();
+    await expect(form).toBeVisible({ timeout: 20_000 });
+    const after = await saved();
+    // The one measurement changed; the rest of what the customer had is as it was.
+    const { chest: was, ...restBefore } = before; const { chest: now, ...restAfter } = after;
+    expect(now, 'the typed measurement is saved').not.toEqual(was);
+    expect(restAfter).toEqual(restBefore);
+  } finally {
+    await db().from('customers').update({ measurements: stored }).eq('id', CUSTOMER.id);
+  }
+});
+
+// The keyboard: Esc is a step back -- a window first, then the page.
+test('Esc closes a window, then goes back to the order', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 657 });
   const { form, piece } = await openPiece(page);
-  const inputs = piece.locator('input[id^="mline-"]');
-  await inputs.first().focus();
-  await page.keyboard.press('Enter');
-  await expect(inputs.nth(1)).toBeFocused();
-  // Focus can be seen: the field in focus is drawn differently from the one beside it.
-  const look = (i: number) => inputs.nth(i).evaluate((e) => { const s = getComputedStyle(e); return `${s.borderColor} ${s.boxShadow} ${s.outlineStyle}`; });
-  expect(await look(1), 'the focused field shows it').not.toBe(await look(2));
-
   await piece.locator('[data-zone="neck"]').first().dispatchEvent('click');
   await expect(page.getByRole('dialog', { name: 'تفضيلات الرقبة' })).toBeVisible();
   await page.keyboard.press('Escape');

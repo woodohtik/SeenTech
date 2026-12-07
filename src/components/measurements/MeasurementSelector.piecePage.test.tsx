@@ -87,6 +87,26 @@ describe('invalid: a required measurement left empty is marked in each view', ()
   });
 });
 
+describe('compactTabs: the views\' switch in one line on a phone', () => {
+  it('left out: each button a third of the line, as before', () => {
+    render(<Harness />);
+    for (const view of ['view_data', 'view_figure', 'view_data_drawing']) {
+      expect(tab(view).className).toContain('flex-1 px-4 text-base');
+      expect(tab(view).className).not.toContain('whitespace-nowrap');
+    }
+  });
+
+  it('given: each as wide as its name, never on two lines -- the same three buttons and the default\'s mark', () => {
+    render(<Harness compactTabs />);
+    for (const view of ['view_data', 'view_figure', 'view_data_drawing']) {
+      expect(tab(view).className).toContain('flex-auto whitespace-nowrap px-2 text-sm');
+      expect(tab(view).className).not.toContain('flex-1');
+      expect(tab(view).className).toContain('h-11');
+    }
+    expect(tab('view_data_drawing').textContent).toBe('measurements.view_data_drawing(measurements.default_view_mark)');
+  });
+});
+
 describe('stickyFigure: the drawing of «بيانات ورسم» stays in view while its fields scroll by', () => {
   const figureBox = () => document.querySelector('[data-thobe-art]')!.closest('svg')!.parentElement!;
 

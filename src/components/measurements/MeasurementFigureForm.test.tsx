@@ -143,3 +143,26 @@ describe('MeasurementFigureForm from 640px: the boxes on the thobe', () => {
     expect(container.querySelector('[data-figure-chip] input')).toBeNull();
   });
 });
+
+// seen-piece-measure-views-restore-task.md: a piece's page names the height the thobe may take.
+describe('maxBoardHeight: the wide thobe is drawn no taller than its room', () => {
+  const boardWidth = (over: Partial<React.ComponentProps<typeof MeasurementFigureForm>>) => {
+    const { container } = render(
+      <MeasurementFigureForm values={{}} onChange={() => undefined} measurementUnit="cm" template={resolveMeasurementTemplate([], 'thobe')} layoutWidth={1000} {...over} />,
+    );
+    return parseFloat(container.querySelector<HTMLElement>('[data-figure-layout="wide"]')!.style.width);
+  };
+
+  it('left out: up to 800 wide, as on the customer\'s page', () => {
+    expect(boardWidth({})).toBe(800);
+  });
+
+  it('a short room: down to the 640px that keeps the boxes apart, and no narrower', () => {
+    expect(boardWidth({ maxBoardHeight: 300 })).toBe(640);
+    expect(boardWidth({ maxBoardHeight: 0 })).toBe(640);
+  });
+
+  it('a tall room: the thobe is as wide as it was', () => {
+    expect(boardWidth({ maxBoardHeight: 2000 })).toBe(800);
+  });
+});

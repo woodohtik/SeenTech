@@ -49,7 +49,7 @@ vi.mock('./measure/MeasureFigure', () => ({
     </div>
   ); },
 }));
-vi.mock('./measure/MeasureParts', () => ({ MeasureParts: (p: any) => <div data-testid="parts"><button onClick={() => p.zones.onPick('neck')}>part-neck</button><button onClick={p.onAll}>all-from-panel</button></div> }));
+vi.mock('./measure/MeasureParts', () => ({ MeasureParts: (p: any) => <div data-testid="parts" data-cols={p.cols ?? ''} data-compact={String(!!p.compact)}><button onClick={() => p.zones.onPick('neck')}>part-neck</button><button onClick={p.onAll}>all-from-panel</button></div> }));
 vi.mock('./form/OrderWindow', () => ({ OrderWindow: (p: any) => (p.open ? <div role="dialog" aria-label={p.title}>{p.children}</div> : null) }));
 vi.mock('../measurements/StylePartDialog', () => ({
   default: (p: any) => <div role="dialog" aria-label={`part-${p.part}`}><button onClick={() => p.onChange('collarType', 'saudi')}>choose-saudi</button><button onClick={p.onClose}>close-part</button></div>,
@@ -168,8 +168,21 @@ describe('the page is the window\'s height', () => {
   it('the view\'s drawing is told its room: it stays in view, no taller than the measurements\' box', () => {
     show();
     expect(given().stickyFigure).toBe(true);
+    // «رسومي»: its thobe is told the box's height less what the view puts around it (500 - 232).
+    expect(given().figureRoom).toBe(268);
+    expect(given().compactTabs).toBe(false);
     // The box is 500px tall here (the stub): less its own padding.
     expect((document.querySelector('[data-measure-fields]') as HTMLElement).style.getPropertyValue('--figure-room')).toBe('476px');
+  });
+
+  it('beside a view with a drawing the side column gives way: the parts in rows of three; beside the small thobe of «بيانات» it keeps its width', () => {
+    show();
+    const grid = () => (document.querySelector('[data-measure-fields]') as HTMLElement).parentElement!;
+    expect(grid().className).toContain('clamp(17rem,calc(100%-863px),23.75rem)');
+    expect(screen.getByTestId('parts').getAttribute('data-cols')).toBe('3');
+    press('view-data');
+    expect(grid().className).toContain('clamp(20rem,28%,23.75rem)');
+    expect(screen.getByTestId('parts').getAttribute('data-cols')).toBe('');
   });
 
   it('under 900px: a tab each -- «المقاسات» (with the views\' switch), «التفضيلات» (the small thobe and the parts), «إضافات»', () => {
@@ -181,6 +194,8 @@ describe('the page is the window\'s height', () => {
     const panel = document.querySelector('[data-measure-panel]') as HTMLElement;
     expect(fields.hidden).toBe(false);
     expect(fields.querySelectorAll('[role="tab"]')).toHaveLength(3);
+    // The three views' names in one line on a phone.
+    expect(given().compactTabs).toBe(true);
     expect(panel.hidden).toBe(true);
     fireEvent.click(tabs[1]);
     expect(fields.hidden).toBe(true);

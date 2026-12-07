@@ -43,7 +43,7 @@ const VIEW_LABEL: Record<TemplateView, string> = {
  * customer's link, or a shop that shows one): no tabs. Read only: today's
  * screen.
  */
-export function MeasurementSelector({ set, template: given, views, onView, retired = true, ...props }: ThobeProps & {
+export function MeasurementSelector({ set, template: given, views, onView, retired = true, compactTabs = false, figureRoom, ...props }: ThobeProps & {
   set: MeasurementSetKey | string | null | undefined;
   /** The template, when not the signed-in shop's (the customer's link). */
   template?: TemplateField[];
@@ -53,6 +53,10 @@ export function MeasurementSelector({ set, template: given, views, onView, retir
   onView?: (view: TemplateView) => void;
   /** false: no list of the measurements the shop turned off under the view (a piece's page shows it in a window of its own). */
   retired?: boolean;
+  /** The views' switch in one line on a narrow screen: each button as wide as its name (a piece's page on a phone). */
+  compactTabs?: boolean;
+  /** The height the «رسومي» view's thobe may take, in px: it is drawn no taller, down to the 640px that keeps its boxes apart (a piece's page). */
+  figureRoom?: number;
 }) {
   const { t } = useTranslation();
   const setKey: MeasurementSetKey = set === 'womens' ? 'womens' : 'thobe';
@@ -74,7 +78,7 @@ export function MeasurementSelector({ set, template: given, views, onView, retir
   if (view === 'data') {
     body = <MeasurementDataForm {...common} template={template} />;
   } else if (view === 'figure') {
-    body = <MeasurementFigureForm {...common} template={template} setKey={setKey} styleZones={styleZones} />;
+    body = <MeasurementFigureForm {...common} template={template} setKey={setKey} styleZones={styleZones} maxBoardHeight={figureRoom} />;
   } else if (setKey === 'womens') {
     body = <WomensMeasurementSelector {...common} template={template} stickyFigure={stickyFigure} />;
   } else {
@@ -94,11 +98,12 @@ export function MeasurementSelector({ set, template: given, views, onView, retir
               role="tab"
               aria-selected={view === v}
               onClick={() => setChosen(v)}
-              className={cn('h-11 flex-1 rounded-[6px] px-4 text-base font-semibold transition-colors sm:flex-none',
+              className={cn('h-11 rounded-[6px] font-semibold transition-colors sm:flex-none',
+                compactTabs ? 'flex-auto whitespace-nowrap px-2 text-sm' : 'flex-1 px-4 text-base',
                 view === v ? 'bg-surface text-content shadow-sm' : 'text-content-muted hover:text-content')}
             >
               {t(VIEW_LABEL[v])}
-              {v === settings.defaultView && !views && <span className="ms-1.5 text-sm font-medium text-content-muted">({t('measurements.default_view_mark')})</span>}
+              {v === settings.defaultView && !views && <span className={cn('text-sm font-medium text-content-muted', compactTabs ? 'ms-1' : 'ms-1.5')}>({t('measurements.default_view_mark')})</span>}
             </button>
           ))}
         </div>

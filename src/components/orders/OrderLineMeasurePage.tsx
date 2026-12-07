@@ -28,6 +28,13 @@ import { MeasureFigure } from './measure/MeasureFigure';
 import { MeasureParts } from './measure/MeasureParts';
 import type { MeasureTab } from './measure/measureLayout';
 
+/**
+ * Beside a view with a drawing the side column gives way, so «بيانات ورسم» keeps its three columns (760px of its own, 851px of its box)
+ * down to a 1280px window; with the piece's own thobe in it («بيانات») the side column keeps its width.
+ * What the «رسومي» view puts around its thobe, in px: the box's padding, the views' switch, the unit's line, the note under the thobe.
+ */
+const FIGURE_VIEW_REST = 232;
+
 export interface LineMeasureResult {
   /** What changed on the piece: its tailoring preferences, additions and embroidery. */
   line: Record<string, string>;
@@ -229,7 +236,7 @@ export function OrderLineMeasurePage({
         </div>
       )}
 
-      <div className={cn('grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]', FIT_GAP, wide && showStyles && 'grid-cols-[minmax(0,1fr)_clamp(20rem,28%,23.75rem)]')}>
+      <div className={cn('grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]', FIT_GAP, wide && showStyles && (ownFigure ? 'grid-cols-[minmax(0,1fr)_clamp(20rem,28%,23.75rem)]' : 'grid-cols-[minmax(0,1fr)_clamp(17rem,calc(100%-863px),23.75rem)]'))}>
         {showMeasurements ? (
           <section ref={fields} aria-label={t('measurements.title')} data-measure-fields="" hidden={!open('measures')}
             className={cn(ORDER_FIT_CARD, 'min-h-0 min-w-0 overflow-y-auto overscroll-contain p-2 min-[900px]:p-3')}
@@ -244,6 +251,8 @@ export function OrderLineMeasurePage({
               retired={false}
               invalid={missing}
               stickyFigure
+              compactTabs={!wide}
+              figureRoom={room.h > 0 ? Math.max(0, Math.floor(room.h) - FIGURE_VIEW_REST) : undefined}
             />
           </section>
         ) : wide && figure && (
@@ -260,7 +269,7 @@ export function OrderLineMeasurePage({
                 {figure && (wide ? showMeasurements : true) && (
                   <div data-measure-figure="" className="flex min-h-0 flex-1 flex-col gap-1.5">{figure}</div>
                 )}
-                <MeasureParts zones={zones} onAll={() => setWindow('all')} compact={low} />
+                <MeasureParts zones={zones} onAll={() => setWindow('all')} compact={low && ownFigure} cols={ownFigure ? undefined : 3} />
                 {!ownFigure && (
                   <>
                     <StylePrefsStrip zones={zones} hint={false} expandable={false} />

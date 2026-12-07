@@ -13,7 +13,7 @@ import { partLabelKey, type FigureStyleZones } from '../../measurements/ThobeSty
  * window instead of stretching the page. `compact` (a short window): no line
  * for the name -- «الكل» is the row's last button.
  */
-export function MeasureParts({ zones, onAll, compact = false }: { zones: FigureStyleZones; onAll: () => void; compact?: boolean }) {
+export function MeasureParts({ zones, onAll, compact = false, cols }: { zones: FigureStyleZones; onAll: () => void; compact?: boolean; /** Buttons in a row (a narrow column: two rows of three, each name whole). Left out: one row. */ cols?: number }) {
   const { t } = useTranslation();
   const total = zones.parts.reduce((sum, part) => sum + (zones.counts[part] ?? 0), 0);
   return (
@@ -31,7 +31,7 @@ export function MeasureParts({ zones, onAll, compact = false }: { zones: FigureS
         </button>
       </div>
       )}
-      <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${zones.parts.length + (compact ? 1 : 0)}, minmax(0, 1fr))` }}>
+      <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${cols ?? zones.parts.length + (compact ? 1 : 0)}, minmax(0, 1fr))` }}>
         {zones.parts.map((part) => {
           const n = zones.counts[part] ?? 0;
           const full = t(partLabelKey(part));
