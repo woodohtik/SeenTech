@@ -237,7 +237,7 @@ export function OrderLineMeasurePage({
 
       <div className={cn('grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]', FIT_GAP, wide && showStyles && (ownFigure ? 'grid-cols-[minmax(0,1fr)_clamp(20rem,28%,23.75rem)]' : SIDE_BESIDE_A_DRAWING))}>
         {showMeasurements ? (
-          <section ref={fields} aria-label={t('measurements.title')} data-measure-fields="" hidden={!open('measures')}
+          <section ref={fields} aria-label={t('measurements.title')} data-measure-fields="" data-layout-column="" hidden={!open('measures')}
             className={cn(ORDER_FIT_CARD, 'min-h-0 min-w-0 overflow-y-auto overscroll-contain p-2 min-[900px]:p-3')}
             style={room.h > 0 ? ({ '--figure-room': `${Math.max(160, Math.floor(room.h) - 24)}px` } as React.CSSProperties) : undefined}>
             <MeasurementSelector set={set}
@@ -260,7 +260,7 @@ export function OrderLineMeasurePage({
         )}
 
         {showStyles && (
-          <div data-measure-panel="" hidden={!wide && tab === 'measures'}
+          <div data-measure-panel="" data-layout-column="" hidden={!wide && tab === 'measures'}
             className={cn(ORDER_FIT_CARD, 'flex min-h-0 min-w-0 flex-col gap-2.5 overflow-hidden p-2.5 min-[900px]:p-3')}>
             {zones && (
               <div data-measure-prefs="" hidden={!open('figure')} className="flex min-h-0 flex-1 flex-col gap-2">

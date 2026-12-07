@@ -165,6 +165,19 @@ describe('the page is the window\'s height', () => {
     expect(document.querySelector('[data-measure-tabs]')).toBeNull();
   });
 
+  // The layout guard (e2e/golden/zz-layout-guard.spec.ts) reads the fields at one height as one row, unless they are
+  // in columns marked so. The measurements and the side column stand side by side now: a measurement's field and
+  // «نوع التطريز» are not one row (the guard went red on it at 1024, 1280 and 1440).
+  it('the measurements and the side column are two columns of fields, each with its own rows', () => {
+    show();
+    const page = screen.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 1' });
+    const fields = page.querySelector('[data-measure-fields]')!;
+    const panel = page.querySelector('[data-measure-panel]')!;
+    expect(fields.hasAttribute('data-layout-column')).toBe(true);
+    expect(panel.hasAttribute('data-layout-column')).toBe(true);
+    expect(screen.getByLabelText('orders.embroidery_label').closest('[data-layout-column]')).toBe(panel);
+  });
+
   it('the view\'s drawing is told its room: it stays in view, no taller than the measurements\' box', () => {
     show();
     expect(given().stickyFigure).toBe(true);
