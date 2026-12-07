@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { db } from './db';
 import { CUSTOMER, FABRIC, SHOP } from './fixtures';
-import { chooseOrderCustomer, signIn } from './helpers';
+import { chooseOrderCustomer, signIn, orderTab } from './helpers';
 
 // Golden path 11 (seen-order-images-upload-task.md): a phone-size photo with a
 // GPS tag is added to an order; what is stored is WebP, at most 300 KB, with
@@ -42,8 +42,10 @@ test('a phone photo on a new order: small WebP, no EXIF, private', async ({ page
   await page.goto('/orders');
   await page.getByText('إنشاء طلب جديد').first().click();
   const form = await chooseOrderCustomer(page, CUSTOMER.name);
+  await orderTab(form, 'pay');
   await form.getByRole('button', { name: /اختر التاريخ/ }).click();
   await page.getByRole('button', { name: 'اليوم' }).click();
+  await orderTab(form, 'pieces');
   await form.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
   await form.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('300');

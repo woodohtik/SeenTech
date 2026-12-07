@@ -32,6 +32,28 @@ async function expectFits(page: Page, what: string) {
   return m;
 }
 
+// The delivery date's calendar: all of it on screen with nothing over it -- under its field where
+// there is room, a window in the middle of the screen where there is not (it was cut by the bar at
+// 390x750 and hidden behind the tabs at 360x640).
+async function expectCalendarOnScreen(page: Page, what: string) {
+  const today = page.getByRole('button', { name: 'اليوم' });
+  await expect(today).toBeVisible();
+  await page.waitForTimeout(300); // its 150ms entrance
+  const m = await today.evaluate((e) => {
+    const cal = e.closest('[role="dialog"]')!;
+    const c = cal.getBoundingClientRect(); const r = e.getBoundingClientRect();
+    const on = (x: number, y: number) => { const hit = document.elementFromPoint(x, y); return !!hit && cal.contains(hit); };
+    return {
+      box: [Math.round(c.left), Math.round(c.top), Math.round(c.right), Math.round(c.bottom)], inner: [innerWidth, innerHeight],
+      inside: c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight,
+      onTop: on(r.left + r.width / 2, r.top + r.height / 2) && on(c.left + 6, c.top + 6) && on(c.right - 6, c.top + 6) && on(c.left + 6, c.bottom - 6) && on(c.right - 6, c.bottom - 6),
+    };
+  });
+  expect(m.inside, `${what}: the calendar is all on screen (${m.box} in ${m.inner})`).toBe(true);
+  expect(m.onTop, `${what}: nothing lies over the calendar (${m.box} in ${m.inner})`).toBe(true);
+  await expectNoPageScroll(page, `${what}, the calendar open`);
+}
+
 for (const [width, height] of FIT_SIZES) {
   test(`${width}x${height}: the new order fits the window; with five pieces only their list scrolls`, async ({ browser }) => {
     test.setTimeout(120_000);
@@ -74,11 +96,20 @@ for (const [width, height] of FIT_SIZES) {
       await expectFits(page, '«التسليم والدفع»');
       // «تأكيد» with a field missing in the other tab opens that tab and marks the field.
       await form.getByRole('button', { name: /اختر التاريخ/ }).click();
+      await expectCalendarOnScreen(page, '«التسليم والدفع»');
       await page.getByRole('button', { name: 'اليوم' }).click();
+      await expect(form.getByRole('button', { name: /اختر التاريخ/ }), 'the day is chosen').toHaveCount(0);
+      await expectFits(page, 'the date chosen');
       await form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
       await expect(tab('pieces')).toHaveAttribute('aria-pressed', 'true');
       await expect(form.locator('[data-order-rows] [aria-invalid="true"]').first()).toBeVisible();
       await expectFits(page, 'after «تأكيد» with fields missing');
+    } else {
+      await form.getByRole('button', { name: /اختر التاريخ/ }).click();
+      await expectCalendarOnScreen(page, 'side by side');
+      await page.getByRole('button', { name: 'اليوم' }).click();
+      await expect(form.getByRole('button', { name: /اختر التاريخ/ }), 'the day is chosen').toHaveCount(0);
+      await expectFits(page, 'the date chosen');
     }
     await page.context().close();
   });

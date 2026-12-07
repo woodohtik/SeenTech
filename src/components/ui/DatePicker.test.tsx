@@ -78,3 +78,48 @@ test('with no room under the field, the calendar opens above it', async () => {
   expect(below.className).not.toContain('bottom-full');
   spy.mockRestore();
 });
+
+// seen-quick-start-and-no-scroll-order-task.md, phase 5: on a page that never scrolls (the new
+// order) a calendar with no room under its field was cut by the bar at 390x750 and hidden behind
+// the tabs at 360x640. Given `fit`, it opens as a window in the middle of the screen instead.
+function fieldAt(bottom: number) {
+  return vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ top: bottom - 48, bottom, left: 0, right: 300, width: 300, height: 48, x: 0, y: bottom - 48, toJSON: () => ({}) } as DOMRect);
+}
+
+test('fit, with no room under the field: the calendar is a window on the page, and a day chosen in it closes it', () => {
+  lang.value = 'ar';
+  const onChange = vi.fn();
+  const spy = fieldAt(window.innerHeight - 120);
+  const { container } = render(<div id="root"><DatePicker fit value="" onChange={onChange} /></div>);
+  fireEvent.click(screen.getByRole('button', { name: 'common.date_picker.select_date' }));
+  const calendar = screen.getByRole('dialog');
+  expect(calendar.getAttribute('aria-modal')).toBe('true');
+  expect(container.contains(calendar), 'outside the field, where nothing cuts it').toBe(false);
+  // A press inside the window is not "outside the field": it stays open.
+  fireEvent.mouseDown(screen.getByRole('button', { name: 'common.date_picker.next_month' }));
+  expect(screen.queryByRole('dialog')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'common.date_picker.today' }));
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  spy.mockRestore();
+});
+
+test('fit, with room under the field: the calendar opens under it, as everywhere else', () => {
+  lang.value = 'ar';
+  const spy = fieldAt(100);
+  const { container } = render(<DatePicker fit value="" onChange={() => {}} />);
+  fireEvent.click(screen.getByRole('button', { name: 'common.date_picker.select_date' }));
+  const calendar = screen.getByRole('dialog');
+  expect(calendar.getAttribute('aria-modal')).toBeNull();
+  expect(container.contains(calendar)).toBe(true);
+  spy.mockRestore();
+});
+
+test('without fit the calendar stays by its field, room or not', () => {
+  lang.value = 'ar';
+  const spy = fieldAt(window.innerHeight - 120);
+  const { container } = render(<DatePicker value="" onChange={() => {}} />);
+  fireEvent.click(screen.getByRole('button', { name: 'common.date_picker.select_date' }));
+  expect(container.contains(screen.getByRole('dialog'))).toBe(true);
+  spy.mockRestore();
+});

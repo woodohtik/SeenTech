@@ -50,3 +50,19 @@ export async function chooseOrderCustomer(page: Page, name: string): Promise<Loc
   await pick.getByRole('button', { name: `اختيار ${name}`, exact: true }).first().click();
   return page.getByRole('region', { name: 'إنشاء طلب جديد' });
 }
+
+/**
+ * Under 900px the new order is two tabs -- «القطع» and «التسليم والدفع» (the date, the tailor, the
+ * money) -- and a piece's page three: «المقاسات», «التفضيلات» (the thobe) and «إضافات»
+ * (seen-quick-start-and-no-scroll-order-task.md, phases 3 and 4). On a computer there are no tabs
+ * and these do nothing.
+ */
+export async function orderTab(form: Locator, name: 'pieces' | 'pay'): Promise<void> {
+  const tab = form.locator(`[data-order-tabs] [data-tab="${name}"]`);
+  if (await tab.count()) await tab.click();
+}
+
+export async function pieceTab(piece: Locator, name: 'measures' | 'figure' | 'extras'): Promise<void> {
+  const tab = piece.locator(`[data-measure-tabs] [data-tab="${name}"]`);
+  if (await tab.count()) await tab.click();
+}

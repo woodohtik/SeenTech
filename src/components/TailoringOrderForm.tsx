@@ -588,7 +588,7 @@ function TailoringOrderFormBody({
           value={watch('deliveryDate' as any) || ''}
           onChange={(val) => setValue('deliveryDate' as any, val, { shouldValidate: true, shouldDirty: true })}
           // No delivery date in the past (seen-merchant-trial-test-2026-11-26.md, phase 3 item 6).
-          minDate={todayYmd()}
+          minDate={todayYmd()} fit
           triggerClassName={errors.deliveryDate ? 'border-danger ring-2 ring-danger' : undefined}
         />
         {errors.deliveryDate && <p role="alert" className="sr-only">{String(errors.deliveryDate.message)}</p>}
