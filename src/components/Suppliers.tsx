@@ -115,7 +115,7 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
     }
   );
 
-  const [activeTab, setActiveTab] = useState<'suppliers' | 'purchase_orders'>('suppliers');
+  const [activeTab, setActiveTab] = useState<'suppliers' | 'purchase_orders'>(() => (new URLSearchParams(window.location.search).get('tab') === 'purchase_orders' ? 'purchase_orders' : 'suppliers')); // the quick tools of «الرئيسية»
   const [purchaseReturns, setPurchaseReturns] = useState<PurchaseReturn[]>([]);
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');

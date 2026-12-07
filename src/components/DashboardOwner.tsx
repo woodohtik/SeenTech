@@ -58,6 +58,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { SmartSelect } from './ui/SmartSelect';
 import { DatePicker } from './ui/DatePicker';
 import Header from './Header';
+import { QuickActions } from './home/QuickActions';
 import { useStaff } from '../contexts/StaffContext';
 import { usePermissions } from '../hooks/usePermissions';
 import { useNavigate } from 'react-router-dom';
@@ -967,11 +968,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
   return (
     <div className={cn("space-y-8", textAlignmentClass)} dir={dir}>
       {showAppointments && <UpcomingAppointments tenantId={tenantId} onClose={() => setShowAppointments(false)} />}
-      <Header 
-        tenantId={tenantId} 
-        title={t('dashboard.title')} 
-        subtitle={t('dashboard.subtitle', { name: tenant?.name || t('common.tailor_system') })}
-      >
+      <Header tenantId={tenantId} title={t('dashboard.title')} subtitle={t('dashboard.subtitle', { name: tenant?.name || t('common.tailor_system') })}>
         <div className="flex flex-col main-640:flex-row flex-wrap items-stretch main-640:items-center gap-3 w-full main-640:w-auto justify-end">
           {/* Branch and period side by side on a phone (a row less before the first number),
               one width above it -- they were 224 and 192 (seen-ui-responsive-alignment-audit-task.md, findings 07, 09). */}
@@ -1116,6 +1113,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
           </div>
         </div>
       </Header>
+      <QuickActions tenantId={tenantId} set="counter" />
 
       {trialDays !== null && trialDays < 3 && (
         <motion.div 
