@@ -43,6 +43,8 @@ function Box({ id, label, value, onChange, rows }: { id: string; label: string; 
   );
 }
 
+/** A link as a person reads it; one that does not decode is shown as the file has it. */
+const shown = (link: string) => { try { return decodeURI(link); } catch { return link; } };
 const at = <T,>(list: T[], index: number, patch: Partial<T>) => list.map((row, i) => (i === index ? { ...row, ...patch } : row));
 
 /** Under one of the first three sections' heading: the line under it, and its points. */
@@ -56,7 +58,7 @@ export function HomeSectionPoints({ index, value, onChange }: { index: number; v
         <div key={j} className={ROW}>
           <Box id={`home-point-${index + 1}-${j + 1}-title`} label={`النقطة ${j + 1}: العنوان`} value={point.title} onChange={(v) => setPoint(j, { title: v })} />
           <Box id={`home-point-${index + 1}-${j + 1}-text`} label={`النقطة ${j + 1}: النص`} value={point.text} onChange={(v) => setPoint(j, { text: v })} />
-          {point.link && <p className={`${FIXED} main-720:col-span-2`}>عنوان هذي النقطة رابط يفتح <span dir="rtl" className="font-bold break-all">{decodeURI(point.link)}</span> (الرابط ثابت).</p>}
+          {point.link && <p className={`${FIXED} main-720:col-span-2`}>عنوان هذي النقطة رابط يفتح <span dir="rtl" className="font-bold break-all">{shown(point.link)}</span> (الرابط ثابت).</p>}
         </div>
       ))}
       <p className={FIXED}>عدد النقاط ثابت ({(value.points[index] ?? []).length})، والأيقونات ثابتة.</p>
@@ -117,7 +119,7 @@ export default function HomePageFields({ value, onChange }: { value: HomeFieldsV
             <p className={`${FIXED} main-720:col-span-2`} data-testid={`home-industry-${i + 1}-fixed`}>
               الحالة: <span className="font-bold">{STATE[item.status ?? ''] ?? item.status}</span>
               {' · '}
-              {item.link ? <>تفتح <span dir="rtl" className="font-bold break-all">{decodeURI(item.link)}</span></> : 'بدون رابط'}
+              {item.link ? <>تفتح <span dir="rtl" className="font-bold break-all">{shown(item.link)}</span></> : 'بدون رابط'}
               {' (ثابت)'}
             </p>
           </div>

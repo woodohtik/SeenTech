@@ -193,6 +193,15 @@ test('what is fixed is shown, not offered: a link, a kind of work\'s state, how 
   for (const box of within(fields).getAllByRole('textbox') as HTMLInputElement[]) expect(box.value).not.toMatch(/^\/|available|soon/);
 });
 
+test('a link that does not decode is shown as the file has it, and the form still opens', async () => {
+  const points = [HOME_FIELDS.points[0], [{ ...card(3), link: '/خصم-100%' }], HOME_FIELDS.points[2]];
+  replies['GET /api/admin/site-pages/home'] = { body: { ...HOME, fields: { ...HOME.fields, home: { ...HOME_FIELDS, points } } } };
+  render(<SitePagesEditor />);
+  fireEvent.click(await screen.findByRole('button', { name: 'تعديل منصة سين' }));
+  const form = await screen.findByTestId('site-page-form');
+  expect(within(form).getByTestId('home-points-2').textContent).toContain('رابط يفتح /خصم-100% (الرابط ثابت)');
+});
+
 test('a save sends the edited home fields with the rest', async () => {
   const form = await openHome();
   fireEvent.change(within(form).getByLabelText('نص الشريط الأوسط'), { target: { value: 'جاهز تشوف محلك؟' } });

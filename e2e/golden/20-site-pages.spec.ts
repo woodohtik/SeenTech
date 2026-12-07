@@ -240,6 +240,23 @@ test("«تخطَّ إلى المحتوى» is the keyboard's first stop, and the
   await expect(landing.getByRole('button', { name: 'إيقاف الفيديو' })).toBeVisible();
 });
 
+test("«شوف كيف يشتغل» brings the shop's screen under the top bar's edge, not behind it", async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const landing = page.locator('body > #seen-landing');
+    await landing.locator('.hero a[href="#dashboard"]').click();
+    const gap = async () => {
+      const [bar, screen] = await Promise.all([landing.locator('header').boundingBox(), landing.locator('#dashboard').boundingBox()]);
+      return Math.round(screen!.y - (bar!.y + bar!.height));
+    };
+    // It stops with all of the screen's top showing, a little under the bar.
+    await expect.poll(gap, { message: `at ${width}`, timeout: 10_000 }).toBeLessThanOrEqual(60);
+    await page.waitForTimeout(1200);
+    expect(await gap(), `at ${width}`).toBeGreaterThanOrEqual(8);
+  }
+});
+
 test('less motion asked for: no video, no button for it, and no block waits to fade in', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await context.newPage();

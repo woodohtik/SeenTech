@@ -177,7 +177,7 @@ export const LANDING_CSS = `.seen-landing{
 .seen-landing .price-card .fine{font-size:.86rem;color:var(--gray);margin-top:14px}
 .seen-landing .price-card .fine a{color:var(--brand-d);text-decoration:underline}
 .seen-landing .price-lead{max-width:680px;margin:0 auto 26px;text-align:center;color:var(--gray)}
-.seen-landing .dash-shell{margin-bottom:40px;scroll-margin-top:96px}
+.seen-landing .dash-shell{margin-bottom:40px;scroll-margin-top:118px}
 .seen-landing .dash-cap{text-align:center;font-size:12.5px;color:var(--gray);margin:-26px 0 34px}
 .seen-landing .foot-pages{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;padding:18px 0;border-top:1px solid rgba(255,255,255,.1);margin-top:18px}
 .seen-landing .foot-pages a{color:#9fc2da;font-size:.88rem}.seen-landing .foot-pages a:hover{color:#fff}
