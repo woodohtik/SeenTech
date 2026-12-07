@@ -228,3 +228,37 @@ test('the delete confirmation names the article and warns that other articles ma
   expect(screen.getByText(/مقالة/)).toBeInTheDocument(); // the confirmation names it
   expect(screen.getByText(/قد تشير إليها مقالات أخرى/)).toBeInTheDocument();
 });
+
+// seen-aeo-ai-search-task.md, phase 3: the two optional fields of an
+// article's head are in the editor, so saving from here does not drop them.
+test('editing shows "answer" and "updated date", counts the answer\'s words, and saving sends both', async () => {
+  const answer = Array.from({ length: 41 }, (_, i) => `كلمة${i}`).join(' ');
+  const fetchMock = vi.spyOn(global, 'fetch')
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ articles: [{ slug: 'a', title: 'عنوان قديم', cluster: 'orders', publishDate: '2020-06-15T08:30:00Z', status: 'published' }] }) } as any)
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ title: 'عنوان قديم', metaDescription: 'وصف', cluster: 'orders', publishDate: '2020-06-15T08:30:00Z', related: [], body: 'نص', answer, updatedDate: '2026-12-01' }) } as any)
+    .mockResolvedValue({ ok: true, json: async () => ({ articles: [] }) } as any);
+  render(<AdminBlogEditor />);
+  await screen.findByText('عنوان قديم');
+  fireEvent.click(screen.getAllByRole('button', { name: /تعديل/ })[0]);
+  const field = await screen.findByLabelText(/الجواب المباشر/);
+  expect(field).toHaveValue(answer);
+  expect(screen.getByLabelText(/تاريخ آخر تحديث/)).toHaveValue('2026-12-01');
+  expect(screen.getByText(/41 كلمة/)).toBeInTheDocument();
+
+  fireEvent.change(field, { target: { value: 'قصير جدا' } });
+  expect(screen.getByText(/2 كلمة/)).toHaveClass('text-danger');
+  fireEvent.change(field, { target: { value: '' } });
+  fireEvent.change(screen.getByLabelText(/تاريخ آخر تحديث/), { target: { value: '2026-12-05' } });
+  fireEvent.click(screen.getByRole('button', { name: /^حفظ/ }));
+  await waitFor(() => expect(fetchMock.mock.calls.some(([url, init]) => url === '/api/admin/blog/articles/a' && (init as any)?.method === 'PUT')).toBe(true));
+  const put = fetchMock.mock.calls.find(([url, init]) => url === '/api/admin/blog/articles/a' && (init as any)?.method === 'PUT')!;
+  expect(JSON.parse((put[1] as any).body)).toMatchObject({ answer: '', updatedDate: '2026-12-05' });
+});
+
+test('a new article opens with both fields empty', async () => {
+  vi.spyOn(global, 'fetch').mockResolvedValue({ ok: true, json: async () => ({ articles: [] }) } as any);
+  render(<AdminBlogEditor />);
+  fireEvent.click(await screen.findByRole('button', { name: /مقالة جديدة/ }));
+  expect(screen.getByLabelText(/الجواب المباشر/)).toHaveValue('');
+  expect(screen.getByLabelText(/تاريخ آخر تحديث/)).toHaveValue('');
+});

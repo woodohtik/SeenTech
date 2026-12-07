@@ -3,6 +3,9 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import { getCategory } from './categories';
 import { SITE_ORIGIN } from './siteOrigin';
+import { ANSWER_WORDS, countWords } from './answerRule';
+
+export { ANSWER_WORDS };
 
 export interface ArticleFrontmatter {
   title: string;
@@ -26,15 +29,13 @@ export interface LoadedArticle {
 const WORDS_PER_MINUTE = 180;
 const MIN_READ_TIME_MINUTES = 2;
 
-function countWords(text: string): number {
-  return text.split(/\s+/).filter(Boolean).length;
-}
-
 // Missing/malformed fields here were previously silently absorbed as
 // `undefined`/malformed values, corrupting rendered pages downstream
 // (e.g. an article titled literally "undefined") instead of failing the
 // build with a clear, file-named error.
 const PUBLISH_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})?)?$/;
+
+const present = (v: unknown) => v !== undefined && v !== null && !(typeof v === 'string' && v.trim() === '');
 
 const refuseCode = () => { throw new Error('front matter must be YAML; code front matter is not accepted'); };
 const NO_CODE_ENGINES = { js: refuseCode, javascript: refuseCode, coffee: refuseCode, coffeescript: refuseCode };
@@ -55,6 +56,20 @@ export function validateFrontmatter(filename: string, data: Record<string, unkno
   }
   if (data.related !== undefined && !Array.isArray(data.related)) {
     throw new Error(`${filename}: "related" must be an array of slugs when present`);
+  }
+  // seen-aeo-ai-search-task.md, phase 3: both optional; absent, null or empty is "not there".
+  if (present(data.answer)) {
+    if (typeof data.answer !== 'string') throw new Error(`${filename}: "answer" must be text`);
+    const count = countWords(data.answer);
+    if (count < ANSWER_WORDS.min || count > ANSWER_WORDS.max) {
+      throw new Error(`${filename}: "answer" must be ${ANSWER_WORDS.min} to ${ANSWER_WORDS.max} words, got ${count}`);
+    }
+  }
+  if (present(data.updated_date)) {
+    if (typeof data.updated_date !== 'string' || !PUBLISH_DATE_PATTERN.test(data.updated_date) || Number.isNaN(Date.parse(data.updated_date))) {
+      throw new Error(`${filename}: "updated_date" must be a YYYY-MM-DD date string or a full ISO-8601 datetime, got ${JSON.stringify(data.updated_date)}`);
+    }
+    if (Date.parse(data.updated_date) < Date.parse(data.publish_date)) throw new Error(`${filename}: "updated_date" is before "publish_date"`);
   }
 }
 
@@ -77,6 +92,8 @@ export function parseArticleFrontmatter(filename: string, raw: string): { frontm
       cluster,
       publishDate: data.publish_date as string,
       related: (data.related as string[]) ?? [],
+      ...(present(data.answer) ? { answer: (data.answer as string).trim() } : {}),
+      ...(present(data.updated_date) ? { updatedDate: data.updated_date as string } : {}),
     },
     rawBody: content.trim(),
   };

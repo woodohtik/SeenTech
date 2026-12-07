@@ -48,7 +48,13 @@ interface ArticleInputFields {
   cluster: string;
   publishDate: string;
   related: string[];
+  /** seen-aeo-ai-search-task.md, phase 3: optional; empty means "not there". */
+  answer?: unknown;
+  updatedDate?: unknown;
 }
+
+/** An optional head field as it is written: left out when empty, so the file stays as it was. */
+const optional = (key: string, value: unknown) => (value === undefined || value === null || (typeof value === 'string' && !value.trim()) ? {} : { [key]: typeof value === 'string' ? value.trim() : value });
 
 /** Maps the request body's camelCase fields to the snake_case shape `validateFrontmatter`/`gray-matter` expect. */
 function toFrontmatterData(fields: ArticleInputFields): Record<string, unknown> {
@@ -58,6 +64,8 @@ function toFrontmatterData(fields: ArticleInputFields): Record<string, unknown> 
     cluster: fields.cluster,
     publish_date: fields.publishDate,
     related: fields.related,
+    ...optional('answer', fields.answer),
+    ...optional('updated_date', fields.updatedDate),
   };
 }
 
@@ -193,6 +201,8 @@ export async function getArticle(req: any, res: any): Promise<void> {
       cluster: frontmatter.cluster,
       publishDate: frontmatter.publishDate,
       related: frontmatter.related,
+      answer: frontmatter.answer,
+      updatedDate: frontmatter.updatedDate,
       body: rawBody,
     });
   } catch (err) {
@@ -207,8 +217,8 @@ export async function getArticle(req: any, res: any): Promise<void> {
 /** POST /api/admin/blog/articles */
 export async function createArticle(req: any, res: any): Promise<void> {
   if (!blogWritesAllowed()) return refuseBlogWrite(res);
-  const { title, metaDescription, cluster, publishDate, related, body } = req.body;
-  const fields: ArticleInputFields = { title, metaDescription, cluster, publishDate, related };
+  const { title, metaDescription, cluster, publishDate, related, answer, updatedDate, body } = req.body;
+  const fields: ArticleInputFields = { title, metaDescription, cluster, publishDate, related, answer, updatedDate };
 
   const inputError = validateArticleInput(fields, body);
   if (inputError) {
@@ -263,8 +273,8 @@ export async function updateArticle(req: any, res: any): Promise<void> {
     return;
   }
   const filename = `${slug}.md`;
-  const { title, metaDescription, cluster, publishDate, related, body } = req.body;
-  const fields: ArticleInputFields = { title, metaDescription, cluster, publishDate, related };
+  const { title, metaDescription, cluster, publishDate, related, answer, updatedDate, body } = req.body;
+  const fields: ArticleInputFields = { title, metaDescription, cluster, publishDate, related, answer, updatedDate };
 
   const inputError = validateArticleInput(fields, body);
   if (inputError) {
@@ -346,8 +356,8 @@ export async function deleteArticle(req: any, res: any): Promise<void> {
  * here, only to render.
  */
 export async function previewArticle(req: any, res: any): Promise<void> {
-  const { title, metaDescription, cluster, publishDate, related, body } = req.body;
-  const fields: ArticleInputFields = { title, metaDescription, cluster, publishDate, related };
+  const { title, metaDescription, cluster, publishDate, related, answer, updatedDate, body } = req.body;
+  const fields: ArticleInputFields = { title, metaDescription, cluster, publishDate, related, answer, updatedDate };
 
   try {
     validateFrontmatter('preview.md', toFrontmatterData(fields));
@@ -367,7 +377,7 @@ export async function previewArticle(req: any, res: any): Promise<void> {
   const readTimeMinutes = Math.max(MIN_READ_TIME_MINUTES, Math.ceil(countWords(body) / WORDS_PER_MINUTE));
   const syntheticArticle: LoadedArticle = {
     slug: 'preview',
-    frontmatter: { title, metaDescription, cluster, publishDate, related },
+    frontmatter: { title, metaDescription, cluster, publishDate, related, ...optional('answer', answer), ...optional('updatedDate', updatedDate) },
     rawBody: body,
     readTimeMinutes,
     canonicalUrl: `${SITE_ORIGIN}/blog/preview`,

@@ -80,7 +80,7 @@ export async function buildBlog(contentDir: string, outDir: string): Promise<voi
     // The six static pages (scripts/build-site-pages.ts, seen-seo-home-landing-pages-task.md).
     ...Object.values(SITE_PAGES).filter(p => p.kind !== 'home').map(p => ({ url: `${SITE_ORIGIN}${p.path}` })),
     { url: `${SITE_ORIGIN}/blog/`, lastmod: latestPublishDate(articles) },
-    ...articles.map(a => ({ url: a.canonicalUrl, lastmod: a.frontmatter.publishDate })),
+    ...articles.map(a => ({ url: a.canonicalUrl, lastmod: a.frontmatter.updatedDate ?? a.frontmatter.publishDate })),
     // A category with no articles yet renders a "coming soon" page --
     // still built and reachable, but thin/duplicate content that
     // shouldn't be advertised to crawlers via the sitemap.

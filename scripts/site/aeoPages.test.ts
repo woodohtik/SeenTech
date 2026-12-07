@@ -58,6 +58,9 @@ describe('«عن سين»', () => {
     const t = text(doc);
     for (const part of ['شركة سين تكنولوجي', 'جدة', 'info@seentech.io', '@getseentech']) expect(t, part).toContain(part);
     expect(doc).toContain('href="mailto:info@seentech.io"');
+    // A Latin handle in an Arabic line: without its own direction the «@» lands at the wrong end.
+    expect(doc).toContain('.site-page .prose a[href^="https://x.com/"]{direction:ltr;unicode-bidi:isolate;display:inline-block}');
+    expect(doc.match(/<a href="https:\/\/x\.com\/getseentech">@getseentech<\/a>/g)).toHaveLength(2);
   });
 
   it('carries the whole Organization, the same one as the home page, with the accounts that exist', () => {

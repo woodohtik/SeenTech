@@ -11,6 +11,7 @@ import { CATEGORIES } from '../../scripts/blog/categories';
 import { supabase } from '../lib/supabase/client';
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';
+import { BlogArticleHeadFields, BlogUpdatedDateField } from './admin/BlogArticleHeadFields';
 
 interface ArticleListItem {
   slug: string;
@@ -29,6 +30,8 @@ interface ArticleFormState {
   publishDateLocal: string;
   related: string[];
   body: string;
+  answer: string;
+  updatedDate: string;
 }
 
 const EMPTY_FORM: ArticleFormState = {
@@ -38,6 +41,8 @@ const EMPTY_FORM: ArticleFormState = {
   publishDateLocal: '',
   related: [],
   body: '',
+  answer: '',
+  updatedDate: '',
 };
 
 // Reused everywhere this screen renders a plain text input/select/textarea --
@@ -181,6 +186,8 @@ export default function AdminBlogEditor(): React.JSX.Element {
         publishDateLocal: isoToLocalInputValue(data.publishDate),
         related: data.related ?? [],
         body: data.body ?? '',
+        answer: data.answer ?? '',
+        updatedDate: String(data.updatedDate ?? '').slice(0, 10),
       });
       setPreviewHtml(null);
       setMode('form');
@@ -196,6 +203,8 @@ export default function AdminBlogEditor(): React.JSX.Element {
     publishDate: publishDateToIso(form.publishDateLocal),
     related: form.related,
     body: form.body,
+    answer: form.answer,
+    updatedDate: form.updatedDate,
   });
 
   const handlePreview = async () => {
@@ -323,26 +332,7 @@ export default function AdminBlogEditor(): React.JSX.Element {
 
         <Card className="rounded-3xl p-8 space-y-8">
           <div className="grid grid-cols-1 main-720:grid-cols-2 gap-6">
-            <div className="main-720:col-span-2">
-              <label htmlFor="admin-blog-title" className="block text-sm font-bold text-content-muted mb-1.5">العنوان</label>
-              <input
-                id="admin-blog-title"
-                className={FIELD_CLASS}
-                value={form.title}
-                onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-              />
-            </div>
-
-            <div className="main-720:col-span-2">
-              <label htmlFor="admin-blog-meta" className="block text-sm font-bold text-content-muted mb-1.5">الوصف التعريفي</label>
-              <textarea
-                id="admin-blog-meta"
-                className={FIELD_CLASS}
-                rows={3}
-                value={form.metaDescription}
-                onChange={e => setForm(f => ({ ...f, metaDescription: e.target.value }))}
-              />
-            </div>
+            <BlogArticleHeadFields form={form} fieldClass={FIELD_CLASS} onChange={patch => setForm(f => ({ ...f, ...patch }))} />
 
             <div>
               <label htmlFor="admin-blog-cluster" className="block text-sm font-bold text-content-muted mb-1.5">التصنيف</label>
@@ -368,6 +358,7 @@ export default function AdminBlogEditor(): React.JSX.Element {
                 onChange={e => setForm(f => ({ ...f, publishDateLocal: e.target.value }))}
               />
             </div>
+            <BlogUpdatedDateField value={form.updatedDate} fieldClass={FIELD_CLASS} onChange={updatedDate => setForm(f => ({ ...f, updatedDate }))} />
 
             <div className="main-720:col-span-2">
               <label htmlFor="admin-blog-related" className="block text-sm font-bold text-content-muted mb-1.5">مقالات ذات صلة</label>

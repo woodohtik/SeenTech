@@ -28,6 +28,7 @@ export const SITE_STYLE = `.site-page .lede{font-size:20px;color:var(--ink-2);ma
 .site-page .prose h2{font-size:clamp(22px,3vw,28px);margin:0 0 12px}
 .site-page .prose a{color:var(--cta);font-weight:600}
 .site-page .prose .btn-cta{color:#fff}
+.site-page .prose a[href^="https://x.com/"]{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .site-page .faq details p{padding:0 18px 16px}
 .site-source{font-size:15px;color:var(--gray)}
 .site-form{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;max-width:520px}

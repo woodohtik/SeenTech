@@ -2,7 +2,7 @@ import { getCategory } from '../categories';
 import { clusterBoxHtml } from '../../site/clusterLinks';
 import type { LoadedArticle } from '../frontmatter';
 import type { ParsedArticle } from '../parseArticleSections';
-import { buildArticleJsonLd, buildFaqJsonLd } from '../jsonLd';
+import { BLOG_AUTHOR, buildArticleBreadcrumbJsonLd, buildArticleJsonLd, buildFaqJsonLd } from '../jsonLd';
 import { SIGNUP_URL, SITE_ORIGIN } from '../siteOrigin';
 import {
   STYLE_BLOCK,
@@ -102,7 +102,17 @@ export function renderArticlePage(article: LoadedArticle, parsed: ParsedArticle,
   const jsonLdScripts = [
     jsonLdScriptTag(articleJsonLd),
     faqJsonLd ? jsonLdScriptTag(faqJsonLd) : '',
+    jsonLdScriptTag(buildArticleBreadcrumbJsonLd(article)),
   ].join('\n');
+
+  // seen-aeo-ai-search-task.md, phase 3: the direct answer (front matter
+  // "answer") right under the H1, and the day the text last changed.
+  const answerBox = article.frontmatter.answer
+    ? `<div class="quick answer"><span class="q-label">الجواب المباشر</span><p>${escapeHtml(article.frontmatter.answer)}</p></div>`
+    : '';
+  const { updatedDate } = article.frontmatter;
+  const modifiedMeta = updatedDate ? `\n<meta property="article:modified_time" content="${escapeHtml(updatedDate)}">` : '';
+  const authorHtml = `<span>كتابة: <a href="${BLOG_AUTHOR.path}" rel="author">${BLOG_AUTHOR.name}</a></span><span class="dot"></span>`;
 
   const tocItems = parsed.sections.map(s => `<li><a href="#${s.id}">${escapeHtml(s.heading)}</a></li>`).join('');
   const faqTocItem = parsed.faq.length > 0 ? '<li><a href="#faq">أسئلة شائعة</a></li>' : '';
@@ -159,7 +169,7 @@ ${ICON_LINKS}
 <meta property="og:description" content="${metaDescription}">
 <meta property="og:image" content="${SITE_ORIGIN}/blog/og/${article.slug}.png">
 <meta property="og:locale" content="ar_SA">
-<meta property="article:published_time" content="${article.frontmatter.publishDate}">
+<meta property="article:published_time" content="${article.frontmatter.publishDate}">${modifiedMeta}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${metaDescription}">
@@ -178,7 +188,8 @@ ${renderSiteHeader()}
   <header class="art-h">
     <span class="cat-lg">${category?.icon ?? ''}${category?.label ?? ''}</span>
     <h1>${title}</h1>
-    <div class="byline">${editedByHtml}<span>${CALENDAR_ICON}آخر تحديث ${formatArabicDate(article.frontmatter.publishDate)}</span><span class="dot"></span><span>${CLOCK_ICON}${article.readTimeMinutes} دقايق قراءة</span></div>
+    ${answerBox}
+    <div class="byline">${authorHtml}${editedByHtml}<span>${CALENDAR_ICON}آخر تحديث ${formatArabicDate(updatedDate ?? article.frontmatter.publishDate)}</span><span class="dot"></span><span>${CLOCK_ICON}${article.readTimeMinutes} دقايق قراءة</span></div>
     ${buildSummarizeLinks(article.canonicalUrl)}
   </header>
 </div>
