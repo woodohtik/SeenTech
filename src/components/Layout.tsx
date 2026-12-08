@@ -36,10 +36,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { motion, AnimatePresence } from 'motion/react';
 
 import { UserRole, Staff as StaffType, PermissionKey } from '../types';
-import { getFilteredNavItems } from '../config/navigation';
+import { getFilteredNavItems, isNavModuleOn, navLabelKey } from '../config/navigation';
 import { usePermissions } from '../hooks/usePermissions';
 import { VerticalConfigProvider, useVerticalConfig } from '../hooks/useVerticalConfig';
-import { isModuleEnabled } from '../services/verticalService';
 import { useVerticalTerms } from '../hooks/useVerticalTerms';
 import UserPreferencesMenu from './UserPreferencesMenu';
 import ImpersonationBanner, { IMPERSONATION_BANNER_HEIGHT } from './ImpersonationBanner';
@@ -212,12 +211,12 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
   // Dynamic RBAC Menu Configuration
   const navItems = getFilteredNavItems(effectiveRole, isActingAsSaaS, isImpersonatingSaaS).map(item => ({
     ...item,
-    label: t(item.labelKey, item.defaultLabel ?? item.labelKey)
+    label: t(navLabelKey(item, verticalModules), item.defaultLabel ?? item.labelKey)
   }))
   // A section whose module is off for this shop (tenants.enabled_modules,
   // narrowed by the activity -- a fabric store takes no orders) is hidden.
   // Not before the settings are known: nothing disappears while loading.
-  .filter(item => !item.module || verticalModules.length === 0 || isModuleEnabled(verticalModules, item.module))
+  .filter(item => isNavModuleOn(item, verticalModules))
   // A section for some activities only (quotes: furniture).
   .filter(item => !item.verticals || (!!activeVertical && item.verticals.includes(activeVertical)))
   .filter(item => {

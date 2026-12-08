@@ -1,3 +1,4 @@
+import { useShiftGate } from './shift/useShiftGate';
 import { invoiceNumberCandidates, matchesReturnSearch } from '../utils/returnSearch'; import { SHIFT_CASH_CHANGED_EVENT } from '../services/tailoringOrderService';
 import React, { useState, useEffect } from 'react';
 import { 
@@ -28,6 +29,7 @@ import { isRtlLang } from '../lib/direction';
 import { customerDisplayName } from '../utils/fixedNames';
 
 export default function SalesReturns({ tenantId, shiftId }: { tenantId: string, shiftId?: string }) {
+  const shiftGate = useShiftGate(tenantId);
   const { t, i18n } = useTranslation();
   const { success: toastSuccess, error: toastError, handleError: globalHandleError } = useToast();
   const isRtl = isRtlLang(i18n.language);
@@ -174,13 +176,11 @@ export default function SalesReturns({ tenantId, shiftId }: { tenantId: string, 
 
   const handleReturn = async () => {
     if (!order) return;
-    if (!shiftId) {
-      // process_sales_return now requires the caller's own open shift
-      // (seen-cto-sprint1-financial-engine-task.md) -- a cash refund must
-      // affect a real, currently-open drawer.
-      toastError(t('sales_returns.no_open_shift', 'لا توجد وردية مفتوحة -- افتح وردية قبل معالجة مرتجع.'));
-      return;
-    }
+    // process_sales_return needs the caller's own open shift (a cash refund leaves a real,
+    // open drawer): «افتح الوردية» here, not a refusal (seen-remove-pos-mens-tailoring-task.md, phase 2).
+    if ((await shiftGate.ensure()) !== 'open') return;
+    const openShiftId = shiftId ?? shiftGate.currentShiftId();
+    if (!openShiftId) { toastError(t('sales_returns.no_open_shift', 'لا توجد وردية مفتوحة -- افتح وردية قبل معالجة مرتجع.')); return; }
 
     setIsSubmitting(true);
     try {
@@ -198,7 +198,7 @@ export default function SalesReturns({ tenantId, shiftId }: { tenantId: string, 
       const { data: returnResult, error: returnError } = await supabase.rpc('process_sales_return', {
         p_operation_id: operationId,
         p_order_id: order.id,
-        p_shift_id: shiftId,
+        p_shift_id: openShiftId,
         p_items: readyMadeItems
           .filter((item: any) => item.id)
           .map((item: any) => ({
@@ -583,6 +583,7 @@ export default function SalesReturns({ tenantId, shiftId }: { tenantId: string, 
           </div>
         )}
       </AnimatePresence>
+      {shiftGate.window}
     </div>
   );
 }

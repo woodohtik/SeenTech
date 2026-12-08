@@ -740,7 +740,8 @@
     "show_password": "Show password",
     "hide_password": "Hide password",
     "quotes": "Quotes",
-    "currency_word": "SAR"
+    "currency_word": "SAR",
+    "cash_and_invoices": "Cash & invoices"
   },
   "compliance": {
     "check_legal_name": "Legal Name of the Business",
@@ -1002,7 +1003,8 @@
       "open_side": "Open preferences and notes",
       "notes_written": "Notes written"
     },
-    "customer_data": "Customer details"
+    "customer_data": "Customer details",
+    "settle_all_debt": "Settle all debt"
   },
   "dashboard": {
     "above_avg": "Above Average",
@@ -2981,7 +2983,9 @@
         "closure": "Placket",
         "cutting": "Cut"
       }
-    }
+    },
+    "saved_done": "Done",
+    "saved_offline_sends_later": "It is sent when the connection is back"
   },
   "permissions": {
     "access_denied_desc": "Not specified",
@@ -4871,7 +4875,11 @@
     "unknown": "Unknown",
     "cash_drawer_balance_failed": "The cash drawer balance could not be worked out",
     "new_sale": "New sale",
-    "shift_open_since_earlier_day": "Open since an earlier day"
+    "shift_open_since_earlier_day": "Open since an earlier day",
+    "title_cash_invoices": "Cash & invoices",
+    "invoices": "Invoices",
+    "must_open_shift_for_money": "Open a shift before taking any payment.",
+    "open_shift_here": "Open shift"
   },
   "sales_record": {
     "download_pdf": "Download as PDF",
@@ -7300,5 +7308,12 @@
         "hint": "Orders waiting to be received"
       }
     }
+  },
+  "shift_gate": {
+    "no_open_shift": "No open shift",
+    "open_shift": "Open shift",
+    "save_without_deposit": "Save without the deposit",
+    "shift_open": "Shift open",
+    "no_shift": "No shift"
   }
 }

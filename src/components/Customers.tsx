@@ -703,8 +703,8 @@ export default function Customers({ tenantId }: CustomersProps) {
             onEdit={() => { setIsDetailsOpen(false); openEditModal(selectedCustomer); }}
             orders={customerOrders}
             onNewOrder={() => navigate(newOrderPath('customers', selectedCustomer.id))}
-            measurementUnit={measurementUnit}
-            showMeasurements={hasBodyMeasurements}
+            measurementUnit={measurementUnit} showMeasurements={hasBodyMeasurements}
+            tenantId={tenantId} onDebtSettled={() => { void fetchCustomerOrders(selectedCustomer.id); }}
           />
         )}
       </AnimatePresence>

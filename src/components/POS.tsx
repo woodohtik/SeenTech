@@ -70,6 +70,7 @@ import { FallbackPaymentReceipt } from './pos/fallbackPaymentReceipt';
 import FallbackReceiptModal from './pos/FallbackReceiptModal';
 import { DebtOrderSummary } from './pos/debtOrderSummary';
 import DebtSettleModal from './pos/DebtSettleModal';
+import { loadDebtOrders, payDebtOrder } from './pos/debtSettle';
 import PosPaymentSheet from './pos/PosPaymentSheet';
 import PosProductList from './pos/PosProductList';
 import PosProductGrid from './pos/PosProductGrid';
@@ -612,23 +613,8 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
     (async () => {
       setDebtOrdersLoading(true);
       try {
-        const { data, error } = await supabase
-          .from('orders')
-          .select('id, order_number, order_date, total_amount, paid_amount, remaining_amount')
-          .eq('customer_id', selectedCustomer.id)
-          .neq('status', 'cancelled')
-          .gt('remaining_amount', 0)
-          .order('order_date', { ascending: true });
-        if (error) throw error;
+        const orders = await loadDebtOrders(selectedCustomer.id);
         if (cancelled) return;
-        const orders: DebtOrderSummary[] = (data || []).map((o: any) => ({
-          id: o.id,
-          orderNumber: o.order_number,
-          orderDate: o.order_date,
-          totalAmount: Number(o.total_amount) || 0,
-          paidAmount: Number(o.paid_amount) || 0,
-          remainingAmount: Number(o.remaining_amount) || 0,
-        }));
         setDebtOrders(orders);
         setDebtPayAmounts(Object.fromEntries(orders.map(o => [o.id, o.remainingAmount])));
       } catch (err) {
@@ -701,16 +687,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
       // never entered till reconciliation even though a shift is
       // available here. Same RPC Orders.tsx already uses for the
       // equivalent action.
-      const { data: result, error } = await supabase.rpc('record_order_payment', {
-        p_operation_id: globalThis.crypto.randomUUID(),
-        p_order_id: order.id,
-        p_amount: amount,
-        p_method: 'cash',
-        p_shift_id: (shiftId && isUuidLike(shiftId)) ? shiftId : null,
-      });
-      if (error) throw error;
-      const newPaidAmount = Number(result.paid_amount);
-      const newRemaining = Number(result.remaining_amount);
+      const { paidAmount: newPaidAmount, remainingAmount: newRemaining } = await payDebtOrder(order.id, amount, (shiftId && isUuidLike(shiftId)) ? shiftId : null);
       // The tax invoice follows the order's paid amount in the database (P4, OPERATIONS-08).
       setDebtOrders(prev => newRemaining <= 0
         ? prev.filter(o => o.id !== order.id)
@@ -738,14 +715,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
           // Same fix as handleSettleDebtOrder above -- route through
           // record_order_payment instead of writing orders.paid_amount
           // directly, so this is a real, shift-attributed payment.
-          const { data: result, error } = await supabase.rpc('record_order_payment', {
-            p_operation_id: globalThis.crypto.randomUUID(),
-            p_order_id: order.id,
-            p_amount: order.remainingAmount,
-            p_method: 'cash',
-            p_shift_id: resolvedShiftId,
-          });
-          if (error) throw error;
+          await payDebtOrder(order.id, order.remainingAmount, resolvedShiftId);
         })
       );
       const failed = results.filter(r => r.status === 'rejected').length;

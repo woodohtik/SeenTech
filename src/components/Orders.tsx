@@ -33,6 +33,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useRealtimeSync } from '../hooks/useRealtimeSync';
 import { decodeOrderRow, encodeOrderRow } from '../utils/orderHistoryHelper';
 import { getOpenShiftId } from '../utils/shiftHelper';
+import { useShiftGate } from './shift/useShiftGate'; import ShiftIndicator from './shift/ShiftIndicator';
 import { useRouter, useRefreshCounter } from '../hooks/useRouter';
 import { Plus, ShoppingBag, CheckCircle2, Clock, Printer, ClipboardList, QrCode, Share2, MessageSquare, CreditCard, User, X, History, Scissors, CheckSquare, Package, Truck, MoreHorizontal, Info, Filter, ChevronLeft, Shield, FileSpreadsheet, FileText, Phone } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -116,6 +117,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   const router = useRouter();
   const refreshCounter = useRefreshCounter(); const listLoadedOnce = useRef(false);
   const { error: toastError, success: toastSuccess, warning: toastWarning, handleError } = useToast();
+  const shiftGate = useShiftGate(tenantId); // «افتح الوردية» at the pay point (phase 2 of the POS task)
   const { confirm } = useConfirm();
   const measurementUnit = useMeasurementUnit(tenantId);
   const queryClient = useQueryClient();
@@ -1295,18 +1297,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       }
     };
 
-    const statusOrder: string[] = [
-      'measurements_taken',
-      'cutting',
-      'sewing',
-      'ready',
-      'delivered'
-    ];
-
-    const currentStatusIndex = statusOrder.indexOf(order.status);
-
     const handleQuickPayment = async () => {
       if (payAmount <= 0) return;
+      if ((await shiftGate.ensure()) !== 'open') return; // no shift: its window first, not a refusal
       setIsProcessing(true);
       try {
         // seen-cto-code-review-2026-11-13.md C9: this used to update
@@ -1861,6 +1854,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         toastError(t('orders.payment_exceeds_remaining', 'المبلغ أكبر من المتبقي على الطلب'));
         return;
       }
+      if ((await shiftGate.ensure()) !== 'open') return; // no shift: its window first, not a refusal
 
       setIsProcessing(true);
       try {
@@ -2083,6 +2077,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             <FileSpreadsheet size={18} className="text-success" />
             <span className="hidden main-640:inline">{t('orders.export_excel')}</span>
           </button>
+          <ShiftIndicator tenantId={tenantId} />
           <OrdersTabs active={activeTab} onSelect={(tab) => { setActiveTab(tab); setDueToday(false); }} />
           {canCreate && (
           <button
@@ -2230,6 +2225,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           document.body
         )}
       </AnimatePresence>
+      {shiftGate.window}
     </div>
   );
 }

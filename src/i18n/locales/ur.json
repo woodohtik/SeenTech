@@ -740,7 +740,8 @@
     "show_password": "پاس ورڈ دکھائیں",
     "hide_password": "پاس ورڈ چھپائیں",
     "quotes": "کوٹیشنز",
-    "currency_word": "ریال"
+    "currency_word": "ریال",
+    "cash_and_invoices": "کیش اور انوائسز"
   },
   "compliance": {
     "check_legal_name": "کاروبار کا قانونی نام",
@@ -1002,7 +1003,8 @@
       "open_side": "ترجیحات اور نوٹس کھولیں",
       "notes_written": "نوٹس لکھے ہوئے ہیں"
     },
-    "customer_data": "گاہک کی تفصیلات"
+    "customer_data": "گاہک کی تفصیلات",
+    "settle_all_debt": "تمام بقایا ادا کریں"
   },
   "dashboard": {
     "above_avg": "اوسط سے زیادہ",
@@ -2981,7 +2983,9 @@
         "closure": "پٹی",
         "cutting": "کٹائی"
       }
-    }
+    },
+    "saved_done": "ہو گیا",
+    "saved_offline_sends_later": "انٹرنیٹ واپس آنے پر بھیج دیا جائے گا"
   },
   "permissions": {
     "access_denied_desc": "غیر متعین",
@@ -4860,7 +4864,11 @@
     "unknown": "نامعلوم",
     "cash_drawer_balance_failed": "کیش دراز کا بیلنس معلوم نہیں ہو سکا",
     "new_sale": "نئی فروخت",
-    "shift_open_since_earlier_day": "پچھلے دن سے کھلی ہے"
+    "shift_open_since_earlier_day": "پچھلے دن سے کھلی ہے",
+    "title_cash_invoices": "کیش اور انوائسز",
+    "invoices": "انوائسز",
+    "must_open_shift_for_money": "کوئی بھی رقم لینے سے پہلے شفٹ کھولیں۔",
+    "open_shift_here": "شفٹ کھولیں"
   },
   "sales_record": {
     "download_pdf": "پی ڈی ایف کے طور پر ڈاؤن لوڈ کریں",
@@ -7300,5 +7308,12 @@
         "hint": "وصولی کے منتظر آرڈرز"
       }
     }
+  },
+  "shift_gate": {
+    "no_open_shift": "کوئی شفٹ کھلی نہیں",
+    "open_shift": "شفٹ کھولیں",
+    "save_without_deposit": "بیعانہ کے بغیر محفوظ کریں",
+    "shift_open": "شفٹ کھلی ہے",
+    "no_shift": "کوئی شفٹ نہیں"
   }
 }

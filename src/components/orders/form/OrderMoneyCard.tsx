@@ -21,7 +21,7 @@ import { PAYMENT_METHODS } from './paymentMethods';
  */
 const MONEY_INPUT = 'h-12 min-w-0 rounded-xl border border-surface/25 bg-surface/10 px-3 text-center text-base font-black text-surface outline-none placeholder:text-surface/40 focus:border-surface focus:bg-surface/20';
 
-export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount, register, paymentMethod, onPaymentMethod, paidAmount, tight, dense }: {
+export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount, register, paymentMethod, onPaymentMethod, paidAmount, tight, dense, shiftNotice }: {
   totals: TailoringTotals;
   tax: { enabled: boolean; vatRatePercentage: number };
   offers: CartOffers;
@@ -33,6 +33,8 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
   paidAmount: number;
   tight?: boolean;
   dense?: boolean;
+  /** «ما فيه وردية مفتوحة» with «افتح الوردية», under the paid amount (shift/useShiftGate); nothing when there is nothing to say. */
+  shiftNotice?: React.ReactNode;
 }) {
   const { t } = useTranslation();
   const remaining = totals.total - paidAmount;
@@ -73,6 +75,7 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
           {vat && <span className="flex items-center gap-2">{vat}</span>}
         </div>
         <div className={cn('grid gap-2', canDiscount && 'grid-cols-2')}>{discount}{paid}</div>
+        {shiftNotice}
         <div className={cn('border-y border-white/20', dense ? 'flex flex-wrap items-center justify-between gap-x-3 py-1' : 'grid grid-cols-2 gap-2 py-1.5')}>
           <div className={cn('min-w-0', dense && 'flex items-center gap-2')}><p className="m-0 text-sm font-black leading-5">{t('orders.fit.total')}</p>{total}</div>
           <div className={cn('min-w-0', dense && 'flex items-center gap-2')}><p className={cn('m-0 text-sm leading-5', name)}>{t('orders.remaining_label')}</p>{left}</div>
@@ -90,6 +93,7 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
       <div className={cn(line, 'border-y border-white/20 py-2')}><span className="text-base font-black">{t('orders.fit.total')}</span>{total}</div>
       {methods}
       {paid}
+      {shiftNotice}
       <div className={line}><span className={name}>{t('orders.remaining_label')}</span>{left}</div>
     </div>
   );

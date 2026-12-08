@@ -1,6 +1,9 @@
 import { type IconName } from '../components/ui/Icon';
 import { UserRole } from '../types/supabase';
 import matrix from '../shared/permissionsMatrix.json';
+import { SALES_PERMISSIONS, isPosOn, salesLabelKey } from '../components/sales/salesSections';
+
+type NavModule = 'pos' | 'orders' | 'inventory' | 'customers' | 'invoicing';
 
 export interface NavItemConfig {
   id: string;
@@ -13,8 +16,11 @@ export interface NavItemConfig {
   permission?: string;
   permissions?: string[];
   group?: 'saas' | 'tenant';
-  /** The shop module this section belongs to (tenants.enabled_modules); hidden when it is off. */
-  module?: 'pos' | 'orders' | 'inventory' | 'customers';
+  /**
+   * The shop module this section belongs to (tenants.enabled_modules); hidden when it is off.
+   * A list: the section shows when any one of them is on.
+   */
+  module?: NavModule | NavModule[];
   /** Only for these activities (e.g. quotes: furniture); every activity when absent. */
   verticals?: string[];
 }
@@ -81,13 +87,16 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     group: 'tenant'
   },
   {
+    // seen-remove-pos-mens-tailoring-task.md, phase 1: the shift, the invoices and the
+    // returns serve the orders too, so the section no longer hangs on the selling module
+    // -- a shop without it sees the section as «الصندوق والفواتير» (navLabelKey below).
     id: 'sales',
-    module: 'pos',
+    module: ['pos', 'orders', 'invoicing'],
     to: '/sales',
     labelKey: 'common.sales',
     icon: 'monitor',
-    allowedRoles: rolesWith('sales.view'),
-    permission: 'sales.view',
+    allowedRoles: rolesWith(...SALES_PERMISSIONS),
+    permissions: [...SALES_PERMISSIONS],
     group: 'tenant'
   },
   // «شغلي» is not a section: a tab inside «الطلبات» (orders/OrdersTabs), for whoever has work.
@@ -170,6 +179,17 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     group: 'tenant'
   }
 ];
+
+/** A section whose module is off for this shop is hidden -- not before the shop's modules are known. */
+export function isNavModuleOn(item: Pick<NavItemConfig, 'module'>, modules: readonly string[]): boolean {
+  if (!item.module || modules.length === 0) return true;
+  return (Array.isArray(item.module) ? item.module : [item.module]).some((m) => modules.includes(m));
+}
+
+/** The section's name for this shop: «المبيعات» is «الصندوق والفواتير» where the selling screen is off. */
+export function navLabelKey(item: Pick<NavItemConfig, 'id' | 'labelKey'>, modules: readonly string[]): string {
+  return item.id === 'sales' ? salesLabelKey(isPosOn(modules)) : item.labelKey;
+}
 
 /**
  * Returns filtered navigation items for a specific user role.

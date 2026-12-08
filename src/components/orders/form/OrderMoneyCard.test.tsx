@@ -68,3 +68,28 @@ describe('the new order\'s money card', () => {
     expect(document.querySelector('[data-order-remaining]')!.className).not.toContain('bg-danger');
   });
 });
+
+// seen-remove-pos-mens-tailoring-task.md, phase 2 item 1: under the paid amount.
+describe('the shift notice', () => {
+  for (const shape of [{}, { tight: true }, { tight: true, dense: true }]) {
+    it(`sits right after the paid amount, inside the card (${JSON.stringify(shape)})`, () => {
+      render(<Card {...shape} shiftNotice={<p data-testid="shift-notice">ما فيه وردية مفتوحة</p>} />);
+      const card = document.querySelector('[data-order-money]')!;
+      const notice = screen.getByTestId('shift-notice');
+      const paid = screen.getByLabelText('orders.fit.paid_now');
+      expect(card.contains(notice)).toBe(true);
+      expect(paid.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      // Nothing of the card stands between the amount and its notice but the amount's own row.
+      const remaining = document.querySelector('[data-order-remaining]')!;
+      expect(notice.compareDocumentPosition(remaining) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+  }
+
+  it('the card is as it was when there is nothing to say', () => {
+    render(<Card />);
+    const plain = document.querySelector('[data-order-money]')!.innerHTML;
+    cleanup();
+    render(<Card shiftNotice={null} />);
+    expect(document.querySelector('[data-order-money]')!.innerHTML).toBe(plain);
+  });
+});

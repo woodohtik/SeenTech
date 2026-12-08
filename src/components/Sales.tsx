@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { SHIFT_CASH_CHANGED_EVENT } from '../services/tailoringOrderService';
-import { cn } from '../lib/utils';
 import { PriceDisplay } from './PriceDisplay';
 import Branding from './Branding';
 import POS from './POS';
@@ -12,15 +11,18 @@ import { ShiftStartText } from './ShiftStartText';
 import ShiftClosingModal from './ShiftClosingModal';
 import CashOperationsModal from './CashOperationsModal';
 import ShiftHistory from './ShiftHistory';
+import SalesTabBar from './sales/SalesTabBar';
+import ShiftTabPanel from './sales/ShiftTabPanel';
+import { isPosOn, salesSubTabs, salesTitleKey, salesTopTabs, type SalesSubTab, type SalesTopTab } from './sales/salesSections';
+import { useVerticalConfig } from '../hooks/useVerticalConfig';
 import { supabase } from '../lib/supabase/client';
 import { Shift } from '../types';
-import { Monitor, FileText, RotateCcw, DollarSign, History, Clock, Wallet, X, Coins, TrendingUp, Plus, TrendingDown } from 'lucide-react';
+import { FileText, DollarSign, History, Clock, Wallet, X, Coins, TrendingUp, Plus, TrendingDown } from 'lucide-react';
 import { useStaff } from '../contexts/StaffContext';
 import { useToast } from '../contexts/ToastContext';
 import { usePermissions } from '../hooks/usePermissions';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import DateTimeDisplay from './DateTimeDisplay';
 import { isRtlLang } from '../lib/direction';
 import { cachedOpenShift, rememberOpenShift } from '../lib/offline/posOfflineState';
 import { isNetworkFailure } from '../lib/offline/outbox';
@@ -34,8 +36,16 @@ export default function Sales({ tenantId }: { tenantId: string }) {
   const canManageShifts = hasPermission('shifts.manage');
 
   const [activeShift, setActiveShift] = useState<Shift | null>(null);
-  const [activeTopTab, setActiveTopTab] = useState<'pos' | 'returns' | 'shifts'>('pos');
-  const [activeSubTab, setActiveSubTab] = useState<string>('pos_main');
+  // seen-remove-pos-mens-tailoring-task.md, phase 1: without the selling screen (the shop's
+  // `pos` module) this is «الصندوق والفواتير»; each tab by its own permission (sales/salesSections).
+  const { modules, loading: modulesLoading } = useVerticalConfig();
+  const posOn = isPosOn(modules);
+  const topTabs = salesTopTabs(posOn, hasPermission);
+  const [wantedTopTab, setActiveTopTab] = useState<SalesTopTab>('pos');
+  const [wantedSubTab, setActiveSubTab] = useState<SalesSubTab>('pos_main');
+  // The tab shown: the one asked for when this person has it, else the section's first.
+  const activeTopTab: SalesTopTab = topTabs.includes(wantedTopTab) ? wantedTopTab : (topTabs[0] ?? 'returns');
+  const activeSubTab: SalesSubTab = salesSubTabs(activeTopTab).includes(wantedSubTab) ? wantedSubTab : salesSubTabs(activeTopTab)[0];
   const [loadingShift, setLoadingShift] = useState(true);
 
   // Check active shift on mount of Sales
@@ -291,11 +301,9 @@ export default function Sales({ tenantId }: { tenantId: string }) {
     };
   }, [activeShift?.id]);
 
-  const handleTopTabChange = (tab: 'pos' | 'returns' | 'shifts') => {
+  const handleTopTabChange = (tab: SalesTopTab) => {
     setActiveTopTab(tab);
-    if (tab === 'pos') setActiveSubTab('pos_main');
-    if (tab === 'returns') setActiveSubTab('returns_main');
-    if (tab === 'shifts') setActiveSubTab('shifts_main');
+    setActiveSubTab(salesSubTabs(tab)[0]);
   };
 
   const handleCloseShift = () => {
@@ -309,7 +317,7 @@ export default function Sales({ tenantId }: { tenantId: string }) {
     setActiveSubTab('sales_record');
   };
 
-  if (loadingShift) {
+  if (loadingShift || modulesLoading) {
     return (
       <div className="flex-1 flex h-full items-center justify-center bg-surface font-sans p-12" dir={isRtl ? 'rtl' : 'ltr'}>
         <div className="flex flex-col items-center gap-4">
@@ -326,7 +334,7 @@ export default function Sales({ tenantId }: { tenantId: string }) {
       <div className="bg-surface border-b border-border shrink-0">
         <div className="px-4 main-640:px-6 py-3.5 main-640:py-4 flex flex-col gap-3 main-640:gap-4">
           <div className="flex justify-between items-center w-full">
-            <h2 className="text-lg main-640:text-2xl font-black text-content">{t('sales.title')}</h2>
+            <h2 className="text-lg main-640:text-2xl font-black text-content">{t(salesTitleKey(posOn))}</h2>
             
             {/* Quick cash drawer badge for mobile, compact */}
             {activeShift && (
@@ -390,124 +398,7 @@ export default function Sales({ tenantId }: { tenantId: string }) {
           )}
         </div>
         
-        {/* From 720px the two tab bars share one line -- the products start a row
-            higher on a tablet (seen-ui-responsive-alignment-audit-task.md, question 3). */}
-        <div className="main-720:flex main-720:items-center main-720:border-b main-720:border-border/50">
-        {/* Primary Top Tabs */}
-        <div id="tour-pos-tabs" data-tour="pos-tabs" className="flex px-4 main-640:px-6 gap-4 main-640:gap-6 border-b main-720:border-b-0 border-border/60 overflow-x-auto scrollbar-hide whitespace-nowrap scroll-smooth main-720:shrink-0 main-720:pt-3">
-          <button
-            onClick={() => handleTopTabChange('pos')}
-            className={cn(
-              "pb-3.5 text-sm font-black flex items-center gap-2 border-b-2 transition-all shrink-0 cursor-pointer",
-              activeTopTab === 'pos' ? "border-brand text-brand" : "border-transparent text-content-muted hover:text-content"
-            )}
-          >
-            <Monitor size={16} />
-            <span>{t('sales.pos')}</span>
-          </button>
-          <button
-            onClick={() => handleTopTabChange('returns')}
-            className={cn(
-              "pb-3.5 text-sm font-black flex items-center gap-2 border-b-2 transition-all shrink-0 cursor-pointer",
-              activeTopTab === 'returns' ? "border-brand text-brand" : "border-transparent text-content-muted hover:text-content"
-            )}
-          >
-            <RotateCcw size={16} />
-            <span>{t('sales.returns')}</span>
-          </button>
-          {canManageShifts && (
-            <button
-              onClick={() => handleTopTabChange('shifts')}
-              className={cn(
-                "pb-3.5 text-sm font-black flex items-center gap-2 border-b-2 transition-all shrink-0 cursor-pointer",
-                activeTopTab === 'shifts' ? "border-brand text-brand" : "border-transparent text-content-muted hover:text-content"
-              )}
-            >
-              <Clock size={16} />
-              <span>{t('sales.shifts')}</span>
-            </button>
-          )}
-        </div>
-
-        {/* Sub Tabs */}
-        <div id="tour-pos-subtabs" data-tour="pos-subtabs" className="flex px-4 main-640:px-6 gap-2 main-640:gap-2.5 py-2.5 bg-surface-muted/40 main-720:bg-transparent overflow-x-auto scrollbar-hide scroll-smooth w-full main-720:w-auto main-720:min-w-0 main-720:flex-1 main-720:justify-end border-b main-720:border-b-0 border-border/50">
-          {activeTopTab === 'pos' && (
-            <>
-              <button
-                onClick={() => setActiveSubTab('pos_main')}
-                className={cn(
-                  "px-3.5 py-1.5 main-640:px-4 main-640:py-2 rounded-xl text-sm font-black transition-all shrink-0 whitespace-nowrap cursor-pointer",
-                  activeSubTab === 'pos_main' ? "bg-brand text-white shadow-sm" : "bg-surface text-content-muted border border-border hover:border-brand/40 hover:text-content"
-                )}
-              >
-                {t('sales.new_sale')}
-              </button>
-              <button
-                onClick={() => setActiveSubTab('sales_record')}
-                className={cn(
-                  "px-3.5 py-1.5 main-640:px-4 main-640:py-2 rounded-xl text-sm font-black transition-all shrink-0 whitespace-nowrap cursor-pointer",
-                  activeSubTab === 'sales_record' ? "bg-brand text-white shadow-sm" : "bg-surface text-content-muted border border-border hover:border-brand/40 hover:text-content"
-                )}
-              >
-                {t('sales.sales_record')}
-              </button>
-              <button
-                onClick={() => setActiveSubTab('credit_notes')}
-                className={cn(
-                  "px-3.5 py-1.5 main-640:px-4 main-640:py-2 rounded-xl text-sm font-black transition-all shrink-0 whitespace-nowrap cursor-pointer",
-                  activeSubTab === 'credit_notes' ? "bg-brand text-white shadow-sm" : "bg-surface text-content-muted border border-border hover:border-brand/40 hover:text-content"
-                )}
-              >
-                {t('sales.credit_notes')}
-              </button>
-            </>
-          )}
-          {activeTopTab === 'returns' && (
-            <>
-              <button
-                onClick={() => setActiveSubTab('returns_main')}
-                className={cn(
-                  "px-3.5 py-1.5 main-640:px-4 main-640:py-2 rounded-xl text-sm font-black transition-all shrink-0 whitespace-nowrap cursor-pointer",
-                  activeSubTab === 'returns_main' ? "bg-brand text-white shadow-sm" : "bg-surface text-content-muted border border-border hover:border-brand/40 hover:text-content"
-                )}
-              >
-                {t('sales.returns')}
-              </button>
-              <button
-                onClick={() => setActiveSubTab('returns_record')}
-                className={cn(
-                  "px-3.5 py-1.5 main-640:px-4 main-640:py-2 rounded-xl text-sm font-black transition-all shrink-0 whitespace-nowrap cursor-pointer",
-                  activeSubTab === 'returns_record' ? "bg-brand text-white shadow-sm" : "bg-surface text-content-muted border border-border hover:border-brand/40 hover:text-content"
-                )}
-              >
-                {t('sales.returns_record')}
-              </button>
-            </>
-          )}
-          {activeTopTab === 'shifts' && canManageShifts && (
-            <>
-              <button
-                onClick={() => setActiveSubTab('shifts_main')}
-                className={cn(
-                  "px-3.5 py-1.5 main-640:px-4 main-640:py-2 rounded-xl text-sm font-black transition-all shrink-0 whitespace-nowrap cursor-pointer",
-                  activeSubTab === 'shifts_main' ? "bg-brand text-white shadow-sm" : "bg-surface text-content-muted border border-border hover:border-brand/40 hover:text-content"
-                )}
-              >
-                {t('sales.shifts')}
-              </button>
-              <button
-                onClick={() => setActiveSubTab('shifts_record')}
-                className={cn(
-                  "px-3.5 py-1.5 main-640:px-4 main-640:py-2 rounded-xl text-sm font-black transition-all shrink-0 whitespace-nowrap cursor-pointer",
-                  activeSubTab === 'shifts_record' ? "bg-brand text-white shadow-sm" : "bg-surface text-content-muted border border-border hover:border-brand/40 hover:text-content"
-                )}
-              >
-                {t('sales.shifts_record')}
-              </button>
-            </>
-          )}
-        </div>
-        </div>
+        <SalesTabBar tabs={topTabs} tab={activeTopTab} subTab={activeSubTab} onTab={handleTopTabChange} onSubTab={setActiveSubTab} />
       </div>
 
       {/* Content Area */}
@@ -520,10 +411,10 @@ export default function Sales({ tenantId }: { tenantId: string }) {
             <POS tenantId={tenantId} shiftId={activeShift.id} />
           )
         )}
-        {activeTopTab === 'pos' && activeSubTab === 'sales_record' && (
+        {(activeTopTab === 'pos' || activeTopTab === 'invoices') && activeSubTab === 'sales_record' && (
           <SalesRecord tenantId={tenantId} />
         )}
-        {activeTopTab === 'pos' && activeSubTab === 'credit_notes' && (
+        {(activeTopTab === 'pos' || activeTopTab === 'invoices') && activeSubTab === 'credit_notes' && (
           <CreditNotes tenantId={tenantId} />
         )}
 
@@ -537,57 +428,9 @@ export default function Sales({ tenantId }: { tenantId: string }) {
 
         {/* Shifts Tab Content */}
         {activeTopTab === 'shifts' && activeSubTab === 'shifts_main' && canManageShifts && (
-          <div className="p-6">
-            {!activeShift ? (
-              <div className="bg-surface p-8 rounded-2xl border border-border text-center max-w-md mx-auto">
-                <Clock size={48} className="mx-auto text-content-muted mb-4" />
-                <h2 className="text-2xl font-bold text-content mb-2">{t('sales.no_active_shift')}</h2>
-                <p className="text-content-muted mb-6">{t('sales.must_open_shift')}</p>
-                <button 
-                  onClick={() => {
-                    setActiveTopTab('pos');
-                    setActiveSubTab('pos_main');
-                  }}
-                  className="bg-brand text-white px-6 py-3 rounded-xl font-bold hover:bg-brand/90 transition-colors w-full"
-                >
-                  {t('sales.go_to_open_shift')}
-                </button>
-              </div>
-            ) : (
-              <div className="bg-surface p-8 rounded-2xl border border-border max-w-md mx-auto">
-                <h2 className="text-2xl font-bold text-content mb-6">{t('sales.current_shift')}</h2>
-                <div className="space-y-4 mb-8">
-                  <div className="flex justify-between items-center py-3 border-b border-border/50">
-                    <span className="text-content-muted font-medium">{t('sales.employee')}</span>
-                    <span className="font-bold text-content">{activeShift.staffName}</span>
-                  </div>
-                  <div className="flex justify-between items-center py-3 border-b border-border/50">
-                    <span className="text-content-muted font-medium">{t('sales.start_time')}</span>
-                    <DateTimeDisplay date={activeShift.startTime} showTime={true} />
-                  </div>
-                  <div className="flex justify-between items-center py-3 border-b border-border/50">
-                    <span className="text-content-muted font-medium">{t('sales.opening_balance')}</span>
-                    <span className="font-bold text-brand"><PriceDisplay amount={activeShift.openingBalance} /></span>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-4">
-                  <button 
-                    onClick={() => setIsCashOperationsModalOpen(true)}
-                    className="flex-1 bg-surface-muted text-content py-3 rounded-xl font-bold hover:bg-surface transition-colors flex items-center justify-center gap-2"
-                  >
-                    <DollarSign size={18} />
-                    {t('sales.cash_operations')}
-                  </button>
-                  <button 
-                    onClick={handleCloseShift}
-                    className="flex-1 bg-brand text-white py-3 rounded-xl font-bold hover:bg-brand/90 transition-colors"
-                  >
-                    {t('sales.close_shift')}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+          <ShiftTabPanel tenantId={tenantId} shift={activeShift} onShiftOpen={handleShiftOpen}
+            onGoToSelling={topTabs.includes('pos') ? () => { setActiveTopTab('pos'); setActiveSubTab('pos_main'); } : undefined}
+            onCashOperations={() => setIsCashOperationsModalOpen(true)} onCloseShift={handleCloseShift} />
         )}
         {activeTopTab === 'shifts' && activeSubTab === 'shifts_record' && canManageShifts && (
           <ShiftHistory 

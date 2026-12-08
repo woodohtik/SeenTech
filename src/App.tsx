@@ -898,7 +898,7 @@ function AppContent() {
                               )} />
                               <Route path="/sales" element={
                                 <RouteBoundary>
-                                  <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} permission="sales.view" userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
+                                  <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'accountant']} permission={['sales.view', 'invoices.view', 'shifts.manage']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
                                     <Sales tenantId={effectiveTenantId!} />
                                   </ProtectedRoute>
                                 </RouteBoundary>
@@ -1019,7 +1019,7 @@ function AppContent() {
                           )} />
                           <Route path="/sales" element={
                             <RouteBoundary>
-                              <ProtectedRoute permission="sales.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
+                              <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'accountant']} permission={['sales.view', 'invoices.view', 'shifts.manage']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
                                 <Sales tenantId={effectiveTenantId!} />
                               </ProtectedRoute>
                             </RouteBoundary>

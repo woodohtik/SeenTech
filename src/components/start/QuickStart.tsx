@@ -9,6 +9,7 @@
  * The digits 1 to 5 open a tool here only, and only while no box is being
  * typed in (question 6): the till's barcode reader types digits.
  */
+import ShiftIndicator from '../shift/ShiftIndicator';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -121,7 +122,11 @@ export default function QuickStart({ tenantId }: { tenantId: string }) {
       <div className="flex min-w-0 flex-col justify-between gap-2.5 min-[900px]:main-640:flex-row min-[900px]:main-640:items-end min-[900px]:main-640:gap-4">
         <div className="min-w-0">
           <h2 id="quick-start-title" className="break-words text-2xl font-black leading-tight text-content min-[900px]:main-640:text-3xl">{name ? t('start.greeting', { greeting, name }) : greeting}</h2>
-          <p className="text-sm text-content-muted [@media(max-height:700px)_and_(max-width:899px)]:hidden">{[shop, date].filter(Boolean).join(' · ')}</p>
+          {/* The shift beside the date (phase 2 of the POS task): its press area is 44px, its line stays the date's height. */}
+          <div className="flex flex-wrap items-center gap-x-3 [@media(max-height:700px)_and_(max-width:899px)]:hidden">
+            <p className="text-sm text-content-muted">{[shop, date].filter(Boolean).join(' · ')}</p>
+            <ShiftIndicator tenantId={tenantId} className="-my-3 border-0 bg-transparent px-0" />
+          </div>
         </div>
         <form
           role="search"

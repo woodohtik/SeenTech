@@ -728,7 +728,8 @@
     "show_password": "إظهار كلمة المرور",
     "hide_password": "إخفاء كلمة المرور",
     "quotes": "عروض الأسعار",
-    "currency_word": "ريال"
+    "currency_word": "ريال",
+    "cash_and_invoices": "الصندوق والفواتير"
   },
   "compliance": {
     "check_legal_name": "الاسم النظامي للمنشأة",
@@ -990,7 +991,8 @@
       "open_side": "فتح التفضيلات والملاحظات",
       "notes_written": "فيه ملاحظات مكتوبة"
     },
-    "customer_data": "بيانات العميل"
+    "customer_data": "بيانات العميل",
+    "settle_all_debt": "تسديد كل المديونية"
   },
   "dashboard": {
     "above_avg": "فوق المتوسط",
@@ -2982,7 +2984,9 @@
         "closure": "الجبزور",
         "cutting": "التفصيل"
       }
-    }
+    },
+    "saved_done": "تم",
+    "saved_offline_sends_later": "ينرسل لما يرجع النت"
   },
   "permissions": {
     "access_denied_desc": "غير محدد",
@@ -4967,7 +4971,11 @@
     "unknown": "غير معروف",
     "cash_drawer_balance_failed": "تعذّر حساب رصيد الدرج النقدي",
     "new_sale": "بيع جديد",
-    "shift_open_since_earlier_day": "مفتوحة من يوم سابق"
+    "shift_open_since_earlier_day": "مفتوحة من يوم سابق",
+    "title_cash_invoices": "الصندوق والفواتير",
+    "invoices": "الفواتير",
+    "must_open_shift_for_money": "افتح الوردية قبل استلام أي مبلغ.",
+    "open_shift_here": "افتح الوردية"
   },
   "sales_record": {
     "download_pdf": "تحميل كـ PDF",
@@ -7400,5 +7408,12 @@
         "hint": "الأوامر اللي تنتظر الاستلام"
       }
     }
+  },
+  "shift_gate": {
+    "no_open_shift": "ما فيه وردية مفتوحة",
+    "open_shift": "افتح الوردية",
+    "save_without_deposit": "احفظ بدون العربون",
+    "shift_open": "الوردية مفتوحة",
+    "no_shift": "ما فيه وردية"
   }
 }

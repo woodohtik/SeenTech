@@ -67,6 +67,11 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   await form.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('250');
   await form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
   await expect(form).toBeHidden({ timeout: 20_000 });
+  // seen-remove-pos-mens-tailoring-task.md, phase 3: the summary with «طباعة الإيصال» now shows after any order;
+  // «تم» goes back to the list. The one step this path gained.
+  const savedPage = page.getByRole('region', { name: 'حُفظ الطلب' });
+  await expect(savedPage.getByRole('button', { name: 'طباعة الإيصال' })).toBeVisible();
+  await savedPage.getByRole('button', { name: 'تم', exact: true }).click();
 
   const { data: orders } = await db().from('orders').select('id, order_number, kind, components_taken_at')
     .eq('tenant_id', SHOP.tenantId).eq('customer_id', CUSTOMER.id).eq('kind', 'tailoring').gte('created_at', startedAt).order('created_at', { ascending: false }).limit(1);
