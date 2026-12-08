@@ -6,11 +6,20 @@ import { describe, expect, it } from 'vitest';
 // production code imports is dead weight -- it gets edited, translated and
 // reviewed for nothing (a payment page with an unverified webhook sat here
 // unused). This fails when a new one appears: import it, delete it, or add
-// it to ENTRY_POINTS / TEST_SUPPORT below with the reason.
+// it to ENTRY_POINTS / TEST_SUPPORT / KEPT_ON_PURPOSE below with the reason.
 const ENTRY_POINTS = new Set([
   'src/main.tsx', // the app (index.html)
   'src/main-customer.tsx', // the customer app (index.customer.html)
   'src/App.tsx',
+]);
+/**
+ * Off the screen, kept on purpose: the founder's decision, with the task that took it.
+ * A file leaves this list when a screen shows it again, or when it is deleted.
+ */
+const KEPT_ON_PURPOSE = new Set([
+  // «يحتاج انتباهك اليوم» and the week's summary left «الرئيسية»; their files and sums stay for the reports
+  // (seen-home-order-login-polish-task.md, decision 4, 8 December 2026). Its cards and readings are still its own imports.
+  'src/components/home/OwnerAttention.tsx',
 ]);
 /** Used by tests only, on purpose. */
 const TEST_SUPPORT = new Set([
@@ -39,7 +48,7 @@ describe('dead source files', () => {
 
     const dead = all
       .filter((f) => f.startsWith('src/') && /\.tsx?$/.test(f) && !isTest(f) && !f.endsWith('.d.ts'))
-      .filter((f) => !ENTRY_POINTS.has(f) && !TEST_SUPPORT.has(f))
+      .filter((f) => !ENTRY_POINTS.has(f) && !TEST_SUPPORT.has(f) && !KEPT_ON_PURPOSE.has(f))
       .filter((f) => {
         const name = basename(f, extname(f));
         // a quoted path ending in the file's name, with or without its extension

@@ -15,11 +15,6 @@ export type BusinessLang = 'ar' | 'en' | 'ur';
 export const BUSINESS_INFO = {
   /** The legal name, as in the commercial register. */
   legalName: { ar: 'شركة سين تكنولوجي', en: 'Seen Technology Company', ur: 'سین ٹیکنالوجی کمپنی' },
-  entityType: {
-    ar: 'شركة ذات مسؤولية محدودة (شخص واحد)',
-    en: 'Limited liability company (single shareholder)',
-    ur: 'محدود ذمہ داری کی کمپنی (ایک شخص)',
-  },
   tradeName: { ar: 'سِين', en: 'Seen', ur: 'سین' },
   /** «الرقم الوطني الموحد», by the name the certificate gives it. */
   unifiedNumber: '7055324813',

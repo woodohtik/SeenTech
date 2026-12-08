@@ -88,7 +88,7 @@ test('the lock, then the cashier: a new order with its deposit, the shift opened
   await expect(page).toHaveURL(/\/start$/, { timeout: 20_000 });
   const tools = page.locator('[data-testid="quick-start"] [data-tool]');
   await expect(tools.first()).toBeVisible({ timeout: 20_000 });
-  expect(await tools.evaluateAll((els) => els.map((e) => e.getAttribute('data-tool')))).toEqual(['new_order', 'new_customer', 'deliver_order', 'today_orders']);
+  expect(await tools.evaluateAll((els) => els.map((e) => e.getAttribute('data-tool')))).toEqual(['new_order', 'deliver_order', 'today_orders', 'new_customer']);
   await expect(nav(page).getByRole('link', { name: 'الصندوق والفواتير' })).toBeVisible();
   await expect(nav(page).getByRole('link', { name: 'المبيعات' })).toHaveCount(0);
   await expect(page.locator('[data-shift-indicator="none"]'), 'the screen says there is no shift').toHaveCount(1);

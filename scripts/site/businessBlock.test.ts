@@ -13,7 +13,8 @@ const root = path.resolve(__dirname, '../..');
 describe('who is behind Seen, under the static pages', () => {
   it('is written from businessInfo.ts: the name, the unified number, the address, and how to reach support', () => {
     const block = renderBusinessBlock();
-    expect(block).toContain('شركة سين تكنولوجي — شركة ذات مسؤولية محدودة (شخص واحد)');
+    // The name alone heads the block (seen-home-order-login-polish-task.md, phase 6, item 4).
+    expect(block).toContain('<p class="biz-name">شركة سين تكنولوجي</p>');
     expect(block).toContain(`<b>الرقم الوطني الموحد:</b> <span dir="ltr">${BUSINESS_INFO.unifiedNumber}</span>`);
     expect(block).toContain(BUSINESS_INFO.nationalAddress.ar);
     expect(block).toContain(`href="mailto:${BUSINESS_INFO.email}"`);

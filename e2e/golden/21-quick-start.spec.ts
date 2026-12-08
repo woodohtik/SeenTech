@@ -7,7 +7,8 @@ import { signIn } from './helpers';
 // seen-quick-start-and-no-scroll-order-task.md, phases 1 and 2: «الوصول السريع» is where the
 // shop opens, a button and the logo come back to it, and «شغلي» is a tab inside «الطلبات».
 const MINE = '0e000000-0000-4000-8000-0000000021d1';
-const TOOLS = ['new_order', 'new_customer', 'deliver_order', 'quick_sale', 'today_orders'];
+// The shop's day, in its order (seen-home-order-login-polish-task.md, decision 1).
+const TOOLS = ['new_order', 'deliver_order', 'today_orders', 'new_customer', 'quick_sale'];
 
 async function noWorkForOwner() {
   const sb = db();
@@ -36,7 +37,7 @@ test('the owner opens on «الوصول السريع»: its tools by permission,
   await expect(page.getByTestId('quick-start-link-sidebar')).toHaveAttribute('aria-current', 'page');
   // The tools left «الرئيسية»; its cards stayed.
   await page.goto('/dashboard');
-  await expect(page.getByTestId('home-attention')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-referral-button]')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByTestId('home-quick-actions')).toHaveCount(0);
   await expect(page.locator('[data-tool]')).toHaveCount(0);
 });
@@ -138,6 +139,20 @@ test('the screen fits the window at the eight sizes: nothing scrolls, every tile
       return { key: e.getAttribute('data-tool'), top: b.top, bottom: b.bottom, left: b.left, right: b.right, cut };
     }));
     expect(tiles.map((t) => t.key), size).toEqual(TOOLS);
+    // No cell of the grid is left empty (seen-home-order-login-polish-task.md, phase 1): every line of tiles
+    // runs from one edge of the grid to the other, with nothing between two tiles but the grid's own gap.
+    const left = Math.min(...tiles.map((t) => t.left)); const right = Math.max(...tiles.map((t) => t.right));
+    for (const top of [...new Set(tiles.map((t) => Math.round(t.top)))]) {
+      const line = tiles.filter((t) => t.top <= top + 1 && t.bottom > top + 1).sort((a, b) => a.left - b.left);
+      const where = `«الوصول السريع» at ${size}, the line at ${top} (${line.map((t) => t.key).join(', ')})`;
+      expect(line[0].left - left, `${where}: an empty cell at the left edge`).toBeLessThanOrEqual(2);
+      expect(right - line[line.length - 1].right, `${where}: an empty cell at the right edge`).toBeLessThanOrEqual(2);
+      for (let i = 1; i < line.length; i++) expect(line[i].left - line[i - 1].right, `${where}: an empty cell between ${line[i - 1].key} and ${line[i].key}`).toBeLessThanOrEqual(20);
+    }
+    // «طلب جديد» leads: the whole first line on a phone, a column as tall as all the lines on a computer.
+    const lead = tiles[0]; const others = tiles.slice(1);
+    if (others.every((t) => t.top >= lead.bottom - 1)) expect(lead.right - lead.left, `«طلب جديد» at ${size}: a line of its own`).toBeGreaterThanOrEqual(right - left - 2);
+    else expect(lead.bottom - lead.top, `«طلب جديد» at ${size}: as tall as all the lines`).toBeGreaterThanOrEqual(Math.max(...others.map((t) => t.bottom)) - Math.min(...others.map((t) => t.top)) - 2);
     for (const t of tiles) {
       expect(t.top, `${t.key} at ${size}: under the top`).toBeGreaterThanOrEqual(0);
       expect(t.bottom, `${t.key} at ${size}: inside the window`).toBeLessThanOrEqual(height);

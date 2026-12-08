@@ -192,7 +192,7 @@ export default function PartnerLogin() {
           )}
         </div>
       </div>
-      <BusinessFooter newTab />
+      <BusinessFooter compact newTab />
       <ConsentBanner />
     </div>
   );

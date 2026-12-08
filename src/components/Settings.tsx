@@ -1,6 +1,5 @@
 import { SmartSelect } from './ui/SmartSelect';
 import React, { useState, useEffect, useRef } from 'react';
-import BuildStamp from './BuildStamp';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -750,8 +749,6 @@ export default function Settings({ tenantId }: SettingsProps) {
           </AnimatePresence>
         </main>
       </div>
-      
-      <BuildStamp className="mt-12 text-center" />
 
       <AnimatePresence>
         {saveSuccess && (

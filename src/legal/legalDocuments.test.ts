@@ -58,7 +58,7 @@ describe('the four legal texts', () => {
         expect(source, `${file} does not write «${value}» by hand`).not.toContain(value);
       }
     }
-    expect(text('privacy', 'ar')).toContain(`${BUSINESS_INFO.legalName.ar}، شركة ذات مسؤولية محدودة، الرقم الوطني الموحد ${BUSINESS_INFO.unifiedNumber}`);
+    expect(text('privacy', 'ar')).toContain(`${BUSINESS_INFO.legalName.ar}، الرقم الوطني الموحد ${BUSINESS_INFO.unifiedNumber}`);
     expect(text('terms', 'ar')).toContain(BUSINESS_INFO.supportPhone);
   });
 

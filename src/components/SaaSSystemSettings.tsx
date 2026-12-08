@@ -2,22 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase/client';
 import { deleteTestDataForTenant } from '../services/trialService';
 import { useAuth } from '../contexts/AuthContext';
-import {
-  Settings, 
-  Globe, 
-  Database, 
-  Save, 
-  AlertCircle, 
-  Zap, 
-  Ban, 
-  Shield,
-  ShieldCheck,
-  Server,
-  Activity,
-  X,
-  Gift,
-  Building2
-} from 'lucide-react';
+import { Settings, Globe, Database, Save, AlertCircle, Zap, Ban, Shield, ShieldCheck, Server, Activity, X, Gift, Building2 } from 'lucide-react';
+import BuildStamp from './BuildStamp';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../lib/utils';
 import { Tenant } from '../types';
@@ -803,6 +789,9 @@ export default function SaaSSystemSettings() {
           </div>
         )}
       </AnimatePresence>
+      {/* The running build, for the platform's owner only: to see that a new version has arrived
+          (seen-home-order-login-polish-task.md, phase 4). It left the sign-in page and the shop's settings. */}
+      <BuildStamp className="mt-10 text-center" />
     </div>
   );
 }

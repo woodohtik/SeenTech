@@ -584,6 +584,7 @@
       "card": "بطاقة",
       "cash": "نقدي",
       "cash_on_delivery": "الدفع عند الاستلام",
+      "cash_on_delivery_short": "عند الاستلام",
       "cash_short": "كاش",
       "network": "شبكة",
       "network_card": "شبكة / بطاقة",

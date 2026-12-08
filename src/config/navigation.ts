@@ -86,6 +86,18 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     permission: 'dashboard.view',
     group: 'tenant'
   },
+  // «الطلبات» is the shop's daily work: straight under «الرئيسية» (seen-home-order-login-polish-task.md, phase 1).
+  // «شغلي» is not a section: a tab inside «الطلبات» (orders/OrdersTabs), for whoever has work.
+  {
+    id: 'orders',
+    module: 'orders',
+    to: '/orders',
+    labelKey: 'common.orders',
+    icon: 'shopping-bag',
+    allowedRoles: rolesWith('orders.view'),
+    permission: 'orders.view',
+    group: 'tenant'
+  },
   {
     // seen-remove-pos-mens-tailoring-task.md, phase 1: the shift, the invoices and the
     // returns serve the orders too, so the section no longer hangs on the selling module
@@ -97,17 +109,6 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     icon: 'monitor',
     allowedRoles: rolesWith(...SALES_PERMISSIONS),
     permissions: [...SALES_PERMISSIONS],
-    group: 'tenant'
-  },
-  // «شغلي» is not a section: a tab inside «الطلبات» (orders/OrdersTabs), for whoever has work.
-  {
-    id: 'orders',
-    module: 'orders',
-    to: '/orders',
-    labelKey: 'common.orders',
-    icon: 'shopping-bag',
-    allowedRoles: rolesWith('orders.view'),
-    permission: 'orders.view',
     group: 'tenant'
   },
   {
@@ -168,16 +169,10 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     allowedRoles: rolesWith('settings.view'),
     permission: 'settings.view',
     group: 'tenant'
-  },
-  {
-    id: 'referral',
-    to: '/referral',
-    labelKey: 'referral.title',
-    icon: 'seen-riyal',
-    allowedRoles: rolesWith('settings.view'),
-    permission: 'settings.view',
-    group: 'tenant'
   }
+  // «برنامج الإحالة» is not a section: the gift button in the head of «الرئيسية» opens it
+  // (home/ReferralButton, seen-home-order-login-polish-task.md, phase 1). Its route keeps its own
+  // guard in App.tsx (settings.view).
 ];
 
 /** A section whose module is off for this shop is hidden -- not before the shop's modules are known. */

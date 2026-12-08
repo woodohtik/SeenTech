@@ -31,6 +31,17 @@ describe('what is not a section', () => {
   });
 });
 
+// seen-home-order-login-polish-task.md, phase 1.
+describe('the order of the sections of a shop', () => {
+  const shop = NAVIGATION_CONFIG.filter((i) => i.group === 'tenant').map((i) => i.id);
+  it('«الطلبات» is straight under «الرئيسية», the rest as they were', () => {
+    expect(shop).toEqual(['dashboard', 'orders', 'sales', 'quotes', 'customers', 'inventory', 'suppliers', 'reports', 'settings']);
+  });
+  it('«برنامج الإحالة» is not a section: the gift button of «الرئيسية» opens it', () => {
+    expect(NAVIGATION_CONFIG.some((i) => i.id === 'referral' || i.to === '/referral')).toBe(false);
+  });
+});
+
 // seen-remove-pos-mens-tailoring-task.md, phase 1.
 describe('«المبيعات» without the selling screen is «الصندوق والفواتير»', () => {
   const sales = NAVIGATION_CONFIG.find((i) => i.id === 'sales')!;

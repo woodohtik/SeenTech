@@ -54,6 +54,33 @@ describe('the new order\'s money card', () => {
     expect(screen.getByRole('button', { name: PAYMENT_METHODS[1].labelKey }).getAttribute('aria-pressed')).toBe('true');
   });
 
+  // seen-home-order-login-polish-task.md, phase 2, items 4 and 5.
+  it('«الدفع عند الاستلام» is «عند الاستلام» on its button, in one line; the whole name stays for a screen reader and on hover', () => {
+    render(<Card />);
+    const cod = screen.getByRole('button', { name: 'common.payment_methods.cash_on_delivery' });
+    expect(cod.textContent).toBe('common.payment_methods.cash_on_delivery_short');
+    expect(cod.getAttribute('title')).toBe('common.payment_methods.cash_on_delivery');
+    const name = cod.querySelector('[data-pay-name]')!;
+    expect(name.className).toContain('whitespace-nowrap');
+    expect(cod.innerHTML).not.toContain('line-clamp');
+    // The others are named by their own words: no second name to read.
+    expect(screen.getByRole('button', { name: 'common.payment_methods.cash' }).hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('each payment button holds its icon and its name in one group, 6px apart, centred together', () => {
+    render(<Card />);
+    const buttons = [...screen.getByRole('group', { name: 'orders.payment_method_label' }).querySelectorAll('button')];
+    expect(buttons).toHaveLength(4);
+    for (const button of buttons) {
+      expect(button.children).toHaveLength(1);
+      const group = button.firstElementChild!;
+      expect(group.className).toContain('inline-flex');
+      expect(group.className).toContain('gap-1.5');
+      expect(group.querySelector('svg')).toBeTruthy();
+      expect(button.className).toContain('justify-center');
+    }
+  });
+
   it('no discount without the permission; no tax line where the shop has none', () => {
     render(<Card canDiscount={false} tax={{ enabled: false, vatRatePercentage: 0 }} tight />);
     expect(screen.queryByLabelText('orders.discount_label')).toBeNull();

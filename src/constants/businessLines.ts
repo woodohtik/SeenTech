@@ -13,8 +13,8 @@ const LABELS: Record<BusinessLang, Record<string, string>> = {
   ur: { unified: 'متحدہ قومی نمبر', vat: 'VAT نمبر', address: 'قومی پتہ', email: 'ای میل', phone: 'سپورٹ واٹس ایپ', hours: 'سپورٹ', verified: 'اسٹور کی تصدیق' },
 };
 
-/** The legal name with the kind of company, as it heads the lines. */
-export const businessHeading = (lang: BusinessLang): string => `${BUSINESS_INFO.legalName[lang]} — ${BUSINESS_INFO.entityType[lang]}`;
+/** The legal name, as it heads the lines: the name alone, with no kind of company (the founder, 8 December 2026). */
+export const businessHeading = (lang: BusinessLang): string => BUSINESS_INFO.legalName[lang];
 
 export function businessLines(lang: BusinessLang, info: typeof BUSINESS_INFO | Record<string, any> = BUSINESS_INFO): BusinessLine[] {
   const l = LABELS[lang];

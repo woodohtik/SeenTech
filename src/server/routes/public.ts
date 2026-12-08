@@ -4,6 +4,7 @@ import { logger } from "../logger.ts";
 import { isValidMeasurementUnit } from "../../utils/measurementUnits.ts";
 import { asyncHandler, clientIp, internalError } from '../http';
 import { checkTrackingRateLimit } from '../rateLimits';
+import { registerPublicBrandingRoute } from './publicBranding.ts';
 import { linkTemplate, linkMeasurementSet, linkStyleOptions, linkHiddenStyleGroups, linkMeasurementsToSave, publicTemplateView, publicMeasurementsView } from '../publicMeasurementTemplate.ts';
 
 // صفحة تتبّع الطلب العامة (/track/:token في الواجهة) -- بلا مصادقة، رمز
@@ -53,9 +54,7 @@ async function publicTrackingStages(supabaseAdmin: any, vertical: string | null 
 }
 
 const ORDER_LOOKUP_NUMBER_RE = /^[0-9]{1,10}$/;
-
 const PHONE_LAST4_RE = /^[0-9]{4}$/;
-
 const ORDER_LOOKUP_FAILURES_PER_HOUR = 10;
 
 // فورم مقاسات عام للعميل (/measurements/:token في الواجهة) -- بلا مصادقة،
@@ -161,6 +160,7 @@ export function registerPublicInvoiceRoutes(app: express.Express) {
 }
 
 export function registerPublicRoutes(app: express.Express) {
+  registerPublicBrandingRoute(app); // GET /api/public/branding: «يعمل بنظام سين» for a visitor, in its own file
   app.get("/api/public/order-tracking/:token", asyncHandler(async (req, res) => {
     const { token } = req.params;
     const { supabaseAdmin } = await import("../supabase-admin.ts");

@@ -33,8 +33,15 @@ export const IconInput = forwardRef<HTMLInputElement, IconInputProps>(({
     ? props.placeholder
     : undefined;
   
+  // A button that is the end box itself (VoiceMicButton): it fills the box, so the box has no padding and the
+  // icon's size is not put on the button (seen-home-order-login-polish-task.md, phase 3). With the 20px of an
+  // icon on it, its own padding and negative margin drew it out over the field's frame.
+  const fillsBox = (icon: unknown): icon is React.ReactElement<any> =>
+    React.isValidElement(icon) && typeof icon.type !== 'string' && (icon.type as { fillsField?: boolean }).fillsField === true;
+
   const renderIcon = (icon: React.ComponentType<{ className?: string }> | React.ReactNode) => {
     if (!icon) return null;
+    if (fillsBox(icon)) return React.cloneElement(icon as React.ReactElement<any>, { inField: true });
     if (React.isValidElement(icon)) {
       return React.cloneElement(icon as React.ReactElement<any>, {
         className: cn("w-5 h-5 transition-colors", (icon.props as any)?.className)
@@ -52,6 +59,7 @@ export const IconInput = forwardRef<HTMLInputElement, IconInputProps>(({
 
   const hasStartIcon = !!StartIcon;
   const hasEndIcon = !!EndIcon;
+  const endIsButton = fillsBox(EndIcon);
 
   return (
     <div className={cn("w-full text-start flex flex-col gap-1.5", containerClassName)}>
@@ -113,8 +121,12 @@ export const IconInput = forwardRef<HTMLInputElement, IconInputProps>(({
         {/* End Icon Wrapper: logically aligned via flex context */}
         {hasEndIcon && (
           <div 
+            data-end-box={endIsButton ? 'button' : undefined}
             className={cn(
-              "flex items-center justify-center h-full px-3.5 bg-surface-muted/10 border-s transition-all duration-200",
+              "flex h-full bg-surface-muted/10 border-s transition-all duration-200",
+              // 48px with the dividing line and 1px around the button: the button is 44px at least, and its
+              // box stays a clear pixel inside the field's frame on every side.
+              endIsButton ? "w-12 shrink-0 items-stretch p-px" : "items-center justify-center px-3.5",
               error
                 ? "text-danger border-danger/20 bg-[var(--seen-danger-bg)]"
                 : "text-content-muted border-border group-focus-within:border-brand/40 group-focus-within:text-brand bg-surface-muted/20"

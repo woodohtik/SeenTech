@@ -50,9 +50,13 @@ test('the storage notice: one honest line, «تمام» puts it away, and «إع
   await notice.getByRole('button', { name: 'تمام' }).click();
   await expect(notice).toBeHidden();
   await page.reload();
-  await expect(page.locator('[data-business-footer]')).toBeVisible();
+  // The sign-in page has one line of links, not the business's details (seen-home-order-login-polish-task.md, phase 6).
+  const links = page.locator('[data-policy-links]');
+  await expect(links).toBeVisible();
+  await expect(page.locator('[data-business-footer]')).toHaveCount(0);
+  await expect(links.getByRole('link')).toHaveText(['سياسة الخصوصية', 'شروط الاستخدام']);
   await expect(page.locator('[data-consent-banner]')).toBeHidden();
-  await page.locator('[data-business-footer]').getByRole('button', { name: 'إعدادات الكوكيز' }).click();
+  await links.getByRole('button', { name: 'إعدادات الكوكيز' }).click();
   await expect(page.locator('[data-consent-banner]')).toBeVisible();
   await context.close();
 

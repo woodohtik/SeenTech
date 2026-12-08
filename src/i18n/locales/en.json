@@ -596,6 +596,7 @@
       "card": "Card",
       "cash": "Cash",
       "cash_on_delivery": "COD",
+      "cash_on_delivery_short": "On delivery",
       "cash_short": "Cash",
       "network": "Network",
       "network_card": "Card / POS",

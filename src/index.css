@@ -958,34 +958,44 @@ html:not(.seen-vat-off) [data-vat-off-only] {
 /* ============================================================
    صف القطعة في «طلب جديد» (seen-quick-start-and-no-scroll-order-task.md، المرحلة 3)
    القياس على عرض قائمة القطع نفسها (container query)، مو عرض الشاشة:
-   سطر واحد من 760px، سطرين تحته، وثلاثة تحت 420px (الجوال).
+   سطر واحد من 860px، سطرين تحته، وأربعة تحت 520px (الجوال).
+
+   الكمية والسعر لهم حد أدنى ما ينقص (seen-home-order-login-polish-task.md، المرحلة 2):
+   خانة الكمية 64px بين زرّين 44px (العمود 10.5rem)، وخانة السعر 112px بدون رمز الريال
+   (العمود 9rem). المساحة تنقص من الصنف والقماش والمقاسات، مو منهم. وحد السطر الواحد
+   ارتفع من 760 إلى 860، وحد السطرين من 420 إلى 520، لأن الأعمدة بحدودها الدنيا ما تكفي تحتهم.
    ============================================================ */
 .order-rows { container-type: inline-size; }
 .order-row {
   display: grid; align-items: start; gap: 0.375rem;
-  grid-template-columns: 1.5rem 6rem 1.625rem minmax(0, 1fr) 1.75rem 2.75rem;
+  /* The quantity starts under the number and takes its width (a 66px field between its two buttons); the price
+     runs from there to the row's end. The total takes the width of its own figure, and the measurements'
+     button what is left beside it -- the two never sit on each other, however long the figure. */
+  grid-template-columns: 1.5rem 8.25rem minmax(0, 1fr) auto 2.75rem;
   grid-template-areas:
-    "n type fab   fab   fab fab"
-    "n qty  qty   price price del"
-    "n meas meas  meas  tot tot";
+    "n    type type  type  del"
+    "n    fab  fab   fab   fab"
+    "qty  qty  price price price"
+    "meas meas meas  tot   tot";
 }
 /* The button's arrow goes where its name would not fit beside it. */
 .order-row .order-row-next { display: none; }
-@container (min-width: 420px) {
+@container (min-width: 520px) {
   .order-row {
     gap: 0.5rem;
-    grid-template-columns: 1.5rem 8rem minmax(4.5rem, 0.7fr) minmax(0, 1.3fr) minmax(4.5rem, auto) 2.75rem;
+    /* The price keeps its 9rem here: what is left over goes to the fabric above and to the measurements' button beside it. */
+    grid-template-columns: 1.5rem 10.5rem 9rem minmax(0, 1fr) minmax(4.5rem, auto) 2.75rem;
     grid-template-areas: "n type fab   fab  tot  del" "n qty  price meas meas meas";
   }
   .order-row .order-row-next { display: block; }
 }
-@container (min-width: 760px) {
+@container (min-width: 860px) {
   .order-row {
-    grid-template-columns: 1.5rem minmax(4.5rem, 0.6fr) minmax(6.5rem, 1fr) 7.5rem 5rem minmax(10.5rem, 1.9fr) minmax(4.5rem, auto) 2.75rem;
+    grid-template-columns: 1.5rem minmax(4.5rem, 0.6fr) minmax(6.5rem, 1fr) 10.5rem minmax(9rem, 0.9fr) minmax(9rem, 1.4fr) minmax(4.5rem, auto) 2.75rem;
     grid-template-areas: "n type fab qty price meas tot del";
   }
   .order-row .order-row-next { display: none; }
 }
-@container (min-width: 900px) {
+@container (min-width: 1000px) {
   .order-row .order-row-next { display: block; }
 }

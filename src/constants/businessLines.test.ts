@@ -16,7 +16,11 @@ describe('the business behind Seen', () => {
     expect(BUSINESS_INFO.unifiedNumber).toBe('7055324813');
     expect(BUSINESS_INFO.city.ar).toBe('جدة');
     expect(BUSINESS_INFO.nationalAddress.ar).toContain('جدة 22252-7578');
-    expect(businessHeading('ar')).toBe('شركة سين تكنولوجي — شركة ذات مسؤولية محدودة (شخص واحد)');
+    // The name alone: the kind of company is written nowhere (seen-home-order-login-polish-task.md, phase 6, item 4).
+    expect(businessHeading('ar')).toBe('شركة سين تكنولوجي');
+    expect(businessHeading('en')).toBe('Seen Technology Company');
+    expect(businessHeading('ur')).toBe('سین ٹیکنالوجی کمپنی');
+    expect('entityType' in BUSINESS_INFO).toBe(false);
   });
 
   it.each(['ar', 'en', 'ur'] as const)('in %s a detail that is not known has no line', (lang) => {

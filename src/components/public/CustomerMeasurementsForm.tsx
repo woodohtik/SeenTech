@@ -26,7 +26,7 @@ import { XCircle } from 'lucide-react';
 import { useDirection } from '../../lib/direction';
 import { apiUrl } from '../../lib/apiBase';
 import { customerColors, customerFont, customerRadius } from '../../lib/customerAppTheme';
-import { BrandingContext } from '../../contexts/BrandingContext';
+import { PublicBrandingProvider } from '../../contexts/BrandingContext';
 import type { Measurements } from '../../types';
 import type { MeasurementUnit } from '../../utils/measurementUnits';
 import VisualMeasurements from '../VisualMeasurements';
@@ -61,10 +61,9 @@ const toTemplate = (fields: PublicTemplateField[] | undefined): TemplateField[] 
 // badge internally, which calls useBranding() and throws without a
 // BrandingContext.Provider ancestor. The real BrandingProvider makes a live
 // Supabase call + opens a realtime channel from the browser -- exactly what
-// this public, unauthenticated page must never do. This static value lets
-// the badge render (it only shows a hardcoded "Seen" wordmark regardless of
-// the value, see Branding.tsx) without touching Supabase at all.
-const STATIC_BRANDING = { settings: { websiteUrl: '#', companyName: 'Seen' }, loading: false };
+// this public, unauthenticated page must never do. PublicBrandingProvider reads
+// the name and the link from GET /api/public/branding only, without touching
+// Supabase at all (seen-home-order-login-polish-task.md, phase 5).
 
 function LoadingSkeleton() {
   return (
@@ -174,7 +173,7 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
   };
 
   return (
-    <BrandingContext.Provider value={STATIC_BRANDING}>
+    <PublicBrandingProvider>
     {/* VisualMeasurements goes to 4 columns at the sm: breakpoint (640px) and
         ThobeMeasurementSelector switches to a 350px-fixed-column side-by-side
         layout at lg: (1024px) -- both react to the VIEWPORT, not this card's
@@ -249,7 +248,7 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
         <div style={styles.footer}>{t('public_tracking.powered_by')}</div>
       </div>
     </div>
-    </BrandingContext.Provider>
+    </PublicBrandingProvider>
   );
 }
 

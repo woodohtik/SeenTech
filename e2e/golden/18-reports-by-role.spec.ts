@@ -33,14 +33,21 @@ test("the owner: every reports tab, the period's readings, and the tax tab says 
 });
 
 // seen-reports-by-role-study.md, phase 3: «الرئيسية» by job.
-test("the owner's home lists what needs their attention today, and the week's summary", async ({ page }) => {
+// «يحتاج انتباهك اليوم» and the week's summary left «الرئيسية» (seen-home-order-login-polish-task.md, phase 1,
+// decision 4): their files and readings stay for the reports, the home page no longer shows them.
+test("the owner's home has neither «يحتاج انتباهك اليوم» nor the week's summary", async ({ page }) => {
   await signIn(page, 'owner');
   await page.goto('/dashboard');
-  await expect(page.getByTestId('home-attention')).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByTestId('home-attention')).toContainText('يحتاج انتباهك اليوم');
-  // Phase 6b: the week's summary, sent only through WhatsApp's own picker.
-  await expect(page.getByTestId('home-weekly')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'أرسله بالواتساب' })).toBeVisible();
+  const gift = page.getByRole('link', { name: 'برنامج الإحالة' });
+  await expect(gift).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(1500);
+  await expect(page.getByTestId('home-attention')).toHaveCount(0);
+  await expect(page.getByTestId('home-weekly')).toHaveCount(0);
+  await expect(page.getByText('يحتاج انتباهك اليوم')).toHaveCount(0);
+  // The referral program is the gift button beside the bell now, not a section of the menu.
+  await expect(page.getByRole('navigation').first().getByRole('link', { name: 'برنامج الإحالة' })).toHaveCount(0);
+  await gift.click();
+  await expect(page).toHaveURL(/\/referral$/);
 });
 
 test("the manager opens today's operations", async ({ page }) => {

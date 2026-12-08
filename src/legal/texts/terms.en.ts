@@ -6,7 +6,7 @@ export const TITLE = 'Terms of use';
 
 export const TEXT = `
 ### 1. The parties and the service
-These terms are an agreement between you and ${B.legalName.en}, a limited liability company, unified national number ${B.unifiedNumber}, whose address is in Jeddah ("Seen"). Seen provides cloud software for running a shop, used through the browser and mobile applications. By creating an account you agree to these terms, and acknowledge that you have read the privacy policy and the refund policy.
+These terms are an agreement between you and ${B.legalName.en}, unified national number ${B.unifiedNumber}, whose address is in Jeddah ("Seen"). Seen provides cloud software for running a shop, used through the browser and mobile applications. By creating an account you agree to these terms, and acknowledge that you have read the privacy policy and the refund policy.
 
 ### 2. The account
 - You are responsible for the accuracy of the sign-up data, for keeping the password and the sign-in codes secret, for everything done from your account and your staff's accounts, and for the permissions you give each employee.

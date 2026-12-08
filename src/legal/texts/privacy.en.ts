@@ -7,7 +7,7 @@ export const TITLE = 'Privacy policy';
 
 export const TEXT = `
 ### Who we are
-Seen is a cloud platform for running tailoring shops, fabric shops and similar shops: orders, measurements, customers, point of sale, inventory and invoices. It is operated by ${B.legalName.en}, a limited liability company, unified national number ${B.unifiedNumber}, whose national address is: ${B.nationalAddress.en}.
+Seen is a cloud platform for running tailoring shops, fabric shops and similar shops: orders, measurements, customers, point of sale, inventory and invoices. It is operated by ${B.legalName.en}, unified national number ${B.unifiedNumber}, whose national address is: ${B.nationalAddress.en}.
 
 **Privacy contact:** for anything about your data, write to us at ${B.email} with the subject "Privacy", or on WhatsApp at ${B.supportPhone}.
 

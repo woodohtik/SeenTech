@@ -55,7 +55,8 @@ describe('the tools of «الوصول السريع»', () => {
   it('the counter\'s five tiles, «طلب جديد» first, each going to its place', () => {
     perms = COUNTER; config = mens;
     show();
-    expect(tiles()).toEqual(['new_order', 'new_customer', 'deliver_order', 'quick_sale', 'today_orders']);
+    // The shop's day, in its order (seen-home-order-login-polish-task.md, decision 1).
+    expect(tiles()).toEqual(['new_order', 'deliver_order', 'today_orders', 'new_customer', 'quick_sale']);
     // «طلب جديد»: the customer first, and back here after it.
     expect(tile('new_order').getAttribute('href')).toBe('/orders/new?from=start');
     expect(tile('deliver_order').getAttribute('href')).toBe('/orders?stage=ready');
@@ -74,7 +75,7 @@ describe('the tools of «الوصول السريع»', () => {
   it('a tool without its permission is not there, and the rest close up', () => {
     perms = ['sales.view', 'orders.view']; config = mens;
     show();
-    expect(tiles()).toEqual(['quick_sale', 'today_orders']);
+    expect(tiles()).toEqual(['today_orders', 'quick_sale']);
   });
 
   it('and only in a shop that has its module', () => {
@@ -87,7 +88,7 @@ describe('the tools of «الوصول السريع»', () => {
   it('«بيع سريع» is there only in a shop that has the selling screen', () => {
     perms = COUNTER; config = { ...mens, modules: ['orders', 'inventory', 'invoicing', 'customers'] };
     show();
-    expect(tiles()).toEqual(['new_order', 'new_customer', 'deliver_order', 'today_orders']);
+    expect(tiles()).toEqual(['new_order', 'deliver_order', 'today_orders', 'new_customer']);
     expect(tile('quick_sale')).toBeNull();
   });
 
@@ -206,20 +207,28 @@ describe('the greeting, the numbers and the search', () => {
 });
 
 describe('the digits 1 to 5', () => {
-  it('open the tool in that place', () => {
+  it('open the tool in that place, in the new order of the tools', () => {
     perms = COUNTER; config = mens;
     show();
-    fireEvent.keyDown(window, { key: '4' });
+    expect(tiles().map((key) => tile(key).getAttribute('aria-keyshortcuts'))).toEqual(['1', '2', '3', '4', '5']);
+    fireEvent.keyDown(window, { key: '5' });
     expect(where()).toBe('/sales');
   });
 
-  it('2 opens the short «عميل جديد» window', () => {
+  it('2 is «تسليم طلب» now', () => {
     perms = COUNTER; config = mens;
     show();
     fireEvent.keyDown(window, { key: '2' });
+    expect(where()).toBe('/orders?stage=ready');
+  });
+
+  it('4 opens the short «عميل جديد» window', () => {
+    perms = COUNTER; config = mens;
+    show();
+    fireEvent.keyDown(window, { key: '4' });
     expect(screen.getByRole('dialog')).toBeTruthy();
     // And a digit typed while a window is open is that window's.
-    fireEvent.keyDown(window, { key: '4' });
+    fireEvent.keyDown(window, { key: '5' });
     expect(where()).toBe('/start');
   });
 
@@ -228,7 +237,7 @@ describe('the digits 1 to 5', () => {
     show();
     const box = screen.getByRole('searchbox');
     box.focus();
-    fireEvent.keyDown(box, { key: '4' });
+    fireEvent.keyDown(box, { key: '5' });
     expect(where()).toBe('/start');
   });
 
@@ -243,10 +252,45 @@ describe('the digits 1 to 5', () => {
   it('only on this screen: off it, a digit is a digit', () => {
     perms = COUNTER; config = mens;
     show();
-    fireEvent.keyDown(window, { key: '4' });
+    fireEvent.keyDown(window, { key: '5' });
     expect(where()).toBe('/sales');
     fireEvent.keyDown(window, { key: '1' });
     expect(where()).toBe('/sales');
+  });
+});
+
+// seen-home-order-login-polish-task.md, phase 1, item 6: after the selling screen left the men's shop the tools
+// are four, and the grid had a row with a hole in it.
+describe('the grid has no empty cell', () => {
+  const grid = () => document.querySelector('[data-quick-grid]') as HTMLElement;
+  const wideOnes = () => [...document.querySelectorAll('[data-tile-wide]')].map((e) => e.getAttribute('data-tool'));
+
+  it('four tools: «طلب جديد» a column as tall as the rows, two beside it, and the fourth across the two columns', () => {
+    perms = COUNTER; config = { ...mens, modules: ['orders', 'inventory', 'invoicing', 'customers'] };
+    show();
+    expect(grid().getAttribute('data-quick-grid')).toBe('lead');
+    // Three beside «طلب جديد»: two rows.
+    expect(grid().style.getPropertyValue('--rows')).toBe('2');
+    expect(tile('new_order').className).toContain('[grid-row:1/-1]');
+    expect(tile('new_order').className).toContain('col-start-1');
+    expect(wideOnes()).toEqual(['new_customer']);
+    expect(tile('new_customer').className).toContain('col-span-2');
+    expect(tile('today_orders').className).not.toContain('col-span-2');
+  });
+
+  it('five tools: four beside «طلب جديد» fill two rows, none wider than its column', () => {
+    perms = COUNTER; config = mens;
+    show();
+    expect(grid().style.getPropertyValue('--rows')).toBe('2');
+    expect(wideOnes()).toEqual([]);
+  });
+
+  it('without «طلب جديد»: two tools side by side, one row', () => {
+    perms = ['sales.view', 'orders.view']; config = mens;
+    show();
+    expect(grid().getAttribute('data-quick-grid')).toBe('2');
+    expect(grid().style.getPropertyValue('--rows')).toBe('1');
+    expect(wideOnes()).toEqual([]);
   });
 });
 
