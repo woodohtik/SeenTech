@@ -5,6 +5,7 @@ import type { HomeLanding } from '../homeContent';
 import { SITE_PRICE_SAR } from '../sitePrice';
 import { BADGE_ICONS, CHECK, GIFT, INDUSTRY_IMAGES, PAUSE, PLAY, SOLUTION_ICONS, USER, WHY_ICONS, dashboardMock } from './homeParts';
 import { LANDING_CSS } from './landingCss';
+import { renderBusinessBlock } from './businessBlock';
 import type { RenderedHome, RenderedSitePage } from './pageShell';
 
 /**
@@ -48,7 +49,7 @@ function demoForm(): string {
           <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="lead-trap">
           <p class="lead-error" data-lead-error hidden role="alert">ما وصلنا طلبك. تأكد من الاتصال وجرّب مرة ثانية، وبياناتك باقية في الحقول.</p>
           <button type="submit" class="btn btn-cta"><span data-lead-label>احجز العرض</span><span data-lead-busy hidden>جارٍ الإرسال…</span></button>
-          <p class="form-note">بإرسال النموذج توافق أن نتواصل معك على جوالك بخصوص طلبك. <a href="/privacy">سياسة الخصوصية</a></p>
+          <p class="form-note">بإرسال النموذج توافق أن نتواصل معك على جوالك بخصوص طلبك. بياناتك تُستخدم لهذا الغرض فقط. <a href="/privacy">سياسة الخصوصية</a></p>
         </div>
         <div class="success" id="success" data-lead-success>
           <div class="ok">${CHECK}</div>
@@ -174,12 +175,12 @@ ${head('أسئلة شائعة', 'أسئلة شائعة', home.leads.faq)}
       <a class="logo" href="#top"><span class="lmark"><img src="/assets/logo-with-text.png" alt="سين" width="57" height="56" loading="lazy" style="filter:brightness(0) invert(1)"></span></a>
       <div class="foot-links">
         <a href="#solution">الحل</a><a href="#industries">لمن سين</a><a href="#pricing">السعر</a><a href="#faq">أسئلة</a><a href="/blog/" data-page>المدونة</a>
-        <a href="/privacy">سياسة الخصوصية</a><a href="/terms">شروط الاستخدام</a><a href="/partner/login">برنامج الشركاء</a>
-        <a href="mailto:info@seentech.io">info@seentech.io</a><a href="${whatsapp}">تواصل عبر واتساب</a>
+        <a href="/partner/login">برنامج الشركاء</a><a href="${whatsapp}">تواصل عبر واتساب</a>
       </div>
     </div>
     <div class="foot-pages">${pages}</div>
-    <div class="copy">© 2026 سين · شركة سين تكنولوجي، جدة، المملكة العربية السعودية</div>
+    ${renderBusinessBlock()}
+    <div class="copy">© 2026 سين</div>
   </div>
 </footer>
 <div class="mobile-cta"><a href="${REGISTER}" class="btn btn-cta" data-track="cta_sticky">${cta}</a></div>

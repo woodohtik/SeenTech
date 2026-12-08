@@ -66,7 +66,8 @@ describe('the six static pages', () => {
     expect(doc).toContain('<form class="site-form" data-lead-kind="waitlist_womens" novalidate>');
     for (const [value, label] of [['abayas', 'عبايات'], ['dresses', 'فساتين'], ['both', 'الاثنين']]) expect(doc).toContain(`<option value="${value}">${label}</option>`);
     expect(doc).toContain('سجلنا اهتمامك، ونبلغك أول ما تنفتح النسخة.');
-    expect(doc).toContain('بإرسال النموذج توافق أن نتواصل معك على جوالك بخصوص طلبك. <a href="/privacy">سياسة الخصوصية</a>');
+    // The founder's words (the final texts' section 6), whole.
+    expect(doc).toContain('بإرسال النموذج توافق أن نتواصل معك على جوالك بخصوص طلبك. بياناتك تُستخدم لهذا الغرض فقط. <a href="/privacy">سياسة الخصوصية</a>');
     expect(doc).toContain('<script src="/assets/lead-form.js" defer></script>');
     expect(doc).toMatch(/<a class="btn btn-cta" href="#register"[^>]*>سجل اهتمامك<\/a>/);
     expect(html('curtains')).toContain('data-lead-kind="waitlist_curtains"');

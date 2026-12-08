@@ -18,7 +18,7 @@
       "destination": "/api/index"
     },
     {
-      "source": "/((?!.*\\.(?:txt|xml|json)$)(?:403|admin|customers|d|dashboard|inventory|invoice-test|login|measurements|my-work|onboarding|orders|p|partner|privacy|q|quotes|referral|reports|reset-password|sales|settings|start|suppliers|terms|track)(?:/.*)?)",
+      "source": "/((?!.*\\.(?:txt|xml|json)$)(?:403|admin|cookies|customers|d|dashboard|inventory|invoice-test|login|measurements|my-work|onboarding|orders|p|partner|privacy|q|quotes|referral|refund|reports|reset-password|sales|settings|start|suppliers|terms|track)(?:/.*)?)",
       "destination": "/index.html"
     }
   ],

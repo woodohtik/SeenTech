@@ -1,4 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
+import { CONSENT_KEY, CONSENT_VERSION } from './src/lib/consent';
+
+const baseURL = process.env.GOLDEN_BASE_URL || 'http://localhost:3000';
 
 /**
  * The golden paths (seen-stability-guardrails-task.md, phase 1): the day's
@@ -21,7 +24,16 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   reporter: process.env.CI ? [['github'], ['list'], ['html', { open: 'never', outputFolder: 'playwright-golden-report' }]] : [['list']],
   use: {
-    baseURL: process.env.GOLDEN_BASE_URL || 'http://localhost:3000',
+    baseURL,
+    // A visitor who has read the storage notice and pressed «تمام»: it is a strip over the bottom of
+    // every public page until then. The notice itself is path 25, which starts from nothing.
+    storageState: {
+      cookies: [],
+      origins: [{
+        origin: new URL(baseURL).origin,
+        localStorage: [{ name: CONSENT_KEY, value: JSON.stringify({ version: CONSENT_VERSION, at: '2026-12-07T00:00:00.000Z', choice: { analytics: false, marketing: false } }) }],
+      }],
+    },
     locale: 'ar-SA',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',

@@ -265,6 +265,7 @@
     "modal_cancel": "منسوخ کریں",
     "modal_choose_plan": "جس پلان میں اپ گریڈ کرنا ہے وہ منتخب کریں:",
     "modal_copy_iban": "IBAN کاپی کریں",
+    "bank_unavailable": "ٹرانسفر کی تفصیلات اس وقت دستیاب نہیں، سپورٹ سے رابطہ کریں",
     "modal_iban_copied": "کاپی ہو گیا ✓",
     "modal_iban_label": "آئی بی اے این نمبر (IBAN):",
     "modal_method_bank": "بینک ٹرانسفر",
@@ -2050,6 +2051,10 @@
     "terms_link": "استعمال کی شرائط",
     "accept_terms_and": "اور",
     "privacy_link": "رازداری کی پالیسی",
+    "refund_link": "رقم واپسی کی پالیسی",
+    "referral_terms_link": "ریفرل پروگرام کی شرائط",
+    "accept_legal_shop": "میں {terms} سے متفق ہوں، اور میں نے {privacy} اور {refund} پڑھ لی ہے",
+    "accept_legal_partner": "میں {terms} اور {referral} سے متفق ہوں، اور میں نے {privacy} پڑھ لی ہے",
     "error_help": {
       "retry": "دوبارہ کوشش کریں",
       "contact_support": "سپورٹ سے رابطہ کریں",

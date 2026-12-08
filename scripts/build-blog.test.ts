@@ -58,6 +58,10 @@ test('sitemap gives the index and the article a lastmod from the article\'s publ
     expect(sitemapXml).toContain(`<loc>https://www.seentech.io/${page}</loc>`);
   }
   expect(sitemapXml).toContain('<url><loc>https://www.seentech.io/blog/category/orders</loc><lastmod>2026-11-03</lastmod></url>');
+  // seen-legal-final-decisions-2026-12-07.md, phase 1: the four policies, dated by their version.
+  for (const page of ['privacy', 'terms', 'refund', 'cookies']) {
+    expect(sitemapXml).toContain(`<url><loc>https://www.seentech.io/${page}</loc><lastmod>2026-12-07</lastmod></url>`);
+  }
 });
 
 // A category with no articles renders a "coming soon" page (thin content)

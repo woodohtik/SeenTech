@@ -26,7 +26,7 @@ import { SmartSelect } from './ui/SmartSelect';
 import { useTranslation } from 'react-i18next';
 import GlobalRoleManager from './GlobalRoleManager';
 import TwoFactorSetup from './TwoFactorSetup';
-import { getBankTransferSettings, DEFAULT_BANK_TRANSFER_SETTINGS } from '../services/bankTransferService';
+import { getBankTransferSettings, EMPTY_BANK_TRANSFER_SETTINGS } from '../services/bankTransferService';
 
 import { isRtlLang } from '../lib/direction';
 import { useToast } from '../contexts/ToastContext';
@@ -63,7 +63,7 @@ export default function SaaSSystemSettings() {
     rewardPerReferral: 300,
     minWithdrawal: 1000
   });
-  const [bankTransferSettings, setBankTransferSettings] = useState(DEFAULT_BANK_TRANSFER_SETTINGS);
+  const [bankTransferSettings, setBankTransferSettings] = useState(EMPTY_BANK_TRANSFER_SETTINGS);
   const [isSavingBranding, setIsSavingBranding] = useState(false);
   const [isSavingPlatform, setIsSavingPlatform] = useState(false);
   const [isSavingReferral, setIsSavingReferral] = useState(false);
@@ -141,7 +141,7 @@ export default function SaaSSystemSettings() {
         });
       }
 
-      setBankTransferSettings(await getBankTransferSettings());
+      setBankTransferSettings((await getBankTransferSettings()) ?? EMPTY_BANK_TRANSFER_SETTINGS);
 
       const { data: saasUserData } = await supabase
         .from('saas_users')

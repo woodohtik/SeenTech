@@ -11,6 +11,8 @@ import { IconInput } from '../ui/IconInput';
 import { Button } from '../ui/Button';
 import { PasswordStrengthMeter } from '../auth/PasswordStrengthMeter';
 import { AcceptLegalCheckbox } from '../auth/AcceptLegalCheckbox';
+import BusinessFooter from './BusinessFooter';
+import ConsentBanner from './ConsentBanner';
 
 type ViewMode = 'login' | 'register';
 
@@ -176,7 +178,7 @@ export default function PartnerLogin() {
                   wrapperClassName="h-11" endIcon={eye} />
                 <PasswordStrengthMeter password={password} />
               </div>
-              <AcceptLegalCheckbox checked={acceptedLegal} onChange={setAcceptedLegal} />
+              <AcceptLegalCheckbox checked={acceptedLegal} onChange={setAcceptedLegal} variant="partner" />
               <Button type="submit" loading={loading} className="h-14 w-full text-lg">
                 {loading ? t('referral_dashboard.sending') : t('partner_login.register_button')}
               </Button>
@@ -188,6 +190,8 @@ export default function PartnerLogin() {
           )}
         </div>
       </div>
+      <BusinessFooter newTab />
+      <ConsentBanner />
     </div>
   );
 }

@@ -265,6 +265,7 @@
     "modal_cancel": "Cancel",
     "modal_choose_plan": "Choose the plan to upgrade to:",
     "modal_copy_iban": "Copy IBAN",
+    "bank_unavailable": "The transfer details are not available now. Contact support",
     "modal_iban_copied": "Copied ✓",
     "modal_iban_label": "IBAN:",
     "modal_method_bank": "Bank Transfer",
@@ -2050,6 +2051,10 @@
     "terms_link": "terms of use",
     "accept_terms_and": "and the",
     "privacy_link": "privacy policy",
+    "refund_link": "refund policy",
+    "referral_terms_link": "referral programme terms",
+    "accept_legal_shop": "I agree to the {terms}, and have read the {privacy} and the {refund}",
+    "accept_legal_partner": "I agree to the {terms} and the {referral}, and have read the {privacy}",
     "error_help": {
       "retry": "Try again",
       "contact_support": "Contact support",

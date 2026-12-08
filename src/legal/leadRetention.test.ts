@@ -2,12 +2,19 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { PRIVACY, PRIVACY_VERSION } from './legalDocuments';
-import { LEAD_RETENTION_MONTHS, LEAD_RETENTION_PARAGRAPH, TRIAL_IDENTITY_PARAGRAPH, WAITLIST_MAX_MONTHS } from './leadRetention';
+import { LEAD_RETENTION_MONTHS, LEAD_RETENTION_PARAGRAPH, TRIAL_IDENTITY_PARAGRAPH, TRIAL_IDENTITY_YEARS, WAITLIST_MAX_MONTHS } from './leadRetention';
+import { plainText } from './legalMarkdown';
 
 // seen-trust-compliance-task.md, phase 5 item 7: what the privacy policy says
 // about a visitor's request is what the database does
 // (supabase/migrations/20270216000000_leads_retention.sql).
-const RETENTION_HEADING = { ar: 'مدة الاحتفاظ', en: 'How long we keep it', ur: 'ہم اسے کب تک رکھتے ہیں' } as const;
+const RETENTION_HEADING = { ar: 'مدة الاحتفاظ والإتلاف', en: 'How long we keep data, and its destruction', ur: 'ہم ڈیٹا کب تک رکھتے ہیں، اور اس کا تلف کیا جانا' } as const;
+/** The lines of the policy's retention section: it is one list. */
+const retentionLines = (lang: 'ar' | 'en' | 'ur'): string[] => {
+  const section = PRIVACY[lang].sections.find((s) => s.heading === RETENTION_HEADING[lang]);
+  expect(section, 'the retention section').toBeDefined();
+  return section!.blocks.flatMap((b) => (b.kind === 'list' ? b.items : []));
+};
 
 describe("how long a visitor's request is kept", () => {
   test('the numbers are the founder\'s: 12 months, and 24 at most on a waiting list', () => {
@@ -26,19 +33,15 @@ describe("how long a visitor's request is kept", () => {
   });
 
   test.each(['ar', 'en', 'ur'] as const)('the privacy policy in %s says both, in its retention section', (lang) => {
-    const section = PRIVACY[lang].sections.find((s) => s.heading === RETENTION_HEADING[lang]);
-    expect(section, 'the retention section').toBeDefined();
-    const line = section!.paragraphs.filter((p) => p.includes(String(LEAD_RETENTION_MONTHS)) && p.includes(String(WAITLIST_MAX_MONTHS)));
+    const line = retentionLines(lang).filter((p) => p.includes(String(LEAD_RETENTION_MONTHS)) && p.includes(String(WAITLIST_MAX_MONTHS)));
     expect(line, 'one paragraph with both numbers').toHaveLength(1);
     // It does not promise more than the clean-up does: the request is deleted, said once.
     expect(line[0]).not.toMatch(/\[/);
   });
 
-  test('the policy changed, so its version and date did; the terms did not', () => {
-    // Twice on 7 December: the retention line, then the repeat-trial line.
-    expect(PRIVACY_VERSION > '2026-12-07-draft').toBe(true);
-    expect(PRIVACY.ar.updated).toContain('7 ديسمبر 2026');
-    expect(PRIVACY.en.updated).toContain('7 December 2026');
+  test('the policy is the final text of 7 December 2026', () => {
+    expect(PRIVACY_VERSION).toBe('2026-12-07');
+    expect(PRIVACY.ar.version).toBe(PRIVACY_VERSION);
   });
 });
 
@@ -49,13 +52,14 @@ describe("what stays after a visitor's request is deleted", () => {
   const SAYS = { ar: 'تكرار التجربة المجانية', en: 'a second free trial', ur: 'مفت آزمائش' } as const;
 
   test.each(['ar', 'en', 'ur'] as const)('the privacy policy in %s says the number stays on the repeat-trial list', (lang) => {
-    const section = PRIVACY[lang].sections.find((s) => s.heading === RETENTION_HEADING[lang])!;
-    const at = section.paragraphs.indexOf(TRIAL_IDENTITY_PARAGRAPH[lang]);
+    const lines = retentionLines(lang);
+    const at = lines.indexOf(TRIAL_IDENTITY_PARAGRAPH[lang]);
     expect(at, 'the paragraph is in the retention section').toBeGreaterThan(0);
-    expect(section.paragraphs[at - 1]).toBe(LEAD_RETENTION_PARAGRAPH[lang]);
+    expect(lines[at - 1]).toBe(LEAD_RETENTION_PARAGRAPH[lang]);
     expect(TRIAL_IDENTITY_PARAGRAPH[lang]).toContain(SAYS[lang]);
-    // No period is promised for the list (it has none), and nothing is left for the lawyer to fill in.
-    expect(TRIAL_IDENTITY_PARAGRAPH[lang]).not.toMatch(/\d|\[/);
+    // The list has a period of its own (decision 12 of 7 December 2026), and nothing is left to fill in.
+    expect(plainText(TRIAL_IDENTITY_PARAGRAPH[lang]).match(/\d+/g)).toEqual([String(TRIAL_IDENTITY_YEARS)]);
+    expect(TRIAL_IDENTITY_PARAGRAPH[lang]).not.toMatch(/\[/);
   });
 
   test('it is what the database does: phone and email only, and not for a waiting-list sign-up', () => {

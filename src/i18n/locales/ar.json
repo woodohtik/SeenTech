@@ -265,6 +265,7 @@
     "modal_cancel": "إلغاء",
     "modal_choose_plan": "اختر الباقة المراد الترقية إليها:",
     "modal_copy_iban": "نسخ IBAN",
+    "bank_unavailable": "بيانات التحويل غير متاحة الآن، تواصل مع الدعم",
     "modal_iban_copied": "تم النسخ ✓",
     "modal_iban_label": "رقم الآيبان (IBAN):",
     "modal_method_bank": "تحويل بنكي",
@@ -2042,6 +2043,10 @@
     "terms_link": "شروط الاستخدام",
     "accept_terms_and": "و",
     "privacy_link": "سياسة الخصوصية",
+    "refund_link": "سياسة الاسترجاع",
+    "referral_terms_link": "شروط برنامج الإحالة",
+    "accept_legal_shop": "أوافق على {terms}، واطّلعت على {privacy} و{refund}",
+    "accept_legal_partner": "أوافق على {terms} و{referral}، واطّلعت على {privacy}",
     "error_help": {
       "retry": "إعادة المحاولة",
       "contact_support": "تواصل مع الدعم",

@@ -15,11 +15,8 @@ import {
   FileImage, 
   X, 
   Clock, 
-  Copy, 
-  Check, 
   HelpCircle,
   ArrowLeft,
-  Building2,
   ChevronDown,
   ChevronUp,
   Download,
@@ -31,7 +28,8 @@ import { PriceDisplay } from './PriceDisplay';
 import { isTrialPlanId } from '../utils/planTrial';
 import { createSubscriptionRequest, fetchMySubscriptionRequests, SubscriptionRequest } from '../services/subscriptionRequestService';
 import { previewCoupon, CouponPreview } from '../services/couponService';
-import { getBankTransferSettings, DEFAULT_BANK_TRANSFER_SETTINGS, BankTransferSettings } from '../services/bankTransferService';
+import { getBankTransferSettings, BankTransferSettings } from '../services/bankTransferService';
+import BankTransferBox from './billing/BankTransferBox';
 import { useToast } from '../contexts/ToastContext';
 import { printSubscriptionReceipt, subscriptionReceiptHtml, type SubscriptionPayment } from '../lib/subscriptionReceipt';
 import { exportTenantData } from '../services/tenantExportService';
@@ -80,8 +78,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
   const [payments, setPayments] = useState<SubscriptionPayment[]>([]);
   const [userRequests, setUserRequests] = useState<SubscriptionRequest[]>([]);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-  const [copiedIban, setCopiedIban] = useState(false);
-  const [bankTransfer, setBankTransfer] = useState<BankTransferSettings>(DEFAULT_BANK_TRANSFER_SETTINGS);
+  const [bankTransfer, setBankTransfer] = useState<BankTransferSettings | null>(null);
   const [showFaq, setShowFaq] = useState(false);
 
   // Selected plan in upgrade modal
@@ -182,12 +179,6 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 4000);
-  };
-
-  const copyIbanToClipboard = () => {
-    navigator.clipboard.writeText(bankTransfer.iban);
-    setCopiedIban(true);
-    setTimeout(() => setCopiedIban(false), 2500);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -721,31 +712,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
                 </div>
               </div>
 
-              {/* Bank Transfer Details Box */}
-              {paymentMethod === 'bank_transfer' && (
-                <div className="p-4 bg-surface-muted rounded-2xl border border-border space-y-3 text-sm">
-                  <div className="flex items-center justify-between">
-                    <p className="font-black text-content flex items-center gap-1.5">
-                      <Building2 size={16} className="text-brand" />
-                      <span>{t('billing.modal_bank_approved')}</span>
-                    </p>
-                    <button
-                      type="button"
-                      onClick={copyIbanToClipboard}
-                      className="px-3 py-1 bg-brand/10 hover:bg-brand/20 text-brand rounded-lg text-sm font-black flex items-center gap-1 transition-all cursor-pointer"
-                    >
-                      {copiedIban ? <Check size={12} /> : <Copy size={12} />}
-                      <span>{copiedIban ? t('billing.modal_iban_copied') : t('billing.modal_copy_iban')}</span>
-                    </button>
-                  </div>
-
-                  <div className="space-y-1 text-content-muted font-bold text-sm">
-                    <p>{t('billing.modal_bank_name_label')} <span className="text-content font-mono font-bold">{bankTransfer.bankName}</span></p>
-                    <p>{t('billing.modal_bank_holder_label')} <span className="text-content font-bold">{bankTransfer.accountHolder}</span></p>
-                    <p>{t('billing.modal_iban_label')} <span className="text-brand font-mono dir-ltr select-all font-black">{bankTransfer.iban}</span></p>
-                  </div>
-                </div>
-              )}
+              {paymentMethod === 'bank_transfer' && <BankTransferBox bank={bankTransfer} />}
 
               {/* Attach Proof File (إرفاق إثبات الدفع) */}
               <div className="space-y-2">
@@ -909,7 +876,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || (paymentMethod === 'bank_transfer' && !bankTransfer)}
                   className="flex-1 py-3.5 bg-brand hover:bg-brand/90 disabled:opacity-50 text-white font-black rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg shadow-brand/20 transition-all cursor-pointer"
                 >
                   {submitting ? (

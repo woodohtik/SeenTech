@@ -13,19 +13,19 @@ export interface BankTransferSettings {
   iban: string;
 }
 
-// القيم المثبَّتة سابقاً بالكود -- تبقى هنا فقط كقيمة افتراضية تُعرَض قبل
-// أن يحفظ سوبر أدمن أي قيمة فعلية لأول مرة، لا كمصدر حقيقة.
-export const DEFAULT_BANK_TRANSFER_SETTINGS: BankTransferSettings = {
-  bankName: 'مصرف الراجحي',
-  accountHolder: 'شركة سين لنظم المعلومات والتكلفة',
-  iban: 'SA1280000456123456789012',
-};
+/** An empty form, for the platform admin's screen before anything is saved. */
+export const EMPTY_BANK_TRANSFER_SETTINGS: BankTransferSettings = { bankName: '', accountHolder: '', iban: '' };
 
-export async function getBankTransferSettings(): Promise<BankTransferSettings> {
+/**
+ * The details the platform admin saved, or null when they are not all there.
+ * There is no account in the code to fall back on: a shop about to transfer
+ * money is never shown an account that is not Seen's own
+ * (seen-trust-compliance-task.md, phase 1 item 5).
+ */
+export async function getBankTransferSettings(): Promise<BankTransferSettings | null> {
   const { data } = await supabase.from('saas_settings').select('value').eq('key', 'bank_transfer').maybeSingle();
-  return {
-    bankName: data?.value?.bankName || DEFAULT_BANK_TRANSFER_SETTINGS.bankName,
-    accountHolder: data?.value?.accountHolder || DEFAULT_BANK_TRANSFER_SETTINGS.accountHolder,
-    iban: data?.value?.iban || DEFAULT_BANK_TRANSFER_SETTINGS.iban,
-  };
+  const bankName = String(data?.value?.bankName ?? '').trim();
+  const accountHolder = String(data?.value?.accountHolder ?? '').trim();
+  const iban = String(data?.value?.iban ?? '').trim();
+  return bankName && accountHolder && iban ? { bankName, accountHolder, iban } : null;
 }

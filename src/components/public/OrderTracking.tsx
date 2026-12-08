@@ -20,6 +20,7 @@
  */
 
 import PublicLanguageSwitch from './PublicLanguageSwitch';
+import CustomerPrivacyLine from './CustomerPrivacyLine';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Capacitor } from '@capacitor/core';
@@ -351,7 +352,10 @@ export default function OrderTracking({ token }: { token: string }) {
           </>
         )}
 
-        <div style={styles.footer}>{t('public_tracking.powered_by')}</div>
+        <div style={styles.footer}>
+          {t('public_tracking.powered_by')}
+          <CustomerPrivacyLine kind="tracking" shopName={order?.shop_name ?? ''} />
+        </div>
       </div>
     </div>
   );

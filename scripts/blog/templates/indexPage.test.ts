@@ -65,7 +65,8 @@ test('category page marks its own chip active, not "الكل", and does not mark
 
 test('index page cta panel omits the WhatsApp button when whatsappNumber is unset', () => {
   blogConfig.whatsappNumber = '';
-  expect(renderIndexPage([article])).not.toContain('wa.me');
+  // (The footer's support number is the business's own line, not this button.)
+  expect(renderIndexPage([article])).not.toMatch(/wa\.me\/"|data-track="whatsapp/);
 });
 
 test('byline date formats correctly even when publishDate carries a time component', () => {

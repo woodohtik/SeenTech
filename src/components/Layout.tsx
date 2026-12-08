@@ -47,6 +47,7 @@ import { endImpersonation } from '../services/impersonationService';
 // Phase 2 of seen-performance-first-open-login-task.md: the next three load
 // after the shell is on screen instead of in the startup bundle.
 const SupportConsentModal = React.lazy(() => import('./SupportConsentModal'));
+const LegalReacceptGate = React.lazy(() => import('./LegalReacceptGate'));
 import StaffTutorialModal from './StaffTutorialModal';
 const SeenAIFab = React.lazy(() => import('./SeenAIFab'));
 import ErrorBoundary from './ErrorBoundary';
@@ -692,6 +693,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
       </React.Suspense>
 
       {tenantId && <React.Suspense fallback={null}><SupportConsentModal tenantId={tenantId} /></React.Suspense>}
+      {tenantId && !isActingAsSaaS && <React.Suspense fallback={null}><LegalReacceptGate tenantId={tenantId} /></React.Suspense>}
 
       {tenantId && !isActingAsSaaS && (
         <NewOrderAlert tenantId={tenantId} enabled={hasPermission('orders.view')} currentStaffId={currentStaff?.id} />

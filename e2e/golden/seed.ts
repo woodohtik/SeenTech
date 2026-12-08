@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { db } from './db';
 import { CUSTOMER, FABRIC, PRODUCT, SHOP, STAFF, TEST_PASSWORD } from './fixtures';
 import { VERTICAL_SHOPS } from './verticals/shops';
+import { PRIVACY_VERSION, TERMS_VERSION } from '../../src/legal/legalVersions';
 import { verticalShopsSql } from './verticals/seedSql';
 
 const q = (v: string | number | boolean | null) =>
@@ -56,9 +57,10 @@ DO $seed$
 BEGIN
 PERFORM set_config('session_replication_role', 'replica', true);
 DELETE FROM public.tenants WHERE id = ${q(SHOP.tenantId)};
-INSERT INTO public.users (id, email, display_name) VALUES
-  ${keys.map((k) => `(${q(uid[k])}, ${q(STAFF[k].email)}, ${q(STAFF[k].name)})`).join(',\n  ')}
-ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, display_name = EXCLUDED.display_name;
+INSERT INTO public.users (id, email, display_name, terms_version, privacy_version, legal_accepted_at) VALUES
+  ${keys.map((k) => `(${q(uid[k])}, ${q(STAFF[k].email)}, ${q(STAFF[k].name)}, ${q(TERMS_VERSION)}, ${q(PRIVACY_VERSION)}, now())`).join(',\n  ')}
+ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, display_name = EXCLUDED.display_name,
+  terms_version = EXCLUDED.terms_version, privacy_version = EXCLUDED.privacy_version, legal_accepted_at = EXCLUDED.legal_accepted_at;
 INSERT INTO public.tenants (id, name, owner_email, owner_uid, phone, status, subscription_status, is_test, vat_number, is_tax_enabled, default_tax_rate)
 VALUES (${q(SHOP.tenantId)}, ${q(SHOP.name)}, ${q(STAFF.owner.email)}, ${q(uid.owner)}, '0500000000', 'active', 'active', true, ${q(SHOP.vatNumber)}, true, 15);
 INSERT INTO public.branches (id, tenant_id, name, location, is_main)

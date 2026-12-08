@@ -17,6 +17,7 @@
  */
 
 import { MeasurementSelector } from '../measurements/MeasurementSelector';
+import CustomerPrivacyLine from './CustomerPrivacyLine';
 import PublicLanguageSwitch from './PublicLanguageSwitch';
 import { useUnsavedWork } from '../../lib/unsavedWork';
 import { useEffect, useState } from 'react';
@@ -241,6 +242,7 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
                 {saving ? t('public_measurements.saving') : t('public_measurements.save_button')}
               </button>
             )}
+            <CustomerPrivacyLine kind="measurements" shopName={shopName} />
           </>
         )}
 

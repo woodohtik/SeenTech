@@ -1,4 +1,6 @@
 import { VERTICAL_SHOPS } from './shops';
+// The owners have agreed to today's texts, as one who signed up today has (LegalReacceptGate).
+import { PRIVACY_VERSION, TERMS_VERSION } from '../../../src/legal/legalVersions';
 
 const q = (v: string | number | boolean | null) =>
   v === null ? 'NULL' : typeof v === 'string' ? `'${v.replace(/'/g, "''")}'` : String(v);
@@ -16,8 +18,9 @@ const legacyCategory = (key: string) =>
 export function verticalShopsSql(ownerUid: Record<string, string>): string {
   return VERTICAL_SHOPS.map((s) => `
 DELETE FROM public.tenants WHERE id = ${q(s.tenantId)};
-INSERT INTO public.users (id, email, display_name) VALUES (${q(ownerUid[s.ownerEmail])}, ${q(s.ownerEmail)}, 'المالك')
-  ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email;
+INSERT INTO public.users (id, email, display_name, terms_version, privacy_version, legal_accepted_at)
+  VALUES (${q(ownerUid[s.ownerEmail])}, ${q(s.ownerEmail)}, 'المالك', ${q(TERMS_VERSION)}, ${q(PRIVACY_VERSION)}, now())
+  ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, terms_version = EXCLUDED.terms_version, privacy_version = EXCLUDED.privacy_version, legal_accepted_at = EXCLUDED.legal_accepted_at;
 INSERT INTO public.tenants (id, name, owner_email, owner_uid, phone, status, subscription_status, is_test, vertical, vat_number, is_tax_enabled, default_tax_rate)
   VALUES (${q(s.tenantId)}, ${q(s.name)}, ${q(s.ownerEmail)}, ${q(ownerUid[s.ownerEmail])}, '0500000000', 'active', 'active', true, ${q(s.vertical)}, '310000000000003', true, 15);
 INSERT INTO public.branches (id, tenant_id, name, location, is_main) VALUES (${q(s.branchId)}, ${q(s.tenantId)}, 'الفرع الرئيسي', 'الرياض', true);

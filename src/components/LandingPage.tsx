@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import ConsentBanner from './public/ConsentBanner';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { isUpdateAvailable, onUpdateAvailable, applyPendingUpdate } from '../lib/pwaUpdate';
 import { captureReferralCode } from '../lib/referralCode';
@@ -105,5 +107,6 @@ export default function LandingPage() {
   }, [node, navigate]);
 
   // An index.html without the page in it (never built that way): the sign-in screen.
-  return node ? null : <Navigate to="/login" replace />;
+  // The storage notice sits on the page itself: the landing is not inside React's root.
+  return node ? createPortal(<ConsentBanner />, document.body) : <Navigate to="/login" replace />;
 }
