@@ -11,7 +11,8 @@
  */
 import { execFileSync } from 'node:child_process';
 import { db } from './db';
-import { CUSTOMER, FABRIC, PRODUCT, SHOP, STAFF, TEST_PASSWORD } from './fixtures';
+import { CUSTOMER, FABRIC, NOPOS, PRODUCT, SHOP, STAFF, TEST_PASSWORD } from './fixtures';
+import { NOPOS_PEOPLE, noPosShopSql } from './nopos/seedSql';
 import { VERTICAL_SHOPS } from './verticals/shops';
 import { PRIVACY_VERSION, TERMS_VERSION } from '../../src/legal/legalVersions';
 import { verticalShopsSql } from './verticals/seedSql';
@@ -50,6 +51,13 @@ async function main() {
     if (error || !created.user) throw new Error(`user ${shop.ownerEmail}: ${JSON.stringify(error)}`);
     ownerUid[shop.ownerEmail] = created.user.id;
   }
+  // seen-remove-pos-mens-tailoring-task.md, phase 6: the second men's shop, for the path without the selling screen.
+  const noPosUid: Record<string, string> = {};
+  for (const person of NOPOS_PEOPLE) {
+    const { data: created, error } = await sb.auth.admin.createUser({ email: person.email, password: TEST_PASSWORD, email_confirm: true, user_metadata: { full_name: person.name } });
+    if (error || !created.user) throw new Error(`user ${person.email}: ${JSON.stringify(error)}`);
+    noPosUid[person.email] = created.user.id;
+  }
 
   // One transaction.
   runSql(`
@@ -75,6 +83,7 @@ INSERT INTO public.branch_inventory (tenant_id, branch_id, item_id, quantity) VA
   (${q(SHOP.tenantId)}, ${q(SHOP.branchId)}, ${q(FABRIC.id)}, ${FABRIC.stock}),
   (${q(SHOP.tenantId)}, ${q(SHOP.branchId)}, ${q(PRODUCT.id)}, ${PRODUCT.stock});
 ${verticalShopsSql(ownerUid)}
+${noPosShopSql(noPosUid)}
 END
 $seed$;
 `);
@@ -85,6 +94,9 @@ $seed$;
   const { data: vshops } = await sb.from('tenants').select('id').in('id', VERTICAL_SHOPS.map((v) => v.tenantId));
   if (vshops?.length !== VERTICAL_SHOPS.length) throw new Error(`vertical shops did not take: ${vshops?.length}`);
   console.log(`seeded ${VERTICAL_SHOPS.length} vertical test shops`);
+  const { data: noPosStaff } = await sb.from('staff').select('id').eq('tenant_id', NOPOS.tenantId);
+  if (noPosStaff?.length !== NOPOS_PEOPLE.length) throw new Error(`the second men's shop did not take: ${noPosStaff?.length}`);
+  console.log(`seeded ${NOPOS.name}: ${NOPOS_PEOPLE.length} staff`);
   console.log(`seeded ${SHOP.name}: ${keys.length} staff, 1 customer, ${FABRIC.stock} m of ${FABRIC.name}, ${PRODUCT.stock} × ${PRODUCT.name}`);
 }
 
