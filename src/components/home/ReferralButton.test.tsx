@@ -38,6 +38,14 @@ describe('the gift button of «الرئيسية»', () => {
     expect(screen.getByTestId('where').textContent).toBe('/referral');
   });
 
+  it('takes its place in its line from whoever shows it: against the bell on a phone', () => {
+    perms = ['settings.view'];
+    render(<MemoryRouter><ReferralButton className="ms-auto main-640:ms-0" /></MemoryRouter>);
+    const gift = screen.getByRole('link', { name: 'referral.title' });
+    expect(gift.className).toContain('ms-auto');
+    expect(gift.className).toContain('min-h-11');
+  });
+
   it('is not there for whoever did not see the tab: no settings.view', () => {
     perms = ['dashboard.view', 'orders.view'];
     show();

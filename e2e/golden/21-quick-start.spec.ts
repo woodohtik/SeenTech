@@ -79,7 +79,8 @@ test('the digits 1 to 5 open a tool on this screen only, and not while typing', 
   await expect(search).toHaveValue('4');
   await search.fill('');
   await page.locator('[data-testid="quick-start"] h2').click(); // out of the box
-  await page.keyboard.press('4');
+  // The fifth tool is «بيع سريع» since «طلبات اليوم» and «عميل جديد» moved before it (seen-home-order-login-polish-task.md, phase 1).
+  await page.keyboard.press('5');
   await expect(page).toHaveURL(/\/sales/, { timeout: 20_000 });
   // Off the screen a digit is a digit.
   await page.goto('/orders');

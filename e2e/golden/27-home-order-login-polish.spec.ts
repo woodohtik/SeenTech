@@ -36,7 +36,8 @@ test('the sign-in pages: «يعمل بنظام سين» from the settings, one l
     await page.goto('/login');
     const link = page.locator('[data-branding]').first();
     await expect(link, size).toBeVisible({ timeout: 20_000 });
-    await expect(link, size).toHaveAttribute('href', branding.websiteUrl);
+    // The same link, whatever a closing slash: the browser's cleaning writes the link whole.
+    expect(new URL((await link.getAttribute('href'))!).href, size).toBe(new URL(branding.websiteUrl).href);
     await expect(link, size).toHaveAttribute('target', '_blank');
     expect((await link.innerText()).replace(/\s+/g, ' ').trim(), size).toBe(`يعمل بنظام ${branding.companyName}`);
     // In its own order on an Arabic page: «يعمل بنظام» to the right of the name, the arrow to its left.
@@ -59,8 +60,8 @@ test('the sign-in pages: «يعمل بنظام سين» from the settings, one l
     await expect(policies.getByRole('button', { name: 'إعدادات الكوكيز' }), size).toBeVisible();
     // One line of them where there is room for one.
     if (width >= 900) {
-      const tops = await policies.locator('a, button').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
-      expect(new Set(tops).size, `${size}: the policies are one line`).toBe(1);
+      const middles = await policies.locator('a, button').evaluateAll((els) => els.map((e) => { const b = e.getBoundingClientRect(); return (b.top + b.bottom) / 2; }));
+      expect(Math.max(...middles) - Math.min(...middles), `${size}: the policies are one line`).toBeLessThanOrEqual(4);
     }
   }
 

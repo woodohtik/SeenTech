@@ -1026,7 +1026,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
                 </div>
               </div>
             )}
-            <ReferralButton />
+            <ReferralButton className="ms-auto main-640:ms-0" />
             <div className="relative shrink-0">
               <button 
                 type="button"
