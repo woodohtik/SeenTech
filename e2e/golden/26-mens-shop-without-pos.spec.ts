@@ -27,11 +27,16 @@ const openShiftOf = async (staffId: string): Promise<string | null> => {
   const { data } = await sb().from('shifts').select('id').eq('tenant_id', NOPOS.tenantId).eq('staff_id', staffId).eq('status', 'open');
   return data?.[0]?.id ?? null;
 };
-/** The cash the drawer should hold, as the server works it out. */
-const expectedCash = async (shiftId: string): Promise<number> => {
-  const { data } = await sb().rpc('get_shift_cash_balance', { p_shift_id: shiftId });
-  const value = Array.isArray(data) ? data[0] : data;
-  return Number(typeof value === 'object' && value !== null ? (value as { total?: number }).total ?? 0 : value ?? 0);
+/**
+ * The cash taken into a shift: its cash payments, read from the table. Not through
+ * get_shift_cash_balance: that function answers the shop's own people only, and gives this
+ * test's service account no row at all. What the function says is read off the screen instead
+ * (the shift indicator, and the closing window's expected cash).
+ */
+const cashTaken = async (shiftId: string): Promise<number> => {
+  const { data, error } = await sb().from('payments').select('amount').eq('tenant_id', NOPOS.tenantId).eq('shift_id', shiftId).eq('method', 'cash');
+  if (error) throw new Error(`payments: ${JSON.stringify(error)}`);
+  return (data ?? []).reduce((sum, p) => sum + Number(p.amount), 0);
 };
 const productStock = async (): Promise<number> => {
   const { data } = await sb().from('branch_inventory').select('quantity').eq('tenant_id', NOPOS.tenantId).eq('item_id', NOPOS.product.id).is('variant_id', null);
@@ -118,7 +123,7 @@ test('the lock, then the cashier: a new order with its deposit, the shift opened
   expect(order, 'the order is saved').toBeTruthy();
   expect(Number(order!.paid_amount), 'the deposit is on the order').toBeCloseTo(100, 2);
   expect(Number(order!.remaining_amount)).toBeCloseTo(Number(order!.total_amount) - 100, 2);
-  await expect.poll(() => expectedCash(shiftId!), { message: 'the deposit is in the cashier\'s drawer' }).toBeCloseTo(100, 2);
+  await expect.poll(() => cashTaken(shiftId!), { message: 'the deposit is in the shift of the cashier, as cash' }).toBeCloseTo(100, 2);
 
   await saved.getByRole('button', { name: 'تم', exact: true }).click();
   await expect(page).toHaveURL(/\/start$/, { timeout: 20_000 });
@@ -151,7 +156,7 @@ test('the cashier hands the order over and takes the rest', async ({ page }) => 
   const after = await theOrder();
   expect(Number(after!.remaining_amount), 'nothing is owed').toBeCloseTo(0, 2);
   expect(Number(after!.paid_amount)).toBeCloseTo(Number(after!.total_amount), 2);
-  await expect.poll(() => expectedCash(shiftId!), { message: 'the deposit and the rest are in the drawer' }).toBeCloseTo(Number(after!.total_amount), 2);
+  await expect.poll(() => cashTaken(shiftId!), { message: 'the deposit and the rest are in the shift of the cashier' }).toBeCloseTo(Number(after!.total_amount), 2);
 });
 
 test('the sale made before the lock is still there, and the owner returns it', async ({ page }) => {
@@ -188,8 +193,9 @@ test('the cashier closes the shift from «الصندوق والفواتير»: c
   const shiftId = await openShiftOf(NOPOS.cashier.staffId);
   test.skip(!shiftId, 'no open shift (the paths before did not run)');
   const order = await theOrder();
-  const expected = await expectedCash(shiftId!);
-  expect(expected, 'the drawer holds the deposit and the rest, nothing else').toBeCloseTo(Number(order!.total_amount), 2);
+  // What the cashier counts in the drawer: the deposit and the rest of the one order, nothing else.
+  const expected = Number(order!.total_amount);
+  expect(await cashTaken(shiftId!), 'the shift took the deposit and the rest, nothing else').toBeCloseTo(expected, 2);
 
   await signInAs(page, NOPOS.cashier.email);
   await page.goto('/sales');
@@ -197,6 +203,8 @@ test('the cashier closes the shift from «الصندوق والفواتير»: c
   await expect(page.getByRole('button', { name: 'نقطة البيع (POS)' })).toHaveCount(0);
   await page.getByRole('button', { name: 'إغلاق الوردية' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'إغلاق الوردية' });
+  // The window says what the server expects (get_shift_cash_balance, as the cashier).
+  await expect(dialog, 'the expected cash is the deposit and the rest').toContainText(expected.toFixed(2), { timeout: 20_000 });
   await dialog.getByRole('spinbutton').fill(String(expected));
   await dialog.getByRole('button', { name: 'تأكيد وإغلاق الوردية' }).click();
 
@@ -206,7 +214,7 @@ test('the cashier closes the shift from «الصندوق والفواتير»: c
   }, { timeout: 20_000, message: 'the shift is closed' }).toBe('closed');
   const { data: closed } = await sb().from('shifts').select('*').eq('id', shiftId!).single();
   const z = closed as { actual_cash?: number; expected_cash?: number } | null;
-  expect(Number(z?.expected_cash), 'the Z report expects the deposit and the rest').toBeCloseTo(Number(order!.total_amount), 2);
+  expect(Number(z?.expected_cash), 'the Z report expects the deposit and the rest').toBeCloseTo(expected, 2);
   expect(Math.abs(Number(z?.actual_cash) - Number(z?.expected_cash)), `counted matches expected: ${JSON.stringify({ actual: z?.actual_cash, expected: z?.expected_cash })}`).toBeLessThan(0.01);
 });
 
