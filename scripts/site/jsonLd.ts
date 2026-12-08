@@ -47,7 +47,7 @@ export function buildSoftwareJsonLd(offer: Record<string, string> = {}): object 
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
     url: `${SITE_ORIGIN}/`,
-    description: 'نظام لإدارة محلات تفصيل الثياب: الطلبات والمقاسات ومراحل التفصيل ونقطة البيع وفوترة زاتكا.',
+    description: 'نظام لإدارة محلات تفصيل الثياب: الطلبات والمقاسات ومراحل التفصيل والدفع والفواتير وفوترة زاتكا.',
     offers: { '@type': 'Offer', priceCurrency: 'SAR', price: String(SITE_PRICE_SAR), ...offer },
   };
 }
