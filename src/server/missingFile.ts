@@ -1,4 +1,6 @@
+import fs from 'node:fs';
 import path from 'node:path';
+import { isAppPath } from './appRoutes';
 
 /**
  * An address that names a file the site does not have
@@ -13,8 +15,17 @@ export const isMissingFilePath = (requestPath: string): boolean => /\.(?:txt|xml
 
 interface Res { status(code: number): Res; type(t: string): Res; send(body: string): unknown; sendFile(file: string): unknown }
 
-/** The local server's last route: the app's page for an app address, 404 for a missing file. */
+/**
+ * The local server's last route (a file that exists was served before it):
+ *  - an address of the app (src/server/appRoutes.ts) that names no file -> the app's page;
+ *  - any other address -> 404 with the 404 page (seen-seo-geo-final-gaps-task.md,
+ *    phase 1), a missing file's too. Vercel does the same: what its rewrite leaves
+ *    and no file answers gets dist/404.html with status 404.
+ */
 export const spaFallback = (distPath: string) => (req: { path: string }, res: Res): void => {
-  if (isMissingFilePath(req.path)) { res.status(404).type('text/plain').send('Not found'); return; }
-  res.sendFile(path.join(distPath, 'index.html'));
+  if (!isMissingFilePath(req.path) && isAppPath(req.path)) { res.sendFile(path.join(distPath, 'index.html')); return; }
+  const notFound = path.join(distPath, '404.html');
+  // A build without the site's pages (a test's empty folder) still answers 404.
+  if (fs.existsSync(notFound)) res.status(404).sendFile(notFound);
+  else res.status(404).type('text/plain').send('Not found');
 };

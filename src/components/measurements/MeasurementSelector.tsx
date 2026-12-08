@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ThobeMeasurementSelector from '../ThobeMeasurementSelector';
 import { WomensMeasurementSelector } from './WomensMeasurementSelector';
@@ -43,12 +43,18 @@ const VIEW_LABEL: Record<TemplateView, string> = {
  * customer's link, or a shop that shows one): no tabs. Read only: today's
  * screen.
  */
-export function MeasurementSelector({ set, template: given, views, ...props }: ThobeProps & {
+export function MeasurementSelector({ set, template: given, views, onView, retired = true, compactTabs = false, ...props }: ThobeProps & {
   set: MeasurementSetKey | string | null | undefined;
   /** The template, when not the signed-in shop's (the customer's link). */
   template?: TemplateField[];
   /** The views offered, when not the shop's settings (the customer's link: data only). */
   views?: TemplateView[];
+  /** Told which view is shown, at first and on every switch (a piece's page: a view without a drawing gets the piece's own thobe). */
+  onView?: (view: TemplateView) => void;
+  /** false: no list of the measurements the shop turned off under the view (a piece's page shows it in a window of its own). */
+  retired?: boolean;
+  /** The views' switch in one line on a narrow screen: each button as wide as its name (a piece's page on a phone). */
+  compactTabs?: boolean;
 }) {
   const { t } = useTranslation();
   const setKey: MeasurementSetKey = set === 'womens' ? 'womens' : 'thobe';
@@ -61,17 +67,20 @@ export function MeasurementSelector({ set, template: given, views, ...props }: T
   const { tenantId } = useVerticalConfig();
   // The shop's own screens only: not the customer's link nor the settings' preview (they pass `views`).
   const canMakeDefault = showTabs && !views && !given && !!tenantId;
+  const tell = useRef(onView);
+  useEffect(() => { tell.current = onView; });
+  useEffect(() => { tell.current?.(view); }, [view]);
 
-  const { fabricEstimate, styleZones, ...common } = props;
+  const { fabricEstimate, styleZones, stickyFigure, ...common } = props;
   let body: React.ReactNode;
   if (view === 'data') {
     body = <MeasurementDataForm {...common} template={template} />;
   } else if (view === 'figure') {
     body = <MeasurementFigureForm {...common} template={template} setKey={setKey} styleZones={styleZones} />;
   } else if (setKey === 'womens') {
-    body = <WomensMeasurementSelector {...common} template={template} />;
+    body = <WomensMeasurementSelector {...common} template={template} stickyFigure={stickyFigure} />;
   } else {
-    body = <ThobeMeasurementSelector {...common} fabricEstimate={fabricEstimate} template={template} styleZones={styleZones} />;
+    body = <ThobeMeasurementSelector {...common} fabricEstimate={fabricEstimate} template={template} styleZones={styleZones} stickyFigure={stickyFigure} />;
   }
 
   return (
@@ -87,11 +96,12 @@ export function MeasurementSelector({ set, template: given, views, ...props }: T
               role="tab"
               aria-selected={view === v}
               onClick={() => setChosen(v)}
-              className={cn('h-11 flex-1 rounded-[6px] px-4 text-base font-semibold transition-colors sm:flex-none',
+              className={cn('h-11 rounded-[6px] font-semibold transition-colors sm:flex-none',
+                compactTabs ? 'flex-auto whitespace-nowrap px-2 text-sm' : 'flex-1 px-4 text-base',
                 view === v ? 'bg-surface text-content shadow-sm' : 'text-content-muted hover:text-content')}
             >
               {t(VIEW_LABEL[v])}
-              {v === settings.defaultView && !views && <span className="ms-1.5 text-sm font-medium text-content-muted">({t('measurements.default_view_mark')})</span>}
+              {v === settings.defaultView && !views && <span className={cn('text-sm font-medium text-content-muted', compactTabs ? 'ms-1' : 'ms-1.5')}>({t('measurements.default_view_mark')})</span>}
             </button>
           ))}
         </div>
@@ -99,7 +109,7 @@ export function MeasurementSelector({ set, template: given, views, ...props }: T
         </div>
       )}
       {body}
-      <RetiredMeasurements template={template} values={props.values} measurementUnit={props.measurementUnit} />
+      {retired && <RetiredMeasurements template={template} values={props.values} measurementUnit={props.measurementUnit} />}
     </div>
   );
 }

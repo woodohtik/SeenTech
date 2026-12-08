@@ -1,6 +1,7 @@
 import { AlertCircle, Database, Trash2, FileText } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import type { TFunction } from 'i18next';
+import { AssistantOptInSetting } from '../../assistant/AssistantOptIn';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Settings.tsx. */
 interface SettingsDataTabProps {
@@ -25,6 +26,7 @@ export default function SettingsDataTab({ isRtl, t, setShowResetConfirm, isDelet
         </div>
     
         <div className="space-y-6 main-720:space-y-8 w-full">
+          <AssistantOptInSetting />
           <div className={cn("p-5 main-640:p-10 bg-danger/5 rounded-2xl border-2 border-dashed border-danger/20 space-y-6", isRtl ? "text-right" : "text-left")}>
             <div className={cn("flex flex-col main-640:flex-row items-center gap-4 text-danger text-center", isRtl ? "main-640:text-right" : "main-640:text-left")}>
               <div className="p-3 bg-danger text-white rounded-2xl shadow-lg shadow-danger/20">

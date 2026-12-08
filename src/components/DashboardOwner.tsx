@@ -78,7 +78,7 @@ import DrillDownModal from './dashboard/DrillDownModal';
 import { notificationText, notificationRecord } from '../utils/notificationText';
 import { customerDisplayName } from '../utils/fixedNames';
 import { DashboardBranchPicker } from './dashboard/DashboardBranchPicker';
-import { OwnerAttention } from './home/OwnerAttention';
+import { ReferralButton } from './home/ReferralButton';
 
 interface DashboardProps {
   tenantId: string;
@@ -1026,6 +1026,7 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
                 </div>
               </div>
             )}
+            <ReferralButton className="ms-auto main-640:ms-0" />
             <div className="relative shrink-0">
               <button 
                 type="button"
@@ -1275,7 +1276,6 @@ export default function DashboardOwner({ tenantId }: DashboardProps) {
           </div>
         </motion.div>
       )}
-      {(hasPermission('dashboard.revenue') || hasPermission('reports.financial')) && <OwnerAttention tenantId={tenantId} branchId={selectedBranchId} />}
       {/* Number cards: columns of at least 200px, four at most (seen-responsive-layout-task.md Phase 2). */}
       <StatGrid>
         {visibleStatCards.map((stat) => (

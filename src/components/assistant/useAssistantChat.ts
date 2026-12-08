@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '../../lib/supabase/client';
 import type { ChatMessage, ChatNotice, ChatProgress, ToolResult } from './types';
 import { ownMessageOr } from '../../lib/userFacingError';
+import { getAuthHeader } from './useAssistantStatus';
 
 // seen-ai-assistant-zatca-cr-task.md #1: مهلة زمنية قصوى لطلب الدردشة --
 // بدونها، أي تعلّق في الخادم (مزوّد لا يرجع خطأ صريح) يُبقي الواجهة في وضع
@@ -46,58 +46,8 @@ function chatStorageKey(tenantId: string): string {
   return `seen_ai_chat_${tenantId}`;
 }
 
-async function getAuthHeader(): Promise<Record<string, string>> {
-  const { data: { session } } = await supabase.auth.getSession();
-  const token = session?.access_token;
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
-
-export interface AssistantStatus {
-  isEnabled: boolean;
-  /** Messages left today; null when there is no daily limit or it is unknown. */
-  remaining: number | null;
-  dailyLimit: number | null;
-}
-
 /** Below this many messages left, the box says how many remain. */
 export const REMAINING_WARNING_AT = 5;
-
-/**
- * Whether the assistant is switched on for this shop, and how many messages
- * are left today (/api/assistant-settings/status). `refresh` re-reads it,
- * after each reply and whenever the panel opens.
- */
-export function useAssistantStatus(tenantId: string | null | undefined): AssistantStatus & { refresh: () => void } {
-  const [status, setStatus] = useState<AssistantStatus>({ isEnabled: false, remaining: null, dailyLimit: null });
-  const [tick, setTick] = useState(0);
-  const refresh = useCallback(() => setTick((n) => n + 1), []);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      if (!tenantId) return;
-      try {
-        const authHeader = await getAuthHeader();
-        if (!authHeader.Authorization) return;
-        const res = await fetch('/api/assistant-settings/status', { headers: authHeader });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (cancelled) return;
-        setStatus({
-          isEnabled: Boolean(data.isEnabled),
-          remaining: typeof data.remaining === 'number' ? data.remaining : null,
-          dailyLimit: typeof data.dailyLimit === 'number' ? data.dailyLimit : null,
-        });
-      } catch {
-        // fail silently — no assistant button is a safe default, and a
-        // failed refresh keeps the last known counts
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [tenantId, tick]);
-
-  return { ...status, refresh };
-}
 
 interface UseAssistantChatOptions {
   tenantId?: string | null;

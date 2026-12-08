@@ -13,6 +13,7 @@ import { useVerticalConfig } from '../../hooks/useVerticalConfig';
 import { isModuleEnabled, legacyOrderStatusFor } from '../../services/verticalService';
 import type { ModuleKey } from '../../types/expansion';
 import { homeLayoutFor } from '../home/homeLayout';
+import { isPosOn } from '../sales/salesSections';
 import { newOrderPath } from '../orders/newOrderPath';
 
 export const START_PATH = '/start';
@@ -33,6 +34,8 @@ export interface QuickTools {
   settled: boolean;
   /** This person's first page is the screen (question 2): two tools or more, and neither a tailor nor an accountant. */
   opensOnStart: boolean;
+  /** The shop is known to be without the selling screen (seen-remove-pos-mens-tailoring-task.md, phase 5). */
+  posLocked: boolean;
 }
 
 export function useQuickTools(): QuickTools {
@@ -50,16 +53,18 @@ export function useQuickTools(): QuickTools {
   const keeper = homeLayoutFor(role) === 'warehouse' && hasPermission('suppliers.manage');
 
   const all: Array<QuickTool & { show: boolean }> = [
+    // The shop's day, in its order (seen-home-order-login-polish-task.md, decision 1): take the order, hand it
+    // over, see what is due and late; a new customer is added inside «طلب جديد» anyway. The digits 1 to 5 follow.
     { key: 'new_order', icon: FilePlus2, show: canOrder, to: newOrderPath('start') },
-    { key: 'new_customer', icon: UserPlus, show: hasPermission('customers.create') && has('customers') },
     { key: 'deliver_order', icon: PackageCheck, show: seesOrders && hasPermission('orders.update_status') && !!readyStage, to: `/orders?stage=${readyStage}`, live: 'ready' },
-    { key: 'quick_sale', icon: ShoppingCart, show: hasPermission('sales.view') && has('pos'), to: '/sales' },
     { key: 'today_orders', icon: ShoppingBag, show: seesOrders, to: '/orders?due=today', live: 'late' },
+    { key: 'new_customer', icon: UserPlus, show: hasPermission('customers.create') && has('customers') },
+    { key: 'quick_sale', icon: ShoppingCart, show: hasPermission('sales.view') && has('pos'), to: '/sales' },
     { key: 'purchase_order', icon: ClipboardList, show: keeper, to: '/suppliers?tab=purchase_orders' },
     { key: 'receive_goods', icon: Truck, show: keeper, to: '/suppliers?tab=purchase_orders&po=draft' },
   ];
   const tools = all.filter((tool) => tool.show).map(({ show: _show, ...tool }) => tool);
   const settled = !loading && !configLoading;
   const elsewhere = role === 'tailor' || homeLayoutFor(role) === 'accountant';
-  return { tools, canOrder, settled, opensOnStart: settled && !elsewhere && tools.length >= 2 };
+  return { tools, canOrder, settled, opensOnStart: settled && !elsewhere && tools.length >= 2, posLocked: settled && !isPosOn(modules) };
 }

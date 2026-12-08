@@ -15,9 +15,11 @@ import { OrderWindow } from './OrderWindow';
  * A piece of the new order as one short row instead of a card
  * (seen-quick-start-and-no-scroll-order-task.md, phase 3): its number, type,
  * fabric, quantity, price, «المقاسات والتفضيلات» with its state, its total and
- * the bin. One line when the LIST is 760px wide or more, two under that, three
- * on a phone (`.order-row` in index.css -- by the list's own width, not the
- * screen's).
+ * the bin. One line when the LIST is 860px wide or more, two under that, four
+ * on a phone, under 520px (`.order-row` in index.css -- by the list's own
+ * width, not the screen's). The quantity's field is never under 64px between
+ * its two 44px buttons, nor the price's under 112px beside the riyal's mark
+ * (seen-home-order-login-polish-task.md, phase 2).
  *
  * What the card had and the row has no room for is one press away, and none
  * of it is gone:
@@ -25,7 +27,8 @@ import { OrderWindow } from './OrderWindow';
  *   - the activity's own fields, the size table, the curtain calculator: «تفاصيل».
  */
 export const ROW_INPUT = 'h-12 w-full min-w-0 rounded-xl border border-border bg-surface px-2.5 text-sm font-semibold text-content outline-none focus:border-brand focus:ring-2 focus:ring-brand/20';
-const STEP = 'grid w-10 shrink-0 place-items-center rounded-xl border border-border bg-surface text-content hover:border-brand/40 disabled:opacity-40';
+// 44px, a finger's width (seen-home-order-login-polish-task.md, phase 2); the row's grid keeps 64px for the number between them.
+const STEP = 'grid w-11 shrink-0 place-items-center rounded-xl border border-border bg-surface text-content hover:border-brand/40 disabled:opacity-40';
 
 export type PieceFabric = LineFabric & { isExternal: boolean; hasFabric: boolean; contentUnit: ContentUnit };
 
@@ -78,7 +81,8 @@ export function OrderPieceRow({
   const bad = 'border-danger ring-2 ring-danger';
 
   return (
-    <div className="order-row rounded-2xl bg-surface-muted p-2" data-order-row={index}>
+    // 6px around on a phone, where every pixel is the price's (a 360px phone leaves the row 310px); 8px from the two-line layout up.
+    <div className="order-row rounded-2xl bg-surface-muted p-1.5 @min-[520px]:p-2" data-order-row={index}>
       <span aria-hidden="true" className="[grid-area:n] mt-3 grid size-6 place-items-center rounded-lg border border-border bg-surface text-sm font-bold text-content">{index + 1}</span>
 
       <div className="[grid-area:type] min-w-0">

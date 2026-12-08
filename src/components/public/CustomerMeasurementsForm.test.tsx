@@ -4,6 +4,11 @@ import { test, expect, vi, afterEach, beforeAll } from 'vitest';
 import i18n, { fullReady as ready } from '../../i18n/config';
 import CustomerMeasurementsForm from './CustomerMeasurementsForm';
 
+// «يعمل بنظام سين» reads the public branding route once (seen-home-order-login-polish-task.md, phase 5; its own
+// test is Branding.test.tsx): kept out of here, so the calls counted below are the form's own.
+const { branding } = vi.hoisted(() => ({ branding: vi.fn(async () => ({ companyName: 'سين', websiteUrl: 'https://seentech.io' })) }));
+vi.mock('../../lib/publicBranding', () => ({ readPublicBranding: branding }));
+
 // react-i18next needs an initialized i18next instance before any `t()` call
 // resolves a real string instead of the raw key -- see src/i18n/createI18n.ts's
 // own comment ("Callers must await `ready` before their first render").

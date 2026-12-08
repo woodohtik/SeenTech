@@ -1,5 +1,6 @@
 import { blogConfig } from '../../../content/blog.config';
 import { SITE_ORIGIN } from '../siteOrigin';
+import { BUSINESS_BLOCK_CSS, renderBusinessBlock, renderConsentNotice } from '../../site/templates/businessBlock';
 
 // Content is trusted (git-committed, not user-submitted at runtime), so
 // this is a correctness fix, not an XSS one: an ASCII quote or `&` in a
@@ -202,6 +203,7 @@ footer .wrap{display:grid;gap:18px}
 @media(min-width:800px){footer .wrap{grid-template-columns:auto 1fr auto;align-items:center}}
 footer img{height:64px;width:auto}
 footer a{color:#fff}
+${BUSINESS_BLOCK_CSS.trim()}
 
 /* زر الجوال الثابت */
 .sticky-cta{position:fixed;inset-inline:0;bottom:0;z-index:30;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line)}
@@ -230,9 +232,11 @@ export function renderSiteHeader(current: 'blog' | 'site' = 'blog'): string {
 export function renderSiteFooter(): string {
   return `<footer><div class="wrap">
   <img src="${FOOTER_LOGO_DATA_URI}" alt="سين" width="51" height="64">
-  <div><p>مدونة سين: لصاحب محل التفصيل اللي يبي شغله أهدى.</p><p>سين تكنولوجي، جدة. <a href="mailto:info@seentech.io">info@seentech.io</a> | @getseentech</p><p><a href="/الأسعار">الأسعار</a> | <a href="/عن-سين">عن سين</a></p></div>
+  <div><p>مدونة سين: لصاحب محل التفصيل اللي يبي شغله أهدى.</p><p>@getseentech</p><p><a href="/الأسعار">الأسعار</a> | <a href="/عن-سين">عن سين</a></p></div>
   <p>© 2026 سين</p>
-</div></footer>`;
+  ${renderBusinessBlock()}
+</div></footer>
+${renderConsentNotice()}`;
 }
 
 // Verbatim from seen-blog-reference/01_المدونة_من_الخارج.html lines 638-652,

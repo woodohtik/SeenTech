@@ -14,6 +14,9 @@ import { isProductionBuild } from './blog/templates/shared';
 import { CATEGORIES } from './blog/categories';
 import { SITE_ORIGIN } from './blog/siteOrigin';
 import { SITE_PAGES } from './site/clusterLinks';
+import { pageLastmods } from './site/pageDates';
+import { BLOG_SHARE_IMAGE, BLOG_INDEX_TITLE } from './blog/templates/indexPage';
+import { LEGAL_DOCUMENTS, LEGAL_KINDS, LEGAL_PATH } from '../src/legal/legalDocuments';
 
 // This project is "type": "module" -- __dirname doesn't exist under ESM
 // (same class of bug as the entry-point check below: a CommonJS global
@@ -34,7 +37,7 @@ function writePage(outDir: string, relativePath: string, html: string): void {
   writeFileSync(filePath, html);
 }
 
-export async function buildBlog(contentDir: string, outDir: string): Promise<void> {
+export async function buildBlog(contentDir: string, outDir: string, pagesDir = 'content/pages'): Promise<void> {
   const articles = loadArticles(contentDir, new Date());
 
   writePage(outDir, 'blog', renderIndexPage(articles));
@@ -73,12 +76,19 @@ export async function buildBlog(contentDir: string, outDir: string): Promise<voi
     const png = await renderOgImagePng(article.frontmatter.title);
     writeFileSync(path.join(ogDir, `${article.slug}.png`), png);
   }
+  // The blog's own share image (seen-seo-geo-final-gaps-task.md): /blog/ had none, so its link was sent with no picture.
+  writeFileSync(path.join(outDir, BLOG_SHARE_IMAGE.slice(1)), await renderOgImagePng(BLOG_INDEX_TITLE));
 
+  // The site's pages are dated by the last change to their content file (scripts/site/pageDates.ts,
+  // seen-seo-geo-final-gaps-task.md): without a date a search engine is slow to read a changed page again.
+  const pageDates = pageLastmods(pagesDir);
   const urls: SitemapUrl[] = [
     // The home page (the app's own pages -- login, dashboard -- stay out).
-    { url: `${SITE_ORIGIN}/`, lastmod: latestPublishDate(articles) },
-    // The six static pages (scripts/build-site-pages.ts, seen-seo-home-landing-pages-task.md).
-    ...Object.values(SITE_PAGES).filter(p => p.kind !== 'home').map(p => ({ url: `${SITE_ORIGIN}${p.path}` })),
+    { url: `${SITE_ORIGIN}/`, lastmod: pageDates['/'] },
+    // The static pages (scripts/build-site-pages.ts, seen-seo-home-landing-pages-task.md).
+    ...Object.values(SITE_PAGES).filter(p => p.kind !== 'home').map(p => ({ url: `${SITE_ORIGIN}${p.path}`, lastmod: pageDates[p.path] })),
+    // The four policies (the app draws them): each dated by its version, which is the day its text was settled.
+    ...LEGAL_KINDS.map(kind => ({ url: `${SITE_ORIGIN}${LEGAL_PATH[kind]}`, lastmod: LEGAL_DOCUMENTS[kind].ar.version.slice(0, 10) })),
     { url: `${SITE_ORIGIN}/blog/`, lastmod: latestPublishDate(articles) },
     ...articles.map(a => ({ url: a.canonicalUrl, lastmod: a.frontmatter.updatedDate ?? a.frontmatter.publishDate })),
     // A category with no articles yet renders a "coming soon" page --

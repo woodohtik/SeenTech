@@ -1,3 +1,4 @@
+import { SHOP_DELETE_WITHIN_DAYS } from '../legal/shopRetention';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, CreditCard, LogOut, Mail, ArrowRight } from 'lucide-react';
@@ -19,9 +20,9 @@ type LockedTenant = {
  * seen-readiness-fixes-task.md P5 (PLATFORM-02, PLATFORM-03): the screen a
  * shop sees once its trial or subscription has ended. The owner can renew
  * right here (the billing page, with the bank transfer and the proof) -- it
- * used to offer only an email to a personal address. A trial shop is told
- * when its data will be deleted, and that a payment proof under review
- * stops the deletion.
+ * used to offer only an email to a personal address. Every locked shop is
+ * told until when its data is kept (90 days from the lock), and that it can
+ * renew or export before that day.
  */
 export default function SubscriptionLockScreen({
   tenant, userId, userEmail, kind, dir, onLogout,
@@ -36,7 +37,8 @@ export default function SubscriptionLockScreen({
   const { t, i18n } = useTranslation();
   const [renewing, setRenewing] = useState(false);
   const isOwner = !!tenant?.id && !!tenant.owner_uid && tenant.owner_uid === userId;
-  const purgeAt = tenant?.is_trial && tenant.purge_at ? new Date(tenant.purge_at) : null;
+  // Decision 10 (7 December 2026): every locked shop, paid or trial, is told until when its data is kept.
+  const purgeAt = tenant?.purge_at ? new Date(tenant.purge_at) : null;
   const day = (d: Date) => d.toLocaleDateString(localeOf(i18n.language), { dateStyle: 'long' });
 
   if (renewing && isOwner && tenant) {
@@ -75,7 +77,7 @@ export default function SubscriptionLockScreen({
 
         {purgeAt && (
           <p role="alert" className="mb-6 rounded-2xl border border-amber-400/40 bg-amber-950/40 p-4 text-sm font-bold text-amber-100 leading-relaxed">
-            {t('subscription.lock_purge_warning', { date: day(purgeAt) })}
+            {t('subscription.lock_purge_warning', { date: day(purgeAt), days: SHOP_DELETE_WITHIN_DAYS })}
           </p>
         )}
 

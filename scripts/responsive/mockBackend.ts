@@ -217,7 +217,7 @@ export async function installMockBackend(context: BrowserContext, opts: { lang: 
   await context.route('**/api/**', async (route) => {
     const url = new URL(route.request().url());
     if (!/^(127\.0\.0\.1|localhost)$/.test(url.hostname)) return route.fallback();
-    if (url.pathname === '/api/assistant-settings/status') return json(route, { isEnabled: true, remaining: 30, dailyLimit: 40 });
+    if (url.pathname === '/api/assistant-settings/status') return json(route, { isEnabled: true, optedIn: true, canOptIn: true, provider: 'OpenAI', remaining: 30, dailyLimit: 40 });
     if (url.pathname === '/api/ping') return json(route, { ok: true });
     if (url.pathname === '/api/assistant/conversations') return json(route, { conversations: [] });
     if (url.pathname.startsWith('/api/print/')) return json(route, { ok: false }, 501);

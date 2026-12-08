@@ -109,6 +109,11 @@ test('the shop\'s own measurements: the template, the three views, the order, th
   await orderForm.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('200');
   await orderForm.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
   await expect(orderForm).toBeHidden({ timeout: 20_000 });
+  // seen-remove-pos-mens-tailoring-task.md, phase 3: the summary with «طباعة الإيصال» now shows after any order;
+  // «تم» goes back to the list. The one step this path gained.
+  const savedPage = page.getByRole('region', { name: 'حُفظ الطلب' });
+  await expect(savedPage.getByRole('button', { name: 'طباعة الإيصال' })).toBeVisible();
+  await savedPage.getByRole('button', { name: 'تم', exact: true }).click();
 
   const { data: orders } = await db().from('orders').select('id, order_number').eq('tenant_id', SHOP.tenantId).gte('created_at', startedAt).order('created_at', { ascending: false }).limit(1);
   orderId = orders?.[0]?.id ?? null;

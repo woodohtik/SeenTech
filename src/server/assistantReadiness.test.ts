@@ -4,8 +4,8 @@ import { candidateProviderKeys, hasReadyProvider, isShopTenantId } from './assis
 const settings = { active_provider: 'openai', fallback_order: ['groq', 'openai', 'gemini'] };
 
 describe('candidateProviderKeys', () => {
-  it('is the active provider, then the fallback order, once each', () => {
-    expect(candidateProviderKeys(settings)).toEqual(['openai', 'groq', 'gemini']);
+  it('is the active provider only: the saved fallback order is not used (one provider at a time)', () => {
+    expect(candidateProviderKeys(settings)).toEqual(['openai']);
     expect(candidateProviderKeys({ active_provider: null, fallback_order: null })).toEqual([]);
   });
 });
@@ -22,8 +22,8 @@ describe('hasReadyProvider', () => {
     expect(hasReadyProvider(settings, [{ provider_key: 'openai', is_configured: true, api_key_encrypted: 'x' }])).toBe(true);
   });
 
-  it('counts a fallback provider, but not one outside the chosen list', () => {
-    expect(hasReadyProvider(settings, [{ provider_key: 'gemini', is_configured: true, api_key_encrypted: 'x' }])).toBe(true);
+  it('does not count a provider other than the active one', () => {
+    expect(hasReadyProvider(settings, [{ provider_key: 'gemini', is_configured: true, api_key_encrypted: 'x' }])).toBe(false);
     expect(hasReadyProvider(settings, [{ provider_key: 'anthropic', is_configured: true, api_key_encrypted: 'x' }])).toBe(false);
   });
 });

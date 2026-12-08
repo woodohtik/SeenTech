@@ -1,6 +1,9 @@
 import { type IconName } from '../components/ui/Icon';
 import { UserRole } from '../types/supabase';
 import matrix from '../shared/permissionsMatrix.json';
+import { SALES_PERMISSIONS, isPosOn, salesLabelKey } from '../components/sales/salesSections';
+
+type NavModule = 'pos' | 'orders' | 'inventory' | 'customers' | 'invoicing';
 
 export interface NavItemConfig {
   id: string;
@@ -13,8 +16,11 @@ export interface NavItemConfig {
   permission?: string;
   permissions?: string[];
   group?: 'saas' | 'tenant';
-  /** The shop module this section belongs to (tenants.enabled_modules); hidden when it is off. */
-  module?: 'pos' | 'orders' | 'inventory' | 'customers';
+  /**
+   * The shop module this section belongs to (tenants.enabled_modules); hidden when it is off.
+   * A list: the section shows when any one of them is on.
+   */
+  module?: NavModule | NavModule[];
   /** Only for these activities (e.g. quotes: furniture); every activity when absent. */
   verticals?: string[];
 }
@@ -80,16 +86,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     permission: 'dashboard.view',
     group: 'tenant'
   },
-  {
-    id: 'sales',
-    module: 'pos',
-    to: '/sales',
-    labelKey: 'common.sales',
-    icon: 'monitor',
-    allowedRoles: rolesWith('sales.view'),
-    permission: 'sales.view',
-    group: 'tenant'
-  },
+  // «الطلبات» is the shop's daily work: straight under «الرئيسية» (seen-home-order-login-polish-task.md, phase 1).
   // «شغلي» is not a section: a tab inside «الطلبات» (orders/OrdersTabs), for whoever has work.
   {
     id: 'orders',
@@ -99,6 +96,19 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     icon: 'shopping-bag',
     allowedRoles: rolesWith('orders.view'),
     permission: 'orders.view',
+    group: 'tenant'
+  },
+  {
+    // seen-remove-pos-mens-tailoring-task.md, phase 1: the shift, the invoices and the
+    // returns serve the orders too, so the section no longer hangs on the selling module
+    // -- a shop without it sees the section as «الصندوق والفواتير» (navLabelKey below).
+    id: 'sales',
+    module: ['pos', 'orders', 'invoicing'],
+    to: '/sales',
+    labelKey: 'common.sales',
+    icon: 'monitor',
+    allowedRoles: rolesWith(...SALES_PERMISSIONS),
+    permissions: [...SALES_PERMISSIONS],
     group: 'tenant'
   },
   {
@@ -159,17 +169,22 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     allowedRoles: rolesWith('settings.view'),
     permission: 'settings.view',
     group: 'tenant'
-  },
-  {
-    id: 'referral',
-    to: '/referral',
-    labelKey: 'referral.title',
-    icon: 'seen-riyal',
-    allowedRoles: rolesWith('settings.view'),
-    permission: 'settings.view',
-    group: 'tenant'
   }
+  // «برنامج الإحالة» is not a section: the gift button in the head of «الرئيسية» opens it
+  // (home/ReferralButton, seen-home-order-login-polish-task.md, phase 1). Its route keeps its own
+  // guard in App.tsx (settings.view).
 ];
+
+/** A section whose module is off for this shop is hidden -- not before the shop's modules are known. */
+export function isNavModuleOn(item: Pick<NavItemConfig, 'module'>, modules: readonly string[]): boolean {
+  if (!item.module || modules.length === 0) return true;
+  return (Array.isArray(item.module) ? item.module : [item.module]).some((m) => modules.includes(m));
+}
+
+/** The section's name for this shop: «المبيعات» is «الصندوق والفواتير» where the selling screen is off. */
+export function navLabelKey(item: Pick<NavItemConfig, 'id' | 'labelKey'>, modules: readonly string[]): string {
+  return item.id === 'sales' ? salesLabelKey(isPosOn(modules)) : item.labelKey;
+}
 
 /**
  * Returns filtered navigation items for a specific user role.

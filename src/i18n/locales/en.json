@@ -265,6 +265,7 @@
     "modal_cancel": "Cancel",
     "modal_choose_plan": "Choose the plan to upgrade to:",
     "modal_copy_iban": "Copy IBAN",
+    "bank_unavailable": "The transfer details are not available now. Contact support",
     "modal_iban_copied": "Copied ✓",
     "modal_iban_label": "IBAN:",
     "modal_method_bank": "Bank Transfer",
@@ -340,7 +341,6 @@
     "status_completed": "Completed ✓",
     "store_id": "Store ID:",
     "upgrade_btn_action": "Renew or Upgrade Plan Now",
-    "vat_included_hint": "Fees include 15% VAT",
     "request_sent_success_discounted": "Request sent -- before discount: {{original}} SAR, discount: {{discount}} SAR, after discount: {{amount}} SAR",
     "modal_coupon_label": "Discount code (optional)",
     "modal_coupon_placeholder": "e.g. OFF-AB12X7",
@@ -352,9 +352,8 @@
     "receipt_button": "Receipt",
     "receipt": {
       "title": "Subscription receipt",
-      "not_tax_invoice": "This is a receipt for the subscription fee, not a tax invoice.",
       "number": "Receipt no.",
-      "date": "Date",
+      "date": "Contract date",
       "shop": "Shop",
       "plan": "Plan",
       "period": "Subscription period",
@@ -362,7 +361,7 @@
       "reference": "Reference",
       "discount": "Discount",
       "total": "Amount paid",
-      "issuer": "Seen — shop management platform",
+      "refund_summary": "You have a {{days}}-day refund guarantee from the date your first paid subscription was activated, once per shop. On a renewal: within {{renewalDays}} days, if the service was not used in the new term. The details are in the refund policy: seentech.io/refund",
       "popup_blocked": "The receipt could not open. Allow pop-ups and try again."
     },
     "data": {
@@ -597,6 +596,7 @@
       "card": "Card",
       "cash": "Cash",
       "cash_on_delivery": "COD",
+      "cash_on_delivery_short": "On delivery",
       "cash_short": "Cash",
       "network": "Network",
       "network_card": "Card / POS",
@@ -741,7 +741,8 @@
     "show_password": "Show password",
     "hide_password": "Hide password",
     "quotes": "Quotes",
-    "currency_word": "SAR"
+    "currency_word": "SAR",
+    "cash_and_invoices": "Cash & invoices"
   },
   "compliance": {
     "check_legal_name": "Legal Name of the Business",
@@ -1003,7 +1004,8 @@
       "open_side": "Open preferences and notes",
       "notes_written": "Notes written"
     },
-    "customer_data": "Customer details"
+    "customer_data": "Customer details",
+    "settle_all_debt": "Settle all debt"
   },
   "dashboard": {
     "above_avg": "Above Average",
@@ -2050,6 +2052,10 @@
     "terms_link": "terms of use",
     "accept_terms_and": "and the",
     "privacy_link": "privacy policy",
+    "refund_link": "refund policy",
+    "referral_terms_link": "referral programme terms",
+    "accept_legal_shop": "I agree to the {terms}, and have read the {privacy} and the {refund}",
+    "accept_legal_partner": "I agree to the {terms} and the {referral}, and have read the {privacy}",
     "error_help": {
       "retry": "Try again",
       "contact_support": "Contact support",
@@ -2339,7 +2345,8 @@
       "mark_count": "{{count}} chosen",
       "chosen": "Preferences ({{count}})",
       "less": "Less"
-    }
+    },
+    "note_title": "Note: {{name}}"
   },
   "onboarding": {
     "categories": {
@@ -2930,7 +2937,8 @@
       "prefs": "This piece's preferences",
       "hide_all": "Hide all options",
       "ok": "OK",
-      "discard_confirm": "Discard the changes?"
+      "discard_confirm": "Discard the changes?",
+      "prefs_count": "This piece's preferences ({{count}})"
     },
     "back_to_start": "Back to quick start",
     "due_today_filter": "Due today, and the late ones",
@@ -2968,6 +2976,7 @@
       "tier_more_n": "More {{n}} ({{count}})",
       "fabric_est": "Estimated fabric: {{meters}} m",
       "fabric_est_none": "Estimated fabric: —",
+      "fabric_short": "Fabric: {{meters}} m",
       "on_drawing": "Measurements are typed on the drawing, each in its place.",
       "retired": "Old measurements ({{count}})",
       "drawing_label": "Drawing",
@@ -2977,8 +2986,14 @@
         "sleeve": "Sleeve",
         "closure": "Placket",
         "cutting": "Cut"
-      }
-    }
+      },
+      "page_range": "{{from}} to {{to}}",
+      "more_prefs": "+{{count}} preferences",
+      "prefs_short": "Preferences ({{count}})",
+      "extras_button": "Extras and embroidery"
+    },
+    "saved_done": "Done",
+    "saved_offline_sends_later": "It is sent when the connection is back"
   },
   "permissions": {
     "access_denied_desc": "Not specified",
@@ -4346,7 +4361,7 @@
       "provider_needs_key_to_test": "Enter an API key first",
       "provider_not_ready_hint": "The key must pass a successful test before activation",
       "fallback_section_title": "Fallback Order",
-      "fallback_section_desc": "When the active provider fails or hits its rate limit, the assistant automatically moves to the next provider in this list",
+      "fallback_section_desc": "Not used now: a question goes to the active provider only (one provider at a time). Changing the active provider locks the assistant for every shop until its owner agrees to the new one.",
       "fallback_empty_hint": "No fallback providers yet -- add one from the tested providers above",
       "fallback_add_placeholder": "Add a provider to the fallback order...",
       "fallback_move_up": "Move up",
@@ -4525,6 +4540,12 @@
     "no_withdrawals": "No requests pending review.",
     "notif_new_tenant_msg": "New subscription registered: {{name}}",
     "notif_new_tenant_title": "New Subscriber",
+    "notif_proof_overdue_title": "A transfer proof is waiting for review",
+    "notif_proof_overdue_msg": "{{name}}'s transfer proof has had no review for {{days}} business days. Review it on the subscriptions page.",
+    "notif_shop_deletion_title": "A shop is due for deletion",
+    "notif_shop_deletion_msg": "{{name}}: {{days}} days left to the end of the deletion period. The deletion is by your confirmation, on the licenses page.",
+    "notif_shop_deletion_late_title": "A shop is past its deletion period",
+    "notif_shop_deletion_late_msg": "{{name}}: the thirty days ended {{days}} days ago. The deletion is by your confirmation, on the licenses page.",
     "notif_subscription_expiring_msg": "{{name}}'s {{plan}} plan subscription ends in {{days}} days.",
     "notif_subscription_expiring_title": "Subscription Expiry Alert",
     "notif_trial_expiring_msg": "{{name}}'s free trial ends in {{days}} days.",
@@ -4862,7 +4883,11 @@
     "unknown": "Unknown",
     "cash_drawer_balance_failed": "The cash drawer balance could not be worked out",
     "new_sale": "New sale",
-    "shift_open_since_earlier_day": "Open since an earlier day"
+    "shift_open_since_earlier_day": "Open since an earlier day",
+    "title_cash_invoices": "Cash & invoices",
+    "invoices": "Invoices",
+    "must_open_shift_for_money": "Open a shift before taking any payment.",
+    "open_shift_here": "Open shift"
   },
   "sales_record": {
     "download_pdf": "Download as PDF",
@@ -6064,6 +6089,16 @@
         "min_amount": "The minimum is above zero.",
         "amount_below_min": "The discount must be less than the minimum."
       }
+    },
+    "pos_module": {
+      "title": "Selling ready-made products (POS)",
+      "desc_on": "The selling screen is on: you sell ready-made products from “Sales”, without a tailoring order.",
+      "desc_off": "The selling screen is off. Deposits, balances, invoices and the shift are all handled from the order and from “Cash & invoices”. Turn it on if your shop sells ready-made products without a tailoring order.",
+      "turn_on": "Turn on the POS",
+      "turn_off": "Turn off the POS",
+      "confirm_off": "The selling screen will be hidden from the shop. Your past sales, invoices and reports stay as they are, and you can turn it on again from here.",
+      "saved_on": "The POS is on",
+      "saved_off": "The POS is off"
     }
   },
   "shift_closing": {
@@ -6337,7 +6372,7 @@
     "lock_renew_now": "Renew the subscription now",
     "lock_ask_owner": "Ask the shop owner to renew the subscription.",
     "lock_contact_support": "Contact support",
-    "lock_purge_warning": "The shop's trial data will be deleted on {{date}} unless the subscription is renewed. Sending a payment proof stops the deletion until we review it.",
+    "lock_purge_warning": "Your shop's data is kept until {{date}}. Before that day you can renew the subscription or export your data from the subscription page. After it, the data is deleted for good within {{days}} days.",
     "expiry_banner_days": "Your subscription ends in {{count}} days. Renew it on the subscription page to avoid the account being locked.",
     "expiry_banner_trial_days": "Your trial ends in {{count}} days.",
     "expiry_banner_grace": "Your subscription has ended. The account will be locked on {{date}} unless it is renewed.",
@@ -7291,5 +7326,12 @@
         "hint": "Orders waiting to be received"
       }
     }
+  },
+  "shift_gate": {
+    "no_open_shift": "No open shift",
+    "open_shift": "Open shift",
+    "save_without_deposit": "Save without the deposit",
+    "shift_open": "Shift open",
+    "no_shift": "No shift"
   }
 }

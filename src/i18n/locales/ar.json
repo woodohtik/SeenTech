@@ -265,6 +265,7 @@
     "modal_cancel": "إلغاء",
     "modal_choose_plan": "اختر الباقة المراد الترقية إليها:",
     "modal_copy_iban": "نسخ IBAN",
+    "bank_unavailable": "بيانات التحويل غير متاحة الآن، تواصل مع الدعم",
     "modal_iban_copied": "تم النسخ ✓",
     "modal_iban_label": "رقم الآيبان (IBAN):",
     "modal_method_bank": "تحويل بنكي",
@@ -340,7 +341,6 @@
     "status_completed": "مكتمل ✓",
     "store_id": "معرّف المتجر:",
     "upgrade_btn_action": "تجديد أو ترقية الباقة الآن",
-    "vat_included_hint": "الرسوم شاملة ضريبة القيمة المضافة 15%",
     "request_sent_success_discounted": "تم إرسال الطلب -- قبل الخصم: {{original}} ريال، الخصم: {{discount}} ريال، بعد الخصم: {{amount}} ريال",
     "modal_coupon_label": "كود الخصم (اختياري)",
     "modal_coupon_placeholder": "مثال: OFF-AB12X7",
@@ -352,9 +352,8 @@
     "receipt_button": "الإيصال",
     "receipt": {
       "title": "إيصال اشتراك",
-      "not_tax_invoice": "هذا إيصال استلام لرسوم الاشتراك، وليس فاتورة ضريبية.",
       "number": "رقم الإيصال",
-      "date": "التاريخ",
+      "date": "تاريخ التعاقد",
       "shop": "المحل",
       "plan": "الباقة",
       "period": "فترة الاشتراك",
@@ -362,7 +361,7 @@
       "reference": "المرجع",
       "discount": "الخصم",
       "total": "المبلغ المدفوع",
-      "issuer": "سِين — منصة إدارة المحلات",
+      "refund_summary": "لك ضمان استرجاع {{days}} يوماً من تاريخ تفعيل اشتراكك المدفوع الأول، مرة واحدة لكل محل. وعند التجديد: خلال {{renewalDays}} أيام إذا لم تستخدم الخدمة في المدة الجديدة. التفاصيل في سياسة الاسترجاع: seentech.io/refund",
       "popup_blocked": "تعذر فتح الإيصال. اسمح بالنوافذ المنبثقة ثم حاول مجدداً."
     },
     "data": {
@@ -585,6 +584,7 @@
       "card": "بطاقة",
       "cash": "نقدي",
       "cash_on_delivery": "الدفع عند الاستلام",
+      "cash_on_delivery_short": "عند الاستلام",
       "cash_short": "كاش",
       "network": "شبكة",
       "network_card": "شبكة / بطاقة",
@@ -729,7 +729,8 @@
     "show_password": "إظهار كلمة المرور",
     "hide_password": "إخفاء كلمة المرور",
     "quotes": "عروض الأسعار",
-    "currency_word": "ريال"
+    "currency_word": "ريال",
+    "cash_and_invoices": "الصندوق والفواتير"
   },
   "compliance": {
     "check_legal_name": "الاسم النظامي للمنشأة",
@@ -991,7 +992,8 @@
       "open_side": "فتح التفضيلات والملاحظات",
       "notes_written": "فيه ملاحظات مكتوبة"
     },
-    "customer_data": "بيانات العميل"
+    "customer_data": "بيانات العميل",
+    "settle_all_debt": "تسديد كل المديونية"
   },
   "dashboard": {
     "above_avg": "فوق المتوسط",
@@ -2042,6 +2044,10 @@
     "terms_link": "شروط الاستخدام",
     "accept_terms_and": "و",
     "privacy_link": "سياسة الخصوصية",
+    "refund_link": "سياسة الاسترجاع",
+    "referral_terms_link": "شروط برنامج الإحالة",
+    "accept_legal_shop": "أوافق على {terms}، واطّلعت على {privacy} و{refund}",
+    "accept_legal_partner": "أوافق على {terms} و{referral}، واطّلعت على {privacy}",
     "error_help": {
       "retry": "إعادة المحاولة",
       "contact_support": "تواصل مع الدعم",
@@ -2331,7 +2337,8 @@
       "mark_count": "{{count}} مختار",
       "chosen": "التفضيلات ({{count}})",
       "less": "إخفاء"
-    }
+    },
+    "note_title": "ملاحظة: {{name}}"
   },
   "onboarding": {
     "categories": {
@@ -2931,7 +2938,8 @@
       "prefs": "تفضيلات هذي القطعة",
       "hide_all": "إخفاء كل الخيارات",
       "ok": "موافق",
-      "discard_confirm": "تتجاهل التعديلات؟"
+      "discard_confirm": "تتجاهل التعديلات؟",
+      "prefs_count": "تفضيلات هذي القطعة ({{count}})"
     },
     "back_to_start": "رجوع للوصول السريع",
     "due_today_filter": "المطلوب تسليمه اليوم والمتأخر",
@@ -2969,6 +2977,7 @@
       "tier_more_n": "إضافية {{n}} ({{count}})",
       "fabric_est": "القماش التقديري: {{meters}} م",
       "fabric_est_none": "القماش التقديري: —",
+      "fabric_short": "القماش: {{meters}} م",
       "on_drawing": "المقاسات تنكتب على الرسمة، كل مقاس في مكانه.",
       "retired": "مقاسات قديمة ({{count}})",
       "drawing_label": "الرسمة",
@@ -2978,8 +2987,14 @@
         "sleeve": "الكم",
         "closure": "الجبزور",
         "cutting": "التفصيل"
-      }
-    }
+      },
+      "page_range": "{{from}} إلى {{to}}",
+      "more_prefs": "+{{count}} تفضيلات",
+      "prefs_short": "التفضيلات ({{count}})",
+      "extras_button": "إضافات وتطريز"
+    },
+    "saved_done": "تم",
+    "saved_offline_sends_later": "ينرسل لما يرجع النت"
   },
   "permissions": {
     "access_denied_desc": "غير محدد",
@@ -4350,7 +4365,7 @@
       "provider_needs_key_to_test": "أدخل مفتاح API أولاً",
       "provider_not_ready_hint": "يجب اختبار المفتاح بنجاح أولاً قبل التفعيل",
       "fallback_section_title": "الترتيب الاحتياطي (Fallback)",
-      "fallback_section_desc": "عند فشل المزوّد النشط أو نفاد حدّه، ينتقل المساعد تلقائياً للمزوّد التالي في هذه القائمة",
+      "fallback_section_desc": "غير مستخدم الآن: السؤال يذهب للمزوّد النشط فقط (مزوّد واحد في كل وقت). تغيير المزوّد النشط يقفل المساعد عند كل محل حتى يوافق صاحبه على المزوّد الجديد.",
       "fallback_empty_hint": "لا يوجد مزوّدون احتياطيون بعد -- أضف من المزوّدين المُختبَرين بنجاح أعلاه",
       "fallback_add_placeholder": "إضافة مزوّد للترتيب الاحتياطي...",
       "fallback_move_up": "تحريك للأعلى",
@@ -4855,6 +4870,12 @@
     },
     "audit_logs_load_failed": "تعذّر تحميل سجلات التدقيق",
     "notif_subscription_request_title": "طلب اشتراك جديد",
+    "notif_proof_overdue_title": "إثبات تحويل ينتظر المراجعة",
+    "notif_proof_overdue_msg": "إثبات تحويل {{name}} بدون مراجعة منذ {{days}} أيام عمل. راجعه من صفحة الاشتراكات.",
+    "notif_shop_deletion_title": "محل مستحق الحذف",
+    "notif_shop_deletion_msg": "{{name}}: باقي {{days}} يوم على نهاية مهلة الحذف. الحذف بتأكيدك من صفحة التراخيص.",
+    "notif_shop_deletion_late_title": "محل تجاوز مهلة الحذف",
+    "notif_shop_deletion_late_msg": "{{name}}: انتهت مهلة الثلاثين يوماً منذ {{days}} يوم. الحذف بتأكيدك من صفحة التراخيص.",
     "notif_subscription_request_msg": "{{name}} يطلب تفعيل باقة {{plan}}",
     "reports_load_failed": "تعذّر تحميل تقارير وتحليلات النظام",
     "referral_settings_saved_success": "تم حفظ إعدادات برنامج الإحالة",
@@ -4958,7 +4979,11 @@
     "unknown": "غير معروف",
     "cash_drawer_balance_failed": "تعذّر حساب رصيد الدرج النقدي",
     "new_sale": "بيع جديد",
-    "shift_open_since_earlier_day": "مفتوحة من يوم سابق"
+    "shift_open_since_earlier_day": "مفتوحة من يوم سابق",
+    "title_cash_invoices": "الصندوق والفواتير",
+    "invoices": "الفواتير",
+    "must_open_shift_for_money": "افتح الوردية قبل استلام أي مبلغ.",
+    "open_shift_here": "افتح الوردية"
   },
   "sales_record": {
     "download_pdf": "تحميل كـ PDF",
@@ -6164,6 +6189,16 @@
         "min_amount": "الحد الأدنى أكبر من صفر.",
         "amount_below_min": "الخصم لازم يكون أقل من الحد الأدنى."
       }
+    },
+    "pos_module": {
+      "title": "بيع المنتجات الجاهزة (نقطة البيع)",
+      "desc_on": "شاشة البيع مفعّلة: تبيع المنتجات الجاهزة من قسم «المبيعات» بدون طلب تفصيل.",
+      "desc_off": "شاشة البيع موقفة. العربون والمتبقي والفواتير والوردية كلها من الطلب ومن قسم «الصندوق والفواتير». فعّلها إذا محلك يبيع منتجات جاهزة بدون طلب تفصيل.",
+      "turn_on": "تفعيل نقطة البيع",
+      "turn_off": "إيقاف نقطة البيع",
+      "confirm_off": "شاشة البيع بتنخفي من المحل. مبيعاتك وفواتيرك وتقاريرك السابقة تبقى كما هي، وتقدر تفعّلها مرة ثانية من هنا.",
+      "saved_on": "تم تفعيل نقطة البيع",
+      "saved_off": "تم إيقاف نقطة البيع"
     }
   },
   "shift_closing": {
@@ -6437,7 +6472,7 @@
     "lock_renew_now": "جدّد الاشتراك الآن",
     "lock_ask_owner": "اطلب من مالك المحل تجديد الاشتراك.",
     "lock_contact_support": "تواصل مع الدعم",
-    "lock_purge_warning": "ستُحذف بيانات المحل التجريبية في {{date}} إذا لم يُجدَّد الاشتراك. إرسال إثبات دفع يوقف الحذف حتى نراجعه.",
+    "lock_purge_warning": "بيانات محلك محفوظة حتى {{date}}. قبل هذا التاريخ تقدر تجدّد الاشتراك أو تصدّر بياناتك من صفحة الاشتراك. بعده تُحذف نهائياً خلال {{days}} يوماً.",
     "expiry_banner_days": "ينتهي اشتراكك خلال {{count}} يوم. جدّده من صفحة الاشتراك لتجنّب قفل الحساب.",
     "expiry_banner_trial_days": "تنتهي الفترة التجريبية خلال {{count}} يوم.",
     "expiry_banner_grace": "انتهى اشتراكك. سيُقفل الحساب في {{date}} ما لم يُجدَّد.",
@@ -7391,5 +7426,12 @@
         "hint": "الأوامر اللي تنتظر الاستلام"
       }
     }
+  },
+  "shift_gate": {
+    "no_open_shift": "ما فيه وردية مفتوحة",
+    "open_shift": "افتح الوردية",
+    "save_without_deposit": "احفظ بدون العربون",
+    "shift_open": "الوردية مفتوحة",
+    "no_shift": "ما فيه وردية"
   }
 }

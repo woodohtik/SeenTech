@@ -17,6 +17,7 @@ import { WorkshopLoadCard } from './cards/WorkshopLoadCard';
 import { TodaySalesCard } from './cards/TodaySalesCard';
 import { TodayShiftsCard } from './cards/TodayShiftsCard';
 import { HomeEmpty } from './cards/HomeSection';
+import { ReferralButton } from './ReferralButton';
 
 /**
  * The manager's and the branch manager's «الرئيسية»: today's operations
@@ -43,7 +44,7 @@ export function ManagerHome({ tenantId }: { tenantId: string }) {
 
   return (
     <div className="space-y-6" dir={dir} data-testid="manager-home">
-      <Header tenantId={tenantId} title={t('home.manager_title')} subtitle={t('home.manager_subtitle')} />
+      <Header tenantId={tenantId} title={t('home.manager_title')} subtitle={t('home.manager_subtitle')}><ReferralButton /></Header>
       {cards.orders && (
         <>
           <div className="grid grid-cols-1 main-640:grid-cols-2 main-1024:grid-cols-4 gap-4">

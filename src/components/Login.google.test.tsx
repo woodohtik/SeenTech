@@ -86,6 +86,14 @@ describe('creating an account with Google', () => {
     expect(screen.queryByText(ar.login.or)).toBeNull();
     // The phone and the terms stay required.
     expect((screen.getByPlaceholderText('05xxxxxxxx') as HTMLInputElement).required).toBe(true);
+    // The same box as with a password: not ticked for them, required, with the three texts
+    // (seen-trust-compliance-task.md, phase 4; the final texts' section 6).
+    const box = screen.getByRole('checkbox') as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    expect(box.required).toBe(true);
+    const label = box.closest('label')!;
+    expect(label.textContent).toBe('أوافق على شروط الاستخدام، واطّلعت على سياسة الخصوصية وسياسة الاسترجاع');
+    expect(Array.from(label.querySelectorAll('a')).map((x) => x.getAttribute('href'))).toEqual(['/terms', '/privacy', '/refund']);
 
     fireEvent.click(screen.getByRole('button', { name: ar.login.use_other_email }));
     await waitFor(() => expect(screen.getByPlaceholderText('••••••••')).toBeTruthy());

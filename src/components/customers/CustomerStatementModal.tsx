@@ -16,6 +16,7 @@ import { ResponsiveTable } from '../ui/ResponsiveTable';
 import { cn } from '../../lib/utils';
 import { isRtlLang } from '../../lib/direction';
 import { getOpenShiftId } from '../../utils/shiftHelper';
+import { useShiftGate } from '../shift/useShiftGate';
 
 const CustomerStatementModal = ({
   customer,
@@ -36,6 +37,7 @@ const CustomerStatementModal = ({
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
 
   const { currentStaff } = useStaff();
+  const shiftGate = useShiftGate(tenantId);
   const { error: toastError, success: toastSuccess } = useToast();
 
   const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
@@ -54,17 +56,13 @@ const CustomerStatementModal = ({
 
   const handlePaymentSubmit = async (order: Order) => {
     if (payAmount <= 0) return;
+    // No open shift: «افتح الوردية» here, not the database's refusal (seen-remove-pos-mens-tailoring-task.md, phase 2).
+    if ((await shiftGate.ensure()) !== 'open') return;
     setIsPaying(true);
     try {
-      // record_order_payment (20261115040000): this used to write
-      // orders.paid_amount directly from a separately-fetched snapshot, the
-      // same bug already found and fixed in POS.tsx's handleSettleDebtOrder/
-      // handleSettleAllDebt (status-review-2026-11-17/C-sprint2-4.md finding
-      // A2) -- no payments row, no order_history row, no shift attribution,
-      // and (after 20261122000000's role guard) a silent no-op for any
-      // non-owner/admin/manager staff. record_order_payment locks the order
-      // row and caps the amount at the live remaining balance server-side
-      // instead.
+      // record_order_payment (20261115040000) locks the order row, caps the amount at the live
+      // remaining balance, and writes the payments and order_history rows. This used to write
+      // orders.paid_amount directly (status-review-2026-11-17/C-sprint2-4.md, finding A2).
       const operationId = globalThis.crypto.randomUUID();
       // seen-status-fix-regressions-task.md item 5: attribute this cash to
       // the staff member's own open shift (if any), same as Orders.tsx/POS.tsx.
@@ -557,6 +555,7 @@ const CustomerStatementModal = ({
           </button>
         </div>
       </motion.div>
+      {shiftGate.window}
     </div>
   );
 };

@@ -1,5 +1,23 @@
-// The versions of the texts in legalDocuments.ts, apart from the texts so the
-// sign-up screen records them without loading the documents. Bump both when a
-// text changes, so a new acceptance is asked for.
-export const TERMS_VERSION = '2026-11-23-draft';
-export const PRIVACY_VERSION = '2026-12-07-draft-2';
+// The versions of the texts in src/legal/texts/, apart from the texts so the
+// sign-up screen records them without loading the documents. Change a version
+// when its text changes, so a new acceptance is asked for (LegalReacceptGate).
+//
+// 2026-12-07: the founder's final texts (seen-legal-final-decisions-2026-12-07.md,
+// decision 1). The four share the date; each keeps its own name so one can move alone.
+export const TERMS_VERSION = '2026-12-07';
+export const PRIVACY_VERSION = '2026-12-07';
+export const REFUND_VERSION = '2026-12-07';
+export const COOKIES_VERSION = '2026-12-07';
+
+/**
+ * «آخر تحديث» on every legal page. It is the day the texts are published on
+ * production: set it in the commit that goes out with the founder's «ادفع».
+ */
+export const LEGAL_UPDATED = { ar: '7 ديسمبر 2026', en: '7 December 2026', ur: '7 دسمبر 2026' } as const;
+
+/**
+ * The «مسودة» line across the top of the legal pages. It stays while the texts are
+ * on staging only, and comes off in the commit that goes out with the founder's
+ * «ادفع» (decision 1) -- not before.
+ */
+export const LEGAL_DRAFT_BANNER = true;

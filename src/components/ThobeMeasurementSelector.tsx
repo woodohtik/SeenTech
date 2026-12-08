@@ -44,6 +44,13 @@ interface ThobeMeasurementSelectorProps {
    * list, exactly.
    */
   template?: readonly TemplateField[];
+  /** The required measurements left empty after a save was refused (a piece's page): each one's field is marked. Left out: nothing is marked. */
+  invalid?: ReadonlySet<string>;
+  /**
+   * The drawing stays in view while the fields scroll by, no taller than the box that scrolls them (--figure-room, set by that box;
+   * a piece's page, which is the window's height). Left out: the drawing is as it was.
+   */
+  stickyFigure?: boolean;
 }
 
 /**
@@ -62,7 +69,7 @@ const DEFAULT_TEMPLATE = resolveMeasurementTemplate([], 'thobe');
 export default function ThobeMeasurementSelector({
   values, onChange, readOnly = false, measurementUnit, fabricEstimate,
   showNotes = true,
-  template = DEFAULT_TEMPLATE, styleZones,
+  template = DEFAULT_TEMPLATE, styleZones, invalid, stickyFigure = false,
 }: ThobeMeasurementSelectorProps) {
   const { t, i18n } = useTranslation();
   // The shop's measurements in its order (seen-measurement-templates-task.md):
@@ -289,13 +296,15 @@ export default function ThobeMeasurementSelector({
             value={shownText}
             aria-description={stored > 0 && !valueFocused ? `${spokenMeasurement(stored, measurementUnit, fractionWords)} ${t(unitLabelKey(measurementUnit))}` : undefined}
             aria-required={required || undefined}
+            aria-invalid={invalid?.has(part) || undefined}
             onChange={(e) => handleType(part, e.target.value)}
             onFocus={(e) => { handleFocus(part); placeStrip(e.currentTarget); }}
             onKeyDown={(e) => handleEnter(e, part)}
             placeholder="—"
             className={cn(
               "h-12 min-h-0 w-32 shrink-0 rounded-[8px] border border-[var(--seen-neutral-500)] bg-surface px-2 text-center font-heading text-[22px] font-bold leading-none text-content tabular-nums",
-              "placeholder:text-content-muted/50 focus:border-brand focus:outline-none focus:ring-0 focus-visible:shadow-[0_0_0_2px_#FFFFFF,0_0_0_4px_var(--seen-blue-600)]"
+              "placeholder:text-content-muted/50 focus:border-brand focus:outline-none focus:ring-0 focus-visible:shadow-[0_0_0_2px_#FFFFFF,0_0_0_4px_var(--seen-blue-600)]",
+              invalid?.has(part) && "border-danger"
             )}
           />
           <span className="text-sm text-content-muted">{t(unitLabelKey(measurementUnit))}</span>
@@ -412,7 +421,7 @@ export default function ThobeMeasurementSelector({
         "relative w-full mx-auto flex flex-col items-center select-none touch-none",
         readOnly ? "max-w-[400px]" : "@min-[760px]:col-start-2 @min-[760px]:row-start-1 @min-[760px]:h-full @min-[760px]:min-h-0 @min-[760px]:justify-center @min-[760px]:[contain:size]",
         // More fields than the drawing's height: the columns scroll by, the drawing stays (task phase 4).
-        extended && !readOnly && "@min-[760px]:sticky @min-[760px]:top-0 @min-[760px]:h-auto @min-[760px]:max-h-[80vh] @min-[760px]:self-start @min-[760px]:[contain:none]"
+        (extended || stickyFigure) && !readOnly && "@min-[760px]:sticky @min-[760px]:top-0 @min-[760px]:h-auto @min-[760px]:max-h-[var(--figure-room,80vh)] @min-[760px]:self-start @min-[760px]:[contain:none]"
       )}>
         <ThobeFigureArt
           className={cn("w-auto max-w-full h-auto", readOnly ? "max-h-[70vh]" : "max-h-[28vh] @min-[760px]:max-h-full @min-[760px]:min-h-0 @min-[760px]:flex-1")}

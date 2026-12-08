@@ -7,7 +7,9 @@ import { startTargetedTour } from '../lib/tourEvents';
 import { AssistantMark } from './assistant/parts';
 import { AssistantPanel } from './assistant/AssistantPanel';
 import { isAssistantAdminRole, pageKeyForPath, type AssistantAccess } from './assistant/catalog';
-import { useAssistantChat, useAssistantStatus } from './assistant/useAssistantChat';
+import { useAssistantChat } from './assistant/useAssistantChat';
+import { showsAssistantLauncher, useAssistantStatus } from './assistant/useAssistantStatus';
+import { AssistantOptInNotice } from './assistant/AssistantOptIn';
 
 interface SeenAIFabProps {
   /**
@@ -70,7 +72,9 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
     if (chat.sendMessage(text ?? input) && text === undefined) setInput('');
   }, [chat, input]);
 
-  if (!status.isEnabled) return null;
+  // Locked until the shop's owner turns it on (decision 15): the owner sees the
+  // button and, behind it, the notice; the shop's people see it once it is on.
+  if (!showsAssistantLauncher(status)) return null;
 
   return (
     <>
@@ -93,8 +97,13 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
         </button>
       )}
 
+      {/* Before the owner has turned it on, the button opens the notice, not the assistant (decision 15). */}
+      {isOpen && mode !== 'closed' && !status.optedIn && (
+        <AssistantOptInNotice status={status} onClose={close} onEnabled={refresh} />
+      )}
+
       <AnimatePresence>
-        {isOpen && mode !== 'closed' && (
+        {isOpen && mode !== 'closed' && status.optedIn && (
           <AssistantPanel
             mode={mode}
             onClose={close}

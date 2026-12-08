@@ -12,9 +12,14 @@ export interface VoiceMicButtonProps {
   className?: string;
   /** Icon size in px (default 18). */
   iconSize?: number;
+  /**
+   * Inside a field's end box (IconInput sets it): the button is the box -- its whole width and height, the icon
+   * in the middle, no padding drawn out past the field's frame (seen-home-order-login-polish-task.md, phase 3).
+   */
+  inField?: boolean;
 }
 
-export function VoiceMicButton({ onResult, ariaLabel, className, iconSize = 18 }: VoiceMicButtonProps) {
+export function VoiceMicButton({ onResult, ariaLabel, className, iconSize = 18, inField = false }: VoiceMicButtonProps) {
   const { t } = useTranslation();
   const { error: toastError } = useToast();
   const { isSupported, isListening, transcript, error, start, stop } = useSpeechRecognition();
@@ -48,9 +53,15 @@ export function VoiceMicButton({ onResult, ariaLabel, className, iconSize = 18 }
       type="button"
       onClick={isListening ? stop : start}
       aria-label={ariaLabel ?? t('common.voice_input', 'إدخال صوتي')}
-      className={cn('cursor-pointer transition-colors p-[13px] -m-[13px] rounded-full', className, isListening && 'text-brand animate-pulse')}
+      // In a field the box is the press area (44px wide, the field's height): it keeps the size it is drawn at on a touch screen too.
+      data-in-field={inField ? '' : undefined}
+      data-touch-ok={inField ? '' : undefined}
+      className={cn('cursor-pointer transition-colors', inField ? 'grid size-full place-items-center hover:bg-brand/5 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand' : 'p-[13px] -m-[13px] rounded-full', className, isListening && 'text-brand animate-pulse')}
     >
-      <Mic size={iconSize} />
+      <Mic size={iconSize} aria-hidden="true" className="shrink-0" />
     </button>
   );
 }
+
+/** IconInput reads this: as a field's end icon the button fills the end box instead of sitting in its padding. */
+VoiceMicButton.fillsField = true;

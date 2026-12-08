@@ -11,8 +11,10 @@
  */
 import { execFileSync } from 'node:child_process';
 import { db } from './db';
-import { CUSTOMER, FABRIC, PRODUCT, SHOP, STAFF, TEST_PASSWORD } from './fixtures';
+import { CUSTOMER, FABRIC, NOPOS, PRODUCT, SHOP, STAFF, TEST_PASSWORD } from './fixtures';
+import { NOPOS_PEOPLE, noPosShopSql } from './nopos/seedSql';
 import { VERTICAL_SHOPS } from './verticals/shops';
+import { PRIVACY_VERSION, TERMS_VERSION } from '../../src/legal/legalVersions';
 import { verticalShopsSql } from './verticals/seedSql';
 
 const q = (v: string | number | boolean | null) =>
@@ -49,6 +51,13 @@ async function main() {
     if (error || !created.user) throw new Error(`user ${shop.ownerEmail}: ${JSON.stringify(error)}`);
     ownerUid[shop.ownerEmail] = created.user.id;
   }
+  // seen-remove-pos-mens-tailoring-task.md, phase 6: the second men's shop, for the path without the selling screen.
+  const noPosUid: Record<string, string> = {};
+  for (const person of NOPOS_PEOPLE) {
+    const { data: created, error } = await sb.auth.admin.createUser({ email: person.email, password: TEST_PASSWORD, email_confirm: true, user_metadata: { full_name: person.name } });
+    if (error || !created.user) throw new Error(`user ${person.email}: ${JSON.stringify(error)}`);
+    noPosUid[person.email] = created.user.id;
+  }
 
   // One transaction.
   runSql(`
@@ -56,9 +65,10 @@ DO $seed$
 BEGIN
 PERFORM set_config('session_replication_role', 'replica', true);
 DELETE FROM public.tenants WHERE id = ${q(SHOP.tenantId)};
-INSERT INTO public.users (id, email, display_name) VALUES
-  ${keys.map((k) => `(${q(uid[k])}, ${q(STAFF[k].email)}, ${q(STAFF[k].name)})`).join(',\n  ')}
-ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, display_name = EXCLUDED.display_name;
+INSERT INTO public.users (id, email, display_name, terms_version, privacy_version, legal_accepted_at) VALUES
+  ${keys.map((k) => `(${q(uid[k])}, ${q(STAFF[k].email)}, ${q(STAFF[k].name)}, ${q(TERMS_VERSION)}, ${q(PRIVACY_VERSION)}, now())`).join(',\n  ')}
+ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, display_name = EXCLUDED.display_name,
+  terms_version = EXCLUDED.terms_version, privacy_version = EXCLUDED.privacy_version, legal_accepted_at = EXCLUDED.legal_accepted_at;
 INSERT INTO public.tenants (id, name, owner_email, owner_uid, phone, status, subscription_status, is_test, vat_number, is_tax_enabled, default_tax_rate)
 VALUES (${q(SHOP.tenantId)}, ${q(SHOP.name)}, ${q(STAFF.owner.email)}, ${q(uid.owner)}, '0500000000', 'active', 'active', true, ${q(SHOP.vatNumber)}, true, 15);
 INSERT INTO public.branches (id, tenant_id, name, location, is_main)
@@ -73,6 +83,7 @@ INSERT INTO public.branch_inventory (tenant_id, branch_id, item_id, quantity) VA
   (${q(SHOP.tenantId)}, ${q(SHOP.branchId)}, ${q(FABRIC.id)}, ${FABRIC.stock}),
   (${q(SHOP.tenantId)}, ${q(SHOP.branchId)}, ${q(PRODUCT.id)}, ${PRODUCT.stock});
 ${verticalShopsSql(ownerUid)}
+${noPosShopSql(noPosUid)}
 END
 $seed$;
 `);
@@ -83,6 +94,9 @@ $seed$;
   const { data: vshops } = await sb.from('tenants').select('id').in('id', VERTICAL_SHOPS.map((v) => v.tenantId));
   if (vshops?.length !== VERTICAL_SHOPS.length) throw new Error(`vertical shops did not take: ${vshops?.length}`);
   console.log(`seeded ${VERTICAL_SHOPS.length} vertical test shops`);
+  const { data: noPosStaff } = await sb.from('staff').select('id').eq('tenant_id', NOPOS.tenantId);
+  if (noPosStaff?.length !== NOPOS_PEOPLE.length) throw new Error(`the second men's shop did not take: ${noPosStaff?.length}`);
+  console.log(`seeded ${NOPOS.name}: ${NOPOS_PEOPLE.length} staff`);
   console.log(`seeded ${SHOP.name}: ${keys.length} staff, 1 customer, ${FABRIC.stock} m of ${FABRIC.name}, ${PRODUCT.stock} × ${PRODUCT.name}`);
 }
 

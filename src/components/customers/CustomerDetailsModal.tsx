@@ -15,6 +15,7 @@ import { CustomerMeasurementsGrid } from './CustomerMeasurementsGrid';
 import { cn } from '../../lib/utils';
 import { isRtlLang } from '../../lib/direction';
 import { PhoneText } from '../ui/PhoneText';
+import CustomerDebtSettle from './CustomerDebtSettle';
 
 const DetailSection = ({ title, icon: Icon, children, defaultOpen = true }: any) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
@@ -61,7 +62,9 @@ const CustomerDetailsModal = ({
   orders,
   onNewOrder,
   measurementUnit,
-  showMeasurements = true
+  showMeasurements = true,
+  tenantId,
+  onDebtSettled
 }: {
   customer: Customer,
   onClose: () => void,
@@ -70,7 +73,10 @@ const CustomerDetailsModal = ({
   onNewOrder: () => void,
   measurementUnit: MeasurementUnit,
   /** False without «عرض مقاسات العملاء» in a women's shop. */
-  showMeasurements?: boolean
+  showMeasurements?: boolean,
+  /** With it: «تسديد كل المديونية» when the customer owes on more than one order. */
+  tenantId?: string,
+  onDebtSettled?: () => void
 }) => {
   const { capabilities: verticalCapabilities } = useVerticalConfig();
   const hasBodyMeasurements = measurementSetFor(verticalCapabilities.body_measurements).length > 0 && showMeasurements;
@@ -113,6 +119,7 @@ const CustomerDetailsModal = ({
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 main-640:p-6 space-y-4 main-640:space-y-6" dir={isRtl ? "rtl" : "ltr"}>
+          {tenantId && <CustomerDebtSettle tenantId={tenantId} customer={customer} onSettled={onDebtSettled} />}
           {customer.isB2B && (
              <DetailSection title={t('customers.b2b_data')} icon={ShoppingBag}>
                 <div className="grid grid-cols-1 main-720:grid-cols-2 gap-4">

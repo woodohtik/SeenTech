@@ -16,9 +16,11 @@ interface ShiftManagerProps {
   onShiftOpen: (shift: Shift) => void;
   /** Leaves without opening a shift (M8). Without it the window has no «إلغاء». */
   onCancel?: () => void;
+  /** An explicit way on without a shift, named by the caller (e.g. «احفظ بدون العربون»): shift/useShiftGate. */
+  alternative?: { label: string; onClick: () => void };
 }
 
-export default function ShiftManager({ tenantId, onShiftOpen, onCancel }: ShiftManagerProps) {
+export default function ShiftManager({ tenantId, onShiftOpen, onCancel, alternative }: ShiftManagerProps) {
   const { t, i18n } = useTranslation();
   const isRtl = isRtlLang(i18n.language);
 
@@ -220,6 +222,12 @@ export default function ShiftManager({ tenantId, onShiftOpen, onCancel }: ShiftM
               <span>{t('shift_manager.confirm_open')}</span>
             )}
           </button>
+          {alternative && (
+            <button type="button" onClick={alternative.onClick} disabled={isSubmitting}
+              className="w-full min-h-12 rounded-xl border border-border bg-surface px-3 text-content font-black text-base hover:bg-surface-muted transition-colors cursor-pointer disabled:opacity-50">
+              {alternative.label}
+            </button>
+          )}
           {onCancel && (
             <button type="button" onClick={onCancel} disabled={isSubmitting}
               className="w-full h-12 rounded-xl border border-border bg-surface text-content font-black text-base hover:bg-surface-muted transition-colors cursor-pointer disabled:opacity-50">

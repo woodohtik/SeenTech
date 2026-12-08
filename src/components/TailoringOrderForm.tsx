@@ -11,7 +11,7 @@ import { useUnsavedWork } from '../lib/unsavedWork';
 import { useTranslation } from 'react-i18next';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Loader2, Plus, Printer, ShoppingBag } from 'lucide-react';
+import { AlertCircle, Loader2, Plus, ShoppingBag } from 'lucide-react';
 import { FIT_GAP, ORDER_FIT_BAR, ORDER_FIT_CARD, OrderPageHeader, orderTabWithError, type OrderTab } from './orders/OrderPageHeader';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { supabase } from '../lib/supabase/client';
@@ -49,6 +49,8 @@ import { OrderCustomerCard } from './orders/form/OrderCustomerCard';
 import { lineMeasureState } from './orders/form/OrderLineMeasureButton';
 import { OrderPieceRow } from './orders/form/OrderPieceRow';
 import { OrderMoneyCard } from './orders/form/OrderMoneyCard';
+import OrderSavedSummary, { type SavedOrder } from './orders/form/OrderSavedSummary';
+import { depositAfterGate, useShiftGate } from './shift/useShiftGate';
 import { OrderExtraButtons, OrderImagesWindow, OrderNotesWindow, type OrderExtra } from './orders/form/OrderExtras';
 import { OrderWindow } from './orders/form/OrderWindow';
 import { OrderLineMeasurePage } from './orders/OrderLineMeasurePage';
@@ -195,7 +197,8 @@ function TailoringOrderFormBody({
   const [strategy, setStrategy] = useState<'centralized' | 'decentralized'>('centralized');
   const [isAddingTailor, setIsAddingTailor] = useState(false);
   const chooseTailor = (id: string) => setValue('assignedTailorId' as any, id, { shouldDirty: true });
-  const [savedOrder, setSavedOrder] = useState<{ order: Record<string, any>; queuedOffline: boolean; depositSkipped: boolean } | null>(null);
+  const [savedOrder, setSavedOrder] = useState<SavedOrder | null>(null);
+  const shiftGate = useShiftGate(tenantId); // the shift is opened where the money is taken (phase 2 of the POS task)
   // One id for this form session: a second click or a retry after a dropped
   // response saves the same order instead of a new one.
   const orderIdRef = useRef<string>(globalThis.crypto.randomUUID());
@@ -265,17 +268,17 @@ function TailoringOrderFormBody({
   const orderOffers = useCartOffers(tenantId, currentStaff?.branchId, orderOfferLines(watchItems, selectedCustomer as any));
   const totals = computeTailoringTotals(watchItems, canDiscount ? watch('discountAmount' as any) : 0, tax, orderOffers.offers.lineDiscounts);
   const activeMeasurements = selectedCustomer?.measurements;
-  // The piece whose page is open: a piece of this order (not a service), its customer read.
-  const measuredItem = measureLine !== null && !watchItems[measureLine]?.serviceId ? watchItems[measureLine] : undefined;
-  const measuring = !behind && !savedOrder && !!selectedCustomer && !!measuredItem;
-  const offersLinePage = isLegacyVertical || hasBodyMeasurements;
-  const pieceName = (index: number) => `${watchItems[index]?.garmentType || t('orders.line_page.piece')} ${index + 1}`;
   // Phase 2 item 3: the chosen customer's preferences fill the lines.
   const stylePrefill = useCustomerStylePrefill({
     customer: selectedCustomer as any,
     lineCount: watchItems.length,
     setLineValue: (index, key, value) => setValue(`items.${index}.${key}` as any, value, { shouldDirty: true }),
   });
+  // The piece whose page is open: a piece of this order (not a service), its customer read and their preferences in its line.
+  const measuredItem = measureLine !== null && !watchItems[measureLine]?.serviceId ? watchItems[measureLine] : undefined;
+  const measuring = !behind && !savedOrder && !!selectedCustomer && stylePrefill.settled && !!measuredItem;
+  const offersLinePage = isLegacyVertical || hasBodyMeasurements;
+  const pieceName = (index: number) => `${watchItems[index]?.garmentType || t('orders.line_page.piece')} ${index + 1}`;
 
   // ---- data ----
   useEffect(() => {
@@ -497,6 +500,9 @@ function TailoringOrderFormBody({
     });
 
     try {
+      // Money with no open shift: the shift window first, not an order saved without its deposit.
+      const deposit = await depositAfterGate(shiftGate, Number(data.paidAmount || 0), t('shift_gate.save_without_deposit'));
+      if (deposit === null) return;
       const result = await createTailoringOrder({
         orderId: orderIdRef.current,
         tenantId,
@@ -509,7 +515,7 @@ function TailoringOrderFormBody({
         items,
         totals: computeTailoringTotals(items, canDiscount ? data.discountAmount : 0, tax, orderOffers.offers.lineDiscounts),
         excludedOffers: orderOffers.excluded,
-        paidAmount: Number(data.paidAmount || 0),
+        paidAmount: deposit,
         discountAmount: canDiscount ? Number(data.discountAmount || 0) : 0,
         paymentMethod: data.paymentMethod || 'cash',
         deliveryDate: data.deliveryDate,
@@ -645,62 +651,14 @@ function TailoringOrderFormBody({
   // are windows (OrderWindow): nothing the old page had is gone.
   return (
     <>
-      <section aria-label={t('orders.create_new_order')} data-tailoring-order-form hidden={measuring} dir={isRtl ? 'rtl' : 'ltr'}
+      <section aria-label={savedOrder ? t('orders.receipt_saved') : t('orders.create_new_order')} data-tailoring-order-form={savedOrder ? undefined : ''} data-order-saved={savedOrder ? '' : undefined} hidden={measuring} dir={isRtl ? 'rtl' : 'ltr'}
         className={cn('flex min-h-0 w-full flex-1 flex-col text-start', FIT_GAP)}>
         <OrderPageHeader saved={!!savedOrder} backLabel={backLabel ?? t('orders.back_to_orders')} onBack={onClose}>
           {!savedOrder && !wide && extras('icons')}
         </OrderPageHeader>
 
         {savedOrder ? (
-          <div className="flex min-h-0 flex-1 flex-col items-center gap-3 pb-4" data-order-saved>
-            <div id="tailoring-order-receipt" className="min-h-0 w-full max-w-md overflow-y-auto bg-surface border border-border rounded-2xl p-5 space-y-4 text-content" dir={isRtl ? 'rtl' : 'ltr'}>
-              <div className="text-center space-y-1">
-                <h4 className="text-lg font-black">{tv('orders.receipt_title')}</h4>
-                {savedOrder.order.order_number && (
-                  <p className="text-sm font-bold text-content-muted" dir="ltr">{savedOrder.order.order_number}</p>
-                )}
-                {savedOrder.queuedOffline && (
-                  <p className="text-sm font-bold text-warning">{t('orders.order_queued_offline_title', 'سُجِّل الطلب محلياً')}</p>
-                )}
-              </div>
-              <dl className="text-sm space-y-1.5">
-                <div className="flex justify-between gap-3"><dt className="text-content-muted font-bold">{t('common.customer')}</dt><dd className="font-black">{savedOrder.order.customer_name}</dd></div>
-                <div className="flex justify-between gap-3"><dt className="text-content-muted font-bold">{t('orders.expected_delivery_date')}</dt><dd className="font-black" dir="ltr">{String(savedOrder.order.delivery_date || '').slice(0, 10)}</dd></div>
-              </dl>
-              <ul className="border-y border-border py-3 space-y-2 text-sm">
-                {(savedOrder.order.items as any[] || getValues('items' as any) || []).map((item: any, idx: number) => (
-                  <li key={idx} className="flex justify-between gap-3">
-                    <span className="font-bold">{item.garmentType} × {item.quantity}</span>
-                    <span className="font-black"><PriceDisplay amount={Number(item.price) * Number(item.quantity)} /></span>
-                  </li>
-                ))}
-              </ul>
-              <dl className="text-sm space-y-1.5">
-                {Number(savedOrder.order.discount_amount) > 0 && (
-                  <div className="flex justify-between gap-3"><dt className="text-content-muted font-bold">{t('orders.discount_label')}</dt><dd className="font-black"><PriceDisplay amount={Number(savedOrder.order.discount_amount)} /></dd></div>
-                )}
-                {Number(savedOrder.order.tax_amount) > 0 && (
-                  <div className="flex justify-between gap-3"><dt className="text-content-muted font-bold">{t('orders.vat_label')}</dt><dd className="font-black"><PriceDisplay amount={Number(savedOrder.order.tax_amount)} /></dd></div>
-                )}
-                <div className="flex justify-between gap-3 text-base"><dt className="font-black">{t('orders.grand_total')}</dt><dd className="font-black"><PriceDisplay amount={Number(savedOrder.order.total_amount)} /></dd></div>
-                <div className="flex justify-between gap-3"><dt className="text-content-muted font-bold">{t('orders.amount_paid')}</dt><dd className="font-black"><PriceDisplay amount={Number(savedOrder.order.paid_amount)} /></dd></div>
-                <div className="flex justify-between gap-3"><dt className="text-content-muted font-bold">{t('orders.remaining_label')}</dt><dd className="font-black"><PriceDisplay amount={Number(savedOrder.order.total_amount) - Number(savedOrder.order.paid_amount)} /></dd></div>
-              </dl>
-            </div>
-            {savedOrder.depositSkipped && (
-              <p role="alert" className="w-full max-w-md shrink-0 text-sm font-bold text-warning bg-[var(--seen-warning-bg)] border border-warning/20 rounded-xl p-3">
-                {t('orders.deposit_needs_shift_desc')}
-              </p>
-            )}
-            <div className="flex w-full max-w-md shrink-0 flex-wrap gap-3">
-              <button type="button" onClick={printReceipt} className="flex-1 min-w-[140px] bg-brand text-white py-3 rounded-xl font-bold hover:bg-brand/90 transition-colors flex items-center justify-center gap-2">
-                <Printer size={18} /> {t('orders.receipt_print')}
-              </button>
-              <button type="button" onClick={onClose} className="flex-1 min-w-[140px] border border-border py-3 rounded-xl font-bold text-content hover:bg-surface-muted transition-colors">
-                {t('common.close')}
-              </button>
-            </div>
-          </div>
+          <OrderSavedSummary saved={savedOrder} title={tv('orders.receipt_title')} fallbackItems={getValues('items' as any) || []} isRtl={isRtl} onPrint={printReceipt} onDone={onClose} />
         ) : (
         <form onSubmit={handleSubmit(onSubmit, onInvalidSubmit)} className={cn('flex min-h-0 flex-1 flex-col', FIT_GAP)}>
           {topSlot}
@@ -856,6 +814,7 @@ function TailoringOrderFormBody({
                 paymentMethod={watch('paymentMethod' as any)}
                 onPaymentMethod={(id) => setValue('paymentMethod' as any, id)}
                 paidAmount={paidAmount}
+                shiftNotice={shiftGate.notice(paidAmount, 'onBrand')}
                 tight={!roomy}
                 dense={dense}
               />
@@ -905,10 +864,11 @@ function TailoringOrderFormBody({
           <OrderWindow open={extra === 'occasion'} onClose={() => setExtra(null)} title={t('orders.fit.occasion')} name="occasion">{occasion(false)}</OrderWindow>
         </>
       )}
+      {shiftGate.window}
       <OrderTailorWindow open={isAddingTailor} onClose={() => setIsAddingTailor(false)} tailors={tailors} onReload={reloadTailors} onChoose={chooseTailor} tenantId={tenantId} currentStaffEmail={currentStaff?.email} />
       {measuring && selectedCustomer && measuredItem && measureLine !== null && (
         <OrderLineMeasurePage
-          title={t('orders.line_page.title', { piece: pieceName(measureLine) })}
+          title={t('orders.line_page.title', { piece: pieceName(measureLine) })} piece={pieceName(measureLine)}
           customer={{ id: selectedCustomer.id, name: selectedCustomer.name, measurements: selectedCustomer.measurements }}
           line={measuredItem}
           set={capabilities.body_measurements}

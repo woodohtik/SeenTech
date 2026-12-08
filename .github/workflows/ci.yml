@@ -122,7 +122,9 @@ jobs:
     # 38.5 of 40 in run 47739596023; the pick page, the short customer window
     # and the piece page (seen-order-flow-customer-first-task.md) went over in
     # run 47796415315, cancelled in the layout guard's sixth width.
-    timeout-minutes: 50
+    # 49.9 of 50 in run 47958613901 (golden path 25, the legal pages); its phase 2
+    # tests (seen-legal-final-decisions-2026-12-07.md) would go over.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 

@@ -9,6 +9,7 @@
  * The digits 1 to 5 open a tool here only, and only while no box is being
  * typed in (question 6): the till's barcode reader types digits.
  */
+import ShiftIndicator from '../shift/ShiftIndicator';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -56,6 +57,8 @@ function useReadyCount(tenantId: string, enabled: boolean) {
 
 // Wide: a window of 900px or more whose content has room for three columns (beside an open assistant it may not).
 // Under it, the phone's and the iPad's arrangement: two columns, «طلب جديد» a row across them.
+// No cell is left empty (seen-home-order-login-polish-task.md, phase 1): wide, «طلب جديد» is a column of its own,
+// as tall as all the rows, the others in two columns beside it; an odd last one takes the two columns, wide and narrow.
 const TILE = 'group relative flex min-h-0 min-w-0 flex-col justify-between gap-2 overflow-hidden rounded-3xl! border-[1.5px] p-3 min-[900px]:main-640:p-5 [@media(max-height:680px)]:min-[900px]:main-640:p-3.5 text-start transition duration-150 motion-reduce:transition-none motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.98] hover:shadow-lg';
 const KEY = 'absolute top-3 end-3 hidden min-[900px]:main-640:grid min-w-7 h-7 place-items-center rounded-lg border px-1 text-sm font-semibold';
 // The number a tile carries: in its corner on a phone (the digit's place on a computer), under its line on a computer; a short phone has no room for it.
@@ -115,13 +118,21 @@ export default function QuickStart({ tenantId }: { tenantId: string }) {
   const Forward = dir === 'rtl' ? ChevronLeft : ChevronRight;
   const lead = tools[0]?.key === 'new_order';
   const rest = tools.length - (lead ? 1 : 0);
+  // Without «طلب جديد»: three columns when they fill every row, else two.
+  const columns = lead || rest % 3 !== 0 ? 2 : 3;
+  const rows = Math.max(1, Math.ceil(rest / columns));
+  const odd = rest % 2 === 1;
 
   return (
     <section aria-labelledby="quick-start-title" data-testid="quick-start" dir={dir} className="mx-auto flex min-h-0 w-full max-w-[1080px] flex-1 flex-col gap-3 min-[900px]:main-640:gap-4">
       <div className="flex min-w-0 flex-col justify-between gap-2.5 min-[900px]:main-640:flex-row min-[900px]:main-640:items-end min-[900px]:main-640:gap-4">
         <div className="min-w-0">
           <h2 id="quick-start-title" className="break-words text-2xl font-black leading-tight text-content min-[900px]:main-640:text-3xl">{name ? t('start.greeting', { greeting, name }) : greeting}</h2>
-          <p className="text-sm text-content-muted [@media(max-height:700px)_and_(max-width:899px)]:hidden">{[shop, date].filter(Boolean).join(' · ')}</p>
+          {/* The shift beside the date (phase 2 of the POS task): its press area is 44px, its line stays the date's height. */}
+          <div className="flex flex-wrap items-center gap-x-3 [@media(max-height:700px)_and_(max-width:899px)]:hidden">
+            <p className="text-sm text-content-muted">{[shop, date].filter(Boolean).join(' · ')}</p>
+            <ShiftIndicator tenantId={tenantId} className="-my-3 border-0 bg-transparent px-0" />
+          </div>
         </div>
         <form
           role="search"
@@ -146,9 +157,11 @@ export default function QuickStart({ tenantId }: { tenantId: string }) {
       <nav
         aria-label={t('start.title')}
         // The tiles share the height there is, up to a tile's sensible height: two tools on a tall screen are not two towers.
-        style={{ '--narrow': `${Math.ceil(rest / 2) * 15 + (lead ? 5 : 0)}rem`, '--wide': `${(lead ? Math.max(2, Math.ceil(rest / 2)) : Math.ceil(rest / 3)) * 23}rem` } as React.CSSProperties}
+        data-quick-grid={lead ? 'lead' : columns}
+        style={{ '--narrow': `${Math.ceil(rest / 2) * 15 + (lead ? 5 : 0)}rem`, '--wide': `${rows * 23}rem`, '--rows': rows } as React.CSSProperties}
         className={cn(
-          'grid max-h-(--narrow) min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-2.5 min-[900px]:main-640:max-h-(--wide) min-[900px]:main-640:grid-cols-3 min-[900px]:main-640:grid-rows-none min-[900px]:main-640:gap-3.5',
+          'grid max-h-(--narrow) min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-2.5 min-[900px]:main-640:max-h-(--wide) min-[900px]:main-640:grid-rows-[repeat(var(--rows),minmax(0,1fr))] min-[900px]:main-640:gap-3.5',
+          lead ? 'min-[900px]:main-640:grid-cols-[minmax(0,1.15fr)_repeat(2,minmax(0,1fr))]' : columns === 3 ? 'min-[900px]:main-640:grid-cols-3' : 'min-[900px]:main-640:grid-cols-2',
           // «طلب جديد» across the two columns is as tall as its line; the tiles under it share the rest.
           lead && 'grid-rows-[auto]',
         )}
@@ -181,14 +194,17 @@ export default function QuickStart({ tenantId }: { tenantId: string }) {
           const className = cn(
             TILE,
             main
-              ? 'col-span-2 flex-row items-center justify-start gap-3.5 border-transparent bg-brand bg-linear-160 from-brand to-[color-mix(in_oklab,var(--brand)_78%,black)] text-white min-[900px]:main-640:col-span-1 min-[900px]:main-640:row-span-2 min-[900px]:main-640:flex-col min-[900px]:main-640:items-stretch min-[900px]:main-640:justify-between'
+              ? 'col-span-2 flex-row items-center justify-start gap-3.5 border-transparent bg-brand bg-linear-160 from-brand to-[color-mix(in_oklab,var(--brand)_78%,black)] text-white min-[900px]:main-640:col-span-1 min-[900px]:main-640:col-start-1 min-[900px]:main-640:[grid-row:1/-1] min-[900px]:main-640:flex-col min-[900px]:main-640:items-stretch min-[900px]:main-640:justify-between'
               // Its own size is the grid's, so it can ask how tall it is: under a banner on a short phone the line goes, the name stays whole.
               : 'border-border bg-surface text-content hover:border-brand/40 [container-type:size]',
+            // The last of an odd number has no neighbour: it takes its row (in three full columns it has two).
+            !main && odd && i === tools.length - 1 && (columns === 3 ? 'col-span-2 min-[900px]:main-640:col-span-1' : 'col-span-2'),
           );
+          const wide = !main && odd && i === tools.length - 1;
           const shortcut = i < 5 ? String(i + 1) : undefined;
           return tool.to
-            ? <Link key={tool.key} to={tool.to} data-tool={tool.key} aria-keyshortcuts={shortcut} className={className}>{body}</Link>
-            : <button key={tool.key} type="button" data-tool={tool.key} aria-keyshortcuts={shortcut} onClick={() => press(tool)} className={className}>{body}</button>;
+            ? <Link key={tool.key} to={tool.to} data-tool={tool.key} data-tile-wide={wide ? '' : undefined} aria-keyshortcuts={shortcut} className={className}>{body}</Link>
+            : <button key={tool.key} type="button" data-tool={tool.key} data-tile-wide={wide ? '' : undefined} aria-keyshortcuts={shortcut} onClick={() => press(tool)} className={className}>{body}</button>;
         })}
       </nav>
 

@@ -76,7 +76,13 @@ function renderCtaPanel(): string {
 </div></section>`;
 }
 
-function renderHead(title: string, description: string, canonical: string): string {
+/** The blog's share image, built beside the articles' (scripts/build-blog.ts), and the title drawn on it. */
+export const BLOG_SHARE_IMAGE = '/blog/share.png';
+export const BLOG_INDEX_TITLE = 'مدونة سين | دليل صاحب محل التفصيل';
+
+/** `shareImage` (the blog's first page): og:image and the large card, so its link is sent with a picture. */
+function renderHead(title: string, description: string, canonical: string, shareImage?: string): string {
+  const image = shareImage ? `${SITE_ORIGIN}${shareImage}` : '';
   return `<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -87,10 +93,13 @@ ${ICON_LINKS}
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
-<meta property="og:locale" content="ar_SA">
-<meta name="twitter:card" content="summary">
+<meta property="og:locale" content="ar_SA">${image ? `
+<meta property="og:url" content="${canonical}">
+<meta property="og:image" content="${image}">` : ''}
+<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
 <meta name="twitter:title" content="${escapeHtml(title)}">
-<meta name="twitter:description" content="${escapeHtml(description)}">
+<meta name="twitter:description" content="${escapeHtml(description)}">${image ? `
+<meta name="twitter:image" content="${image}">` : ''}
 ${renderRobotsMetaTag()}
 ${FONTS_PRECONNECT}
 <style>${STYLE_BLOCK}</style>
@@ -158,7 +167,7 @@ ${interviewBand}
 </section>`;
 
   return renderPageShell(
-    renderHead('مدونة سين | دليل صاحب محل التفصيل', 'مقالات عملية لصاحب محل التفصيل: الطلبات والمقاسات والموسم واختيار البرنامج، مبنية على مقابلات مع محلات في الرياض.', `${SITE_ORIGIN}/blog/`),
+    renderHead(BLOG_INDEX_TITLE, 'مقالات عملية لصاحب محل التفصيل: الطلبات والمقاسات والموسم واختيار البرنامج، مبنية على مقابلات مع محلات في الرياض.', `${SITE_ORIGIN}/blog/`, BLOG_SHARE_IMAGE),
     mainContent,
     'index'
   );

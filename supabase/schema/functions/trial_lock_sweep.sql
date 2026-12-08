@@ -6,7 +6,7 @@ CREATE OR REPLACE FUNCTION public.trial_lock_sweep()
  RETURNS void
  LANGUAGE sql
 AS $function$
-  UPDATE tenants SET subscription_status='locked', locked_at=now(), purge_at=now() + interval '30 days'
+  UPDATE tenants SET subscription_status='locked', locked_at=now(), purge_at=now() + interval '90 days'
   WHERE (subscription_status = 'trial' AND trial_ends_at IS NOT NULL AND trial_ends_at < now())
      OR (subscription_status = 'active' AND subscription_end_date IS NOT NULL AND subscription_end_date + interval '3 days' < now());
 $function$;

@@ -66,13 +66,13 @@ const MeasurementsRoute = () => {
 // AppContent لإعفاء هذه المسارات من شاشات اعتراض جلسة الموظف (تعارض جهاز،
 // قفل انتهاء الاشتراك، إعداد/دخول PIN) التي تُفحص قبل الوصول لـ<Routes>
 // إطلاقاً بلا أي شرط على المسار نفسه.
-const PUBLIC_ROUTE_PREFIXES = ['/track/', '/p/inv/', '/measurements/', '/partner/', '/privacy', '/terms', '/q/', '/d/'];
+const PUBLIC_ROUTE_PREFIXES = ['/track/', '/p/inv/', '/measurements/', '/partner/', '/privacy', '/terms', '/refund', '/cookies', '/q/', '/d/'];
 
 // The home page for a visitor: its content is already in index.html (landing/landingGate.ts).
 const LandingRedirect = () => <React.Suspense fallback={null}><LandingPage /></React.Suspense>;
 import { useAppShown } from './landing/landingGate';
 import { logError } from './lib/logger';
-import Login from './components/Login';
+import Login from './components/auth/LoginPage';
 import { PermissionGuard } from './components/PermissionGuard';
 
 // Helper for implementing React.lazy pre-fetching capability
@@ -679,6 +679,8 @@ function AppContent() {
           <Route path="/measurements/:token" element={<MeasurementsRoute />} />
           <Route path="/privacy" element={<React.Suspense fallback={<PageSkeleton />}><LegalPage kind="privacy" /></React.Suspense>} />
           <Route path="/terms" element={<React.Suspense fallback={<PageSkeleton />}><LegalPage kind="terms" /></React.Suspense>} />
+          <Route path="/refund" element={<React.Suspense fallback={<PageSkeleton />}><LegalPage kind="refund" /></React.Suspense>} />
+          <Route path="/cookies" element={<React.Suspense fallback={<PageSkeleton />}><LegalPage kind="cookies" /></React.Suspense>} />
           {/* /blog and /blog/:slug are now real static files (scripts/build-blog.ts),
               served directly by Vercel -- see vercel.json's rewrite exclusion.
               No React route needed or reachable for them. */}
@@ -896,7 +898,7 @@ function AppContent() {
                               )} />
                               <Route path="/sales" element={
                                 <RouteBoundary>
-                                  <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} permission="sales.view" userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
+                                  <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'accountant']} permission={['sales.view', 'invoices.view', 'shifts.manage']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
                                     <Sales tenantId={effectiveTenantId!} />
                                   </ProtectedRoute>
                                 </RouteBoundary>
@@ -1017,7 +1019,7 @@ function AppContent() {
                           )} />
                           <Route path="/sales" element={
                             <RouteBoundary>
-                              <ProtectedRoute permission="sales.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
+                              <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager', 'cashier', 'accountant']} permission={['sales.view', 'invoices.view', 'shifts.manage']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
                                 <Sales tenantId={effectiveTenantId!} />
                               </ProtectedRoute>
                             </RouteBoundary>

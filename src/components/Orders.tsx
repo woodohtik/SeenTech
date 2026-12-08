@@ -33,6 +33,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useRealtimeSync } from '../hooks/useRealtimeSync';
 import { decodeOrderRow, encodeOrderRow } from '../utils/orderHistoryHelper';
 import { getOpenShiftId } from '../utils/shiftHelper';
+import { useShiftGate } from './shift/useShiftGate'; import ShiftIndicator from './shift/ShiftIndicator';
 import { useRouter, useRefreshCounter } from '../hooks/useRouter';
 import { Plus, ShoppingBag, CheckCircle2, Clock, Printer, ClipboardList, QrCode, Share2, MessageSquare, CreditCard, User, X, History, Scissors, CheckSquare, Package, Truck, MoreHorizontal, Info, Filter, ChevronLeft, Shield, FileSpreadsheet, FileText, Phone } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -90,7 +91,7 @@ import OrderSummaryFallback from './orders/OrderSummaryFallback';
 import InvoiceViewModal from './orders/InvoiceViewModal';
 import OrderLineTailoring from './orders/OrderLineTailoring';
 import OrderMeasurementsSection from './orders/OrderMeasurementsSection';
-import { applyPayment } from './orders/orderPaymentPatch';
+import { applyPayment, applyPaymentResult } from './orders/orderPaymentPatch'; import { SHIFT_CASH_CHANGED_EVENT } from '../services/tailoringOrderService';
 import { historyUpdaterRole } from './orders/historyUpdaterRole';
 import { historyNoteText } from './orders/historyNoteText';
 import { orderBadgeDue } from '../utils/orderDues';
@@ -116,6 +117,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   const router = useRouter();
   const refreshCounter = useRefreshCounter(); const listLoadedOnce = useRef(false);
   const { error: toastError, success: toastSuccess, warning: toastWarning, handleError } = useToast();
+  const shiftGate = useShiftGate(tenantId); // «افتح الوردية» at the pay point (phase 2 of the POS task)
   const { confirm } = useConfirm();
   const measurementUnit = useMeasurementUnit(tenantId);
   const queryClient = useQueryClient();
@@ -1295,18 +1297,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       }
     };
 
-    const statusOrder: string[] = [
-      'measurements_taken',
-      'cutting',
-      'sewing',
-      'ready',
-      'delivered'
-    ];
-
-    const currentStatusIndex = statusOrder.indexOf(order.status);
-
     const handleQuickPayment = async () => {
       if (payAmount <= 0) return;
+      if ((await shiftGate.ensure()) !== 'open') return; // no shift: its window first, not a refusal
       setIsProcessing(true);
       try {
         // seen-cto-code-review-2026-11-13.md C9: this used to update
@@ -1345,6 +1338,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         setOrders(prev => prev.map(paid));
         setUnpaidOrders(prev => (newRemainingAmount <= 0 ? prev.filter(o => o.id !== order.id) : prev.map(paid)));
         setSelectedOrder(prev => applyPayment(prev, order.id, newPaidAmount, newRemainingAmount)); // round 4 M6: the open panel too
+        window.dispatchEvent(new Event(SHIFT_CASH_CHANGED_EVENT)); // the shift's balance at the head of the screen
 
         // Track Payment Completed
         analytics.track(AnalyticsEvent.PAYMENT_COMPLETED, {
@@ -1847,7 +1841,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     </div>
   );
 
-  const PaymentModal = ({ order, onComplete }: { order: Order, onComplete: () => void }) => {
+  const PaymentModal = ({ order }: { order: Order }) => {
     const [amount, setAmount] = useState(order.remainingAmount || 0);
     const [method, setMethod] = useState<PaymentMethod>('cash');
     const [isProcessing, setIsProcessing] = useState(false);
@@ -1861,6 +1855,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         toastError(t('orders.payment_exceeds_remaining', 'المبلغ أكبر من المتبقي على الطلب'));
         return;
       }
+      if ((await shiftGate.ensure()) !== 'open') return; // no shift: its window first, not a refusal
 
       setIsProcessing(true);
       try {
@@ -1901,8 +1896,12 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         }
 
         setIsPaymentModalOpen(false);
+        // The lists and the open details window take the server's numbers, and the stage when this payment finished the order.
+        const paid = <T extends Order | null>(o: T) => applyPaymentResult(o, order.id, result, pendingStatusUpdate?.status ?? null) as T;
+        setOrders(prev => prev.map(paid)); setUnpaidOrders(prev => (Number(result.remaining_amount) <= 0 ? prev.filter(o => o.id !== order.id) : prev.map(paid)));
+        setSelectedOrder(paid);
+        window.dispatchEvent(new Event(SHIFT_CASH_CHANGED_EVENT)); // the shift's balance at the head of the screen
         setPendingStatusUpdate(null);
-        onComplete();
       } catch (error) {
         // P1.3: the server's own reason when it refuses on purpose (no open
         // shift, a cancelled order, more than what is left).
@@ -2083,6 +2082,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             <FileSpreadsheet size={18} className="text-success" />
             <span className="hidden main-640:inline">{t('orders.export_excel')}</span>
           </button>
+          <ShiftIndicator tenantId={tenantId} />
           <OrdersTabs active={activeTab} onSelect={(tab) => { setActiveTab(tab); setDueToday(false); }} />
           {canCreate && (
           <button
@@ -2206,12 +2206,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       )}
       {cancelModal}
       {isPaymentModalOpen && selectedOrder && (
-        <PaymentModal 
-          order={selectedOrder} 
-          onComplete={() => {
-            // Refresh orders if needed or just let onSnapshot handle it
-          }} 
-        />
+        <PaymentModal order={selectedOrder} />
       )}
 
       {/* Customer Unpaid Balance Details Modal */}
@@ -2230,6 +2225,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           document.body
         )}
       </AnimatePresence>
+      {shiftGate.window}
     </div>
   );
 }

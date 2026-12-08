@@ -76,7 +76,7 @@ describe('NewOrderPage', () => {
     expect(newOrderPath('pos')).toBe('/orders/new?from=pos');
     expect(newOrderPath('customers', 'c 1')).toBe('/orders/new?from=customers&customerId=c+1');
   });
-  it('passes the customer and «كرر الطلب»\'s lines to the one form; the till gets its receipt', () => {
+  it('passes the customer and «كرر الطلب»\'s lines to the one form, with its receipt', () => {
     at([{ pathname: '/orders/new', search: '?from=pos&customerId=c1', state: { lines: [{ garmentType: 'ثوب' }] } }]);
     const p = formProps.mock.calls[0][0];
     expect([p.tenantId, p.initialCustomerId, p.initialLines, p.showReceipt]).toEqual(['t1', 'c1', [{ garmentType: 'ثوب' }], true]);
@@ -252,5 +252,40 @@ describe('the orders list after a save (takeCreatedOrder)', () => {
   });
   it('saved offline, so not on the server yet: put first', () => {
     expect(takeCreatedOrder(handoff(true))).toBe(true);
+  });
+});
+
+// seen-remove-pos-mens-tailoring-task.md, phase 3: the receipt after any order.
+describe('the summary with «طباعة الإيصال» after any order', () => {
+  for (const from of ['orders', 'customers', 'home', 'start', 'pos']) {
+    it(`an order started from «${from}» gets it`, () => {
+      at([`/orders/new?from=${from}&customerId=c1`]);
+      expect(lastProps().showReceipt).toBe(true);
+    });
+  }
+
+  it('«تم» goes where a saved order went before: the orders list, with the order it made', () => {
+    at(['/orders', '/orders/new?from=orders']);
+    press('pick-c7');
+    press('save-receipt');
+    press('close');
+    expect(where()).toBe('/orders|{"createdOrder":{"order":{"id":"o9"},"queuedOffline":false}}');
+  });
+
+  it('and to «الوصول السريع» for an order started there', () => {
+    at(['/start', '/orders/new?from=start&customerId=c1']);
+    press('save-receipt');
+    press('close');
+    expect(where()).toBe('/start|null');
+  });
+
+  it('the saved order\'s way back is named by where it really goes', () => {
+    at(['/customers', '/orders/new?from=customers&customerId=c1']);
+    const before = lastProps().backLabel;
+    press('save-receipt');
+    expect(before).not.toBe('orders.back_to_orders');
+    expect(lastProps().backLabel).toBe('orders.back_to_orders'); // a saved order leaves to the orders list
+    press('close');
+    expect(where()!.startsWith('/orders|')).toBe(true);
   });
 });

@@ -43,6 +43,21 @@ const SPACED_DIGITS: Record<string, number> = {
   'src/components/PrinterSettings.tsx': 1, // the printer's pairing code
 };
 
+/**
+ * Text at 12px kept on purpose, a count for each file: seen-piece-measure-fit-screen-task.md asks for it by
+ * name, so a piece's measurements and preferences fit a screen with no scroll. The value itself is never small.
+ */
+const SMALL_ON_PURPOSE: Record<string, number> = {
+  'src/components/measurements/compact/CompactFigure.tsx': 2, // a measurement's 96x48 box on the drawing: its number and name (phase 2: «الرقم والاسم بخط 12»)
+  'src/components/measurements/compact/PrefCards.tsx': 1, // a preference's card: its group's name over the choice (phase 3: «اسم المجموعة بخط صغير»)
+};
+
+/**
+ * A content screen's part that no screen shows today, kept by a decision (src/deadFiles.test.ts, KEPT_ON_PURPOSE):
+ * it was written for the content area and goes back inside one, so its content-width variants are right.
+ */
+const KEPT_OFF_SCREEN = ['src/components/home/OwnerAttention.tsx'];
+
 describe('responsive guard', () => {
   it('content screens use the content-width variants, not the window ones', () => {
     const found: string[] = [];
@@ -57,7 +72,7 @@ describe('responsive guard', () => {
   it('outside the content area, nothing uses the content-width variants (there is no data-main there)', () => {
     const content = new Set(contentFiles() as string[]);
     const found = sourceFiles()
-      .filter((f) => !content.has(f) && !(SHELL as string[]).includes(f))
+      .filter((f) => !content.has(f) && !(SHELL as string[]).includes(f) && !KEPT_OFF_SCREEN.includes(f))
       .filter((f) => /(^|["'`\s:])main-(480|640|720|900|1024|1280):/.test(read(f)));
     expect(found, 'pages with no layout would stay in their phone layout').toEqual([]);
   });
@@ -69,12 +84,15 @@ describe('responsive guard', () => {
 
   it('no text under 14px on screen (print documents set their own sizes)', () => {
     const found: string[] = [];
+    const kept: Record<string, number> = {};
     for (const file of sourceFiles().filter((f) => !isPrint(f))) {
       read(file).split('\n').forEach((line, i) => {
-        if (/(?<![\w-])(?:[a-z0-9-]+:)*text-(?:\[(?:[0-9]|1[0-3])(?:\.\d+)?px\]|xs)(?![\w-])/.test(line)) found.push(`${file}:${i + 1}`);
+        if (!/(?<![\w-])(?:[a-z0-9-]+:)*text-(?:\[(?:[0-9]|1[0-3])(?:\.\d+)?px\]|xs)(?![\w-])/.test(line)) return;
+        if (file in SMALL_ON_PURPOSE) kept[file] = (kept[file] ?? 0) + 1; else found.push(`${file}:${i + 1}`);
       });
     }
     expect(found, 'the smallest readable size is text-sm (14px)').toEqual([]);
+    expect(kept, 'the listed exceptions, no more and no fewer').toEqual(SMALL_ON_PURPOSE);
   });
 
   it('no inline size under 14px either (chart labels, style objects)', () => {

@@ -86,7 +86,8 @@ export default function NewOrderPage({ tenantId }: { tenantId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [navigate, steps, rooted, location.key]);
 
-  // Saved (the till's receipt stays here): the way back is out, and says so.
+  // Saved: the summary with «طباعة الإيصال» stays here after any order, not only the till's
+  // (seen-remove-pos-mens-tailoring-task.md, phase 3); the way back is out, and says so.
   const [saved, setSaved] = useState(false);
   const onCreated = useCallback((order: Record<string, any>, meta: { queuedOffline: boolean }) => {
     created.current = { order, queuedOffline: meta.queuedOffline };
@@ -136,7 +137,8 @@ export default function NewOrderPage({ tenantId }: { tenantId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [picking, customerId]);
 
-  const backLabel = t(steps > 0 && !saved ? 'orders.back_to_pick' : orderBackLabelKey(from));
+  // A saved order leaves to the orders list, except the till's and «الوصول السريع»'s (see `leave`): the label says where.
+  const backLabel = t(steps > 0 && !saved ? 'orders.back_to_pick' : orderBackLabelKey(saved && from !== 'pos' && from !== 'start' ? 'orders' : from));
   return (
     // The window's height (phases 3 and 4 of the no-scroll task): the order and a piece's page fill it; the pick scrolls inside it.
     <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col">
@@ -149,7 +151,7 @@ export default function NewOrderPage({ tenantId }: { tenantId: string }) {
             tenantId={tenantId}
             initialCustomerId={customerId}
             initialLines={state.lines}
-            showReceipt={fromPos}
+            showReceipt
             onCreated={onCreated}
             behind={picking}
             onChangeCustomer={() => deeper(address({ customerId, pick: true }))}

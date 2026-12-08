@@ -4,13 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase/client';
 import { useStaff } from '../contexts/StaffContext';
-import {
-  TOUR_CHECKLIST,
-  buildTourSteps,
-  getStepSelectors,
-  isUsableAnchor,
-  type TourStepDef,
-} from '../config/tourSteps';
+import { buildTourSteps, getStepSelectors, isUsableAnchor, tourChecklist, type TourStepDef } from '../config/tourSteps';
+import { useVerticalConfig } from '../hooks/useVerticalConfig';
+import { isPosOn } from './sales/salesSections';
 import TourWelcomeModal from './tour/TourWelcomeModal';
 import TourFinishModal from './tour/TourFinishModal';
 
@@ -147,6 +143,7 @@ export default function OnboardingTour({
   const navigate = useNavigate();
   const location = useLocation();
   const { setCurrentStaff } = useStaff();
+  const posOn = isPosOn(useVerticalConfig().modules); // without the selling screen the tour skips it
 
   const isRtl = isRtlLang(i18n.language);
 
@@ -298,13 +295,8 @@ export default function OnboardingTour({
   );
 
   const buildSteps = useCallback((): TourStepDef[] => {
-    return buildTourSteps({
-      hasPermission: permissionCheck,
-      role,
-      isMobile: isMobileViewport(),
-      availableRoutes: navRoutes,
-    });
-  }, [permissionCheck, role, navRoutes]);
+    return buildTourSteps({ hasPermission: permissionCheck, role, isMobile: isMobileViewport(), availableRoutes: navRoutes, posOn });
+  }, [permissionCheck, role, navRoutes, posOn]);
 
   /** Number of highlighted (non-modal) steps, shown on the welcome screen. */
   const spotlightCount = useMemo(
@@ -739,8 +731,8 @@ export default function OnboardingTour({
   /* ---------------- render ---------------- */
 
   const checklist = useMemo(
-    () => TOUR_CHECKLIST.filter((item) => !item.permission || permissionCheck(item.permission)),
-    [permissionCheck]
+    () => tourChecklist(posOn).filter((item) => !item.permission || permissionCheck(item.permission)),
+    [permissionCheck, posOn]
   );
 
   if (phase === 'welcome') {

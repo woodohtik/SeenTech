@@ -4,13 +4,15 @@ import { ArrowRight, Eye, EyeOff, Handshake, Lock, Mail, Phone, User } from 'luc
 import { useTranslation } from 'react-i18next';
 
 import { supabase } from '../../lib/supabase/client';
-import { ensurePartnerReferralCode, registerReferralPartner } from '../../services/partnerReferralService';
+import { acceptPartnerLegalTerms, ensurePartnerReferralCode, registerReferralPartner } from '../../services/partnerReferralService';
 import { getAuthErrorMessage } from '../../utils/authErrorUtils';
 import { isAcceptablePassword } from '../../lib/passwordRules';
 import { IconInput } from '../ui/IconInput';
 import { Button } from '../ui/Button';
 import { PasswordStrengthMeter } from '../auth/PasswordStrengthMeter';
 import { AcceptLegalCheckbox } from '../auth/AcceptLegalCheckbox';
+import BusinessFooter from './BusinessFooter';
+import ConsentBanner from './ConsentBanner';
 
 type ViewMode = 'login' | 'register';
 
@@ -105,6 +107,8 @@ export default function PartnerLogin() {
         }
         throw regErr;
       }
+      // The box was ticked (checked above): the versions agreed to are recorded on the partner's row.
+      await acceptPartnerLegalTerms().catch((legalError) => console.error('Failed to record the partner terms agreement:', legalError));
       await ensurePartnerReferralCode(partnerId).catch(() => {});
 
       localStorage.removeItem('is_registering');
@@ -176,7 +180,7 @@ export default function PartnerLogin() {
                   wrapperClassName="h-11" endIcon={eye} />
                 <PasswordStrengthMeter password={password} />
               </div>
-              <AcceptLegalCheckbox checked={acceptedLegal} onChange={setAcceptedLegal} />
+              <AcceptLegalCheckbox checked={acceptedLegal} onChange={setAcceptedLegal} variant="partner" />
               <Button type="submit" loading={loading} className="h-14 w-full text-lg">
                 {loading ? t('referral_dashboard.sending') : t('partner_login.register_button')}
               </Button>
@@ -188,6 +192,8 @@ export default function PartnerLogin() {
           )}
         </div>
       </div>
+      <BusinessFooter compact newTab />
+      <ConsentBanner />
     </div>
   );
 }

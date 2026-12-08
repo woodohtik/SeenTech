@@ -89,10 +89,34 @@ describe('index.html with the home page written into it', () => {
     expect(text('#security .badge b')).toEqual(h.security.badges.map((b) => b.title));
     expect(text('#security .badge span')).toEqual(h.security.badges.map((b) => b.text));
     expect(text('#faq .sec-head p')).toEqual([h.leads.faq]);
-    expect(text('footer .copy')).toEqual(['© 2026 سين · شركة سين تكنولوجي، جدة، المملكة العربية السعودية']);
+    expect(text('footer .copy')).toEqual(['© 2026 سين']);
+    // Who is behind Seen: written from businessInfo.ts (seen-trust-compliance-task.md, phase 1).
+    expect(text('footer .biz-name')).toEqual(['شركة سين تكنولوجي']);
+    expect(text('footer .biz-links a')).toEqual(['سياسة الخصوصية', 'شروط الاستخدام', 'سياسة الاسترجاع', 'سياسة الكوكيز']);
+    expect(text('footer .biz-links button[data-cookie-settings]')).toEqual(['إعدادات الكوكيز']);
     expect(text('.nav-links a')).toEqual(['المشكلة', 'الحل', 'لمن سين', 'كيف نبدأ', 'السعر', 'أسئلة', 'المدونة']);
     // Every link inside the page lands on something.
     for (const a of landing.querySelectorAll('a[href^="#"]')) expect(landing.querySelector(a.getAttribute('href')!), a.getAttribute('href')!).not.toBeNull();
+  });
+
+  // seen-home-order-login-polish-task.md, phase 6: the business's details are on the landing page (and under the
+  // policies), no longer under the sign-in pages -- so the built page must carry them whole, from businessInfo.ts.
+  test('the footer carries the business block whole: the name, the unified number, the address, the email and WhatsApp, the support hours', () => {
+    expect(html).toContain('data-business-footer');
+    expect(html).toContain('7055324813');
+    const block = doc.querySelector('#seen-landing footer [data-business-footer]')!;
+    expect(block).not.toBeNull();
+    const lines = [...block.querySelectorAll('li')].map((li) => li.textContent!.replace(/\s+/g, ' ').trim());
+    expect([block.querySelector('.biz-name')!.textContent, ...lines]).toEqual([
+      'شركة سين تكنولوجي',
+      'الرقم الوطني الموحد: 7055324813',
+      'العنوان الوطني: 3261 جامعة الملك عبدالعزيز 104، حي جامعة الملك عبدالعزيز، جدة 22252-7578، المملكة العربية السعودية',
+      'البريد: info@seentech.io',
+      'واتساب الدعم: +966539997274',
+      'الدعم: عبر واتساب والبريد. نرد خلال يوم عمل واحد (الأحد إلى الخميس)',
+    ]);
+    expect(block.querySelector('a[href="mailto:info@seentech.io"]')).not.toBeNull();
+    expect(block.querySelector('a[href="https://wa.me/966539997274"]')).not.toBeNull();
   });
 
   test('the five kinds of work: one open with its page, two with their waiting lists, two with no link', () => {
@@ -185,7 +209,7 @@ describe('index.html with the home page written into it', () => {
     const inText = hrefs('#solution .card h3 a[data-page], #faq .a a[data-page]').map((h) => decodeURI(h!));
     for (const key of ['mens', 'zatca', 'riyadh', 'jeddah'] as const) expect(inText).toContain(SITE_PAGES[key].path);
     // A static page is a real page load: the app's router has no such route. The app's own screens go through it.
-    for (const a of landing.querySelectorAll('footer a[href^="/"]:not([href^="/privacy"]):not([href^="/terms"]):not([href^="/partner/"])')) expect(a.hasAttribute('data-page')).toBe(true);
+    for (const a of landing.querySelectorAll('footer a[href^="/"]:not([href^="/privacy"]):not([href^="/terms"]):not([href^="/refund"]):not([href^="/cookies"]):not([href^="/partner/"])')) expect(a.hasAttribute('data-page')).toBe(true);
     expect(landing.querySelector('footer a[href="/partner/login"]')!.hasAttribute('data-page')).toBe(false);
   });
 
@@ -220,8 +244,8 @@ describe('index.html with the home page written into it', () => {
     shown.querySelector('style')!.remove();
     expect(shown.textContent).not.toMatch(/\d\s*[%٪]|[%٪]\s*\d/);
     // The company is in Jeddah: the footer does not say Riyadh (a link to the Riyadh page is not an address).
-    expect(landing.querySelector('footer .copy')!.textContent).not.toContain('الرياض');
-    expect(landing.querySelector('footer .copy')!.textContent).toContain('جدة');
+    expect(landing.querySelector('footer .biz')!.textContent).not.toContain('الرياض');
+    expect(landing.querySelector('footer .biz')!.textContent).toContain('جدة 22252-7578');
     // No English version came back with the old design.
     expect(landing.querySelector('[lang="en"], .lang-en, .lang-ar, [data-lang], #langToggle')).toBeNull();
     expect(shown.textContent).not.toMatch(/English/i);
