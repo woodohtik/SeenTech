@@ -91,7 +91,7 @@ import OrderSummaryFallback from './orders/OrderSummaryFallback';
 import InvoiceViewModal from './orders/InvoiceViewModal';
 import OrderLineTailoring from './orders/OrderLineTailoring';
 import OrderMeasurementsSection from './orders/OrderMeasurementsSection';
-import { applyPayment } from './orders/orderPaymentPatch';
+import { applyPayment, applyPaymentResult } from './orders/orderPaymentPatch'; import { SHIFT_CASH_CHANGED_EVENT } from '../services/tailoringOrderService';
 import { historyUpdaterRole } from './orders/historyUpdaterRole';
 import { historyNoteText } from './orders/historyNoteText';
 import { orderBadgeDue } from '../utils/orderDues';
@@ -1338,6 +1338,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         setOrders(prev => prev.map(paid));
         setUnpaidOrders(prev => (newRemainingAmount <= 0 ? prev.filter(o => o.id !== order.id) : prev.map(paid)));
         setSelectedOrder(prev => applyPayment(prev, order.id, newPaidAmount, newRemainingAmount)); // round 4 M6: the open panel too
+        window.dispatchEvent(new Event(SHIFT_CASH_CHANGED_EVENT)); // the shift's balance at the head of the screen
 
         // Track Payment Completed
         analytics.track(AnalyticsEvent.PAYMENT_COMPLETED, {
@@ -1840,7 +1841,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     </div>
   );
 
-  const PaymentModal = ({ order, onComplete }: { order: Order, onComplete: () => void }) => {
+  const PaymentModal = ({ order }: { order: Order }) => {
     const [amount, setAmount] = useState(order.remainingAmount || 0);
     const [method, setMethod] = useState<PaymentMethod>('cash');
     const [isProcessing, setIsProcessing] = useState(false);
@@ -1895,8 +1896,12 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         }
 
         setIsPaymentModalOpen(false);
+        // The lists and the open details window take the server's numbers, and the stage when this payment finished the order.
+        const paid = <T extends Order | null>(o: T) => applyPaymentResult(o, order.id, result, pendingStatusUpdate?.status ?? null) as T;
+        setOrders(prev => prev.map(paid)); setUnpaidOrders(prev => (Number(result.remaining_amount) <= 0 ? prev.filter(o => o.id !== order.id) : prev.map(paid)));
+        setSelectedOrder(paid);
+        window.dispatchEvent(new Event(SHIFT_CASH_CHANGED_EVENT)); // the shift's balance at the head of the screen
         setPendingStatusUpdate(null);
-        onComplete();
       } catch (error) {
         // P1.3: the server's own reason when it refuses on purpose (no open
         // shift, a cancelled order, more than what is left).
@@ -2201,12 +2206,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       )}
       {cancelModal}
       {isPaymentModalOpen && selectedOrder && (
-        <PaymentModal 
-          order={selectedOrder} 
-          onComplete={() => {
-            // Refresh orders if needed or just let onSnapshot handle it
-          }} 
-        />
+        <PaymentModal order={selectedOrder} />
       )}
 
       {/* Customer Unpaid Balance Details Modal */}

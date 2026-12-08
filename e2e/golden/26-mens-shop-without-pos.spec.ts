@@ -152,6 +152,13 @@ test('the cashier hands the order over and takes the rest', async ({ page }) => 
   await pay.getByRole('button', { name: 'تأكيد الدفع والاستلام' }).click();
   await expect(pay).toBeHidden({ timeout: 20_000 });
 
+  // The screen follows without a reload (trial on staging, 2026-12-08: the
+  // details window kept «المتبقي 150، أخذ المقاسات» and the head «· 100.00»).
+  await expect(details.getByText('تم تسليم الطلب وإغلاقه بنجاح'), 'the open details window shows the order as handed over').toBeVisible({ timeout: 20_000 });
+  await expect(details.getByRole('button', { name: 'تسديد المتبقي' }), 'and no longer asks for the rest').toHaveCount(0);
+  await expect(page.locator('[data-shift-indicator="open"]'), 'the balance at the head of the orders has the rest too')
+    .toContainText(Number(order!.total_amount).toFixed(2), { timeout: 20_000 });
+
   await expect.poll(async () => (await theOrder())?.status, { timeout: 20_000, message: 'the order is delivered' }).toBe('delivered');
   const after = await theOrder();
   expect(Number(after!.remaining_amount), 'nothing is owed').toBeCloseTo(0, 2);
