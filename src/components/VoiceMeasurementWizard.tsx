@@ -6,7 +6,7 @@ import { Mic, X, Check } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Measurements } from '../types';
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
-import { parseArabicNumber } from '../utils/parseArabicNumber';
+import { firstParsedNumber } from '../utils/parseArabicNumber';
 import { ThobePart, getNextMeasurementStep, measurementWizardOrder } from '../utils/measurementWizardSteps';
 import { measurementLabelKey } from '../constants/measurementFields';
 import { MeasurementUnit, displayUnitToCm, cmToDisplayUnit, formatMeasurement, spokenMeasurement, unitLabelKey } from '../utils/measurementUnits';
@@ -34,7 +34,7 @@ export default function VoiceMeasurementWizard({ values, onChange, onClose, meas
   // The fields on screen, in list order (seen-measurements-basic-advanced-task.md, question 3).
   const order = measurementWizardOrder(includeAdvanced);
   const { t } = useTranslation();
-  const { isListening, transcript, error, start, stop } = useSpeechRecognition();
+  const { isListening, transcript, alternatives, error, start, stop } = useSpeechRecognition();
 
   const [stepIndex, setStepIndex] = useState(-1);
   const [lastResult, setLastResult] = useState<{ part: ThobePart; value: number } | null>(null);
@@ -42,6 +42,9 @@ export default function VoiceMeasurementWizard({ values, onChange, onClose, meas
   // error (same retry-this-field UI + message). 'not-allowed' and 'network'
   // get their own distinct messages.
   const [retryError, setRetryError] = useState<'unrecognized' | 'not-allowed' | 'network' | null>(null);
+  // What the recognizer wrote, when none of its readings was a number: shown under «ما فهمت» so the
+  // user sees what was heard. On the screen only -- never logged, never sent anywhere.
+  const [heard, setHeard] = useState<string | null>(null);
   const [manualEditPart, setManualEditPart] = useState<ThobePart | null>(null);
   const [manualValue, setManualValue] = useState('');
 
@@ -79,6 +82,7 @@ export default function VoiceMeasurementWizard({ values, onChange, onClose, meas
     }
     setLastResult(null);
     setRetryError(null);
+    setHeard(null);
     setManualEditPart(null);
 
     const nextPart = getNextMeasurementStep(stepIndex, order);
@@ -121,8 +125,11 @@ export default function VoiceMeasurementWizard({ values, onChange, onClose, meas
     const activePart = currentPartRef.current;
     if (!activePart) return;
 
-    const value = parseArabicNumber(transcript);
+    // Every reading the recognizer gave, the likeliest first: the first that is a number is taken.
+    const readings = alternatives.length > 0 ? alternatives : [transcript];
+    const value = firstParsedNumber(readings);
     if (value === null) {
+      setHeard(readings[0] || null);
       setRetryError('unrecognized');
       return;
     }
@@ -131,6 +138,7 @@ export default function VoiceMeasurementWizard({ values, onChange, onClose, meas
     onChange({ ...values, [activePart]: valueInCm });
     setLastResult({ part: activePart, value: cmToDisplayUnit(valueInCm, measurementUnit) });
     setRetryError(null);
+    setHeard(null);
 
     advanceTimeoutRef.current = setTimeout(() => {
       setStepIndex((i) => i + 1);
@@ -145,6 +153,7 @@ export default function VoiceMeasurementWizard({ values, onChange, onClose, meas
   // same retry-this-field UI pattern. 'other' is intentionally left
   // unhandled, matching the brief's scope.
   useEffect(() => {
+    if (error) setHeard(null); // nothing was heard: the line of the try before does not stay
     if (error === 'no-speech') {
       setRetryError('unrecognized');
     } else if (error === 'not-allowed') {
@@ -173,6 +182,7 @@ export default function VoiceMeasurementWizard({ values, onChange, onClose, meas
 
   const handleRetry = () => {
     setRetryError(null);
+    setHeard(null);
     start();
   };
 
@@ -321,6 +331,11 @@ export default function VoiceMeasurementWizard({ values, onChange, onClose, meas
               {retryError === 'unrecognized' &&
                 t('measurements.voice_wizard_no_understand', 'لم أسمع/أفهم شيئاً، حاول مرة أخرى')}
             </p>
+            {retryError === 'unrecognized' && heard && (
+              <p data-voice-heard="" className="text-sm font-medium text-content-muted">
+                <bdi>{t('measurements.voice_wizard_heard', { text: heard })}</bdi>
+              </p>
+            )}
             <button
               type="button"
               onClick={handleRetry}

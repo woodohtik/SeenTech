@@ -1,28 +1,47 @@
 /**
  * Parses a spoken or typed Arabic number into a JavaScript number.
  *
- * Covers digits (ASCII and Arabic-Indic) and spoken Arabic number words in
- * the 0-300 range (the realistic measurement range). Returns `null` for
- * anything it cannot parse exactly, so callers never act on a guessed value.
+ * Covers digits (ASCII, Arabic-Indic and Persian) and spoken Arabic number
+ * words in the 0-300 range (the realistic measurement range), with a spoken
+ * quarter, half or three quarters after either. Returns `null` for anything
+ * it cannot parse exactly, so callers never act on a guessed value.
+ *
+ * seen-voice-measure-fractions-task.md: Chrome writes a spoken number as
+ * digits more often than as words («57 ونص»), so written digits are a part
+ * of the sentence too -- one that takes a fraction after it and nothing else.
  */
 
 import { normalizeArabicText } from './normalizeArabic';
 import { levenshteinDistance } from './levenshtein';
 
-type PartKind = 'hundred' | 'teen' | 'tens' | 'ones' | 'fraction';
+/** `whole` is a number the recognizer wrote in digits; the others are number words. */
+type PartKind = 'hundred' | 'teen' | 'tens' | 'ones' | 'fraction' | 'whole';
 
 interface Part {
   value: number;
   kind: PartKind;
+  /** A `whole` written with a decimal point («57.5»): it is complete, a spoken fraction after it is refused. */
+  decimal?: boolean;
 }
+
+/** Marks a recognizer puts around what was said. A leading dot or comma is not one of them: «.5» is not 5. */
+const MARKS_BEFORE = /^[\s،؛:!؟?"'«»()[\]]+/;
+const MARKS_AFTER = /[\s.,،؛:!؟?"'«»()[\]]+$/;
 
 /** Normalizes Arabic text so that spelling variants map to the same key. */
 function normalize(text: string): string {
   return normalizeArabicText(
     text
       .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-      .replace(/٫/g, '.') // Arabic decimal separator, e.g. "٤٥٫٥"
-  );
+      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0)) // Persian digits
+      // A decimal comma between two digits («57,5», «٤٥٫٥»).
+      .replace(/(\d)[,٫](?=\d)/g, '$1.')
+      // «24½» is «24 ½».
+      .replace(/[½¼¾]/g, ' $& ')
+  )
+    .replace(MARKS_BEFORE, '')
+    .replace(MARKS_AFTER, '')
+    .replace(/\s+/g, ' ');
 }
 
 function build(entries: Array<[string, number, PartKind]>): Map<string, Part> {
@@ -68,21 +87,41 @@ const SINGLE = build([
   ['مئتان', 200, 'hundred'],
   ['مئتين', 200, 'hundred'],
   ['ثلاثمئة', 300, 'hundred'],
+  // As they are said without the ث: not every tailor says it.
+  ['تلاتة', 3, 'ones'],
+  ['تلات', 3, 'ones'],
+  ['تمانية', 8, 'ones'],
+  ['تلاتين', 30, 'tens'],
+  ['تمانين', 80, 'tens'],
+  ['تلتمية', 300, 'hundred'],
 ]);
 
 // Spoken fraction words -- quarter precision only (the granularity tailors
-// actually speak/measure in; eighths are never said out loud here).
+// actually speak/measure in; eighths are never said out loud here), and the
+// same three as the recognizer or a keyboard writes them in symbols.
 const FRACTIONS = build([
   ['نص', 0.5, 'fraction'],
   ['نصف', 0.5, 'fraction'],
   ['ربع', 0.25, 'fraction'],
+  ['½', 0.5, 'fraction'],
+  ['¼', 0.25, 'fraction'],
+  ['¾', 0.75, 'fraction'],
+  ['1/2', 0.5, 'fraction'],
+  ['1/4', 0.25, 'fraction'],
+  ['3/4', 0.75, 'fraction'],
 ]);
+
+// «ونص» heard as «ونس»: a common mishearing, and a whole word of its own -- «نس» alone is nothing.
+const MISHEARD_FRACTIONS = build([['ونس', 0.5, 'fraction']]);
 
 // Two-word fraction phrase.
 const FRACTION_PHRASES = build([
   ['ثلاثة أرباع', 0.75, 'fraction'],
   // Said without the ة as often as with it ("عشرين وثلاث أرباع").
   ['ثلاث أرباع', 0.75, 'fraction'],
+  ['تلاتة أرباع', 0.75, 'fraction'],
+  ['تلات أرباع', 0.75, 'fraction'],
+  ['3 أرباع', 0.75, 'fraction'],
 ]);
 
 // Two-word teens (11-19), e.g. "أحد عشر". Keys are the normalized pair.
@@ -98,6 +137,22 @@ const TEEN_PHRASES = build([
   ['ثمانية عشر', 18, 'teen'],
   ['تسعة عشر', 19, 'teen'],
 ]);
+
+/** The unit, when it is said with the number: it changes nothing of the value («57 انش ونص»). */
+const UNIT_WORDS = new Set(
+  ['انش', 'إنش', 'انج', 'بوصة', 'بوصات', 'سانتي', 'سنتي', 'سم', 'سنتيمتر'].map(normalize),
+);
+
+/**
+ * Steps finer than a quarter, as they are said (decision 2 of the task): never a number. «تلت» is one
+ * letter from «تلات» and «ثلثين» one from «ثلاثين», so the one-letter fallback would turn «خمسين وتلت»
+ * into 53 -- they are refused by name, before it.
+ */
+const FINER_THAN_A_QUARTER = new Set(['ثلث', 'تلت', 'ثلثين', 'تلتين', 'ثمن', 'تمن'].map(normalize));
+
+/** «إلا ربع» at the end of the sentence: the number less a quarter («57 إلا ربع» = 56.75). */
+const LESS = normalize('إلا');
+const QUARTER_AFTER_LESS = new Set(['ربع', 'الربع'].map(normalize));
 
 /**
  * Speech recognition sometimes adds, drops, or swaps a single letter in a
@@ -129,13 +184,18 @@ function fuzzyLookupSingle(word: string): Part | null {
   return bestDistance <= 1 && !ambiguous ? best : null;
 }
 
+// Only trust a direct numeric parse when the ENTIRE word is a plain integer
+// or decimal -- e.g. "12 كيلو" must fall through to word-parsing (and
+// ultimately null) instead of silently parseFloat-ing a leading "12" off of
+// trailing garbage.
+const PLAIN_NUMBER_RE = /^\d+(\.\d+)?$/;
+
 /**
- * Splits the normalized text into number parts. Handles the conjunction "و"
+ * Splits the words into number parts. Handles the conjunction "و"
  * attached to a word (e.g. "وأربعين") as well as a standalone "و".
  * Returns null if any word matches nothing (even fuzzily).
  */
-function tokenize(normalized: string): Part[] | null {
-  const words = normalized.split(/\s+/).filter((w) => w.length > 0);
+function tokenize(words: string[]): Part[] | null {
   const parts: Part[] = [];
 
   for (let i = 0; i < words.length; i++) {
@@ -145,6 +205,8 @@ function tokenize(normalized: string): Part[] | null {
     if (word === 'و') continue;
 
     const wordNoAnd = word.startsWith('و') ? word.slice(1) : null;
+
+    if (FINER_THAN_A_QUARTER.has(word) || (wordNoAnd !== null && FINER_THAN_A_QUARTER.has(wordNoAnd))) return null;
 
     const next = words[i + 1];
     if (next !== undefined) {
@@ -161,7 +223,15 @@ function tokenize(normalized: string): Part[] | null {
       }
     }
 
-    const direct = SINGLE.get(word) || FRACTIONS.get(word);
+    // A number the recognizer wrote in digits. Not after an attached «و»: «خمسين و7» is not how 57 is written.
+    if (PLAIN_NUMBER_RE.test(word)) {
+      const numeric = parseFloat(word);
+      if (!Number.isFinite(numeric)) return null;
+      parts.push({ value: numeric, kind: 'whole', decimal: word.includes('.') });
+      continue;
+    }
+
+    const direct = SINGLE.get(word) || FRACTIONS.get(word) || MISHEARD_FRACTIONS.get(word);
     if (direct) {
       parts.push(direct);
       continue;
@@ -205,6 +275,8 @@ function combine(parts: Part[]): number | null {
     const fractionPart = parts[fractionIndex]!;
     const wholeParts = parts.slice(0, fractionIndex);
     if (wholeParts.length === 0) return fractionPart.value;
+    // «57.5 ونص»: a fraction written and a fraction said. Which one is meant is a guess.
+    if (wholeParts.some((p) => p.decimal)) return null;
     const whole = combineWhole(wholeParts);
     return whole === null ? null : whole + fractionPart.value;
   }
@@ -218,9 +290,13 @@ function combine(parts: Part[]): number | null {
  * Two remaining parts must be one tens and one ones, in either order
  * ("خمسة وأربعين" = ones before tens, which is the spoken Arabic order).
  * Zero only stands alone.
+ *
+ * A number written in digits is the whole of it: no number word before or
+ * after («50 7», «57 وخمسين» and «مئة 5» are refused).
  */
 function combineWhole(parts: Part[]): number | null {
   if (parts.length === 0) return null;
+  if (parts.some((p) => p.kind === 'whole')) return parts.length === 1 ? parts[0]!.value : null;
   if (parts.length > 1 && parts.some((p) => p.value === 0)) return null;
 
   let total = 0;
@@ -254,22 +330,38 @@ function combineWhole(parts: Part[]): number | null {
   return null;
 }
 
-// Only trust a direct numeric parse when the ENTIRE normalized string is a
-// plain integer or decimal -- e.g. "12 كيلو" must fall through to
-// word-parsing (and ultimately null) instead of silently parseFloat-ing a
-// leading "12" off of trailing garbage.
-const PLAIN_NUMBER_RE = /^\d+(\.\d+)?$/;
+/**
+ * The first of a recognizer's readings of one utterance that is a number, in the recognizer's own
+ * order; null when none is. The likeliest reading is not always the one written so it can be
+ * understood («سبعة وخمسين ونسخة» before «57 ونص»).
+ */
+export function firstParsedNumber(readings: readonly string[]): number | null {
+  for (const reading of readings) {
+    const value = parseArabicNumber(reading);
+    if (value !== null) return value;
+  }
+  return null;
+}
 
 export function parseArabicNumber(text: string): number | null {
   const normalized = normalize(text);
   if (normalized.length === 0) return null;
 
-  if (PLAIN_NUMBER_RE.test(normalized)) {
-    const numeric = parseFloat(normalized);
-    if (Number.isFinite(numeric)) return numeric;
+  let words = normalized.split(' ').filter((w) => w.length > 0 && !UNIT_WORDS.has(w));
+  if (words.length === 0) return null;
+
+  // «إلا ربع» closes the sentence, after a whole number and nothing else: not after another
+  // fraction, said or written, and never from nothing («صفر إلا ربع»).
+  const n = words.length;
+  if (n >= 2 && words[n - 2] === LESS && QUARTER_AFTER_LESS.has(words[n - 1]!)) {
+    words = words.slice(0, n - 2);
+    const parts = tokenize(words);
+    if (parts === null || parts.some((p) => p.kind === 'fraction' || p.decimal)) return null;
+    const whole = combineWhole(parts);
+    return whole === null || whole < 1 ? null : whole - 0.25;
   }
 
-  const parts = tokenize(normalized);
+  const parts = tokenize(words);
   if (parts === null) return null;
 
   return combine(parts);
