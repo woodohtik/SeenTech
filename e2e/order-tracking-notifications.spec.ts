@@ -59,7 +59,10 @@ test.describe('Public order tracking (customer side)', () => {
 
     await page.goto(`/track/${FAKE_TOKEN}`);
 
-    await expect(page.getByText('خياطة الأناقة')).toBeVisible();
+    // The shop's name is the page's heading. It is also inside the privacy line under the order
+    // (seen-legal-final-decisions-2026-12-07.md, phase 1), so the heading is named, and the line checked.
+    await expect(page.getByRole('heading', { name: 'خياطة الأناقة' })).toBeVisible();
+    await expect(page.locator('[data-customer-privacy="tracking"]')).toContainText('خياطة الأناقة');
     await expect(page.getByText(/10482/)).toBeVisible();
   });
 
