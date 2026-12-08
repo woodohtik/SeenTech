@@ -125,6 +125,15 @@ export function configAfterFailure(saved: SavedConfig | null, knownVertical: Ver
 
 const VerticalConfigContext = createContext<VerticalConfigValue>(EMPTY_STATE);
 
+/**
+ * The shop's modules were changed here (the owner's «بيع المنتجات الجاهزة (نقطة البيع)»,
+ * seen-remove-pos-mens-tailoring-task.md, phase 5): the menu and every screen read them again.
+ */
+export const VERTICAL_CONFIG_CHANGED_EVENT = 'seen-vertical-config-changed';
+export function announceVerticalConfigChanged(): void {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(VERTICAL_CONFIG_CHANGED_EVENT));
+}
+
 export function VerticalConfigProvider({
   tenantId,
   children,
@@ -133,6 +142,12 @@ export function VerticalConfigProvider({
   children: ReactNode;
 }) {
   const [state, setState] = useState<VerticalConfigValue>(EMPTY_STATE);
+  const [changes, setChanges] = useState(0);
+  useEffect(() => {
+    const onChanged = () => setChanges((n) => n + 1);
+    window.addEventListener(VERTICAL_CONFIG_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(VERTICAL_CONFIG_CHANGED_EVENT, onChanged);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -172,7 +187,7 @@ export function VerticalConfigProvider({
     return () => {
       cancelled = true;
     };
-  }, [tenantId]);
+  }, [tenantId, changes]);
 
   // The shop's length categories, for isLengthCategory (utils/itemUnits).
   useEffect(() => {

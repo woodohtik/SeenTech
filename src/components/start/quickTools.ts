@@ -13,6 +13,7 @@ import { useVerticalConfig } from '../../hooks/useVerticalConfig';
 import { isModuleEnabled, legacyOrderStatusFor } from '../../services/verticalService';
 import type { ModuleKey } from '../../types/expansion';
 import { homeLayoutFor } from '../home/homeLayout';
+import { isPosOn } from '../sales/salesSections';
 import { newOrderPath } from '../orders/newOrderPath';
 
 export const START_PATH = '/start';
@@ -33,6 +34,8 @@ export interface QuickTools {
   settled: boolean;
   /** This person's first page is the screen (question 2): two tools or more, and neither a tailor nor an accountant. */
   opensOnStart: boolean;
+  /** The shop is known to be without the selling screen (seen-remove-pos-mens-tailoring-task.md, phase 5). */
+  posLocked: boolean;
 }
 
 export function useQuickTools(): QuickTools {
@@ -61,5 +64,5 @@ export function useQuickTools(): QuickTools {
   const tools = all.filter((tool) => tool.show).map(({ show: _show, ...tool }) => tool);
   const settled = !loading && !configLoading;
   const elsewhere = role === 'tailor' || homeLayoutFor(role) === 'accountant';
-  return { tools, canOrder, settled, opensOnStart: settled && !elsewhere && tools.length >= 2 };
+  return { tools, canOrder, settled, opensOnStart: settled && !elsewhere && tools.length >= 2, posLocked: settled && !isPosOn(modules) };
 }

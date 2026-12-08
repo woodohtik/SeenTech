@@ -16,7 +16,9 @@ import {
   PartyPopper,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { TOUR_CHECKLIST } from '../config/tourSteps';
+import { tourChecklist } from '../config/tourSteps';
+import { useVerticalConfig } from '../hooks/useVerticalConfig';
+import { isPosOn } from './sales/salesSections';
 import { useSetupChecklist } from '../hooks/useSetupChecklist';
 import { isRtlLang } from '../lib/direction';
 
@@ -45,10 +47,11 @@ export default function SetupChecklistBar({ tenantId, hasPermission }: SetupChec
   const navigate = useNavigate();
   const isRtl = isRtlLang(i18n.language);
   const Chevron = isRtl ? ChevronLeft : ChevronRight;
+  const posOn = isPosOn(useVerticalConfig().modules); // without the selling screen, no «أول عملية بيع»
 
   const checklist = React.useMemo(
-    () => TOUR_CHECKLIST.filter((item) => !item.permission || hasPermission(item.permission)),
-    [hasPermission]
+    () => tourChecklist(posOn).filter((item) => !item.permission || hasPermission(item.permission)),
+    [hasPermission, posOn]
   );
 
   const { completion, visibleItems, activeItem, completedCount, totalCount, isComplete, loading } = useSetupChecklist(

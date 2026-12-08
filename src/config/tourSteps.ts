@@ -46,6 +46,8 @@ export interface TourStepDef {
   icon?: string;
   /** Milliseconds to wait for the element after navigation (default 3500). */
   timeout?: number;
+  /** A step of the selling screen: left out in a shop without it (seen-remove-pos-mens-tailoring-task.md, phase 5). */
+  needsPos?: boolean;
 }
 
 export const TOUR_STEPS: TourStepDef[] = [
@@ -86,6 +88,7 @@ export const TOUR_STEPS: TourStepDef[] = [
   // ── 3-5. Point of sale ─────────────────────────────────────
   {
     id: 'pos_intro',
+    needsPos: true,
     route: '/sales',
     element: '#tour-pos-tabs',
     fallbacks: ['#tour-pos-nav'],
@@ -99,6 +102,7 @@ export const TOUR_STEPS: TourStepDef[] = [
     // there is nothing to point at, so this step drops out rather than
     // mislabelling the tab strip.
     id: 'pos_shift',
+    needsPos: true,
     route: '/sales',
     element: '#tour-pos-shift',
     optional: true,
@@ -110,6 +114,7 @@ export const TOUR_STEPS: TourStepDef[] = [
   },
   {
     id: 'pos_subtabs',
+    needsPos: true,
     route: '/sales',
     element: '#tour-pos-subtabs',
     fallbacks: ['#tour-pos-tabs'],
@@ -284,6 +289,8 @@ export interface TourChecklistItem {
   route: string;
   icon: string;
   permission?: string;
+  /** Asked only of a shop with the selling screen. */
+  needsPos?: boolean;
 }
 
 export const TOUR_CHECKLIST: TourChecklistItem[] = [
@@ -291,8 +298,13 @@ export const TOUR_CHECKLIST: TourChecklistItem[] = [
   { id: 'add_stock', route: '/inventory', icon: 'Package', permission: 'inventory.view' },
   { id: 'add_customer', route: '/customers', icon: 'UserPlus', permission: 'customers.view' },
   { id: 'first_order', route: '/orders', icon: 'Scissors', permission: 'orders.view' },
-  { id: 'first_sale', route: '/sales', icon: 'Monitor', permission: 'sales.view' },
+  { id: 'first_sale', route: '/sales', icon: 'Monitor', permission: 'sales.view', needsPos: true },
 ];
+
+/** The setup list of this shop: without the selling screen, «أول عملية بيع» is not asked for (the first order is). */
+export function tourChecklist(posOn: boolean): TourChecklistItem[] {
+  return posOn ? TOUR_CHECKLIST : TOUR_CHECKLIST.filter((item) => !item.needsPos);
+}
 
 /**
  * Builds the effective step list for the current user.
@@ -302,12 +314,15 @@ export function buildTourSteps(opts: {
   role?: string | null;
   isMobile: boolean;
   availableRoutes?: string[];
+  /** The shop has the selling screen (default: yes). Without it the tour goes from «الرئيسية» to the first order. */
+  posOn?: boolean;
 }): TourStepDef[] {
-  const { hasPermission, role, isMobile, availableRoutes } = opts;
+  const { hasPermission, role, isMobile, availableRoutes, posOn = true } = opts;
   const normalizedRole = (role || '').toLowerCase();
 
   return TOUR_STEPS.filter((step) => {
     if (step.desktopOnly && isMobile) return false;
+    if (step.needsPos && !posOn) return false;
 
     if (step.roles && step.roles.length > 0) {
       if (!step.roles.includes(normalizedRole)) return false;

@@ -3,6 +3,9 @@ import { SizeSettingsSetting } from '../SizeSettingsSetting';
 import { CurtainHemsSetting } from '../CurtainHemsSetting';
 import { GarmentFabricDefaultsSetting } from '../GarmentFabricDefaultsSetting';
 import { PosLengthStepSetting } from '../PosLengthStepSetting';
+import { PosModuleSetting } from '../PosModuleSetting';
+import { useVerticalConfig } from '../../../hooks/useVerticalConfig';
+import { isPosOn } from '../../sales/salesSections';
 import { FormGrid } from '../../ui/FormGrid';
 import { Store, MapPin, Phone, CheckCircle2, Upload, X as CloseIcon, FileText, HelpCircle, Mail, Hash } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -38,6 +41,7 @@ interface SettingsProfileTabProps {
 }
 
 export default function SettingsProfileTab({ handleSubmit, onSave, logoPreview, handleLogoChange, setLogoPreview, setValue, t, isRtl, register, errors, userEmail, setIsLocationPickerOpen, hasBodyMeasurements, verticalCapabilities, tenantId, verticalKey, estimatesFabric, saveSuccess, canEdit, isSubmitting }: SettingsProfileTabProps) {
+  const posOn = isPosOn(useVerticalConfig().modules);
   return (
     <form onSubmit={handleSubmit(onSave)} className="bg-surface p-4 main-640:p-6 main-900:p-8 rounded-2xl main-900:rounded-3xl border border-border shadow-xl shadow-brand/5 space-y-6 main-900:space-y-8 w-full">
       <div className="flex flex-col main-640:flex-row items-center main-640:items-start gap-5 main-900:gap-8 border-b border-border pb-6">
@@ -202,11 +206,17 @@ export default function SettingsProfileTab({ handleSubmit, onSave, logoPreview, 
     
       {/* The fabric estimate is the thobe formula: only for an activity that uses it (Phase 6). */}
       {/* A shop that sells by length sets its POS ± step (seen-open-verticals-task.md, wave 1). */}
-      {verticalCapabilities.sells_by_length && (
+      {/* A setting of the selling screen hides with it (seen-remove-pos-mens-tailoring-task.md, phase 5 item 7). */}
+      {verticalCapabilities.sells_by_length && posOn && (
         <div className="pt-5 border-t border-border">
           <PosLengthStepSetting tenantId={tenantId} />
         </div>
       )}
+
+      {/* «بيع المنتجات الجاهزة (نقطة البيع)»: the owner's option (phase 5 item 1). It draws nothing for anyone else. */}
+      <div className="pt-5 border-t border-border empty:hidden">
+        <PosModuleSetting tenantId={tenantId} />
+      </div>
     
       {/* The vertical's starter kit (seen-open-verticals-task.md, phase 5). */}
       {verticalKey && verticalKey !== 'mens_tailoring' && (

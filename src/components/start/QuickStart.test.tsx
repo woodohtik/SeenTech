@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, renderHook } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
 // seen-quick-start-and-no-scroll-order-task.md, phase 1: «الوصول السريع».
@@ -30,6 +30,7 @@ vi.mock('../orders/form/QuickAddCustomerModal', () => ({
 }));
 
 import QuickStart, { looksLikeMobile, searchTarget } from './QuickStart';
+import { useQuickTools } from './quickTools';
 
 const COUNTER = ['orders.create', 'customers.create', 'sales.view', 'orders.view', 'orders.update_status'];
 const mens = { modules: ['pos', 'orders', 'inventory', 'customers'], isLegacyVertical: true, workflowStages: [] };
@@ -80,6 +81,29 @@ describe('the tools of «الوصول السريع»', () => {
     perms = COUNTER; config = { ...mens, modules: ['pos', 'customers'] };
     show();
     expect(tiles()).toEqual(['new_customer', 'quick_sale']);
+  });
+
+  // seen-remove-pos-mens-tailoring-task.md, phase 5 items 4 and 5.
+  it('«بيع سريع» is there only in a shop that has the selling screen', () => {
+    perms = COUNTER; config = { ...mens, modules: ['orders', 'inventory', 'invoicing', 'customers'] };
+    show();
+    expect(tiles()).toEqual(['new_order', 'new_customer', 'deliver_order', 'today_orders']);
+    expect(tile('quick_sale')).toBeNull();
+  });
+
+  it('the first page knows the selling screen is locked: only when the shop is known to be without it', () => {
+    perms = COUNTER;
+    const locked = (modules: string[], configLoading = false) => {
+      config = { ...mens, modules, loading: configLoading };
+      const { result, unmount } = renderHook(() => useQuickTools());
+      const answer = result.current.posLocked;
+      unmount();
+      return answer;
+    };
+    expect(locked(['orders', 'inventory', 'invoicing', 'customers'])).toBe(true);
+    expect(locked(['pos', 'orders', 'inventory', 'invoicing', 'customers'])).toBe(false);
+    expect(locked([])).toBe(false); // not known yet: nobody is sent away from the till
+    expect(locked(['orders', 'inventory', 'invoicing', 'customers'], true)).toBe(false);
   });
 
   it('another activity: «تسليم طلب» opens the list on its own ready stage', () => {

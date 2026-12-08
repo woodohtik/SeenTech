@@ -6,7 +6,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { readFileSync } from 'node:fs';
 
 // seen-quick-start-and-no-scroll-order-task.md, phase 1: the first page after sign-in, and the way back.
-let tools = { settled: true, opensOnStart: true };
+let tools: { settled: boolean; opensOnStart: boolean; posLocked?: boolean } = { settled: true, opensOnStart: true };
 vi.mock('./quickTools', () => ({ START_PATH: '/start', useQuickTools: () => tools }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 vi.mock('../PageSkeleton', () => ({ default: () => <p>skeleton</p> }));
@@ -44,6 +44,19 @@ describe('the first page, by who signed in', () => {
     tools = { settled: true, opensOnStart: false };
     open('cashier');
     expect(where()).toBe('/sales');
+  });
+
+  // seen-remove-pos-mens-tailoring-task.md, phase 5 item 4.
+  it('a cashier with one tool in a shop without the selling screen: the orders', () => {
+    tools = { settled: true, opensOnStart: false, posLocked: true };
+    open('cashier');
+    expect(where()).toBe('/orders');
+  });
+
+  it('a cashier with their tools opens on «الوصول السريع» there too', () => {
+    tools = { settled: true, opensOnStart: true, posLocked: true };
+    open('cashier');
+    expect(where()).toBe('/start');
   });
 
   it('anyone else without the screen (the accountant): «الرئيسية», in place', () => {

@@ -28,7 +28,7 @@
   "src/contexts/AuthContext.tsx": 839,
   "src/components/ThobeMeasurementSelector.tsx": 510,
   "src/components/SaaSSystemSettings.tsx": 808,
-  "src/components/OnboardingTour.tsx": 787,
+  "src/components/OnboardingTour.tsx": 779,
   "src/components/Sales.tsx": 630,
   "src/components/SupplierLedger.tsx": 743,
   "src/services/permissionService.ts": 739,

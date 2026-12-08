@@ -6081,6 +6081,16 @@
         "min_amount": "The minimum is above zero.",
         "amount_below_min": "The discount must be less than the minimum."
       }
+    },
+    "pos_module": {
+      "title": "Selling ready-made products (POS)",
+      "desc_on": "The selling screen is on: you sell ready-made products from “Sales”, without a tailoring order.",
+      "desc_off": "The selling screen is off. Deposits, balances, invoices and the shift are all handled from the order and from “Cash & invoices”. Turn it on if your shop sells ready-made products without a tailoring order.",
+      "turn_on": "Turn on the POS",
+      "turn_off": "Turn off the POS",
+      "confirm_off": "The selling screen will be hidden from the shop. Your past sales, invoices and reports stay as they are, and you can turn it on again from here.",
+      "saved_on": "The POS is on",
+      "saved_off": "The POS is off"
     }
   },
   "shift_closing": {

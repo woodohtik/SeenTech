@@ -35,7 +35,10 @@ BEGIN
       USING ERRCODE = '23514', HINT = 'tenant_has_orders';
   END IF;
 
-  UPDATE public.tenants SET vertical = p_vertical WHERE id = p_tenant_id;
+  -- seen-remove-pos-mens-tailoring-task.md, phase 5: the shop has no orders (checked above), so it
+  -- starts again with the modules of its new activity -- a fabric store that was a men's shop gets
+  -- its selling screen, a men's shop that was a fabric store starts without it.
+  UPDATE public.tenants SET vertical = p_vertical, enabled_modules = public.app_starting_modules(p_vertical) WHERE id = p_tenant_id;
 
   SELECT email INTO v_email FROM auth.users WHERE id = auth.uid();
   INSERT INTO public.saas_security_logs (user_id, user_email, action, details, occurred_at)

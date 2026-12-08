@@ -67,6 +67,9 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'the shop could not be saved' USING ERRCODE = '42501';
   END IF;
+  -- seen-remove-pos-mens-tailoring-task.md, phase 5: the modules a shop starts with follow
+  -- its activity (a men's tailoring shop starts without the selling screen). First setup only.
+  PERFORM public.app_apply_starting_modules();
 
   SELECT id INTO v_branch FROM public.branches WHERE tenant_id = v_tenant AND is_main LIMIT 1;
   IF v_branch IS NULL THEN
