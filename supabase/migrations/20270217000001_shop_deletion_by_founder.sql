@@ -46,9 +46,11 @@ UPDATE public.tenants
 -- 3 ---------------------------------------------------------------------------
 DO $outer$
 BEGIN
-  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron')
-     AND EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'seen_trial_purge') THEN
-    PERFORM cron.unschedule('seen_trial_purge');
+  -- Two steps: a database without pg_cron (the CI's) has no cron.job to ask.
+  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
+    IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'seen_trial_purge') THEN
+      PERFORM cron.unschedule('seen_trial_purge');
+    END IF;
   END IF;
 END $outer$;
 DROP FUNCTION IF EXISTS public.trial_purge_sweep();
