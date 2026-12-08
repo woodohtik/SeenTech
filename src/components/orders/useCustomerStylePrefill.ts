@@ -21,15 +21,18 @@ export function useCustomerStylePrefill(opts: {
   const hiddenKey = groups.filter((g) => g.hidden).map((g) => g.key).join(',');
   const hiddenGroups = useMemo(() => new Set(hiddenKey ? hiddenKey.split(',') : []), [hiddenKey]);
   const [filledFor, setFilledFor] = useState<string | null>(null);
+  // The customer whose preferences are in the lines (or who has none): a piece's page reads its line once, when it opens.
+  const [settledFor, setSettledFor] = useState<string | null>(null);
 
   useEffect(() => {
     const prefs = offeredStylePrefs(stylePrefsOf(customer?.measurements as Record<string, unknown> | null), hiddenGroups);
     prefsRef.current = prefs;
-    if (!customer || Object.keys(prefs).length === 0) { setFilledFor(null); return; }
+    if (!customer || Object.keys(prefs).length === 0) { setFilledFor(null); setSettledFor(customer?.id ?? null); return; }
     for (let i = 0; i < lineCount; i++) {
       for (const key of STYLE_PREF_KEYS) if (prefs[key]) setLineValue(i, key, prefs[key]!);
     }
     setFilledFor(customer.name);
+    setSettledFor(customer.id);
     // Only a new customer choice fills the lines; editing a line keeps the edit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customer?.id]);
@@ -39,6 +42,8 @@ export function useCustomerStylePrefill(opts: {
     prefs: () => prefsRef.current,
     /** "Faisal's preferences were filled in" -- the customer's name, or null. */
     filledFor,
+    /** The chosen customer's preferences are in the lines: a piece's page may open. */
+    settled: !!customer && settledFor === customer.id,
   };
 }
 

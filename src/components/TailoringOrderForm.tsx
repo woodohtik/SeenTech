@@ -268,17 +268,17 @@ function TailoringOrderFormBody({
   const orderOffers = useCartOffers(tenantId, currentStaff?.branchId, orderOfferLines(watchItems, selectedCustomer as any));
   const totals = computeTailoringTotals(watchItems, canDiscount ? watch('discountAmount' as any) : 0, tax, orderOffers.offers.lineDiscounts);
   const activeMeasurements = selectedCustomer?.measurements;
-  // The piece whose page is open: a piece of this order (not a service), its customer read.
-  const measuredItem = measureLine !== null && !watchItems[measureLine]?.serviceId ? watchItems[measureLine] : undefined;
-  const measuring = !behind && !savedOrder && !!selectedCustomer && !!measuredItem;
-  const offersLinePage = isLegacyVertical || hasBodyMeasurements;
-  const pieceName = (index: number) => `${watchItems[index]?.garmentType || t('orders.line_page.piece')} ${index + 1}`;
   // Phase 2 item 3: the chosen customer's preferences fill the lines.
   const stylePrefill = useCustomerStylePrefill({
     customer: selectedCustomer as any,
     lineCount: watchItems.length,
     setLineValue: (index, key, value) => setValue(`items.${index}.${key}` as any, value, { shouldDirty: true }),
   });
+  // The piece whose page is open: a piece of this order (not a service), its customer read and their preferences in its line.
+  const measuredItem = measureLine !== null && !watchItems[measureLine]?.serviceId ? watchItems[measureLine] : undefined;
+  const measuring = !behind && !savedOrder && !!selectedCustomer && stylePrefill.settled && !!measuredItem;
+  const offersLinePage = isLegacyVertical || hasBodyMeasurements;
+  const pieceName = (index: number) => `${watchItems[index]?.garmentType || t('orders.line_page.piece')} ${index + 1}`;
 
   // ---- data ----
   useEffect(() => {
