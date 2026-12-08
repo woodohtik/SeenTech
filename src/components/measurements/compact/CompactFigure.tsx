@@ -1,0 +1,153 @@
+import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { cn } from '../../../lib/utils';
+import { fieldLabel, type TemplateField } from '../../../constants/measurementTemplate';
+import type { useMeasurementInputs } from '../useMeasurementInputs';
+import ThobeFigureArt from '../ThobeFigureArt';
+import DressArt from '../DressArt';
+import FigureDims from '../FigureDims';
+import { thobeFieldGeometry } from '../figureGeometry';
+import { STYLE_ZONES, type StylePartKey } from '../figureStyleZones';
+import { ZoneMarks, ZoneShapes, type FigureStyleZones } from '../ThobeStyleZones';
+import { FIT, pagesOf, pageSizes, placeChips, type ChipPlace, type Rect } from './compactFit';
+import { DRAWN, drawnAt } from './CompactDrawing';
+import { fitId, fitInputProps } from './CompactLine';
+import { NoteButton } from './CompactNote';
+
+/** A measurement's box while it is typed in: its whole name, the field at its full height, the note's icon. */
+const OPEN = { w: 168, h: 82 };
+
+export interface FigurePlan {
+  /** The measurements on the drawing at a time. */
+  size: number;
+  /** The scissors marks are drawn (they give way before the measurements are shown in two goes). */
+  marks: boolean;
+  /** Each page's boxes. */
+  pages: ChipPlace[][];
+  /** The drawing's box in the stage, and its scale. */
+  art: Rect;
+  scale: number;
+  markAt: Partial<Record<StylePartKey, { x: number; y: number }>>;
+}
+
+/**
+ * «رسومي» in a stage `width` x `height`: the drawing as tall as the stage, a
+ * 96x48 box on each measurement's part. Counted, not hoped for
+ * (compactFit.placeChips): no box on another nor on a scissors mark, none
+ * outside the stage. When they do not all fit, the marks give way first (the
+ * parts still open when pressed, and the piece's own thobe is beside the
+ * measurements), then the measurements are shown nine at a time, then fewer.
+ */
+export function figurePlan(fields: readonly TemplateField[], dress: boolean, width: number, height: number, parts: readonly StylePartKey[]): FigurePlan | null {
+  if (width <= 0 || height <= 0) return null;
+  const view = dress ? DRAWN.womens : DRAWN.thobe;
+  const scale = Math.min(height / view.h, width / view.w);
+  const art = { x: (width - view.w * scale) / 2, y: (height - view.h * scale) / 2, w: view.w * scale, h: view.h * scale };
+  const px = (p: { x: number; y: number }) => ({ x: art.x + (p.x - view.x) * scale, y: art.y + (p.y - view.y) * scale });
+  // A mark stays whole inside the stage (the neck's is at the drawing's top edge).
+  const inside = (p: { x: number; y: number }) => ({ x: Math.min(Math.max(p.x, 24), Math.max(24, width - 24)), y: Math.min(Math.max(p.y, 26), Math.max(26, height - 24)) });
+  const markAt = Object.fromEntries(STYLE_ZONES.filter((z) => parts.includes(z.part)).map((z) => [z.part, inside(px(z.mark))])) as FigurePlan['markAt'];
+  // A mark is 48px where a finger presses it.
+  const markRects = Object.values(markAt).map((m) => ({ x: m!.x - 24, y: m!.y - 24, w: 48, h: 48 }));
+  const items = fields.map((f) => { const at = drawnAt(f, dress); return { key: f.key, at: at ? px(at) : null }; });
+  for (const size of pageSizes(items.length)) {
+    for (const marks of markRects.length ? [true, false] : [false]) {
+      const pages = pagesOf(items, size).map((page) => placeChips(page, width, height, marks ? markRects : []));
+      if (pages.every((p) => p)) return { size, marks, pages: pages as ChipPlace[][], art, scale, markAt };
+    }
+  }
+  return null;
+}
+
+/** The drawing of «رسومي» with a page of its measurements' boxes on it. */
+export function CompactFigure({ dress, plan, page, width, height, inputs, invalid, zones, onNote }: {
+  dress: boolean;
+  plan: FigurePlan;
+  page: number;
+  width: number;
+  height: number;
+  inputs: ReturnType<typeof useMeasurementInputs>;
+  invalid?: ReadonlySet<string>;
+  zones?: FigureStyleZones;
+  onNote: (key: string, anchor: HTMLElement) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  // The box being typed in is open at its full size, in its place; it closes when the focus leaves it.
+  const [open, setOpen] = useState<string | null>(null);
+  const chips = useMemo(() => plan.pages[Math.min(page, plan.pages.length - 1)] ?? [], [plan, page]);
+  const view = dress ? DRAWN.womens : DRAWN.thobe;
+  const viewBox = `${view.x} ${view.y} ${view.w} ${view.h}`;
+  const { art } = plan;
+  const shown = useMemo(() => new Set(chips.map((c) => c.key)), [chips]);
+  const dims = dress ? [] : chips.flatMap((c) => {
+    const f = inputs.fieldOf[c.key];
+    const g = f && thobeFieldGeometry(f);
+    return g ? [{ key: c.key, geometry: g, filled: inputs.valueOf(c.key) > 0 }] : [];
+  });
+
+  return (
+    <div dir="ltr" data-fit-figure="" className="relative h-full w-full">
+      {dress ? (
+        <svg viewBox={viewBox} className="absolute text-content-muted" style={{ left: art.x, top: art.y, width: art.w, height: art.h }} aria-hidden="true"><DressArt /></svg>
+      ) : (
+        <ThobeFigureArt viewBox={viewBox} className="absolute" style={{ left: art.x, top: art.y, width: art.w, height: art.h }} dimmed={!!inputs.active} styleValues={zones?.values}>
+          {zones && <ZoneShapes parts={zones.parts} active={zones.active} onPick={zones.onPick} />}
+          <FigureDims items={dims} activeKey={inputs.active && shown.has(inputs.active) ? inputs.active : null} showLeads={false} onPick={(key) => inputs.inputs.current[key]?.focus()} />
+        </ThobeFigureArt>
+      )}
+      {/* A box moved off its part keeps a thin line back to it; each part has its dot. */}
+      <svg className="pointer-events-none absolute inset-0" width={width} height={height} aria-hidden="true">
+        {chips.map((c) => {
+          if (!c.at) return null;
+          const nx = Math.max(c.x, Math.min(c.at.x, c.x + FIT.chipW));
+          const ny = Math.max(c.y, Math.min(c.at.y, c.y + FIT.chipH));
+          const far = Math.hypot(c.at.x - nx, c.at.y - ny) > 4;
+          return (
+            <g key={c.key}>
+              {far && <line data-chip-lead={c.key} x1={c.at.x} y1={c.at.y} x2={nx} y2={ny} stroke="var(--seen-neutral-500, #82888F)" strokeWidth={1.2} />}
+              {far && <circle cx={c.at.x} cy={c.at.y} r={3.5} fill="var(--brand, #0F6E96)" />}
+            </g>
+          );
+        })}
+      </svg>
+      {chips.map((c) => {
+        const f = inputs.fieldOf[c.key];
+        if (!f) return null;
+        const label = fieldLabel(f, t, i18n.language);
+        const bad = !!invalid?.has(c.key);
+        const note = inputs.noteOf(c.key);
+        const isOpen = open === c.key;
+        const box = isOpen
+          ? {
+            left: Math.max(1, Math.min(c.x + FIT.chipW / 2 - OPEN.w / 2, width - OPEN.w - 1)),
+            top: Math.max(1, Math.min(c.y + FIT.chipH / 2 - OPEN.h / 2, height - OPEN.h - 1)),
+            width: OPEN.w, height: OPEN.h,
+          }
+          : { left: c.x, top: c.y, width: FIT.chipW, height: FIT.chipH };
+        return (
+          <div key={c.key} data-figure-chip="" data-fit-item={isOpen ? undefined : ''} data-field={c.key} data-open={isOpen ? '' : undefined} dir={i18n.dir()} title={isOpen ? undefined : note ? `${label}: ${note}` : label}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen((o) => (o === c.key ? null : o)); }}
+            className={cn('absolute flex flex-col justify-center rounded-[10px] border bg-surface shadow-sm',
+              isOpen ? 'z-20 gap-1 border-brand px-2 shadow-[var(--seen-shadow-float)]' : 'px-1.5', !isOpen && (bad ? 'border-danger' : 'border-[#B9D9E7] hover:border-brand'))}
+            style={box}>
+            <label htmlFor={fitId(c.key)} data-fit-small={isOpen ? undefined : ''}
+              className={cn('flex min-w-0 items-center gap-1 font-semibold text-content', isOpen ? 'text-sm leading-tight' : 'text-xs leading-4')}>
+              <span aria-hidden="true" data-fit-small="" className="grid size-4 shrink-0 place-items-center rounded-full bg-[#EBEDEF] text-xs font-bold tabular-nums">{f.slot}</span>
+              <span className={isOpen ? 'min-w-0 [overflow-wrap:anywhere]' : 'min-w-0 truncate'}>{label}</span>
+              {f.required && <span aria-hidden="true" className="text-danger">*</span>}
+            </label>
+            <div className="flex min-w-0 items-center gap-1">
+              <input {...fitInputProps(inputs, f, bad)}
+                onFocus={() => { inputs.setActive(c.key); setOpen(c.key); }}
+                className={cn('min-w-0 flex-1 bg-transparent p-0 text-center font-heading font-extrabold text-content tabular-nums outline-none placeholder:text-content-muted/50',
+                  isOpen ? 'h-11 rounded-[10px] border border-[var(--seen-neutral-500)] text-lg focus:border-brand' : 'h-6 min-h-0 border-0 text-base')} />
+              {isOpen && <NoteButton name={label} note={note} onOpen={(el) => onNote(c.key, el)} />}
+            </div>
+            {!isOpen && note && <span aria-hidden="true" className="absolute end-1 top-1 size-[7px] rounded-full bg-brand" />}
+          </div>
+        );
+      })}
+      {zones && plan.marks && <ZoneMarks {...zones} width={art.w} positions={plan.markAt} />}
+    </div>
+  );
+}

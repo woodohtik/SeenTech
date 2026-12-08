@@ -2344,7 +2344,8 @@
       "mark_count": "{{count}} منتخب",
       "chosen": "ترجیحات ({{count}})",
       "less": "چھپائیں"
-    }
+    },
+    "note_title": "نوٹ: {{name}}"
   },
   "onboarding": {
     "categories": {
@@ -2935,7 +2936,8 @@
       "prefs": "اس پیس کی ترجیحات",
       "hide_all": "تمام اختیارات چھپائیں",
       "ok": "ٹھیک ہے",
-      "discard_confirm": "تبدیلیاں نظرانداز کریں؟"
+      "discard_confirm": "تبدیلیاں نظرانداز کریں؟",
+      "prefs_count": "اس پیس کی ترجیحات ({{count}})"
     },
     "back_to_start": "فوری رسائی پر واپس",
     "due_today_filter": "آج دینے والے اور تاخیر والے",
@@ -2973,6 +2975,7 @@
       "tier_more_n": "اضافی {{n}} ({{count}})",
       "fabric_est": "اندازاً کپڑا: {{meters}} میٹر",
       "fabric_est_none": "اندازاً کپڑا: —",
+      "fabric_short": "کپڑا: {{meters}} میٹر",
       "on_drawing": "ناپ خاکے پر لکھے جاتے ہیں، ہر ناپ اپنی جگہ پر۔",
       "retired": "پرانے ناپ ({{count}})",
       "drawing_label": "خاکہ",
@@ -2982,7 +2985,9 @@
         "sleeve": "آستین",
         "closure": "پٹی",
         "cutting": "کٹائی"
-      }
+      },
+      "page_range": "{{from}} تا {{to}}",
+      "more_prefs": "+{{count}} ترجیحات"
     },
     "saved_done": "ہو گیا",
     "saved_offline_sends_later": "انٹرنیٹ واپس آنے پر بھیج دیا جائے گا"

@@ -868,7 +868,7 @@ function TailoringOrderFormBody({
       <OrderTailorWindow open={isAddingTailor} onClose={() => setIsAddingTailor(false)} tailors={tailors} onReload={reloadTailors} onChoose={chooseTailor} tenantId={tenantId} currentStaffEmail={currentStaff?.email} />
       {measuring && selectedCustomer && measuredItem && measureLine !== null && (
         <OrderLineMeasurePage
-          title={t('orders.line_page.title', { piece: pieceName(measureLine) })}
+          title={t('orders.line_page.title', { piece: pieceName(measureLine) })} piece={pieceName(measureLine)}
           customer={{ id: selectedCustomer.id, name: selectedCustomer.name, measurements: selectedCustomer.measurements }}
           line={measuredItem}
           set={capabilities.body_measurements}

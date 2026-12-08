@@ -2336,7 +2336,8 @@
       "mark_count": "{{count}} مختار",
       "chosen": "التفضيلات ({{count}})",
       "less": "إخفاء"
-    }
+    },
+    "note_title": "ملاحظة: {{name}}"
   },
   "onboarding": {
     "categories": {
@@ -2936,7 +2937,8 @@
       "prefs": "تفضيلات هذي القطعة",
       "hide_all": "إخفاء كل الخيارات",
       "ok": "موافق",
-      "discard_confirm": "تتجاهل التعديلات؟"
+      "discard_confirm": "تتجاهل التعديلات؟",
+      "prefs_count": "تفضيلات هذي القطعة ({{count}})"
     },
     "back_to_start": "رجوع للوصول السريع",
     "due_today_filter": "المطلوب تسليمه اليوم والمتأخر",
@@ -2974,6 +2976,7 @@
       "tier_more_n": "إضافية {{n}} ({{count}})",
       "fabric_est": "القماش التقديري: {{meters}} م",
       "fabric_est_none": "القماش التقديري: —",
+      "fabric_short": "القماش: {{meters}} م",
       "on_drawing": "المقاسات تنكتب على الرسمة، كل مقاس في مكانه.",
       "retired": "مقاسات قديمة ({{count}})",
       "drawing_label": "الرسمة",
@@ -2983,7 +2986,9 @@
         "sleeve": "الكم",
         "closure": "الجبزور",
         "cutting": "التفصيل"
-      }
+      },
+      "page_range": "{{from}} إلى {{to}}",
+      "more_prefs": "+{{count}} تفضيلات"
     },
     "saved_done": "تم",
     "saved_offline_sends_later": "ينرسل لما يرجع النت"

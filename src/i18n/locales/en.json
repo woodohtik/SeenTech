@@ -2344,7 +2344,8 @@
       "mark_count": "{{count}} chosen",
       "chosen": "Preferences ({{count}})",
       "less": "Less"
-    }
+    },
+    "note_title": "Note: {{name}}"
   },
   "onboarding": {
     "categories": {
@@ -2935,7 +2936,8 @@
       "prefs": "This piece's preferences",
       "hide_all": "Hide all options",
       "ok": "OK",
-      "discard_confirm": "Discard the changes?"
+      "discard_confirm": "Discard the changes?",
+      "prefs_count": "This piece's preferences ({{count}})"
     },
     "back_to_start": "Back to quick start",
     "due_today_filter": "Due today, and the late ones",
@@ -2973,6 +2975,7 @@
       "tier_more_n": "More {{n}} ({{count}})",
       "fabric_est": "Estimated fabric: {{meters}} m",
       "fabric_est_none": "Estimated fabric: —",
+      "fabric_short": "Fabric: {{meters}} m",
       "on_drawing": "Measurements are typed on the drawing, each in its place.",
       "retired": "Old measurements ({{count}})",
       "drawing_label": "Drawing",
@@ -2982,7 +2985,9 @@
         "sleeve": "Sleeve",
         "closure": "Placket",
         "cutting": "Cut"
-      }
+      },
+      "page_range": "{{from}} to {{to}}",
+      "more_prefs": "+{{count}} preferences"
     },
     "saved_done": "Done",
     "saved_offline_sends_later": "It is sent when the connection is back"

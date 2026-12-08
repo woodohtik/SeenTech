@@ -17,55 +17,61 @@ vi.mock('../measurements/useRequiredMeasurements', () => ({ useRequiredMeasureme
 const views = { enabledViews: ['data', 'figure', 'data_drawing'], defaultView: 'data_drawing' };
 const template = [{ key: 'length', slot: 1, required: true, kind: 'builtin', storage: 'column' }];
 vi.mock('../../hooks/useMeasurementTemplate', () => ({ useMeasurementTemplate: () => ({ template, settings: views }) }));
-vi.mock('../../constants/measurementTemplate', () => ({ missingRequired: (_t: unknown, v: any) => (v.length ? [] : [{ key: 'length' }]) }));
+vi.mock('../../constants/measurementTemplate', async (original) => ({
+  ...(await original<typeof import('../../constants/measurementTemplate')>()),
+  missingRequired: (_t: unknown, v: any) => (v.length ? [] : [{ key: 'length' }]),
+}));
 vi.mock('../measurements/ThobeStyleZones', () => ({ useStyleParts: () => ({ parts: ['neck'], counts: {} }) }));
-vi.mock('../measurements/StyleCallouts', () => ({ StylePrefsStrip: () => <p>chosen-in-a-line</p> }));
 vi.mock('../measurements/RetiredMeasurements', () => ({ RetiredMeasurements: () => <p>retired-list</p>, retiredWithValue: (_t: unknown, v: any) => (v.old ? [{ key: 'old' }] : []) }));
-// The measurements: the shop's views, by the customer page's own component. What the page gives it is what is checked here.
-const selector = vi.fn();
-vi.mock('../measurements/MeasurementSelector', () => ({
-  MeasurementSelector: (p: any) => {
-    selector(p);
-    // As the real one: it says which view it shows, at first and on a switch.
-    const [view, setView] = React.useState<string>(views.enabledViews.includes(views.defaultView) ? views.defaultView : views.enabledViews[0]);
-    React.useEffect(() => { p.onView?.(view); }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
+// The measurements: the view's compact arrangement, in a box that never scrolls. What the page gives it is what is checked here.
+const compact = vi.fn();
+vi.mock('../measurements/compact/CompactMeasurements', () => ({
+  CompactMeasurements: (p: any) => {
+    compact(p);
     return (
-      <div data-testid="selector" data-view={view}>
-        {views.enabledViews.map((v) => <button key={v} role="tab" aria-selected={v === view} onClick={() => setView(v)}>{`view-${v}`}</button>)}
+      <div data-testid="compact" data-view={p.view}>
         <button onClick={() => p.onChange({ ...p.values, length: 150 })}>set-length</button>
         <button onClick={() => p.onChange({ ...p.values, length: 0 })}>clear-length</button>
         <input aria-label="length" aria-invalid={p.invalid?.has('length') || undefined} />
-        {p.styleZones && view !== 'data' && <button onClick={() => p.styleZones.onPick('neck')}>press-neck-on-view</button>}
+        {p.styleZones && p.view !== 'data' && <button onClick={() => p.styleZones.onPick('neck')}>press-neck-on-view</button>}
       </div>
     );
   },
 }));
-const figure = vi.fn();
-vi.mock('./measure/MeasureFigure', () => ({
-  MeasureFigure: (p: any) => { figure(p); return (
-    <div data-testid="own-thobe">
+// The piece's thobe with what is chosen on both its sides.
+const prefs = vi.fn();
+vi.mock('./measure/PrefsStage', () => ({
+  PrefsStage: (p: any) => { prefs(p); return (
+    <div data-testid="prefs">
       <button onClick={() => p.zones.onPick('neck')}>press-neck-on-own</button>
-      <span data-testid="drawn">{JSON.stringify(p.zones.values.collarType ?? null)}</span>
+      <button onClick={p.onAll}>all-from-panel</button>
     </div>
   ); },
 }));
-vi.mock('./measure/MeasureParts', () => ({ MeasureParts: (p: any) => <div data-testid="parts" data-cols={p.cols ?? ''} data-compact={String(!!p.compact)}><button onClick={() => p.zones.onPick('neck')}>part-neck</button><button onClick={p.onAll}>all-from-panel</button></div> }));
+vi.mock('../measurements/MakeDefaultView', () => ({ MakeDefaultView: (p: any) => <span data-testid="make-default" data-view={p.view} data-set={p.setKey} data-tenant={p.tenantId} /> }));
+let tenant: string | null = 't1';
+vi.mock('../../hooks/useVerticalConfig', () => ({ useVerticalConfig: () => ({ tenantId: tenant }) }));
+let speech = true;
+vi.mock('../../hooks/useSpeechRecognition', () => ({ isSpeechRecognitionSupported: () => speech }));
+vi.mock('../VoiceMeasurementWizard', () => ({
+  default: (p: any) => <div role="dialog" aria-label="voice"><button onClick={() => p.onChange({ ...p.values, length: 151 })}>say-length</button><button onClick={p.onClose}>close-voice</button></div>,
+}));
 vi.mock('./form/OrderWindow', () => ({ OrderWindow: (p: any) => (p.open ? <div role="dialog" aria-label={p.title}>{p.children}</div> : null) }));
 vi.mock('../measurements/StylePartDialog', () => ({
   default: (p: any) => <div role="dialog" aria-label={`part-${p.part}`}><button onClick={() => p.onChange('collarType', 'saudi')}>choose-saudi</button><button onClick={p.onClose}>close-part</button></div>,
 }));
 vi.mock('../VisualMeasurements', () => ({ default: () => <div data-testid="all-options" /> }));
 let wide = true;
-vi.mock('../../lib/useMediaQuery', () => ({ useMediaQuery: (q: string) => (q.includes('min-width') ? wide : true) }));
-vi.mock('../../lib/useElementSize', () => ({ useElementSize: () => ({ w: 800, h: 500 }) }));
+let low = false;
+vi.mock('../../lib/useMediaQuery', () => ({ useMediaQuery: (q: string) => (q.includes('min-width') ? wide : q.includes('max-height') ? low : true) }));
 
 import { OrderLineMeasurePage } from './OrderLineMeasurePage';
 
 afterEach(() => {
   cleanup();
-  [toast.error, toast.success, confirm, rpc, requiredOk, figure, selector].forEach((f) => f.mockReset());
+  [toast.error, toast.success, confirm, rpc, requiredOk, compact, prefs].forEach((f) => f.mockReset());
   views.enabledViews = ['data', 'figure', 'data_drawing']; views.defaultView = 'data_drawing';
-  wide = true;
+  wide = true; low = false; tenant = 't1'; speech = true;
 });
 
 const customer = { id: 'c1', name: 'فهد العتيبي', measurements: { length: 148, shoulder: 46, collarType: 'classic' } as any };
@@ -75,69 +81,116 @@ const show = (over: Partial<React.ComponentProps<typeof OrderLineMeasurePage>> =
   const onDone = vi.fn(); const onCancel = vi.fn();
   requiredOk.mockReturnValue(true);
   rpc.mockResolvedValue({ error: null });
-  render(<OrderLineMeasurePage title="المقاسات والتفضيلات: ثوب 1" customer={customer} line={line} set="thobe" showMeasurements showStyles
+  render(<OrderLineMeasurePage title="المقاسات والتفضيلات: ثوب 1" piece="ثوب 1" customer={customer} line={line} set="thobe" showMeasurements showStyles
     measurementUnit="cm" fabricEstimateSettings={fabric} fabricWidthCm={150} onDone={onDone} onCancel={onCancel} {...over} />);
   return { onDone, onCancel };
 };
 const press = (name: string) => fireEvent.click(screen.getByText(name));
 const ok = () => fireEvent.click(screen.getByRole('button', { name: 'orders.line_page.ok' }));
 const cancel = () => fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
-const given = () => selector.mock.calls.at(-1)![0];
+const given = () => compact.mock.calls.at(-1)![0];
+const stage = () => prefs.mock.calls.at(-1)![0];
+const viewTabs = () => [...document.querySelectorAll<HTMLElement>('[data-measure-views] [role="tab"]')];
 
-// seen-piece-measure-views-restore-task.md: the shop's three views are back on a piece's page.
-describe('a piece\'s measurements are the shop\'s views, as on the customer\'s page', () => {
-  it('the measurements are shown by the customer page\'s own selector, with what it was given before', () => {
+// seen-piece-measure-fit-screen-task.md: the shop's three views stay on a piece's page, each in a box that never
+// scrolls. It replaces «the view scrolls inside its box» of seen-piece-measure-views-restore-task.md.
+describe('a piece\'s measurements are the shop\'s views, in a box that never scrolls', () => {
+  it('the measurements are shown in the view\'s compact arrangement, with the customer\'s values and the shop\'s unit', () => {
     show();
-    expect(given()).toMatchObject({
-      set: 'thobe', values: customer.measurements, measurementUnit: 'cm',
-      fabricEstimate: { settings: fabric, fabricWidthCm: 150 },
-    });
+    expect(given()).toMatchObject({ dress: false, template, view: 'data_drawing', values: customer.measurements, measurementUnit: 'cm' });
     expect(given().styleZones).toMatchObject({ parts: ['neck'], values: { collarType: 'classic' } });
     expect(typeof given().onChange).toBe('function');
-    // No copy of the fields is drawn by the page itself.
     expect(document.querySelectorAll('[data-measure-fields] input')).toHaveLength(1);
   });
 
-  it('the three views\' switch is in the page, and the first one shown is the shop\'s default', () => {
+  it('nothing on the page is given a scroll of its own: the measurements\' box cuts what leaves it', () => {
     show();
-    expect(screen.getAllByRole('tab').map((b) => b.textContent)).toEqual(['view-data', 'view-figure', 'view-data_drawing']);
-    expect(screen.getByTestId('selector').getAttribute('data-view')).toBe('data_drawing');
+    expect(document.querySelector('[data-measure-fields]')!.className).toContain('overflow-hidden');
+    expect(document.querySelector('[data-measure-panel]')!.className).toContain('overflow-hidden');
+    expect(document.querySelector('[data-order-line-page] [class*="overflow-y-auto"], [data-order-line-page] [class*="overflow-auto"], [data-order-line-page] [class*="overflow-scroll"], [data-order-line-page] [class*="overflow-y-scroll"]')).toBeNull();
+  });
+
+  it('the three views\' switch is in the top line, the shop\'s default marked and shown first', () => {
+    show();
+    const top = document.querySelector('[data-order-top]')!;
+    expect(top.querySelector('[data-measure-views]')).toBeTruthy();
+    expect(viewTabs().map((b) => b.getAttribute('aria-selected'))).toEqual(['false', 'false', 'true']);
+    expect(viewTabs()[2].textContent).toContain('measurements.default_view_mark');
+    expect(viewTabs()[0].textContent).not.toContain('measurements.default_view_mark');
     cleanup();
     views.defaultView = 'figure';
     show();
-    expect(screen.getByTestId('selector').getAttribute('data-view')).toBe('figure');
+    expect(given().view).toBe('figure');
   });
 
-  it('a view with a drawing takes the presses on its own thobe; the piece draws none of its own', () => {
+  it('a switch of view keeps what was typed: the same values go to the other view', () => {
     show();
-    expect(screen.queryByTestId('own-thobe')).toBeNull();
-    expect(typeof given().styleZones.markRef).toBe('function');
+    press('set-length');
+    fireEvent.click(viewTabs()[0]);
+    expect(given().view).toBe('data');
+    expect(given().values).toMatchObject({ length: 150, shoulder: 46 });
+    expect(viewTabs().map((b) => b.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
+  });
+
+  it('a shop that shows one view only has no switch', () => {
+    views.enabledViews = ['data']; views.defaultView = 'data';
+    show();
+    expect(document.querySelector('[data-measure-views]')).toBeNull();
+    expect(screen.queryByTestId('make-default')).toBeNull();
+    expect(given().view).toBe('data');
+  });
+
+  it('«اجعله الافتراضي» is beside the switch, for the view shown and the piece\'s set', () => {
+    show();
+    const make = screen.getByTestId('make-default');
+    expect(document.querySelector('[data-order-top]')!.contains(make)).toBe(true);
+    expect(make.getAttribute('data-view')).toBe('data_drawing');
+    expect(make.getAttribute('data-set')).toBe('thobe');
+    expect(make.getAttribute('data-tenant')).toBe('t1');
+    fireEvent.click(viewTabs()[1]);
+    expect(screen.getByTestId('make-default').getAttribute('data-view')).toBe('figure');
+  });
+
+  it('the top line names the piece and the customer; the page keeps its whole title for a screen reader', () => {
+    show();
+    const page = screen.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 1' });
+    expect(page.querySelector('h2')!.textContent).toBe('ثوب 1');
+    expect(page.querySelector('[data-order-top-sub]')!.textContent).toBe('فهد العتيبي');
+    // The old header of the views («محدد المقاسات البصري») is not on this page.
+    expect(page.textContent).not.toContain('measurements.visual_title');
+  });
+
+  it('a view with a drawing takes the presses on its own thobe; the marks\' focus stays with the side thobe', () => {
+    show();
+    expect(given().styleZones.markRef).toBeUndefined();
+    expect(typeof stage().zones.markRef).toBe('function');
     press('press-neck-on-view');
     expect(screen.getByRole('dialog', { name: 'part-neck' })).toBeTruthy();
   });
 
-  it('«بيانات» has no drawing: the piece brings its own small thobe, and takes it away on leaving the view', () => {
-    show();
-    press('view-data');
-    expect(screen.getByTestId('own-thobe')).toBeTruthy();
-    // One thobe takes the presses' marks at a time.
-    expect(given().styleZones.markRef).toBeUndefined();
-    press('press-neck-on-own');
-    expect(screen.getByRole('dialog', { name: 'part-neck' })).toBeTruthy();
-    press('close-part');
-    press('view-figure');
-    expect(screen.queryByTestId('own-thobe')).toBeNull();
+  it('the voice fill is an icon in the top line: what it hears goes to the same measurements', async () => {
+    const { onDone } = show();
+    const voice = screen.getByRole('button', { name: 'measurements.voice_fill_button' });
+    expect(document.querySelector('[data-order-top]')!.contains(voice)).toBe(true);
+    expect(voice.textContent).toBe('');
+    fireEvent.click(voice);
+    press('say-length');
+    press('close-voice');
+    expect(screen.queryByRole('dialog', { name: 'voice' })).toBeNull();
+    expect(given().values).toMatchObject({ length: 151 });
+    ok();
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(rpc).toHaveBeenCalledWith('save_customer_measurements', { p_customer_id: 'c1', p_measurements: { ...customer.measurements, length: 151 } });
   });
 
-  it('a shop that shows «بيانات» only: the small thobe from the start', () => {
-    views.enabledViews = ['data']; views.defaultView = 'data';
+  it('a browser that cannot listen has no voice icon', () => {
+    speech = false;
     show();
-    expect(screen.getByTestId('own-thobe')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'measurements.voice_fill_button' })).toBeNull();
   });
 
-  it('the list of the measurements the shop turned off is not under the view: it is a window from the top line', () => {
+  it('the list of the measurements the shop turned off is a window from the top line', () => {
     show({ customer: { ...customer, measurements: { ...customer.measurements, old: 12 } } });
-    expect(given().retired).toBe(false);
     expect(screen.queryByText('retired-list')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /orders\.fit\.retired/ }));
     expect(screen.getByRole('dialog', { name: 'measurements.retired_title' }).textContent).toBe('retired-list');
@@ -145,11 +198,9 @@ describe('a piece\'s measurements are the shop\'s views, as on the customer\'s p
 });
 
 describe('the page is the window\'s height', () => {
-  it('two columns: the measurements, then the side column -- the parts, what is chosen in a line, the two extras; the bar is the page\'s last part', () => {
+  it('two columns: the measurements, then the side column -- the piece\'s thobe with what is chosen, the two extras side by side; the bar is the page\'s last part', () => {
     show();
     const page = screen.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 1' });
-    expect(page.querySelector('h2')!.textContent).toBe('المقاسات والتفضيلات: ثوب 1');
-    expect(screen.getByText('فهد العتيبي')).toBeTruthy();
     expect(page.className).toContain('min-h-0');
     expect(page.className).toContain('flex-1');
     const bar = page.querySelector('[data-order-actions]')!;
@@ -158,15 +209,19 @@ describe('the page is the window\'s height', () => {
     const fields = page.querySelector('[data-measure-fields]')!;
     const panel = page.querySelector('[data-measure-panel]')!;
     expect(fields.nextElementSibling).toBe(panel);
-    expect(panel.querySelector('[data-testid="parts"]')).toBeTruthy();
-    expect(panel.textContent).toContain('chosen-in-a-line');
-    expect(screen.getByLabelText('orders.other_additions')).toBeTruthy();
-    expect(screen.getByLabelText('orders.embroidery_label')).toBeTruthy();
+    expect(fields.parentElement!.className).toContain('grid-cols-[minmax(0,1fr)_clamp(380px,32vw,480px)]');
+    expect(panel.querySelector('[data-testid="prefs"]')).toBeTruthy();
+    expect(stage().zones).toMatchObject({ parts: ['neck'], values: { collarType: 'classic' } });
+    const extras = panel.querySelector('[data-order-line-styles]')!;
+    expect(extras.className).toContain('min-[900px]:grid-cols-2');
+    expect(extras.contains(screen.getByLabelText('orders.other_additions'))).toBe(true);
+    expect(extras.contains(screen.getByLabelText('orders.embroidery_label'))).toBe(true);
     expect(document.querySelector('[data-measure-tabs]')).toBeNull();
+    expect(document.querySelector('[data-measure-switch-line]')).toBeNull();
   });
 
   // The layout guard (e2e/golden/zz-layout-guard.spec.ts) reads the fields at one height as one row, unless they are
-  // in columns marked so. The measurements and the side column stand side by side now: a measurement's field and
+  // in columns marked so. The measurements and the side column stand side by side: a measurement's field and
   // «نوع التطريز» are not one row (the guard went red on it at 1024, 1280 and 1440).
   it('the measurements and the side column are two columns of fields, each with its own rows', () => {
     show();
@@ -178,25 +233,7 @@ describe('the page is the window\'s height', () => {
     expect(screen.getByLabelText('orders.embroidery_label').closest('[data-layout-column]')).toBe(panel);
   });
 
-  it('the view\'s drawing is told its room: it stays in view, no taller than the measurements\' box', () => {
-    show();
-    expect(given().stickyFigure).toBe(true);
-    expect(given().compactTabs).toBe(false);
-    // The box is 500px tall here (the stub): less its own padding.
-    expect((document.querySelector('[data-measure-fields]') as HTMLElement).style.getPropertyValue('--figure-room')).toBe('476px');
-  });
-
-  it('beside a view with a drawing the side column gives way: the parts in rows of three; beside the small thobe of «بيانات» it keeps its width', () => {
-    show();
-    const grid = () => (document.querySelector('[data-measure-fields]') as HTMLElement).parentElement!;
-    expect(grid().className).toContain('clamp(17rem,calc(100%-863px),23.75rem)');
-    expect(screen.getByTestId('parts').getAttribute('data-cols')).toBe('3');
-    press('view-data');
-    expect(grid().className).toContain('clamp(20rem,28%,23.75rem)');
-    expect(screen.getByTestId('parts').getAttribute('data-cols')).toBe('');
-  });
-
-  it('under 900px: a tab each -- «المقاسات» (with the views\' switch), «التفضيلات» (the small thobe and the parts), «إضافات»', () => {
+  it('under 900px: a tab each -- «المقاسات» (the views\' switch on its own line), «التفضيلات» (the piece\'s thobe), «إضافات»', () => {
     wide = false;
     show();
     const tabs = [...document.querySelectorAll('[data-measure-tabs] button')];
@@ -204,18 +241,34 @@ describe('the page is the window\'s height', () => {
     const fields = document.querySelector('[data-measure-fields]') as HTMLElement;
     const panel = document.querySelector('[data-measure-panel]') as HTMLElement;
     expect(fields.hidden).toBe(false);
-    expect(fields.querySelectorAll('[role="tab"]')).toHaveLength(3);
-    // The three views' names in one line on a phone.
-    expect(given().compactTabs).toBe(true);
     expect(panel.hidden).toBe(true);
+    // The switch: a line of its own, not in the top line; no mark and no «اجعله الافتراضي» on a phone.
+    const line = document.querySelector('[data-measure-switch-line]')!;
+    expect(line.querySelectorAll('[role="tab"]')).toHaveLength(3);
+    expect(document.querySelector('[data-order-top] [data-measure-views]')).toBeNull();
+    expect(line.textContent).not.toContain('measurements.default_view_mark');
+    expect(screen.queryByTestId('make-default')).toBeNull();
+    // The voice icon ends the tabs' line.
+    expect(tabs[0].parentElement!.parentElement!.contains(screen.getByRole('button', { name: 'measurements.voice_fill_button' }))).toBe(true);
     fireEvent.click(tabs[1]);
     expect(fields.hidden).toBe(true);
     expect(panel.hidden).toBe(false);
-    expect(screen.getByTestId('own-thobe')).toBeTruthy();
+    expect(document.querySelector('[data-measure-switch-line]')).toBeNull();
+    expect((document.querySelector('[data-measure-prefs]') as HTMLElement).hidden).toBe(false);
     expect((document.querySelector('[data-order-line-styles]') as HTMLElement).hidden).toBe(true);
     fireEvent.click(tabs[2]);
     expect((document.querySelector('[data-measure-prefs]') as HTMLElement).hidden).toBe(true);
     expect((document.querySelector('[data-order-line-styles]') as HTMLElement).hidden).toBe(false);
+  });
+
+  it('a short phone has no line to spare: the switch shares the top line with the piece\'s name', () => {
+    wide = false; low = true;
+    show();
+    expect(document.querySelector('[data-order-top] [data-measure-views]')).toBeTruthy();
+    expect(document.querySelector('[data-measure-switch-line]')).toBeNull();
+    // The customer's name gives its room to the switch.
+    expect(document.querySelector('[data-order-top-sub]')).toBeNull();
+    expect(document.querySelector('[data-order-top] h2')!.textContent).toBe('ثوب 1');
   });
 
   it('«عرض كل الخيارات» opens the whole list in a window: the page does not grow', () => {
@@ -230,6 +283,10 @@ describe('the page is the window\'s height', () => {
     show();
     const bar = document.querySelector('[data-order-actions]')!;
     expect(bar.querySelector('[data-measure-fabric]')!.textContent).toMatch(/^orders\.fit\.fabric_est/);
+    // A narrow phone shows a short label in its place, so the number is never cut: one of the two is shown at a time.
+    const [whole, short] = [...bar.querySelectorAll('[data-measure-fabric] span')];
+    expect(whole.className).toBe('max-[399px]:hidden');
+    expect(short.className).toBe('min-[400px]:hidden');
     expect([...bar.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['common.cancel', 'orders.line_page.ok']);
   });
 });
@@ -237,10 +294,11 @@ describe('the page is the window\'s height', () => {
 describe('what is saved is what it was', () => {
   it('a part\'s choice changes this piece only, on «موافق»; the customer is not written to', async () => {
     const { onDone } = show();
-    press('part-neck');
+    press('press-neck-on-own');
     press('choose-saudi');
     press('close-part');
     expect(given().styleZones.values).toMatchObject({ collarType: 'saudi' });
+    expect(stage().zones.values).toMatchObject({ collarType: 'saudi' });
     ok();
     await waitFor(() => expect(onDone).toHaveBeenCalledWith({ line: { collarType: 'saudi' }, measurements: undefined }));
     expect(rpc).not.toHaveBeenCalled();
@@ -301,7 +359,7 @@ describe('what is saved is what it was', () => {
 
   it('Esc with a window open closes the window, not the page', () => {
     const { onCancel } = show();
-    press('part-neck');
+    press('press-neck-on-own');
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onCancel).not.toHaveBeenCalled();
   });
@@ -324,19 +382,27 @@ describe('what is saved is what it was', () => {
 });
 
 describe('the other activities and staff', () => {
-  it('women\'s tailoring: the same selector with the dress\'s set, no parts, no extras, no fabric estimate', () => {
-    show({ set: 'womens', showStyles: false });
-    expect(given().set).toBe('womens');
+  it('women\'s tailoring: the same views with the dress, no parts, no extras, no voice, no fabric estimate', () => {
+    show({ set: 'womens', showStyles: false, piece: 'فستان 1' });
+    expect(given().dress).toBe(true);
     expect(given().styleZones).toBeUndefined();
+    expect(viewTabs()).toHaveLength(3);
+    expect(screen.getByTestId('make-default').getAttribute('data-set')).toBe('womens');
     expect(document.querySelector('[data-measure-panel]')).toBeNull();
+    expect(screen.queryByTestId('prefs')).toBeNull();
     expect(screen.queryByLabelText('orders.other_additions')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'measurements.voice_fill_button' })).toBeNull();
     expect(document.querySelector('[data-measure-fabric]')!.textContent).toBe('');
+    // One column: the measurements take the page's width.
+    expect(document.querySelector('[data-measure-fields]')!.parentElement!.className).not.toContain('grid-cols-');
   });
 
-  it('measurements this staff member may not see: the small thobe and the preferences alone, nothing written to the customer', async () => {
+  it('measurements this staff member may not see: the piece\'s thobe and its preferences alone, nothing written to the customer', async () => {
     const { onDone } = show({ showMeasurements: false });
-    expect(screen.queryByTestId('selector')).toBeNull();
-    expect(screen.getAllByTestId('own-thobe')).toHaveLength(1);
+    expect(screen.queryByTestId('compact')).toBeNull();
+    expect(document.querySelector('[data-measure-views]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'measurements.voice_fill_button' })).toBeNull();
+    expect(screen.getAllByTestId('prefs')).toHaveLength(1);
     press('press-neck-on-own');
     press('choose-saudi');
     ok();
