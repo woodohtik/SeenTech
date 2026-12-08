@@ -9,16 +9,18 @@ vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
 const signUp = vi.fn(async (..._a: unknown[]) => ({ data: { user: { id: 'u1' } }, error: null }));
 vi.mock('../../lib/supabase/client', () => ({ supabase: { auth: { signUp: (...a: unknown[]) => signUp(...a), signInWithPassword: vi.fn() }, from: vi.fn() } }));
 const registerReferralPartner = vi.fn(async (..._a: unknown[]) => 'p1');
+const acceptPartnerLegalTerms = vi.fn(async () => {});
 vi.mock('../../services/partnerReferralService', () => ({
   registerReferralPartner: (...a: unknown[]) => registerReferralPartner(...a),
   ensurePartnerReferralCode: vi.fn(async () => 'PAAAAA1'),
+  acceptPartnerLegalTerms: () => acceptPartnerLegalTerms(),
 }));
 
 import PartnerLogin from './PartnerLogin';
 
 // seen-referral-program-fix-unify-task.md, phase 4: the partner signs up as
 // a shop owner does -- the same password rule and meter, and the terms.
-beforeEach(() => { signUp.mockClear(); registerReferralPartner.mockClear(); });
+beforeEach(() => { signUp.mockClear(); registerReferralPartner.mockClear(); acceptPartnerLegalTerms.mockClear(); });
 afterEach(cleanup);
 
 function openRegister() {
@@ -50,6 +52,7 @@ describe('PartnerLogin sign-up', () => {
     fireEvent.submit(screen.getByRole('button', { name: 'partner_login.register_button' }).closest('form')!);
     expect((await screen.findByRole('alert')).textContent).toBe('login.errors.accept_terms_required');
     expect(signUp).not.toHaveBeenCalled();
+    expect(acceptPartnerLegalTerms).not.toHaveBeenCalled();
   });
 
   it('a good password and the terms: the account is made', async () => {
@@ -59,5 +62,7 @@ describe('PartnerLogin sign-up', () => {
     fireEvent.submit(screen.getByRole('button', { name: 'partner_login.register_button' }).closest('form')!);
     await waitFor(() => expect(registerReferralPartner).toHaveBeenCalledWith('شريك', 'p@example.invalid', null));
     expect(navigate).toHaveBeenCalledWith('/partner/referrals');
+    // seen-legal-final-decisions-2026-12-07.md, phase 2: the partner's agreement is recorded, as a shop owner's is.
+    expect(acceptPartnerLegalTerms).toHaveBeenCalledTimes(1);
   });
 });

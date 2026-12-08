@@ -26,7 +26,19 @@ describe('the lock screen', () => {
     expect(screen.getByText('subscription.lock_ask_owner')).toBeTruthy();
   });
 
-  it('a trial shop is told when its data will be deleted; support is the platform address', () => {
+  // seen-legal-final-decisions-2026-12-07.md, decision 10: every locked shop, paid or trial,
+  // is told until when its data is kept (90 days from the lock).
+  it('a shop whose paid subscription ended is told until when its data is kept', () => {
+    render(<SubscriptionLockScreen tenant={{ ...tenant, is_trial: false }} userId="owner" kind="subscription" dir="rtl" onLogout={() => {}} />);
+    expect(screen.getByRole('alert').textContent).toContain('subscription.lock_purge_warning:20 December 2026');
+  });
+
+  it('a shop with no date yet is told nothing about a date', () => {
+    render(<SubscriptionLockScreen tenant={{ ...tenant, purge_at: null }} userId="owner" kind="trial" dir="rtl" onLogout={() => {}} />);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('a trial shop is told until when its data is kept; support is the platform address', () => {
     render(<SubscriptionLockScreen tenant={tenant} userId="owner" kind="trial" dir="rtl" onLogout={() => {}} />);
     expect(screen.getByRole('alert').textContent).toContain('subscription.lock_purge_warning:20 December 2026');
     const mail = screen.getByRole('link', { name: 'subscription.lock_contact_support' }).getAttribute('href') || '';

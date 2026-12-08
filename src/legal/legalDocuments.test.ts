@@ -7,6 +7,7 @@ import { allText } from './legalMarkdown';
 import { LEAD_RETENTION_MONTHS, TRIAL_IDENTITY_YEARS, WAITLIST_MAX_MONTHS } from './leadRetention';
 import { LEGAL_DRAFT_BANNER, COOKIES_VERSION, PRIVACY_VERSION, REFUND_VERSION, TERMS_VERSION } from './legalVersions';
 import { FINANCIAL_RECORDS_YEARS, SHOP_DELETE_WITHIN_DAYS, SHOP_EXPORT_DAYS } from './shopRetention';
+import { ACTIVATION_BUSINESS_DAYS, REFUND_GUARANTEE_DAYS, RENEWAL_REFUND_DAYS } from './refundTerms';
 
 // seen-legal-final-decisions-2026-12-07.md, phase 3.
 const TEXTS_DIR = path.resolve(__dirname, 'texts');
@@ -73,6 +74,15 @@ describe("the texts' numbers are the code's numbers", () => {
   test('the constants are the decisions of 7 December 2026', () => {
     expect([SHOP_EXPORT_DAYS, SHOP_DELETE_WITHIN_DAYS, FINANCIAL_RECORDS_YEARS]).toEqual([90, 30, 10]);
     expect([LEAD_RETENTION_MONTHS, WAITLIST_MAX_MONTHS, TRIAL_IDENTITY_YEARS]).toEqual([12, 24, 3]);
+  });
+
+  test('the refund numbers the subscription screen and the receipt repeat are the policy\'s own', () => {
+    expect([REFUND_GUARANTEE_DAYS, RENEWAL_REFUND_DAYS, ACTIVATION_BUSINESS_DAYS]).toEqual([30, 7, 3]);
+    expect(text('refund', 'ar')).toContain(`اطلب الاسترجاع خلال ${REFUND_GUARANTEE_DAYS} يوماً من تاريخ تفعيل اشتراكك المدفوع الأول`);
+    expect(text('refund', 'ar')).toContain('الضمان مرة واحدة لكل محل');
+    expect(text('refund', 'ar')).toContain(`خلال ${RENEWAL_REFUND_DAYS} أيام من تاريخ التجديد إذا لم تستخدم الخدمة في المدة الجديدة`);
+    expect(text('refund', 'ar')).toContain(`خلال ${ACTIVATION_BUSINESS_DAYS} أيام عمل من استلام إثبات التحويل`);
+    expect(text('terms', 'ar')).toContain(`خلال ${ACTIVATION_BUSINESS_DAYS} أيام عمل من استلام إثبات التحويل`);
   });
 
   test('90 days to export, then deletion within 30: the privacy policy, the terms and the refund policy', () => {

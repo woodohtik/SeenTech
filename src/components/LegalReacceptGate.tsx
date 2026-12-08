@@ -1,3 +1,4 @@
+import { getActingSession } from '../lib/actingSession';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, LogOut } from 'lucide-react';
@@ -62,9 +63,10 @@ export function needsReaccept(row: { terms_version?: string | null; privacy_vers
  * sees this on entering and cannot go on without «أوافق» -- but can always sign
  * out and export the shop's data. The agreement is recorded by the same function
  * as at sign-up (accept_legal_terms: the versions and the time). Staff are not
- * asked: the agreement is the owner's.
+ * asked: the agreement is the owner's -- nor is an employee who unlocked the
+ * owner's device by PIN (`staffId` re-reads it when the person changes).
  */
-export default function LegalReacceptGate({ tenantId }: { tenantId: string }) {
+export default function LegalReacceptGate({ tenantId, staffId }: { tenantId: string; staffId?: string | null }) {
   const { i18n } = useTranslation();
   const { user, logout } = useAuth();
   const [shop, setShop] = useState<{ name: string | null } | null>(null);
@@ -79,12 +81,18 @@ export default function LegalReacceptGate({ tenantId }: { tenantId: string }) {
     void (async () => {
       const { data: tenant } = await supabase.from('tenants').select('owner_uid, name').eq('id', tenantId).maybeSingle();
       if (!live || !tenant || tenant.owner_uid !== uid) return;
+      // A shared device unlocked by PIN: the account is the owner's, the person may not be.
+      const acting = getActingSession();
+      if (acting) {
+        const { data: person } = await supabase.from('staff').select('uid').eq('id', acting.staffId).maybeSingle();
+        if (!live || person?.uid !== uid) return;
+      }
       const { data: row, error: rowError } = await supabase.from('users').select('terms_version, privacy_version').eq('id', uid).maybeSingle();
       // A failed read is not an agreement to ask for: the next entry asks.
       if (live && !rowError && needsReaccept(row)) setShop({ name: tenant.name ?? null });
     })();
     return () => { live = false; };
-  }, [tenantId, uid]);
+  }, [tenantId, uid, staffId]);
 
   if (!shop) return null;
   const lang: Lang = i18n.language === 'en' || i18n.language === 'ur' ? i18n.language : 'ar';

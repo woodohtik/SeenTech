@@ -1,15 +1,16 @@
 /**
- * Whether the assistant can answer at all: at least one provider the chat
- * route would try (the active one, then the fallback order) has a saved,
- * configured key. Mirrors the candidate list in POST /api/chat, so the
- * launcher is shown exactly when a question could get past the 503
- * "not configured" refusal.
+ * Whether the assistant can answer at all: the provider the chat route would
+ * use has a saved, configured key. Mirrors the candidate list in POST
+ * /api/chat, so the launcher is shown exactly when a question could get past
+ * the 503 "not configured" refusal.
+ *
+ * One provider at a time (seen-legal-final-decisions-2026-12-07.md, decision
+ * 15): a question goes to the active provider only. It used to go on to the
+ * providers in fallback_order when the active one failed -- to a company the
+ * shop's owner was never told about. The saved order is not read any more.
  */
 export function candidateProviderKeys(settings: { active_provider?: string | null; fallback_order?: unknown }): string[] {
-  return Array.from(new Set([
-    settings.active_provider,
-    ...(Array.isArray(settings.fallback_order) ? settings.fallback_order : []),
-  ].filter((k): k is string => typeof k === 'string' && k.length > 0)));
+  return typeof settings.active_provider === 'string' && settings.active_provider.length > 0 ? [settings.active_provider] : [];
 }
 
 export function hasReadyProvider(

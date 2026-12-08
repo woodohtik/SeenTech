@@ -693,7 +693,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
       </React.Suspense>
 
       {tenantId && <React.Suspense fallback={null}><SupportConsentModal tenantId={tenantId} /></React.Suspense>}
-      {tenantId && !isActingAsSaaS && <React.Suspense fallback={null}><LegalReacceptGate tenantId={tenantId} /></React.Suspense>}
+      {tenantId && !isActingAsSaaS && <React.Suspense fallback={null}><LegalReacceptGate tenantId={tenantId} staffId={currentStaff?.id} /></React.Suspense>}
 
       {tenantId && !isActingAsSaaS && (
         <NewOrderAlert tenantId={tenantId} enabled={hasPermission('orders.view')} currentStaffId={currentStaff?.id} />

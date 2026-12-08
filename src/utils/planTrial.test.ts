@@ -17,7 +17,8 @@ describe('the free plan is the trial, in the header and on the subscription page
     expect(readFileSync('src/components/Header.tsx', 'utf8')).toContain('isTrialPlanId(tenant.planId)');
     const page = readFileSync('src/components/BillingSettings.tsx', 'utf8');
     expect(page).toContain('isTrialPlanId(tenant?.plan_id)');
-    expect(page).toMatch(/currentPlan\?\.price > 0 && <p[^\n]*vat_included_hint/);
+    // Seen is not registered for VAT: the page has no tax line at all (decision of 7 December 2026).
+    expect(page).not.toContain('vat_included_hint');
     expect(page).not.toContain('SAR`');
   });
 });

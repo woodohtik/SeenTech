@@ -4,7 +4,7 @@ import { ArrowRight, Eye, EyeOff, Handshake, Lock, Mail, Phone, User } from 'luc
 import { useTranslation } from 'react-i18next';
 
 import { supabase } from '../../lib/supabase/client';
-import { ensurePartnerReferralCode, registerReferralPartner } from '../../services/partnerReferralService';
+import { acceptPartnerLegalTerms, ensurePartnerReferralCode, registerReferralPartner } from '../../services/partnerReferralService';
 import { getAuthErrorMessage } from '../../utils/authErrorUtils';
 import { isAcceptablePassword } from '../../lib/passwordRules';
 import { IconInput } from '../ui/IconInput';
@@ -107,6 +107,8 @@ export default function PartnerLogin() {
         }
         throw regErr;
       }
+      // The box was ticked (checked above): the versions agreed to are recorded on the partner's row.
+      await acceptPartnerLegalTerms().catch((legalError) => console.error('Failed to record the partner terms agreement:', legalError));
       await ensurePartnerReferralCode(partnerId).catch(() => {});
 
       localStorage.removeItem('is_registering');

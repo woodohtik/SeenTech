@@ -11,6 +11,7 @@
 
 import { supabase } from '../lib/supabase/client';
 import { PUBLIC_SITE_URL } from '../constants/site';
+import { PRIVACY_VERSION, TERMS_VERSION } from '../legal/legalVersions';
 
 export const REWARD_PER_PARTNER_REFERRAL = 300;
 export const MIN_PARTNER_WITHDRAWAL = 1000;
@@ -41,6 +42,16 @@ export async function registerReferralPartner(name: string, email: string, phone
   const { data, error } = await supabase.rpc('register_referral_partner', { p_name: name, p_email: email, p_phone: phone });
   if (error) throw error;
   return data as string;
+}
+
+/**
+ * Records, against the partner's own row, the versions of the terms and the
+ * privacy policy they agreed to at sign-up, and the time (accept_partner_legal_terms;
+ * seen-legal-final-decisions-2026-12-07.md, phase 2) -- as a shop owner's agreement is.
+ */
+export async function acceptPartnerLegalTerms(): Promise<void> {
+  const { error } = await supabase.rpc('accept_partner_legal_terms', { p_terms_version: TERMS_VERSION, p_privacy_version: PRIVACY_VERSION });
+  if (error) throw error;
 }
 
 /** يضمن وجود كود إحالة للشريك ويُرجعه. */

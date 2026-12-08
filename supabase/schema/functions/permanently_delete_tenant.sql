@@ -41,6 +41,17 @@ BEGIN
          (sr.created_at + interval '6 years')::date
     FROM public.sales_returns sr WHERE sr.tenant_id = p_tenant_id
   ON CONFLICT (kind, document_id) DO NOTHING;
+  -- Seen's own financial records (decision 11 of 7 December 2026): the shop's
+  -- subscription requests, with the transfer proof's address, and its
+  -- subscription receipts are kept ten years, apart from the shop.
+  INSERT INTO public.subscription_record_archive (tenant_id, tenant_name, kind, record_id, recorded_at, record, retain_until)
+  SELECT p_tenant_id, v_name, 'request', q.id, q.created_at, to_jsonb(q), (q.created_at + interval '10 years')::date
+    FROM public.subscription_requests q WHERE q.tenant_id = p_tenant_id
+  ON CONFLICT (kind, record_id) DO NOTHING;
+  INSERT INTO public.subscription_record_archive (tenant_id, tenant_name, kind, record_id, recorded_at, record, retain_until)
+  SELECT p_tenant_id, v_name, 'receipt', p.id, p.created_at, to_jsonb(p), (p.created_at + interval '10 years')::date
+    FROM public.saas_subscription_payments p WHERE p.tenant_id = p_tenant_id
+  ON CONFLICT (kind, record_id) DO NOTHING;
   -- P6 (PLATFORM-09): logged here, before the row goes -- the browser's own
   -- log line pointed at the deleted shop and was refused by its foreign key.
   PERFORM public.saas_log_admin_action('permanently_delete_tenant', format('tenant %s (%s), trashed %s, tax documents archived: %s',

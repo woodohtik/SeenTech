@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { db } from './db';
-import { STAFF } from './fixtures';
+import { SHOP, STAFF } from './fixtures';
 import { signIn } from './helpers';
 import { LEGAL_CHROME } from '../../src/legal/legalChrome';
 import { LEGAL_DOCUMENTS, LEGAL_KINDS, LEGAL_PATH } from '../../src/legal/legalDocuments';
@@ -111,4 +111,80 @@ test('a cashier of the same shop is not asked: the agreement is the owner\'s', a
   await signIn(page, 'cashier');
   await expect(page.getByRole('navigation').first()).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'حدّثنا الشروط وسياسة الخصوصية' })).toBeHidden();
+});
+
+// Phase 2 of the same task -----------------------------------------------------------------
+
+test('the subscription screen: the price with its term, no tax line, and what confirming commits to', async ({ page }) => {
+  await signIn(page, 'owner');
+  await page.goto('/settings?tab=billing');
+  const main = page.locator('main').first();
+  await expect(main.getByText('/ سنة').first()).toBeVisible();
+  await expect(main).not.toContainText('ضريبة القيمة المضافة');
+
+  await page.getByRole('button', { name: 'تجديد أو ترقية الباقة الآن' }).click();
+  const line = page.getByTestId('subscription-commitment');
+  await expect(line).toBeVisible();
+  await expect(line).toContainText('بتأكيد الطلب تلتزم بدفع');
+  await expect(line).toContainText('عن سنة. الاشتراك لا يتجدد تلقائياً. لك ضمان استرجاع 30 يوماً.');
+  const policy = line.getByRole('link', { name: 'سياسة الاسترجاع' });
+  await expect(policy).toHaveAttribute('href', '/refund');
+  await expect(policy).toHaveAttribute('target', '_blank');
+  // The line is above the confirm button, which is still the form's own.
+  const submit = page.getByRole('button', { name: 'إرسال طلب الاشتراك وإثبات الدفع' });
+  await expect(submit).toBeVisible();
+  expect((await line.boundingBox())!.y).toBeLessThan((await submit.boundingBox())!.y);
+});
+
+test('the assistant is locked until the owner turns it on, after the notice that names the provider', async ({ page, browser }) => {
+  const before = (await db().from('assistant_settings').select('is_enabled, active_provider').eq('id', 'global').maybeSingle()).data;
+  const events = () => db().from('assistant_opt_in_events').select('enabled, provider, by_uid').eq('tenant_id', SHOP.tenantId).order('id', { ascending: false });
+  try {
+    // A provider that looks ready (no question is sent in this path, so the key is never read).
+    expect((await db().from('assistant_settings').upsert({ id: 'global', is_enabled: true, active_provider: 'openai' })).error).toBeNull();
+    expect((await db().from('assistant_provider_credentials').upsert({ provider_key: 'openai', is_configured: true, api_key_encrypted: 'golden-not-a-key' })).error).toBeNull();
+    await db().from('assistant_opt_in_events').delete().eq('tenant_id', SHOP.tenantId);
+
+    // A cashier of a shop that has not turned it on: no button at all.
+    const other = await browser.newContext();
+    const cashier = await other.newPage();
+    await signIn(cashier, 'cashier');
+    // The orders list: a page the button is never hidden on (it is, on the order and quick-start pages).
+    const answered = cashier.waitForResponse((r) => r.url().includes('/api/assistant-settings/status'), { timeout: 15_000 }).catch(() => null);
+    await cashier.goto('/orders');
+    await expect(cashier.getByRole('navigation').first()).toBeVisible();
+    await answered;
+    await expect(cashier.locator('#tour-ai-fab')).toHaveCount(0);
+    await other.close();
+
+    // The owner: the button opens the notice, not the assistant.
+    await signIn(page, 'owner');
+    await page.goto('/orders');
+    await page.locator('#tour-ai-fab').click();
+    const notice = page.getByRole('dialog', { name: 'المساعد الذكي' });
+    await expect(notice.locator('[data-assistant-opt-in]')).toHaveText('المساعد الذكي يرسل سؤالك وما يلزم من بيانات محلك إلى OpenAI في الولايات المتحدة، خارج المملكة، للإجابة. الإجابات آلية وقد تخطئ. تقدر توقفه في أي وقت من الإعدادات.');
+    await notice.getByRole('button', { name: 'ليس الآن' }).click();
+    await expect(notice).toBeHidden();
+    expect((await events()).data).toEqual([]);
+
+    await page.locator('#tour-ai-fab').click();
+    await notice.getByRole('button', { name: 'تفعيل' }).click();
+    await expect(notice).toBeHidden();
+    await expect.poll(async () => (await events()).data?.length).toBe(1);
+    const owner = (await db().from('users').select('id').eq('email', STAFF.owner.email).single()).data!;
+    expect((await events()).data![0]).toEqual({ enabled: true, provider: 'openai', by_uid: owner.id });
+
+    // «تقدر توقفه في أي وقت من الإعدادات».
+    await page.goto('/settings?tab=data');
+    const setting = page.locator('[data-assistant-setting]');
+    await expect(setting).toContainText('مفعّل لهذا المحل.');
+    await setting.getByRole('button', { name: 'إيقاف المساعد' }).click();
+    await expect(setting).toContainText('مقفل لهذا المحل.');
+    expect((await events()).data![0].enabled).toBe(false);
+  } finally {
+    // The other paths run with the assistant as it was: off, with no provider.
+    await db().from('assistant_opt_in_events').delete().eq('tenant_id', SHOP.tenantId);
+    await db().from('assistant_provider_credentials').delete().eq('provider_key', 'openai');
+    if (before) await db().from('assistant_settings').update({ is_enabled: before.is_enabled, active_provider: before.active_provider }).eq('id', 'global');
+  }
 });

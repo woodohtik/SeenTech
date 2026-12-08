@@ -1,3 +1,4 @@
+import { loadFounderDutyAlerts, type DutyAlert } from './admin/founderDutyAlerts';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { endActingSession } from '../lib/actingSession';
 import { SkipLink } from './ui/SkipLink';
@@ -57,7 +58,7 @@ interface SaaSLayoutProps {
 
 interface SaaSNotification {
   id: string;
-  type: 'new_tenant' | 'trial_expiring' | 'subscription_request';
+  type: 'new_tenant' | 'trial_expiring' | DutyAlert['type'];
   title: string;
   message: string;
   date: string;
@@ -313,34 +314,10 @@ export default function SaaSLayout({ children, userRole }: SaaSLayoutProps) {
           .from('plans')
           .select('id, name, price');
 
-        // SubscriptionRequestsAdminManager had no reachable nav link at all
-        // (reported: "ما في صفحة طلبات الاشتراك") -- surfacing pending
-        // requests here too so a new one is never silently missed between
-        // visits to that page, same as the existing new_tenant/trial alerts.
-        const { data: pendingRequests, error: pendingReqError } = await supabase
-          .from('subscription_requests')
-          .select('id, tenant_name, plan_name, created_at')
-          .eq('status', 'pending');
-        if (pendingReqError) throw pendingReqError;
-
-        const newAlerts: SaaSNotification[] = [];
+        // Pending requests, a transfer proof waiting more than two business days, and shops
+        // due for deletion (the founder confirms each one): admin/founderDutyAlerts.ts.
         const now = new Date();
-
-        pendingRequests?.forEach(req => {
-          newAlerts.push({
-            id: `subreq-${req.id}`,
-            type: 'subscription_request',
-            title: t('saas.notif_subscription_request_title', 'طلب اشتراك جديد'),
-            message: t('saas.notif_subscription_request_msg', {
-              name: req.tenant_name || t('saas.default_subscriber_name'),
-              plan: req.plan_name,
-              defaultValue: `${req.tenant_name || t('saas.default_subscriber_name')} يطلب تفعيل باقة ${req.plan_name}`,
-            }),
-            date: req.created_at,
-            read: false,
-            tenantId: '',
-          });
-        });
+        const newAlerts: SaaSNotification[] = await loadFounderDutyAlerts(t, now);
 
         tenantsData?.forEach(tenant => {
           const createdAt = new Date(tenant.created_at || new Date());

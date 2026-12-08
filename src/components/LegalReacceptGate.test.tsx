@@ -11,10 +11,13 @@ const state = vi.hoisted(() => ({
   rpc: vi.fn(async () => ({ error: null as unknown })),
   logout: vi.fn(async () => {}),
   exportData: vi.fn(async () => {}),
+  acting: null as { token: string; staffId: string } | null,
+  staffRow: null as Record<string, unknown> | null,
 }));
+vi.mock('../lib/actingSession', () => ({ getActingSession: () => state.acting }));
 vi.mock('../lib/supabase/client', () => ({
   supabase: {
-    from: (table: string) => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: table === 'tenants' ? state.tenant : state.userRow, error: null }) }) }) }),
+    from: (table: string) => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: table === 'tenants' ? state.tenant : table === 'staff' ? state.staffRow : state.userRow, error: null }) }) }) }),
     rpc: state.rpc,
   },
 }));
@@ -30,7 +33,26 @@ afterEach(() => {
   state.uid = 'owner-1';
   state.tenant = { owner_uid: 'owner-1', name: 'محل الاختبار' };
   state.userRow = { terms_version: '2026-11-23-draft', privacy_version: '2026-12-07-draft-2' };
+  state.acting = null; state.staffRow = null;
   state.rpc.mockClear(); state.logout.mockClear(); state.exportData.mockClear();
+});
+
+// A shared device: the account is the owner's, the person is whoever unlocked it by PIN.
+describe('on the owner\u2019s device, unlocked by PIN', () => {
+  it('an employee is not asked: the agreement is the owner\u2019s', async () => {
+    state.acting = { token: 'x', staffId: 's-cashier' };
+    state.staffRow = { uid: 'cashier-9' };
+    render(<LegalReacceptGate tenantId="t1" staffId="s-cashier" />);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('the owner under their own PIN is asked', async () => {
+    state.acting = { token: 'x', staffId: 's-owner' };
+    state.staffRow = { uid: 'owner-1' };
+    render(<LegalReacceptGate tenantId="t1" staffId="s-owner" />);
+    expect(await screen.findByRole('dialog', { name: 'حدّثنا الشروط وسياسة الخصوصية' })).toBeTruthy();
+  });
 });
 
 describe('agreeing again when the texts change', () => {

@@ -10,6 +10,7 @@ import { cn } from '../lib/utils';
 import { IconInput } from './ui/IconInput';
 import { SmartSelect } from './ui/SmartSelect';
 import type { Tenant, Plan } from '../types';
+import ShopsDueDeletion from './admin/ShopsDueDeletion';
 import { getPlanName, getSubscriptionInfo } from '../utils/tenantSubscription';
 
 /**
@@ -172,6 +173,9 @@ export default function AdminTenantLicenses() {
         </h2>
         <p className="text-content-muted font-bold text-sm mt-1">{t('saas.tenants.licenses_subtitle')}</p>
       </header>
+
+      {/* Decision 10 (7 December 2026): no shop is deleted by itself; the founder confirms each one here. */}
+      <ShopsDueDeletion />
 
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-surface rounded-2xl border border-border shadow-sm overflow-hidden">
         <div className="p-8 border-b border-border bg-brand/5 flex flex-col main-640:flex-row justify-between items-start main-640:items-center gap-4">

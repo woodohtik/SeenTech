@@ -30,6 +30,8 @@ import { createSubscriptionRequest, fetchMySubscriptionRequests, SubscriptionReq
 import { previewCoupon, CouponPreview } from '../services/couponService';
 import { getBankTransferSettings, BankTransferSettings } from '../services/bankTransferService';
 import BankTransferBox from './billing/BankTransferBox';
+import SubscriptionConfirmFooter, { PlanTerm } from './billing/SubscriptionCommitment';
+import { REFUND_GUARANTEE_DAYS, RENEWAL_REFUND_DAYS } from '../legal/refundTerms';
 import { useToast } from '../contexts/ToastContext';
 import { printSubscriptionReceipt, subscriptionReceiptHtml, type SubscriptionPayment } from '../lib/subscriptionReceipt';
 import { exportTenantData } from '../services/tenantExportService';
@@ -59,13 +61,14 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
       shopName: tenant?.name || '',
       locale: localeOf(),
       dir: isRtl ? 'rtl' : 'ltr',
+      lang: i18n.language === 'en' || i18n.language === 'ur' ? i18n.language : 'ar',
       methodLabel: methodLabel(p.payment_method),
       labels: {
-        title: t('billing.receipt.title'), notTaxInvoice: t('billing.receipt.not_tax_invoice'),
+        title: t('billing.receipt.title'),
         receiptNo: t('billing.receipt.number'), date: t('billing.receipt.date'), shop: t('billing.receipt.shop'),
         plan: t('billing.receipt.plan'), period: t('billing.receipt.period'), method: t('billing.receipt.method'),
         reference: t('billing.receipt.reference'), discount: t('billing.receipt.discount'), total: t('billing.receipt.total'),
-        issuer: t('billing.receipt.issuer'),
+        refund: t('billing.receipt.refund_summary', { days: REFUND_GUARANTEE_DAYS, renewalDays: RENEWAL_REFUND_DAYS }),
       },
     });
     if (!printSubscriptionReceipt(html)) toastError(t('billing.receipt.popup_blocked'));
@@ -390,7 +393,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
                 {getPlanDisplayName()}
               </h2>
               <span className="text-brand text-2xl sm:text-3xl font-black font-mono dir-ltr">
-                {currentPlan && currentPlan.price > 0 ? <PriceDisplay amount={currentPlan.price} /> : t('billing.price_free')}
+                {currentPlan && currentPlan.price > 0 ? <><PriceDisplay amount={currentPlan.price} /><PlanTerm period={currentPlan.billing_period} /></> : t('billing.price_free')}
               </span>
             </div>
 
@@ -409,7 +412,6 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
             <div>
               <p className="text-content-muted font-black uppercase text-sm mb-1">{t('billing.billing_status_title')}</p>
               <p className="text-2xl sm:text-3xl font-black text-content">{getNextBillingDate()}</p>
-              {currentPlan?.price > 0 && <p className="text-sm text-success font-bold mt-1">✓ {t('billing.vat_included_hint')}</p>}
             </div>
 
             <button
@@ -461,7 +463,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
 
                     <div className="flex items-baseline gap-2 pt-2">
                       <span className="text-3xl sm:text-4xl font-black text-content font-mono dir-ltr">
-                        {plan.price > 0 ? <PriceDisplay amount={plan.price} /> : t('billing.price_free')}
+                        {plan.price > 0 ? <><PriceDisplay amount={plan.price} /><PlanTerm period={plan.billing_period} /></> : t('billing.price_free')}
                       </span>
                     </div>
                   </div>
@@ -678,7 +680,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
                       <div className="flex items-center justify-between pl-5">
                         <span className="font-black text-content text-sm">{planNameText(p.name, t)}</span>
                         <span className="text-sm font-black text-brand dir-ltr font-mono">
-                          {p.price > 0 ? <PriceDisplay amount={p.price} /> : t('billing.price_free')}
+                          {p.price > 0 ? <><PriceDisplay amount={p.price} /><PlanTerm period={p.billing_period} /></> : t('billing.price_free')}
                         </span>
                       </div>
                     </div>
@@ -862,33 +864,14 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
                 />
               </div>
 
-              <div className="p-4 bg-brand/10 border border-brand/20 rounded-2xl text-sm font-bold text-brand leading-relaxed">
-                {t('billing.modal_submit_tip')}
-              </div>
-
-              <div className="flex items-center gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowUpgradeModal(false)}
-                  className="flex-1 py-3.5 bg-surface-muted hover:bg-border text-content font-bold rounded-xl text-sm transition-all cursor-pointer"
-                >
-                  {t('billing.modal_cancel')}
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting || (paymentMethod === 'bank_transfer' && !bankTransfer)}
-                  className="flex-1 py-3.5 bg-brand hover:bg-brand/90 disabled:opacity-50 text-white font-black rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg shadow-brand/20 transition-all cursor-pointer"
-                >
-                  {submitting ? (
-                    <RefreshCw size={16} className="animate-spin" />
-                  ) : (
-                    <>
-                      <CheckCircle2 size={16} />
-                      <span>{t('billing.modal_submit')}</span>
-                    </>
-                  )}
-                </button>
-              </div>
+              {/* The line of 7 December 2026 above the confirm button: billing/SubscriptionCommitment.tsx. */}
+              <SubscriptionConfirmFooter
+                amount={couponPreview ? couponPreview.final_amount : Number((plans.find((pl) => pl.id === selectedPlanId) || plans[0])?.price || 0)}
+                period={(plans.find((pl) => pl.id === selectedPlanId) || plans[0])?.billing_period}
+                submitting={submitting}
+                disabled={submitting || (paymentMethod === 'bank_transfer' && !bankTransfer)}
+                onCancel={() => setShowUpgradeModal(false)}
+              />
             </form>
           </div>
         </div>
