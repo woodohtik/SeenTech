@@ -11,6 +11,9 @@ import { openWhatsApp } from '../../utils/whatsapp';
  * support, then the four policies and «إعدادات الكوكيز». A detail that is not
  * known has no line.
  */
+// Tall enough to press on a phone, and never under the layout guard's 24px.
+const HIT = 'inline-flex min-h-11 items-center underline';
+
 export default function BusinessFooter({ className = '', newTab = false }: { className?: string; newTab?: boolean }) {
   const { i18n } = useTranslation();
   const lang: BusinessLang = i18n.language === 'en' || i18n.language === 'ur' ? i18n.language : 'ar';
@@ -25,16 +28,16 @@ export default function BusinessFooter({ className = '', newTab = false }: { cla
           <li key={line.key}>
             <span className="font-bold">{line.label}: </span>
             {line.whatsapp
-              ? <button type="button" dir="ltr" className="cursor-pointer underline" onClick={() => { openWhatsApp({ phone: line.value, message: '', kind: 'internal' }); }}>{line.value}</button>
+              ? <button type="button" dir="ltr" className={`${HIT} cursor-pointer`} onClick={() => { openWhatsApp({ phone: line.value, message: '', kind: 'internal' }); }}>{line.value}</button>
               : line.href
-              ? <a href={line.href} className="underline" dir={line.ltr ? 'ltr' : undefined} {...(line.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{line.value}</a>
+              ? <a href={line.href} className={HIT} dir={line.ltr ? 'ltr' : undefined} {...(line.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{line.value}</a>
               : <span dir={line.ltr ? 'ltr' : undefined}>{line.value}</span>}
           </li>
         ))}
       </ul>
-      <nav aria-label={lang === 'en' ? 'Policies' : lang === 'ur' ? 'پالیسیاں' : 'السياسات'} className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-bold">
-        {LEGAL_LINKS[lang].map((l) => <a key={l.href} href={l.href} className="text-brand underline" {...target}>{l.label}</a>)}
-        <button type="button" onClick={openConsentSettings} className="cursor-pointer text-brand underline">{COOKIE_SETTINGS_LABEL[lang]}</button>
+      <nav aria-label={lang === 'en' ? 'Policies' : lang === 'ur' ? 'پالیسیاں' : 'السياسات'} className="flex flex-wrap items-center justify-center gap-x-4 font-bold">
+        {LEGAL_LINKS[lang].map((l) => <a key={l.href} href={l.href} className={`${HIT} text-brand`} {...target}>{l.label}</a>)}
+        <button type="button" onClick={openConsentSettings} className={`${HIT} cursor-pointer text-brand`}>{COOKIE_SETTINGS_LABEL[lang]}</button>
       </nav>
     </footer>
   );
