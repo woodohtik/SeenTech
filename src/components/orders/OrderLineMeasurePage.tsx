@@ -51,7 +51,11 @@ export interface LineMeasureResult {
  *  - One top line: the way back, the piece and the customer, the views'
  *    switch, «اجعله الافتراضي» and the voice icon. Under 900px the switch is a
  *    line of its own (on a short phone it shares the top line), then the tabs.
- *  - From 900px, two columns between the top line and the bar: the
+ *  - «رسومي» from 900px (the update of 8 December): no side column. The
+ *    measurements' box is the page's width, the chosen preferences are cards
+ *    around the same thobe the measurements are typed on, and «إضافات
+ *    وتطريز» is a button in the box's top line (CompactMeasurements: around).
+ *  - The other two views from 900px, two columns between the top line and the bar: the
  *    measurements in the view's compact arrangement (CompactMeasurements: all
  *    of them on screen, nine at a time only when a room cannot hold them), and
  *    a side column -- the piece's thobe with what is chosen on both its sides
@@ -130,6 +134,8 @@ export function OrderLineMeasurePage({
   const offered = settings.enabledViews.filter((v) => TEMPLATE_VIEWS.includes(v));
   const [chosen, setChosen] = useState<TemplateView | null>(null);
   const view: TemplateView = chosen && offered.includes(chosen) ? chosen : offered.includes(settings.defaultView) ? settings.defaultView : offered[0] ?? 'data_drawing';
+  // «رسومي» on a computer: the preferences are around the measurements' own thobe, and the side column is not there.
+  const around = wide && view === 'figure' && showMeasurements && showStyles;
   const voice = showMeasurements && !dress && isSpeechRecognitionSupported();
   // Under 900px the voice icon sits at the end of the tabs' line; with no such line, on the switch's.
   const tabsLine = !wide && tabs.length > 1;
@@ -221,6 +227,13 @@ export function OrderLineMeasurePage({
     </div>
   );
 
+  const extras = (
+    <>
+      {extra('additions', t('orders.other_additions'), t('orders.other_additions_placeholder'))}
+      {extra('embroidery', t('orders.embroidery_label'), t('orders.embroidery_placeholder'))}
+    </>
+  );
+
   return (
     <section ref={page} aria-label={title} data-order-line-page className={cn('flex min-h-0 w-full flex-1 flex-col text-start', FIT_GAP)} dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'}>
       <OrderFitHeader title={piece ?? title} sub={switchOnTop && !wide ? undefined : customer.name} backLabel={t('orders.back_to_order')} onBack={cancel}>
@@ -261,16 +274,19 @@ export function OrderLineMeasurePage({
         </div>
       )}
 
-      <div className={cn('grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]', FIT_GAP, wide && showStyles && showMeasurements && 'grid-cols-[minmax(0,1fr)_clamp(380px,32vw,480px)]')}>
+      <div className={cn('grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]', FIT_GAP, wide && showStyles && showMeasurements && !around && 'grid-cols-[minmax(0,1fr)_clamp(380px,32vw,480px)]')}>
         {showMeasurements && (
           <section aria-label={t('measurements.title')} data-measure-fields="" data-layout-column="" hidden={!open('measures')}
             className={cn(ORDER_FIT_CARD, 'min-h-0 min-w-0 overflow-hidden p-2 min-[900px]:p-3')}>
             <CompactMeasurements dress={dress} template={template} view={view} values={measurements} onChange={setMeasurements}
-              measurementUnit={measurementUnit} invalid={missing} styleZones={zones ? { ...zones, markRef: undefined } : undefined} />
+              measurementUnit={measurementUnit} invalid={missing}
+              // The parts' own buttons are the side column's; with no side column they are the thobe's here.
+              styleZones={zones ? (around ? zones : { ...zones, markRef: undefined }) : undefined}
+              around={around ? { onAll: () => setWindow('all'), extras, extrasFilled: !!(String(draft.additions ?? '').trim() || String(draft.embroidery ?? '').trim()) } : undefined} />
           </section>
         )}
 
-        {showStyles && (
+        {showStyles && !around && (
           <div data-measure-panel="" data-layout-column="" hidden={!wide && tab === 'measures'}
             className={cn(ORDER_FIT_CARD, 'flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden p-2.5 min-[900px]:p-3')}>
             {zones && (
@@ -278,10 +294,7 @@ export function OrderLineMeasurePage({
                 <PrefsStage zones={zones} onAll={() => setWindow('all')} />
               </div>
             )}
-            <div data-order-line-styles="" hidden={!open('extras')} className="grid shrink-0 gap-2 min-[900px]:grid-cols-2">
-              {extra('additions', t('orders.other_additions'), t('orders.other_additions_placeholder'))}
-              {extra('embroidery', t('orders.embroidery_label'), t('orders.embroidery_placeholder'))}
-            </div>
+            <div data-order-line-styles="" hidden={!open('extras')} className="grid shrink-0 gap-2 min-[900px]:grid-cols-2">{extras}</div>
           </div>
         )}
       </div>

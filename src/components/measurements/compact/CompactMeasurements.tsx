@@ -7,12 +7,17 @@ import { fieldLabel, type TemplateField, type TemplateView } from '../../../cons
 import { unitLabelKey, type MeasurementUnit } from '../../../utils/measurementUnits';
 import { useMeasurementInputs } from '../useMeasurementInputs';
 import type { FigureStyleZones } from '../ThobeStyleZones';
+import { useCalloutEntries } from '../StyleCallouts';
+import { STYLE_ANCHORS, type StylePartKey } from '../figureStyleZones';
 import { FIT, drawingPlans, gridPlans, pageSizes, pagesOf, type DrawingPlan, type GridPlan } from './compactFit';
 import { useFittingPlan } from './useFittingPlan';
 import { CompactLine } from './CompactLine';
 import { CompactDrawing, drawnRatio } from './CompactDrawing';
 import { CompactFigure, figurePlan } from './CompactFigure';
 import { NotePopover } from './CompactNote';
+import { FigureTools } from './FigureTools';
+
+const NO_PARTS: readonly StylePartKey[] = [];
 
 type Arrangement = { size: number; grid?: GridPlan; drawing?: DrawingPlan };
 
@@ -35,8 +40,13 @@ const gridStyle = (cols: number): React.CSSProperties => ({ gridTemplateColumns:
  * nothing. When a room cannot hold them all, they are shown nine at a time
  * (question 2): two buttons in the box's top line, the measurements changing
  * in place -- only then.
+ *
+ * `around` («رسومي» on a computer, phase 3-أ): the piece's preferences have
+ * no box of their own beside this one. Their cards go around this thobe, an
+ * arrow from each one's place on it, and their heading's buttons into this
+ * box's top line (FigureTools).
  */
-export function CompactMeasurements({ dress, template, view, values, onChange, measurementUnit, invalid, styleZones, box: fixed }: {
+export function CompactMeasurements({ dress, template, view, values, onChange, measurementUnit, invalid, styleZones, around, box: fixed }: {
   dress: boolean;
   template: readonly TemplateField[];
   view: TemplateView;
@@ -47,6 +57,8 @@ export function CompactMeasurements({ dress, template, view, values, onChange, m
   invalid?: ReadonlySet<string>;
   /** The thobe's parts to press on a view with a drawing, and the piece's choices drawn on it. */
   styleZones?: FigureStyleZones;
+  /** The preferences go around the «رسومي» thobe: what «عرض كل الخيارات» opens, and the fields of «إضافات وتطريز». */
+  around?: { onAll: () => void; extras?: React.ReactNode; extrasFilled?: boolean };
   /** A given room instead of the stage's own (tests). */
   box?: ElementSize;
 }) {
@@ -59,6 +71,10 @@ export function CompactMeasurements({ dress, template, view, values, onChange, m
   const h = Math.floor(room.h);
   const zones = dress ? undefined : styleZones;
   const parts = zones?.parts;
+  // The chosen preferences, for the cards around the «رسومي» thobe.
+  const entries = useCalloutEntries(zones?.values, parts ?? NO_PARTS, zones?.styleRows, zones?.styleGroups);
+  const circled = view === 'figure' && !!around && !!zones;
+  const chosen = useMemo(() => (circled ? entries.map((e) => ({ key: e.group as string, ...STYLE_ANCHORS[e.group] })) : null), [circled, entries]);
 
   // The arrangements this room may take, best first; each is drawn and checked (a long name can make it taller than counted).
   const arrangements = useMemo<Arrangement[]>(() => {
@@ -74,7 +90,7 @@ export function CompactMeasurements({ dress, template, view, values, onChange, m
   }, [view, w, h, fields, dress]);
   const names = fields.map((f) => fieldLabel(f, t, i18n.language)).join('|');
   const arrangement = useFittingPlan(arrangements, `${view}|${w}x${h}|${names}`, stage) ?? arrangements[0];
-  const figure = useMemo(() => (view === 'figure' ? figurePlan(fields, dress, w, h, parts ?? []) : null), [view, fields, dress, w, h, parts]);
+  const figure = useMemo(() => (view === 'figure' ? figurePlan(fields, dress, w, h, parts ?? [], chosen) : null), [view, fields, dress, w, h, parts, chosen]);
 
   const size = view === 'figure' ? figure?.size ?? Math.max(1, fields.length) : arrangement.size;
   const pages = useMemo(() => pagesOf(fields, size), [fields, size]);
@@ -124,7 +140,7 @@ export function CompactMeasurements({ dress, template, view, values, onChange, m
 
   let body: React.ReactNode = null;
   if (view === 'figure') {
-    body = figure && <CompactFigure dress={dress} plan={figure} page={page} width={w} height={h} inputs={inputs} invalid={invalid} zones={zones} onNote={openNote} />;
+    body = figure && <CompactFigure dress={dress} plan={figure} page={page} width={w} height={h} inputs={inputs} invalid={invalid} zones={zones} onNote={openNote} entries={entries} onAll={around?.onAll} />;
   } else if (arrangement.drawing?.kind === 'beside') {
     const { tall, cols, figure: figureWidth } = arrangement.drawing;
     const side = (list: readonly TemplateField[]) => (
@@ -155,8 +171,12 @@ export function CompactMeasurements({ dress, template, view, values, onChange, m
   const noted = note ? inputs.fieldOf[note.key] : null;
   return (
     <div data-measurement-view={view} data-fit-pages={pages.length} className="flex h-full min-h-0 min-w-0 flex-col gap-2">
-      <div className="flex min-h-7 shrink-0 items-center gap-2">
+      {/* With the preferences' buttons in it the line is as high as the pager's, so the stage keeps its height when the pager comes. */}
+      <div data-fit-head="" className={cn('flex shrink-0 items-center gap-2', view === 'figure' && around ? 'min-h-11' : 'min-h-7')}>
         <p className="m-0 min-w-0 flex-1 truncate text-sm font-medium text-content-muted">{t('measurements.figure_unit', { unit: t(unitLabelKey(measurementUnit)) })}</p>
+        {view === 'figure' && around && (
+          <FigureTools count={zones ? entries.length : undefined} onAll={around.onAll} extras={around.extras} extrasFilled={around.extrasFilled} />
+        )}
         {pages.length > 1 && (
           <div role="group" aria-label={t('orders.fit.tiers_label')} data-fit-pager="" className="flex shrink-0 rounded-[10px] bg-surface-muted p-0.5">
             {pages.map((p, i) => (

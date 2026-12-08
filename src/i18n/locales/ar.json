@@ -2988,7 +2988,9 @@
         "cutting": "التفصيل"
       },
       "page_range": "{{from}} إلى {{to}}",
-      "more_prefs": "+{{count}} تفضيلات"
+      "more_prefs": "+{{count}} تفضيلات",
+      "prefs_short": "التفضيلات ({{count}})",
+      "extras_button": "إضافات وتطريز"
     },
     "saved_done": "تم",
     "saved_offline_sends_later": "ينرسل لما يرجع النت"

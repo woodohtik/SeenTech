@@ -74,15 +74,42 @@ describe('the chosen preferences beside the piece\'s thobe', () => {
     expect(document.querySelector('[data-prefs-more]')).toBeNull();
   });
 
+  // The update of 8 December, item ب-10: the arrow goes from the preference's place on the thobe to its card.
+  it('each arrow starts at a dot on the preference\'s place on the thobe, and its head is on the card\'s edge, pointing at it', () => {
+    show(zones(ALL), 410, 520);
+    const thobe = rect(document.querySelector('[data-measure-thobe]')!);
+    const scale = thobe.w / 880;
+    for (const card of cards()) {
+      const key = card.getAttribute('data-callout')! as keyof typeof STYLE_ANCHORS;
+      const box = rect(card);
+      const arrow = document.querySelector(`[data-prefs-arrow="${key}"]`)!;
+      const dot = arrow.querySelector('[data-arrow-dot]')!;
+      expect(Number(dot.getAttribute('cx'))).toBeCloseTo(thobe.x + STYLE_ANCHORS[key].x * scale, 3);
+      expect(Number(dot.getAttribute('cy'))).toBeCloseTo(thobe.y + (STYLE_ANCHORS[key].y - 30) * scale, 3);
+      // The line leaves the dot; the head's point is the card's edge, at the card's middle height.
+      const line = arrow.querySelector('[data-arrow-line]')!.getAttribute('d')!;
+      expect(line.startsWith(`M${dot.getAttribute('cx')},${dot.getAttribute('cy')}L`)).toBe(true);
+      const head = arrow.querySelector('[data-arrow-head]')!.getAttribute('d')!;
+      const right = card.getAttribute('data-callout-side') === 'R';
+      const edge = right ? box.x : box.x + box.w;
+      expect(head.startsWith(`M${edge},${box.y + CARD.h / 2}L`)).toBe(true);
+      // Its base is on the thobe's side of the edge: the head points at the card.
+      const base = Number(/L(-?[\d.]+),/.exec(head)![1]);
+      expect(right ? base < edge : base > edge).toBe(true);
+    }
+  });
+
   it('a short stage: what has no line is behind «+العدد تفضيلات», which opens the whole list', () => {
     const onAll = show(zones(ALL), 410, 200);
     const more = document.querySelector('[data-prefs-more]') as HTMLElement;
     expect(more).toBeTruthy();
     // The button is in the stage's last line, off every card.
-    expect(more.className).toContain('bottom-0');
+    expect(px(more, 'top')).toBe(200 - CARD.h);
     expect(px(more, 'height')).toBe(CARD.h);
     const line = 200 - CARD.h;
-    for (const c of cards().filter((el) => el.getAttribute('data-callout-side') === (more.style.right ? 'R' : 'L'))) expect(px(c, 'top') + CARD.h).toBeLessThanOrEqual(line);
+    // Its column is the right one here (410 wide: the right cards start at 410 less a card).
+    expect(px(more, 'left')).toBe(410 - px(more, 'width'));
+    for (const c of cards().filter((el) => el.getAttribute('data-callout-side') === 'R')) expect(px(c, 'top') + CARD.h).toBeLessThanOrEqual(line);
     fireEvent.click(more);
     expect(onAll).toHaveBeenCalledTimes(1);
   });

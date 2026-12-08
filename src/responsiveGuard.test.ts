@@ -49,7 +49,7 @@ const SPACED_DIGITS: Record<string, number> = {
  */
 const SMALL_ON_PURPOSE: Record<string, number> = {
   'src/components/measurements/compact/CompactFigure.tsx': 2, // a measurement's 96x48 box on the drawing: its number and name (phase 2: «الرقم والاسم بخط 12»)
-  'src/components/orders/measure/PrefsStage.tsx': 1, // a preference's card: its group's name over the choice (phase 3: «اسم المجموعة بخط صغير»)
+  'src/components/measurements/compact/PrefCards.tsx': 1, // a preference's card: its group's name over the choice (phase 3: «اسم المجموعة بخط صغير»)
 };
 
 describe('responsive guard', () => {

@@ -35,13 +35,14 @@ const SIXTEEN = resolveMeasurementTemplate(
 );
 const DRESS = resolveMeasurementTemplate([], 'womens');
 
-function Harness({ template = NINE, view, w, h, start = {}, onValues, invalid, dress = false, zones }: {
+function Harness({ template = NINE, view, w, h, start = {}, onValues, invalid, dress = false, zones, around }: {
   template?: ReturnType<typeof resolveMeasurementTemplate>; view: TemplateView; w: number; h: number; start?: Measurements;
   onValues?: (v: Measurements) => void; invalid?: ReadonlySet<string>; dress?: boolean; zones?: FigureStyleZones;
+  around?: React.ComponentProps<typeof CompactMeasurements>['around'];
 }) {
   const [values, setValues] = useState<Measurements>(start);
   return (
-    <CompactMeasurements dress={dress} template={template} view={view} values={values} measurementUnit="cm" invalid={invalid} styleZones={zones}
+    <CompactMeasurements dress={dress} template={template} view={view} values={values} measurementUnit="cm" invalid={invalid} styleZones={zones} around={around}
       onChange={(v) => { setValues(v); onValues?.(v); }} box={{ w, h }} />
   );
 }
@@ -301,5 +302,111 @@ describe('«رسومي»', () => {
     expect(document.querySelectorAll('[data-figure-chip]')).toHaveLength(DRESS.filter((f) => f.slot > 0).length);
     expect(document.querySelector('[data-mark]')).toBeNull();
     expect(document.querySelector('[data-zone]')).toBeNull();
+  });
+});
+
+// The update of 8 December, phase 3-أ: on a computer «رسومي» has no preferences box beside it.
+describe('«رسومي» on a computer: the piece\'s preferences around the measurements\' own thobe', () => {
+  const PARTS = ['neck', 'chest', 'sleeve', 'closure', 'cutting'] as const;
+  const SIX = { collarType: 'classic', collarPadding: 'hard', pocketShape: 'flap', closureType: 'zipper', cuffType: 'round', cuttingType: 'saudi' };
+  const zonesOf = (values: Record<string, string>, over: Partial<FigureStyleZones> = {}): FigureStyleZones => ({
+    values, parts: [...PARTS], counts: { neck: 2 }, active: null, panelId: 'win', onPick: vi.fn(), styleRows: [], ...over,
+  });
+  const px = (el: Element, side: 'left' | 'top' | 'width' | 'height') => parseFloat((el as HTMLElement).style[side]);
+  const rect = (el: Element) => ({ x: px(el, 'left'), y: px(el, 'top'), w: px(el, 'width'), h: px(el, 'height') });
+  const overlap = (a: ReturnType<typeof rect>, b: ReturnType<typeof rect>) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const cards = () => [...document.querySelectorAll('[data-callout]')];
+  const chips = () => [...document.querySelectorAll('[data-figure-chip]')];
+
+  it('a card for each chosen preference on its side of the thobe, with its arrow; no scissors marks; no card on a measurement\'s box', () => {
+    const zones = zonesOf(SIX);
+    render(<Harness view="figure" w={1309} h={422} zones={zones} around={{ onAll: vi.fn() }} />);
+    expect(cards()).toHaveLength(6);
+    expect(document.querySelectorAll('[data-prefs-arrow]')).toHaveLength(6);
+    expect(document.querySelectorAll('[data-arrow-head]')).toHaveLength(6);
+    expect(document.querySelector('[data-mark]')).toBeNull();
+    expect(chips()).toHaveLength(9);
+    for (const card of cards()) {
+      const box = rect(card);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.w).toBeLessThanOrEqual(1309);
+      expect(box.y + box.h).toBeLessThanOrEqual(422);
+      for (const chip of chips()) expect(overlap(box, rect(chip))).toBe(false);
+    }
+    // A card opens its part's window; a measurement's box only takes what is typed.
+    fireEvent.click(document.querySelector('[data-callout="collarType"]')!);
+    expect(zones.onPick).toHaveBeenCalledWith('neck');
+    (zones.onPick as ReturnType<typeof vi.fn>).mockClear();
+    fireEvent.focus(input('length'));
+    fireEvent.change(input('length'), { target: { value: '150' } });
+    expect(zones.onPick).not.toHaveBeenCalled();
+  });
+
+  it('the box\'s top line holds «التفضيلات (العدد)», «عرض كل الخيارات» and «إضافات وتطريز»', () => {
+    const onAll = vi.fn();
+    render(<Harness view="figure" w={1309} h={422} zones={zonesOf(SIX)} around={{ onAll, extras: <input aria-label="additions" /> }} />);
+    const head = document.querySelector('[data-fit-head]')!;
+    expect(head.querySelector('[data-prefs-count]')!.getAttribute('data-prefs-count')).toBe('6');
+    fireEvent.click(head.querySelector('[data-prefs-all]')!);
+    expect(onAll).toHaveBeenCalledTimes(1);
+    fireEvent.click(head.querySelector('[data-extras-button]')!);
+    expect(screen.getByLabelText('additions')).toBeTruthy();
+  });
+
+  it('a change of preference moves the cards at once, and what was typed stays', () => {
+    function Changing() {
+      const [values, setValues] = useState<Record<string, string>>(SIX);
+      return (
+        <>
+          <button onClick={() => setValues((v) => ({ ...v, shoulderStyle: 'padded' }))}>choose-shoulder</button>
+          <Harness view="figure" w={1309} h={422} zones={zonesOf(values)} around={{ onAll: vi.fn() }} />
+        </>
+      );
+    }
+    render(<Changing />);
+    fireEvent.focus(input('length'));
+    fireEvent.change(input('length'), { target: { value: '150' } });
+    fireEvent.click(screen.getByText('choose-shoulder'));
+    expect(cards()).toHaveLength(7);
+    expect(document.querySelector('[data-callout="shoulderStyle"]')).toBeTruthy();
+    expect(document.querySelector('[data-prefs-count]')!.getAttribute('data-prefs-count')).toBe('7');
+    expect(input('length').value).toBe('150');
+  });
+
+  it('the thobe\'s parts are buttons for the keyboard, and a part\'s window gives the focus back to its button', () => {
+    const markRef = vi.fn();
+    const zones = zonesOf(SIX, { markRef });
+    render(<Harness view="figure" w={1309} h={422} zones={zones} around={{ onAll: vi.fn() }} />);
+    const parts = [...document.querySelectorAll<HTMLButtonElement>('[data-prefs-parts] [data-part]')];
+    expect(parts.map((b) => b.getAttribute('data-part'))).toEqual([...PARTS]);
+    expect(markRef).toHaveBeenCalledWith('neck', parts[0]);
+    fireEvent.click(parts[0]);
+    expect(zones.onPick).toHaveBeenCalledWith('neck');
+  });
+
+  it('a moved box keeps a dashed grey line to a hollow grey point: never taken for a preference\'s arrow', () => {
+    render(<Harness template={SIXTEEN} view="figure" w={1309} h={422} zones={zonesOf(SIX)} around={{ onAll: vi.fn() }} />);
+    const lead = document.querySelector('[data-chip-lead]')!;
+    expect(lead).toBeTruthy();
+    expect(lead.getAttribute('stroke-dasharray')).toBe('4 3');
+    const point = document.querySelector('[data-chip-point]')!;
+    expect(point.getAttribute('fill')).not.toBe(point.getAttribute('stroke'));
+    expect(point.getAttribute('stroke')).toBe(lead.getAttribute('stroke'));
+  });
+
+  it('a phone keeps the scissors marks and has no cards on the measurements\' thobe', () => {
+    render(<Harness view="figure" w={366} h={500} zones={zonesOf(SIX)} />);
+    expect(document.querySelectorAll('[data-mark]').length).toBeGreaterThan(0);
+    expect(cards()).toHaveLength(0);
+    expect(document.querySelector('[data-figure-tools]')).toBeNull();
+  });
+
+  it('the other two views take no cards and no buttons in the top line, whatever the page gives', () => {
+    for (const view of ['data', 'data_drawing'] as const) {
+      cleanup();
+      render(<Harness view={view} w={900} h={448} zones={zonesOf(SIX)} around={{ onAll: vi.fn(), extras: <input aria-label="additions" /> }} />);
+      expect(cards()).toHaveLength(0);
+      expect(document.querySelector('[data-figure-tools]')).toBeNull();
+    }
   });
 });

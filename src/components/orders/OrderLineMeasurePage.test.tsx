@@ -34,6 +34,7 @@ vi.mock('../measurements/compact/CompactMeasurements', () => ({
         <button onClick={() => p.onChange({ ...p.values, length: 0 })}>clear-length</button>
         <input aria-label="length" aria-invalid={p.invalid?.has('length') || undefined} />
         {p.styleZones && p.view !== 'data' && <button onClick={() => p.styleZones.onPick('neck')}>press-neck-on-view</button>}
+        {p.around && <div data-testid="around" data-filled={p.around.extrasFilled ? '' : undefined}><button onClick={p.around.onAll}>all-from-figure</button>{p.around.extras}</div>}
       </div>
     );
   },
@@ -194,6 +195,81 @@ describe('a piece\'s measurements are the shop\'s views, in a box that never scr
     expect(screen.queryByText('retired-list')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /orders\.fit\.retired/ }));
     expect(screen.getByRole('dialog', { name: 'measurements.retired_title' }).textContent).toBe('retired-list');
+  });
+});
+
+// The update of 8 December, phase 3-أ: «رسومي» on a computer has no side column.
+describe('«رسومي» from 900px: the preferences are around the measurements\' own thobe', () => {
+  const figure = () => { views.defaultView = 'figure'; };
+
+  it('no side column: the measurements\' box is the page\'s width, and it is given the preferences to put around its thobe', () => {
+    figure();
+    show();
+    const page = screen.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 1' });
+    expect(page.querySelector('[data-measure-panel]')).toBeNull();
+    expect(screen.queryByTestId('prefs')).toBeNull();
+    const fields = page.querySelector('[data-measure-fields]')!;
+    expect(fields.parentElement!.className).not.toContain('grid-cols-[');
+    expect(given().view).toBe('figure');
+    expect(typeof given().around.onAll).toBe('function');
+    // With no side thobe, the parts' own buttons are this thobe's: a part's window gives the focus back to them.
+    expect(typeof given().styleZones.markRef).toBe('function');
+  });
+
+  it('«عرض كل الخيارات» opens the whole list from the box\'s top line', () => {
+    figure();
+    show();
+    press('all-from-figure');
+    expect(screen.getByRole('dialog', { name: 'orders.line_page.prefs' })).toBeTruthy();
+    expect(screen.getByTestId('all-options')).toBeTruthy();
+  });
+
+  it('«إضافات وتطريز» holds the same two fields, saved as before; the button is told when one has something', async () => {
+    figure();
+    const { onDone } = show();
+    expect(document.querySelector('[data-order-line-styles]')).toBeNull();
+    expect(screen.getByTestId('around').hasAttribute('data-filled')).toBe(false);
+    fireEvent.change(screen.getByLabelText('orders.other_additions'), { target: { value: 'جيب جوال' } });
+    fireEvent.change(screen.getByLabelText('orders.embroidery_label'), { target: { value: 'على الصدر' } });
+    expect(screen.getByTestId('around').hasAttribute('data-filled')).toBe(true);
+    ok();
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(onDone.mock.calls[0][0].line).toEqual({ additions: 'جيب جوال', embroidery: 'على الصدر' });
+  });
+
+  it('the other two views keep the side column; a switch to «رسومي» takes it away and keeps what was typed', () => {
+    show();
+    expect(document.querySelector('[data-measure-panel]')).toBeTruthy();
+    expect(given().around).toBeUndefined();
+    fireEvent.change(screen.getByLabelText('orders.other_additions'), { target: { value: 'جيب جوال' } });
+    press('set-length');
+    fireEvent.click(viewTabs()[1]);
+    expect(given().view).toBe('figure');
+    expect(document.querySelector('[data-measure-panel]')).toBeNull();
+    expect(given().values.length).toBe(150);
+    expect((screen.getByLabelText('orders.other_additions') as HTMLInputElement).value).toBe('جيب جوال');
+    // And back: the side column again, with the same text.
+    fireEvent.click(viewTabs()[0]);
+    expect(document.querySelector('[data-measure-panel]')).toBeTruthy();
+    expect(given().around).toBeUndefined();
+    expect((screen.getByLabelText('orders.other_additions') as HTMLInputElement).value).toBe('جيب جوال');
+  });
+
+  it('under 900px «رسومي» keeps its tabs: the preferences stay in their own tab, with the scissors marks on the measurements\' thobe', () => {
+    figure();
+    wide = false;
+    show();
+    expect(given().around).toBeUndefined();
+    expect(given().styleZones.markRef).toBeUndefined();
+    expect(document.querySelector('[data-measure-tabs]')).toBeTruthy();
+    expect(document.querySelector('[data-measure-panel]')).toBeTruthy();
+  });
+
+  it('measurements this staff member may not see: the piece\'s thobe and its preferences keep their own box', () => {
+    figure();
+    show({ showMeasurements: false });
+    expect(document.querySelector('[data-measure-panel]')).toBeTruthy();
+    expect(screen.getByTestId('prefs')).toBeTruthy();
   });
 });
 

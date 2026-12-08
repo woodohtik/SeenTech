@@ -2987,7 +2987,9 @@
         "cutting": "Cut"
       },
       "page_range": "{{from}} to {{to}}",
-      "more_prefs": "+{{count}} preferences"
+      "more_prefs": "+{{count}} preferences",
+      "prefs_short": "Preferences ({{count}})",
+      "extras_button": "Extras and embroidery"
     },
     "saved_done": "Done",
     "saved_offline_sends_later": "It is sent when the connection is back"

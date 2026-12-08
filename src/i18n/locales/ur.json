@@ -2987,7 +2987,9 @@
         "cutting": "کٹائی"
       },
       "page_range": "{{from}} تا {{to}}",
-      "more_prefs": "+{{count}} ترجیحات"
+      "more_prefs": "+{{count}} ترجیحات",
+      "prefs_short": "ترجیحات ({{count}})",
+      "extras_button": "اضافے اور کڑھائی"
     },
     "saved_done": "ہو گیا",
     "saved_offline_sends_later": "انٹرنیٹ واپس آنے پر بھیج دیا جائے گا"

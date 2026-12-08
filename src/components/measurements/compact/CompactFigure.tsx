@@ -9,7 +9,10 @@ import FigureDims from '../FigureDims';
 import { thobeFieldGeometry } from '../figureGeometry';
 import { STYLE_ZONES, type StylePartKey } from '../figureStyleZones';
 import { ZoneMarks, ZoneShapes, type FigureStyleZones } from '../ThobeStyleZones';
-import { FIT, pagesOf, pageSizes, placeChips, type ChipPlace, type Rect } from './compactFit';
+import type { CalloutEntry } from '../StyleCallouts';
+import { CARD, FIT, pagesOf, pageSizes, placeChips, type ChipPlace, type PrefCard, type PrefPoint, type Pt, type Rect } from './compactFit';
+import { aroundPlan } from './aroundFit';
+import { PartButtons, PrefArrows, PrefCards } from './PrefCards';
 import { DRAWN, drawnAt } from './CompactDrawing';
 import { fitId, fitInputProps } from './CompactLine';
 import { NoteButton } from './CompactNote';
@@ -28,6 +31,8 @@ export interface FigurePlan {
   art: Rect;
   scale: number;
   markAt: Partial<Record<StylePartKey, { x: number; y: number }>>;
+  /** The piece's chosen preferences around this same thobe («رسومي» on a computer): their cards, each with its arrow. */
+  around?: { cards: PrefCard[]; hidden: number; more: Pt | null };
 }
 
 /**
@@ -37,10 +42,19 @@ export interface FigurePlan {
  * outside the stage. When they do not all fit, the marks give way first (the
  * parts still open when pressed, and the piece's own thobe is beside the
  * measurements), then the measurements are shown nine at a time, then fewer.
+ *
+ * With `chosen` (a computer, the update of 8 December): the piece's chosen
+ * preferences are cards on both sides of this thobe, and the boxes keep clear
+ * of their dots and arrows (aroundFit.aroundPlan); no scissors marks then --
+ * pressing a part of the thobe opens its preferences.
  */
-export function figurePlan(fields: readonly TemplateField[], dress: boolean, width: number, height: number, parts: readonly StylePartKey[]): FigurePlan | null {
+export function figurePlan(fields: readonly TemplateField[], dress: boolean, width: number, height: number, parts: readonly StylePartKey[], chosen?: readonly PrefPoint[] | null): FigurePlan | null {
   if (width <= 0 || height <= 0) return null;
   const view = dress ? DRAWN.womens : DRAWN.thobe;
+  if (chosen && !dress) {
+    const around = aroundPlan(width, height, view, fields.map((f) => ({ key: f.key, at: drawnAt(f, false) })), chosen);
+    if (around) return { size: around.size, marks: false, pages: around.pages, art: around.art, scale: around.scale, markAt: {}, around: { cards: around.cards, hidden: around.hidden, more: around.more } };
+  }
   const scale = Math.min(height / view.h, width / view.w);
   const art = { x: (width - view.w * scale) / 2, y: (height - view.h * scale) / 2, w: view.w * scale, h: view.h * scale };
   const px = (p: { x: number; y: number }) => ({ x: art.x + (p.x - view.x) * scale, y: art.y + (p.y - view.y) * scale });
@@ -60,7 +74,7 @@ export function figurePlan(fields: readonly TemplateField[], dress: boolean, wid
 }
 
 /** The drawing of «رسومي» with a page of its measurements' boxes on it. */
-export function CompactFigure({ dress, plan, page, width, height, inputs, invalid, zones, onNote }: {
+export function CompactFigure({ dress, plan, page, width, height, inputs, invalid, zones, onNote, entries, onAll }: {
   dress: boolean;
   plan: FigurePlan;
   page: number;
@@ -70,6 +84,9 @@ export function CompactFigure({ dress, plan, page, width, height, inputs, invali
   invalid?: ReadonlySet<string>;
   zones?: FigureStyleZones;
   onNote: (key: string, anchor: HTMLElement) => void;
+  /** The chosen preferences' names, for the cards of `plan.around`, and what «+العدد تفضيلات» opens. */
+  entries?: readonly CalloutEntry[];
+  onAll?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   // The box being typed in is open at its full size, in its place; it closes when the focus leaves it.
@@ -95,7 +112,7 @@ export function CompactFigure({ dress, plan, page, width, height, inputs, invali
           <FigureDims items={dims} activeKey={inputs.active && shown.has(inputs.active) ? inputs.active : null} showLeads={false} onPick={(key) => inputs.inputs.current[key]?.focus()} />
         </ThobeFigureArt>
       )}
-      {/* A box moved off its part keeps a thin line back to it; each part has its dot. */}
+      {/* A measurement's point is a hollow grey ring, and a box moved off it keeps a thin dashed grey line back to it: never taken for a preference's arrow. */}
       <svg className="pointer-events-none absolute inset-0" width={width} height={height} aria-hidden="true">
         {chips.map((c) => {
           if (!c.at) return null;
@@ -104,12 +121,13 @@ export function CompactFigure({ dress, plan, page, width, height, inputs, invali
           const far = Math.hypot(c.at.x - nx, c.at.y - ny) > 4;
           return (
             <g key={c.key}>
-              {far && <line data-chip-lead={c.key} x1={c.at.x} y1={c.at.y} x2={nx} y2={ny} stroke="var(--seen-neutral-500, #82888F)" strokeWidth={1.2} />}
-              {far && <circle cx={c.at.x} cy={c.at.y} r={3.5} fill="var(--brand, #0F6E96)" />}
+              {far && <line data-chip-lead={c.key} x1={c.at.x} y1={c.at.y} x2={nx} y2={ny} stroke="var(--seen-neutral-500, #82888F)" strokeWidth={1.4} strokeDasharray="4 3" />}
+              {far && <circle data-chip-point={c.key} cx={c.at.x} cy={c.at.y} r={4} fill="var(--surface, #fff)" stroke="var(--seen-neutral-500, #82888F)" strokeWidth={2} />}
             </g>
           );
         })}
       </svg>
+      {plan.around && <PrefArrows cards={plan.around.cards} width={width} height={height} />}
       {chips.map((c) => {
         const f = inputs.fieldOf[c.key];
         if (!f) return null;
@@ -148,6 +166,12 @@ export function CompactFigure({ dress, plan, page, width, height, inputs, invali
         );
       })}
       {zones && plan.marks && <ZoneMarks {...zones} width={art.w} positions={plan.markAt} />}
+      {zones && plan.around && (
+        <>
+          <PartButtons zones={zones} />
+          <PrefCards cards={plan.around.cards} width={CARD.w} entries={entries ?? []} zones={zones} hidden={plan.around.hidden} more={plan.around.more} onAll={onAll ?? (() => undefined)} />
+        </>
+      )}
     </div>
   );
 }
