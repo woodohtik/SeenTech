@@ -17,13 +17,14 @@ import { CONSENT_KEY } from '../lib/consent';
 afterEach(() => { cleanup(); localStorage.clear(); });
 
 describe('the legal pages', () => {
-  it.each(['ar', 'en', 'ur'] as const)('in %s, each of the four shows its title, its version, and the draft line while on staging', (l) => {
+  it.each(['ar', 'en', 'ur'] as const)('in %s, each of the four shows its title and its version, and no draft line: the texts are published', (l) => {
     lang.value = l;
     for (const kind of LEGAL_KINDS) {
       render(<LegalPage kind={kind} />);
       const doc = LEGAL_DOCUMENTS[kind][l];
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(doc.title);
-      expect(screen.getByRole('note').textContent).toBe(LEGAL_CHROME[l].draft);
+      expect(document.querySelector('[data-legal-draft]')).toBeNull();
+      expect(document.body.textContent).not.toContain(LEGAL_CHROME[l].draft);
       expect(document.body.textContent).toContain('2026-12-07');
       expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(doc.sections.map((s) => s.heading));
       expect(document.body.textContent).not.toMatch(/معتمد من|approved by ZATCA|\*\*|\[|\]/);

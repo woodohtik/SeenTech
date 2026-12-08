@@ -5,7 +5,7 @@ import { BUSINESS_INFO } from '../constants/businessInfo';
 import { LEGAL_DOCUMENTS, LEGAL_KINDS, LEGAL_LANGS, PRIVACY, REFUND, TERMS } from './legalDocuments';
 import { allText } from './legalMarkdown';
 import { LEAD_RETENTION_MONTHS, TRIAL_IDENTITY_YEARS, WAITLIST_MAX_MONTHS } from './leadRetention';
-import { LEGAL_DRAFT_BANNER, COOKIES_VERSION, PRIVACY_VERSION, REFUND_VERSION, TERMS_VERSION } from './legalVersions';
+import { LEGAL_DRAFT_BANNER, LEGAL_UPDATED, COOKIES_VERSION, PRIVACY_VERSION, REFUND_VERSION, TERMS_VERSION } from './legalVersions';
 import { FINANCIAL_RECORDS_YEARS, SHOP_DELETE_WITHIN_DAYS, SHOP_EXPORT_DAYS } from './shopRetention';
 import { ACTIVATION_BUSINESS_DAYS, REFUND_GUARANTEE_DAYS, RENEWAL_REFUND_DAYS } from './refundTerms';
 
@@ -65,8 +65,12 @@ describe('the four legal texts', () => {
   test('the versions are the day of the final texts, with no «draft» in them', () => {
     for (const v of [PRIVACY_VERSION, TERMS_VERSION, REFUND_VERSION, COOKIES_VERSION]) expect(v).toBe('2026-12-07');
     for (const kind of LEGAL_KINDS) expect(LEGAL_DOCUMENTS[kind].ar.version).toBe('2026-12-07');
-    // The «مسودة» line is apart from the version: it comes off with the founder's «ادفع».
-    expect(typeof LEGAL_DRAFT_BANNER).toBe('boolean');
+  });
+
+  test('the texts are on production (pull request 37, 9 December 2026 in Riyadh): no «مسودة» line, and the day they went out', () => {
+    // The line said «لم تُنشر بعد»: on a published policy it is a false statement.
+    expect(LEGAL_DRAFT_BANNER).toBe(false);
+    expect(LEGAL_UPDATED).toEqual({ ar: '9 ديسمبر 2026', en: '9 December 2026', ur: '9 دسمبر 2026' });
   });
 });
 
