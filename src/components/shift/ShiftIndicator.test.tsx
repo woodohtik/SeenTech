@@ -7,7 +7,8 @@ import { MemoryRouter } from 'react-router-dom';
 // seen-remove-pos-mens-tailoring-task.md, phase 2 item 5.
 const state = vi.hoisted(() => ({
   shift: null as { id: string } | null,
-  balance: 350 as number | null,
+  // What get_shift_cash_balance returns: one row of the drawer's numbers (RETURNS TABLE), `total` its balance.
+  balance: [{ opening: 100, sales: 300, deposits: 0, withdrawals: 50, returns: 0, total: 350 }] as unknown,
   fails: false,
   permissions: ['shifts.manage'] as string[],
   rpc: [] as unknown[],
@@ -31,7 +32,7 @@ vi.mock('../PriceDisplay', () => ({ PriceDisplay: ({ amount }: { amount: number 
 import ShiftIndicator from './ShiftIndicator';
 
 const show = () => render(<MemoryRouter><ShiftIndicator tenantId="t1" /></MemoryRouter>);
-afterEach(() => { cleanup(); state.shift = null; state.balance = 350; state.fails = false; state.permissions = ['shifts.manage']; state.rpc = []; });
+afterEach(() => { cleanup(); state.shift = null; state.balance = [{ opening: 100, sales: 300, deposits: 0, withdrawals: 50, returns: 0, total: 350 }]; state.fails = false; state.permissions = ['shifts.manage']; state.rpc = []; });
 
 describe('the shift indicator at the head of the orders and of «الوصول السريع»', () => {
   it('no shift: «ما فيه وردية», and pressing it opens «الصندوق والفواتير»', async () => {
@@ -49,6 +50,23 @@ describe('the shift indicator at the head of the orders and of «الوصول ا
     expect(link.textContent).toContain('shift_gate.shift_open');
     expect(link.getAttribute('href')).toBe('/sales');
     expect(state.rpc).toEqual([['get_shift_cash_balance', { p_shift_id: 'sh1' }]]);
+  });
+
+  it('the balance is the total of the row, whether the row comes alone or in a list', async () => {
+    state.shift = { id: 'sh1' };
+    state.balance = { opening: 0, sales: 0, deposits: 100, withdrawals: 0, returns: 0, total: 100 };
+    show();
+    const link = await screen.findByRole('link');
+    await waitFor(() => expect(link.textContent).toContain('100.00'));
+  });
+
+  it('a row with no total says the shift is open, with no made-up balance', async () => {
+    state.shift = { id: 'sh1' };
+    state.balance = [];
+    show();
+    const link = await screen.findByRole('link');
+    await waitFor(() => expect(link.textContent).toContain('shift_gate.shift_open'));
+    expect(link.textContent).not.toMatch(/\d/);
   });
 
   it('an open shift whose balance cannot be read still says it is open', async () => {

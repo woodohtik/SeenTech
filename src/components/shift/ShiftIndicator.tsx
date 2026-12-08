@@ -36,7 +36,10 @@ export default function ShiftIndicator({ tenantId, className }: { tenantId: stri
       if (error) { setShift(null); return; }
       if (!data) { setShift({ open: false, balance: null }); return; }
       const { data: balance, error: balanceError } = await supabase.rpc('get_shift_cash_balance', { p_shift_id: data.id });
-      if (live) setShift({ open: true, balance: balanceError ? null : Number(balance) || 0 });
+      // One row of the drawer's numbers (opening, sales, deposits, withdrawals, returns, total), as the sales screen reads it.
+      const row = (Array.isArray(balance) ? balance[0] : balance) as { total?: number | string } | null | undefined;
+      const total = balanceError || row?.total == null ? NaN : Number(row.total);
+      if (live) setShift({ open: true, balance: Number.isFinite(total) ? total : null });
     };
     void read();
     // A deposit taken with a new order changes the drawer: the same signal the sales screen listens to.
