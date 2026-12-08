@@ -27,7 +27,7 @@ const SIX = ['collarType', 'collarPadding', 'pocketShape', 'closureType', 'cuffT
 const STAGES: [string, number, number][] = [['1920x969', 1863, 726], ['1536x730', 1479, 487], ['1366x657', 1309, 422], ['1280x609', 1223, 374], ['1024x704', 967, 461]];
 
 const chipRect = (c: ChipPlace): Rect => ({ x: c.x, y: c.y, w: FIT.chipW, h: FIT.chipH });
-const cardRect = (c: PrefCard): Rect => ({ x: c.x, y: c.y, w: CARD.w, h: CARD.h });
+const cardRect = (c: PrefCard, w: number): Rect => ({ x: c.x, y: c.y, w, h: CARD.h });
 const overlap = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const inside = (p: { x: number; y: number }, r: Rect) => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;
 /** Every 3px along an arrow, from its dot to its card (phase 4's check). */
@@ -66,13 +66,13 @@ describe('aroundPlan («رسومي» on a computer: the preferences around the m
           expect(plan.cards.length + plan.hidden).toBe(chosen);
           for (const card of plan.cards) {
             expect(card.x).toBeGreaterThanOrEqual(0);
-            expect(card.x + CARD.w).toBeLessThanOrEqual(w);
+            expect(card.x + plan.card).toBeLessThanOrEqual(w);
             expect(card.y).toBeGreaterThanOrEqual(0);
             expect(card.y + CARD.h).toBeLessThanOrEqual(h);
             // A card is outside the measurements' zone, 22px from it.
-            expect(card.side === 'R' ? card.x : plan.zone.left - card.x - CARD.w).toBeCloseTo(card.side === 'R' ? plan.zone.right + AROUND.gap : AROUND.gap, 5);
+            expect(card.side === 'R' ? card.x : plan.zone.left - card.x - plan.card).toBeCloseTo(card.side === 'R' ? plan.zone.right + AROUND.gap : AROUND.gap, 5);
           }
-          plan.cards.forEach((a, i) => plan.cards.slice(i + 1).forEach((b) => expect(overlap(cardRect(a), cardRect(b)), `${a.key} on ${b.key}`).toBe(false)));
+          plan.cards.forEach((a, i) => plan.cards.slice(i + 1).forEach((b) => expect(overlap(cardRect(a, plan.card), cardRect(b, plan.card)), `${a.key} on ${b.key}`).toBe(false)));
           for (const page of plan.pages) {
             const boxes = page.map(chipRect);
             boxes.forEach((b, i) => {
@@ -81,7 +81,7 @@ describe('aroundPlan («رسومي» on a computer: the preferences around the m
               expect(overlap(b, stage) && b.y >= 0 && b.y + b.h <= h, `box ${page[i].key} in the stage`).toBe(true);
               boxes.slice(i + 1).forEach((o) => expect(overlap(b, o), `box ${page[i].key} on another`).toBe(false));
               for (const card of plan.cards) {
-                expect(overlap(b, cardRect(card)), `box ${page[i].key} on the card ${card.key}`).toBe(false);
+                expect(overlap(b, cardRect(card, plan.card)), `box ${page[i].key} on the card ${card.key}`).toBe(false);
                 expect(inside(card.at, b), `box ${page[i].key} on the dot of ${card.key}`).toBe(false);
                 expect(along(card).some((p) => inside(p, b)), `the arrow of ${card.key} under the box ${page[i].key}`).toBe(false);
               }
@@ -99,7 +99,7 @@ describe('aroundPlan («رسومي» on a computer: the preferences around the m
     // The zone starts at the thobe with 0.6 of a box on each side.
     expect(plan.zone.right - plan.zone.left).toBeCloseTo(plan.art.w + 2 * FIT.chipW * 0.6, 5);
     expect(plan.cards.filter((c) => c.side === 'R').every((c) => c.x === plan.zone.right + AROUND.gap)).toBe(true);
-    expect(plan.cards.filter((c) => c.side === 'L').every((c) => c.x + CARD.w === plan.zone.left - AROUND.gap)).toBe(true);
+    expect(plan.cards.filter((c) => c.side === 'L').every((c) => c.x + plan.card === plan.zone.left - AROUND.gap)).toBe(true);
   });
 
   it('each arrow starts at its preference\'s place on the thobe and ends level on its card\'s edge, 16px of it straight', () => {
@@ -108,7 +108,7 @@ describe('aroundPlan («رسومي» on a computer: the preferences around the m
       const a = STYLE_ANCHORS[c.key as keyof typeof STYLE_ANCHORS];
       expect(c.at.x).toBeCloseTo(plan.art.x + (a.x - DRAWN.thobe.x) * plan.scale, 5);
       expect(c.at.y).toBeCloseTo(plan.art.y + (a.y - DRAWN.thobe.y) * plan.scale, 5);
-      expect(c.tip).toEqual({ x: c.side === 'R' ? c.x : c.x + CARD.w, y: c.y + CARD.h / 2 });
+      expect(c.tip).toEqual({ x: c.side === 'R' ? c.x : c.x + plan.card, y: c.y + CARD.h / 2 });
       expect(c.bend).toEqual({ x: c.tip.x + (c.side === 'R' ? -CARD.level : CARD.level), y: c.tip.y });
     }
   });
@@ -151,5 +151,63 @@ describe('aroundPlan («رسومي» on a computer: the preferences around the m
 
   it('a stage with no room for the two columns and a box between them: no plan (the page falls back to the plain thobe)', () => {
     expect(aroundPlan(360, 300, DRAWN.thobe, NINE, SIX)).toBeNull();
+  });
+
+  // seen-pref-shape-cards-task.md, phase 2: a card is 150px wide so its drawing takes nothing from its name, and
+  // narrows a step at a time to 118 before the thobe is drawn smaller or the measurements are shown fewer at a time.
+  describe('the width of a card', () => {
+    /** The thobe's scale and the measurements at a time with the narrowest card: what a wider card may not make worse. */
+    const narrowest = (w: number, h: number, count: number, chosen: number) => ({
+      scale: Math.min(h / DRAWN.thobe.h, (w - 2 * (CARD.min + AROUND.gap)) / DRAWN.thobe.w),
+      // Sixteen with thirteen preferences at 1280x609 are nine and seven with any card (the test above); every other stage holds them all.
+      size: count === 16 && chosen === 13 && w === 1223 ? 9 : count,
+    });
+
+    it('is 150 where the stage has the room, and 118 at the least', () => {
+      expect(CARD.w).toBe(150);
+      expect(CARD.min).toBe(118);
+      expect(aroundPlan(1863, 726, DRAWN.thobe, NINE, THIRTEEN)!.card).toBe(150);
+      expect(aroundPlan(1309, 422, DRAWN.thobe, NINE, SIX)!.card).toBe(150);
+    });
+
+    for (const [name, w, h] of STAGES) {
+      for (const [count, items] of [[9, NINE], [16, SIXTEEN]] as const) {
+        for (const [chosen, prefs] of [[6, SIX], [13, THIRTEEN]] as const) {
+          it(`${name}, ${count} measurements, ${chosen} preferences: between 118 and 150, the thobe no smaller and the measurements no fewer at a time than with 118`, () => {
+            const plan = aroundPlan(w, h, DRAWN.thobe, items, prefs)!;
+            const least = narrowest(w, h, count, chosen);
+            expect(plan.card).toBeGreaterThanOrEqual(CARD.min);
+            expect(plan.card).toBeLessThanOrEqual(CARD.w);
+            expect(plan.scale).toBeCloseTo(least.scale, 6);
+            expect(plan.size).toBe(least.size);
+          });
+        }
+      }
+    }
+
+    it('a stage whose width is what holds the thobe: the card stays 118, the thobe is not drawn smaller for it', () => {
+      const plan = aroundPlan(700, 600, DRAWN.thobe, NINE, SIX)!;
+      expect(plan.card).toBe(118);
+      expect(plan.scale).toBeCloseTo((700 - 2 * (118 + AROUND.gap)) / DRAWN.thobe.w, 6);
+    });
+
+    it('narrows by steps: a stage with room for more than 118 and less than 150 gives a width between them', () => {
+      const widths = new Set<number>();
+      for (let w = 760; w <= 1100; w += 4) { const plan = aroundPlan(w, 380, DRAWN.thobe, NINE, THIRTEEN); if (plan) widths.add(plan.card); }
+      expect(Math.min(...widths)).toBe(118);
+      expect(Math.max(...widths)).toBe(150);
+      expect([...widths].some((x) => x > 118 && x < 150)).toBe(true);
+      // The steps, and nothing between them.
+      for (const x of widths) expect([150, 142, 134, 126, 118]).toContain(x);
+    });
+
+    it('the cards, their arrows and the button for the rest are placed by the width the plan gives', () => {
+      const plan = aroundPlan(1309, 200, DRAWN.thobe, NINE, THIRTEEN)!;
+      expect(plan.more).toEqual({ x: plan.zone.right + AROUND.gap, y: 200 - CARD.h });
+      for (const c of plan.cards.filter((card) => card.side === 'L')) {
+        expect(c.x).toBeCloseTo(plan.zone.left - AROUND.gap - plan.card, 5);
+        expect(c.tip.x).toBeCloseTo(c.x + plan.card, 5);
+      }
+    });
   });
 });

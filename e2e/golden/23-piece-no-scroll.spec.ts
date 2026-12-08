@@ -22,6 +22,10 @@ type Fit = {
   fields: number; pages: number; cards: number; more: number; chosen: number;
   /** The cards in the measurements' own box: «رسومي» on a computer. */
   around: number;
+  /** seen-pref-shape-cards-task.md: the cards with no drawing, those whose drawing is not on the thobe's side, and the arrows under a card. */
+  bare: string[]; aside: string[]; crossed: string[];
+  /** The narrowest and the widest card on screen. */
+  cardWidths: [number, number];
 };
 const fit = (page: Page) => page.evaluate((): Fit => {
   const piece = document.querySelector<HTMLElement>('[data-order-line-page]')!;
@@ -114,6 +118,35 @@ const fit = (page: Page) => page.evaluate((): Fit => {
       }
     }
   }
+  // seen-pref-shape-cards-task.md: every card has its option's drawing (the test shop's options are all built in), on
+  // the thobe's side of the card -- where its arrow comes in. A card under 100px is words alone. No arrow passes under
+  // a card: each ends on its own card's edge and crosses no other.
+  const allCards = [...piece.querySelectorAll<HTMLElement>('[data-callout]')].filter(shown);
+  const bare = allCards.filter((c) => c.getBoundingClientRect().width >= 100 && !c.querySelector('[data-pref-shape] svg')).map(name);
+  const aside = allCards.filter((c) => {
+    const drawing = c.querySelector('[data-pref-shape]');
+    if (!drawing) return false;
+    const card = c.getBoundingClientRect(); const d = drawing.getBoundingClientRect();
+    const left = d.left + d.width / 2 < card.left + card.width / 2;
+    return (c.getAttribute('data-callout-side') === 'R') !== left || d.top < card.top || d.bottom > card.bottom || d.left < card.left || d.right > card.right;
+  }).map(name);
+  const crossed: string[] = [];
+  for (const arrow of piece.querySelectorAll<SVGGElement>('[data-prefs-arrows] [data-prefs-arrow]')) {
+    const svg = arrow.ownerSVGElement!;
+    if (!shown(svg)) continue;
+    const origin = svg.getBoundingClientRect();
+    const line = arrow.querySelector<SVGPathElement>('[data-arrow-line]')!;
+    const points: DOMPoint[] = [];
+    for (let at = 0, length = line.getTotalLength(); at <= length; at += 3) points.push(line.getPointAtLength(at));
+    const own = arrow.getAttribute('data-prefs-arrow');
+    const on = allCards.find((c) => {
+      if (c.getAttribute('data-callout') === own) return false;
+      const r = c.getBoundingClientRect();
+      return points.some((q) => origin.left + q.x > r.left + 1 && origin.left + q.x < r.right - 1 && origin.top + q.y > r.top + 1 && origin.top + q.y < r.bottom - 1);
+    });
+    if (on) crossed.push(`${own} under the card ${name(on)}`);
+  }
+  const widths = allCards.map((c) => Math.round(c.getBoundingClientRect().width));
   // 14px at least, but the small marks the task names (a measurement's number, its name on the drawing, a card's group).
   const under14 = [...piece.querySelectorAll('label, button, p, span, input, h2, h3')].filter(shown)
     .filter((e) => (e.textContent || '').trim() && e.children.length === 0 && !e.closest('[data-fit-small]') && parseFloat(getComputedStyle(e).fontSize) < 14)
@@ -124,7 +157,7 @@ const fit = (page: Page) => page.evaluate((): Fit => {
     scrollable, holdsMore, out, over, short, under, under14: [...new Set(under14)], fields,
     pages: Number(piece.querySelector('[data-measurement-view]')?.getAttribute('data-fit-pages') ?? 0),
     cards: cardEls.length + around, more: Number(((moreEl ?? aroundMore)?.textContent || '').replace(/\D/g, '')),
-    around,
+    around, bare, aside, crossed, cardWidths: [widths.length ? Math.min(...widths) : 0, widths.length ? Math.max(...widths) : 0],
     chosen: Number(piece.querySelector('[data-prefs-count]')?.getAttribute('data-prefs-count') ?? 0),
   };
 });
@@ -142,6 +175,11 @@ async function expectFits(page: Page, what: string) {
   expect(m.out, `${what}: not whole on screen, or under the bar`).toEqual([]);
   expect(m.over, `${what}: one on another`).toEqual([]);
   expect(m.under, `${what}: a preference's arrow, or its dot, under a measurement's box`).toEqual([]);
+  expect(m.crossed, `${what}: a preference's arrow under another's card`).toEqual([]);
+  expect(m.bare, `${what}: a card with no drawing of its option`).toEqual([]);
+  expect(m.aside, `${what}: a card's drawing not on the thobe's side of it, or not whole in it`).toEqual([]);
+  // A card is 150px at the most, and with its drawing while it is 100 or more.
+  expect(m.cardWidths[1], `${what}: a card wider than 150`).toBeLessThanOrEqual(150);
   expect(m.short, `${what}: a field under 44px`).toEqual([]);
   expect(m.under14, `${what}: text under 14px`).toEqual([]);
   return m;
@@ -313,6 +351,8 @@ async function expectAround(page: Page, piece: Locator, what: string, count: num
   await expect(piece.locator('[data-measure-fields] [data-prefs-count]')).toHaveText(`التفضيلات (${count})`);
   const first = await expectPrefs(page, what, count);
   expect(first.around, `${what}: the cards are in the measurements' box`).toBe(first.cards);
+  // seen-pref-shape-cards-task.md: around the thobe a card is 150px, narrowed by steps to 118 before the thobe is drawn smaller.
+  if (first.cards) expect(first.cardWidths[0], `${what}: a card around the thobe narrower than 118`).toBeGreaterThanOrEqual(118);
   const pager = piece.locator('[data-fit-pager] button');
   let seen = first.fields;
   for (let i = 1; i < first.pages; i++) {

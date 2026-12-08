@@ -2,7 +2,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { partLabelKey, type FigureStyleZones } from '../ThobeStyleZones';
 import type { CalloutEntry } from '../StyleCallouts';
-import { CARD, type PrefCard, type Pt } from './compactFit';
+import { hasStyleDrawing, StyleDrawing } from '../styleDrawings';
+import { cn } from '../../../lib/utils';
+import { CARD, prefShape, type PrefCard, type Pt } from './compactFit';
 
 /**
  * A piece's chosen preferences around its thobe
@@ -12,6 +14,11 @@ import { CARD, type PrefCard, type Pt } from './compactFit';
  * «رسومي» on a computer (CompactFigure). Their places are counted
  * (compactFit.prefsPlan, aroundFit.aroundPlan); these only draw them, in a
  * stage laid out left to right.
+ *
+ * seen-pref-shape-cards-task.md: the chosen option's drawing is in its card
+ * beside its name, on the thobe's side of the card -- where the arrow comes
+ * in -- so the arrow from the preference's place points at its shape. A
+ * shop's own option shows its picture; with none, the card is words alone.
  */
 
 /** The arrow's head: its length along the arrow, and half its width. */
@@ -40,7 +47,11 @@ export function PrefArrows({ cards, width, height }: { cards: readonly PrefCard[
   );
 }
 
-/** The cards, and «+العدد تفضيلات» for those a short stage has no line for. Pressing a card opens its part's window. */
+/**
+ * The cards, and «+العدد تفضيلات» for those a short stage has no line for. Pressing a card opens its part's window.
+ * A card is laid out left to right whatever the language (its place is counted so): the drawing on the
+ * thobe's side, the words on the other in the language's own direction.
+ */
 export function PrefCards({ cards, width, entries, zones, hidden, more, onAll }: {
   cards: readonly PrefCard[];
   /** A card's width. */
@@ -59,14 +70,28 @@ export function PrefCards({ cards, width, entries, zones, hidden, more, onAll }:
       {cards.map((c) => {
         const e = byGroup.get(c.key);
         if (!e) return null;
+        // No box around nothing: a shop's own option with no picture, or an old value, is shown by its name alone.
+        const shape = e.option.imageUrl || hasStyleDrawing(e.group, e.option.id) ? prefShape(width) : null;
+        const drawing = shape && (
+          <span data-pref-shape="" aria-hidden="true" className="grid shrink-0 place-items-center overflow-hidden rounded-[9px] bg-brand/10 text-brand" style={{ width: shape.box, height: shape.box }}>
+            <StyleDrawing group={e.group} option={e.option} size={shape.art} />
+          </span>
+        );
+        const tight = !!shape && shape.box < 38;
         return (
           // 44px on a finger's screen too: the cards' places are counted with that height.
-          <button key={c.key} type="button" data-callout={c.key} data-callout-side={c.side} data-touch-ok="" dir={i18n.dir()} onClick={() => zones.onPick(e.part)}
+          <button key={c.key} type="button" data-callout={c.key} data-callout-side={c.side} data-touch-ok="" dir="ltr" onClick={() => zones.onPick(e.part)}
             aria-haspopup="dialog" aria-controls={zones.panelId} title={`${e.groupLabel}: ${e.label}`}
-            className="absolute flex flex-col justify-center border border-[#B9D9E7] bg-surface px-2 text-start shadow-sm hover:border-brand focus-visible:outline-2 focus-visible:outline-brand"
+            className={cn('absolute flex items-center border border-[#B9D9E7] bg-surface shadow-sm hover:border-brand focus-visible:outline-2 focus-visible:outline-brand',
+              // A narrow card keeps its room for the words: less around the drawing.
+              !drawing ? 'px-2' : tight ? cn('gap-1', c.side === 'R' ? 'pl-[3px] pr-1.5' : 'pl-1.5 pr-[3px]') : cn('gap-1.5', c.side === 'R' ? 'pl-1 pr-2' : 'pl-2 pr-1'))}
             style={{ left: c.x, top: c.y, width, height: CARD.h }}>
-            <span data-fit-small="" className="block w-full truncate text-xs leading-4 text-content-muted">{e.groupLabel}</span>
-            <span className="block w-full truncate text-sm font-bold leading-[18px] text-content">{e.label}</span>
+            {c.side === 'R' && drawing}
+            <span dir={i18n.dir()} className="flex min-w-0 flex-1 flex-col justify-center text-start">
+              <span data-fit-small="" className="block w-full truncate text-xs leading-4 text-content-muted">{e.groupLabel}</span>
+              <span className="block w-full truncate text-sm font-bold leading-[18px] text-content">{e.label}</span>
+            </span>
+            {c.side === 'L' && drawing}
           </button>
         );
       })}
