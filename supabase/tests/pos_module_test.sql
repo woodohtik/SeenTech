@@ -68,6 +68,11 @@ INSERT INTO public.staff_acting_sessions (token_hash, tenant_id, auth_uid, staff
   (encode(sha256(convert_to('pm-owner-token', 'UTF8')), 'hex'),   'a0500000-0000-4000-8000-000000000002', 'd0500000-0000-4000-8000-000000000002', 'c0500000-0000-4000-8000-000000000002', now() + interval '1 hour');
 SET session_replication_role = DEFAULT;
 
+-- The test starts as a database where the lock has not run. On one where it has (staging,
+-- production) the saved values are the real lock's, and the way back would restore those,
+-- not what the shops have at this moment. Inside this transaction only: the ROLLBACK at the
+-- end leaves the real rows as they are.
+DELETE FROM public.pos_module_backup;
 CREATE TEMP TABLE _before AS SELECT id, vertical, enabled_modules FROM public.tenants;
 
 -- The pieces.
