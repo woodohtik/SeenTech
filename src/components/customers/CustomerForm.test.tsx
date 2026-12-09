@@ -36,7 +36,11 @@ vi.mock('../../hooks/useMeasurementUnit', () => ({ useMeasurementUnit: () => 'cm
 vi.mock('../../hooks/useFabricEstimateSettings', () => ({ useFabricEstimateSettings: () => ({}) }));
 vi.mock('../../hooks/useSpeechRecognition', () => ({ isSpeechRecognitionSupported: () => false }));
 vi.mock('../measurements/useRequiredMeasurements', () => ({ useRequiredMeasurements: () => ({ ok: () => true }) }));
-vi.mock('../measurements/MeasurementSelector', () => ({ MeasurementSelector: () => <div data-testid="measurements" /> }));
+vi.mock('../measurements/MeasurementSelector', () => ({
+  MeasurementSelector: (p: { values: object; onChange: (v: object) => void }) => (
+    <div data-testid="measurements"><button type="button" onClick={() => p.onChange({ ...p.values, chest: 30 })}>set-chest-odd</button></div>
+  ),
+}));
 vi.mock('../../services/employeeAuditService', () => ({ logEmployeeAction: async () => {} }));
 vi.mock('../../contexts/ToastContext', () => ({
   useToast: () => ({ formError: vi.fn(), error: vi.fn(), success: vi.fn(), warning: vi.fn(), handleError: vi.fn() }),
@@ -148,6 +152,19 @@ describe('the customer page', () => {
     expect(panel.className).not.toContain('main-1024:hidden');
     expect(screen.queryByRole('button', { name: 'customers.style_prefs.open_side' })).toBeNull();
     expect(localStorage.getItem('seen.customerPage.sideFolded.s1')).toBe('0');
+  });
+
+  // seen-measure-guard-task.md, phase 3: an unusual measurement does not stop the save; it is asked about once.
+  it('an unusual measurement is asked about at the save, and «المقاسات صحيحة، احفظ» saves it as it is', async () => {
+    page();
+    fill();
+    fireEvent.click(screen.getByText('set-chest-odd'));
+    await save();
+    await waitFor(() => expect(document.querySelector('[data-guard-row="chest"]')).not.toBeNull());
+    expect(insert).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.click(document.querySelector('[data-guard-save]')!); });
+    await waitFor(() => expect(insert).toHaveBeenCalledTimes(1));
+    expect(insert.mock.calls[0][0].measurements.chest).toBe(30);
   });
 
   it('a field reached with Tab is kept above the save bar', () => {

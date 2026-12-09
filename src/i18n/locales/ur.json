@@ -2347,7 +2347,41 @@
       "chosen": "ترجیحات ({{count}})",
       "less": "چھپائیں"
     },
-    "note_title": "نوٹ: {{name}}"
+    "note_title": "نوٹ: {{name}}",
+    "guard": {
+      "unit_cm": "یہ سینٹی میٹر لگتا ہے، اور دکان انچ میں ناپتی ہے۔",
+      "unit_inch": "یہ انچ لگتا ہے، اور دکان سینٹی میٹر میں ناپتی ہے۔",
+      "decimal": "شاید اعشاریہ رہ گیا ہے۔",
+      "range_high": "«{{name}}» کے کسی عام ناپ سے بڑا ({{min}} سے {{max}})۔",
+      "range_low": "«{{name}}» کے کسی عام ناپ سے چھوٹا ({{min}} سے {{max}})۔",
+      "relation_longer": "«{{name}}»، «{{other}}» سے لمبا ہے۔",
+      "relation_wider": "«{{name}}»، «{{other}}» سے بڑا ہے۔",
+      "relation_shoulder": "کندھا «{{other}}» کے قریب ہے (عام طور پر اس کے 70٪ سے کم)۔",
+      "relation_near": "«{{other}}» سے {{limit}} سے زیادہ دور۔",
+      "change": "محفوظ ناپ ({{old}}) سے بہت مختلف۔",
+      "change_customer": "آپ کے محفوظ ناپ ({{old}}) سے بہت مختلف۔",
+      "typed": "آپ نے {{value}} لکھا؛ خانہ زیادہ سے زیادہ {{max}} لیتا ہے۔",
+      "fix_unit": "{{value}} {{unit}} میں بدلیں",
+      "fix_decimal": "کیا مطلب {{value}} تھا؟",
+      "fix_change": "{{value}} واپس کریں",
+      "keep": "نمبر درست ہے",
+      "title": "«{{name}}» غیر معمولی",
+      "title_customer": "یہ ناپ چیک کریں",
+      "mark": "انتباہ: {{name}}",
+      "pending_one": "1 ناپ کی تصدیق باقی",
+      "pending_other": "{{count}} ناپ کی تصدیق باقی",
+      "dialog_title_one": "1 غیر معمولی ناپ",
+      "dialog_title_other": "{{count}} غیر معمولی ناپ",
+      "dialog_hint": "محفوظ کرنے سے پہلے دیکھ لیں۔ درست ہوں تو محفوظ کریں۔",
+      "dialog_back": "واپس ترمیم پر",
+      "dialog_save": "ناپ درست ہیں، محفوظ کریں",
+      "dialog_title_customer": "ناپ چیک کریں",
+      "dialog_hint_customer": "کچھ ناپ غیر معمولی ہیں۔ بھیجنے سے پہلے دیکھ لیں؛ درست ہوں تو بھیج دیں۔",
+      "dialog_save_customer": "درست ہیں، بھیجیں",
+      "voice_say": "غیر معمولی ناپ۔ دوبارہ بولیں یا تصدیق دبائیں",
+      "voice_confirm": "تصدیق",
+      "voice_again": "دوبارہ"
+    }
   },
   "onboarding": {
     "categories": {

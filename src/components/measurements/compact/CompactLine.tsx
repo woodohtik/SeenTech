@@ -5,19 +5,22 @@ import { fieldLabel, type TemplateField } from '../../../constants/measurementTe
 import { unitLabelKey, type MeasurementUnit } from '../../../utils/measurementUnits';
 import type { useMeasurementInputs } from '../useMeasurementInputs';
 import { NoteButton } from './CompactNote';
+import { useGuardField } from '../guard/MeasureGuard';
 
 export const fitId = (key: string) => `mfit-${key}`;
 
 /** What a measurement's field is given in every compact view: the same typing, rounding and Enter as the customer's page (useMeasurementInputs). */
-export function fitInputProps(inputs: ReturnType<typeof useMeasurementInputs>, field: TemplateField, invalid: boolean) {
+export function fitInputProps(inputs: ReturnType<typeof useMeasurementInputs>, field: TemplateField, invalid: boolean, guard?: ReturnType<typeof useGuardField>) {
   return {
     id: fitId(field.key),
     ref: (el: HTMLInputElement | null) => { inputs.inputs.current[field.key] = el; },
     type: 'text', inputMode: 'decimal', enterKeyHint: 'next', dir: 'ltr', autoComplete: 'off', placeholder: '—',
     'aria-required': field.required || undefined,
     'aria-invalid': invalid || undefined,
+    // A warning adds its own marks (seen-measure-guard-task.md).
+    ...guard?.inputProps,
     value: inputs.display(field.key),
-    onFocus: () => inputs.setActive(field.key),
+    onFocus: (e: React.FocusEvent<HTMLInputElement>) => { inputs.setActive(field.key); guard?.onFocus(e.currentTarget.parentElement ?? e.currentTarget); },
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => inputs.type(field.key, e.target.value),
     onBlur: () => inputs.leave(field.key),
     onKeyDown: inputs.onKeyDown(field.key),
@@ -48,6 +51,7 @@ export function CompactLine({ field, inputs, measurementUnit, tall = false, inva
   const star = field.required && <span aria-hidden="true" className="ms-0.5 text-danger">*</span>;
   const note = <NoteButton name={label} note={inputs.noteOf(field.key)} onOpen={(el) => onNote(field.key, el)} className={tall ? 'absolute inset-y-0 end-0 h-auto' : undefined} />;
   const border = invalid ? 'border-danger' : 'border-[var(--seen-neutral-500)]';
+  const guard = useGuardField(field.key, invalid);
 
   if (tall) {
     return (
@@ -57,7 +61,8 @@ export function CompactLine({ field, inputs, measurementUnit, tall = false, inva
         </label>
         <div className="relative">
           {/* The figure is typed left to right whatever the page's direction: the room for the icon is on the page's end side. */}
-          <input {...fitInputProps(inputs, field, invalid)} className={cn(FIELD, border, 'w-full', i18n.dir() === 'rtl' ? 'pl-10 pr-1' : 'pl-1 pr-10')} />
+          <input {...fitInputProps(inputs, field, invalid, guard)} className={cn(FIELD, border, 'w-full', i18n.dir() === 'rtl' ? 'pl-10 pr-1' : 'pl-1 pr-10', guard.inputClass)} />
+          {guard.mark}
           {note}
         </div>
       </div>
@@ -68,7 +73,10 @@ export function CompactLine({ field, inputs, measurementUnit, tall = false, inva
       className={cn('flex min-h-[52px] min-w-0 items-center gap-1.5 rounded-xl border bg-surface px-2', active ? 'border-brand' : 'border-border')}>
       <span aria-hidden="true" className={cn('grid size-[22px] shrink-0 place-items-center rounded-full font-heading text-sm font-bold tabular-nums', active ? 'bg-brand text-white' : 'bg-[#EBEDEF] text-content')}>{field.slot}</span>
       <label htmlFor={fitId(field.key)} data-fit-beside="" className="min-w-0 flex-1 text-sm font-semibold leading-tight text-content [overflow-wrap:anywhere]">{label}{star}</label>
-      <input {...fitInputProps(inputs, field, invalid)} className={cn(FIELD, border, 'w-24 shrink-0 px-1')} />
+      <span className="relative w-24 shrink-0">
+        <input {...fitInputProps(inputs, field, invalid, guard)} className={cn(FIELD, border, 'w-full px-1', guard.inputClass)} />
+        {guard.mark}
+      </span>
       <span className="w-7 shrink-0 text-sm text-content-muted">{t(unitLabelKey(measurementUnit))}</span>
       {note}
     </div>

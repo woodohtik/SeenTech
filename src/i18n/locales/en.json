@@ -2347,7 +2347,41 @@
       "chosen": "Preferences ({{count}})",
       "less": "Less"
     },
-    "note_title": "Note: {{name}}"
+    "note_title": "Note: {{name}}",
+    "guard": {
+      "unit_cm": "This looks like centimetres, and the shop measures in inches.",
+      "unit_inch": "This looks like inches, and the shop measures in centimetres.",
+      "decimal": "The decimal point may be missing.",
+      "range_high": "Larger than any usual “{{name}}” ({{min}} to {{max}}).",
+      "range_low": "Smaller than any usual “{{name}}” ({{min}} to {{max}}).",
+      "relation_longer": "“{{name}}” is longer than “{{other}}”.",
+      "relation_wider": "“{{name}}” is larger than “{{other}}”.",
+      "relation_shoulder": "The shoulder is close to “{{other}}” (usually under 70% of it).",
+      "relation_near": "More than {{limit}} away from “{{other}}”.",
+      "change": "Far from the saved measurement ({{old}}).",
+      "change_customer": "Far from your saved measurement ({{old}}).",
+      "typed": "You typed {{value}}; the field takes at most {{max}}.",
+      "fix_unit": "Convert to {{value}} {{unit}}",
+      "fix_decimal": "Did you mean {{value}}?",
+      "fix_change": "Restore {{value}}",
+      "keep": "The number is right",
+      "title": "Unusual “{{name}}”",
+      "title_customer": "Check this measurement",
+      "mark": "Warning: {{name}}",
+      "pending_one": "1 measurement to confirm",
+      "pending_other": "{{count}} measurements to confirm",
+      "dialog_title_one": "1 unusual measurement",
+      "dialog_title_other": "{{count}} unusual measurements",
+      "dialog_hint": "Check them before saving. If they are right, save as usual.",
+      "dialog_back": "Back to editing",
+      "dialog_save": "The measurements are right, save",
+      "dialog_title_customer": "Check the measurements",
+      "dialog_hint_customer": "Some measurements look unusual. Check them before sending; if they are right, send them.",
+      "dialog_save_customer": "They are right, send",
+      "voice_say": "Unusual measurement. Say it again or press confirm",
+      "voice_confirm": "Confirm",
+      "voice_again": "Again"
+    }
   },
   "onboarding": {
     "categories": {

@@ -22,6 +22,8 @@ import { CustomerSideStrip, CustomerStylePrefsCard } from './CustomerStylePrefsC
 import { useCustomerForm } from './useCustomerForm';
 import { useMeasurementsLink } from './useMeasurementsLink';
 import { MeasurementSelector } from '../measurements/MeasurementSelector';
+import { MeasureGuardProvider } from '../measurements/guard/MeasureGuard';
+import { useMeasureGuard } from '../measurements/guard/useMeasureGuard';
 import { useStyleParts, type FigureStyleZones } from '../measurements/ThobeStyleZones';
 import StylePartDialog from '../measurements/StylePartDialog';
 import { useStylePart } from '../measurements/useStylePart';
@@ -81,6 +83,10 @@ export default function CustomerForm({ tenantId, customer, onBack }: { tenantId:
   const { register, handleSubmit, setValue, getValues, watch, formState: { errors, isSubmitting } } = form;
   const watchMeasurements = watch('measurements') as Record<string, unknown> | undefined;
   const requiredMeasurements = useRequiredMeasurements(hasBodyMeasurements ? verticalCapabilities.body_measurements : null);
+  const setMeasurements = (next: Measurements) => Object.entries(next).forEach(([key, value]) => setValue(`measurements.${key}` as any, value));
+  // seen-measure-guard-task.md: unusual measurements are asked about once, at the save, after the required ones.
+  const measureGuard = useMeasureGuard({ set: verticalCapabilities.body_measurements, values: (watchMeasurements as Measurements) || {}, saved: customer?.measurements || {},
+    unit: measurementUnit, onChange: setMeasurements as (v: never) => void, onConfirm: () => formRef.current?.requestSubmit() });
 
   // The tailoring preferences: men's tailoring only, as on the order's lines.
   const showPrefs = isLegacyVertical;
@@ -141,7 +147,7 @@ export default function CustomerForm({ tenantId, customer, onBack }: { tenantId:
     <form
       ref={formRef}
       data-customer-form
-      onSubmit={handleSubmit((data) => (requiredMeasurements.ok(data.measurements) ? onSubmit(data) : undefined), onInvalidSubmit)}
+      onSubmit={handleSubmit((data) => (requiredMeasurements.ok(data.measurements) && !(hasBodyMeasurements && measureGuard.ask()) ? onSubmit(data) : undefined), onInvalidSubmit)}
       className="w-full min-w-0 text-start [&_*]:scroll-mb-28"
       dir={isRtl ? 'rtl' : 'ltr'}
       // A field reached with Tab is not left under the save bar.
@@ -258,17 +264,15 @@ export default function CustomerForm({ tenantId, customer, onBack }: { tenantId:
                   </button>
                 </div>
               )}
+              <MeasureGuardProvider guard={measureGuard}>
               <MeasurementSelector set={verticalCapabilities.body_measurements}
                 values={(watchMeasurements as Measurements) || {}}
-                onChange={(newMeasurements) => {
-                  Object.entries(newMeasurements).forEach(([key, value]) => {
-                    setValue(`measurements.${key}` as any, value);
-                  });
-                }}
+                onChange={setMeasurements}
                 measurementUnit={measurementUnit}
                 fabricEstimate={{ settings: fabricEstimateSettings }}
                 styleZones={styleZones}
               />
+              </MeasureGuardProvider>
             </section>
           )}
 

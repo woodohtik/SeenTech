@@ -1,5 +1,7 @@
 import React from 'react';
+import { TriangleAlert } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { useGuardField } from './guard/MeasureGuard';
 
 /**
  * A measurement's box on the thobe (seen-figure-template-thobe-redesign-task.md,
@@ -34,6 +36,9 @@ export interface FigureChipProps {
 }
 
 export default function FigureChip(p: FigureChipProps) {
+  // seen-measure-guard-task.md: an unusual number makes the box amber, with ⚠ in its number's place (no room added).
+  const guard = useGuardField(p.fieldKey, !!p.missing);
+  const warned = guard.warned && !p.readOnly;
   return (
     <div
       data-figure-chip=""
@@ -44,13 +49,16 @@ export default function FigureChip(p: FigureChipProps) {
         'focus-within:z-10 focus-within:border-[var(--seen-blue-600)] focus-within:shadow-[var(--seen-shadow-focus)]',
         p.readOnly ? 'border-[var(--seen-neutral-200)]'
           : p.missing ? 'border-[var(--seen-danger-fg)]'
+            : warned ? 'border-warning bg-[var(--seen-warning-bg)]'
             : p.filled ? 'border-[var(--seen-ink-900)]' : 'border-[var(--seen-neutral-500)]',
       )}
       style={{ left: p.x, top: p.y, width: p.w, minHeight: p.h }}
       dir="auto"
     >
       <label htmlFor={p.inputId} className="flex items-center justify-center gap-1 text-center text-sm font-medium leading-[18px] text-[var(--seen-neutral-600)] group-focus-within:text-[var(--seen-blue-600)]">
-        <span aria-hidden="true" className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[var(--seen-wash)] px-1 text-sm font-semibold leading-none text-content tabular-nums group-focus-within:bg-[var(--seen-blue-600)] group-focus-within:text-white">{p.slot}</span>
+        {warned
+          ? <TriangleAlert aria-hidden="true" data-guard-chip={p.fieldKey} size={18} className="shrink-0 text-warning" />
+          : <span aria-hidden="true" className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[var(--seen-wash)] px-1 text-sm font-semibold leading-none text-content tabular-nums group-focus-within:bg-[var(--seen-blue-600)] group-focus-within:text-white">{p.slot}</span>}
         <span className="break-words">{p.label}</span>
         {p.required && <span aria-hidden="true" className="text-danger">*</span>}
       </label>
@@ -65,9 +73,10 @@ export default function FigureChip(p: FigureChipProps) {
           type="text" inputMode="decimal" enterKeyHint="next" dir="ltr" autoComplete="off"
           aria-required={p.required || undefined}
           aria-invalid={p.missing || undefined}
+          {...guard.inputProps}
           value={p.value}
           placeholder="—"
-          onFocus={p.onFocus}
+          onFocus={(e) => { p.onFocus?.(); guard.onFocus(e.currentTarget.closest<HTMLElement>('[data-figure-chip]') ?? e.currentTarget); }}
           onChange={(e) => p.onChange?.(e.target.value)}
           onBlur={p.onBlur}
           onKeyDown={p.onKeyDown}
@@ -75,6 +84,7 @@ export default function FigureChip(p: FigureChipProps) {
         />
       )}
       {p.hasNote && <span aria-hidden="true" className="absolute -top-1 end-1 size-2 rounded-full bg-[var(--seen-blue-600)]" />}
+      {warned && guard.why}
     </div>
   );
 }

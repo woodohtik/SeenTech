@@ -73,7 +73,8 @@ export function useCustomerForm({ tenantId, customer, onSaved }: { tenantId: str
       ? t('customers.missing_fields_prompt', { fields: missingFields.join(t('common.list_separator')) })
       : t('customers.fill_required_fields'));
     setTimeout(() => {
-      document.querySelector('.ring-danger, [aria-invalid="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // Not a measurement that is only unusual (seen-measure-guard-task.md): those do not stop a save.
+      document.querySelector('.ring-danger, [aria-invalid="true"]:not([aria-describedby^="guard-why-"])')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 100);
   };
 

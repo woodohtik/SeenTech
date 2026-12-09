@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
-import { test, expect, vi, afterEach, beforeAll } from 'vitest';
+import { describe, test, expect, vi, afterEach, beforeAll } from 'vitest';
 import i18n, { fullReady as ready } from '../../i18n/config';
 import CustomerMeasurementsForm from './CustomerMeasurementsForm';
 
@@ -85,4 +85,51 @@ test('switching the language keeps what the customer chose, with no second reque
     fetchMock.mockRestore();
     await i18n.changeLanguage('ar');
   }
+});
+
+// seen-measure-guard-task.md, phase 3: the same rules on the customer's own link, said to the customer. An unusual
+// number asks once before it is sent («تأكد من المقاسات»); «صحيحة، أرسل» sends it as it is, and a fix sends the fix.
+describe('an unusual measurement on the link', () => {
+  const chest = () => document.getElementById('mdata-chest') as HTMLInputElement;
+  const posted = (fetchMock: ReturnType<typeof vi.spyOn>) => fetchMock.mock.calls.filter((call: unknown[]) => (call[1] as RequestInit | undefined)?.method === 'POST');
+  async function typeChest(text: string) {
+    await screen.findByText('حفظ المقاسات');
+    fireEvent.focus(chest());
+    fireEvent.change(chest(), { target: { value: text } });
+    fireEvent.blur(chest());
+  }
+
+  test('is marked in its field and asked about in the customer\'s words before it is sent', async () => {
+    const fetchMock = vi.spyOn(global, 'fetch').mockResolvedValue({ ok: true, json: async () => GET_RESPONSE } as any);
+    render(<CustomerMeasurementsForm token="guard-token" />);
+    await typeChest('445');
+    expect(chest().getAttribute('aria-invalid')).toBe('true');
+    fireEvent.click(document.querySelector('[data-guard-mark="chest"]')!);
+    expect(screen.getByText('تأكد من هذا المقاس')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('حفظ المقاسات'));
+    expect(screen.getByText('تأكد من المقاسات')).toBeInTheDocument();
+    expect(posted(fetchMock)).toHaveLength(0);
+    fireEvent.click(screen.getByText('صحيحة، أرسل'));
+    await waitFor(() => expect(posted(fetchMock)).toHaveLength(1));
+  });
+
+  test('fixed from the window, the fix is what is sent', async () => {
+    const fetchMock = vi.spyOn(global, 'fetch').mockResolvedValue({ ok: true, json: async () => GET_RESPONSE } as any);
+    render(<CustomerMeasurementsForm token="guard-fix-token" />);
+    // 520 cm: a lost decimal point, 52 offered.
+    await typeChest('520');
+    fireEvent.click(screen.getByText('حفظ المقاسات'));
+    fireEvent.click(document.querySelector('[data-guard-row="chest"] [data-guard-fix="chest"]')!);
+    await waitFor(() => expect(posted(fetchMock)).toHaveLength(1));
+    expect(JSON.parse(String((posted(fetchMock)[0][1] as RequestInit).body)).measurements.chest).toBe(52);
+  });
+
+  test('a usual number is sent with no window', async () => {
+    const fetchMock = vi.spyOn(global, 'fetch').mockResolvedValue({ ok: true, json: async () => GET_RESPONSE } as any);
+    render(<CustomerMeasurementsForm token="guard-usual-token" />);
+    await typeChest('54');
+    fireEvent.click(screen.getByText('حفظ المقاسات'));
+    expect(screen.queryByText('تأكد من المقاسات')).toBeNull();
+    await waitFor(() => expect(posted(fetchMock)).toHaveLength(1));
+  });
 });

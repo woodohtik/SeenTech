@@ -15,6 +15,8 @@ import { aroundPlan } from './aroundFit';
 import { PartButtons, PrefArrows, PrefCards } from './PrefCards';
 import { DRAWN, drawnAt } from './CompactDrawing';
 import { fitId, fitInputProps } from './CompactLine';
+import { guardField, useGuard } from '../guard/MeasureGuard';
+import { TriangleAlert } from 'lucide-react';
 import { NoteButton } from './CompactNote';
 
 /** A measurement's box while it is typed in: its whole name, the field at its full height, the note's icon. */
@@ -89,6 +91,7 @@ export function CompactFigure({ dress, plan, page, width, height, inputs, invali
   onAll?: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const guard = useGuard();
   // The box being typed in is open at its full size, in its place; it closes when the focus leaves it.
   const [open, setOpen] = useState<string | null>(null);
   const chips = useMemo(() => plan.pages[Math.min(page, plan.pages.length - 1)] ?? [], [plan, page]);
@@ -135,6 +138,7 @@ export function CompactFigure({ dress, plan, page, width, height, inputs, invali
         const bad = !!invalid?.has(c.key);
         const note = inputs.noteOf(c.key);
         const isOpen = open === c.key;
+        const g = guardField(guard, c.key, bad, i18n.dir() === 'rtl');
         const box = isOpen
           ? {
             left: Math.max(1, Math.min(c.x + FIT.chipW / 2 - OPEN.w / 2, width - OPEN.w - 1)),
@@ -146,19 +150,23 @@ export function CompactFigure({ dress, plan, page, width, height, inputs, invali
           <div key={c.key} data-figure-chip="" data-fit-item={isOpen ? undefined : ''} data-field={c.key} data-open={isOpen ? '' : undefined} dir={i18n.dir()} title={isOpen ? undefined : note ? `${label}: ${note}` : label}
             onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen((o) => (o === c.key ? null : o)); }}
             className={cn('absolute flex flex-col justify-center rounded-[10px] border bg-surface shadow-sm',
-              isOpen ? 'z-20 gap-1 border-brand px-2 shadow-[var(--seen-shadow-float)]' : 'px-1.5', !isOpen && (bad ? 'border-danger' : 'border-[#B9D9E7] hover:border-brand'))}
+              isOpen ? 'z-20 gap-1 border-brand px-2 shadow-[var(--seen-shadow-float)]' : 'px-1.5', !isOpen && (bad ? 'border-danger' : g.warned ? 'border-warning bg-[var(--seen-warning-bg)]' : 'border-[#B9D9E7] hover:border-brand'))}
             style={box}>
             <label htmlFor={fitId(c.key)} data-fit-small={isOpen ? undefined : ''}
               className={cn('flex min-w-0 items-center gap-1 font-semibold text-content', isOpen ? 'text-sm leading-tight' : 'text-xs leading-4')}>
-              <span aria-hidden="true" data-fit-small="" className="grid size-4 shrink-0 place-items-center rounded-full bg-[#EBEDEF] text-xs font-bold tabular-nums">{f.slot}</span>
+              {/* seen-measure-guard-task.md: a closed box with a warning shows ⚠ in its number's place (no room added). */}
+              {g.warned && !isOpen
+                ? <TriangleAlert aria-hidden="true" data-guard-chip={c.key} size={16} className="shrink-0 text-warning" />
+                : <span aria-hidden="true" data-fit-small="" className="grid size-4 shrink-0 place-items-center rounded-full bg-[#EBEDEF] text-xs font-bold tabular-nums">{f.slot}</span>}
               <span className={isOpen ? 'min-w-0 [overflow-wrap:anywhere]' : 'min-w-0 truncate'}>{label}</span>
               {f.required && <span aria-hidden="true" className="text-danger">*</span>}
             </label>
-            <div className="flex min-w-0 items-center gap-1">
-              <input {...fitInputProps(inputs, f, bad)}
-                onFocus={() => { inputs.setActive(c.key); setOpen(c.key); }}
+            <div className="relative flex min-w-0 items-center gap-1">
+              <input {...fitInputProps(inputs, f, bad, g)}
+                onFocus={(e) => { inputs.setActive(c.key); setOpen(c.key); g.onFocus(e.currentTarget.closest<HTMLElement>('[data-figure-chip]') ?? e.currentTarget); }}
                 className={cn('min-w-0 flex-1 bg-transparent p-0 text-center font-heading font-extrabold text-content tabular-nums outline-none placeholder:text-content-muted/50',
-                  isOpen ? 'h-11 rounded-[10px] border border-[var(--seen-neutral-500)] text-lg focus:border-brand' : 'h-6 min-h-0 border-0 text-base')} />
+                  isOpen ? 'h-11 rounded-[10px] border border-[var(--seen-neutral-500)] text-lg focus:border-brand' : 'h-6 min-h-0 border-0 text-base', isOpen && g.inputClass)} />
+              {isOpen ? g.mark : g.why}
               {isOpen && <NoteButton name={label} note={note} onOpen={(el) => onNote(c.key, el)} />}
             </div>
             {!isOpen && note && <span aria-hidden="true" className="absolute end-1 top-1 size-[7px] rounded-full bg-brand" />}

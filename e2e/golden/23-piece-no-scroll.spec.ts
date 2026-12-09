@@ -505,6 +505,31 @@ test.describe('the shop\'s default view', () => {
   });
 });
 
+// seen-measure-guard-task.md, phase 4: four unusual measurements, each marked in its own field (amber, ⚠ inside it) and
+// counted in the box's top line -- in the three views, nothing more to scroll and no field on another. Not saved.
+for (const [width, height] of [[1366, 657], [390, 750]] as const) {
+  test(`${width}x${height}: four unusual measurements marked, nothing scrolling`, async ({ browser }) => {
+    test.setTimeout(180_000);
+    const page = await (await browser.newContext({ viewport: { width, height } })).newPage();
+    const { piece } = await openPiece(page);
+    await viewTab(piece, 'بيانات').click();
+    // Unusual whatever the customer has saved: a lost decimal point (three) and a cm figure in an inch shop.
+    for (const [key, typed] of [['length', '300'], ['chest', '445'], ['neck', '38'], ['cuffLength', '30']] as const) {
+      await field(piece, key).fill(typed);
+      await field(piece, key).blur();
+    }
+    await expect(piece.locator('[data-guard-status="4"]'), 'the four counted beside the unit').toBeVisible();
+    await expect(piece.locator('[data-measure-fields] [data-guard-mark]')).toHaveCount(4);
+    for (const view of VIEWS) {
+      await viewTab(piece, view).click();
+      await page.waitForTimeout(300);
+      await expectFits(page, `four unusual measurements «${view}»`);
+      await expect(piece.locator('[data-guard-status="4"]')).toBeVisible();
+    }
+    await page.context().close();
+  });
+}
+
 // A measurement and its note typed on a piece's page are saved on the customer as before, whichever view they were typed in.
 test('a measurement and its note typed in «بيانات» are there in the other views, and «موافق» saves them on the customer', async ({ page }) => {
   test.setTimeout(120_000);
