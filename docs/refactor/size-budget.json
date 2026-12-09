@@ -47,7 +47,7 @@
   "src/components/printing/SimplifiedTaxInvoice.tsx": 511,
   "src/server/assistantTools.ts": 522,
   "src/components/SubscriptionRequestsAdminManager.tsx": 534,
-  "src/components/AdminBlogEditor.tsx": 523,
+  "src/components/AdminBlogEditor.tsx": 403,
   "src/components/assistant/DataCard.tsx": 526,
   "src/components/ZReport.tsx": 484,
   "src/lib/offline/outbox.ts": 490,
