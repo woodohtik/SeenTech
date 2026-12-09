@@ -125,6 +125,19 @@ describe('the new order\'s money card', () => {
     expect(values().paymentMethod).not.toBe('partial');
   });
 
+  // Phase 5, no new scroll: on a 1684x821 window the money column ran 44px over its height with «دفع بـ» showing.
+  for (const shape of [{}, { tight: true }]) {
+    it(`no heading lines over the two rows; «دفع بـ» joins the paid amount (${JSON.stringify(shape)})`, () => {
+      render(<Card {...shape} />);
+      typePaid('30');
+      const card = document.querySelector('[data-order-money]')!;
+      expect(card.textContent).not.toContain('orders.pay_state.label');
+      expect(card.textContent).not.toContain('orders.pay_state.paid_with');
+      expect(paidWith()).toBeTruthy();
+      if (!('tight' in shape)) expect(paidWith()!.parentElement!.contains(screen.getByLabelText('orders.fit.paid_now'))).toBe(true);
+    });
+  }
+
   it('no discount without the permission; no tax line where the shop has none', () => {
     render(<Card canDiscount={false} tax={{ enabled: false, vatRatePercentage: 0 }} tight />);
     expect(screen.queryByLabelText('orders.discount_label')).toBeNull();

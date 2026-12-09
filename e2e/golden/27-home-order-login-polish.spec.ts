@@ -200,6 +200,10 @@ test('a piece\'s row on the eight windows: room for the quantity and the price; 
     expect(pay[0].title, size).toBe('الدفع عند الاستلام');
     const money = Math.max(...await form.locator('[data-order-money] [role="group"]').evaluateAll((gs: HTMLElement[]) => gs.map((g) => g.scrollWidth - g.clientWidth)));
     expect(money, `${size}: the ways to pay hold more than their width`).toBeLessThanOrEqual(0);
+    // With something paid, «دفع بـ» shows: the column of the money is no taller for it (phase 5, no new scroll).
+    const side = await form.locator('[data-order-side]').evaluate((e: HTMLElement) => e.scrollHeight - e.clientHeight);
+    console.log(`[polish] ${size} money column spare: ${-side}`);
+    expect(side, `${size}: the money's column scrolls with something paid`).toBeLessThanOrEqual(1);
     await expectNoPageScroll(page, `the new order's payment at ${size}`);
   }
 });

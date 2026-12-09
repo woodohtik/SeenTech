@@ -14,7 +14,8 @@ import { payState } from '../../../utils/paymentStatus';
  * shop has one, the discount, «الإجمالي», how it is paid, what is paid now and
  * what is left. The same fields and the same sums as before -- only shorter.
  * How it is paid is two rows (seen-order-invoice-partial-payment-task.md, phase 1): «الحالة», worked out
- * from what is paid, and «دفع بـ» (cash or network) once something is paid.
+ * from what is paid, and «دفع بـ» (cash or network) once something is paid. Each row is named for a screen
+ * reader (its group's label); on screen the buttons say it, so the card is no taller than it was.
  *
  * `tight` (every window under 800px high, and every phone): the lines pair up
  * -- the discount beside the paid amount, the total beside what is left, the
@@ -80,7 +81,8 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
       </span>
     </button>
   );
-  const group = 'grid gap-1 rounded-xl bg-surface/10 p-1 auto-cols-[minmax(max-content,1fr)] grid-flow-col';
+  // 2px round the buttons: the state and «دفع بـ» together are as tall as the four ways to pay were in two lines.
+  const group = 'grid gap-1 rounded-xl bg-surface/10 p-0.5 auto-cols-[minmax(max-content,1fr)] grid-flow-col';
   const states = (
     <div role="group" aria-label={t('orders.pay_state.label')} data-pay-states="" className={cn(group, tight && 'grow-[3]')}>
       {PAY_STATES.map((s) => button(s.id, state === s.id, s.labelKey, s.icon, () => press(s.id), s.shortKey, { 'data-pay-state': s.id }))}
@@ -91,7 +93,6 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
       {PAID_WITH.map((m) => button(m.id, paidWith === m.id, m.labelKey, m.icon, () => onPaymentMethod(m.id)))}
     </div>
   );
-  const rowLabel = (key: string) => <p className={cn('m-0 text-sm leading-5', name)}>{t(key)}</p>;
 
   if (tight) {
     return (
@@ -118,10 +119,9 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
       {discount}
       {vat && <div className={line}>{vat}</div>}
       <div className={cn(line, 'border-y border-white/20 py-2')}><span className="text-base font-black">{t('orders.fit.total')}</span>{total}</div>
-      <div className="space-y-1">{rowLabel('orders.pay_state.label')}{states}</div>
-      {paid}
+      {states}
+      {withWhat ? <div className="flex flex-col gap-1">{paid}{withWhat}</div> : paid}
       {shiftNotice}
-      {withWhat && <div className="space-y-1">{rowLabel('orders.pay_state.paid_with')}{withWhat}</div>}
       <div className={line}><span className={name}>{t('orders.remaining_label')}</span>{left}</div>
     </div>
   );
