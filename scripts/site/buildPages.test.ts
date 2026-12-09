@@ -33,7 +33,8 @@ describe('the six static pages', () => {
     expect(data.map((d) => d['@type']).slice(0, 2)).toEqual(['BreadcrumbList', 'FAQPage']);
     expect(data).toHaveLength(key === 'pricing' || key === 'about' ? 3 : 2);
     const faq = data[1].mainEntity as Array<{ name: string; acceptedAnswer: { text: string } }>;
-    expect(faq).toHaveLength(key === 'pricing' ? 4 : 3);
+    // The four pages that answer the searched question carry it as a fourth (seen-geo-visibility-task.md, geoContent.test.ts).
+    expect(faq).toHaveLength(['pricing', 'mens', 'womens', 'riyadh', 'jeddah'].includes(key) ? 4 : 3);
     for (const q of faq) {
       expect(doc).toContain(`<summary>${q.name}</summary>`);
       expect(doc.replace(/<[^>]+>/g, '')).toContain(q.acceptedAnswer.text);

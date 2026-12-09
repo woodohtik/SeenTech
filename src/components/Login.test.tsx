@@ -65,3 +65,25 @@ describe('sign-in errors on screen', () => {
     expect(alert.textContent).not.toMatch(/AUTH-|NET-|ERR-/);
   });
 });
+
+// seen-geo-visibility-task.md, phase 1 item 5: the words the screen greets with are its one H1
+// (they were an H2 under the decoration's H1, which is not on a phone at all).
+describe('the sign-in screen\'s heading', () => {
+  it('«مرحباً بك مجدداً» is the page\'s only H1, with the look it had', () => {
+    render(<MemoryRouter initialEntries={['/login']}><Login /></MemoryRouter>);
+    const h1 = screen.getAllByRole('heading', { level: 1 });
+    expect(h1).toHaveLength(1);
+    expect(h1[0].textContent).toBe(ar.login.welcome_back);
+    expect(h1[0].className).toBe('text-3xl font-black text-content');
+    // The decoration's line keeps its words and its look, as a line of text.
+    const hero = screen.getByText(ar.login.title);
+    expect(hero.tagName).toBe('P');
+    // A heading takes the headings' typeface by its tag (index.css); a line of text asks for it.
+    expect(hero.className).toBe('font-heading text-4xl font-black mb-4 leading-tight');
+  });
+
+  it('the other views of the same screen carry their own words in it', () => {
+    render(<MemoryRouter initialEntries={['/login?view=register']}><Login /></MemoryRouter>);
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([ar.login.create_account]);
+  });
+});

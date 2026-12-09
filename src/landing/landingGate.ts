@@ -52,6 +52,8 @@ export function showLanding(): void {
     const root = document.getElementById('root');
     if (root) root.before(node); else document.body.prepend(node);
   }
+  // Opened on /login (scripts/site/loginPage.ts): the tab still says «تسجيل الدخول»; the page carries its own title.
+  if (node?.dataset.title) document.title = node.dataset.title;
   document.documentElement.removeAttribute('data-app');
 }
 

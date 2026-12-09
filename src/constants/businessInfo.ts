@@ -12,10 +12,17 @@
  */
 export type BusinessLang = 'ar' | 'en' | 'ur';
 
+/** An official account of Seen: `key` picks its drawing in the footer, `name` is how it is read out. */
+export interface SocialProfile { key: string; name: string; url: string }
+
 export const BUSINESS_INFO = {
   /** The legal name, as in the commercial register. */
   legalName: { ar: 'شركة سين تكنولوجي', en: 'Seen Technology Company', ur: 'سین ٹیکنالوجی کمپنی' },
   tradeName: { ar: 'سِين', en: 'Seen', ur: 'سین' },
+  /** The name as it is written in a title, an address and the structured data: without the vowel mark. */
+  siteName: 'سين',
+  /** The other names Seen is looked for by (seen-geo-visibility-task.md, phase 1). */
+  alternateNames: ['Seen', 'سين لإدارة محلات الخياطة'],
   /** «الرقم الوطني الموحد», by the name the certificate gives it. */
   unifiedNumber: '7055324813',
   /** Seen is not registered for VAT: no number, and no line for it. */
@@ -25,6 +32,8 @@ export const BUSINESS_INFO = {
     en: '3261 King Abdulaziz University 104, King Abdulaziz University District, Jeddah 22252-7578, Saudi Arabia',
     ur: '3261 کنگ عبدالعزیز یونیورسٹی 104، کنگ عبدالعزیز یونیورسٹی ڈسٹرکٹ، جدہ 22252-7578، سعودی عرب',
   },
+  /** The same national address in the parts a postal address is given in (businessIdentity.test.ts holds the two together). */
+  postal: { street: '3261 جامعة الملك عبدالعزيز 104، حي جامعة الملك عبدالعزيز', postalCode: '22252', countryCode: 'SA' },
   shortAddress: 'JAAA3261',
   city: { ar: 'جدة', en: 'Jeddah', ur: 'جدہ' },
   country: { ar: 'المملكة العربية السعودية', en: 'Saudi Arabia', ur: 'سعودی عرب' },
@@ -39,6 +48,12 @@ export const BUSINESS_INFO = {
   /** The store's verification link at the Saudi Business Center: empty until the founder verifies the site. */
   storeVerificationUrl: null as string | null,
   website: 'https://www.seentech.io',
+  /**
+   * Seen's official accounts: the structured data's sameAs, the icons under the
+   * public pages and the «روابط» of llms.txt are this one list. Only an account
+   * the founder has sent is written here -- never one that is expected or guessed.
+   */
+  socialProfiles: [{ key: 'x', name: 'X', url: 'https://x.com/getseentech' }] as readonly SocialProfile[],
 } as const;
 
 /** The support number as a wa.me link wants it: digits only. */

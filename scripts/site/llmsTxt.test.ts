@@ -14,9 +14,11 @@ const txt = buildLlmsTxt(pages, articles);
 const lines = txt.split('\n');
 
 describe('llms.txt', () => {
-  it('opens with the name and one line saying what Seen is', () => {
+  it('opens with the name, who Seen is, and one line saying what it does', () => {
     expect(lines[0]).toBe('# سين');
-    expect(lines[2]).toBe(`> ${pages.find((p) => p.kind === 'home')!.description}`);
+    // Who Seen is comes first since seen-geo-visibility-task.md (scripts/site/identity.test.ts).
+    expect(lines[2]).toMatch(/^> سين \(seentech\.io\) /);
+    expect(lines[4]).toBe(pages.find((p) => p.kind === 'home')!.description);
   });
 
   it("links every page of the site, by its name and description, then the blog", () => {

@@ -87,8 +87,9 @@ describe('content/pages', () => {
     expect(readdirSync('content/pages').filter((f) => f.endsWith('.md'))).toHaveLength(Object.keys(SITE_PAGES).length);
   });
 
-  it('the home page has its four sections and six questions (the SEO five, then one more); «الأسعار» four (seen-aeo-ai-search-task.md); the others three', () => {
-    for (const p of pages) expect(p.faq, p.path).toHaveLength(p.kind === 'home' ? 6 : p.path === SITE_PAGES.pricing.path ? 4 : 3);
+  it('the home page has its four sections and six questions (the SEO five, then one more); «الأسعار» four (seen-aeo-ai-search-task.md), and so the four pages of the searched question (seen-geo-visibility-task.md); the others three', () => {
+    const four = (['pricing', 'mens', 'womens', 'riyadh', 'jeddah'] as const).map((k) => SITE_PAGES[k].path as string);
+    for (const p of pages) expect(p.faq, p.path).toHaveLength(p.kind === 'home' ? 6 : four.includes(p.path) ? 4 : 3);
     expect(pages.find((p) => p.kind === 'home')!.sections).toHaveLength(4);
   });
 

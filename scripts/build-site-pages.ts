@@ -5,6 +5,7 @@ import { renderOgImagePng } from './blog/ogImage';
 import { loadArticles } from './blog/frontmatter';
 import { renderSitePages } from './site/buildPages';
 import { buildLlmsTxt } from './site/llmsTxt';
+import { LOGIN_PAGE, writeLoginPage } from './site/loginPage';
 import { loadSitePages } from './site/pageContent';
 import { renderNotFoundPage } from './site/templates/notFoundPage';
 import { loadRedirectTable } from './site/redirects';
@@ -18,6 +19,8 @@ import { loadRedirectTable } from './site/redirects';
  * (seen-seo-geo-final-gaps-task.md): the page of an address the site does not have.
  * And dist/redirects.json (seen-english-urls-task.md): the old Arabic addresses,
  * for the local server (src/server/oldAddresses.ts); on Vercel they are vercel.json's.
+ * And dist/login.html (seen-geo-visibility-task.md): the app's page with /login's own
+ * title, description and H1 (scripts/site/loginPage.ts).
  */
 export async function buildSitePages(pagesDir: string, blogDir: string, outDir: string): Promise<void> {
   const now = new Date();
@@ -45,7 +48,7 @@ export function writeOldAddresses(outDir: string, root = '.'): number {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  buildSitePages('content/pages', 'content/blog', 'dist').then(() => console.log(`[site-pages] ${writeOldAddresses('dist')} old addresses`)).catch((err) => {
+  buildSitePages('content/pages', 'content/blog', 'dist').then(() => console.log(`[site-pages] ${writeOldAddresses('dist')} old addresses${writeLoginPage('dist') ? `, ${LOGIN_PAGE.file}` : ''}`)).catch((err) => {
     console.error('[site-pages] build failed:', err.message);
     process.exit(1);
   });
