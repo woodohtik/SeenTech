@@ -1,8 +1,11 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { Printer } from 'lucide-react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PriceDisplay } from '../../PriceDisplay';
 import InvoiceWaitNote from '../InvoiceWaitNote';
+import SavedOrderCard from './SavedOrderCard';
+import SavedOrderDocument from './SavedOrderDocument';
+import { cn } from '../../../lib/utils';
+import type { TaxInvoiceActions } from '../../printing/TaxInvoiceModal';
 import { fetchTaxInvoiceForOrder } from '../../../services/taxInvoiceService';
 import { useToast } from '../../../contexts/ToastContext';
 import { recordSkippedDeposit, type SkippedDeposit } from './recordSkippedDeposit';
@@ -29,8 +32,12 @@ export interface SavedOrder {
  * seen-order-invoice-partial-payment-task.md, phase 3: an order with a tax invoice shows the invoice itself
  * (print, PDF, WhatsApp) -- it is issued with the first amount received. Without one, the receipt and a clear
  * line why: nothing paid yet, or the deposit left out for want of a shift, with «افتح الوردية وسجّل العربون».
+ *
+ * Phase 3-B: two columns once the content area allows (main-900, the A4 invoice main-1024), with no scroll of the page: the order and its buttons (SavedOrderCard)
+ * on one side, the document itself (SavedOrderDocument) on the other, the left in Arabic. Narrower, one
+ * column, the card first. The receipt is still #tailoring-order-receipt, printed by `onPrint` as before.
  */
-export default function OrderSavedSummary({ saved, title, fallbackItems, isRtl, onPrint, onDone, tenantId, taxOn = false, shift }: {
+export default function OrderSavedSummary({ saved, title, fallbackItems, isRtl, onPrint, onDone, onNewOrder, tenantId, taxOn = false, shift }: {
   saved: SavedOrder;
   /** The receipt's heading, in the shop's own terms. */
   title: string;
@@ -39,6 +46,8 @@ export default function OrderSavedSummary({ saved, title, fallbackItems, isRtl, 
   isRtl: boolean;
   onPrint: () => void;
   onDone: () => void;
+  /** «طلب جديد»: the pick of a customer, for another order (phase 3-B). Left out where nothing opens one. */
+  onNewOrder?: () => void;
   tenantId?: string;
   /** The shop issues tax invoices. */
   taxOn?: boolean;
@@ -53,6 +62,7 @@ export default function OrderSavedSummary({ saved, title, fallbackItems, isRtl, 
   const [left, setLeft] = useState(!!saved.skipped || saved.depositSkipped);
   const [busy, setBusy] = useState(false);
   const [invoice, setInvoice] = useState<{ invoice: TaxInvoice; tenant: Tenant } | null>(null);
+  const actions = useRef<TaxInvoiceActions | null>(null);
   const paid = Number(order.paid_amount) || 0;
 
   // The invoice of this order only, read after each amount received; never one left from another order.
@@ -81,67 +91,63 @@ export default function OrderSavedSummary({ saved, title, fallbackItems, isRtl, 
     }
   };
 
-  if (invoice) {
-    return (
-      <div className="flex min-h-0 flex-1 flex-col items-center gap-3 pb-4" data-order-saved data-order-saved-invoice>
-        <div className="min-h-0 w-full max-w-md overflow-y-auto">
-          <Suspense fallback={null}><TaxInvoiceDocument order={invoice.invoice} tenant={invoice.tenant} onClose={onDone} /></Suspense>
-        </div>
-        <button type="button" onClick={onDone} className="w-full max-w-md shrink-0 border border-border py-3 rounded-xl font-bold text-content hover:bg-surface-muted transition-colors">
-          {t('orders.saved_done')}
-        </button>
-      </div>
-    );
-  }
   const waiting = left || (taxOn && !saved.queuedOffline);
+  const items: any[] = (order.items as any[]) || fallbackItems || [];
+  const wide = !!invoice?.invoice.isB2B;
+  const docLabel = invoice ? t(wide ? 'orders.saved_screen.doc_b2b' : 'orders.saved_screen.doc_simplified') : t('orders.saved_screen.doc_receipt');
   return (
-    <div className="flex min-h-0 flex-1 flex-col items-center gap-3 pb-4" data-order-saved>
-      <div id="tailoring-order-receipt" className="min-h-0 w-full max-w-md overflow-y-auto bg-surface border border-border rounded-2xl p-5 space-y-4 text-content" dir={isRtl ? 'rtl' : 'ltr'}>
-        <div className="text-center space-y-1">
-          <h4 className="text-lg font-black">{title}</h4>
-          {order.order_number && (
-            <p className="text-sm font-bold text-content-muted" dir="ltr">{order.order_number}</p>
-          )}
-          {saved.queuedOffline && (
-            <p className="text-sm font-bold text-warning" data-order-saved-offline>{t('orders.order_queued_offline_title', 'سُجِّل الطلب محلياً')} · {t('orders.saved_offline_sends_later')}</p>
-          )}
-        </div>
-        <dl className="text-sm space-y-1.5">
-          <div className="flex justify-between gap-3"><dt className="text-content-muted font-bold">{t('common.customer')}</dt><dd className="font-black">{order.customer_name}</dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-content-muted font-bold">{t('orders.expected_delivery_date')}</dt><dd className="font-black" dir="ltr">{String(order.delivery_date || '').slice(0, 10)}</dd></div>
-        </dl>
-        <ul className="border-y border-border py-3 space-y-2 text-sm">
-          {(order.items as any[] || fallbackItems || []).map((item: any, idx: number) => (
-            <li key={idx} className="flex justify-between gap-3">
-              <span className="font-bold">{item.garmentType} × {item.quantity}</span>
-              <span className="font-black"><PriceDisplay amount={Number(item.price) * Number(item.quantity)} /></span>
-            </li>
-          ))}
-        </ul>
-        <dl className="text-sm space-y-1.5">
-          {Number(order.discount_amount) > 0 && (
-            <div className="flex justify-between gap-3"><dt className="text-content-muted font-bold">{t('orders.discount_label')}</dt><dd className="font-black"><PriceDisplay amount={Number(order.discount_amount)} /></dd></div>
-          )}
-          {Number(order.tax_amount) > 0 && (
-            <div className="flex justify-between gap-3"><dt className="text-content-muted font-bold">{t('orders.vat_label')}</dt><dd className="font-black"><PriceDisplay amount={Number(order.tax_amount)} /></dd></div>
-          )}
-          <div className="flex justify-between gap-3 text-base"><dt className="font-black">{t('orders.grand_total')}</dt><dd className="font-black"><PriceDisplay amount={Number(order.total_amount)} /></dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-content-muted font-bold">{t('orders.amount_paid')}</dt><dd className="font-black"><PriceDisplay amount={Number(order.paid_amount)} /></dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-content-muted font-bold">{t('orders.remaining_label')}</dt><dd className="font-black"><PriceDisplay amount={Number(order.total_amount) - Number(order.paid_amount)} /></dd></div>
-        </dl>
-      </div>
-      {waiting && (
-        <InvoiceWaitNote className="w-full max-w-md shrink-0" paid={paid} skipped={left}
-          onRecord={skipped && shift ? () => void recordDeposit() : undefined} busy={busy} />
-      )}
-      <div className="flex w-full max-w-md shrink-0 flex-wrap gap-3">
-        <button type="button" onClick={onPrint} className="flex-1 min-w-[140px] bg-brand text-white py-3 rounded-xl font-bold hover:bg-brand/90 transition-colors flex items-center justify-center gap-2">
-          <Printer size={18} /> {t('orders.receipt_print')}
-        </button>
-        <button type="button" onClick={onDone} className="flex-1 min-w-[140px] border border-border py-3 rounded-xl font-bold text-content hover:bg-surface-muted transition-colors">
-          {t('orders.saved_done')}
-        </button>
-      </div>
+    <div data-order-saved data-order-saved-invoice={invoice ? '' : undefined} data-saved-wide={wide ? '' : undefined} dir={isRtl ? 'rtl' : 'ltr'}
+      className={cn('mx-auto grid min-h-0 w-full max-w-[1240px] flex-1 grid-cols-1 content-start gap-4 overflow-y-auto pb-4 text-start main-900:gap-5 main-1024:gap-6',
+        // Two columns once they fit the content area: 340 + 400 from 900px; the A4 invoice's 520 from 1024px.
+        wide ? 'main-1024:grid-cols-[minmax(340px,1fr)_minmax(520px,640px)] main-1024:grid-rows-[minmax(0,1fr)] main-1024:content-stretch main-1024:overflow-hidden'
+          : 'main-900:grid-cols-[minmax(340px,1fr)_400px] main-900:grid-rows-[minmax(0,1fr)] main-900:content-stretch main-900:overflow-hidden')}>
+      <section data-saved-card aria-label={t('orders.saved_screen.summary')} className="@container flex min-w-0 flex-col gap-3.5 main-900:min-h-0 main-900:overflow-y-auto">
+        <SavedOrderCard order={order} items={items} invoice={invoice ? actions : undefined} onPrint={onPrint}
+          onRecord={!invoice && left && skipped && shift ? () => void recordDeposit() : undefined} busy={busy} onNewOrder={onNewOrder} onDone={onDone}
+          note={!invoice && waiting ? <InvoiceWaitNote boxed paid={paid} skipped={left} amount={skipped?.amount} /> : undefined} />
+      </section>
+      <SavedOrderDocument label={docLabel} size={wide ? 'A4' : '80mm'}>
+        {invoice ? (
+          <div className={wide ? 'w-full max-w-[600px]' : 'w-[320px] max-w-full'}>
+            <Suspense fallback={null}><TaxInvoiceDocument order={invoice.invoice} tenant={invoice.tenant} onClose={onDone} controls="none" actionsRef={actions} /></Suspense>
+          </div>
+        ) : (
+          <div id="tailoring-order-receipt" className="w-[320px] max-w-full space-y-4 bg-white p-5 text-[#111] shadow-[0_6px_24px_rgba(14,42,66,0.16)] print:shadow-none" dir={isRtl ? 'rtl' : 'ltr'}>
+            <div className="text-center space-y-1">
+              <h4 className="text-lg font-black">{title}</h4>
+              {order.order_number && (
+                <p className="text-sm font-bold text-[#444]" dir="ltr">{order.order_number}</p>
+              )}
+              {saved.queuedOffline && (
+                <p className="text-sm font-bold text-warning" data-order-saved-offline>{t('orders.order_queued_offline_title', 'سُجِّل الطلب محلياً')} · {t('orders.saved_offline_sends_later')}</p>
+              )}
+            </div>
+            <dl className="text-sm space-y-1.5">
+              <div className="flex justify-between gap-3"><dt className="text-[#444] font-bold">{t('common.customer')}</dt><dd className="font-black">{order.customer_name}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-[#444] font-bold">{t('orders.expected_delivery_date')}</dt><dd className="font-black" dir="ltr">{String(order.delivery_date || '').slice(0, 10)}</dd></div>
+            </dl>
+            <ul className="border-y border-dashed border-[#999] py-3 space-y-2 text-sm">
+              {(order.items as any[] || fallbackItems || []).map((item: any, idx: number) => (
+                <li key={idx} className="flex justify-between gap-3">
+                  <span className="font-bold">{item.garmentType} × {item.quantity}</span>
+                  <span className="font-black"><PriceDisplay amount={Number(item.price) * Number(item.quantity)} /></span>
+                </li>
+              ))}
+            </ul>
+            <dl className="text-sm space-y-1.5">
+              {Number(order.discount_amount) > 0 && (
+                <div className="flex justify-between gap-3"><dt className="text-[#444] font-bold">{t('orders.discount_label')}</dt><dd className="font-black"><PriceDisplay amount={Number(order.discount_amount)} /></dd></div>
+              )}
+              {Number(order.tax_amount) > 0 && (
+                <div className="flex justify-between gap-3"><dt className="text-[#444] font-bold">{t('orders.vat_label')}</dt><dd className="font-black"><PriceDisplay amount={Number(order.tax_amount)} /></dd></div>
+              )}
+              <div className="flex justify-between gap-3 text-base"><dt className="font-black">{t('orders.grand_total')}</dt><dd className="font-black"><PriceDisplay amount={Number(order.total_amount)} /></dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-[#444] font-bold">{t('orders.amount_paid')}</dt><dd className="font-black"><PriceDisplay amount={Number(order.paid_amount)} /></dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-[#444] font-bold">{t('orders.remaining_label')}</dt><dd className="font-black"><PriceDisplay amount={Number(order.total_amount) - Number(order.paid_amount)} /></dd></div>
+            </dl>
+          </div>
+        )}
+      </SavedOrderDocument>
     </div>
   );
 }

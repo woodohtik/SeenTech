@@ -27,6 +27,21 @@ interface TaxInvoiceModalProps {
   order: TaxInvoice;
   tenant: Tenant;
   onClose: () => void;
+  /**
+   * seen-order-invoice-partial-payment-task.md, phase 3-B: 'none' leaves out the bar over the invoice, for a
+   * screen that puts the same buttons in its own column (OrderSavedSummary). 'top', the default: as it was.
+   */
+  controls?: 'top' | 'none';
+  /** The bar's own print, PDF, WhatsApp and attach, unchanged, for those outside buttons. */
+  actionsRef?: React.Ref<TaxInvoiceActions>;
+}
+
+export interface TaxInvoiceActions {
+  print: () => Promise<void>;
+  downloadPdf: () => Promise<void>;
+  /** Opens WhatsApp in the same click (see handleShareWhatsApp). */
+  shareWhatsApp: () => void;
+  attachPdf: () => Promise<void>;
 }
 
 // Bug report (2026-11-16): POS's debt-settlement flow needs this exact
@@ -38,7 +53,7 @@ interface TaxInvoiceModalProps {
 // drawer -- render identically from the same code, instead of POS.tsx
 // reimplementing the seller/buyer/totals mapping and print/share/PDF
 // logic a second time.
-export function TaxInvoiceDocument({ order, tenant, onClose }: TaxInvoiceModalProps) {
+export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', actionsRef }: TaxInvoiceModalProps) {
   const { t, i18n } = useTranslation();
   const { orderItemFields } = useVerticalConfig();
   const isRtl = isRtlLang(i18n.language);
@@ -160,6 +175,10 @@ export function TaxInvoiceDocument({ order, tenant, onClose }: TaxInvoiceModalPr
     await shareOrDownloadInvoicePDF('print-area', filename, buildTaxInvoiceWhatsAppText());
   };
 
+  React.useImperativeHandle(actionsRef, () => ({
+    print: handlePrint, downloadPdf: handleDownloadPDF, shareWhatsApp: handleShareWhatsApp, attachPdf: handleAttachInvoicePdf,
+  }));
+
   // Use pre-computed QR, or fallback logic
   // مراجعة-الفريق-التقني-الكامل-2026-10-19.md (امتثال، متوسطة): كان الرقم
   // الضريبي المفقود يُستبدَل صامتاً بـ'000000000000000' -- رقم بصيغة صحيحة
@@ -228,11 +247,12 @@ export function TaxInvoiceDocument({ order, tenant, onClose }: TaxInvoiceModalPr
   const { ar: paymentMethodAr, en: paymentMethodEn } = invoicePaymentLabels(orderPayMethod, Number(totalIncVat), paidAmount, t);
 
   return (
-    <div className="bg-white rounded-3xl shadow-2xl relative overflow-y-auto max-h-full flex flex-col font-sans border border-border w-full"
+    <div className={controls === 'none' ? 'relative flex w-full flex-col bg-white font-sans shadow-[0_6px_24px_rgba(14,42,66,0.16)]'
+      : 'bg-white rounded-3xl shadow-2xl relative overflow-y-auto max-h-full flex flex-col font-sans border border-border w-full'}
       dir={isRtl ? 'rtl' : 'ltr'}>
 
         {/* Modal Controls */}
-        <div className="p-4 border-b border-border flex flex-wrap gap-3 justify-between items-center bg-surface-muted/50 print:hidden shrink-0">
+        {controls === 'top' && <div className="p-4 border-b border-border flex flex-wrap gap-3 justify-between items-center bg-surface-muted/50 print:hidden shrink-0">
           <h3 className="text-lg font-black text-content">{t('tax_invoices.preview_title')}</h3>
           <div className="flex flex-wrap gap-2 w-full sm:w-auto">
             <button
@@ -263,7 +283,7 @@ export function TaxInvoiceDocument({ order, tenant, onClose }: TaxInvoiceModalPr
               <X size={20} />
             </button>
           </div>
-        </div>
+        </div>}
 
         {/* Invoice Content (Printable Area) */}
         <div id="print-area" className="flex-1 overflow-y-auto p-2 sm:p-4 bg-surface print:p-2 print:px-3 print:overflow-visible print:max-h-none">

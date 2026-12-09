@@ -118,6 +118,24 @@ test('the lock, then the cashier: a new order with its deposit, the shift opened
   const saved = page.getByRole('region', { name: 'حُفظ الطلب' });
   await expect(saved.locator('[data-order-saved-invoice]')).toBeVisible({ timeout: 30_000 });
   await expect(saved.getByRole('button', { name: 'طباعة الإيصال' })).toHaveCount(0);
+  // Phase 3-B: on a computer the invoice is on the left, as paper, and the order with its buttons on the right, with
+  // no scroll of the page; the invoice's own bar is not there, its buttons are the card's. On a phone the card comes first.
+  await expect(saved.getByRole('button', { name: 'طباعة الفاتورة' })).toBeVisible();
+  await expect(saved.locator('[data-saved-document] #print-area')).toBeVisible({ timeout: 20_000 });
+  await expect(saved.getByRole('button', { name: 'طباعة', exact: true })).toHaveCount(0);
+  const sides = async () => {
+    const card = (await saved.locator('[data-saved-card]').boundingBox())!;
+    const doc = (await saved.locator('[data-saved-document]').boundingBox())!;
+    const scroll = await page.evaluate(() => document.scrollingElement!.scrollHeight - document.scrollingElement!.clientHeight);
+    return { card, doc, scroll };
+  };
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await expect.poll(async () => { const s = await sides(); return s.doc.x + s.doc.width <= s.card.x + 1; }, { message: 'the invoice is left of the card' }).toBe(true);
+  expect((await sides()).scroll, 'the page itself does not scroll').toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(async () => { const s = await sides(); return s.doc.y >= s.card.y + s.card.height - 1; }, { message: 'on a phone the invoice is under the card' }).toBe(true);
+  await page.setViewportSize(size);
 
   const shiftId = await openShiftOf(NOPOS.cashier.staffId);
   expect(shiftId, 'the cashier\'s shift is open in the database').toBeTruthy();

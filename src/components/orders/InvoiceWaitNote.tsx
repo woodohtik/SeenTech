@@ -16,7 +16,7 @@ export function invoiceWaitKey(paid: number, skipped?: boolean): string {
   return paid > 0.005 ? 'orders.invoice_wait.paid_no_invoice' : 'orders.invoice_wait.unpaid';
 }
 
-export default function InvoiceWaitNote({ paid, skipped, onRecord, busy, className }: {
+export default function InvoiceWaitNote({ paid, skipped, onRecord, busy, className, boxed, amount }: {
   paid: number;
   /** The deposit was left out (no open shift). */
   skipped?: boolean;
@@ -24,8 +24,29 @@ export default function InvoiceWaitNote({ paid, skipped, onRecord, busy, classNa
   onRecord?: () => void;
   busy?: boolean;
   className?: string;
+  /**
+   * Phase 3-B: a clear box on the screen after a save, a heading and the reason under it. Its button is the
+   * screen's own first button there, not this one's.
+   */
+  boxed?: boolean;
+  /** The deposit left out, for the box's reason. */
+  amount?: number;
 }) {
   const { t } = useTranslation();
+  const state = skipped ? 'deposit_skipped' : paid > 0.005 ? 'paid_no_invoice' : 'unpaid';
+  if (boxed) {
+    return (
+      <div role={skipped ? 'alert' : 'status'} data-invoice-wait={skipped ? 'deposit_skipped' : paid > 0.005 ? 'paid' : 'unpaid'}
+        className={cn('flex items-start gap-2.5 rounded-2xl px-4 py-3.5 text-sm leading-relaxed',
+          skipped ? 'bg-[var(--seen-warning-bg)] text-warning' : 'bg-brand/10 text-content-muted', className)}>
+        <Clock size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
+        <div>
+          <b className="block font-heading text-[15.5px] font-black text-content">{t(`orders.invoice_wait.title.${state}`)}</b>
+          {t(`orders.invoice_wait.detail.${state}`, { amount })}
+        </div>
+      </div>
+    );
+  }
   return (
     <div role={skipped ? 'alert' : 'status'} data-invoice-wait={skipped ? 'deposit_skipped' : paid > 0.005 ? 'paid' : 'unpaid'}
       className={cn('flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-sm font-bold',

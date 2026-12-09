@@ -89,8 +89,8 @@ export interface TailoringOrderFormProps {
   onCancel?: () => void;
   /** Another step is shown over the order, which stays loaded: its keys are not this page's. */
   behind?: boolean;
-  /** «تغيير العميل»: back to the pick, the pieces kept. */
-  onChangeCustomer?: () => void;
+  /** «تغيير العميل»: back to the pick, the pieces kept. «طلب جديد» after a save (onNewOrder): the pick, for another order. */
+  onChangeCustomer?: () => void; onNewOrder?: () => void;
   /** The piece whose «المقاسات والتفضيلات» page is open (the address has it), and what opens and closes it. */
   measureLine?: number | null;
   onMeasureLine?: (index: number | null) => void;
@@ -147,7 +147,7 @@ function TailoringOrderFormGate(props: TailoringOrderFormProps) {
 }
 
 function TailoringOrderFormBody({
-  onClose: onCloseProp, tenantId, initialCustomerId, initialLines, topSlot, showReceipt, onCreated, backLabel,
+  onClose: onCloseProp, tenantId, initialCustomerId, initialLines, topSlot, showReceipt, onCreated, backLabel, onNewOrder,
   onCancel: onCancelProp, behind, onChangeCustomer, measureLine = null, onMeasureLine,
 }: TailoringOrderFormProps) {
   const { t, i18n } = useTranslation();
@@ -646,7 +646,7 @@ function TailoringOrderFormBody({
         </OrderPageHeader>
 
         {savedOrder ? (
-          <OrderSavedSummary saved={savedOrder} title={tv('orders.receipt_title')} fallbackItems={getValues('items' as any) || []} isRtl={isRtl} onPrint={printReceipt} onDone={onClose}
+          <OrderSavedSummary saved={savedOrder} title={tv('orders.receipt_title')} fallbackItems={getValues('items' as any) || []} isRtl={isRtl} onPrint={printReceipt} onDone={onClose} onNewOrder={onNewOrder}
             tenantId={tenantId} taxOn={tax.enabled} shift={shiftGate} />
         ) : (
         <form onSubmit={handleSubmit(onSubmit, onInvalidSubmit)} className={cn('flex min-h-0 flex-1 flex-col', FIT_GAP)}>

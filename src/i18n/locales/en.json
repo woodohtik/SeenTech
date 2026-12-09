@@ -2593,7 +2593,17 @@
       "unpaid": "The tax invoice is issued as soon as any amount is paid",
       "paid_no_invoice": "No tax invoice has been issued for this order yet; it comes with the next payment or at delivery",
       "deposit_skipped": "The deposit was not recorded because no shift is open",
-      "open_shift_record": "Open the shift and record the deposit"
+      "open_shift_record": "Open the shift and record the deposit",
+      "title": {
+        "unpaid": "No invoice yet",
+        "paid_no_invoice": "No invoice issued yet",
+        "deposit_skipped": "The deposit was not recorded"
+      },
+      "detail": {
+        "unpaid": "The simplified tax invoice is issued as soon as any amount is paid.",
+        "paid_no_invoice": "The tax invoice comes with the next payment or at delivery.",
+        "deposit_skipped": "No shift is open, so the {{amount}} SAR did not go into the drawer. Open the shift and record it, and the simplified tax invoice shows here in place of the receipt."
+      }
     },
     "pay_state": {
       "label": "Status",
@@ -3039,7 +3049,26 @@
       "extras_button": "Extras and embroidery"
     },
     "saved_done": "Done",
-    "saved_offline_sends_later": "It is sent when the connection is back"
+    "saved_offline_sends_later": "It is sent when the connection is back",
+    "saved_screen": {
+      "title": "Order saved",
+      "summary": "Order summary",
+      "order_number": "Order number",
+      "pieces": "Pieces",
+      "delivery": "Delivery date",
+      "total": "Total",
+      "paid": "Paid",
+      "remaining": "Remaining",
+      "pay_state": "Payment status",
+      "print_invoice": "Print invoice",
+      "whatsapp": "WhatsApp",
+      "pdf": "PDF",
+      "attach_pdf": "Attach PDF",
+      "new_order": "New order",
+      "doc_simplified": "Simplified tax invoice",
+      "doc_b2b": "Tax invoice (VAT-registered business)",
+      "doc_receipt": "Order receipt"
+    }
   },
   "permissions": {
     "access_denied_desc": "Not specified",
