@@ -1,0 +1,322 @@
+[
+  {
+    "old": "/برنامج-محل-خياطة-رجالي",
+    "new": "/mens-tailoring-software"
+  },
+  {
+    "old": "/فاتورة-زاتكا-لمحل-الخياطة",
+    "new": "/zatca-e-invoicing"
+  },
+  {
+    "old": "/برنامج-خياط-الرياض",
+    "new": "/tailoring-software-riyadh"
+  },
+  {
+    "old": "/برنامج-خياط-جدة",
+    "new": "/tailoring-software-jeddah"
+  },
+  {
+    "old": "/نظام-مشغل-نسائي",
+    "new": "/womens-tailoring-software"
+  },
+  {
+    "old": "/برنامج-ستائر-وتنجيد",
+    "new": "/curtains-upholstery-software"
+  },
+  {
+    "old": "/الأسعار",
+    "new": "/pricing"
+  },
+  {
+    "old": "/عن-سين",
+    "new": "/about"
+  },
+  {
+    "old": "/blog/2-سانتي-وين-تضيع-في-الثوب",
+    "new": "/blog/thobe-length-2cm-loss"
+  },
+  {
+    "old": "/blog/4-أرقام-لازم-يعرفها-صاحب-محل-الخياطة-آخر-كل-شهر",
+    "new": "/blog/4-monthly-numbers-for-tailor-shops"
+  },
+  {
+    "old": "/blog/أخطاء-المقاس-الأغلى-في-محل-الثياب-وكيف-تمنعها",
+    "new": "/blog/costly-thobe-measurement-mistakes"
+  },
+  {
+    "old": "/blog/إدارة-محل-تفصيل-الثياب-الدليل-الكامل-لصاحب-المحل",
+    "new": "/blog/thobe-tailor-shop-management-guide"
+  },
+  {
+    "old": "/blog/إدارة-محل-ستائر-وتنجيد-الدليل",
+    "new": "/blog/curtains-upholstery-shop-management-guide"
+  },
+  {
+    "old": "/blog/إدارة-مشغل-خياطة-نسائي-الدليل",
+    "new": "/blog/womens-tailoring-workshop-management-guide"
+  },
+  {
+    "old": "/blog/اختبار-الـ5-دقايق-هل-طريقة-محلك-تصمد-في-العيد",
+    "new": "/blog/5-minute-eid-readiness-test"
+  },
+  {
+    "old": "/blog/اشتراطات-محلات-الخياطة-من-وزارة-البلديات-ملخص-لصاحب-المحل",
+    "new": "/blog/tailor-shop-municipal-requirements"
+  },
+  {
+    "old": "/blog/البروفة-في-المشغل-النسائي-كيف-تنظم-مواعيدها",
+    "new": "/blog/womens-workshop-fitting-appointments"
+  },
+  {
+    "old": "/blog/التأخير-في-محل-الخياطة-أسبابه-وكيف-تقيسه",
+    "new": "/blog/measuring-tailor-shop-delays"
+  },
+  {
+    "old": "/blog/التطريز-كمرحلة-مستقلة-كيف-تتابعها",
+    "new": "/blog/tracking-the-embroidery-stage"
+  },
+  {
+    "old": "/blog/التعديل-والإعادة-في-محل-الثياب-كيف-تسجلها-وتعرف-كلفتها",
+    "new": "/blog/thobe-alterations-rework-cost"
+  },
+  {
+    "old": "/blog/الثياب-الجاهزة-اللي-ما-انستلمت-كيف-تعدها-وتتصرف-فيها",
+    "new": "/blog/uncollected-ready-thobes"
+  },
+  {
+    "old": "/blog/الدفتر-أو-الواتساب-أو-النظام-كيف-تسجل-طلبات-محل-الخياطة",
+    "new": "/blog/notebook-whatsapp-or-software-orders"
+  },
+  {
+    "old": "/blog/الزبونة-اللي-ترسل-مقاسها-من-البيت-ايش-تطلبين-منها",
+    "new": "/blog/customer-measurements-from-home"
+  },
+  {
+    "old": "/blog/الستائر-قبل-رمضان-كيف-تستعد-لضغط-الموسم",
+    "new": "/blog/curtains-before-ramadan-season"
+  },
+  {
+    "old": "/blog/العربون-والمبلغ-المتبقي-في-محل-الخياطة-كيف-تتابعه",
+    "new": "/blog/tracking-deposits-and-balances"
+  },
+  {
+    "old": "/blog/الفوترة-الإلكترونية-لمحلات-الخياطة-المرحلتين-بلغة-بسيطة",
+    "new": "/blog/e-invoicing-phases-for-tailors"
+  },
+  {
+    "old": "/blog/المجالس-العربية-كيف-ترتب-الطلب-الكبير-على-مراحل",
+    "new": "/blog/arabic-majlis-order-stages"
+  },
+  {
+    "old": "/blog/المجموعة-25-من-الربط-والتكامل-هل-محل-الخياطة-داخل",
+    "new": "/blog/zatca-wave-25-tailor-shops"
+  },
+  {
+    "old": "/blog/الواتساب-في-محل-الخياطة-متى-ينفع-ومتى-يضيع-الطلب",
+    "new": "/blog/whatsapp-in-the-tailor-shop"
+  },
+  {
+    "old": "/blog/ايش-تسأل-مزود-البرنامج-عن-الفوترة-الإلكترونية-قبل-ما-تشترك",
+    "new": "/blog/e-invoicing-questions-for-software-vendor"
+  },
+  {
+    "old": "/blog/ايش-قالت-7-محلات-تفصيل-ثياب-في-الرياض-عن-شغلها",
+    "new": "/blog/what-7-riyadh-tailor-shops-said"
+  },
+  {
+    "old": "/blog/برامج-إدارة-محلات-الخياطة-في-السعودية-2026-مقارنة-محايدة",
+    "new": "/blog/tailoring-software-saudi-2026-comparison"
+  },
+  {
+    "old": "/blog/برنامج-خياطة-مجاني-متى-يناسب-محلك-ومتى-يكلفك-أكثر",
+    "new": "/blog/free-tailoring-software-pros-cons"
+  },
+  {
+    "old": "/blog/تجهيز-محل-الخياطة-لرمضان-والعيد-خطة-تبدأ-من-نوفمبر",
+    "new": "/blog/ramadan-eid-preparation-plan"
+  },
+  {
+    "old": "/blog/تسليم-الثوب-للزبون-دقيقة-المطابقة-اللي-تمنع-الرجعة",
+    "new": "/blog/thobe-handover-one-minute-check"
+  },
+  {
+    "old": "/blog/تفصيل-الثوب-كيف-تسجل-الياقة-والكبك-والجيب-بدون-لخبطة",
+    "new": "/blog/recording-collar-cuff-pocket-details"
+  },
+  {
+    "old": "/blog/تقبيل-محل-خياطة-ايش-تراجع-قبل-ما-تشتري",
+    "new": "/blog/buying-a-tailor-shop-checklist"
+  },
+  {
+    "old": "/blog/تقصير-العباية-قبل-المناسبة-كيف-تسجل-التعديل-وموعده",
+    "new": "/blog/abaya-shortening-before-an-event"
+  },
+  {
+    "old": "/blog/توزيع-الشغل-على-الخياطين-كيف-يعرف-كل-خياط-ايش-عليه-اليوم",
+    "new": "/blog/assigning-work-to-tailors"
+  },
+  {
+    "old": "/blog/ثوبي-جاهز-كيف-ترد-على-الزبون-بدون-ما-تسأل-الخياط",
+    "new": "/blog/answering-is-my-thobe-ready"
+  },
+  {
+    "old": "/blog/رقم-الطلب-ليش-كل-ثوب-يحتاج-رقم-يمشي-معه",
+    "new": "/blog/why-every-thobe-needs-order-number"
+  },
+  {
+    "old": "/blog/رمز-QR-في-فاتورة-محل-الخياطة-ايش-يعني-ومتى-يكفي",
+    "new": "/blog/invoice-qr-code-explained"
+  },
+  {
+    "old": "/blog/صاحب-المحل-برا-المحل-كيف-يعرف-ايش-صار-اليوم",
+    "new": "/blog/running-the-shop-remotely"
+  },
+  {
+    "old": "/blog/صور-الموديل-في-الواتساب-كيف-تربطها-بالطلب-الصح",
+    "new": "/blog/linking-whatsapp-design-photos-to-orders"
+  },
+  {
+    "old": "/blog/طريقة-أخذ-مقاسات-الثوب-بالمتر-خطوة-بخطوة",
+    "new": "/blog/how-to-measure-a-thobe"
+  },
+  {
+    "old": "/blog/طلب-العرس-الجماعي-كيف-ترتب-ثياب-عائلة-كاملة-بموعد-واحد",
+    "new": "/blog/wedding-group-thobe-orders"
+  },
+  {
+    "old": "/blog/طلب-تنجيد-الكنب-كيف-تسجله-بمقاسه-وقماشه",
+    "new": "/blog/recording-sofa-upholstery-orders"
+  },
+  {
+    "old": "/blog/طلبات-الثوب-الشتوي-كيف-ترتب-القماش-والطلبات",
+    "new": "/blog/winter-thobe-orders-and-fabric"
+  },
+  {
+    "old": "/blog/عينات-القماش-والكتالوج-كيف-تربط-اختيار-الزبون-بالطلب",
+    "new": "/blog/linking-fabric-samples-to-orders"
+  },
+  {
+    "old": "/blog/فساتين-المناسبات-كيف-تمسك-مواعيد-التسليم-وقت-الضغط",
+    "new": "/blog/occasion-dress-delivery-deadlines"
+  },
+  {
+    "old": "/blog/قائمة-جاهزية-محل-الخياطة-للفوترة-الإلكترونية",
+    "new": "/blog/e-invoicing-readiness-checklist"
+  },
+  {
+    "old": "/blog/قماش-المحل-وقماش-الزبون-كيف-تسجله-في-الطلب",
+    "new": "/blog/shop-fabric-vs-customer-fabric"
+  },
+  {
+    "old": "/blog/قياس-الستارة-في-بيت-الزبون-الخانات-اللي-لازم-تسجلها",
+    "new": "/blog/curtain-measurement-fields-on-site"
+  },
+  {
+    "old": "/blog/كم-ثوب-يقدر-يطلع-محلك-قبل-العيد-معادلة-الطاقة",
+    "new": "/blog/eid-thobe-capacity-formula"
+  },
+  {
+    "old": "/blog/كم-محل-تفصيل-في-السعودية-قراءة-في-بيانات-وزارة-التجارة-2026",
+    "new": "/blog/tailor-shops-in-saudi-2026-data"
+  },
+  {
+    "old": "/blog/كم-محل-تنجيد-وستائر-في-السعودية-بيانات-وزارة-التجارة-2026",
+    "new": "/blog/upholstery-curtain-shops-saudi-2026-data"
+  },
+  {
+    "old": "/blog/كم-يكلفك-ثوب-ينعاد-احسبها-بأرقام-محلك",
+    "new": "/blog/cost-of-remaking-a-thobe"
+  },
+  {
+    "old": "/blog/كيف-تتابع-طلبات-الخياط-من-الاستلام-للتسليم",
+    "new": "/blog/tracking-tailor-orders-intake-to-delivery"
+  },
+  {
+    "old": "/blog/كيف-تحدد-موعد-تسليم-الثوب-وتلتزم-فيه",
+    "new": "/blog/setting-thobe-delivery-dates"
+  },
+  {
+    "old": "/blog/كيف-تختار-برنامج-لمحل-الخياطة-12-سؤال-قبل-ما-تشترك",
+    "new": "/blog/choosing-tailoring-software-12-questions"
+  },
+  {
+    "old": "/blog/كيف-تخلي-الكاشير-والخياط-يستخدمون-النظام-فعلا",
+    "new": "/blog/getting-staff-to-use-the-system"
+  },
+  {
+    "old": "/blog/كيف-تفتح-محل-خياطة-رجالي-في-السعودية",
+    "new": "/blog/opening-mens-tailor-shop-saudi"
+  },
+  {
+    "old": "/blog/كيف-تفتحين-محل-خياطة-نسائي-في-السعودية",
+    "new": "/blog/opening-womens-tailor-shop-saudi"
+  },
+  {
+    "old": "/blog/لا-تاخذ-مقاس-الستارة-من-صورة-الزبون",
+    "new": "/blog/dont-measure-curtains-from-photos"
+  },
+  {
+    "old": "/blog/ليش-أصحاب-المحلات-يتركون-النظام-بعد-ما-يشتركون",
+    "new": "/blog/why-shops-abandon-software"
+  },
+  {
+    "old": "/blog/متى-تقفل-استلام-طلبات-العيد",
+    "new": "/blog/when-to-close-eid-orders"
+  },
+  {
+    "old": "/blog/محل-خياطة-بأكثر-من-فرع-كيف-توحد-الطلبات-والمقاسات",
+    "new": "/blog/multi-branch-tailor-shop-orders"
+  },
+  {
+    "old": "/blog/مراحل-الثوب-في-المحل-من-الاستلام-للتسليم",
+    "new": "/blog/thobe-stages-intake-to-delivery"
+  },
+  {
+    "old": "/blog/مراحل-طلب-الستارة-معاينة-اعتماد-القماش-تفصيل-تركيب-تسليم",
+    "new": "/blog/curtain-order-stages"
+  },
+  {
+    "old": "/blog/مقاسات-الثوب-الرجالي-دليل-صاحب-المحل",
+    "new": "/blog/mens-thobe-measurements-guide"
+  },
+  {
+    "old": "/blog/مقاسات-العباية-الخانات-اللي-لازم-تتسجل",
+    "new": "/blog/abaya-measurement-fields"
+  },
+  {
+    "old": "/blog/مكالمات-قبل-العيد-كيف-تخفف-ضغط-الجوال-في-محل-الخياطة",
+    "new": "/blog/reducing-phone-calls-before-eid"
+  },
+  {
+    "old": "/blog/منصة-سين-ايش-هي-ولمين",
+    "new": "/blog/what-is-seen-platform"
+  },
+  {
+    "old": "/blog/مواعيد-التركيب-كيف-تجدولها-بدون-ما-تتأخر-على-الزبون",
+    "new": "/blog/scheduling-installation-appointments"
+  },
+  {
+    "old": "/blog/نسخ-المقاس-من-ورقة-لورقة-ليش-هو-أخطر-خطوة-في-المحل",
+    "new": "/blog/copying-measurements-paper-to-paper"
+  },
+  {
+    "old": "/blog/نفس-مقاسي-اللي-قبل-كيف-تحفظ-مقاسات-الزبائن-القدامى",
+    "new": "/blog/saving-returning-customer-measurements"
+  },
+  {
+    "old": "/blog/ورقة-طلب-الثوب-الخانات-اللي-لازم-تكون-فيها-نموذج",
+    "new": "/blog/thobe-order-form-template"
+  },
+  {
+    "old": "/blog/وين-وصلت-العباية-مراحل-الطلب-في-المشغل",
+    "new": "/blog/abaya-order-stages"
+  },
+  {
+    "old": "/blog/كيف-تتابع-طلبات-التفصيل-بدون-ما-يضيع-طلب",
+    "new": "/blog/tracking-tailor-orders-intake-to-delivery"
+  },
+  {
+    "old": "/blog/كيف-تستعد-محلات-التفصيل-لموسم-رمضان-بدون-ضغط",
+    "new": "/blog/ramadan-eid-preparation-plan"
+  }
+]

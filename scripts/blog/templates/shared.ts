@@ -1,5 +1,6 @@
 import { blogConfig } from '../../../content/blog.config';
 import { SITE_ORIGIN } from '../siteOrigin';
+import { SITE_PAGES } from '../../site/clusterLinks';
 import { BUSINESS_BLOCK_CSS, renderBusinessBlock, renderConsentNotice } from '../../site/templates/businessBlock';
 
 // Content is trusted (git-committed, not user-submitted at runtime), so
@@ -232,7 +233,7 @@ export function renderSiteHeader(current: 'blog' | 'site' = 'blog'): string {
 export function renderSiteFooter(): string {
   return `<footer><div class="wrap">
   <img src="${FOOTER_LOGO_DATA_URI}" alt="سين" width="51" height="64">
-  <div><p>مدونة سين: لصاحب محل التفصيل اللي يبي شغله أهدى.</p><p>@getseentech</p><p><a href="/الأسعار">الأسعار</a> | <a href="/عن-سين">عن سين</a></p></div>
+  <div><p>مدونة سين: لصاحب محل التفصيل اللي يبي شغله أهدى.</p><p>@getseentech</p><p><a href="${SITE_PAGES.pricing.path}">الأسعار</a> | <a href="${SITE_PAGES.about.path}">عن سين</a></p></div>
   <p>© 2026 سين</p>
   ${renderBusinessBlock()}
 </div></footer>

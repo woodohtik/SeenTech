@@ -37,7 +37,7 @@ const PAGE = `<div id="seen-landing"><a class="skip" href="#main">تخطَّ إ�
 <video data-hero-video></video><button data-hero-video-toggle data-pause-label="إيقاف الفيديو" data-play-label="تشغيل الفيديو" aria-label="إيقاف الفيديو" hidden></button>
 <main id="main" tabindex="-1"><div class="reveal" id="block"></div></main>
 <a id="start" href="/login?view=register">ابدأ الآن</a><a id="privacy" href="/privacy">سياسة الخصوصية</a>
-<a id="page" data-page href="/برنامج-خياط-الرياض">الرياض</a><a id="mail" href="mailto:info@seentech.io">mail</a>
+<a id="page" data-page href="/tailoring-software-riyadh">الرياض</a><a id="mail" href="mailto:info@seentech.io">mail</a>
 <section id="s1"></section><form id="leadForm" data-lead-kind="landing_demo"></form></div>`;
 const html = document.documentElement;
 /** Clicks, and says whether the page's own handler took the click (jsdom itself cannot navigate, so it is stopped after). */

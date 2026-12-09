@@ -1,5 +1,6 @@
 import { SITE_ORIGIN } from '../blog/siteOrigin';
 import { SITE_PRICE_SAR } from './sitePrice';
+import { SITE_PAGES } from './clusterLinks';
 import { plainText } from './markdown';
 import type { SiteFaq } from './pageContent';
 
@@ -58,7 +59,7 @@ export const buildHomeJsonLd = (): object[] => [buildOrganizationJsonLd(), build
 /** What a page adds to its BreadcrumbList and FAQPage (seen-aeo-ai-search-task.md, phase 2). */
 export function buildPageExtraJsonLd(key: string): object[] {
   if (key === 'pricing') {
-    return [buildSoftwareJsonLd({ url: `${SITE_ORIGIN}/الأسعار`, description: 'اشتراك سنوي يشمل ربط زاتكا والتجهيز في المحل والتدريب.' })];
+    return [buildSoftwareJsonLd({ url: `${SITE_ORIGIN}${SITE_PAGES.pricing.path}`, description: 'اشتراك سنوي يشمل ربط زاتكا والتجهيز في المحل والتدريب.' })];
   }
   if (key === 'about') return [buildOrganizationJsonLd()];
   return [];

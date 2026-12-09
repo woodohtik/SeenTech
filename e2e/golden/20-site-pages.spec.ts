@@ -10,15 +10,15 @@ import { signIn } from './helpers';
 // without an iframe; someone signed in never sees it, not for one frame.
 const HOME_H1 = 'نظام إدارة محلات الخياطة والتفصيل في السعودية';
 const PAGES = [
-  ['/برنامج-محل-خياطة-رجالي', 'برنامج محل خياطة رجالي يمسك الطلب من المقاس لين التسليم'],
-  ['/فاتورة-زاتكا-لمحل-الخياطة', 'فاتورة زاتكا لمحل الخياطة من نفس طلب الثوب'],
-  ['/برنامج-خياط-الرياض', 'برنامج لمحلات الخياطة في الرياض، ونجهزه في محلك'],
-  ['/برنامج-خياط-جدة', 'برنامج لمحلات الخياطة في جدة، من شركة من جدة'],
-  ['/نظام-مشغل-نسائي', 'نظام للمشاغل النسائية من سين: سجل اهتمامك'],
-  ['/برنامج-ستائر-وتنجيد', 'برنامج لمحلات الستائر والتنجيد من سين: سجل اهتمامك'],
+  ['/mens-tailoring-software', 'برنامج محل خياطة رجالي يمسك الطلب من المقاس لين التسليم'],
+  ['/zatca-e-invoicing', 'فاتورة زاتكا لمحل الخياطة من نفس طلب الثوب'],
+  ['/tailoring-software-riyadh', 'برنامج لمحلات الخياطة في الرياض، ونجهزه في محلك'],
+  ['/tailoring-software-jeddah', 'برنامج لمحلات الخياطة في جدة، من شركة من جدة'],
+  ['/womens-tailoring-software', 'نظام للمشاغل النسائية من سين: سجل اهتمامك'],
+  ['/curtains-upholstery-software', 'برنامج لمحلات الستائر والتنجيد من سين: سجل اهتمامك'],
   // seen-aeo-ai-search-task.md, phase 2.
-  ['/الأسعار', 'كم سعر سين لمحل الخياطة؟'],
-  ['/عن-سين', 'عن سين'],
+  ['/pricing', 'كم سعر سين لمحل الخياطة؟'],
+  ['/about', 'عن سين'],
 ] as const;
 
 const phone = () => `05${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`;
@@ -61,20 +61,20 @@ test('for crawlers: llms.txt and robots.txt are plain text, and a missing file i
 });
 
 test('«الأسعار» states the price as text and «عن سين» the company, with no JavaScript, and both are in the sitemap', async ({ request }) => {
-  const pricing = await (await request.get(encodeURI('/الأسعار'))).text();
+  const pricing = await (await request.get(encodeURI('/pricing'))).text();
   expect(pricing).toContain('999 ريال بالسنة');
   expect(pricing).toContain('"@type":"Offer"');
-  const about = await (await request.get(encodeURI('/عن-سين'))).text();
+  const about = await (await request.get(encodeURI('/about'))).text();
   expect(about).toContain('شركة سين تكنولوجي');
   expect(about).toContain('"legalName":"شركة سين تكنولوجي"');
   const sitemap = await (await request.get('/sitemap.xml')).text();
-  for (const path of ['/الأسعار', '/عن-سين']) expect(sitemap, path).toContain(`<loc>https://www.seentech.io${path}</loc>`);
+  for (const path of ['/pricing', '/about']) expect(sitemap, path).toContain(`<loc>https://www.seentech.io${path}</loc>`);
 });
 
 test('a landing page: «ابدأ الآن» opens the sign-up screen, and the article box leads back to it', async ({ page }) => {
-  await page.goto('/برنامج-محل-خياطة-رجالي');
+  await page.goto('/mens-tailoring-software');
   await expect(page.locator('a[data-track="cta_page"]')).toHaveAttribute('href', /\/login\?view=register$/);
-  await page.goto('/blog/مقاسات-الثوب-الرجالي-دليل-صاحب-المحل');
+  await page.goto('/blog/mens-thobe-measurements-guide');
   await page.locator('a[data-track="cluster_link"]').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(PAGES[0][1]);
 });
@@ -82,7 +82,7 @@ test('a landing page: «ابدأ الآن» opens the sign-up screen, and the ar
 test('a waiting page: the sign-up is saved with its city and kind of work, then the page says so', async ({ page }) => {
   const mobile = phone();
   sent.push(mobile);
-  await page.goto('/نظام-مشغل-نسائي');
+  await page.goto('/womens-tailoring-software');
   await page.getByLabel('اسم المحل').fill('مشغل الفحص الذهبي');
   await page.getByLabel('الجوال').fill(mobile);
   await page.getByLabel('المدينة').fill('جدة');

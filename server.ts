@@ -22,7 +22,7 @@ import { registerOrderStatusNotifyRoutes, registerOrderNewNotifyRoutes } from ".
 import { registerPublicInvoiceRoutes, registerPublicRoutes } from "./src/server/routes/public.ts";
 import { registerLeadRoutes } from "./src/server/routes/leads.ts";
 import { registerAuthRoutes } from "./src/server/routes/auth.ts";
-import { spaFallback } from "./src/server/missingFile.ts";
+import { spaFallback, oldAddressesOf } from "./src/server/missingFile.ts";
 
 // { path: [...] }, not bare dotenv.config() -- this repo has no .env file,
 // only .env.local (written by `vercel env pull`); bare dotenv.config() only
@@ -318,7 +318,7 @@ async function setupServer() {
     });
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
+    app.use(oldAddressesOf(distPath), express.static(distPath)); // an old Arabic address answers 301 before any file is looked for
     app.get('*', spaFallback(distPath));
   }
 }

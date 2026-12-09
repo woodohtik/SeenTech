@@ -16,14 +16,14 @@ describe('the pages of the men\'s shop do not promise the selling screen', () =>
   });
 
   it('the pricing page: the same, and ready-made goods for whoever needs them', () => {
-    const pricing = page('الأسعار');
+    const pricing = page('pricing');
     expect(pricing).not.toContain(POS);
     expect(pricing).toContain('والدفع والفواتير ومخزون الأقمشة، وأجور الخياطين، وبيع المنتجات الجاهزة لمن يحتاجه.');
     expect(pricing).toContain('999');
   });
 
   it('the about page', () => {
-    const about = page('عن-سين');
+    const about = page('about');
     expect(about).not.toContain(POS);
     expect(about).toContain('ومراحل التفصيل والدفع والفواتير وفوترة زاتكا.');
     expect(about).toContain('- الدفع والفواتير ومخزون الأقمشة، وأجور الخياطين وصلاحيات الموظفين.');
@@ -38,7 +38,7 @@ describe('the pages of the men\'s shop do not promise the selling screen', () =>
 
 describe('the two waiting pages are as they were: their activity did not change', () => {
   it('the women\'s workshop and the curtains pages still name the selling screen', () => {
-    expect(page('نظام-مشغل-نسائي')).toContain('- نفس نقطة البيع وفوترة زاتكا اللي في سين اليوم.');
-    expect(page('برنامج-ستائر-وتنجيد')).toContain('- نقطة البيع وفوترة زاتكا.');
+    expect(page('womens-tailoring-software')).toContain('- نفس نقطة البيع وفوترة زاتكا اللي في سين اليوم.');
+    expect(page('curtains-upholstery-software')).toContain('- نقطة البيع وفوترة زاتكا.');
   });
 });

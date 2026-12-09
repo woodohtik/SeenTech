@@ -165,6 +165,7 @@ ${ICON_LINKS}
 <meta name="description" content="${metaDescription}">
 <link rel="canonical" href="${article.canonicalUrl}">
 <meta property="og:type" content="article">
+<meta property="og:url" content="${article.canonicalUrl}">
 <meta property="og:title" content="${pageTitle}">
 <meta property="og:description" content="${metaDescription}">
 <meta property="og:image" content="${SITE_ORIGIN}/blog/og/${article.slug}.png">

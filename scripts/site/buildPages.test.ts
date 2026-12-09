@@ -44,8 +44,8 @@ describe('the six static pages', () => {
     const doc = html('mens');
     expect(doc).toMatch(/<a class="btn btn-cta" href="https:\/\/www\.seentech\.io\/login\?view=register" data-track="cta_page">ابدأ الآن<\/a>/);
     expect(doc.match(/class="card-link"/g)).toHaveLength(3);
-    expect(doc).toContain('href="https://www.seentech.io/blog/مقاسات-الثوب-الرجالي-دليل-صاحب-المحل"');
-    expect(doc).toContain('<a href="/فاتورة-زاتكا-لمحل-الخياطة">فاتورة زاتكا لمحل الخياطة</a>');
+    expect(doc).toContain('href="https://www.seentech.io/blog/mens-thobe-measurements-guide"');
+    expect(doc).toContain('<a href="/zatca-e-invoicing">فاتورة زاتكا لمحل الخياطة</a>');
     expect(doc).not.toContain('data-lead-kind');
   });
 
@@ -75,7 +75,7 @@ describe('the six static pages', () => {
 
   it('every page links the other pages and the blog in its footer', () => {
     const doc = html('riyadh');
-    for (const p of Object.values(SITE_PAGES)) if (p.path !== '/برنامج-خياط-الرياض') expect(doc).toContain(`href="${p.path}"`);
+    for (const p of Object.values(SITE_PAGES)) if (p.path !== '/tailoring-software-riyadh') expect(doc).toContain(`href="${p.path}"`);
     expect(doc).toContain('/blog/');
   });
 });

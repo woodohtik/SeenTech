@@ -22,7 +22,7 @@ interface ArticleListItem {
 }
 
 interface ArticleFormState {
-  title: string;
+  title: string; slug: string;
   metaDescription: string;
   cluster: string;
   // The raw value of the <input type="datetime-local">: a naive local
@@ -35,7 +35,7 @@ interface ArticleFormState {
 }
 
 const EMPTY_FORM: ArticleFormState = {
-  title: '',
+  title: '', slug: '',
   metaDescription: '',
   cluster: CATEGORIES[0]?.slug ?? '',
   publishDateLocal: '',
@@ -180,7 +180,7 @@ export default function AdminBlogEditor(): React.JSX.Element {
       const data = await res.json();
       setEditingSlug(slug);
       setForm({
-        title: data.title ?? '',
+        title: data.title ?? '', slug,
         metaDescription: data.metaDescription ?? '',
         cluster: data.cluster ?? (CATEGORIES[0]?.slug ?? ''),
         publishDateLocal: isoToLocalInputValue(data.publishDate),
@@ -197,7 +197,7 @@ export default function AdminBlogEditor(): React.JSX.Element {
   };
 
   const currentPayload = () => ({
-    title: form.title,
+    title: form.title, slug: form.slug,
     metaDescription: form.metaDescription,
     cluster: form.cluster,
     publishDate: publishDateToIso(form.publishDateLocal),
@@ -332,7 +332,7 @@ export default function AdminBlogEditor(): React.JSX.Element {
 
         <Card className="rounded-3xl p-8 space-y-8">
           <div className="grid grid-cols-1 main-720:grid-cols-2 gap-6">
-            <BlogArticleHeadFields form={form} fieldClass={FIELD_CLASS} onChange={patch => setForm(f => ({ ...f, ...patch }))} />
+            <BlogArticleHeadFields form={form} fieldClass={FIELD_CLASS} slugLocked={editingSlug !== null} onChange={patch => setForm(f => ({ ...f, ...patch }))} />
 
             <div>
               <label htmlFor="admin-blog-cluster" className="block text-sm font-bold text-content-muted mb-1.5">التصنيف</label>

@@ -18,9 +18,9 @@ const text = (doc: string) => doc.replace(/<script[\s\S]*?<\/script>|<style[\s\S
 describe('«الأسعار»', () => {
   const doc = html('pricing');
 
-  it('is a page of the site at /الأسعار', () => {
-    expect(SITE_PAGES.pricing).toEqual({ path: '/الأسعار', name: 'الأسعار', kind: 'landing' });
-    expect(built.pages.find((p) => p.key === 'pricing')!.outPath).toBe('الأسعار/index.html');
+  it('is a page of the site at /pricing', () => {
+    expect(SITE_PAGES.pricing).toEqual({ path: '/pricing', name: 'الأسعار', kind: 'landing' });
+    expect(built.pages.find((p) => p.key === 'pricing')!.outPath).toBe('pricing/index.html');
     expect(doc.match(/<h1[\s>]/g)).toHaveLength(1);
   });
 
@@ -39,7 +39,7 @@ describe('«الأسعار»', () => {
     const data = jsonLd(doc);
     expect(data.map((d) => d['@type'])).toEqual(['BreadcrumbList', 'FAQPage', 'SoftwareApplication']);
     expect(data[1].mainEntity).toHaveLength(4);
-    expect(data[2].offers).toMatchObject({ '@type': 'Offer', price: String(SITE_PRICE_SAR), priceCurrency: 'SAR', url: 'https://www.seentech.io/الأسعار' });
+    expect(data[2].offers).toMatchObject({ '@type': 'Offer', price: String(SITE_PRICE_SAR), priceCurrency: 'SAR', url: 'https://www.seentech.io/pricing' });
     // No rating and no review: there are none.
     expect(JSON.stringify(data)).not.toMatch(/aggregateRating|"review"/);
   });
@@ -48,9 +48,9 @@ describe('«الأسعار»', () => {
 describe('«عن سين»', () => {
   const doc = html('about');
 
-  it('is a page of the site at /عن-سين', () => {
-    expect(SITE_PAGES.about).toEqual({ path: '/عن-سين', name: 'عن سين', kind: 'landing' });
-    expect(built.pages.find((p) => p.key === 'about')!.outPath).toBe('عن-سين/index.html');
+  it('is a page of the site at /about', () => {
+    expect(SITE_PAGES.about).toEqual({ path: '/about', name: 'عن سين', kind: 'landing' });
+    expect(built.pages.find((p) => p.key === 'about')!.outPath).toBe('about/index.html');
     expect(doc.match(/<h1[\s>]/g)).toHaveLength(1);
   });
 
@@ -72,7 +72,7 @@ describe('«عن سين»', () => {
 });
 
 describe('the two pages are linked from every page', () => {
-  const links = ['<a href="/الأسعار"', '<a href="/عن-سين"'];
+  const links = ['<a href="/pricing"', '<a href="/about"'];
 
   it('the other pages of the site', () => {
     for (const page of built.pages.filter((p) => p.key !== 'pricing' && p.key !== 'about')) for (const link of links) expect(page.html, `${page.key} ${link}`).toContain(link);
@@ -80,8 +80,8 @@ describe('the two pages are linked from every page', () => {
 
   it("the home page's footer", () => {
     const home = renderHomeLanding(built.home);
-    expect(home).toContain('<a href="/الأسعار" data-page>الأسعار</a>');
-    expect(home).toContain('<a href="/عن-سين" data-page>عن سين</a>');
+    expect(home).toContain('<a href="/pricing" data-page>الأسعار</a>');
+    expect(home).toContain('<a href="/about" data-page>عن سين</a>');
   });
 
   it("the blog's footer", () => {

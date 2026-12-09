@@ -7,6 +7,7 @@ import { renderSitePages } from './site/buildPages';
 import { buildLlmsTxt } from './site/llmsTxt';
 import { loadSitePages } from './site/pageContent';
 import { renderNotFoundPage } from './site/templates/notFoundPage';
+import { loadRedirectTable } from './site/redirects';
 
 /**
  * Builds the site's static pages after the blog (seen-seo-home-landing-pages-
@@ -15,6 +16,8 @@ import { renderNotFoundPage } from './site/templates/notFoundPage';
  * home page's share image. And dist/llms.txt (seen-aeo-ai-search-task.md):
  * the pages and the published articles, for AI assistants. And dist/404.html
  * (seen-seo-geo-final-gaps-task.md): the page of an address the site does not have.
+ * And dist/redirects.json (seen-english-urls-task.md): the old Arabic addresses,
+ * for the local server (src/server/oldAddresses.ts); on Vercel they are vercel.json's.
  */
 export async function buildSitePages(pagesDir: string, blogDir: string, outDir: string): Promise<void> {
   const now = new Date();
@@ -34,8 +37,15 @@ export async function buildSitePages(pagesDir: string, blogDir: string, outDir: 
   console.log(`[site-pages] built ${pages.length} pages, llms.txt and 404.html`);
 }
 
+/** The old addresses table of the repository itself, beside the pages. */
+export function writeOldAddresses(outDir: string, root = '.'): number {
+  const table = loadRedirectTable(root);
+  writeFileSync(path.join(outDir, 'redirects.json'), JSON.stringify(Object.fromEntries(table)));
+  return table.size;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  buildSitePages('content/pages', 'content/blog', 'dist').catch((err) => {
+  buildSitePages('content/pages', 'content/blog', 'dist').then(() => console.log(`[site-pages] ${writeOldAddresses('dist')} old addresses`)).catch((err) => {
     console.error('[site-pages] build failed:', err.message);
     process.exit(1);
   });

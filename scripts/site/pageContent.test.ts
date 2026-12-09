@@ -6,7 +6,7 @@ import { SITE_PAGES } from './clusterLinks';
 // seen-seo-home-landing-pages-task.md, phase 1: the seven pages are content
 // files, and the build refuses a page that breaks one of the rules.
 const RAW = `---
-path: "/برنامج-خياط-الرياض"
+path: "/tailoring-software-riyadh"
 kind: landing
 keyword: برنامج خياط الرياض
 title: "برنامج لمحلات الخياطة في الرياض | سين"
@@ -30,12 +30,12 @@ related:
 - بند
 `;
 const ARTICLES = new Set(['مقالة-موجودة']);
-const page = () => parseSitePage('برنامج-خياط-الرياض.md', RAW);
+const page = () => parseSitePage('tailoring-software-riyadh.md', RAW);
 
 describe('site page content', () => {
   it('reads the head and splits the body into its H2 sections', () => {
     const p = page();
-    expect(p).toMatchObject({ path: '/برنامج-خياط-الرياض', kind: 'landing', h1: 'برنامج لمحلات الخياطة في الرياض', price: 999, related: ['مقالة-موجودة'] });
+    expect(p).toMatchObject({ path: '/tailoring-software-riyadh', kind: 'landing', h1: 'برنامج لمحلات الخياطة في الرياض', price: 999, related: ['مقالة-موجودة'] });
     expect(p.sections).toEqual([
       { heading: 'القسم الأول', body: 'نص القسم، والسعر 999 ريال بالسنة.' },
       { heading: 'القسم الثاني', body: '- بند' },
@@ -72,7 +72,7 @@ describe('site page content', () => {
 
   it("a waiting page's kinds of work are the server's closed list", () => {
     const p = page();
-    Object.assign(p, { path: '/نظام-مشغل-نسائي', file: 'نظام-مشغل-نسائي.md', kind: 'waitlist' });
+    Object.assign(p, { path: '/womens-tailoring-software', file: 'womens-tailoring-software.md', kind: 'waitlist' });
     expect(checkSitePage(p, ARTICLES).join('\n')).toMatch(/form/);
     p.form = { kind: 'waitlist_womens', heading: 'سجل اهتمامك', success: 'تم', consent: 'موافقة', interests: { abayas: 'عبايات', cars: 'سيارات' } };
     expect(checkSitePage(p, ARTICLES).join('\n')).toMatch(/interests/);

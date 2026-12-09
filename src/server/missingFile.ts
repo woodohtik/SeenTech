@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isAppPath } from './appRoutes';
+import { oldAddressRedirect, readOldAddresses } from './oldAddresses';
+
+/** What the local server tries before a file: one of the site's old Arabic addresses answers 301 (oldAddresses.ts). */
+export const oldAddressesOf = (distPath: string) => oldAddressRedirect(readOldAddresses(path.join(distPath, 'redirects.json')));
 
 /**
  * An address that names a file the site does not have

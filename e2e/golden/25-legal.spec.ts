@@ -63,7 +63,7 @@ test('the storage notice: one honest line, «تمام» puts it away, and «إع
   // The site's own pages (written at build time) carry the same notice and the same footer.
   const fresh = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   const site = await fresh.newPage();
-  await site.goto(encodeURI('/الأسعار'));
+  await site.goto(encodeURI('/pricing'));
   const bar = site.locator('[data-consent-banner]');
   await expect(bar).toBeVisible();
   await expect(bar).toContainText(NOTICE);

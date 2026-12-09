@@ -8,7 +8,7 @@ import { applyFields, fieldsOf, getSitePage, listSitePages, pageFile, previewSit
 // "on the branch" here are the repo's own content/pages files.
 const onBranch = (file: string) => readFileSync(`content/pages/${file}`, 'utf8');
 const page = (key: Parameters<typeof pageFile>[0]) => parseSitePage(pageFile(key), onBranch(pageFile(key)));
-const SLUGS = new Set(['مقاسات-الثوب-الرجالي-دليل-صاحب-المحل', 'كيف-تتابع-طلبات-الخياط-من-الاستلام-للتسليم', 'ورقة-طلب-الثوب-الخانات-اللي-لازم-تكون-فيها-نموذج', 'مقالة-ثانية']);
+const SLUGS = new Set(['mens-thobe-measurements-guide', 'tracking-tailor-orders-intake-to-delivery', 'thobe-order-form-template', 'مقالة-ثانية']);
 
 const reply = () => {
   const res = { code: 0, body: undefined as any, status(c: number) { res.code = c; return res; }, json(b: unknown) { res.body = b; return res; } };
@@ -117,7 +117,7 @@ describe("applyFields: the fields go into the page, and the build's checks decid
       expect([h.facts.length, h.industries.items.length, h.why.items.length, h.security.badges.length, h.pricing.points.length]).toEqual([4, 5, 6, 4, 4]);
       expect(h.points.map((p) => p.length)).toEqual([4, 6, 3]);
       // A point whose title is a link opens as its words; where it leads is shown apart.
-      expect(h.points[1][2]).toEqual({ title: 'مراحل الطلب من القص للتسليم', text: 'تعرف وين وقف كل طلب قبل ما يتصل الزبون.', link: '/برنامج-محل-خياطة-رجالي' });
+      expect(h.points[1][2]).toEqual({ title: 'مراحل الطلب من القص للتسليم', text: 'تعرف وين وقف كل طلب قبل ما يتصل الزبون.', link: '/mens-tailoring-software' });
       expect(h.points[0][0]).toEqual({ title: 'ورقة المقاس تتبدل', text: 'ورقة مقاس تتبدل، والثوب ينقص على مقاس زبون ثاني.' });
       const { page: stored, problems } = applyFields(current, fields, SLUGS);
       expect(problems).toEqual([]);
@@ -136,16 +136,16 @@ describe("applyFields: the fields go into the page, and the build's checks decid
       expect(stored.home!.why.items[1].text).toBe('الطلبات والمبيعات في جوالك.');
       expect(stored.home!.pricing.points[3]).toBe('بدون رسوم تأسيس');
       // The link stays where it led; only its words changed.
-      expect(stored.sections[1].body).toContain('- **[مراحل الطلب](/برنامج-محل-خياطة-رجالي):** تعرف وين وقف كل طلب قبل ما يتصل الزبون.');
+      expect(stored.sections[1].body).toContain('- **[مراحل الطلب](/mens-tailoring-software):** تعرف وين وقف كل طلب قبل ما يتصل الزبون.');
       expect(stored.sections[2].body.split('\n')[0]).toBe('- **تجربة 14 يوم على طلبات محلك:** تجرب سين على شغلك، بدون بطاقة.');
       expect(stored.sections[3]).toEqual(current.sections[3]);
     });
 
     test('a link, a state and a count are not the screen\'s to change', () => {
       const { current, fields } = home();
-      Object.assign(fields.home!.industries.items[3], { status: 'available', link: '/برنامج-خياط-جدة' });
+      Object.assign(fields.home!.industries.items[3], { status: 'available', link: '/tailoring-software-jeddah' });
       fields.home!.points[1][2].link = 'https://evil.example/';
-      fields.home!.points[0][0].link = '/الأسعار';
+      fields.home!.points[0][0].link = '/pricing';
       const { page: stored, problems } = applyFields(current, fields, SLUGS);
       expect(problems).toEqual([]);
       expect(stored).toEqual(current);
@@ -215,10 +215,10 @@ describe('the routes', () => {
     const res = reply();
     await getSitePage({ params: { key: 'riyadh' } }, res);
     expect(res.code).toBe(200);
-    expect(res.body).toMatchObject({ key: 'riyadh', path: '/برنامج-خياط-الرياض', kind: 'landing', keyword: page('riyadh').keyword });
+    expect(res.body).toMatchObject({ key: 'riyadh', path: '/tailoring-software-riyadh', kind: 'landing', keyword: page('riyadh').keyword });
     expect(res.body.fields.h1).toBe(page('riyadh').h1);
     expect(res.body.articles).toContain('مقالة-ثانية');
-    expect(get).toHaveBeenCalledWith('برنامج-خياط-الرياض.md', 'content/pages');
+    expect(get).toHaveBeenCalledWith('tailoring-software-riyadh.md', 'content/pages');
   });
 
   test('a name that is not one of the seven is 404, and nothing is read', async () => {
@@ -240,12 +240,12 @@ describe('the routes', () => {
     expect(res.code).toBe(200);
     expect(update).toHaveBeenCalledTimes(1);
     const [file, content, sha, message, dir] = update.mock.calls[0] as string[];
-    expect([file, sha, dir]).toEqual(['برنامج-محل-خياطة-رجالي.md', 'sha-1', 'content/pages']);
+    expect([file, sha, dir]).toEqual(['mens-tailoring-software.md', 'sha-1', 'content/pages']);
     expect(message).toBe('feat(site): update برنامج محل خياطة رجالي [blog-pending]');
     const stored = parseSitePage(file, content);
     expect(stored.sections[1].body).toBe('نص معدّل من الشاشة.');
     expect(stored.related).toEqual(['مقالة-ثانية']);
-    expect(stored.path).toBe('/برنامج-محل-خياطة-رجالي');
+    expect(stored.path).toBe('/mens-tailoring-software');
   });
 
   test('a save with «معتمد من زاتكا» is refused with the reason, and nothing is written', async () => {

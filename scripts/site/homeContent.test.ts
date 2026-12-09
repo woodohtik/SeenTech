@@ -31,7 +31,7 @@ describe('content/pages/home.md', () => {
     for (const sentence of [
       'ورقة مقاس تتبدل، والثوب ينقص على مقاس زبون ثاني.', 'ثوب ينعاد، والمحل يدفع القماش مرتين.',
       'موعد تسليم محد تابعه، لين يتصل الزبون ويسأل «ثوبي جاهز؟».', 'الموظفين تركوا النظام القديم، ورجع الكل للدفتر.',
-      'تنكتب مرة وحدة، وتطلع له في الطلب الجاي.', '[مراحل الطلب من القص للتسليم](/برنامج-محل-خياطة-رجالي)', '[فوترة زاتكا المرحلة الثانية](/فاتورة-زاتكا-لمحل-الخياطة)',
+      'تنكتب مرة وحدة، وتطلع له في الطلب الجاي.', '[مراحل الطلب من القص للتسليم](/mens-tailoring-software)', '[فوترة زاتكا المرحلة الثانية](/zatca-e-invoicing)',
       'تجربة 14 يوم على طلبات محلك', 'فريق سين يجهز النظام في المحل، ويدخل الطلبات المفتوحة، ويدرب الموظفين في أول 3 أيام', 'في اليوم 7 و14 و30. وبعد الدفع لك ضمان استرجاع 30 يوم.',
     ]) expect(text).toContain(sentence);
     expect(p.sections.slice(0, 3).map((s) => sectionItems(s.body)!.length)).toEqual([4, 6, 3]);
@@ -44,7 +44,7 @@ describe('content/pages/home.md', () => {
     expect(h.slogan).toBe('من الفوضى إلى الوضوح');
     expect(h.facts.map((f) => f.value)).toEqual(['14 يوم', '999 ريال', '3 أيام', '30 يوم']);
     expect(h.industries.items.map((i) => [i.name, i.status, i.link])).toEqual([
-      ['خياطة رجالية', 'available', '/برنامج-محل-خياطة-رجالي'], ['خياطة نسائية', 'soon', '/نظام-مشغل-نسائي'], ['أثاث وتنجيد وستائر', 'soon', '/برنامج-ستائر-وتنجيد'],
+      ['خياطة رجالية', 'available', '/mens-tailoring-software'], ['خياطة نسائية', 'soon', '/womens-tailoring-software'], ['أثاث وتنجيد وستائر', 'soon', '/curtains-upholstery-software'],
       ['محلات الأقمشة', 'soon', undefined], ['ملابس متخصصة', 'soon', undefined],
     ]);
     expect(h.why.items.map((i) => i.title)).toEqual(['متخصص للتفصيل', 'تابع من جوالك', 'عربي وبسيط', 'مربوط مع زاتكا', 'نجهزه في محلك', 'مبني بالشراكة معك']);
@@ -88,7 +88,7 @@ describe('the build refuses a home page that', () => {
 
   it('and a page that is not the home page may not have these fields', () => {
     const p = home();
-    Object.assign(p, { path: '/برنامج-خياط-الرياض', file: 'برنامج-خياط-الرياض.md', kind: 'landing' });
+    Object.assign(p, { path: '/tailoring-software-riyadh', file: 'tailoring-software-riyadh.md', kind: 'landing' });
     expect(checkSitePage(p, new Set()).join('\n')).toMatch(/only the home page has the home fields/);
   });
 

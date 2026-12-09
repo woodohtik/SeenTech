@@ -45,7 +45,7 @@ describe('vercel.json hands the app the same addresses', () => {
     expect(isAppPath(path)).toBe(true);
   });
 
-  const NOT = ['/this-page-does-not-exist', '/loginx', '/order', '/orders-old/1', '/audit', '/team', '/wp-admin', '/a/b/c', '/Login', '/الأسعار', '/برنامج-خياط-جدة/x'];
+  const NOT = ['/this-page-does-not-exist', '/loginx', '/order', '/orders-old/1', '/audit', '/team', '/wp-admin', '/a/b/c', '/Login', '/pricing', '/tailoring-software-jeddah/x'];
   it.each(NOT)('%s is not the app\'s: a 404, or the file of that name', (path) => {
     expect(rewritten(path)).toBe(false);
     expect(isAppPath(path)).toBe(false);
