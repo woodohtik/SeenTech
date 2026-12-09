@@ -26,7 +26,7 @@
   "src/components/SaaSLayout.tsx": 849,
   "src/types/supabase.ts": 853,
   "src/contexts/AuthContext.tsx": 839,
-  "src/components/ThobeMeasurementSelector.tsx": 510,
+  "src/components/ThobeMeasurementSelector.tsx": 479,
   "src/components/SaaSSystemSettings.tsx": 797,
   "src/components/OnboardingTour.tsx": 779,
   "src/components/Sales.tsx": 630,
