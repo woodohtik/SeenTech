@@ -113,9 +113,11 @@ test('the lock, then the cashier: a new order with its deposit, the shift opened
   await expect(page.getByRole('button', { name: 'احفظ بدون العربون' })).toBeVisible();
   await openShift.click();
 
-  // Saved: the receipt after the order.
+  // Saved: the shop is registered for VAT, so the deposit issued the order's tax invoice, and it shows
+  // after the order in place of the receipt (seen-order-invoice-partial-payment-task.md, Q1 and phase 3).
   const saved = page.getByRole('region', { name: 'حُفظ الطلب' });
-  await expect(saved.getByRole('button', { name: 'طباعة الإيصال' })).toBeVisible({ timeout: 30_000 });
+  await expect(saved.locator('[data-order-saved-invoice]')).toBeVisible({ timeout: 30_000 });
+  await expect(saved.getByRole('button', { name: 'طباعة الإيصال' })).toHaveCount(0);
 
   const shiftId = await openShiftOf(NOPOS.cashier.staffId);
   expect(shiftId, 'the cashier\'s shift is open in the database').toBeTruthy();
@@ -124,6 +126,10 @@ test('the lock, then the cashier: a new order with its deposit, the shift opened
   expect(Number(order!.paid_amount), 'the deposit is on the order').toBeCloseTo(100, 2);
   expect(Number(order!.remaining_amount)).toBeCloseTo(Number(order!.total_amount) - 100, 2);
   await expect.poll(() => cashTaken(shiftId!), { message: 'the deposit is in the shift of the cashier, as cash' }).toBeCloseTo(100, 2);
+  const { data: depositInvoice } = await sb().from('tax_invoices').select('total_amount, paid_amount').eq('tenant_id', NOPOS.tenantId).eq('order_id', order!.id);
+  expect(depositInvoice, 'one tax invoice for the order, from its deposit').toHaveLength(1);
+  expect(Number(depositInvoice![0].total_amount), 'for the order\'s whole value').toBeCloseTo(Number(order!.total_amount), 2);
+  expect(Number(depositInvoice![0].paid_amount), 'showing the 100 paid').toBeCloseTo(100, 2);
 
   await saved.getByRole('button', { name: 'تم', exact: true }).click();
   await expect(page).toHaveURL(/\/start$/, { timeout: 20_000 });
