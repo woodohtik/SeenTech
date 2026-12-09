@@ -73,7 +73,7 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
   const button = (id: string, pressed: boolean, labelKey: string, Icon: React.ElementType, onClick: () => void, shortKey?: string, extra?: Record<string, string>) => (
     <button key={id} type="button" aria-pressed={pressed} onClick={onClick} {...extra}
       aria-label={shortKey ? t(labelKey) : undefined} title={shortKey ? t(labelKey) : undefined}
-      className={cn('flex min-h-11 min-w-0 items-center justify-center rounded-lg px-1 text-center text-sm font-bold leading-tight transition-colors',
+      className={cn('flex min-h-11 min-w-0 items-center justify-center rounded-lg text-center text-sm font-bold leading-tight transition-colors', tight ? 'flex-auto px-0.5' : 'px-1',
         pressed ? 'bg-surface text-brand' : 'text-surface hover:bg-surface/10')}>
       <span data-pay-name="" className="inline-flex items-center gap-1.5 whitespace-nowrap">
         {!tight && <Icon size={16} aria-hidden="true" className="shrink-0" />}
@@ -82,7 +82,10 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
     </button>
   );
   // 2px round the buttons: the state and «دفع بـ» together are as tall as the four ways to pay were in two lines.
-  const group = 'grid gap-1 rounded-xl bg-surface/10 p-0.5 auto-cols-[minmax(max-content,1fr)] grid-flow-col';
+  // Tight: a row where each button is as wide as its own name (2px each side, then stretched to fill), not as the
+  // widest (a grid's equal columns): the state and «دفع بـ», five buttons, share one line in the 20rem column, as the
+  // four ways to pay did (1366x657: the column ran 37px over when they took two).
+  const group = cn('gap-1 rounded-xl bg-surface/10 p-0.5', tight ? 'flex' : 'grid auto-cols-[minmax(max-content,1fr)] grid-flow-col');
   const states = (
     <div role="group" aria-label={t('orders.pay_state.label')} data-pay-states="" className={cn(group, tight && 'grow-[3]')}>
       {PAY_STATES.map((s) => button(s.id, state === s.id, s.labelKey, s.icon, () => press(s.id), s.shortKey, { 'data-pay-state': s.id }))}
