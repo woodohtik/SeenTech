@@ -18,6 +18,8 @@ interface ToastContextType {
   error: (messageOrError: unknown, description?: string) => void;
   /** A form's own error («أكمل الحقول...»): it stays until the next save succeeds, then goes (round 4 T1). */
   formError: (message: string, description?: string) => void;
+  /** Takes the form errors away: their fields are fixed, or the form is left (seen-order-invoice-partial-payment-task.md, phase 4). */
+  clearFormErrors: () => void;
   /** The error itself, as the person should see it. */
   showError: (err: unknown, context?: UserErrorContext) => void;
   info: (message: string, description?: string) => void;
@@ -71,6 +73,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     else showError(messageOrError);
   };
   const formError = (message: string, description?: string) => showToast('error', message, description, { form: true });
+  const clearFormErrors = useCallback(() => setToasts((prev) => (prev.some((x) => x.form) ? prev.filter((x) => !x.form) : prev)), []);
   const info = (message: string, description?: string) => showToast('info', message, description);
   const warning = (message: string, description?: string) => showToast('warning', message, description);
 
@@ -113,7 +116,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, [showToast, t]);
 
   return (
-    <ToastContext.Provider value={{ showToast, success, error, formError, showError, info, warning, handleError }}>
+    <ToastContext.Provider value={{ showToast, success, error, formError, clearFormErrors, showError, info, warning, handleError }}>
       {children}
       {stackMounted && (
         <Suspense fallback={<ToastStaticStack toasts={toasts} onClose={removeToast} dir={dir} />}>

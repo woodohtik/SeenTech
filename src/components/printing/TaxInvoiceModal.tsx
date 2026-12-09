@@ -15,6 +15,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { openWhatsApp, whatsappMessage } from '../../utils/whatsapp';
 import { isRtlLang } from '../../lib/direction';
 import { taxRatePercent } from '../../shared/taxRate';
+import { invoicePaymentLabels } from '../../utils/paymentStatus';
 
 // Extracted from TaxInvoices.tsx so the exact same invoice -- same
 // component, same data shape (TaxInvoice, keyed off the tax_invoices
@@ -221,19 +222,10 @@ export function TaxInvoiceDocument({ order, tenant, onClose }: TaxInvoiceModalPr
     remainingAmount
   };
 
-  // Extract payment method safely if defined
+  // The way it was paid, with «دفع جزئي» before it while something is left (seen-order-invoice-partial-payment-task.md, phase 1).
   // @ts-expect-error order.paymentMethod isn't declared on this order type, only the snake_case DB column is
-  const orderPayMethod = String(order.paymentMethod || (order as any).payment_method || 'cash').toLowerCase();
-  const paymentMethodAr = (orderPayMethod === 'network' || orderPayMethod === 'card' || orderPayMethod === 'mada') ? t('pos.card') :
-    (orderPayMethod === 'bank_transfer' || orderPayMethod === 'transfer') ? t('pos.bank_transfer') :
-    (orderPayMethod === 'partial' || orderPayMethod === 'credit') ? t('pos.partial_credit') :
-    (orderPayMethod === 'cash_on_delivery' || orderPayMethod === 'cod') ? t('common.payment_methods.cash_on_delivery') :
-    t('pos.cash');
-  const paymentMethodEn = (orderPayMethod === 'network' || orderPayMethod === 'card' || orderPayMethod === 'mada') ? 'Card/Mada' :
-    (orderPayMethod === 'bank_transfer' || orderPayMethod === 'transfer') ? 'Bank Transfer' :
-    (orderPayMethod === 'partial' || orderPayMethod === 'credit') ? 'Credit/Partial' :
-    (orderPayMethod === 'cash_on_delivery' || orderPayMethod === 'cod') ? 'Cash on Delivery' :
-    'Cash';
+  const orderPayMethod = order.paymentMethod || (order as any).payment_method;
+  const { ar: paymentMethodAr, en: paymentMethodEn } = invoicePaymentLabels(orderPayMethod, Number(totalIncVat), paidAmount, t);
 
   return (
     <div className="bg-white rounded-3xl shadow-2xl relative overflow-y-auto max-h-full flex flex-col font-sans border border-border w-full"

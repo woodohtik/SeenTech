@@ -184,18 +184,21 @@ test('a piece\'s row on the eight windows: room for the quantity and the price; 
 
     await orderTab(form, 'pay');
     await expect(form.locator('[data-order-money]'), size).toBeVisible();
+    // seen-order-invoice-partial-payment-task.md, phase 1: «الحالة» and, once something is paid, «دفع بـ».
+    await form.locator('#order-paid').fill('100');
+    await expect(form.locator('[data-paid-with]'), size).toBeVisible();
     const pay = await measurePay(page);
     console.log(`[polish] ${size} payment: ${JSON.stringify(pay)}`);
-    expect(pay.map((p) => p.name), size).toEqual(['نقدي', 'شبكة', 'عند الاستلام', 'دفع جزئي']);
+    expect(pay.map((p) => p.name), size).toEqual(['عند الاستلام', 'دفع جزئي', 'مدفوع', 'نقدي', 'شبكة']);
     for (const p of pay) {
       expect(p.lines, `${size}: «${p.name}» is on ${p.lines} lines`).toBe(1);
       expect(p.inside, `${size}: «${p.name}» leaves its button`).toBe(true);
       if (p.gap !== null) expect(p.gap, `${size}: «${p.name}» is ${p.gap}px from its icon`).toBeLessThanOrEqual(8);
     }
     // The whole name is still the button's, for a screen reader and on hover.
-    expect(pay[2].label, size).toBe('الدفع عند الاستلام');
-    expect(pay[2].title, size).toBe('الدفع عند الاستلام');
-    const money = await form.locator('[data-order-money] [role="group"]').evaluate((g: HTMLElement) => g.scrollWidth - g.clientWidth);
+    expect(pay[0].label, size).toBe('الدفع عند الاستلام');
+    expect(pay[0].title, size).toBe('الدفع عند الاستلام');
+    const money = Math.max(...await form.locator('[data-order-money] [role="group"]').evaluateAll((gs: HTMLElement[]) => gs.map((g) => g.scrollWidth - g.clientWidth)));
     expect(money, `${size}: the ways to pay hold more than their width`).toBeLessThanOrEqual(0);
     await expectNoPageScroll(page, `the new order's payment at ${size}`);
   }

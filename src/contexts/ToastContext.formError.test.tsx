@@ -39,3 +39,14 @@ test('a form error still stays until then', async () => {
   await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
   expect(screen.getByText('أكمل رقم الهاتف')).toBeTruthy();
 });
+
+// seen-order-invoice-partial-payment-task.md, phase 4: the form takes its own error away when it is fixed or left.
+test('clearFormErrors takes the form errors away and leaves the others', async () => {
+  render(<ToastProvider><Grab /></ToastProvider>);
+  act(() => { api.formError('يرجى إكمال الحقول التالية: القماش'); api.error('انقطع الاتصال'); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(100); });
+  act(() => { api.clearFormErrors(); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(100); });
+  expect(screen.queryByText('يرجى إكمال الحقول التالية: القماش')).toBeNull();
+  expect(screen.getByText('انقطع الاتصال')).toBeTruthy();
+});

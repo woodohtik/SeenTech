@@ -2589,6 +2589,17 @@
     "payment_error_toast": "An error occurred while saving the payment",
     "payment_method": "Payment Method",
     "deposit_note": "Deposit at order creation",
+    "invoice_wait": {
+      "unpaid": "The tax invoice is issued as soon as any amount is paid",
+      "paid_no_invoice": "No tax invoice has been issued for this order yet; it comes with the next payment or at delivery",
+      "deposit_skipped": "The deposit was not recorded because no shift is open",
+      "open_shift_record": "Open the shift and record the deposit"
+    },
+    "pay_state": {
+      "label": "Status",
+      "paid": "Paid",
+      "paid_with": "Paid with"
+    },
     "payment_method_label": "Payment Method",
     "payment_network_card": "Network / Card",
     "payment_note": "Paid amount: {{amount}} via {{method}}",
@@ -3515,7 +3526,7 @@
     "net_amount": "Net:",
     "net_payable": "Net Payable",
     "network_mada": "Card (Mada)",
-    "no_invoice_fallback_notice": "This order was never invoiced through the POS, so it has no original tax invoice -- this is just a plain payment confirmation.",
+    "no_invoice_fallback_notice": "The tax invoice is issued as soon as any amount is paid",
     "no_orders": "No sales recorded in this period",
     "no_previous_due": "Account is clear (no outstanding balance)",
     "no_products_found": "No products match this category/search",

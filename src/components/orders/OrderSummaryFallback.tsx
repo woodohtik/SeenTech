@@ -1,6 +1,7 @@
 import { Printer, Receipt, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { isRtlLang } from '../../lib/direction';
+import InvoiceWaitNote from './InvoiceWaitNote';
 import type { TFunction, i18n } from 'i18next';
 import type { Order } from '../../types';
 import type { JSX } from 'react';
@@ -16,9 +17,11 @@ interface OrderSummaryFallbackProps {
   isIssuingInvoice: boolean;
   handleIssueInvoice: () => Promise<void>;
   toastError: (messageOrError: unknown, description?: string | undefined) => void;
+  /** The shop issues tax invoices: say why this order has none yet. */
+  taxOn?: boolean;
 }
 
-export default function OrderSummaryFallback({ i18n, t, setShowOrderSummaryFallback, order, money, canIssueInvoice, isIssuingInvoice, handleIssueInvoice, toastError }: OrderSummaryFallbackProps) {
+export default function OrderSummaryFallback({ i18n, t, setShowOrderSummaryFallback, order, money, canIssueInvoice, isIssuingInvoice, handleIssueInvoice, toastError, taxOn = true }: OrderSummaryFallbackProps) {
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md overflow-y-auto font-sans">
       <motion.div
@@ -39,9 +42,7 @@ export default function OrderSummaryFallback({ i18n, t, setShowOrderSummaryFallb
           </button>
         </div>
         <div id={`order-summary-fallback-${order.id}`} className="p-6 space-y-3 text-sm">
-          <p className="text-sm font-bold text-content-muted bg-surface-muted/60 p-2.5 rounded-lg">
-            {t('pos.no_invoice_fallback_notice')}
-          </p>
+          {taxOn && <InvoiceWaitNote paid={Number(order.paidAmount) || 0} />} {/* why there is no tax invoice yet (seen-order-invoice-partial-payment-task.md) */}
           <div className="flex justify-between"><span className="text-content-muted">{t('pos.customer_name')}</span><span className="font-bold">{order.customerName}</span></div>
           <div className="border-t border-border pt-3 flex justify-between items-center">
             <span className="text-content-muted">{t('orders.grand_total')}</span>
