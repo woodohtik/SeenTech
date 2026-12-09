@@ -52,6 +52,19 @@ describe('the missing fields\' message', () => {
     expect(clearFormErrors).not.toHaveBeenCalled();
   });
 
+  it('a render before the form\'s errors catch up (the message\'s own) does not take it away', () => {
+    const { rerender } = render(<Form errors={{}} />);
+    act(() => notify(DATE_AND_FABRIC));
+    clearFormErrors.mockClear(); formError.mockClear();
+    rerender(<Form errors={{}} />);
+    expect(clearFormErrors).not.toHaveBeenCalled();
+    rerender(<Form errors={DATE_AND_FABRIC} />);
+    expect(clearFormErrors).not.toHaveBeenCalled();
+    rerender(<Form errors={{}} />);
+    expect(clearFormErrors).toHaveBeenCalledTimes(1);
+    expect(formError).not.toHaveBeenCalled();
+  });
+
   it('leaving the order\'s page takes it away', () => {
     const { unmount } = render(<Form errors={DATE_AND_FABRIC} />);
     act(() => notify(DATE_AND_FABRIC));

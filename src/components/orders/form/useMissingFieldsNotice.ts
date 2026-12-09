@@ -35,9 +35,15 @@ const keyOf = (errors: any, t: TFunction | ((key: string, options?: any) => stri
 export function useMissingFieldsNotice(errors: any, t: TFunction | ((key: string, options?: any) => string)) {
   const { formError, clearFormErrors } = useToast();
   const shown = useRef<string | null>(null);
-  const show = useCallback((key: string) => {
+  // The form's errors reach its render a little after the save's own: until they match what is shown,
+  // a render still holds the errors from before (none, the first time) and says nothing about a fix.
+  const synced = useRef(false);
+  const latest = useRef(errors);
+  latest.current = errors;
+  const show = useCallback((key: string, fromForm = false) => {
     clearFormErrors?.();
     shown.current = key || null;
+    synced.current = fromForm;
     if (!key) return;
     const list = key === '*' ? [] : key.split('\n');
     formError(list.length > 0
@@ -48,8 +54,9 @@ export function useMissingFieldsNotice(errors: any, t: TFunction | ((key: string
   // Worked out only while the notice is up: what the person has fixed since.
   const now = shown.current === null ? null : keyOf(errors, t);
   useEffect(() => {
-    if (now === null || now === shown.current) return;
-    show(now);
+    if (now === null) return;
+    if (now === shown.current) { synced.current = true; return; }
+    if (synced.current) show(now, true);
   }, [now, show]);
 
   // Leaving the order's page takes it away.
@@ -57,6 +64,9 @@ export function useMissingFieldsNotice(errors: any, t: TFunction | ((key: string
   clearRef.current = clearFormErrors;
   useEffect(() => () => { if (shown.current !== null) clearRef.current?.(); }, []);
 
-  const notify = useCallback((formErrors: any) => show(keyOf(formErrors, t) || '*'), [show, t]);
+  const notify = useCallback((formErrors: any) => {
+    const key = keyOf(formErrors, t) || '*';
+    show(key, keyOf(latest.current, t) === key);
+  }, [show, t]);
   return useMemo(() => ({ notify }), [notify]);
 }

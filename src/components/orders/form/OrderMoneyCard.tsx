@@ -20,7 +20,7 @@ import { payState } from '../../../utils/paymentStatus';
  * -- the discount beside the paid amount, the total beside what is left, the
  * four ways to pay in one line -- so the card fits beside the pieces without
  * a scroll of its own. A tall window gets the mockup's one column. The state and «دفع بـ»
- * share one line there, where the four ways to pay were.
+ * share one line there, where the four ways to pay were, and take two where the card is too narrow.
  * `dense` (a phone under 700px high): the total and what is left share a line.
  */
 const MONEY_INPUT = 'h-12 min-w-0 rounded-xl border border-surface/25 bg-surface/10 px-3 text-center text-base font-black text-surface outline-none placeholder:text-surface/40 focus:border-surface focus:bg-surface/20';
@@ -82,12 +82,12 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
   );
   const group = 'grid gap-1 rounded-xl bg-surface/10 p-1 auto-cols-[minmax(max-content,1fr)] grid-flow-col';
   const states = (
-    <div role="group" aria-label={t('orders.pay_state.label')} data-pay-states="" className={cn(group, tight && 'min-w-0 flex-[3]')}>
+    <div role="group" aria-label={t('orders.pay_state.label')} data-pay-states="" className={cn(group, tight && 'grow-[3]')}>
       {PAY_STATES.map((s) => button(s.id, state === s.id, s.labelKey, s.icon, () => press(s.id), s.shortKey, { 'data-pay-state': s.id }))}
     </div>
   );
   const withWhat = paidAmount > 0.005 && (
-    <div role="group" aria-label={t('orders.pay_state.paid_with')} data-paid-with="" className={cn(group, tight && 'min-w-0 flex-[2]')}>
+    <div role="group" aria-label={t('orders.pay_state.paid_with')} data-paid-with="" className={cn(group, tight && 'grow-[2]')}>
       {PAID_WITH.map((m) => button(m.id, paidWith === m.id, m.labelKey, m.icon, () => onPaymentMethod(m.id)))}
     </div>
   );
@@ -103,7 +103,7 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
         </div>
         <div className={cn('grid gap-2', canDiscount && 'grid-cols-2')}>{discount}{paid}</div>
         {shiftNotice}
-        <div className="flex items-stretch gap-1.5">{states}{withWhat}</div>
+        <div className="flex flex-wrap items-stretch gap-1.5">{states}{withWhat}</div>
         <div className={cn('border-y border-white/20', dense ? 'flex flex-wrap items-center justify-between gap-x-3 py-1' : 'grid grid-cols-2 gap-2 py-1.5')}>
           <div className={cn('min-w-0', dense && 'flex items-center gap-2')}><p className="m-0 text-sm font-black leading-5">{t('orders.fit.total')}</p>{total}</div>
           <div className={cn('min-w-0', dense && 'flex items-center gap-2')}><p className={cn('m-0 text-sm leading-5', name)}>{t('orders.remaining_label')}</p>{left}</div>
