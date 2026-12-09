@@ -53,7 +53,8 @@ import PageSkeleton from "./PageSkeleton";
 import Header from './Header';
 import { newOrderPath, takeCreatedOrder, type CreatedOrderHandoff } from './orders/NewOrderPage';
 import OrderItemAttributes from './orders/OrderItemAttributes';
-import OrderWorkCard, { WORK_CARD_ELEMENT_ID, type WorkCardMeasurement } from './orders/OrderWorkCard';
+import OrderWorkCard, { type WorkCardMeasurement } from './orders/OrderWorkCard';
+import { printWorkCard } from './orders/printWorkCard';
 import { useVerticalTerms } from '../hooks/useVerticalTerms';
 import { motion, AnimatePresence } from 'motion/react';
 import { usePermissions } from '../hooks/usePermissions';
@@ -1231,21 +1232,6 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     }
   };
 
-  // The workshop's work card for one order (seen-verticals-readiness-task.md Phase 3).
-  const printWorkCard = async (order: Order) => {
-    try {
-      const { printElementDetailed, getConfiguredPaperSize } = await import('../utils/printManager');
-      const res = await printElementDetailed(WORK_CARD_ELEMENT_ID, {
-        paperSize: getConfiguredPaperSize('80mm'),
-        title: t('orders.work_card_title', 'بطاقة عمل') + ' ' + (order.orderNumber || order.id.slice(-6).toUpperCase()),
-      });
-      if (!res.ok) toastError(res);
-    } catch (e) {
-      console.error('[Orders] work card print failed:', e);
-      toastError(t('printing.print_failed'));
-    }
-  };
-
   const OrderDetailsDrawer = ({ order }: { order: Order }) => {
     const [isPaying, setIsPaying] = useState(false);
     // The photos as links, for the work card (ready before it is printed).
@@ -1766,7 +1752,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             )}
             {(!isLegacyVertical || ((order as any).kind === 'tailoring' && workCardMeasurements(order).length > 0)) && (
               <button
-                onClick={() => void printWorkCard(order)}
+                onClick={() => void printWorkCard(order, t, toastError)}
                 className="col-span-2 min-h-12 flex items-center justify-center gap-2 bg-surface text-content rounded-xl font-bold border border-border hover:bg-surface-muted transition-all text-sm"
               >
                 <ClipboardList size={18} />
