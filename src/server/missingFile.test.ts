@@ -2,7 +2,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { isMissingFilePath, spaFallback } from './missingFile';
+import { LOGIN_PAGE } from '../../scripts/site/loginPage';
+import { isMissingFilePath, OWN_PAGES, spaFallback } from './missingFile';
 
 // seen-aeo-ai-search-task.md, phase 1 item 4: an address that names a file
 // (.txt, .xml, .json) and has no file answers 404, not the app's page with
@@ -84,5 +85,38 @@ describe('an address the site does not have', () => {
     expect(res.status).toHaveBeenCalledWith(404);
     expect(res.sendFile).not.toHaveBeenCalled();
     expect(res.send).toHaveBeenCalledWith('Not found');
+  });
+});
+
+// seen-geo-visibility-task.md, phase 1 item 5: /login has its own description and H1
+// (scripts/site/loginPage.ts writes dist/login.html; vercel.json rewrites /login to it).
+describe('/login is answered with its own page', () => {
+  it('the local server sends login.html for /login alone, and the app page for the app\'s other addresses', () => {
+    const dist = mkdtempSync(path.join(tmpdir(), 'seen-login-'));
+    try {
+      writeFileSync(path.join(dist, LOGIN_PAGE.file), '<h1>login</h1>');
+      const handler = spaFallback(dist);
+      const res = response();
+      handler({ path: LOGIN_PAGE.path }, res);
+      expect(sent(res)).toMatch(/\/login\.html$/);
+      for (const [i, address] of ['/login/', '/login/x', '/orders', '/reset-password', '/partner/login'].entries()) {
+        handler({ path: address }, res);
+        expect(sent(res, i + 1), address).toMatch(/\/index\.html$/);
+      }
+      expect(res.status).not.toHaveBeenCalled();
+    } finally {
+      rmSync(dist, { recursive: true, force: true });
+    }
+  });
+
+  it('a build that did not write it (npm run dev, an older dist) sends the app page as before', () => {
+    const res = response();
+    spaFallback('/no-such-dist')({ path: '/login' }, res);
+    expect(sent(res)).toMatch(/\/no-such-dist\/index\.html$/);
+  });
+
+  it('vercel.json names the same file for the same address', () => {
+    expect(vercel.rewrites.find((r) => r.source === LOGIN_PAGE.path)?.destination).toBe(`/${LOGIN_PAGE.file}`);
+    expect(OWN_PAGES).toEqual({ [LOGIN_PAGE.path]: LOGIN_PAGE.file });
   });
 });

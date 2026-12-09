@@ -13,11 +13,12 @@ export const COOKIES_VERSION = '2026-12-07';
  * «آخر تحديث» on every legal page. It is the day the texts are published on
  * production: set it in the commit that goes out with the founder's «ادفع».
  */
-export const LEGAL_UPDATED = { ar: '7 ديسمبر 2026', en: '7 December 2026', ur: '7 دسمبر 2026' } as const;
+export const LEGAL_UPDATED = { ar: '9 ديسمبر 2026', en: '9 December 2026', ur: '9 دسمبر 2026' } as const;
 
 /**
  * The «مسودة» line across the top of the legal pages. It stays while the texts are
  * on staging only, and comes off in the commit that goes out with the founder's
- * «ادفع» (decision 1) -- not before.
+ * «ادفع» (decision 1) -- not before. Off since the texts went to production (pull request 37,
+ * 9 December 2026 in Riyadh).
  */
-export const LEGAL_DRAFT_BANNER = true;
+export const LEGAL_DRAFT_BANNER = false;

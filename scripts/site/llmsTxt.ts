@@ -1,3 +1,5 @@
+import { BUSINESS_INFO } from '../../src/constants/businessInfo';
+import { identitySentence, type IdentityInfo } from '../../src/constants/businessIdentity';
 import { CATEGORIES } from '../blog/categories';
 import type { LoadedArticle } from '../blog/frontmatter';
 import { SITE_ORIGIN } from '../blog/siteOrigin';
@@ -13,10 +15,14 @@ import type { SitePageContent } from './pageContent';
  * needs no hand editing. An article's line is its direct answer (front matter
  * "answer"), or the «الجواب المختصر» paragraph its body opens with, or its
  * description.
+ *
+ * It opens with who Seen is -- the company, its city, its unified number
+ * (seen-geo-visibility-task.md, phase 1) -- and ends with «روابط», the official
+ * accounts of src/constants/businessInfo.ts; with no account, no such section.
  */
-export function buildLlmsTxt(pages: SitePageContent[], articles: LoadedArticle[]): string {
+export function buildLlmsTxt(pages: SitePageContent[], articles: LoadedArticle[], info: IdentityInfo = BUSINESS_INFO): string {
   const content = (path: string) => pages.find((p) => p.path === path)!;
-  const out: string[] = ['# سين', '', `> ${content('/').description}`, '', '## صفحات الموقع', ''];
+  const out: string[] = [`# ${info.siteName}`, '', `> ${identitySentence(info)}`, '', content('/').description, '', '## صفحات الموقع', ''];
   for (const page of Object.values(SITE_PAGES)) {
     out.push(`- [${page.kind === 'home' ? 'الرئيسية' : page.name}](${SITE_ORIGIN}${page.path}): ${content(page.path).description}`);
   }
@@ -28,6 +34,9 @@ export function buildLlmsTxt(pages: SitePageContent[], articles: LoadedArticle[]
     if (mine.length === 0) continue;
     out.push('', `## ${category.label}`, '');
     for (const a of mine) out.push(`- [${oneLine(a.frontmatter.title)}](${a.canonicalUrl}): ${oneLine(a.frontmatter.answer ?? shortAnswerText(a.rawBody) ?? a.frontmatter.metaDescription)}`);
+  }
+  if (info.socialProfiles.length > 0) {
+    out.push('', '## روابط', '', ...info.socialProfiles.map((p) => `- [${info.siteName} في ${p.name}](${p.url})`));
   }
   return `${out.join('\n')}\n`;
 }

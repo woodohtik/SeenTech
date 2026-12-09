@@ -171,9 +171,13 @@ export default defineConfig(({mode}) => {
               urlPattern: ({ request, url }) =>
                 request.mode === 'navigate'
                 && url.origin === self.location.origin
-                // %D8-%DB: an address that starts with an Arabic letter is one of
-                // the site's static pages (content/pages/), never the app's.
-                && !/^\/(api\/|blog(\/|$)|sitemap\.xml$|robots\.txt$|%D[89AB])/i.test(url.pathname),
+                // The site's static pages (content/pages/) are never the app's: the
+                // eight by their English addresses (scripts/site/clusterLinks.ts;
+                // app-routes.test.ts fails when a page is missing here -- this
+                // function is written into the worker as text, so it cannot read
+                // the table itself), and %D8-%DB, an address that starts with an
+                // Arabic letter: one of their old addresses, on its way to a 301.
+                && !/^\/(api\/|blog(\/|$)|sitemap\.xml$|robots\.txt$|%D[89AB]|(?:pricing|about|mens-tailoring-software|womens-tailoring-software|zatca-e-invoicing|tailoring-software-riyadh|tailoring-software-jeddah|curtains-upholstery-software)\/?$)/i.test(url.pathname),
               // NetworkFirst only because Workbox allows the 3-second timeout
               // with it; the plugin below stores no page, so after the
               // timeout the answer is the precached index.html.

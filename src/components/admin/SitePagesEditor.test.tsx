@@ -10,11 +10,11 @@ vi.mock('../../lib/supabase/client', () => ({ supabase: { auth: { getSession: mo
 
 const PAGES = [
   { key: 'home', path: '/', name: 'منصة سين', kind: 'home' },
-  { key: 'mens', path: '/برنامج-محل-خياطة-رجالي', name: 'برنامج محل خياطة رجالي', kind: 'landing' },
-  { key: 'womens', path: '/نظام-مشغل-نسائي', name: 'نظام مشغل نسائي', kind: 'waitlist' },
+  { key: 'mens', path: '/mens-tailoring-software', name: 'برنامج محل خياطة رجالي', kind: 'landing' },
+  { key: 'womens', path: '/womens-tailoring-software', name: 'نظام مشغل نسائي', kind: 'waitlist' },
 ];
 const MENS = {
-  key: 'mens', name: 'برنامج محل خياطة رجالي', path: '/برنامج-محل-خياطة-رجالي', kind: 'landing', keyword: 'برنامج محل خياطة رجالي',
+  key: 'mens', name: 'برنامج محل خياطة رجالي', path: '/mens-tailoring-software', kind: 'landing', keyword: 'برنامج محل خياطة رجالي',
   fields: {
     title: 'عنوان قوقل', description: 'وصف قوقل', h1: 'عنوان الصفحة', intro: 'مقدمة الصفحة',
     sections: [{ heading: 'القسم الأول', body: 'نص الأول' }, { heading: 'القسم الثاني', body: 'نص الثاني' }],
@@ -68,11 +68,11 @@ test('a page opens in fields; its address, kind and keyword are shown and are no
   expect(within(form).getAllByLabelText('نص القسم')).toHaveLength(2);
   expect(within(form).getAllByLabelText('السؤال')).toHaveLength(1);
   const fixed = within(form).getByTestId('site-page-fixed');
-  expect(fixed.textContent).toContain('/برنامج-محل-خياطة-رجالي');
+  expect(fixed.textContent).toContain('/mens-tailoring-software');
   expect(fixed.textContent).toContain('صفحة هبوط');
   expect(fixed.querySelector('input, textarea, select')).toBeNull();
   const editable = [...form.querySelectorAll('input, textarea')].map((f) => (f as HTMLInputElement).value);
-  expect(editable).not.toContain('/برنامج-محل-خياطة-رجالي');
+  expect(editable).not.toContain('/mens-tailoring-software');
   // No section or question is added or removed from here either.
   expect(within(form).queryByRole('button', { name: /قسم|سؤال|حذف|إضافة/ })).toBeNull();
 });
@@ -145,8 +145,8 @@ const HOME_FIELDS = {
   facts: [1, 2, 3, 4].map((n) => ({ value: `رقم ${n}`, label: `وصف ${n}` })),
   leads: { problem: 'تحت المشكلة', solution: 'تحت الحل', how: 'تحت الخطوات', faq: 'تحت الأسئلة' },
   dashboardNote: 'مثال توضيحي', midcta: 'جاهز؟',
-  points: [[card(1), card(2)], [{ ...card(3), link: '/برنامج-محل-خياطة-رجالي' }], [card(4)]],
-  industries: { title: 'الأنشطة', lead: 'تحت الأنشطة', items: [{ name: 'خياطة رجالية', text: 'ثياب', status: 'available', link: '/برنامج-محل-خياطة-رجالي' }, { name: 'محلات الأقمشة', text: 'أقمشة', status: 'soon' }] },
+  points: [[card(1), card(2)], [{ ...card(3), link: '/mens-tailoring-software' }], [card(4)]],
+  industries: { title: 'الأنشطة', lead: 'تحت الأنشطة', items: [{ name: 'خياطة رجالية', text: 'ثياب', status: 'available', link: '/mens-tailoring-software' }, { name: 'محلات الأقمشة', text: 'أقمشة', status: 'soon' }] },
   why: { title: 'لماذا سين', lead: 'تحت لماذا', items: [card(5), card(6)] },
   security: { title: 'الأمان', lead: 'تحت الأمان', badges: [card(7)] },
   pricing: { badge: 'لأول 10 محلات', points: ['نقطة أولى', 'نقطة ثانية'], fine: 'سطر صغير' },
@@ -182,9 +182,9 @@ test("the home page's own sections open in fields, grouped under each section's 
 
 test('what is fixed is shown, not offered: a link, a kind of work\'s state, how many items', async () => {
   const form = await openHome();
-  expect(within(form).getByTestId('home-industry-1-fixed').textContent).toBe('الحالة: متاح الآن · تفتح /برنامج-محل-خياطة-رجالي (ثابت)');
+  expect(within(form).getByTestId('home-industry-1-fixed').textContent).toBe('الحالة: متاح الآن · تفتح /mens-tailoring-software (ثابت)');
   expect(within(form).getByTestId('home-industry-2-fixed').textContent).toBe('الحالة: قريباً · بدون رابط (ثابت)');
-  expect(within(form).getByTestId('home-points-2').textContent).toContain('عنوان هذي النقطة رابط يفتح /برنامج-محل-خياطة-رجالي (الرابط ثابت).');
+  expect(within(form).getByTestId('home-points-2').textContent).toContain('عنوان هذي النقطة رابط يفتح /mens-tailoring-software (الرابط ثابت).');
   expect(within(form).getByTestId('home-points-1').textContent).toContain('عدد النقاط ثابت (2)');
   const fields = within(form).getByTestId('home-page-fields');
   // Nothing adds or removes an item, and no box holds a link or a state.

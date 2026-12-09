@@ -1,5 +1,8 @@
+import { BUSINESS_INFO } from '../../src/constants/businessInfo';
+import { identityLine, postalAddress, socialProfileUrls, type IdentityInfo } from '../../src/constants/businessIdentity';
 import { SITE_ORIGIN } from '../blog/siteOrigin';
 import { SITE_PRICE_SAR } from './sitePrice';
+import { SITE_PAGES } from './clusterLinks';
 import { plainText } from './markdown';
 import type { SiteFaq } from './pageContent';
 
@@ -23,18 +26,28 @@ export function buildBreadcrumbJsonLd(name: string, path: string): object {
   };
 }
 
-/** The company, on the home page and on «عن سين». Only the accounts that exist. */
-export function buildOrganizationJsonLd(): object {
+/**
+ * The company, on the home page and on «عن سين» (seen-geo-visibility-task.md,
+ * phase 1): its names, its unified number, its whole address and its official
+ * accounts, every one of them from src/constants/businessInfo.ts. Only the
+ * accounts that exist: with none there is no sameAs.
+ */
+export function buildOrganizationJsonLd(info: IdentityInfo = BUSINESS_INFO): object {
+  const sameAs = socialProfileUrls(info);
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'سين',
-    legalName: 'شركة سين تكنولوجي',
+    name: info.siteName,
+    legalName: info.legalName.ar,
+    alternateName: [...info.alternateNames],
+    description: identityLine(info),
     url: `${SITE_ORIGIN}/`,
     logo: `${SITE_ORIGIN}/icon-512.png`,
-    email: 'info@seentech.io',
-    address: { '@type': 'PostalAddress', addressLocality: 'جدة', addressCountry: 'SA' },
-    sameAs: ['https://x.com/getseentech'],
+    email: info.email,
+    identifier: { '@type': 'PropertyValue', propertyID: 'الرقم الوطني الموحد', value: info.unifiedNumber },
+    address: postalAddress(info),
+    areaServed: info.postal.countryCode,
+    ...(sameAs.length ? { sameAs } : {}),
   };
 }
 
@@ -58,7 +71,7 @@ export const buildHomeJsonLd = (): object[] => [buildOrganizationJsonLd(), build
 /** What a page adds to its BreadcrumbList and FAQPage (seen-aeo-ai-search-task.md, phase 2). */
 export function buildPageExtraJsonLd(key: string): object[] {
   if (key === 'pricing') {
-    return [buildSoftwareJsonLd({ url: `${SITE_ORIGIN}/الأسعار`, description: 'اشتراك سنوي يشمل ربط زاتكا والتجهيز في المحل والتدريب.' })];
+    return [buildSoftwareJsonLd({ url: `${SITE_ORIGIN}${SITE_PAGES.pricing.path}`, description: 'اشتراك سنوي يشمل ربط زاتكا والتجهيز في المحل والتدريب.' })];
   }
   if (key === 'about') return [buildOrganizationJsonLd()];
   return [];

@@ -12,10 +12,461 @@
       "schedule": "0 6 * * *"
     }
   ],
+  "redirects": [
+    {
+      "source": "/blog/(2-سانتي-وين-تضيع-في-الثوب|2-%D8%B3%D8%A7%D9%86%D8%AA%D9%8A-%D9%88%D9%8A%D9%86-%D8%AA%D8%B6%D9%8A%D8%B9-%D9%81%D9%8A-%D8%A7%D9%84%D8%AB%D9%88%D8%A8|2-%d8%b3%d8%a7%d9%86%d8%aa%d9%8a-%d9%88%d9%8a%d9%86-%d8%aa%d8%b6%d9%8a%d8%b9-%d9%81%d9%8a-%d8%a7%d9%84%d8%ab%d9%88%d8%a8)(/?)",
+      "destination": "/blog/thobe-length-2cm-loss",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(4-أرقام-لازم-يعرفها-صاحب-محل-الخياطة-آخر-كل-شهر|4-%D8%A3%D8%B1%D9%82%D8%A7%D9%85-%D9%84%D8%A7%D8%B2%D9%85-%D9%8A%D8%B9%D8%B1%D9%81%D9%87%D8%A7-%D8%B5%D8%A7%D8%AD%D8%A8-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D8%A2%D8%AE%D8%B1-%D9%83%D9%84-%D8%B4%D9%87%D8%B1|4-%d8%a3%d8%b1%d9%82%d8%a7%d9%85-%d9%84%d8%a7%d8%b2%d9%85-%d9%8a%d8%b9%d8%b1%d9%81%d9%87%d8%a7-%d8%b5%d8%a7%d8%ad%d8%a8-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d8%a2%d8%ae%d8%b1-%d9%83%d9%84-%d8%b4%d9%87%d8%b1|4-أرقام-لازم-يعرفها-صاحب-محل-الخياطة-آخر-كل-شهر|4-%D8%A7%D9%94%D8%B1%D9%82%D8%A7%D9%85-%D9%84%D8%A7%D8%B2%D9%85-%D9%8A%D8%B9%D8%B1%D9%81%D9%87%D8%A7-%D8%B5%D8%A7%D8%AD%D8%A8-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D8%A7%D9%93%D8%AE%D8%B1-%D9%83%D9%84-%D8%B4%D9%87%D8%B1|4-%d8%a7%d9%94%d8%b1%d9%82%d8%a7%d9%85-%d9%84%d8%a7%d8%b2%d9%85-%d9%8a%d8%b9%d8%b1%d9%81%d9%87%d8%a7-%d8%b5%d8%a7%d8%ad%d8%a8-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d8%a7%d9%93%d8%ae%d8%b1-%d9%83%d9%84-%d8%b4%d9%87%d8%b1)(/?)",
+      "destination": "/blog/4-monthly-numbers-for-tailor-shops",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(أخطاء-المقاس-الأغلى-في-محل-الثياب-وكيف-تمنعها|%D8%A3%D8%AE%D8%B7%D8%A7%D8%A1-%D8%A7%D9%84%D9%85%D9%82%D8%A7%D8%B3-%D8%A7%D9%84%D8%A3%D8%BA%D9%84%D9%89-%D9%81%D9%8A-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AB%D9%8A%D8%A7%D8%A8-%D9%88%D9%83%D9%8A%D9%81-%D8%AA%D9%85%D9%86%D8%B9%D9%87%D8%A7|%d8%a3%d8%ae%d8%b7%d8%a7%d8%a1-%d8%a7%d9%84%d9%85%d9%82%d8%a7%d8%b3-%d8%a7%d9%84%d8%a3%d8%ba%d9%84%d9%89-%d9%81%d9%8a-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ab%d9%8a%d8%a7%d8%a8-%d9%88%d9%83%d9%8a%d9%81-%d8%aa%d9%85%d9%86%d8%b9%d9%87%d8%a7|أخطاء-المقاس-الأغلى-في-محل-الثياب-وكيف-تمنعها|%D8%A7%D9%94%D8%AE%D8%B7%D8%A7%D8%A1-%D8%A7%D9%84%D9%85%D9%82%D8%A7%D8%B3-%D8%A7%D9%84%D8%A7%D9%94%D8%BA%D9%84%D9%89-%D9%81%D9%8A-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AB%D9%8A%D8%A7%D8%A8-%D9%88%D9%83%D9%8A%D9%81-%D8%AA%D9%85%D9%86%D8%B9%D9%87%D8%A7|%d8%a7%d9%94%d8%ae%d8%b7%d8%a7%d8%a1-%d8%a7%d9%84%d9%85%d9%82%d8%a7%d8%b3-%d8%a7%d9%84%d8%a7%d9%94%d8%ba%d9%84%d9%89-%d9%81%d9%8a-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ab%d9%8a%d8%a7%d8%a8-%d9%88%d9%83%d9%8a%d9%81-%d8%aa%d9%85%d9%86%d8%b9%d9%87%d8%a7)(/?)",
+      "destination": "/blog/costly-thobe-measurement-mistakes",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(إدارة-محل-تفصيل-الثياب-الدليل-الكامل-لصاحب-المحل|%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9-%D9%85%D8%AD%D9%84-%D8%AA%D9%81%D8%B5%D9%8A%D9%84-%D8%A7%D9%84%D8%AB%D9%8A%D8%A7%D8%A8-%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84-%D9%84%D8%B5%D8%A7%D8%AD%D8%A8-%D8%A7%D9%84%D9%85%D8%AD%D9%84|%d8%a5%d8%af%d8%a7%d8%b1%d8%a9-%d9%85%d8%ad%d9%84-%d8%aa%d9%81%d8%b5%d9%8a%d9%84-%d8%a7%d9%84%d8%ab%d9%8a%d8%a7%d8%a8-%d8%a7%d9%84%d8%af%d9%84%d9%8a%d9%84-%d8%a7%d9%84%d9%83%d8%a7%d9%85%d9%84-%d9%84%d8%b5%d8%a7%d8%ad%d8%a8-%d8%a7%d9%84%d9%85%d8%ad%d9%84|إدارة-محل-تفصيل-الثياب-الدليل-الكامل-لصاحب-المحل|%D8%A7%D9%95%D8%AF%D8%A7%D8%B1%D8%A9-%D9%85%D8%AD%D9%84-%D8%AA%D9%81%D8%B5%D9%8A%D9%84-%D8%A7%D9%84%D8%AB%D9%8A%D8%A7%D8%A8-%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84-%D9%84%D8%B5%D8%A7%D8%AD%D8%A8-%D8%A7%D9%84%D9%85%D8%AD%D9%84|%d8%a7%d9%95%d8%af%d8%a7%d8%b1%d8%a9-%d9%85%d8%ad%d9%84-%d8%aa%d9%81%d8%b5%d9%8a%d9%84-%d8%a7%d9%84%d8%ab%d9%8a%d8%a7%d8%a8-%d8%a7%d9%84%d8%af%d9%84%d9%8a%d9%84-%d8%a7%d9%84%d9%83%d8%a7%d9%85%d9%84-%d9%84%d8%b5%d8%a7%d8%ad%d8%a8-%d8%a7%d9%84%d9%85%d8%ad%d9%84)(/?)",
+      "destination": "/blog/thobe-tailor-shop-management-guide",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(إدارة-محل-ستائر-وتنجيد-الدليل|%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9-%D9%85%D8%AD%D9%84-%D8%B3%D8%AA%D8%A7%D8%A6%D8%B1-%D9%88%D8%AA%D9%86%D8%AC%D9%8A%D8%AF-%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84|%d8%a5%d8%af%d8%a7%d8%b1%d8%a9-%d9%85%d8%ad%d9%84-%d8%b3%d8%aa%d8%a7%d8%a6%d8%b1-%d9%88%d8%aa%d9%86%d8%ac%d9%8a%d8%af-%d8%a7%d9%84%d8%af%d9%84%d9%8a%d9%84|إدارة-محل-ستائر-وتنجيد-الدليل|%D8%A7%D9%95%D8%AF%D8%A7%D8%B1%D8%A9-%D9%85%D8%AD%D9%84-%D8%B3%D8%AA%D8%A7%D9%8A%D9%94%D8%B1-%D9%88%D8%AA%D9%86%D8%AC%D9%8A%D8%AF-%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84|%d8%a7%d9%95%d8%af%d8%a7%d8%b1%d8%a9-%d9%85%d8%ad%d9%84-%d8%b3%d8%aa%d8%a7%d9%8a%d9%94%d8%b1-%d9%88%d8%aa%d9%86%d8%ac%d9%8a%d8%af-%d8%a7%d9%84%d8%af%d9%84%d9%8a%d9%84)(/?)",
+      "destination": "/blog/curtains-upholstery-shop-management-guide",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(إدارة-مشغل-خياطة-نسائي-الدليل|%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9-%D9%85%D8%B4%D8%BA%D9%84-%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D9%86%D8%B3%D8%A7%D8%A6%D9%8A-%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84|%d8%a5%d8%af%d8%a7%d8%b1%d8%a9-%d9%85%d8%b4%d8%ba%d9%84-%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d9%86%d8%b3%d8%a7%d8%a6%d9%8a-%d8%a7%d9%84%d8%af%d9%84%d9%8a%d9%84|إدارة-مشغل-خياطة-نسائي-الدليل|%D8%A7%D9%95%D8%AF%D8%A7%D8%B1%D8%A9-%D9%85%D8%B4%D8%BA%D9%84-%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D9%86%D8%B3%D8%A7%D9%8A%D9%94%D9%8A-%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84|%d8%a7%d9%95%d8%af%d8%a7%d8%b1%d8%a9-%d9%85%d8%b4%d8%ba%d9%84-%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d9%86%d8%b3%d8%a7%d9%8a%d9%94%d9%8a-%d8%a7%d9%84%d8%af%d9%84%d9%8a%d9%84)(/?)",
+      "destination": "/blog/womens-tailoring-workshop-management-guide",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(اختبار-الـ5-دقايق-هل-طريقة-محلك-تصمد-في-العيد|%D8%A7%D8%AE%D8%AA%D8%A8%D8%A7%D8%B1-%D8%A7%D9%84%D9%805-%D8%AF%D9%82%D8%A7%D9%8A%D9%82-%D9%87%D9%84-%D8%B7%D8%B1%D9%8A%D9%82%D8%A9-%D9%85%D8%AD%D9%84%D9%83-%D8%AA%D8%B5%D9%85%D8%AF-%D9%81%D9%8A-%D8%A7%D9%84%D8%B9%D9%8A%D8%AF|%d8%a7%d8%ae%d8%aa%d8%a8%d8%a7%d8%b1-%d8%a7%d9%84%d9%805-%d8%af%d9%82%d8%a7%d9%8a%d9%82-%d9%87%d9%84-%d8%b7%d8%b1%d9%8a%d9%82%d8%a9-%d9%85%d8%ad%d9%84%d9%83-%d8%aa%d8%b5%d9%85%d8%af-%d9%81%d9%8a-%d8%a7%d9%84%d8%b9%d9%8a%d8%af)(/?)",
+      "destination": "/blog/5-minute-eid-readiness-test",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(اشتراطات-محلات-الخياطة-من-وزارة-البلديات-ملخص-لصاحب-المحل|%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D8%B7%D8%A7%D8%AA-%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D9%85%D9%86-%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%A8%D9%84%D8%AF%D9%8A%D8%A7%D8%AA-%D9%85%D9%84%D8%AE%D8%B5-%D9%84%D8%B5%D8%A7%D8%AD%D8%A8-%D8%A7%D9%84%D9%85%D8%AD%D9%84|%d8%a7%d8%b4%d8%aa%d8%b1%d8%a7%d8%b7%d8%a7%d8%aa-%d9%85%d8%ad%d9%84%d8%a7%d8%aa-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d9%85%d9%86-%d9%88%d8%b2%d8%a7%d8%b1%d8%a9-%d8%a7%d9%84%d8%a8%d9%84%d8%af%d9%8a%d8%a7%d8%aa-%d9%85%d9%84%d8%ae%d8%b5-%d9%84%d8%b5%d8%a7%d8%ad%d8%a8-%d8%a7%d9%84%d9%85%d8%ad%d9%84)(/?)",
+      "destination": "/blog/tailor-shop-municipal-requirements",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(البروفة-في-المشغل-النسائي-كيف-تنظم-مواعيدها|%D8%A7%D9%84%D8%A8%D8%B1%D9%88%D9%81%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D9%85%D8%B4%D8%BA%D9%84-%D8%A7%D9%84%D9%86%D8%B3%D8%A7%D8%A6%D9%8A-%D9%83%D9%8A%D9%81-%D8%AA%D9%86%D8%B8%D9%85-%D9%85%D9%88%D8%A7%D8%B9%D9%8A%D8%AF%D9%87%D8%A7|%d8%a7%d9%84%d8%a8%d8%b1%d9%88%d9%81%d8%a9-%d9%81%d9%8a-%d8%a7%d9%84%d9%85%d8%b4%d8%ba%d9%84-%d8%a7%d9%84%d9%86%d8%b3%d8%a7%d8%a6%d9%8a-%d9%83%d9%8a%d9%81-%d8%aa%d9%86%d8%b8%d9%85-%d9%85%d9%88%d8%a7%d8%b9%d9%8a%d8%af%d9%87%d8%a7|البروفة-في-المشغل-النسائي-كيف-تنظم-مواعيدها|%D8%A7%D9%84%D8%A8%D8%B1%D9%88%D9%81%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D9%85%D8%B4%D8%BA%D9%84-%D8%A7%D9%84%D9%86%D8%B3%D8%A7%D9%8A%D9%94%D9%8A-%D9%83%D9%8A%D9%81-%D8%AA%D9%86%D8%B8%D9%85-%D9%85%D9%88%D8%A7%D8%B9%D9%8A%D8%AF%D9%87%D8%A7|%d8%a7%d9%84%d8%a8%d8%b1%d9%88%d9%81%d8%a9-%d9%81%d9%8a-%d8%a7%d9%84%d9%85%d8%b4%d8%ba%d9%84-%d8%a7%d9%84%d9%86%d8%b3%d8%a7%d9%8a%d9%94%d9%8a-%d9%83%d9%8a%d9%81-%d8%aa%d9%86%d8%b8%d9%85-%d9%85%d9%88%d8%a7%d8%b9%d9%8a%d8%af%d9%87%d8%a7)(/?)",
+      "destination": "/blog/womens-workshop-fitting-appointments",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(التأخير-في-محل-الخياطة-أسبابه-وكيف-تقيسه|%D8%A7%D9%84%D8%AA%D8%A3%D8%AE%D9%8A%D8%B1-%D9%81%D9%8A-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D8%A3%D8%B3%D8%A8%D8%A7%D8%A8%D9%87-%D9%88%D9%83%D9%8A%D9%81-%D8%AA%D9%82%D9%8A%D8%B3%D9%87|%d8%a7%d9%84%d8%aa%d8%a3%d8%ae%d9%8a%d8%b1-%d9%81%d9%8a-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d8%a3%d8%b3%d8%a8%d8%a7%d8%a8%d9%87-%d9%88%d9%83%d9%8a%d9%81-%d8%aa%d9%82%d9%8a%d8%b3%d9%87|التأخير-في-محل-الخياطة-أسبابه-وكيف-تقيسه|%D8%A7%D9%84%D8%AA%D8%A7%D9%94%D8%AE%D9%8A%D8%B1-%D9%81%D9%8A-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D8%A7%D9%94%D8%B3%D8%A8%D8%A7%D8%A8%D9%87-%D9%88%D9%83%D9%8A%D9%81-%D8%AA%D9%82%D9%8A%D8%B3%D9%87|%d8%a7%d9%84%d8%aa%d8%a7%d9%94%d8%ae%d9%8a%d8%b1-%d9%81%d9%8a-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d8%a7%d9%94%d8%b3%d8%a8%d8%a7%d8%a8%d9%87-%d9%88%d9%83%d9%8a%d9%81-%d8%aa%d9%82%d9%8a%d8%b3%d9%87)(/?)",
+      "destination": "/blog/measuring-tailor-shop-delays",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(التطريز-كمرحلة-مستقلة-كيف-تتابعها|%D8%A7%D9%84%D8%AA%D8%B7%D8%B1%D9%8A%D8%B2-%D9%83%D9%85%D8%B1%D8%AD%D9%84%D8%A9-%D9%85%D8%B3%D8%AA%D9%82%D9%84%D8%A9-%D9%83%D9%8A%D9%81-%D8%AA%D8%AA%D8%A7%D8%A8%D8%B9%D9%87%D8%A7|%d8%a7%d9%84%d8%aa%d8%b7%d8%b1%d9%8a%d8%b2-%d9%83%d9%85%d8%b1%d8%ad%d9%84%d8%a9-%d9%85%d8%b3%d8%aa%d9%82%d9%84%d8%a9-%d9%83%d9%8a%d9%81-%d8%aa%d8%aa%d8%a7%d8%a8%d8%b9%d9%87%d8%a7)(/?)",
+      "destination": "/blog/tracking-the-embroidery-stage",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(التعديل-والإعادة-في-محل-الثياب-كيف-تسجلها-وتعرف-كلفتها|%D8%A7%D9%84%D8%AA%D8%B9%D8%AF%D9%8A%D9%84-%D9%88%D8%A7%D9%84%D8%A5%D8%B9%D8%A7%D8%AF%D8%A9-%D9%81%D9%8A-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AB%D9%8A%D8%A7%D8%A8-%D9%83%D9%8A%D9%81-%D8%AA%D8%B3%D8%AC%D9%84%D9%87%D8%A7-%D9%88%D8%AA%D8%B9%D8%B1%D9%81-%D9%83%D9%84%D9%81%D8%AA%D9%87%D8%A7|%d8%a7%d9%84%d8%aa%d8%b9%d8%af%d9%8a%d9%84-%d9%88%d8%a7%d9%84%d8%a5%d8%b9%d8%a7%d8%af%d8%a9-%d9%81%d9%8a-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ab%d9%8a%d8%a7%d8%a8-%d9%83%d9%8a%d9%81-%d8%aa%d8%b3%d8%ac%d9%84%d9%87%d8%a7-%d9%88%d8%aa%d8%b9%d8%b1%d9%81-%d9%83%d9%84%d9%81%d8%aa%d9%87%d8%a7|التعديل-والإعادة-في-محل-الثياب-كيف-تسجلها-وتعرف-كلفتها|%D8%A7%D9%84%D8%AA%D8%B9%D8%AF%D9%8A%D9%84-%D9%88%D8%A7%D9%84%D8%A7%D9%95%D8%B9%D8%A7%D8%AF%D8%A9-%D9%81%D9%8A-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AB%D9%8A%D8%A7%D8%A8-%D9%83%D9%8A%D9%81-%D8%AA%D8%B3%D8%AC%D9%84%D9%87%D8%A7-%D9%88%D8%AA%D8%B9%D8%B1%D9%81-%D9%83%D9%84%D9%81%D8%AA%D9%87%D8%A7|%d8%a7%d9%84%d8%aa%d8%b9%d8%af%d9%8a%d9%84-%d9%88%d8%a7%d9%84%d8%a7%d9%95%d8%b9%d8%a7%d8%af%d8%a9-%d9%81%d9%8a-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ab%d9%8a%d8%a7%d8%a8-%d9%83%d9%8a%d9%81-%d8%aa%d8%b3%d8%ac%d9%84%d9%87%d8%a7-%d9%88%d8%aa%d8%b9%d8%b1%d9%81-%d9%83%d9%84%d9%81%d8%aa%d9%87%d8%a7)(/?)",
+      "destination": "/blog/thobe-alterations-rework-cost",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(الثياب-الجاهزة-اللي-ما-انستلمت-كيف-تعدها-وتتصرف-فيها|%D8%A7%D9%84%D8%AB%D9%8A%D8%A7%D8%A8-%D8%A7%D9%84%D8%AC%D8%A7%D9%87%D8%B2%D8%A9-%D8%A7%D9%84%D9%84%D9%8A-%D9%85%D8%A7-%D8%A7%D9%86%D8%B3%D8%AA%D9%84%D9%85%D8%AA-%D9%83%D9%8A%D9%81-%D8%AA%D8%B9%D8%AF%D9%87%D8%A7-%D9%88%D8%AA%D8%AA%D8%B5%D8%B1%D9%81-%D9%81%D9%8A%D9%87%D8%A7|%d8%a7%d9%84%d8%ab%d9%8a%d8%a7%d8%a8-%d8%a7%d9%84%d8%ac%d8%a7%d9%87%d8%b2%d8%a9-%d8%a7%d9%84%d9%84%d9%8a-%d9%85%d8%a7-%d8%a7%d9%86%d8%b3%d8%aa%d9%84%d9%85%d8%aa-%d9%83%d9%8a%d9%81-%d8%aa%d8%b9%d8%af%d9%87%d8%a7-%d9%88%d8%aa%d8%aa%d8%b5%d8%b1%d9%81-%d9%81%d9%8a%d9%87%d8%a7)(/?)",
+      "destination": "/blog/uncollected-ready-thobes",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(الدفتر-أو-الواتساب-أو-النظام-كيف-تسجل-طلبات-محل-الخياطة|%D8%A7%D9%84%D8%AF%D9%81%D8%AA%D8%B1-%D8%A3%D9%88-%D8%A7%D9%84%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8-%D8%A3%D9%88-%D8%A7%D9%84%D9%86%D8%B8%D8%A7%D9%85-%D9%83%D9%8A%D9%81-%D8%AA%D8%B3%D8%AC%D9%84-%D8%B7%D9%84%D8%A8%D8%A7%D8%AA-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9|%d8%a7%d9%84%d8%af%d9%81%d8%aa%d8%b1-%d8%a3%d9%88-%d8%a7%d9%84%d9%88%d8%a7%d8%aa%d8%b3%d8%a7%d8%a8-%d8%a3%d9%88-%d8%a7%d9%84%d9%86%d8%b8%d8%a7%d9%85-%d9%83%d9%8a%d9%81-%d8%aa%d8%b3%d8%ac%d9%84-%d8%b7%d9%84%d8%a8%d8%a7%d8%aa-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9|الدفتر-أو-الواتساب-أو-النظام-كيف-تسجل-طلبات-محل-الخياطة|%D8%A7%D9%84%D8%AF%D9%81%D8%AA%D8%B1-%D8%A7%D9%94%D9%88-%D8%A7%D9%84%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8-%D8%A7%D9%94%D9%88-%D8%A7%D9%84%D9%86%D8%B8%D8%A7%D9%85-%D9%83%D9%8A%D9%81-%D8%AA%D8%B3%D8%AC%D9%84-%D8%B7%D9%84%D8%A8%D8%A7%D8%AA-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9|%d8%a7%d9%84%d8%af%d9%81%d8%aa%d8%b1-%d8%a7%d9%94%d9%88-%d8%a7%d9%84%d9%88%d8%a7%d8%aa%d8%b3%d8%a7%d8%a8-%d8%a7%d9%94%d9%88-%d8%a7%d9%84%d9%86%d8%b8%d8%a7%d9%85-%d9%83%d9%8a%d9%81-%d8%aa%d8%b3%d8%ac%d9%84-%d8%b7%d9%84%d8%a8%d8%a7%d8%aa-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9)(/?)",
+      "destination": "/blog/notebook-whatsapp-or-software-orders",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(الزبونة-اللي-ترسل-مقاسها-من-البيت-ايش-تطلبين-منها|%D8%A7%D9%84%D8%B2%D8%A8%D9%88%D9%86%D8%A9-%D8%A7%D9%84%D9%84%D9%8A-%D8%AA%D8%B1%D8%B3%D9%84-%D9%85%D9%82%D8%A7%D8%B3%D9%87%D8%A7-%D9%85%D9%86-%D8%A7%D9%84%D8%A8%D9%8A%D8%AA-%D8%A7%D9%8A%D8%B4-%D8%AA%D8%B7%D9%84%D8%A8%D9%8A%D9%86-%D9%85%D9%86%D9%87%D8%A7|%d8%a7%d9%84%d8%b2%d8%a8%d9%88%d9%86%d8%a9-%d8%a7%d9%84%d9%84%d9%8a-%d8%aa%d8%b1%d8%b3%d9%84-%d9%85%d9%82%d8%a7%d8%b3%d9%87%d8%a7-%d9%85%d9%86-%d8%a7%d9%84%d8%a8%d9%8a%d8%aa-%d8%a7%d9%8a%d8%b4-%d8%aa%d8%b7%d9%84%d8%a8%d9%8a%d9%86-%d9%85%d9%86%d9%87%d8%a7)(/?)",
+      "destination": "/blog/customer-measurements-from-home",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(الستائر-قبل-رمضان-كيف-تستعد-لضغط-الموسم|%D8%A7%D9%84%D8%B3%D8%AA%D8%A7%D8%A6%D8%B1-%D9%82%D8%A8%D9%84-%D8%B1%D9%85%D8%B6%D8%A7%D9%86-%D9%83%D9%8A%D9%81-%D8%AA%D8%B3%D8%AA%D8%B9%D8%AF-%D9%84%D8%B6%D8%BA%D8%B7-%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%85|%d8%a7%d9%84%d8%b3%d8%aa%d8%a7%d8%a6%d8%b1-%d9%82%d8%a8%d9%84-%d8%b1%d9%85%d8%b6%d8%a7%d9%86-%d9%83%d9%8a%d9%81-%d8%aa%d8%b3%d8%aa%d8%b9%d8%af-%d9%84%d8%b6%d8%ba%d8%b7-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85|الستائر-قبل-رمضان-كيف-تستعد-لضغط-الموسم|%D8%A7%D9%84%D8%B3%D8%AA%D8%A7%D9%8A%D9%94%D8%B1-%D9%82%D8%A8%D9%84-%D8%B1%D9%85%D8%B6%D8%A7%D9%86-%D9%83%D9%8A%D9%81-%D8%AA%D8%B3%D8%AA%D8%B9%D8%AF-%D9%84%D8%B6%D8%BA%D8%B7-%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%85|%d8%a7%d9%84%d8%b3%d8%aa%d8%a7%d9%8a%d9%94%d8%b1-%d9%82%d8%a8%d9%84-%d8%b1%d9%85%d8%b6%d8%a7%d9%86-%d9%83%d9%8a%d9%81-%d8%aa%d8%b3%d8%aa%d8%b9%d8%af-%d9%84%d8%b6%d8%ba%d8%b7-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85)(/?)",
+      "destination": "/blog/curtains-before-ramadan-season",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(العربون-والمبلغ-المتبقي-في-محل-الخياطة-كيف-تتابعه|%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%88%D9%86-%D9%88%D8%A7%D9%84%D9%85%D8%A8%D9%84%D8%BA-%D8%A7%D9%84%D9%85%D8%AA%D8%A8%D9%82%D9%8A-%D9%81%D9%8A-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D9%83%D9%8A%D9%81-%D8%AA%D8%AA%D8%A7%D8%A8%D8%B9%D9%87|%d8%a7%d9%84%d8%b9%d8%b1%d8%a8%d9%88%d9%86-%d9%88%d8%a7%d9%84%d9%85%d8%a8%d9%84%d8%ba-%d8%a7%d9%84%d9%85%d8%aa%d8%a8%d9%82%d9%8a-%d9%81%d9%8a-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d9%83%d9%8a%d9%81-%d8%aa%d8%aa%d8%a7%d8%a8%d8%b9%d9%87)(/?)",
+      "destination": "/blog/tracking-deposits-and-balances",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(الفوترة-الإلكترونية-لمحلات-الخياطة-المرحلتين-بلغة-بسيطة|%D8%A7%D9%84%D9%81%D9%88%D8%AA%D8%B1%D8%A9-%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A9-%D9%84%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D8%AD%D9%84%D8%AA%D9%8A%D9%86-%D8%A8%D9%84%D8%BA%D8%A9-%D8%A8%D8%B3%D9%8A%D8%B7%D8%A9|%d8%a7%d9%84%d9%81%d9%88%d8%aa%d8%b1%d8%a9-%d8%a7%d9%84%d8%a5%d9%84%d9%83%d8%aa%d8%b1%d9%88%d9%86%d9%8a%d8%a9-%d9%84%d9%85%d8%ad%d9%84%d8%a7%d8%aa-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d8%a7%d9%84%d9%85%d8%b1%d8%ad%d9%84%d8%aa%d9%8a%d9%86-%d8%a8%d9%84%d8%ba%d8%a9-%d8%a8%d8%b3%d9%8a%d8%b7%d8%a9|الفوترة-الإلكترونية-لمحلات-الخياطة-المرحلتين-بلغة-بسيطة|%D8%A7%D9%84%D9%81%D9%88%D8%AA%D8%B1%D8%A9-%D8%A7%D9%84%D8%A7%D9%95%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A9-%D9%84%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D8%AD%D9%84%D8%AA%D9%8A%D9%86-%D8%A8%D9%84%D8%BA%D8%A9-%D8%A8%D8%B3%D9%8A%D8%B7%D8%A9|%d8%a7%d9%84%d9%81%d9%88%d8%aa%d8%b1%d8%a9-%d8%a7%d9%84%d8%a7%d9%95%d9%84%d9%83%d8%aa%d8%b1%d9%88%d9%86%d9%8a%d8%a9-%d9%84%d9%85%d8%ad%d9%84%d8%a7%d8%aa-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d8%a7%d9%84%d9%85%d8%b1%d8%ad%d9%84%d8%aa%d9%8a%d9%86-%d8%a8%d9%84%d8%ba%d8%a9-%d8%a8%d8%b3%d9%8a%d8%b7%d8%a9)(/?)",
+      "destination": "/blog/e-invoicing-phases-for-tailors",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(المجالس-العربية-كيف-ترتب-الطلب-الكبير-على-مراحل|%D8%A7%D9%84%D9%85%D8%AC%D8%A7%D9%84%D8%B3-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-%D9%83%D9%8A%D9%81-%D8%AA%D8%B1%D8%AA%D8%A8-%D8%A7%D9%84%D8%B7%D9%84%D8%A8-%D8%A7%D9%84%D9%83%D8%A8%D9%8A%D8%B1-%D8%B9%D9%84%D9%89-%D9%85%D8%B1%D8%A7%D8%AD%D9%84|%d8%a7%d9%84%d9%85%d8%ac%d8%a7%d9%84%d8%b3-%d8%a7%d9%84%d8%b9%d8%b1%d8%a8%d9%8a%d8%a9-%d9%83%d9%8a%d9%81-%d8%aa%d8%b1%d8%aa%d8%a8-%d8%a7%d9%84%d8%b7%d9%84%d8%a8-%d8%a7%d9%84%d9%83%d8%a8%d9%8a%d8%b1-%d8%b9%d9%84%d9%89-%d9%85%d8%b1%d8%a7%d8%ad%d9%84)(/?)",
+      "destination": "/blog/arabic-majlis-order-stages",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(المجموعة-25-من-الربط-والتكامل-هل-محل-الخياطة-داخل|%D8%A7%D9%84%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A9-25-%D9%85%D9%86-%D8%A7%D9%84%D8%B1%D8%A8%D8%B7-%D9%88%D8%A7%D9%84%D8%AA%D9%83%D8%A7%D9%85%D9%84-%D9%87%D9%84-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D8%AF%D8%A7%D8%AE%D9%84|%d8%a7%d9%84%d9%85%d8%ac%d9%85%d9%88%d8%b9%d8%a9-25-%d9%85%d9%86-%d8%a7%d9%84%d8%b1%d8%a8%d8%b7-%d9%88%d8%a7%d9%84%d8%aa%d9%83%d8%a7%d9%85%d9%84-%d9%87%d9%84-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d8%af%d8%a7%d8%ae%d9%84)(/?)",
+      "destination": "/blog/zatca-wave-25-tailor-shops",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(الواتساب-في-محل-الخياطة-متى-ينفع-ومتى-يضيع-الطلب|%D8%A7%D9%84%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8-%D9%81%D9%8A-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D9%85%D8%AA%D9%89-%D9%8A%D9%86%D9%81%D8%B9-%D9%88%D9%85%D8%AA%D9%89-%D9%8A%D8%B6%D9%8A%D8%B9-%D8%A7%D9%84%D8%B7%D9%84%D8%A8|%d8%a7%d9%84%d9%88%d8%a7%d8%aa%d8%b3%d8%a7%d8%a8-%d9%81%d9%8a-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d9%85%d8%aa%d9%89-%d9%8a%d9%86%d9%81%d8%b9-%d9%88%d9%85%d8%aa%d9%89-%d9%8a%d8%b6%d9%8a%d8%b9-%d8%a7%d9%84%d8%b7%d9%84%d8%a8)(/?)",
+      "destination": "/blog/whatsapp-in-the-tailor-shop",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(ايش-تسأل-مزود-البرنامج-عن-الفوترة-الإلكترونية-قبل-ما-تشترك|%D8%A7%D9%8A%D8%B4-%D8%AA%D8%B3%D8%A3%D9%84-%D9%85%D8%B2%D9%88%D8%AF-%D8%A7%D9%84%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%B9%D9%86-%D8%A7%D9%84%D9%81%D9%88%D8%AA%D8%B1%D8%A9-%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A9-%D9%82%D8%A8%D9%84-%D9%85%D8%A7-%D8%AA%D8%B4%D8%AA%D8%B1%D9%83|%d8%a7%d9%8a%d8%b4-%d8%aa%d8%b3%d8%a3%d9%84-%d9%85%d8%b2%d9%88%d8%af-%d8%a7%d9%84%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d8%ac-%d8%b9%d9%86-%d8%a7%d9%84%d9%81%d9%88%d8%aa%d8%b1%d8%a9-%d8%a7%d9%84%d8%a5%d9%84%d9%83%d8%aa%d8%b1%d9%88%d9%86%d9%8a%d8%a9-%d9%82%d8%a8%d9%84-%d9%85%d8%a7-%d8%aa%d8%b4%d8%aa%d8%b1%d9%83|ايش-تسأل-مزود-البرنامج-عن-الفوترة-الإلكترونية-قبل-ما-تشترك|%D8%A7%D9%8A%D8%B4-%D8%AA%D8%B3%D8%A7%D9%94%D9%84-%D9%85%D8%B2%D9%88%D8%AF-%D8%A7%D9%84%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%B9%D9%86-%D8%A7%D9%84%D9%81%D9%88%D8%AA%D8%B1%D8%A9-%D8%A7%D9%84%D8%A7%D9%95%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A9-%D9%82%D8%A8%D9%84-%D9%85%D8%A7-%D8%AA%D8%B4%D8%AA%D8%B1%D9%83|%d8%a7%d9%8a%d8%b4-%d8%aa%d8%b3%d8%a7%d9%94%d9%84-%d9%85%d8%b2%d9%88%d8%af-%d8%a7%d9%84%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d8%ac-%d8%b9%d9%86-%d8%a7%d9%84%d9%81%d9%88%d8%aa%d8%b1%d8%a9-%d8%a7%d9%84%d8%a7%d9%95%d9%84%d9%83%d8%aa%d8%b1%d9%88%d9%86%d9%8a%d8%a9-%d9%82%d8%a8%d9%84-%d9%85%d8%a7-%d8%aa%d8%b4%d8%aa%d8%b1%d9%83)(/?)",
+      "destination": "/blog/e-invoicing-questions-for-software-vendor",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(ايش-قالت-7-محلات-تفصيل-ثياب-في-الرياض-عن-شغلها|%D8%A7%D9%8A%D8%B4-%D9%82%D8%A7%D9%84%D8%AA-7-%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D8%AA%D9%81%D8%B5%D9%8A%D9%84-%D8%AB%D9%8A%D8%A7%D8%A8-%D9%81%D9%8A-%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6-%D8%B9%D9%86-%D8%B4%D8%BA%D9%84%D9%87%D8%A7|%d8%a7%d9%8a%d8%b4-%d9%82%d8%a7%d9%84%d8%aa-7-%d9%85%d8%ad%d9%84%d8%a7%d8%aa-%d8%aa%d9%81%d8%b5%d9%8a%d9%84-%d8%ab%d9%8a%d8%a7%d8%a8-%d9%81%d9%8a-%d8%a7%d9%84%d8%b1%d9%8a%d8%a7%d8%b6-%d8%b9%d9%86-%d8%b4%d8%ba%d9%84%d9%87%d8%a7)(/?)",
+      "destination": "/blog/what-7-riyadh-tailor-shops-said",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(برامج-إدارة-محلات-الخياطة-في-السعودية-2026-مقارنة-محايدة|%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9-%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9-2026-%D9%85%D9%82%D8%A7%D8%B1%D9%86%D8%A9-%D9%85%D8%AD%D8%A7%D9%8A%D8%AF%D8%A9|%d8%a8%d8%b1%d8%a7%d9%85%d8%ac-%d8%a5%d8%af%d8%a7%d8%b1%d8%a9-%d9%85%d8%ad%d9%84%d8%a7%d8%aa-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d9%81%d9%8a-%d8%a7%d9%84%d8%b3%d8%b9%d9%88%d8%af%d9%8a%d8%a9-2026-%d9%85%d9%82%d8%a7%d8%b1%d9%86%d8%a9-%d9%85%d8%ad%d8%a7%d9%8a%d8%af%d8%a9|برامج-إدارة-محلات-الخياطة-في-السعودية-2026-مقارنة-محايدة|%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%A7%D9%95%D8%AF%D8%A7%D8%B1%D8%A9-%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9-2026-%D9%85%D9%82%D8%A7%D8%B1%D9%86%D8%A9-%D9%85%D8%AD%D8%A7%D9%8A%D8%AF%D8%A9|%d8%a8%d8%b1%d8%a7%d9%85%d8%ac-%d8%a7%d9%95%d8%af%d8%a7%d8%b1%d8%a9-%d9%85%d8%ad%d9%84%d8%a7%d8%aa-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d9%81%d9%8a-%d8%a7%d9%84%d8%b3%d8%b9%d9%88%d8%af%d9%8a%d8%a9-2026-%d9%85%d9%82%d8%a7%d8%b1%d9%86%d8%a9-%d9%85%d8%ad%d8%a7%d9%8a%d8%af%d8%a9)(/?)",
+      "destination": "/blog/tailoring-software-saudi-2026-comparison",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(برنامج-خياطة-مجاني-متى-يناسب-محلك-ومتى-يكلفك-أكثر|%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D9%85%D8%AC%D8%A7%D9%86%D9%8A-%D9%85%D8%AA%D9%89-%D9%8A%D9%86%D8%A7%D8%B3%D8%A8-%D9%85%D8%AD%D9%84%D9%83-%D9%88%D9%85%D8%AA%D9%89-%D9%8A%D9%83%D9%84%D9%81%D9%83-%D8%A3%D9%83%D8%AB%D8%B1|%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d8%ac-%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d9%85%d8%ac%d8%a7%d9%86%d9%8a-%d9%85%d8%aa%d9%89-%d9%8a%d9%86%d8%a7%d8%b3%d8%a8-%d9%85%d8%ad%d9%84%d9%83-%d9%88%d9%85%d8%aa%d9%89-%d9%8a%d9%83%d9%84%d9%81%d9%83-%d8%a3%d9%83%d8%ab%d8%b1|برنامج-خياطة-مجاني-متى-يناسب-محلك-ومتى-يكلفك-أكثر|%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D9%85%D8%AC%D8%A7%D9%86%D9%8A-%D9%85%D8%AA%D9%89-%D9%8A%D9%86%D8%A7%D8%B3%D8%A8-%D9%85%D8%AD%D9%84%D9%83-%D9%88%D9%85%D8%AA%D9%89-%D9%8A%D9%83%D9%84%D9%81%D9%83-%D8%A7%D9%94%D9%83%D8%AB%D8%B1|%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d8%ac-%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d9%85%d8%ac%d8%a7%d9%86%d9%8a-%d9%85%d8%aa%d9%89-%d9%8a%d9%86%d8%a7%d8%b3%d8%a8-%d9%85%d8%ad%d9%84%d9%83-%d9%88%d9%85%d8%aa%d9%89-%d9%8a%d9%83%d9%84%d9%81%d9%83-%d8%a7%d9%94%d9%83%d8%ab%d8%b1)(/?)",
+      "destination": "/blog/free-tailoring-software-pros-cons",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(تجهيز-محل-الخياطة-لرمضان-والعيد-خطة-تبدأ-من-نوفمبر|%D8%AA%D8%AC%D9%87%D9%8A%D8%B2-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D9%84%D8%B1%D9%85%D8%B6%D8%A7%D9%86-%D9%88%D8%A7%D9%84%D8%B9%D9%8A%D8%AF-%D8%AE%D8%B7%D8%A9-%D8%AA%D8%A8%D8%AF%D8%A3-%D9%85%D9%86-%D9%86%D9%88%D9%81%D9%85%D8%A8%D8%B1|%d8%aa%d8%ac%d9%87%d9%8a%d8%b2-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d9%84%d8%b1%d9%85%d8%b6%d8%a7%d9%86-%d9%88%d8%a7%d9%84%d8%b9%d9%8a%d8%af-%d8%ae%d8%b7%d8%a9-%d8%aa%d8%a8%d8%af%d8%a3-%d9%85%d9%86-%d9%86%d9%88%d9%81%d9%85%d8%a8%d8%b1|تجهيز-محل-الخياطة-لرمضان-والعيد-خطة-تبدأ-من-نوفمبر|%D8%AA%D8%AC%D9%87%D9%8A%D8%B2-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D9%84%D8%B1%D9%85%D8%B6%D8%A7%D9%86-%D9%88%D8%A7%D9%84%D8%B9%D9%8A%D8%AF-%D8%AE%D8%B7%D8%A9-%D8%AA%D8%A8%D8%AF%D8%A7%D9%94-%D9%85%D9%86-%D9%86%D9%88%D9%81%D9%85%D8%A8%D8%B1|%d8%aa%d8%ac%d9%87%d9%8a%d8%b2-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d9%84%d8%b1%d9%85%d8%b6%d8%a7%d9%86-%d9%88%d8%a7%d9%84%d8%b9%d9%8a%d8%af-%d8%ae%d8%b7%d8%a9-%d8%aa%d8%a8%d8%af%d8%a7%d9%94-%d9%85%d9%86-%d9%86%d9%88%d9%81%d9%85%d8%a8%d8%b1)(/?)",
+      "destination": "/blog/ramadan-eid-preparation-plan",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(تسليم-الثوب-للزبون-دقيقة-المطابقة-اللي-تمنع-الرجعة|%D8%AA%D8%B3%D9%84%D9%8A%D9%85-%D8%A7%D9%84%D8%AB%D9%88%D8%A8-%D9%84%D9%84%D8%B2%D8%A8%D9%88%D9%86-%D8%AF%D9%82%D9%8A%D9%82%D8%A9-%D8%A7%D9%84%D9%85%D8%B7%D8%A7%D8%A8%D9%82%D8%A9-%D8%A7%D9%84%D9%84%D9%8A-%D8%AA%D9%85%D9%86%D8%B9-%D8%A7%D9%84%D8%B1%D8%AC%D8%B9%D8%A9|%d8%aa%d8%b3%d9%84%d9%8a%d9%85-%d8%a7%d9%84%d8%ab%d9%88%d8%a8-%d9%84%d9%84%d8%b2%d8%a8%d9%88%d9%86-%d8%af%d9%82%d9%8a%d9%82%d8%a9-%d8%a7%d9%84%d9%85%d8%b7%d8%a7%d8%a8%d9%82%d8%a9-%d8%a7%d9%84%d9%84%d9%8a-%d8%aa%d9%85%d9%86%d8%b9-%d8%a7%d9%84%d8%b1%d8%ac%d8%b9%d8%a9)(/?)",
+      "destination": "/blog/thobe-handover-one-minute-check",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(تفصيل-الثوب-كيف-تسجل-الياقة-والكبك-والجيب-بدون-لخبطة|%D8%AA%D9%81%D8%B5%D9%8A%D9%84-%D8%A7%D9%84%D8%AB%D9%88%D8%A8-%D9%83%D9%8A%D9%81-%D8%AA%D8%B3%D8%AC%D9%84-%D8%A7%D9%84%D9%8A%D8%A7%D9%82%D8%A9-%D9%88%D8%A7%D9%84%D9%83%D8%A8%D9%83-%D9%88%D8%A7%D9%84%D8%AC%D9%8A%D8%A8-%D8%A8%D8%AF%D9%88%D9%86-%D9%84%D8%AE%D8%A8%D8%B7%D8%A9|%d8%aa%d9%81%d8%b5%d9%8a%d9%84-%d8%a7%d9%84%d8%ab%d9%88%d8%a8-%d9%83%d9%8a%d9%81-%d8%aa%d8%b3%d8%ac%d9%84-%d8%a7%d9%84%d9%8a%d8%a7%d9%82%d8%a9-%d9%88%d8%a7%d9%84%d9%83%d8%a8%d9%83-%d9%88%d8%a7%d9%84%d8%ac%d9%8a%d8%a8-%d8%a8%d8%af%d9%88%d9%86-%d9%84%d8%ae%d8%a8%d8%b7%d8%a9)(/?)",
+      "destination": "/blog/recording-collar-cuff-pocket-details",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(تقبيل-محل-خياطة-ايش-تراجع-قبل-ما-تشتري|%D8%AA%D9%82%D8%A8%D9%8A%D9%84-%D9%85%D8%AD%D9%84-%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D8%A7%D9%8A%D8%B4-%D8%AA%D8%B1%D8%A7%D8%AC%D8%B9-%D9%82%D8%A8%D9%84-%D9%85%D8%A7-%D8%AA%D8%B4%D8%AA%D8%B1%D9%8A|%d8%aa%d9%82%d8%a8%d9%8a%d9%84-%d9%85%d8%ad%d9%84-%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d8%a7%d9%8a%d8%b4-%d8%aa%d8%b1%d8%a7%d8%ac%d8%b9-%d9%82%d8%a8%d9%84-%d9%85%d8%a7-%d8%aa%d8%b4%d8%aa%d8%b1%d9%8a)(/?)",
+      "destination": "/blog/buying-a-tailor-shop-checklist",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(تقصير-العباية-قبل-المناسبة-كيف-تسجل-التعديل-وموعده|%D8%AA%D9%82%D8%B5%D9%8A%D8%B1-%D8%A7%D9%84%D8%B9%D8%A8%D8%A7%D9%8A%D8%A9-%D9%82%D8%A8%D9%84-%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B3%D8%A8%D8%A9-%D9%83%D9%8A%D9%81-%D8%AA%D8%B3%D8%AC%D9%84-%D8%A7%D9%84%D8%AA%D8%B9%D8%AF%D9%8A%D9%84-%D9%88%D9%85%D9%88%D8%B9%D8%AF%D9%87|%d8%aa%d9%82%d8%b5%d9%8a%d8%b1-%d8%a7%d9%84%d8%b9%d8%a8%d8%a7%d9%8a%d8%a9-%d9%82%d8%a8%d9%84-%d8%a7%d9%84%d9%85%d9%86%d8%a7%d8%b3%d8%a8%d8%a9-%d9%83%d9%8a%d9%81-%d8%aa%d8%b3%d8%ac%d9%84-%d8%a7%d9%84%d8%aa%d8%b9%d8%af%d9%8a%d9%84-%d9%88%d9%85%d9%88%d8%b9%d8%af%d9%87)(/?)",
+      "destination": "/blog/abaya-shortening-before-an-event",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(توزيع-الشغل-على-الخياطين-كيف-يعرف-كل-خياط-ايش-عليه-اليوم|%D8%AA%D9%88%D8%B2%D9%8A%D8%B9-%D8%A7%D9%84%D8%B4%D8%BA%D9%84-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D9%8A%D9%86-%D9%83%D9%8A%D9%81-%D9%8A%D8%B9%D8%B1%D9%81-%D9%83%D9%84-%D8%AE%D9%8A%D8%A7%D8%B7-%D8%A7%D9%8A%D8%B4-%D8%B9%D9%84%D9%8A%D9%87-%D8%A7%D9%84%D9%8A%D9%88%D9%85|%d8%aa%d9%88%d8%b2%d9%8a%d8%b9-%d8%a7%d9%84%d8%b4%d8%ba%d9%84-%d8%b9%d9%84%d9%89-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d9%8a%d9%86-%d9%83%d9%8a%d9%81-%d9%8a%d8%b9%d8%b1%d9%81-%d9%83%d9%84-%d8%ae%d9%8a%d8%a7%d8%b7-%d8%a7%d9%8a%d8%b4-%d8%b9%d9%84%d9%8a%d9%87-%d8%a7%d9%84%d9%8a%d9%88%d9%85)(/?)",
+      "destination": "/blog/assigning-work-to-tailors",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(ثوبي-جاهز-كيف-ترد-على-الزبون-بدون-ما-تسأل-الخياط|%D8%AB%D9%88%D8%A8%D9%8A-%D8%AC%D8%A7%D9%87%D8%B2-%D9%83%D9%8A%D9%81-%D8%AA%D8%B1%D8%AF-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%B2%D8%A8%D9%88%D9%86-%D8%A8%D8%AF%D9%88%D9%86-%D9%85%D8%A7-%D8%AA%D8%B3%D8%A3%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7|%d8%ab%d9%88%d8%a8%d9%8a-%d8%ac%d8%a7%d9%87%d8%b2-%d9%83%d9%8a%d9%81-%d8%aa%d8%b1%d8%af-%d8%b9%d9%84%d9%89-%d8%a7%d9%84%d8%b2%d8%a8%d9%88%d9%86-%d8%a8%d8%af%d9%88%d9%86-%d9%85%d8%a7-%d8%aa%d8%b3%d8%a3%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7|ثوبي-جاهز-كيف-ترد-على-الزبون-بدون-ما-تسأل-الخياط|%D8%AB%D9%88%D8%A8%D9%8A-%D8%AC%D8%A7%D9%87%D8%B2-%D9%83%D9%8A%D9%81-%D8%AA%D8%B1%D8%AF-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%B2%D8%A8%D9%88%D9%86-%D8%A8%D8%AF%D9%88%D9%86-%D9%85%D8%A7-%D8%AA%D8%B3%D8%A7%D9%94%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7|%d8%ab%d9%88%d8%a8%d9%8a-%d8%ac%d8%a7%d9%87%d8%b2-%d9%83%d9%8a%d9%81-%d8%aa%d8%b1%d8%af-%d8%b9%d9%84%d9%89-%d8%a7%d9%84%d8%b2%d8%a8%d9%88%d9%86-%d8%a8%d8%af%d9%88%d9%86-%d9%85%d8%a7-%d8%aa%d8%b3%d8%a7%d9%94%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7)(/?)",
+      "destination": "/blog/answering-is-my-thobe-ready",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(رقم-الطلب-ليش-كل-ثوب-يحتاج-رقم-يمشي-معه|%D8%B1%D9%82%D9%85-%D8%A7%D9%84%D8%B7%D9%84%D8%A8-%D9%84%D9%8A%D8%B4-%D9%83%D9%84-%D8%AB%D9%88%D8%A8-%D9%8A%D8%AD%D8%AA%D8%A7%D8%AC-%D8%B1%D9%82%D9%85-%D9%8A%D9%85%D8%B4%D9%8A-%D9%85%D8%B9%D9%87|%d8%b1%d9%82%d9%85-%d8%a7%d9%84%d8%b7%d9%84%d8%a8-%d9%84%d9%8a%d8%b4-%d9%83%d9%84-%d8%ab%d9%88%d8%a8-%d9%8a%d8%ad%d8%aa%d8%a7%d8%ac-%d8%b1%d9%82%d9%85-%d9%8a%d9%85%d8%b4%d9%8a-%d9%85%d8%b9%d9%87)(/?)",
+      "destination": "/blog/why-every-thobe-needs-order-number",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(رمز-QR-في-فاتورة-محل-الخياطة-ايش-يعني-ومتى-يكفي|%D8%B1%D9%85%D8%B2-QR-%D9%81%D9%8A-%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D8%A7%D9%8A%D8%B4-%D9%8A%D8%B9%D9%86%D9%8A-%D9%88%D9%85%D8%AA%D9%89-%D9%8A%D9%83%D9%81%D9%8A|%d8%b1%d9%85%d8%b2-QR-%d9%81%d9%8a-%d9%81%d8%a7%d8%aa%d9%88%d8%b1%d8%a9-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d8%a7%d9%8a%d8%b4-%d9%8a%d8%b9%d9%86%d9%8a-%d9%88%d9%85%d8%aa%d9%89-%d9%8a%d9%83%d9%81%d9%8a)(/?)",
+      "destination": "/blog/invoice-qr-code-explained",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(صاحب-المحل-برا-المحل-كيف-يعرف-ايش-صار-اليوم|%D8%B5%D8%A7%D8%AD%D8%A8-%D8%A7%D9%84%D9%85%D8%AD%D9%84-%D8%A8%D8%B1%D8%A7-%D8%A7%D9%84%D9%85%D8%AD%D9%84-%D9%83%D9%8A%D9%81-%D9%8A%D8%B9%D8%B1%D9%81-%D8%A7%D9%8A%D8%B4-%D8%B5%D8%A7%D8%B1-%D8%A7%D9%84%D9%8A%D9%88%D9%85|%d8%b5%d8%a7%d8%ad%d8%a8-%d8%a7%d9%84%d9%85%d8%ad%d9%84-%d8%a8%d8%b1%d8%a7-%d8%a7%d9%84%d9%85%d8%ad%d9%84-%d9%83%d9%8a%d9%81-%d9%8a%d8%b9%d8%b1%d9%81-%d8%a7%d9%8a%d8%b4-%d8%b5%d8%a7%d8%b1-%d8%a7%d9%84%d9%8a%d9%88%d9%85)(/?)",
+      "destination": "/blog/running-the-shop-remotely",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(صور-الموديل-في-الواتساب-كيف-تربطها-بالطلب-الصح|%D8%B5%D9%88%D8%B1-%D8%A7%D9%84%D9%85%D9%88%D8%AF%D9%8A%D9%84-%D9%81%D9%8A-%D8%A7%D9%84%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8-%D9%83%D9%8A%D9%81-%D8%AA%D8%B1%D8%A8%D8%B7%D9%87%D8%A7-%D8%A8%D8%A7%D9%84%D8%B7%D9%84%D8%A8-%D8%A7%D9%84%D8%B5%D8%AD|%d8%b5%d9%88%d8%b1-%d8%a7%d9%84%d9%85%d9%88%d8%af%d9%8a%d9%84-%d9%81%d9%8a-%d8%a7%d9%84%d9%88%d8%a7%d8%aa%d8%b3%d8%a7%d8%a8-%d9%83%d9%8a%d9%81-%d8%aa%d8%b1%d8%a8%d8%b7%d9%87%d8%a7-%d8%a8%d8%a7%d9%84%d8%b7%d9%84%d8%a8-%d8%a7%d9%84%d8%b5%d8%ad)(/?)",
+      "destination": "/blog/linking-whatsapp-design-photos-to-orders",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(طريقة-أخذ-مقاسات-الثوب-بالمتر-خطوة-بخطوة|%D8%B7%D8%B1%D9%8A%D9%82%D8%A9-%D8%A3%D8%AE%D8%B0-%D9%85%D9%82%D8%A7%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%AB%D9%88%D8%A8-%D8%A8%D8%A7%D9%84%D9%85%D8%AA%D8%B1-%D8%AE%D8%B7%D9%88%D8%A9-%D8%A8%D8%AE%D8%B7%D9%88%D8%A9|%d8%b7%d8%b1%d9%8a%d9%82%d8%a9-%d8%a3%d8%ae%d8%b0-%d9%85%d9%82%d8%a7%d8%b3%d8%a7%d8%aa-%d8%a7%d9%84%d8%ab%d9%88%d8%a8-%d8%a8%d8%a7%d9%84%d9%85%d8%aa%d8%b1-%d8%ae%d8%b7%d9%88%d8%a9-%d8%a8%d8%ae%d8%b7%d9%88%d8%a9|طريقة-أخذ-مقاسات-الثوب-بالمتر-خطوة-بخطوة|%D8%B7%D8%B1%D9%8A%D9%82%D8%A9-%D8%A7%D9%94%D8%AE%D8%B0-%D9%85%D9%82%D8%A7%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%AB%D9%88%D8%A8-%D8%A8%D8%A7%D9%84%D9%85%D8%AA%D8%B1-%D8%AE%D8%B7%D9%88%D8%A9-%D8%A8%D8%AE%D8%B7%D9%88%D8%A9|%d8%b7%d8%b1%d9%8a%d9%82%d8%a9-%d8%a7%d9%94%d8%ae%d8%b0-%d9%85%d9%82%d8%a7%d8%b3%d8%a7%d8%aa-%d8%a7%d9%84%d8%ab%d9%88%d8%a8-%d8%a8%d8%a7%d9%84%d9%85%d8%aa%d8%b1-%d8%ae%d8%b7%d9%88%d8%a9-%d8%a8%d8%ae%d8%b7%d9%88%d8%a9)(/?)",
+      "destination": "/blog/how-to-measure-a-thobe",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(طلب-العرس-الجماعي-كيف-ترتب-ثياب-عائلة-كاملة-بموعد-واحد|%D8%B7%D9%84%D8%A8-%D8%A7%D9%84%D8%B9%D8%B1%D8%B3-%D8%A7%D9%84%D8%AC%D9%85%D8%A7%D8%B9%D9%8A-%D9%83%D9%8A%D9%81-%D8%AA%D8%B1%D8%AA%D8%A8-%D8%AB%D9%8A%D8%A7%D8%A8-%D8%B9%D8%A7%D8%A6%D9%84%D8%A9-%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D8%A8%D9%85%D9%88%D8%B9%D8%AF-%D9%88%D8%A7%D8%AD%D8%AF|%d8%b7%d9%84%d8%a8-%d8%a7%d9%84%d8%b9%d8%b1%d8%b3-%d8%a7%d9%84%d8%ac%d9%85%d8%a7%d8%b9%d9%8a-%d9%83%d9%8a%d9%81-%d8%aa%d8%b1%d8%aa%d8%a8-%d8%ab%d9%8a%d8%a7%d8%a8-%d8%b9%d8%a7%d8%a6%d9%84%d8%a9-%d9%83%d8%a7%d9%85%d9%84%d8%a9-%d8%a8%d9%85%d9%88%d8%b9%d8%af-%d9%88%d8%a7%d8%ad%d8%af|طلب-العرس-الجماعي-كيف-ترتب-ثياب-عائلة-كاملة-بموعد-واحد|%D8%B7%D9%84%D8%A8-%D8%A7%D9%84%D8%B9%D8%B1%D8%B3-%D8%A7%D9%84%D8%AC%D9%85%D8%A7%D8%B9%D9%8A-%D9%83%D9%8A%D9%81-%D8%AA%D8%B1%D8%AA%D8%A8-%D8%AB%D9%8A%D8%A7%D8%A8-%D8%B9%D8%A7%D9%8A%D9%94%D9%84%D8%A9-%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D8%A8%D9%85%D9%88%D8%B9%D8%AF-%D9%88%D8%A7%D8%AD%D8%AF|%d8%b7%d9%84%d8%a8-%d8%a7%d9%84%d8%b9%d8%b1%d8%b3-%d8%a7%d9%84%d8%ac%d9%85%d8%a7%d8%b9%d9%8a-%d9%83%d9%8a%d9%81-%d8%aa%d8%b1%d8%aa%d8%a8-%d8%ab%d9%8a%d8%a7%d8%a8-%d8%b9%d8%a7%d9%8a%d9%94%d9%84%d8%a9-%d9%83%d8%a7%d9%85%d9%84%d8%a9-%d8%a8%d9%85%d9%88%d8%b9%d8%af-%d9%88%d8%a7%d8%ad%d8%af)(/?)",
+      "destination": "/blog/wedding-group-thobe-orders",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(طلب-تنجيد-الكنب-كيف-تسجله-بمقاسه-وقماشه|%D8%B7%D9%84%D8%A8-%D8%AA%D9%86%D8%AC%D9%8A%D8%AF-%D8%A7%D9%84%D9%83%D9%86%D8%A8-%D9%83%D9%8A%D9%81-%D8%AA%D8%B3%D8%AC%D9%84%D9%87-%D8%A8%D9%85%D9%82%D8%A7%D8%B3%D9%87-%D9%88%D9%82%D9%85%D8%A7%D8%B4%D9%87|%d8%b7%d9%84%d8%a8-%d8%aa%d9%86%d8%ac%d9%8a%d8%af-%d8%a7%d9%84%d9%83%d9%86%d8%a8-%d9%83%d9%8a%d9%81-%d8%aa%d8%b3%d8%ac%d9%84%d9%87-%d8%a8%d9%85%d9%82%d8%a7%d8%b3%d9%87-%d9%88%d9%82%d9%85%d8%a7%d8%b4%d9%87)(/?)",
+      "destination": "/blog/recording-sofa-upholstery-orders",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(طلبات-الثوب-الشتوي-كيف-ترتب-القماش-والطلبات|%D8%B7%D9%84%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AB%D9%88%D8%A8-%D8%A7%D9%84%D8%B4%D8%AA%D9%88%D9%8A-%D9%83%D9%8A%D9%81-%D8%AA%D8%B1%D8%AA%D8%A8-%D8%A7%D9%84%D9%82%D9%85%D8%A7%D8%B4-%D9%88%D8%A7%D9%84%D8%B7%D9%84%D8%A8%D8%A7%D8%AA|%d8%b7%d9%84%d8%a8%d8%a7%d8%aa-%d8%a7%d9%84%d8%ab%d9%88%d8%a8-%d8%a7%d9%84%d8%b4%d8%aa%d9%88%d9%8a-%d9%83%d9%8a%d9%81-%d8%aa%d8%b1%d8%aa%d8%a8-%d8%a7%d9%84%d9%82%d9%85%d8%a7%d8%b4-%d9%88%d8%a7%d9%84%d8%b7%d9%84%d8%a8%d8%a7%d8%aa)(/?)",
+      "destination": "/blog/winter-thobe-orders-and-fabric",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(عينات-القماش-والكتالوج-كيف-تربط-اختيار-الزبون-بالطلب|%D8%B9%D9%8A%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D9%82%D9%85%D8%A7%D8%B4-%D9%88%D8%A7%D9%84%D9%83%D8%AA%D8%A7%D9%84%D9%88%D8%AC-%D9%83%D9%8A%D9%81-%D8%AA%D8%B1%D8%A8%D8%B7-%D8%A7%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1-%D8%A7%D9%84%D8%B2%D8%A8%D9%88%D9%86-%D8%A8%D8%A7%D9%84%D8%B7%D9%84%D8%A8|%d8%b9%d9%8a%d9%86%d8%a7%d8%aa-%d8%a7%d9%84%d9%82%d9%85%d8%a7%d8%b4-%d9%88%d8%a7%d9%84%d9%83%d8%aa%d8%a7%d9%84%d9%88%d8%ac-%d9%83%d9%8a%d9%81-%d8%aa%d8%b1%d8%a8%d8%b7-%d8%a7%d8%ae%d8%aa%d9%8a%d8%a7%d8%b1-%d8%a7%d9%84%d8%b2%d8%a8%d9%88%d9%86-%d8%a8%d8%a7%d9%84%d8%b7%d9%84%d8%a8)(/?)",
+      "destination": "/blog/linking-fabric-samples-to-orders",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(فساتين-المناسبات-كيف-تمسك-مواعيد-التسليم-وقت-الضغط|%D9%81%D8%B3%D8%A7%D8%AA%D9%8A%D9%86-%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B3%D8%A8%D8%A7%D8%AA-%D9%83%D9%8A%D9%81-%D8%AA%D9%85%D8%B3%D9%83-%D9%85%D9%88%D8%A7%D8%B9%D9%8A%D8%AF-%D8%A7%D9%84%D8%AA%D8%B3%D9%84%D9%8A%D9%85-%D9%88%D9%82%D8%AA-%D8%A7%D9%84%D8%B6%D8%BA%D8%B7|%d9%81%d8%b3%d8%a7%d8%aa%d9%8a%d9%86-%d8%a7%d9%84%d9%85%d9%86%d8%a7%d8%b3%d8%a8%d8%a7%d8%aa-%d9%83%d9%8a%d9%81-%d8%aa%d9%85%d8%b3%d9%83-%d9%85%d9%88%d8%a7%d8%b9%d9%8a%d8%af-%d8%a7%d9%84%d8%aa%d8%b3%d9%84%d9%8a%d9%85-%d9%88%d9%82%d8%aa-%d8%a7%d9%84%d8%b6%d8%ba%d8%b7)(/?)",
+      "destination": "/blog/occasion-dress-delivery-deadlines",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(قائمة-جاهزية-محل-الخياطة-للفوترة-الإلكترونية|%D9%82%D8%A7%D8%A6%D9%85%D8%A9-%D8%AC%D8%A7%D9%87%D8%B2%D9%8A%D8%A9-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D9%84%D9%84%D9%81%D9%88%D8%AA%D8%B1%D8%A9-%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A9|%d9%82%d8%a7%d8%a6%d9%85%d8%a9-%d8%ac%d8%a7%d9%87%d8%b2%d9%8a%d8%a9-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d9%84%d9%84%d9%81%d9%88%d8%aa%d8%b1%d8%a9-%d8%a7%d9%84%d8%a5%d9%84%d9%83%d8%aa%d8%b1%d9%88%d9%86%d9%8a%d8%a9|قائمة-جاهزية-محل-الخياطة-للفوترة-الإلكترونية|%D9%82%D8%A7%D9%8A%D9%94%D9%85%D8%A9-%D8%AC%D8%A7%D9%87%D8%B2%D9%8A%D8%A9-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D9%84%D9%84%D9%81%D9%88%D8%AA%D8%B1%D8%A9-%D8%A7%D9%84%D8%A7%D9%95%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A9|%d9%82%d8%a7%d9%8a%d9%94%d9%85%d8%a9-%d8%ac%d8%a7%d9%87%d8%b2%d9%8a%d8%a9-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d9%84%d9%84%d9%81%d9%88%d8%aa%d8%b1%d8%a9-%d8%a7%d9%84%d8%a7%d9%95%d9%84%d9%83%d8%aa%d8%b1%d9%88%d9%86%d9%8a%d8%a9)(/?)",
+      "destination": "/blog/e-invoicing-readiness-checklist",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(قماش-المحل-وقماش-الزبون-كيف-تسجله-في-الطلب|%D9%82%D9%85%D8%A7%D8%B4-%D8%A7%D9%84%D9%85%D8%AD%D9%84-%D9%88%D9%82%D9%85%D8%A7%D8%B4-%D8%A7%D9%84%D8%B2%D8%A8%D9%88%D9%86-%D9%83%D9%8A%D9%81-%D8%AA%D8%B3%D8%AC%D9%84%D9%87-%D9%81%D9%8A-%D8%A7%D9%84%D8%B7%D9%84%D8%A8|%d9%82%d9%85%d8%a7%d8%b4-%d8%a7%d9%84%d9%85%d8%ad%d9%84-%d9%88%d9%82%d9%85%d8%a7%d8%b4-%d8%a7%d9%84%d8%b2%d8%a8%d9%88%d9%86-%d9%83%d9%8a%d9%81-%d8%aa%d8%b3%d8%ac%d9%84%d9%87-%d9%81%d9%8a-%d8%a7%d9%84%d8%b7%d9%84%d8%a8)(/?)",
+      "destination": "/blog/shop-fabric-vs-customer-fabric",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(قياس-الستارة-في-بيت-الزبون-الخانات-اللي-لازم-تسجلها|%D9%82%D9%8A%D8%A7%D8%B3-%D8%A7%D9%84%D8%B3%D8%AA%D8%A7%D8%B1%D8%A9-%D9%81%D9%8A-%D8%A8%D9%8A%D8%AA-%D8%A7%D9%84%D8%B2%D8%A8%D9%88%D9%86-%D8%A7%D9%84%D8%AE%D8%A7%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D9%84%D9%8A-%D9%84%D8%A7%D8%B2%D9%85-%D8%AA%D8%B3%D8%AC%D9%84%D9%87%D8%A7|%d9%82%d9%8a%d8%a7%d8%b3-%d8%a7%d9%84%d8%b3%d8%aa%d8%a7%d8%b1%d8%a9-%d9%81%d9%8a-%d8%a8%d9%8a%d8%aa-%d8%a7%d9%84%d8%b2%d8%a8%d9%88%d9%86-%d8%a7%d9%84%d8%ae%d8%a7%d9%86%d8%a7%d8%aa-%d8%a7%d9%84%d9%84%d9%8a-%d9%84%d8%a7%d8%b2%d9%85-%d8%aa%d8%b3%d8%ac%d9%84%d9%87%d8%a7)(/?)",
+      "destination": "/blog/curtain-measurement-fields-on-site",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(كم-ثوب-يقدر-يطلع-محلك-قبل-العيد-معادلة-الطاقة|%D9%83%D9%85-%D8%AB%D9%88%D8%A8-%D9%8A%D9%82%D8%AF%D8%B1-%D9%8A%D8%B7%D9%84%D8%B9-%D9%85%D8%AD%D9%84%D9%83-%D9%82%D8%A8%D9%84-%D8%A7%D9%84%D8%B9%D9%8A%D8%AF-%D9%85%D8%B9%D8%A7%D8%AF%D9%84%D8%A9-%D8%A7%D9%84%D8%B7%D8%A7%D9%82%D8%A9|%d9%83%d9%85-%d8%ab%d9%88%d8%a8-%d9%8a%d9%82%d8%af%d8%b1-%d9%8a%d8%b7%d9%84%d8%b9-%d9%85%d8%ad%d9%84%d9%83-%d9%82%d8%a8%d9%84-%d8%a7%d9%84%d8%b9%d9%8a%d8%af-%d9%85%d8%b9%d8%a7%d8%af%d9%84%d8%a9-%d8%a7%d9%84%d8%b7%d8%a7%d9%82%d8%a9)(/?)",
+      "destination": "/blog/eid-thobe-capacity-formula",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(كم-محل-تفصيل-في-السعودية-قراءة-في-بيانات-وزارة-التجارة-2026|%D9%83%D9%85-%D9%85%D8%AD%D9%84-%D8%AA%D9%81%D8%B5%D9%8A%D9%84-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9-%D9%82%D8%B1%D8%A7%D8%A1%D8%A9-%D9%81%D9%8A-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D8%A9-2026|%d9%83%d9%85-%d9%85%d8%ad%d9%84-%d8%aa%d9%81%d8%b5%d9%8a%d9%84-%d9%81%d9%8a-%d8%a7%d9%84%d8%b3%d8%b9%d9%88%d8%af%d9%8a%d8%a9-%d9%82%d8%b1%d8%a7%d8%a1%d8%a9-%d9%81%d9%8a-%d8%a8%d9%8a%d8%a7%d9%86%d8%a7%d8%aa-%d9%88%d8%b2%d8%a7%d8%b1%d8%a9-%d8%a7%d9%84%d8%aa%d8%ac%d8%a7%d8%b1%d8%a9-2026)(/?)",
+      "destination": "/blog/tailor-shops-in-saudi-2026-data",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(كم-محل-تنجيد-وستائر-في-السعودية-بيانات-وزارة-التجارة-2026|%D9%83%D9%85-%D9%85%D8%AD%D9%84-%D8%AA%D9%86%D8%AC%D9%8A%D8%AF-%D9%88%D8%B3%D8%AA%D8%A7%D8%A6%D8%B1-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D8%A9-2026|%d9%83%d9%85-%d9%85%d8%ad%d9%84-%d8%aa%d9%86%d8%ac%d9%8a%d8%af-%d9%88%d8%b3%d8%aa%d8%a7%d8%a6%d8%b1-%d9%81%d9%8a-%d8%a7%d9%84%d8%b3%d8%b9%d9%88%d8%af%d9%8a%d8%a9-%d8%a8%d9%8a%d8%a7%d9%86%d8%a7%d8%aa-%d9%88%d8%b2%d8%a7%d8%b1%d8%a9-%d8%a7%d9%84%d8%aa%d8%ac%d8%a7%d8%b1%d8%a9-2026|كم-محل-تنجيد-وستائر-في-السعودية-بيانات-وزارة-التجارة-2026|%D9%83%D9%85-%D9%85%D8%AD%D9%84-%D8%AA%D9%86%D8%AC%D9%8A%D8%AF-%D9%88%D8%B3%D8%AA%D8%A7%D9%8A%D9%94%D8%B1-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D8%A9-2026|%d9%83%d9%85-%d9%85%d8%ad%d9%84-%d8%aa%d9%86%d8%ac%d9%8a%d8%af-%d9%88%d8%b3%d8%aa%d8%a7%d9%8a%d9%94%d8%b1-%d9%81%d9%8a-%d8%a7%d9%84%d8%b3%d8%b9%d9%88%d8%af%d9%8a%d8%a9-%d8%a8%d9%8a%d8%a7%d9%86%d8%a7%d8%aa-%d9%88%d8%b2%d8%a7%d8%b1%d8%a9-%d8%a7%d9%84%d8%aa%d8%ac%d8%a7%d8%b1%d8%a9-2026)(/?)",
+      "destination": "/blog/upholstery-curtain-shops-saudi-2026-data",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(كم-يكلفك-ثوب-ينعاد-احسبها-بأرقام-محلك|%D9%83%D9%85-%D9%8A%D9%83%D9%84%D9%81%D9%83-%D8%AB%D9%88%D8%A8-%D9%8A%D9%86%D8%B9%D8%A7%D8%AF-%D8%A7%D8%AD%D8%B3%D8%A8%D9%87%D8%A7-%D8%A8%D8%A3%D8%B1%D9%82%D8%A7%D9%85-%D9%85%D8%AD%D9%84%D9%83|%d9%83%d9%85-%d9%8a%d9%83%d9%84%d9%81%d9%83-%d8%ab%d9%88%d8%a8-%d9%8a%d9%86%d8%b9%d8%a7%d8%af-%d8%a7%d8%ad%d8%b3%d8%a8%d9%87%d8%a7-%d8%a8%d8%a3%d8%b1%d9%82%d8%a7%d9%85-%d9%85%d8%ad%d9%84%d9%83|كم-يكلفك-ثوب-ينعاد-احسبها-بأرقام-محلك|%D9%83%D9%85-%D9%8A%D9%83%D9%84%D9%81%D9%83-%D8%AB%D9%88%D8%A8-%D9%8A%D9%86%D8%B9%D8%A7%D8%AF-%D8%A7%D8%AD%D8%B3%D8%A8%D9%87%D8%A7-%D8%A8%D8%A7%D9%94%D8%B1%D9%82%D8%A7%D9%85-%D9%85%D8%AD%D9%84%D9%83|%d9%83%d9%85-%d9%8a%d9%83%d9%84%d9%81%d9%83-%d8%ab%d9%88%d8%a8-%d9%8a%d9%86%d8%b9%d8%a7%d8%af-%d8%a7%d8%ad%d8%b3%d8%a8%d9%87%d8%a7-%d8%a8%d8%a7%d9%94%d8%b1%d9%82%d8%a7%d9%85-%d9%85%d8%ad%d9%84%d9%83)(/?)",
+      "destination": "/blog/cost-of-remaking-a-thobe",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(كيف-تتابع-طلبات-التفصيل-بدون-ما-يضيع-طلب|%D9%83%D9%8A%D9%81-%D8%AA%D8%AA%D8%A7%D8%A8%D8%B9-%D8%B7%D9%84%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AA%D9%81%D8%B5%D9%8A%D9%84-%D8%A8%D8%AF%D9%88%D9%86-%D9%85%D8%A7-%D9%8A%D8%B6%D9%8A%D8%B9-%D8%B7%D9%84%D8%A8|%d9%83%d9%8a%d9%81-%d8%aa%d8%aa%d8%a7%d8%a8%d8%b9-%d8%b7%d9%84%d8%a8%d8%a7%d8%aa-%d8%a7%d9%84%d8%aa%d9%81%d8%b5%d9%8a%d9%84-%d8%a8%d8%af%d9%88%d9%86-%d9%85%d8%a7-%d9%8a%d8%b6%d9%8a%d8%b9-%d8%b7%d9%84%d8%a8)(/?)",
+      "destination": "/blog/tracking-tailor-orders-intake-to-delivery",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(كيف-تتابع-طلبات-الخياط-من-الاستلام-للتسليم|%D9%83%D9%8A%D9%81-%D8%AA%D8%AA%D8%A7%D8%A8%D8%B9-%D8%B7%D9%84%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7-%D9%85%D9%86-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85-%D9%84%D9%84%D8%AA%D8%B3%D9%84%D9%8A%D9%85|%d9%83%d9%8a%d9%81-%d8%aa%d8%aa%d8%a7%d8%a8%d8%b9-%d8%b7%d9%84%d8%a8%d8%a7%d8%aa-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7-%d9%85%d9%86-%d8%a7%d9%84%d8%a7%d8%b3%d8%aa%d9%84%d8%a7%d9%85-%d9%84%d9%84%d8%aa%d8%b3%d9%84%d9%8a%d9%85)(/?)",
+      "destination": "/blog/tracking-tailor-orders-intake-to-delivery",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(كيف-تحدد-موعد-تسليم-الثوب-وتلتزم-فيه|%D9%83%D9%8A%D9%81-%D8%AA%D8%AD%D8%AF%D8%AF-%D9%85%D9%88%D8%B9%D8%AF-%D8%AA%D8%B3%D9%84%D9%8A%D9%85-%D8%A7%D9%84%D8%AB%D9%88%D8%A8-%D9%88%D8%AA%D9%84%D8%AA%D8%B2%D9%85-%D9%81%D9%8A%D9%87|%d9%83%d9%8a%d9%81-%d8%aa%d8%ad%d8%af%d8%af-%d9%85%d9%88%d8%b9%d8%af-%d8%aa%d8%b3%d9%84%d9%8a%d9%85-%d8%a7%d9%84%d8%ab%d9%88%d8%a8-%d9%88%d8%aa%d9%84%d8%aa%d8%b2%d9%85-%d9%81%d9%8a%d9%87)(/?)",
+      "destination": "/blog/setting-thobe-delivery-dates",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(كيف-تختار-برنامج-لمحل-الخياطة-12-سؤال-قبل-ما-تشترك|%D9%83%D9%8A%D9%81-%D8%AA%D8%AE%D8%AA%D8%A7%D8%B1-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D9%84%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-12-%D8%B3%D8%A4%D8%A7%D9%84-%D9%82%D8%A8%D9%84-%D9%85%D8%A7-%D8%AA%D8%B4%D8%AA%D8%B1%D9%83|%d9%83%d9%8a%d9%81-%d8%aa%d8%ae%d8%aa%d8%a7%d8%b1-%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d8%ac-%d9%84%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-12-%d8%b3%d8%a4%d8%a7%d9%84-%d9%82%d8%a8%d9%84-%d9%85%d8%a7-%d8%aa%d8%b4%d8%aa%d8%b1%d9%83|كيف-تختار-برنامج-لمحل-الخياطة-12-سؤال-قبل-ما-تشترك|%D9%83%D9%8A%D9%81-%D8%AA%D8%AE%D8%AA%D8%A7%D8%B1-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D9%84%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-12-%D8%B3%D9%88%D9%94%D8%A7%D9%84-%D9%82%D8%A8%D9%84-%D9%85%D8%A7-%D8%AA%D8%B4%D8%AA%D8%B1%D9%83|%d9%83%d9%8a%d9%81-%d8%aa%d8%ae%d8%aa%d8%a7%d8%b1-%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d8%ac-%d9%84%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-12-%d8%b3%d9%88%d9%94%d8%a7%d9%84-%d9%82%d8%a8%d9%84-%d9%85%d8%a7-%d8%aa%d8%b4%d8%aa%d8%b1%d9%83)(/?)",
+      "destination": "/blog/choosing-tailoring-software-12-questions",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(كيف-تخلي-الكاشير-والخياط-يستخدمون-النظام-فعلا|%D9%83%D9%8A%D9%81-%D8%AA%D8%AE%D9%84%D9%8A-%D8%A7%D9%84%D9%83%D8%A7%D8%B4%D9%8A%D8%B1-%D9%88%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7-%D9%8A%D8%B3%D8%AA%D8%AE%D8%AF%D9%85%D9%88%D9%86-%D8%A7%D9%84%D9%86%D8%B8%D8%A7%D9%85-%D9%81%D8%B9%D9%84%D8%A7|%d9%83%d9%8a%d9%81-%d8%aa%d8%ae%d9%84%d9%8a-%d8%a7%d9%84%d9%83%d8%a7%d8%b4%d9%8a%d8%b1-%d9%88%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7-%d9%8a%d8%b3%d8%aa%d8%ae%d8%af%d9%85%d9%88%d9%86-%d8%a7%d9%84%d9%86%d8%b8%d8%a7%d9%85-%d9%81%d8%b9%d9%84%d8%a7)(/?)",
+      "destination": "/blog/getting-staff-to-use-the-system",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(كيف-تستعد-محلات-التفصيل-لموسم-رمضان-بدون-ضغط|%D9%83%D9%8A%D9%81-%D8%AA%D8%B3%D8%AA%D8%B9%D8%AF-%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%AA%D9%81%D8%B5%D9%8A%D9%84-%D9%84%D9%85%D9%88%D8%B3%D9%85-%D8%B1%D9%85%D8%B6%D8%A7%D9%86-%D8%A8%D8%AF%D9%88%D9%86-%D8%B6%D8%BA%D8%B7|%d9%83%d9%8a%d9%81-%d8%aa%d8%b3%d8%aa%d8%b9%d8%af-%d9%85%d8%ad%d9%84%d8%a7%d8%aa-%d8%a7%d9%84%d8%aa%d9%81%d8%b5%d9%8a%d9%84-%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%b1%d9%85%d8%b6%d8%a7%d9%86-%d8%a8%d8%af%d9%88%d9%86-%d8%b6%d8%ba%d8%b7)(/?)",
+      "destination": "/blog/ramadan-eid-preparation-plan",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(كيف-تفتح-محل-خياطة-رجالي-في-السعودية|%D9%83%D9%8A%D9%81-%D8%AA%D9%81%D8%AA%D8%AD-%D9%85%D8%AD%D9%84-%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D8%B1%D8%AC%D8%A7%D9%84%D9%8A-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9|%d9%83%d9%8a%d9%81-%d8%aa%d9%81%d8%aa%d8%ad-%d9%85%d8%ad%d9%84-%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d8%b1%d8%ac%d8%a7%d9%84%d9%8a-%d9%81%d9%8a-%d8%a7%d9%84%d8%b3%d8%b9%d9%88%d8%af%d9%8a%d8%a9)(/?)",
+      "destination": "/blog/opening-mens-tailor-shop-saudi",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(كيف-تفتحين-محل-خياطة-نسائي-في-السعودية|%D9%83%D9%8A%D9%81-%D8%AA%D9%81%D8%AA%D8%AD%D9%8A%D9%86-%D9%85%D8%AD%D9%84-%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D9%86%D8%B3%D8%A7%D8%A6%D9%8A-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9|%d9%83%d9%8a%d9%81-%d8%aa%d9%81%d8%aa%d8%ad%d9%8a%d9%86-%d9%85%d8%ad%d9%84-%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d9%86%d8%b3%d8%a7%d8%a6%d9%8a-%d9%81%d9%8a-%d8%a7%d9%84%d8%b3%d8%b9%d9%88%d8%af%d9%8a%d8%a9|كيف-تفتحين-محل-خياطة-نسائي-في-السعودية|%D9%83%D9%8A%D9%81-%D8%AA%D9%81%D8%AA%D8%AD%D9%8A%D9%86-%D9%85%D8%AD%D9%84-%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D9%86%D8%B3%D8%A7%D9%8A%D9%94%D9%8A-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9|%d9%83%d9%8a%d9%81-%d8%aa%d9%81%d8%aa%d8%ad%d9%8a%d9%86-%d9%85%d8%ad%d9%84-%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d9%86%d8%b3%d8%a7%d9%8a%d9%94%d9%8a-%d9%81%d9%8a-%d8%a7%d9%84%d8%b3%d8%b9%d9%88%d8%af%d9%8a%d8%a9)(/?)",
+      "destination": "/blog/opening-womens-tailor-shop-saudi",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(لا-تاخذ-مقاس-الستارة-من-صورة-الزبون|%D9%84%D8%A7-%D8%AA%D8%A7%D8%AE%D8%B0-%D9%85%D9%82%D8%A7%D8%B3-%D8%A7%D9%84%D8%B3%D8%AA%D8%A7%D8%B1%D8%A9-%D9%85%D9%86-%D8%B5%D9%88%D8%B1%D8%A9-%D8%A7%D9%84%D8%B2%D8%A8%D9%88%D9%86|%d9%84%d8%a7-%d8%aa%d8%a7%d8%ae%d8%b0-%d9%85%d9%82%d8%a7%d8%b3-%d8%a7%d9%84%d8%b3%d8%aa%d8%a7%d8%b1%d8%a9-%d9%85%d9%86-%d8%b5%d9%88%d8%b1%d8%a9-%d8%a7%d9%84%d8%b2%d8%a8%d9%88%d9%86)(/?)",
+      "destination": "/blog/dont-measure-curtains-from-photos",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(ليش-أصحاب-المحلات-يتركون-النظام-بعد-ما-يشتركون|%D9%84%D9%8A%D8%B4-%D8%A3%D8%B5%D8%AD%D8%A7%D8%A8-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D9%8A%D8%AA%D8%B1%D9%83%D9%88%D9%86-%D8%A7%D9%84%D9%86%D8%B8%D8%A7%D9%85-%D8%A8%D8%B9%D8%AF-%D9%85%D8%A7-%D9%8A%D8%B4%D8%AA%D8%B1%D9%83%D9%88%D9%86|%d9%84%d9%8a%d8%b4-%d8%a3%d8%b5%d8%ad%d8%a7%d8%a8-%d8%a7%d9%84%d9%85%d8%ad%d9%84%d8%a7%d8%aa-%d9%8a%d8%aa%d8%b1%d9%83%d9%88%d9%86-%d8%a7%d9%84%d9%86%d8%b8%d8%a7%d9%85-%d8%a8%d8%b9%d8%af-%d9%85%d8%a7-%d9%8a%d8%b4%d8%aa%d8%b1%d9%83%d9%88%d9%86|ليش-أصحاب-المحلات-يتركون-النظام-بعد-ما-يشتركون|%D9%84%D9%8A%D8%B4-%D8%A7%D9%94%D8%B5%D8%AD%D8%A7%D8%A8-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D9%8A%D8%AA%D8%B1%D9%83%D9%88%D9%86-%D8%A7%D9%84%D9%86%D8%B8%D8%A7%D9%85-%D8%A8%D8%B9%D8%AF-%D9%85%D8%A7-%D9%8A%D8%B4%D8%AA%D8%B1%D9%83%D9%88%D9%86|%d9%84%d9%8a%d8%b4-%d8%a7%d9%94%d8%b5%d8%ad%d8%a7%d8%a8-%d8%a7%d9%84%d9%85%d8%ad%d9%84%d8%a7%d8%aa-%d9%8a%d8%aa%d8%b1%d9%83%d9%88%d9%86-%d8%a7%d9%84%d9%86%d8%b8%d8%a7%d9%85-%d8%a8%d8%b9%d8%af-%d9%85%d8%a7-%d9%8a%d8%b4%d8%aa%d8%b1%d9%83%d9%88%d9%86)(/?)",
+      "destination": "/blog/why-shops-abandon-software",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(متى-تقفل-استلام-طلبات-العيد|%D9%85%D8%AA%D9%89-%D8%AA%D9%82%D9%81%D9%84-%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85-%D8%B7%D9%84%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D9%8A%D8%AF|%d9%85%d8%aa%d9%89-%d8%aa%d9%82%d9%81%d9%84-%d8%a7%d8%b3%d8%aa%d9%84%d8%a7%d9%85-%d8%b7%d9%84%d8%a8%d8%a7%d8%aa-%d8%a7%d9%84%d8%b9%d9%8a%d8%af)(/?)",
+      "destination": "/blog/when-to-close-eid-orders",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(محل-خياطة-بأكثر-من-فرع-كيف-توحد-الطلبات-والمقاسات|%D9%85%D8%AD%D9%84-%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D8%A8%D8%A3%D9%83%D8%AB%D8%B1-%D9%85%D9%86-%D9%81%D8%B1%D8%B9-%D9%83%D9%8A%D9%81-%D8%AA%D9%88%D8%AD%D8%AF-%D8%A7%D9%84%D8%B7%D9%84%D8%A8%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D9%85%D9%82%D8%A7%D8%B3%D8%A7%D8%AA|%d9%85%d8%ad%d9%84-%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d8%a8%d8%a3%d9%83%d8%ab%d8%b1-%d9%85%d9%86-%d9%81%d8%b1%d8%b9-%d9%83%d9%8a%d9%81-%d8%aa%d9%88%d8%ad%d8%af-%d8%a7%d9%84%d8%b7%d9%84%d8%a8%d8%a7%d8%aa-%d9%88%d8%a7%d9%84%d9%85%d9%82%d8%a7%d8%b3%d8%a7%d8%aa|محل-خياطة-بأكثر-من-فرع-كيف-توحد-الطلبات-والمقاسات|%D9%85%D8%AD%D9%84-%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D8%A8%D8%A7%D9%94%D9%83%D8%AB%D8%B1-%D9%85%D9%86-%D9%81%D8%B1%D8%B9-%D9%83%D9%8A%D9%81-%D8%AA%D9%88%D8%AD%D8%AF-%D8%A7%D9%84%D8%B7%D9%84%D8%A8%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D9%85%D9%82%D8%A7%D8%B3%D8%A7%D8%AA|%d9%85%d8%ad%d9%84-%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d8%a8%d8%a7%d9%94%d9%83%d8%ab%d8%b1-%d9%85%d9%86-%d9%81%d8%b1%d8%b9-%d9%83%d9%8a%d9%81-%d8%aa%d9%88%d8%ad%d8%af-%d8%a7%d9%84%d8%b7%d9%84%d8%a8%d8%a7%d8%aa-%d9%88%d8%a7%d9%84%d9%85%d9%82%d8%a7%d8%b3%d8%a7%d8%aa)(/?)",
+      "destination": "/blog/multi-branch-tailor-shop-orders",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(مراحل-الثوب-في-المحل-من-الاستلام-للتسليم|%D9%85%D8%B1%D8%A7%D8%AD%D9%84-%D8%A7%D9%84%D8%AB%D9%88%D8%A8-%D9%81%D9%8A-%D8%A7%D9%84%D9%85%D8%AD%D9%84-%D9%85%D9%86-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85-%D9%84%D9%84%D8%AA%D8%B3%D9%84%D9%8A%D9%85|%d9%85%d8%b1%d8%a7%d8%ad%d9%84-%d8%a7%d9%84%d8%ab%d9%88%d8%a8-%d9%81%d9%8a-%d8%a7%d9%84%d9%85%d8%ad%d9%84-%d9%85%d9%86-%d8%a7%d9%84%d8%a7%d8%b3%d8%aa%d9%84%d8%a7%d9%85-%d9%84%d9%84%d8%aa%d8%b3%d9%84%d9%8a%d9%85)(/?)",
+      "destination": "/blog/thobe-stages-intake-to-delivery",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(مراحل-طلب-الستارة-معاينة-اعتماد-القماش-تفصيل-تركيب-تسليم|%D9%85%D8%B1%D8%A7%D8%AD%D9%84-%D8%B7%D9%84%D8%A8-%D8%A7%D9%84%D8%B3%D8%AA%D8%A7%D8%B1%D8%A9-%D9%85%D8%B9%D8%A7%D9%8A%D9%86%D8%A9-%D8%A7%D8%B9%D8%AA%D9%85%D8%A7%D8%AF-%D8%A7%D9%84%D9%82%D9%85%D8%A7%D8%B4-%D8%AA%D9%81%D8%B5%D9%8A%D9%84-%D8%AA%D8%B1%D9%83%D9%8A%D8%A8-%D8%AA%D8%B3%D9%84%D9%8A%D9%85|%d9%85%d8%b1%d8%a7%d8%ad%d9%84-%d8%b7%d9%84%d8%a8-%d8%a7%d9%84%d8%b3%d8%aa%d8%a7%d8%b1%d8%a9-%d9%85%d8%b9%d8%a7%d9%8a%d9%86%d8%a9-%d8%a7%d8%b9%d8%aa%d9%85%d8%a7%d8%af-%d8%a7%d9%84%d9%82%d9%85%d8%a7%d8%b4-%d8%aa%d9%81%d8%b5%d9%8a%d9%84-%d8%aa%d8%b1%d9%83%d9%8a%d8%a8-%d8%aa%d8%b3%d9%84%d9%8a%d9%85)(/?)",
+      "destination": "/blog/curtain-order-stages",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(مقاسات-الثوب-الرجالي-دليل-صاحب-المحل|%D9%85%D9%82%D8%A7%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%AB%D9%88%D8%A8-%D8%A7%D9%84%D8%B1%D8%AC%D8%A7%D9%84%D9%8A-%D8%AF%D9%84%D9%8A%D9%84-%D8%B5%D8%A7%D8%AD%D8%A8-%D8%A7%D9%84%D9%85%D8%AD%D9%84|%d9%85%d9%82%d8%a7%d8%b3%d8%a7%d8%aa-%d8%a7%d9%84%d8%ab%d9%88%d8%a8-%d8%a7%d9%84%d8%b1%d8%ac%d8%a7%d9%84%d9%8a-%d8%af%d9%84%d9%8a%d9%84-%d8%b5%d8%a7%d8%ad%d8%a8-%d8%a7%d9%84%d9%85%d8%ad%d9%84)(/?)",
+      "destination": "/blog/mens-thobe-measurements-guide",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(مقاسات-العباية-الخانات-اللي-لازم-تتسجل|%D9%85%D9%82%D8%A7%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D8%A8%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D8%AE%D8%A7%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D9%84%D9%8A-%D9%84%D8%A7%D8%B2%D9%85-%D8%AA%D8%AA%D8%B3%D8%AC%D9%84|%d9%85%d9%82%d8%a7%d8%b3%d8%a7%d8%aa-%d8%a7%d9%84%d8%b9%d8%a8%d8%a7%d9%8a%d8%a9-%d8%a7%d9%84%d8%ae%d8%a7%d9%86%d8%a7%d8%aa-%d8%a7%d9%84%d9%84%d9%8a-%d9%84%d8%a7%d8%b2%d9%85-%d8%aa%d8%aa%d8%b3%d8%ac%d9%84)(/?)",
+      "destination": "/blog/abaya-measurement-fields",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(مكالمات-قبل-العيد-كيف-تخفف-ضغط-الجوال-في-محل-الخياطة|%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A7%D8%AA-%D9%82%D8%A8%D9%84-%D8%A7%D9%84%D8%B9%D9%8A%D8%AF-%D9%83%D9%8A%D9%81-%D8%AA%D8%AE%D9%81%D9%81-%D8%B6%D8%BA%D8%B7-%D8%A7%D9%84%D8%AC%D9%88%D8%A7%D9%84-%D9%81%D9%8A-%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9|%d9%85%d9%83%d8%a7%d9%84%d9%85%d8%a7%d8%aa-%d9%82%d8%a8%d9%84-%d8%a7%d9%84%d8%b9%d9%8a%d8%af-%d9%83%d9%8a%d9%81-%d8%aa%d8%ae%d9%81%d9%81-%d8%b6%d8%ba%d8%b7-%d8%a7%d9%84%d8%ac%d9%88%d8%a7%d9%84-%d9%81%d9%8a-%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9)(/?)",
+      "destination": "/blog/reducing-phone-calls-before-eid",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(منصة-سين-ايش-هي-ولمين|%D9%85%D9%86%D8%B5%D8%A9-%D8%B3%D9%8A%D9%86-%D8%A7%D9%8A%D8%B4-%D9%87%D9%8A-%D9%88%D9%84%D9%85%D9%8A%D9%86|%d9%85%d9%86%d8%b5%d8%a9-%d8%b3%d9%8a%d9%86-%d8%a7%d9%8a%d8%b4-%d9%87%d9%8a-%d9%88%d9%84%d9%85%d9%8a%d9%86)(/?)",
+      "destination": "/blog/what-is-seen-platform",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(مواعيد-التركيب-كيف-تجدولها-بدون-ما-تتأخر-على-الزبون|%D9%85%D9%88%D8%A7%D8%B9%D9%8A%D8%AF-%D8%A7%D9%84%D8%AA%D8%B1%D9%83%D9%8A%D8%A8-%D9%83%D9%8A%D9%81-%D8%AA%D8%AC%D8%AF%D9%88%D9%84%D9%87%D8%A7-%D8%A8%D8%AF%D9%88%D9%86-%D9%85%D8%A7-%D8%AA%D8%AA%D8%A3%D8%AE%D8%B1-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%B2%D8%A8%D9%88%D9%86|%d9%85%d9%88%d8%a7%d8%b9%d9%8a%d8%af-%d8%a7%d9%84%d8%aa%d8%b1%d9%83%d9%8a%d8%a8-%d9%83%d9%8a%d9%81-%d8%aa%d8%ac%d8%af%d9%88%d9%84%d9%87%d8%a7-%d8%a8%d8%af%d9%88%d9%86-%d9%85%d8%a7-%d8%aa%d8%aa%d8%a3%d8%ae%d8%b1-%d8%b9%d9%84%d9%89-%d8%a7%d9%84%d8%b2%d8%a8%d9%88%d9%86|مواعيد-التركيب-كيف-تجدولها-بدون-ما-تتأخر-على-الزبون|%D9%85%D9%88%D8%A7%D8%B9%D9%8A%D8%AF-%D8%A7%D9%84%D8%AA%D8%B1%D9%83%D9%8A%D8%A8-%D9%83%D9%8A%D9%81-%D8%AA%D8%AC%D8%AF%D9%88%D9%84%D9%87%D8%A7-%D8%A8%D8%AF%D9%88%D9%86-%D9%85%D8%A7-%D8%AA%D8%AA%D8%A7%D9%94%D8%AE%D8%B1-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%B2%D8%A8%D9%88%D9%86|%d9%85%d9%88%d8%a7%d8%b9%d9%8a%d8%af-%d8%a7%d9%84%d8%aa%d8%b1%d9%83%d9%8a%d8%a8-%d9%83%d9%8a%d9%81-%d8%aa%d8%ac%d8%af%d9%88%d9%84%d9%87%d8%a7-%d8%a8%d8%af%d9%88%d9%86-%d9%85%d8%a7-%d8%aa%d8%aa%d8%a7%d9%94%d8%ae%d8%b1-%d8%b9%d9%84%d9%89-%d8%a7%d9%84%d8%b2%d8%a8%d9%88%d9%86)(/?)",
+      "destination": "/blog/scheduling-installation-appointments",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(نسخ-المقاس-من-ورقة-لورقة-ليش-هو-أخطر-خطوة-في-المحل|%D9%86%D8%B3%D8%AE-%D8%A7%D9%84%D9%85%D9%82%D8%A7%D8%B3-%D9%85%D9%86-%D9%88%D8%B1%D9%82%D8%A9-%D9%84%D9%88%D8%B1%D9%82%D8%A9-%D9%84%D9%8A%D8%B4-%D9%87%D9%88-%D8%A3%D8%AE%D8%B7%D8%B1-%D8%AE%D8%B7%D9%88%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D9%85%D8%AD%D9%84|%d9%86%d8%b3%d8%ae-%d8%a7%d9%84%d9%85%d9%82%d8%a7%d8%b3-%d9%85%d9%86-%d9%88%d8%b1%d9%82%d8%a9-%d9%84%d9%88%d8%b1%d9%82%d8%a9-%d9%84%d9%8a%d8%b4-%d9%87%d9%88-%d8%a3%d8%ae%d8%b7%d8%b1-%d8%ae%d8%b7%d9%88%d8%a9-%d9%81%d9%8a-%d8%a7%d9%84%d9%85%d8%ad%d9%84|نسخ-المقاس-من-ورقة-لورقة-ليش-هو-أخطر-خطوة-في-المحل|%D9%86%D8%B3%D8%AE-%D8%A7%D9%84%D9%85%D9%82%D8%A7%D8%B3-%D9%85%D9%86-%D9%88%D8%B1%D9%82%D8%A9-%D9%84%D9%88%D8%B1%D9%82%D8%A9-%D9%84%D9%8A%D8%B4-%D9%87%D9%88-%D8%A7%D9%94%D8%AE%D8%B7%D8%B1-%D8%AE%D8%B7%D9%88%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D9%85%D8%AD%D9%84|%d9%86%d8%b3%d8%ae-%d8%a7%d9%84%d9%85%d9%82%d8%a7%d8%b3-%d9%85%d9%86-%d9%88%d8%b1%d9%82%d8%a9-%d9%84%d9%88%d8%b1%d9%82%d8%a9-%d9%84%d9%8a%d8%b4-%d9%87%d9%88-%d8%a7%d9%94%d8%ae%d8%b7%d8%b1-%d8%ae%d8%b7%d9%88%d8%a9-%d9%81%d9%8a-%d8%a7%d9%84%d9%85%d8%ad%d9%84)(/?)",
+      "destination": "/blog/copying-measurements-paper-to-paper",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(نفس-مقاسي-اللي-قبل-كيف-تحفظ-مقاسات-الزبائن-القدامى|%D9%86%D9%81%D8%B3-%D9%85%D9%82%D8%A7%D8%B3%D9%8A-%D8%A7%D9%84%D9%84%D9%8A-%D9%82%D8%A8%D9%84-%D9%83%D9%8A%D9%81-%D8%AA%D8%AD%D9%81%D8%B8-%D9%85%D9%82%D8%A7%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%B2%D8%A8%D8%A7%D8%A6%D9%86-%D8%A7%D9%84%D9%82%D8%AF%D8%A7%D9%85%D9%89|%d9%86%d9%81%d8%b3-%d9%85%d9%82%d8%a7%d8%b3%d9%8a-%d8%a7%d9%84%d9%84%d9%8a-%d9%82%d8%a8%d9%84-%d9%83%d9%8a%d9%81-%d8%aa%d8%ad%d9%81%d8%b8-%d9%85%d9%82%d8%a7%d8%b3%d8%a7%d8%aa-%d8%a7%d9%84%d8%b2%d8%a8%d8%a7%d8%a6%d9%86-%d8%a7%d9%84%d9%82%d8%af%d8%a7%d9%85%d9%89|نفس-مقاسي-اللي-قبل-كيف-تحفظ-مقاسات-الزبائن-القدامى|%D9%86%D9%81%D8%B3-%D9%85%D9%82%D8%A7%D8%B3%D9%8A-%D8%A7%D9%84%D9%84%D9%8A-%D9%82%D8%A8%D9%84-%D9%83%D9%8A%D9%81-%D8%AA%D8%AD%D9%81%D8%B8-%D9%85%D9%82%D8%A7%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%B2%D8%A8%D8%A7%D9%8A%D9%94%D9%86-%D8%A7%D9%84%D9%82%D8%AF%D8%A7%D9%85%D9%89|%d9%86%d9%81%d8%b3-%d9%85%d9%82%d8%a7%d8%b3%d9%8a-%d8%a7%d9%84%d9%84%d9%8a-%d9%82%d8%a8%d9%84-%d9%83%d9%8a%d9%81-%d8%aa%d8%ad%d9%81%d8%b8-%d9%85%d9%82%d8%a7%d8%b3%d8%a7%d8%aa-%d8%a7%d9%84%d8%b2%d8%a8%d8%a7%d9%8a%d9%94%d9%86-%d8%a7%d9%84%d9%82%d8%af%d8%a7%d9%85%d9%89)(/?)",
+      "destination": "/blog/saving-returning-customer-measurements",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(ورقة-طلب-الثوب-الخانات-اللي-لازم-تكون-فيها-نموذج|%D9%88%D8%B1%D9%82%D8%A9-%D8%B7%D9%84%D8%A8-%D8%A7%D9%84%D8%AB%D9%88%D8%A8-%D8%A7%D9%84%D8%AE%D8%A7%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D9%84%D9%8A-%D9%84%D8%A7%D8%B2%D9%85-%D8%AA%D9%83%D9%88%D9%86-%D9%81%D9%8A%D9%87%D8%A7-%D9%86%D9%85%D9%88%D8%B0%D8%AC|%d9%88%d8%b1%d9%82%d8%a9-%d8%b7%d9%84%d8%a8-%d8%a7%d9%84%d8%ab%d9%88%d8%a8-%d8%a7%d9%84%d8%ae%d8%a7%d9%86%d8%a7%d8%aa-%d8%a7%d9%84%d9%84%d9%8a-%d9%84%d8%a7%d8%b2%d9%85-%d8%aa%d9%83%d9%88%d9%86-%d9%81%d9%8a%d9%87%d8%a7-%d9%86%d9%85%d9%88%d8%b0%d8%ac)(/?)",
+      "destination": "/blog/thobe-order-form-template",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(وين-وصلت-العباية-مراحل-الطلب-في-المشغل|%D9%88%D9%8A%D9%86-%D9%88%D8%B5%D9%84%D8%AA-%D8%A7%D9%84%D8%B9%D8%A8%D8%A7%D9%8A%D8%A9-%D9%85%D8%B1%D8%A7%D8%AD%D9%84-%D8%A7%D9%84%D8%B7%D9%84%D8%A8-%D9%81%D9%8A-%D8%A7%D9%84%D9%85%D8%B4%D8%BA%D9%84|%d9%88%d9%8a%d9%86-%d9%88%d8%b5%d9%84%d8%aa-%d8%a7%d9%84%d8%b9%d8%a8%d8%a7%d9%8a%d8%a9-%d9%85%d8%b1%d8%a7%d8%ad%d9%84-%d8%a7%d9%84%d8%b7%d9%84%d8%a8-%d9%81%d9%8a-%d8%a7%d9%84%d9%85%d8%b4%d8%ba%d9%84)(/?)",
+      "destination": "/blog/abaya-order-stages",
+      "statusCode": 301
+    },
+    {
+      "source": "/(أسعار|%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1|%d8%a3%d8%b3%d8%b9%d8%a7%d8%b1|أسعار|%D8%A7%D9%94%D8%B3%D8%B9%D8%A7%D8%B1|%d8%a7%d9%94%d8%b3%d8%b9%d8%a7%d8%b1)(/?)",
+      "destination": "/pricing",
+      "statusCode": 301
+    },
+    {
+      "source": "/(اسعار|%D8%A7%D8%B3%D8%B9%D8%A7%D8%B1|%d8%a7%d8%b3%d8%b9%d8%a7%d8%b1)(/?)",
+      "destination": "/pricing",
+      "statusCode": 301
+    },
+    {
+      "source": "/(الأسعار|%D8%A7%D9%84%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1|%d8%a7%d9%84%d8%a3%d8%b3%d8%b9%d8%a7%d8%b1|الأسعار|%D8%A7%D9%84%D8%A7%D9%94%D8%B3%D8%B9%D8%A7%D8%B1|%d8%a7%d9%84%d8%a7%d9%94%d8%b3%d8%b9%d8%a7%d8%b1)(/?)",
+      "destination": "/pricing",
+      "statusCode": 301
+    },
+    {
+      "source": "/(الاسعار|%D8%A7%D9%84%D8%A7%D8%B3%D8%B9%D8%A7%D8%B1|%d8%a7%d9%84%d8%a7%d8%b3%d8%b9%d8%a7%d8%b1)(/?)",
+      "destination": "/pricing",
+      "statusCode": 301
+    },
+    {
+      "source": "/(برنامج-خياط-الرياض|%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%AE%D9%8A%D8%A7%D8%B7-%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6|%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d8%ac-%d8%ae%d9%8a%d8%a7%d8%b7-%d8%a7%d9%84%d8%b1%d9%8a%d8%a7%d8%b6)(/?)",
+      "destination": "/tailoring-software-riyadh",
+      "statusCode": 301
+    },
+    {
+      "source": "/(برنامج-خياط-جدة|%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%AE%D9%8A%D8%A7%D8%B7-%D8%AC%D8%AF%D8%A9|%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d8%ac-%d8%ae%d9%8a%d8%a7%d8%b7-%d8%ac%d8%af%d8%a9)(/?)",
+      "destination": "/tailoring-software-jeddah",
+      "statusCode": 301
+    },
+    {
+      "source": "/(برنامج-خياط-جده|%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%AE%D9%8A%D8%A7%D8%B7-%D8%AC%D8%AF%D9%87|%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d8%ac-%d8%ae%d9%8a%d8%a7%d8%b7-%d8%ac%d8%af%d9%87)(/?)",
+      "destination": "/tailoring-software-jeddah",
+      "statusCode": 301
+    },
+    {
+      "source": "/(برنامج-خياط-رياض|%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%AE%D9%8A%D8%A7%D8%B7-%D8%B1%D9%8A%D8%A7%D8%B6|%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d8%ac-%d8%ae%d9%8a%d8%a7%d8%b7-%d8%b1%d9%8a%d8%a7%d8%b6)(/?)",
+      "destination": "/tailoring-software-riyadh",
+      "statusCode": 301
+    },
+    {
+      "source": "/(برنامج-ستائر-وتنجيد|%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%B3%D8%AA%D8%A7%D8%A6%D8%B1-%D9%88%D8%AA%D9%86%D8%AC%D9%8A%D8%AF|%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d8%ac-%d8%b3%d8%aa%d8%a7%d8%a6%d8%b1-%d9%88%d8%aa%d9%86%d8%ac%d9%8a%d8%af|برنامج-ستائر-وتنجيد|%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%B3%D8%AA%D8%A7%D9%8A%D9%94%D8%B1-%D9%88%D8%AA%D9%86%D8%AC%D9%8A%D8%AF|%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d8%ac-%d8%b3%d8%aa%d8%a7%d9%8a%d9%94%d8%b1-%d9%88%d8%aa%d9%86%d8%ac%d9%8a%d8%af)(/?)",
+      "destination": "/curtains-upholstery-software",
+      "statusCode": 301
+    },
+    {
+      "source": "/(برنامج-محل-خياطة-رجالي|%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D9%85%D8%AD%D9%84-%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9-%D8%B1%D8%AC%D8%A7%D9%84%D9%8A|%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d8%ac-%d9%85%d8%ad%d9%84-%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9-%d8%b1%d8%ac%d8%a7%d9%84%d9%8a)(/?)",
+      "destination": "/mens-tailoring-software",
+      "statusCode": 301
+    },
+    {
+      "source": "/(برنامج-محل-خياطه-رجالي|%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D9%85%D8%AD%D9%84-%D8%AE%D9%8A%D8%A7%D8%B7%D9%87-%D8%B1%D8%AC%D8%A7%D9%84%D9%8A|%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d8%ac-%d9%85%d8%ad%d9%84-%d8%ae%d9%8a%d8%a7%d8%b7%d9%87-%d8%b1%d8%ac%d8%a7%d9%84%d9%8a)(/?)",
+      "destination": "/mens-tailoring-software",
+      "statusCode": 301
+    },
+    {
+      "source": "/(عن-سين|%D8%B9%D9%86-%D8%B3%D9%8A%D9%86|%d8%b9%d9%86-%d8%b3%d9%8a%d9%86)(/?)",
+      "destination": "/about",
+      "statusCode": 301
+    },
+    {
+      "source": "/(فاتورة-زاتكا-لمحل-الخياطة|%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9-%D8%B2%D8%A7%D8%AA%D9%83%D8%A7-%D9%84%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9|%d9%81%d8%a7%d8%aa%d9%88%d8%b1%d8%a9-%d8%b2%d8%a7%d8%aa%d9%83%d8%a7-%d9%84%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9)(/?)",
+      "destination": "/zatca-e-invoicing",
+      "statusCode": 301
+    },
+    {
+      "source": "/(فاتورة-زاتكا-لمحل-خياطة|%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9-%D8%B2%D8%A7%D8%AA%D9%83%D8%A7-%D9%84%D9%85%D8%AD%D9%84-%D8%AE%D9%8A%D8%A7%D8%B7%D8%A9|%d9%81%d8%a7%d8%aa%d9%88%d8%b1%d8%a9-%d8%b2%d8%a7%d8%aa%d9%83%d8%a7-%d9%84%d9%85%d8%ad%d9%84-%d8%ae%d9%8a%d8%a7%d8%b7%d8%a9)(/?)",
+      "destination": "/zatca-e-invoicing",
+      "statusCode": 301
+    },
+    {
+      "source": "/(فاتوره-زاتكا-لمحل-الخياطه|%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D9%87-%D8%B2%D8%A7%D8%AA%D9%83%D8%A7-%D9%84%D9%85%D8%AD%D9%84-%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B7%D9%87|%d9%81%d8%a7%d8%aa%d9%88%d8%b1%d9%87-%d8%b2%d8%a7%d8%aa%d9%83%d8%a7-%d9%84%d9%85%d8%ad%d9%84-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b7%d9%87)(/?)",
+      "destination": "/zatca-e-invoicing",
+      "statusCode": 301
+    },
+    {
+      "source": "/(فاتوره-زاتكا-لمحل-خياطه|%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D9%87-%D8%B2%D8%A7%D8%AA%D9%83%D8%A7-%D9%84%D9%85%D8%AD%D9%84-%D8%AE%D9%8A%D8%A7%D8%B7%D9%87|%d9%81%d8%a7%d8%aa%d9%88%d8%b1%d9%87-%d8%b2%d8%a7%d8%aa%d9%83%d8%a7-%d9%84%d9%85%d8%ad%d9%84-%d8%ae%d9%8a%d8%a7%d8%b7%d9%87)(/?)",
+      "destination": "/zatca-e-invoicing",
+      "statusCode": 301
+    },
+    {
+      "source": "/(نظام-مشغل-نسائي|%D9%86%D8%B8%D8%A7%D9%85-%D9%85%D8%B4%D8%BA%D9%84-%D9%86%D8%B3%D8%A7%D8%A6%D9%8A|%d9%86%d8%b8%d8%a7%d9%85-%d9%85%d8%b4%d8%ba%d9%84-%d9%86%d8%b3%d8%a7%d8%a6%d9%8a|نظام-مشغل-نسائي|%D9%86%D8%B8%D8%A7%D9%85-%D9%85%D8%B4%D8%BA%D9%84-%D9%86%D8%B3%D8%A7%D9%8A%D9%94%D9%8A|%d9%86%d8%b8%d8%a7%d9%85-%d9%85%d8%b4%d8%ba%d9%84-%d9%86%d8%b3%d8%a7%d9%8a%d9%94%d9%8a)(/?)",
+      "destination": "/womens-tailoring-software",
+      "statusCode": 301
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",
       "destination": "/api/index"
+    },
+    {
+      "source": "/login",
+      "destination": "/login.html"
     },
     {
       "source": "/((?!.*\\.(?:txt|xml|json)$)(?:403|admin|cookies|customers|d|dashboard|inventory|invoice-test|login|measurements|my-work|onboarding|orders|p|partner|privacy|q|quotes|referral|refund|reports|reset-password|sales|settings|start|suppliers|terms|track)(?:/.*)?)",

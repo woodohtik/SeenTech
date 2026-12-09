@@ -54,7 +54,7 @@ test('sitemap gives the index and the article a lastmod from the article\'s publ
   expect(sitemapXml).toContain('<url><loc>https://www.seentech.io/blog/sample-article</loc><lastmod>2026-11-03</lastmod></url>');
   expect(sitemapXml).toContain('<url><loc>https://www.seentech.io/blog/</loc><lastmod>2026-11-03</lastmod></url>');
   // seen-seo-home-landing-pages-task.md, phase 2: the home page and the six pages.
-  for (const page of ['', 'برنامج-محل-خياطة-رجالي', 'فاتورة-زاتكا-لمحل-الخياطة', 'برنامج-خياط-الرياض', 'برنامج-خياط-جدة', 'نظام-مشغل-نسائي', 'برنامج-ستائر-وتنجيد']) {
+  for (const page of ['', 'mens-tailoring-software', 'zatca-e-invoicing', 'tailoring-software-riyadh', 'tailoring-software-jeddah', 'womens-tailoring-software', 'curtains-upholstery-software']) {
     expect(sitemapXml).toContain(`<loc>https://www.seentech.io/${page}</loc>`);
   }
   expect(sitemapXml).toContain('<url><loc>https://www.seentech.io/blog/category/orders</loc><lastmod>2026-11-03</lastmod></url>');

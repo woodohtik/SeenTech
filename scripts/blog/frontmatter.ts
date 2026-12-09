@@ -16,6 +16,8 @@ export interface ArticleFrontmatter {
   /** seen-aeo-ai-search-task.md, phase 3: the direct answer under the H1, and the day the text last changed. */
   answer?: string;
   updatedDate?: string;
+  /** seen-english-urls-task.md: the addresses this article had before; each answers 301 to it (scripts/site/redirects.ts). */
+  oldSlugs?: string[];
 }
 
 export interface LoadedArticle {
@@ -57,6 +59,9 @@ export function validateFrontmatter(filename: string, data: Record<string, unkno
   if (data.related !== undefined && !Array.isArray(data.related)) {
     throw new Error(`${filename}: "related" must be an array of slugs when present`);
   }
+  if (present(data.old_slugs) && !(Array.isArray(data.old_slugs) && data.old_slugs.every(s => typeof s === 'string' && s !== '' && !/[/\\\s]/.test(s)))) {
+    throw new Error(`${filename}: "old_slugs" must be a list of the article's old addresses, each one part with no slash`);
+  }
   // seen-aeo-ai-search-task.md, phase 3: both optional; absent, null or empty is "not there".
   if (present(data.answer)) {
     if (typeof data.answer !== 'string') throw new Error(`${filename}: "answer" must be text`);
@@ -94,6 +99,7 @@ export function parseArticleFrontmatter(filename: string, raw: string): { frontm
       related: (data.related as string[]) ?? [],
       ...(present(data.answer) ? { answer: (data.answer as string).trim() } : {}),
       ...(present(data.updated_date) ? { updatedDate: data.updated_date as string } : {}),
+      ...(present(data.old_slugs) ? { oldSlugs: data.old_slugs as string[] } : {}),
     },
     rawBody: content.trim(),
   };

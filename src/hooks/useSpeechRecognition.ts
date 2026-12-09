@@ -6,6 +6,13 @@ export interface UseSpeechRecognitionResult {
   isSupported: boolean;
   isListening: boolean;
   transcript: string | null;
+  /**
+   * Every reading the recognizer gave of what was said, the likeliest first (so `alternatives[0]` is
+   * `transcript`), cleaned the same way, without repeats. Empty until a result. For whoever must
+   * understand the words and not only show them: a number said as «سبعة وخمسين ونص» may be written
+   * right in the second reading and wrong in the first (seen-voice-measure-fractions-task.md).
+   */
+  alternatives: string[];
   error: SpeechRecognitionErrorCode | null;
   start: () => void;
   stop: () => void;
@@ -15,6 +22,7 @@ interface RecognitionLike {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
+  maxAlternatives: number;
   onresult: ((e: any) => void) | null;
   onerror: ((e: any) => void) | null;
   onend: (() => void) | null;
@@ -41,6 +49,16 @@ export function isSpeechRecognitionSupported(): boolean {
   return !!getRecognitionCtor();
 }
 
+/** How many readings of one utterance to ask the recognizer for. */
+const MAX_ALTERNATIVES = 5;
+
+/**
+ * The recognizer sometimes appends closing punctuation that was never spoken (e.g. "أربعين." for
+ * "أربعين") -- strip it so callers parsing or matching the words don't see a trailing character
+ * they didn't ask for.
+ */
+const clean = (raw: unknown): string => (typeof raw === 'string' ? raw : '').replace(/[.؟!،؛]+$/, '').trim();
+
 function mapErrorCode(native: string): SpeechRecognitionErrorCode {
   switch (native) {
     case 'not-allowed':
@@ -58,6 +76,7 @@ export function useSpeechRecognition(lang: string = 'ar-SA'): UseSpeechRecogniti
   const [isSupported] = useState(() => !!getRecognitionCtor());
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState<string | null>(null);
+  const [alternatives, setAlternatives] = useState<string[]>([]);
   const [error, setError] = useState<SpeechRecognitionErrorCode | null>(null);
 
   // Ref mirrors isListening so a double-tap within the same tick is ignored.
@@ -73,14 +92,13 @@ export function useSpeechRecognition(lang: string = 'ar-SA'): UseSpeechRecogniti
     rec.lang = lang;
     rec.continuous = false;
     rec.interimResults = false;
+    rec.maxAlternatives = MAX_ALTERNATIVES;
 
     rec.onresult = (e: any) => {
-      const raw: string = e.results[0][0].transcript;
-      // The recognizer sometimes appends closing punctuation that was never
-      // spoken (e.g. "أربعين." for "أربعين") -- strip it so callers parsing
-      // or matching the transcript don't see a trailing character they
-      // didn't ask for.
-      setTranscript(raw.replace(/[.؟!،؛]+$/, '').trimEnd());
+      // The recognizer's list of readings is array-like, not an array.
+      const readings = Array.from(e.results[0] as ArrayLike<{ transcript?: unknown }>, (r) => clean(r?.transcript));
+      setTranscript(readings[0] ?? '');
+      setAlternatives([...new Set(readings.filter((r) => r.length > 0))]);
       listeningRef.current = false;
       setIsListening(false);
     };
@@ -98,6 +116,7 @@ export function useSpeechRecognition(lang: string = 'ar-SA'): UseSpeechRecogniti
     instanceRef.current = rec;
     listeningRef.current = true;
     setTranscript(null);
+    setAlternatives([]);
     setError(null);
     setIsListening(true);
     rec.start();
@@ -117,5 +136,5 @@ export function useSpeechRecognition(lang: string = 'ar-SA'): UseSpeechRecogniti
     };
   }, []);
 
-  return { isSupported, isListening, transcript, error, start, stop };
+  return { isSupported, isListening, transcript, alternatives, error, start, stop };
 }

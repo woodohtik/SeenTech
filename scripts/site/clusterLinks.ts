@@ -2,21 +2,25 @@
  * The site's own pages and which one each blog category leads to
  * (seen-seo-home-landing-pages-task.md, phases 2 and 5). One table: the
  * article template's box, the sitemap and the page builder read it.
+ *
+ * The addresses are English (seen-english-urls-task.md); the names stay Arabic.
+ * Each page's old Arabic address is in content/url-map.json and answers 301
+ * to the one here (scripts/site/redirects.ts).
  */
 export type SitePageKind = 'home' | 'landing' | 'waitlist';
 export interface SitePage { path: string; name: string; kind: SitePageKind }
 
 export const SITE_PAGES = {
   home: { path: '/', name: 'منصة سين', kind: 'home' },
-  mens: { path: '/برنامج-محل-خياطة-رجالي', name: 'برنامج محل خياطة رجالي', kind: 'landing' },
-  zatca: { path: '/فاتورة-زاتكا-لمحل-الخياطة', name: 'فاتورة زاتكا لمحل الخياطة', kind: 'landing' },
-  riyadh: { path: '/برنامج-خياط-الرياض', name: 'برنامج خياط الرياض', kind: 'landing' },
-  jeddah: { path: '/برنامج-خياط-جدة', name: 'برنامج خياط جدة', kind: 'landing' },
-  womens: { path: '/نظام-مشغل-نسائي', name: 'نظام مشغل نسائي', kind: 'waitlist' },
-  curtains: { path: '/برنامج-ستائر-وتنجيد', name: 'برنامج ستائر وتنجيد', kind: 'waitlist' },
+  mens: { path: '/mens-tailoring-software', name: 'برنامج محل خياطة رجالي', kind: 'landing' },
+  zatca: { path: '/zatca-e-invoicing', name: 'فاتورة زاتكا لمحل الخياطة', kind: 'landing' },
+  riyadh: { path: '/tailoring-software-riyadh', name: 'برنامج خياط الرياض', kind: 'landing' },
+  jeddah: { path: '/tailoring-software-jeddah', name: 'برنامج خياط جدة', kind: 'landing' },
+  womens: { path: '/womens-tailoring-software', name: 'نظام مشغل نسائي', kind: 'waitlist' },
+  curtains: { path: '/curtains-upholstery-software', name: 'برنامج ستائر وتنجيد', kind: 'waitlist' },
   // seen-aeo-ai-search-task.md, phase 2: the price and the company, as text a crawler reads.
-  pricing: { path: '/الأسعار', name: 'الأسعار', kind: 'landing' },
-  about: { path: '/عن-سين', name: 'عن سين', kind: 'landing' },
+  pricing: { path: '/pricing', name: 'الأسعار', kind: 'landing' },
+  about: { path: '/about', name: 'عن سين', kind: 'landing' },
 } as const satisfies Record<string, SitePage>;
 
 export type SitePageKey = keyof typeof SITE_PAGES;

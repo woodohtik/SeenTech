@@ -12,17 +12,17 @@ describe('cluster links', () => {
 
   it("the table is the task file's", () => {
     const path = (slug: string) => SITE_PAGES[CLUSTER_PAGE[slug]].path;
-    expect(['management', 'orders', 'measurements'].map(path)).toEqual(Array(3).fill('/برنامج-محل-خياطة-رجالي'));
-    expect(path('e-invoicing')).toBe('/فاتورة-زاتكا-لمحل-الخياطة');
+    expect(['management', 'orders', 'measurements'].map(path)).toEqual(Array(3).fill('/mens-tailoring-software'));
+    expect(path('e-invoicing')).toBe('/zatca-e-invoicing');
     expect(['software', 'season'].map(path)).toEqual(['/', '/']);
-    expect(path('womens')).toBe('/نظام-مشغل-نسائي');
-    expect(path('curtains')).toBe('/برنامج-ستائر-وتنجيد');
+    expect(path('womens')).toBe('/womens-tailoring-software');
+    expect(path('curtains')).toBe('/curtains-upholstery-software');
   });
 
   it('the box asks the question and names the page it links to', () => {
     const html = clusterBoxHtml('e-invoicing');
     expect(html).toContain('تبي تشوف هذا على طلبات محلك؟');
-    expect(html).toContain('<a href="/فاتورة-زاتكا-لمحل-الخياطة" data-track="cluster_link">فاتورة زاتكا لمحل الخياطة</a>');
+    expect(html).toContain('<a href="/zatca-e-invoicing" data-track="cluster_link">فاتورة زاتكا لمحل الخياطة</a>');
     expect(clusterBoxHtml('no-such-category')).toBe('');
   });
 });

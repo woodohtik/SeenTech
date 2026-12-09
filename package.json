@@ -17,7 +17,8 @@
     "db:verify-pos-sale": "tsx scripts/verify-pos-sale.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "redirects": "tsx scripts/build-redirects.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.44",

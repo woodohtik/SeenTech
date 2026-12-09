@@ -1,4 +1,4 @@
-import { test, expect } from 'vitest';
+import { describe, test, expect } from 'vitest';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -173,4 +173,20 @@ test('"updated_date" must be a date, and not before the publish date', () => {
   expect(() => parseArticleFrontmatter('a.md', HEAD('updated_date: "أمس"\n'))).toThrow(/"updated_date" must be a YYYY-MM-DD date/);
   expect(() => parseArticleFrontmatter('a.md', HEAD('updated_date: "2026-11-02"\n'))).toThrow(/"updated_date" is before "publish_date"/);
   expect(parseArticleFrontmatter('a.md', HEAD('updated_date: "2026-11-03"\n')).frontmatter.updatedDate).toBe('2026-11-03');
+});
+
+// seen-english-urls-task.md: the addresses an article had before are written in its head; its 301s are built from them.
+describe('old_slugs', () => {
+  const head = (extra: string) => ['---', 'title: عنوان', 'meta_description: وصف', 'cluster: orders', 'publish_date: "2026-11-04"', extra, '---', 'نص'].filter(Boolean).join('\n');
+
+  test('is read as the article\'s old addresses, and is not there when the head has none', () => {
+    expect(parseArticleFrontmatter('a.md', head('old_slugs:\n  - عنوان-قديم\n  - 2-سانتي-وين')).frontmatter.oldSlugs).toEqual(['عنوان-قديم', '2-سانتي-وين']);
+    expect(parseArticleFrontmatter('a.md', head('')).frontmatter).not.toHaveProperty('oldSlugs');
+  });
+
+  test('anything but a list of single parts is refused, with the file\'s name', () => {
+    for (const bad of ['old_slugs: عنوان-قديم', 'old_slugs:\n  - /blog/عنوان-قديم', 'old_slugs:\n  - "عنوان قديم"', 'old_slugs:\n  - 12', 'old_slugs:\n  - ""']) {
+      expect(() => parseArticleFrontmatter('a.md', head(bad)), bad).toThrow(/a\.md: "old_slugs"/);
+    }
+  });
 });

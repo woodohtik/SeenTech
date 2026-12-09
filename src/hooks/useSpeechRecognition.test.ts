@@ -79,3 +79,48 @@ test('stop() aborts the active recognition and clears isListening', () => {
   expect(instances[0].abort).toHaveBeenCalled();
   expect(result.current.isListening).toBe(false);
 });
+
+// seen-voice-measure-fractions-task.md, phase 2: the recognizer's other readings of what was said. The first
+// is not always the one that can be understood («57 ونص» may come second), so whoever reads a number tries
+// them in order. `transcript` stays the first, for the search boxes and the name fields.
+test('asks the recognizer for five readings', () => {
+  const { result } = renderHook(() => useSpeechRecognition());
+  act(() => result.current.start());
+  expect((instances[0] as any).maxAlternatives).toBe(5);
+});
+
+test('alternatives are every reading in the recognizer\'s order, cleaned as the transcript is', () => {
+  const { result } = renderHook(() => useSpeechRecognition());
+  expect(result.current.alternatives).toEqual([]);
+  act(() => result.current.start());
+  act(() => instances[0].onresult!({ results: [[{ transcript: 'سبعة وخمسين ونس.' }, { transcript: '57 ونص،' }, { transcript: ' 57 ونص ' }, { transcript: '' }]] }));
+  expect(result.current.transcript).toBe('سبعة وخمسين ونس');
+  // The same reading twice is one reading; an empty one is none.
+  expect(result.current.alternatives).toEqual(['سبعة وخمسين ونس', '57 ونص']);
+});
+
+test('a recognizer with one reading gives one alternative: the transcript', () => {
+  const { result } = renderHook(() => useSpeechRecognition());
+  act(() => result.current.start());
+  act(() => instances[0].onresult!({ results: [[{ transcript: 'أربعين' }]] }));
+  expect(result.current.alternatives).toEqual(['أربعين']);
+});
+
+test('reads the recognizer\'s own list, which is not an array', () => {
+  const { result } = renderHook(() => useSpeechRecognition());
+  act(() => result.current.start());
+  const list = { 0: { transcript: 'كلام' }, 1: { transcript: '57 وربع' }, length: 2 };
+  act(() => instances[0].onresult!({ results: { 0: list, length: 1 } }));
+  expect(result.current.transcript).toBe('كلام');
+  expect(result.current.alternatives).toEqual(['كلام', '57 وربع']);
+});
+
+test('a new start empties the readings of the one before', () => {
+  const { result } = renderHook(() => useSpeechRecognition());
+  act(() => result.current.start());
+  act(() => instances[0].onresult!({ results: [[{ transcript: 'أربعين' }, { transcript: '40' }]] }));
+  expect(result.current.alternatives).toHaveLength(2);
+  act(() => result.current.start());
+  expect(result.current.transcript).toBeNull();
+  expect(result.current.alternatives).toEqual([]);
+});

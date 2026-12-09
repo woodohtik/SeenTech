@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { APP_ROUTE_PARTS, appRewriteSource, isAppPath } from '../src/server/appRoutes';
 import { appRouteParts, appRoutePaths, firstParts } from './app-routes';
+import { SITE_PAGES } from './site/clusterLinks';
 
 // seen-seo-geo-final-gaps-task.md, phase 1 item 3: the guard. The app's page answers only the
 // addresses in src/server/appRoutes.ts; everything else is a 404. A route added to src/App.tsx
@@ -45,7 +46,7 @@ describe('vercel.json hands the app the same addresses', () => {
     expect(isAppPath(path)).toBe(true);
   });
 
-  const NOT = ['/this-page-does-not-exist', '/loginx', '/order', '/orders-old/1', '/audit', '/team', '/wp-admin', '/a/b/c', '/Login', '/الأسعار', '/برنامج-خياط-جدة/x'];
+  const NOT = ['/this-page-does-not-exist', '/loginx', '/order', '/orders-old/1', '/audit', '/team', '/wp-admin', '/a/b/c', '/Login', '/pricing', '/tailoring-software-jeddah/x'];
   it.each(NOT)('%s is not the app\'s: a 404, or the file of that name', (path) => {
     expect(rewritten(path)).toBe(false);
     expect(isAppPath(path)).toBe(false);
@@ -77,5 +78,27 @@ describe('the installed app (PWA)', () => {
   it('navigateFallback stays off; offline, a page is the precached index.html', () => {
     expect(config).toContain('navigateFallback: null');
     expect(config).toContain("precacheFallback: { fallbackURL: 'index.html' }");
+  });
+
+  // seen-english-urls-task.md: the worker told the site's pages from the app by their Arabic addresses.
+  // With English addresses it took /pricing for a screen of the app: on a slow line (3 seconds with no
+  // answer) or offline, a visitor who has the worker got the app's page in its place.
+  it('the worker leaves the site\'s own pages to the network, by their English addresses and by the old Arabic ones', () => {
+    const literal = /&& !\/(\^.+)\/i\.test\(url\.pathname\)/.exec(config);
+    expect(literal, 'the page rule\'s list of what is not the app').not.toBeNull();
+    const notTheApp = new RegExp(literal![1], 'i');
+    const pages = Object.values(SITE_PAGES).filter((p) => p.kind !== 'home').map((p) => p.path);
+    expect(pages).toHaveLength(8);
+    for (const page of pages) for (const address of [page, `${page}/`]) expect(notTheApp.test(address), address).toBe(true);
+    for (const address of ['/blog/', '/blog/how-to-measure-a-thobe', '/sitemap.xml', '/robots.txt', '/api/leads', encodeURI('/الأسعار'), encodeURI('/blog/منصة-سين-ايش-هي-ولمين').toLowerCase()]) {
+      expect(notTheApp.test(address), address).toBe(true);
+    }
+    // The app's own addresses stay the worker's: offline they are the precached page.
+    for (const address of ['/', '/login', '/orders', '/orders/123', '/settings', '/p/inv/abc', '/track/a.b']) {
+      expect(notTheApp.test(address), address).toBe(false);
+      expect(isAppPath(address), address).toBe(true);
+    }
+    // An address that only starts like a page is not that page.
+    for (const address of ['/pricing-rules', '/about-us/team', '/pricingx']) expect(notTheApp.test(address), address).toBe(false);
   });
 });

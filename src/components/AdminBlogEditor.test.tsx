@@ -262,3 +262,60 @@ test('a new article opens with both fields empty', async () => {
   expect(screen.getByLabelText(/الجواب المباشر/)).toHaveValue('');
   expect(screen.getByLabelText(/تاريخ آخر تحديث/)).toHaveValue('');
 });
+
+// seen-english-urls-task.md, decision 4: a new article's address is English -- suggested from the
+// title by its meaning, and the writer's to change before the first save.
+test('a new article: the address follows the title until the writer types their own, and is sent with the save', async () => {
+  const fetchMock = vi.spyOn(global, 'fetch')
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ articles: [] }) } as any)
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ slug: 'mens-thobe-measurements-guide' }) } as any)
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ articles: [] }) } as any);
+  render(<AdminBlogEditor />);
+  fireEvent.click(await screen.findByRole('button', { name: /مقالة جديدة/ }));
+  const slug = screen.getByLabelText('الرابط (بالإنجليزي)');
+  expect(slug).toHaveValue('');
+  expect(slug).toBeEnabled();
+  fireEvent.change(screen.getByLabelText(/العنوان/), { target: { value: 'مقاسات الثوب' } });
+  expect(slug).toHaveValue('measurements-thobe');
+  fireEvent.change(screen.getByLabelText(/العنوان/), { target: { value: 'مقاسات الثوب الرجالي' } });
+  expect(slug).toHaveValue('measurements-thobe-mens');
+
+  // The writer's own: small letters, a dash where a space was typed. The title no longer moves it.
+  fireEvent.change(slug, { target: { value: 'Mens Thobe measurements-guide' } });
+  expect(slug).toHaveValue('mens-thobe-measurements-guide');
+  fireEvent.change(screen.getByLabelText(/العنوان/), { target: { value: 'مقاسات الثوب الرجالي: دليل صاحب المحل' } });
+  expect(slug).toHaveValue('mens-thobe-measurements-guide');
+  expect(slug).toHaveAttribute('aria-invalid', 'false');
+  expect(screen.getByText('seentech.io/blog/mens-thobe-measurements-guide')).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: /^حفظ/ }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/admin/blog/articles', expect.objectContaining({ method: 'POST' })));
+  expect(JSON.parse((fetchMock.mock.calls[1][1] as RequestInit).body as string).slug).toBe('mens-thobe-measurements-guide');
+});
+
+test('an address with Arabic letters in it is marked, with what it should be', async () => {
+  vi.spyOn(global, 'fetch').mockResolvedValueOnce({ ok: true, json: async () => ({ articles: [] }) } as any);
+  render(<AdminBlogEditor />);
+  fireEvent.click(await screen.findByRole('button', { name: /مقالة جديدة/ }));
+  const slug = screen.getByLabelText('الرابط (بالإنجليزي)');
+  fireEvent.change(slug, { target: { value: 'مقاسات-الثوب' } });
+  expect(slug).toHaveAttribute('aria-invalid', 'true');
+  expect(screen.getByText('حروف إنجليزية صغيرة وأرقام وشرطة بس، بدون مسافات.')).toBeInTheDocument();
+  expect(screen.queryByText(/seentech\.io\/blog\//)).not.toBeInTheDocument();
+});
+
+test('an article that is saved already shows its address and does not let it change', async () => {
+  vi.spyOn(global, 'fetch')
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ articles: [{ slug: 'how-to-measure-a-thobe', title: 'طريقة أخذ مقاسات الثوب', cluster: 'measurements', publishDate: '2020-06-15T08:30:00Z', status: 'published' }] }) } as any)
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ title: 'طريقة أخذ مقاسات الثوب', metaDescription: 'وصف', cluster: 'measurements', publishDate: '2020-06-15T08:30:00Z', related: [], body: 'نص' }) } as any);
+  render(<AdminBlogEditor />);
+  await screen.findByText('طريقة أخذ مقاسات الثوب');
+  fireEvent.click(screen.getAllByRole('button', { name: /تعديل/ })[0]);
+  const slug = await screen.findByLabelText('الرابط (بالإنجليزي)');
+  expect(slug).toHaveValue('how-to-measure-a-thobe');
+  expect(slug).toBeDisabled();
+  expect(screen.getByText('رابط المقالة ما يتغيّر بعد حفظها.')).toBeInTheDocument();
+  // Changing the title of a saved article does not touch its address.
+  fireEvent.change(screen.getByLabelText(/العنوان/), { target: { value: 'عنوان ثاني للثوب' } });
+  expect(slug).toHaveValue('how-to-measure-a-thobe');
+});

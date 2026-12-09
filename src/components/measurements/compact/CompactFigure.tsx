@@ -10,7 +10,7 @@ import { thobeFieldGeometry } from '../figureGeometry';
 import { STYLE_ZONES, type StylePartKey } from '../figureStyleZones';
 import { ZoneMarks, ZoneShapes, type FigureStyleZones } from '../ThobeStyleZones';
 import type { CalloutEntry } from '../StyleCallouts';
-import { CARD, FIT, pagesOf, pageSizes, placeChips, type ChipPlace, type PrefCard, type PrefPoint, type Pt, type Rect } from './compactFit';
+import { FIT, pagesOf, pageSizes, placeChips, type ChipPlace, type PrefCard, type PrefPoint, type Pt, type Rect } from './compactFit';
 import { aroundPlan } from './aroundFit';
 import { PartButtons, PrefArrows, PrefCards } from './PrefCards';
 import { DRAWN, drawnAt } from './CompactDrawing';
@@ -32,7 +32,7 @@ export interface FigurePlan {
   scale: number;
   markAt: Partial<Record<StylePartKey, { x: number; y: number }>>;
   /** The piece's chosen preferences around this same thobe («رسومي» on a computer): their cards, each with its arrow. */
-  around?: { cards: PrefCard[]; hidden: number; more: Pt | null };
+  around?: { card: number; cards: PrefCard[]; hidden: number; more: Pt | null };
 }
 
 /**
@@ -53,7 +53,7 @@ export function figurePlan(fields: readonly TemplateField[], dress: boolean, wid
   const view = dress ? DRAWN.womens : DRAWN.thobe;
   if (chosen && !dress) {
     const around = aroundPlan(width, height, view, fields.map((f) => ({ key: f.key, at: drawnAt(f, false) })), chosen);
-    if (around) return { size: around.size, marks: false, pages: around.pages, art: around.art, scale: around.scale, markAt: {}, around: { cards: around.cards, hidden: around.hidden, more: around.more } };
+    if (around) return { size: around.size, marks: false, pages: around.pages, art: around.art, scale: around.scale, markAt: {}, around: { card: around.card, cards: around.cards, hidden: around.hidden, more: around.more } };
   }
   const scale = Math.min(height / view.h, width / view.w);
   const art = { x: (width - view.w * scale) / 2, y: (height - view.h * scale) / 2, w: view.w * scale, h: view.h * scale };
@@ -169,7 +169,7 @@ export function CompactFigure({ dress, plan, page, width, height, inputs, invali
       {zones && plan.around && (
         <>
           <PartButtons zones={zones} />
-          <PrefCards cards={plan.around.cards} width={CARD.w} entries={entries ?? []} zones={zones} hidden={plan.around.hidden} more={plan.around.more} onAll={onAll ?? (() => undefined)} />
+          <PrefCards cards={plan.around.cards} width={plan.around.card} entries={entries ?? []} zones={zones} hidden={plan.around.hidden} more={plan.around.more} onAll={onAll ?? (() => undefined)} />
         </>
       )}
     </div>

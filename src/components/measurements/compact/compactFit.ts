@@ -170,8 +170,21 @@ export function pagesOf<T>(items: readonly T[], size: number): T[][] {
   return pages.length ? pages : [[]];
 }
 
-/** A card of a chosen preference beside the piece's thobe. */
-export const CARD = { w: 118, h: 44, gap: 6, /** Between a card and the thobe. */ run: 12, /** The arrow's level run into its card. */ level: 16 } as const;
+/**
+ * A card of a chosen preference beside the piece's thobe. `w`: its width where there is room, so the
+ * option's drawing takes nothing from its name (seen-pref-shape-cards-task.md, decision 2); `min`: the
+ * width it narrows to before the thobe is drawn smaller for it.
+ */
+export const CARD = { w: 150, min: 118, h: 44, gap: 6, /** Between a card and the thobe. */ run: 12, /** The arrow's level run into its card. */ level: 16 } as const;
+
+/**
+ * The chosen option's drawing in a card `width` wide: the drawing's side and its box's, px. null: the
+ * card is too narrow for one, and its words take the width.
+ */
+export function prefShape(width: number): { art: number; box: number } | null {
+  if (width < 100) return null;
+  return width >= 140 ? { art: 32, box: 38 } : { art: 26, box: 32 };
+}
 
 /** A chosen preference's place on the drawing's canvas, and the side its card goes to. */
 export interface PrefPoint { key: string; x: number; y: number; side: 'L' | 'R' }
@@ -252,7 +265,7 @@ export function prefsPlan(
   chosen: readonly PrefPoint[],
   view: Rect = { x: 0, y: 30, w: 880, h: 940 },
 ): PrefsPlan {
-  const card = Math.max(0, Math.min(CARD.w, Math.floor(width * 0.3)));
+  const card = Math.max(0, Math.min(CARD.w, Math.floor(width * 0.33)));
   const scale = Math.max(0, Math.min(height / view.h, (width - 2 * (card + CARD.run)) / view.w));
   const thobe = { w: view.w * scale, h: view.h * scale, x: (width - view.w * scale) / 2, y: (height - view.h * scale) / 2 };
   const at = new Map(chosen.map((c) => [c.key, { x: thobe.x + (c.x - view.x) * scale, y: thobe.y + (c.y - view.y) * scale }]));

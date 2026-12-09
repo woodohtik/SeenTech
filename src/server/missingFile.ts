@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isAppPath } from './appRoutes';
+import { oldAddressRedirect, readOldAddresses } from './oldAddresses';
+
+/** What the local server tries before a file: one of the site's old Arabic addresses answers 301 (oldAddresses.ts). */
+export const oldAddressesOf = (distPath: string) => oldAddressRedirect(readOldAddresses(path.join(distPath, 'redirects.json')));
 
 /**
  * An address that names a file the site does not have
@@ -13,6 +17,14 @@ import { isAppPath } from './appRoutes';
  */
 export const isMissingFilePath = (requestPath: string): boolean => /\.(?:txt|xml|json)$/.test(requestPath);
 
+/**
+ * An address of the app that has a page of its own in dist/, with its own title
+ * and description (seen-geo-visibility-task.md, phase 1 item 5): the same app
+ * page, written by scripts/site/loginPage.ts. vercel.json rewrites the same
+ * address to the same file; missingFile.test.ts holds the two together.
+ */
+export const OWN_PAGES: Record<string, string> = { '/login': 'login.html' };
+
 interface Res { status(code: number): Res; type(t: string): Res; send(body: string): unknown; sendFile(file: string): unknown }
 
 /**
@@ -23,7 +35,12 @@ interface Res { status(code: number): Res; type(t: string): Res; send(body: stri
  *    and no file answers gets dist/404.html with status 404.
  */
 export const spaFallback = (distPath: string) => (req: { path: string }, res: Res): void => {
-  if (!isMissingFilePath(req.path) && isAppPath(req.path)) { res.sendFile(path.join(distPath, 'index.html')); return; }
+  if (!isMissingFilePath(req.path) && isAppPath(req.path)) {
+    const own = Object.hasOwn(OWN_PAGES, req.path) ? path.join(distPath, OWN_PAGES[req.path]) : '';
+    // A build that did not write the page (npm run dev, an older dist) sends the app's page as before.
+    res.sendFile(own && fs.existsSync(own) ? own : path.join(distPath, 'index.html'));
+    return;
+  }
   const notFound = path.join(distPath, '404.html');
   // A build without the site's pages (a test's empty folder) still answers 404.
   if (fs.existsSync(notFound)) res.status(404).sendFile(notFound);

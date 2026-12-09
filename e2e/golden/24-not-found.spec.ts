@@ -7,7 +7,7 @@ import { APP_ROUTE_PARTS } from '../../src/server/appRoutes';
 // paths run on (server.ts), which holds the same rule as the rewrite in vercel.json
 // (scripts/app-routes.test.ts keeps the two and src/App.tsx together).
 const H1 = 'الصفحة اللي تدورها مو موجودة';
-const WRONG = ['/this-page-does-not-exist', '/loginx', '/team', '/audit', '/a/b/c', '/wp-login.php', '/برنامج-خياط-جدة/x'];
+const WRONG = ['/this-page-does-not-exist', '/loginx', '/team', '/audit', '/a/b/c', '/wp-login.php', '/tailoring-software-jeddah/x'];
 
 test('a wrong address answers 404 with the 404 page, never the home page', async ({ request }) => {
   for (const address of WRONG) {
@@ -52,14 +52,14 @@ test('the files and the site\'s pages are as they were', async ({ request }) => 
     expect(missing.status(), address).toBe(404);
     expect(await missing.text(), address).not.toContain('id="root"');
   }
-  for (const address of ['/الأسعار', '/عن-سين', '/blog/']) {
+  for (const address of ['/pricing', '/about', '/blog/']) {
     const res = await request.get(encodeURI(address));
     expect(res.status(), address).toBe(200);
     expect(await res.text(), address).not.toContain(H1);
   }
   // The sitemap dates the site's pages (phase 2), and the blog's first page has its share image.
   const sitemap = await (await request.get('/sitemap.xml')).text();
-  for (const address of ['/', '/الأسعار', '/عن-سين', '/برنامج-خياط-جدة']) {
+  for (const address of ['/', '/pricing', '/about', '/tailoring-software-jeddah']) {
     expect(sitemap, address).toMatch(new RegExp(`<loc>https://www\\.seentech\\.io${address}</loc><lastmod>\\d{4}-\\d{2}-\\d{2}</lastmod>`));
   }
   expect(await (await request.get('/blog/')).text()).toContain('<meta property="og:image" content="https://www.seentech.io/blog/share.png">');

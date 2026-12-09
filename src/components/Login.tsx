@@ -582,7 +582,7 @@ export default function Login() {
         </Suspense>
 
         <div className="relative z-10 text-white max-w-lg text-center">
-          <h1 className="text-4xl font-black mb-4 leading-tight">{t('login.title')}</h1>
+          <p className="font-heading text-4xl font-black mb-4 leading-tight">{t('login.title')}</p>
           <p className="text-lg text-white/85 font-medium leading-relaxed">
             {t('login.subtitle')}
           </p>
@@ -598,12 +598,12 @@ export default function Login() {
             <div className="lg:hidden inline-block p-4 bg-brand/10 rounded-2xl text-brand mb-6">
               <Scissors size={32} />
             </div>
-            <h2 className="text-3xl font-black text-content">
+            <h1 className="text-3xl font-black text-content">
               {view === 'login' ? t('login.welcome_back') :
                view === 'register' ? t('login.create_account') :
                view === 'reset-sent' ? t('login.reset_link_sent_title') :
                t('login.forgot_password')}
-            </h2>
+            </h1>
             <p className="text-content-muted mt-2 font-medium">
               {view === 'login' ? t('login.login_desc') :
                view === 'register' ? t('login.register_desc') :

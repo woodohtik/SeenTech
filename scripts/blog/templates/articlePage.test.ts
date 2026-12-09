@@ -169,7 +169,7 @@ test("the link box sits under the intro, before the first section, with its cate
   const box = html.indexOf('class="cluster-link"');
   expect(box).toBeGreaterThan(html.indexOf('الجواب المختصر'));
   expect(box).toBeLessThan(html.indexOf('id="s1"'));
-  expect(html).toContain('<a href="/برنامج-محل-خياطة-رجالي" data-track="cluster_link">');
+  expect(html).toContain('<a href="/mens-tailoring-software" data-track="cluster_link">');
 });
 
 // seen-aeo-ai-search-task.md, phase 3.
@@ -213,6 +213,6 @@ test('BreadcrumbList: the home page, the blog, the category, the article', () =>
 
 test('the writer is «فريق محتوى سين», linked to «عن سين», in the byline and in the structured data', () => {
   const html = renderArticlePage(baseArticle, parsed, [baseArticle, otherArticle]);
-  expect(html).toContain('<span>كتابة: <a href="/عن-سين" rel="author">فريق محتوى سين</a></span>');
-  expect(ld(html).find((d) => d['@type'] === 'Article').author).toEqual({ '@type': 'Organization', name: 'فريق محتوى سين', url: 'https://www.seentech.io/عن-سين' });
+  expect(html).toContain('<span>كتابة: <a href="/about" rel="author">فريق محتوى سين</a></span>');
+  expect(ld(html).find((d) => d['@type'] === 'Article').author).toEqual({ '@type': 'Organization', name: 'فريق محتوى سين', url: 'https://www.seentech.io/about' });
 });

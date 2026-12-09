@@ -24,6 +24,7 @@ import { parseArticleSections } from '../../scripts/blog/parseArticleSections.ts
 import { renderArticlePage } from '../../scripts/blog/templates/articlePage.ts';
 import { getCategory } from '../../scripts/blog/categories.ts';
 import { slugify } from '../utils/slugify.ts';
+import { isEnglishSlug } from '../utils/englishSlug.ts';
 import * as blogGitHub from './blogGitHub.ts';
 // Self-import: calls from inside this module to `thisModule.fetchAllArticles()`
 // (instead of the bare identifier) go through this module's own namespace
@@ -51,6 +52,8 @@ interface ArticleInputFields {
   /** seen-aeo-ai-search-task.md, phase 3: optional; empty means "not there". */
   answer?: unknown;
   updatedDate?: unknown;
+  /** seen-english-urls-task.md: the article's old addresses. Never from the screen: carried from the file as it is. */
+  oldSlugs?: string[];
 }
 
 /** An optional head field as it is written: left out when empty, so the file stays as it was. */
@@ -66,7 +69,17 @@ function toFrontmatterData(fields: ArticleInputFields): Record<string, unknown> 
     related: fields.related,
     ...optional('answer', fields.answer),
     ...optional('updated_date', fields.updatedDate),
+    ...(fields.oldSlugs?.length ? { old_slugs: fields.oldSlugs } : {}),
   };
+}
+
+/** The old addresses written in an article's file; none when its head cannot be read. */
+function oldSlugsOf(filename: string, markdown: string): string[] {
+  try {
+    return parseArticleFrontmatter(filename, markdown).frontmatter.oldSlugs ?? [];
+  } catch {
+    return [];
+  }
 }
 
 /** Builds the full Markdown file content (frontmatter block + body) for a GitHub write. */
@@ -226,7 +239,13 @@ export async function createArticle(req: any, res: any): Promise<void> {
     return;
   }
 
-  const slug = slugify(title);
+  // seen-english-urls-task.md, decision 4: a new article's address is English, and it is the one the writer
+  // saw and settled on in the screen (suggested there from the title). None is made up here behind their back.
+  const slug = typeof req.body.slug === 'string' ? req.body.slug.trim() : '';
+  if (!isEnglishSlug(slug)) {
+    res.status(400).json({ error: 'الرابط لازم يكون بالإنجليزي: حروف صغيرة وأرقام وشرطة بس، مثل how-to-measure-a-thobe' });
+    return;
+  }
   const filename = `${slug}.md`;
 
   try {
@@ -293,6 +312,8 @@ export async function updateArticle(req: any, res: any): Promise<void> {
   try {
     const current = await blogGitHub.getBlogFile(filename);
     sha = current.sha;
+    // The addresses the article had before stay in its file: its 301s are built from them (scripts/site/redirects.ts).
+    fields.oldSlugs = oldSlugsOf(filename, current.content);
   } catch (err) {
     if (err instanceof blogGitHub.BlogGitHubError && err.status === 404) {
       res.status(404).json({ error: 'not found' });

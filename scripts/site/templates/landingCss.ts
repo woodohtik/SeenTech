@@ -185,6 +185,9 @@ export const LANDING_CSS = `.seen-landing{
 .seen-landing .biz p{margin:0}.seen-landing .biz-name{font-weight:800;color:#fff}
 .seen-landing .biz ul{list-style:none;margin:6px 0 0;padding:0}
 .seen-landing .biz a{color:#fff}.seen-landing .biz ul a{display:inline-flex;align-items:center;min-height:44px}
+.seen-landing .biz-social{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.seen-landing .biz-social a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;border-radius:12px;color:#fff;text-decoration:none;font-weight:800}
+.seen-landing .biz-social a:hover,.seen-landing .biz-social a:focus-visible{background:rgba(255,255,255,.12)}
 .seen-landing .biz-links{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;margin-top:8px}
 .seen-landing .biz-links a,.seen-landing .biz-links button{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#fff;text-decoration:underline;background:none;border:0;font:inherit;cursor:pointer}
 .seen-landing .midcta-title{font-family:'Tajawal','IBM Plex Sans Arabic',sans-serif;font-weight:800;line-height:1.2;font-size:var(--fs-h2);margin-bottom:20px;color:var(--ink)}

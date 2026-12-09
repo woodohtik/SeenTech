@@ -104,17 +104,18 @@ describe('createArticle', () => {
     expect(createSpy).not.toHaveBeenCalled();
   });
 
-  test('createArticle derives the slug from the title and commits via createBlogFile', async () => {
+  test('createArticle takes the English address the writer sent and commits via createBlogFile', async () => {
     vi.spyOn(blogGitHub, 'listBlogFiles').mockResolvedValue([]);
     const createSpy = vi.spyOn(blogGitHub, 'createBlogFile').mockResolvedValue(undefined);
     const hookSpy = vi.spyOn(blogDeployHook, 'triggerBlogRebuild').mockResolvedValue(undefined);
     const res = mockRes();
     await createArticle(
-      { body: { title: 'عنوان جديد', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص المقالة' } } as any,
+      { body: { title: 'عنوان جديد', slug: 'new-article-title', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص المقالة' } } as any,
       res
     );
     expect(res.statusCode).toBe(200);
-    expect(createSpy).toHaveBeenCalledWith(expect.stringContaining('.md'), expect.any(String), expect.any(String));
+    expect(createSpy).toHaveBeenCalledWith('new-article-title.md', expect.any(String), expect.any(String));
+    expect(res.body).toEqual({ slug: 'new-article-title' });
     // seen-vercel-usage-round2-task.md, phase 3: a save waits for the sweep (one build for many).
     expect(createSpy.mock.calls[0][2]).toMatch(/^feat\(blog\): add .+ \[blog-pending\]$/);
     // seen-vercel-build-usage-task.md: the commit itself starts the one Vercel
@@ -122,15 +123,33 @@ describe('createArticle', () => {
     expect(hookSpy).not.toHaveBeenCalled();
   });
 
-  test('createArticle returns 409 with the existing title when the derived slug is already taken', async () => {
-    // The collision check now compares against the article's FILENAME
-    // (slug), not its current title (I4) -- so this mock's `slug` must be
-    // consistent with slugify(title), i.e. what createArticle would actually
-    // derive from this same title, instead of an arbitrary Latin string.
-    vi.spyOn(blogGitHub, 'listBlogFiles').mockResolvedValue([{ name: 'العنوان-الموجود.md', sha: 's1' }]);
+  // seen-english-urls-task.md, decision 4: the address is English, and never made from the title's Arabic letters.
+  test.each([
+    ['none sent', undefined],
+    ['an Arabic one', 'عنوان-جديد'],
+    ['spaces and capitals', 'New Article'],
+    ['a dash at its end', 'new-article-'],
+    ['a page of the blog itself', 'category'],
+    ['a path', '../secrets'],
+  ])('createArticle refuses an address that is not English (%s) with 400, in Arabic, before GitHub', async (_name, slug) => {
+    const listSpy = vi.spyOn(blogAdmin, 'fetchAllArticles');
+    const createSpy = vi.spyOn(blogGitHub, 'createBlogFile');
+    const res = mockRes();
+    await createArticle(
+      { body: { title: 'عنوان جديد', slug, metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' } } as any,
+      res
+    );
+    expect(res.statusCode).toBe(400);
+    expect(res.body.error).toContain('بالإنجليزي');
+    expect(listSpy).not.toHaveBeenCalled();
+    expect(createSpy).not.toHaveBeenCalled();
+  });
+
+  test('createArticle returns 409 with the existing title when the address is already taken', async () => {
+    vi.spyOn(blogGitHub, 'listBlogFiles').mockResolvedValue([{ name: 'existing-title.md', sha: 's1' }]);
     vi.spyOn(blogAdmin, 'fetchAllArticles').mockResolvedValue([
       {
-        slug: 'العنوان-الموجود',
+        slug: 'existing-title',
         frontmatter: { title: 'العنوان الموجود', metaDescription: 'و', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [] },
         rawBody: '',
         readTimeMinutes: 2,
@@ -139,7 +158,7 @@ describe('createArticle', () => {
     ]);
     const res = mockRes();
     await createArticle(
-      { body: { title: 'العنوان الموجود', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' } } as any,
+      { body: { title: 'العنوان الموجود', slug: 'existing-title', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' } } as any,
       res
     );
     expect(res.statusCode).toBe(409);
@@ -166,7 +185,7 @@ describe('createArticle', () => {
     ]);
     const res = mockRes();
     await createArticle(
-      { body: { title: 'my slug', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' } } as any,
+      { body: { title: 'my slug', slug: 'my-slug', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' } } as any,
       res
     );
     expect(res.statusCode).toBe(409);
@@ -182,7 +201,7 @@ describe('createArticle', () => {
     vi.spyOn(blogGitHub, 'createBlogFile').mockRejectedValue(new BlogGitHubError('Invalid request.\n\n"sha" wasn\'t supplied.', 422));
     const res = mockRes();
     await createArticle(
-      { body: { title: 'عنوان جديد', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' } } as any,
+      { body: { title: 'عنوان جديد', slug: 'new-article-title', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' } } as any,
       res
     );
     expect(res.statusCode).toBe(502);
@@ -196,7 +215,7 @@ describe('createArticle', () => {
     vi.spyOn(blogGitHub, 'listBlogFiles').mockRejectedValue(new BlogGitHubError('GitHub request failed (503)', 503));
     const res = mockRes();
     await createArticle(
-      { body: { title: 'عنوان جديد', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' } } as any,
+      { body: { title: 'عنوان جديد', slug: 'new-article-title', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' } } as any,
       res
     );
     expect(res.statusCode).toBe(502);
@@ -211,7 +230,7 @@ describe('createArticle', () => {
     vi.spyOn(blogGitHub, 'createBlogFile').mockRejectedValue(new Error('network down'));
     const res = mockRes();
     await createArticle(
-      { body: { title: 'عنوان جديد', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' } } as any,
+      { body: { title: 'عنوان جديد', slug: 'new-article-title', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' } } as any,
       res
     );
     expect(res.statusCode).toBe(502);
@@ -226,7 +245,7 @@ describe('createArticle', () => {
     const createSpy = vi.spyOn(blogGitHub, 'createBlogFile');
     const res = mockRes();
     await createArticle(
-      { body: { title: 'عنوان جديد', metaDescription: 'وصف', cluster: 'not-a-real-cluster', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' } } as any,
+      { body: { title: 'عنوان جديد', slug: 'new-article-title', metaDescription: 'وصف', cluster: 'not-a-real-cluster', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' } } as any,
       res
     );
     expect(res.statusCode).toBe(400);
@@ -239,7 +258,7 @@ describe('createArticle', () => {
     const createSpy = vi.spyOn(blogGitHub, 'createBlogFile');
     const res = mockRes();
     await createArticle(
-      { body: { title: '!!! ??? ...', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' } } as any,
+      { body: { title: '!!! ??? ...', slug: 'some-title', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص' } } as any,
       res
     );
     expect(res.statusCode).toBe(400);
@@ -327,6 +346,20 @@ describe('getArticle / updateArticle / deleteArticle', () => {
     expect(res.statusCode).toBe(400);
     expect(res.body.error).toMatch(/40 to 60 words, got 2/);
     expect(getSpy).not.toHaveBeenCalled();
+  });
+
+  // seen-english-urls-task.md: an article's old Arabic addresses are in its file, and its 301s are built from them.
+  test('updateArticle keeps the old addresses written in the file, and the screen cannot change them', async () => {
+    const stored = ['---', "title: 'عنوان'", 'meta_description: وصف', 'cluster: orders', "publish_date: '2026-11-04T10:00:00Z'", 'related: []', 'old_slugs:', '  - عنوان-قديم', '  - عنوان-أقدم', '---', 'نص'].join('\n');
+    vi.spyOn(blogGitHub, 'getBlogFile').mockResolvedValue({ path: 'content/blog/x.md', sha: 's', content: stored });
+    const updateSpy = vi.spyOn(blogGitHub, 'updateBlogFile').mockResolvedValue(undefined);
+    const body = { title: 'عنوان معدّل', metaDescription: 'وصف', cluster: 'orders', publishDate: '2026-11-04T10:00:00Z', related: [], body: 'نص جديد' };
+    await updateArticle({ params: { slug: 'x' }, body: { ...body, oldSlugs: ['غيره'], old_slugs: [] } } as any, mockRes());
+    expect(parseArticleFrontmatter('x.md', updateSpy.mock.calls[0][1] as string).frontmatter.oldSlugs).toEqual(['عنوان-قديم', 'عنوان-أقدم']);
+    // An article that never had another address gets no empty field.
+    vi.spyOn(blogGitHub, 'getBlogFile').mockResolvedValue({ path: 'content/blog/x.md', sha: 's', content: '' });
+    await updateArticle({ params: { slug: 'x' }, body } as any, mockRes());
+    expect(updateSpy.mock.calls[1][1]).not.toContain('old_slugs');
   });
 
   test('updateArticle fetches the current sha first, then updates with it', async () => {

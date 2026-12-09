@@ -12,6 +12,13 @@
  * of a box on each side) and the boxes are placed again; after the last step
  * the measurements are shown fewer at a time (question 2), so a crowded
  * thobe is never spread over the whole stage with lines across it.
+ *
+ * A card's width (seen-pref-shape-cards-task.md, phase 2): the thobe and the
+ * zone are counted with the narrowest card (118), so a wider card never draws
+ * the thobe smaller nor shows the measurements fewer at a time; then the card
+ * is as wide as the stage has beside that zone, 150 at the most, a step (8px)
+ * at a time. The cards' inner edges -- where the arrows end -- are on the
+ * zone, so the measurements' boxes are the same whatever the card's width.
  * Pure, so all of that is counted here and tested.
  */
 import { CARD, FIT, pagesOf, pageSizes, placeChips, prefCard, stackCards, type ChipPlace, type Line, type PrefCard, type PrefPoint, type Pt, type Rect } from './compactFit';
@@ -27,7 +34,15 @@ export const AROUND = {
   widen: [0.6, 1.1, 1.8],
   /** A step aside against a step up or down: the nearest place in every direction. */
   aside: 0.8,
+  /** A card's width, a step at a time from CARD.w down to CARD.min. */
+  narrow: 8,
 } as const;
+
+/** The widest card the stage has on each side of a zone `zone` wide: CARD.w, or narrower by steps, CARD.min at the least. */
+export function cardBeside(width: number, zone: number): number {
+  for (let card = CARD.w; card > CARD.min; card -= AROUND.narrow) if (width - 2 * (card + AROUND.gap) >= zone) return card;
+  return CARD.min;
+}
 
 export interface AroundPlan {
   /** The measurements on the drawing at a time, and each page's boxes. */
@@ -38,6 +53,8 @@ export interface AroundPlan {
   scale: number;
   /** The measurements' zone: its two edges. */
   zone: { left: number; right: number };
+  /** A card's width. */
+  card: number;
   cards: PrefCard[];
   /** The chosen preferences with no card, and where the button that opens them all goes. */
   hidden: number;
@@ -55,7 +72,7 @@ export function aroundPlan(
   items: readonly { key: string; at: Pt | null }[],
   chosen: readonly PrefPoint[],
 ): AroundPlan | null {
-  const room = width - 2 * (CARD.w + AROUND.gap);
+  const room = width - 2 * (CARD.min + AROUND.gap);
   if (room < FIT.chipW + 2 || height < FIT.chipH + 3) return null;
   const scale = Math.min(height / view.h, room / view.w);
   const art = { x: (width - view.w * scale) / 2, y: (height - view.h * scale) / 2, w: view.w * scale, h: view.h * scale };
@@ -72,13 +89,14 @@ export function aroundPlan(
       last = zone;
       const left = (width - zone) / 2;
       const right = left + zone;
-      const cards = stacked.cards.map((c) => prefCard(c.key, c.side, c.side === 'R' ? right + AROUND.gap : left - AROUND.gap - CARD.w, c.y, CARD.w, at.get(c.key)!));
+      const card = cardBeside(width, zone);
+      const cards = stacked.cards.map((c) => prefCard(c.key, c.side, c.side === 'R' ? right + AROUND.gap : left - AROUND.gap - card, c.y, card, at.get(c.key)!));
       const dots: Rect[] = cards.map((c) => ({ x: c.at.x - AROUND.dot / 2, y: c.at.y - AROUND.dot / 2, w: AROUND.dot, h: AROUND.dot }));
       const lines: Line[] = cards.flatMap((c) => [[c.at, c.bend], [c.bend, c.tip]] as Line[]);
       const pages = pagesOf(points, size).map((page) => placeChips(page, width, height, dots, { left, right, lines, clear: AROUND.clear, aside: AROUND.aside }));
       if (!pages.every((p) => p)) continue;
-      const more = stacked.more ? { x: stacked.more === 'R' ? right + AROUND.gap : left - AROUND.gap - CARD.w, y: height - CARD.h } : null;
-      return { size, pages: pages as ChipPlace[][], art, scale, zone: { left, right }, cards, hidden: stacked.hidden, more };
+      const more = stacked.more ? { x: stacked.more === 'R' ? right + AROUND.gap : left - AROUND.gap - card, y: height - CARD.h } : null;
+      return { size, pages: pages as ChipPlace[][], art, scale, zone: { left, right }, card, cards, hidden: stacked.hidden, more };
     }
   }
   return null;

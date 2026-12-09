@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARD, FIT, drawingPlans, gridPlans, pageSizes, pagesOf, placeChips, prefsPlan, type Rect } from './compactFit';
+import { CARD, FIT, drawingPlans, gridPlans, pageSizes, pagesOf, placeChips, prefShape, prefsPlan, type Rect } from './compactFit';
 import { THOBE_GEOMETRY } from '../figureGeometry';
 import { STYLE_ANCHORS } from '../figureStyleZones';
 
@@ -180,6 +180,24 @@ describe('prefsPlan (the chosen preferences beside the piece\'s thobe)', () => {
         if (plan.more) for (const c of plan.cards.filter((x) => x.side === plan.more)) expect(c.y + CARD.h).toBeLessThanOrEqual(h - CARD.h - CARD.gap + 0.01);
       }
     }
+  });
+
+  // seen-pref-shape-cards-task.md, phase 2: a third of the stage, 150 at the most (it was three tenths and 118).
+  it('a card is a third of the stage wide, 150 at the most', () => {
+    expect(prefsPlan(600, 620, all).card).toBe(150);
+    expect(prefsPlan(450, 620, all).card).toBe(148);
+    expect(prefsPlan(340, 440, all).card).toBe(112);
+    expect(prefsPlan(280, 440, all).card).toBe(92);
+  });
+
+  it('the drawing in a card: 32 in a box of 38 from 140px, 26 in 32 under it, none under 100', () => {
+    expect(prefShape(150)).toEqual({ art: 32, box: 38 });
+    expect(prefShape(140)).toEqual({ art: 32, box: 38 });
+    expect(prefShape(139)).toEqual({ art: 26, box: 32 });
+    expect(prefShape(100)).toEqual({ art: 26, box: 32 });
+    expect(prefShape(99)).toBeNull();
+    // The box is inside the card's 44px, its border and a pixel each side counted.
+    expect(prefShape(150)!.box).toBeLessThanOrEqual(CARD.h - 4);
   });
 
   it('each card is on its side, in the order of its place on the thobe', () => {
