@@ -24,6 +24,7 @@ import { renderWaitlistPage } from '../../scripts/site/templates/waitlistPage.ts
 import * as blogGitHub from './blogGitHub.ts';
 import { BLOG_PENDING_TAG } from './blogSweep';
 import { blogWritesAllowed, refuseBlogWrite } from './blogWrites.ts';
+import { respondWithBlogGitHubFailure } from './blogGitHubFailure.ts';
 import { applyHomeFields, homeFieldsOf, homeProblemInArabic, type HomeFields } from './sitePagesHomeFields.ts';
 
 /** What the screen may change. */
@@ -117,7 +118,8 @@ export function problemInArabic(problem: string): string {
   return problem;
 }
 
-const githubFailure = (res: any, err: unknown) => res.status(502).json({ error: err instanceof Error ? err.message : 'unknown error' });
+// seen-blog-github-token-task.md: a fixed code and an Arabic message, never GitHub's English text.
+const githubFailure = (res: any, err: unknown) => respondWithBlogGitHubFailure(res, err, 'site-pages');
 
 /** Reads the page from the branch; answers 400/404/502 itself and returns null when it cannot. */
 async function readPage(req: any, res: any): Promise<{ key: SitePageKey; page: SitePageContent; sha: string } | null> {

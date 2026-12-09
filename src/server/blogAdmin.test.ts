@@ -93,6 +93,24 @@ describe('listArticles', () => {
     expect(byStatus.future).toBe('scheduled');
     expect(byStatus.past).toBe('published');
   });
+  // seen-blog-github-token-task.md, phase 1 item 2: the list caught nothing, so a refused key was
+  // a generic 500 («Seen is down») and the screen said «لا توجد مقالات بعد».
+  test('a refused key is a 502 BLOG-GH-AUTH with the Arabic message, never a 500', async () => {
+    vi.spyOn(blogGitHub, 'listBlogFiles').mockRejectedValue(new BlogGitHubError('Bad credentials', 401, 'auth'));
+    const res = mockRes();
+    await expect(listArticles({} as any, res)).resolves.toBeUndefined();
+    expect(res.statusCode).toBe(502);
+    expect(res.body.code).toBe('BLOG-GH-AUTH');
+    expect(res.body.error).toContain('BLOG_GITHUB_TOKEN');
+    expect(res.body.error).not.toContain('Bad credentials');
+  });
+
+  test('the rate limit is BLOG-GH-RATE', async () => {
+    vi.spyOn(blogGitHub, 'listBlogFiles').mockRejectedValue(new BlogGitHubError('API rate limit exceeded', 403, 'rate_limit'));
+    const res = mockRes();
+    await listArticles({} as any, res);
+    expect(res.body.code).toBe('BLOG-GH-RATE');
+  });
 });
 
 describe('createArticle', () => {
@@ -196,7 +214,8 @@ describe('createArticle', () => {
   // own pre-check and the actual PUT, so GitHub rejects the create outright) is a
   // different shape than our own pre-check 409 above, and must not surface as an
   // opaque 500.
-  test("createArticle returns 502 with GitHub's own message when createBlogFile itself rejects with a 422", async () => {
+  // seen-blog-github-token-task.md: the reply carries a fixed code and an Arabic message, never GitHub's English text.
+  test('createArticle returns 502 BLOG-GH-CONFLICT (not the text GitHub sent) when createBlogFile itself rejects with a 422', async () => {
     vi.spyOn(blogGitHub, 'listBlogFiles').mockResolvedValue([]);
     vi.spyOn(blogGitHub, 'createBlogFile').mockRejectedValue(new BlogGitHubError('Invalid request.\n\n"sha" wasn\'t supplied.', 422));
     const res = mockRes();
@@ -205,7 +224,8 @@ describe('createArticle', () => {
       res
     );
     expect(res.statusCode).toBe(502);
-    expect(res.body.error).toContain('sha');
+    expect(res.body.code).toBe('BLOG-GH-CONFLICT');
+    expect(res.body.error).not.toContain('sha');
   });
 
   // Regression: the slug-collision check's own GitHub read must not be able
@@ -225,7 +245,7 @@ describe('createArticle', () => {
   // Regression: a raw network/DNS failure from blogGitHub.ts's unguarded
   // fetch() calls throws a plain Error, not a BlogGitHubError. That must
   // still be mapped to 502, not rethrown/escape as an unhandled rejection.
-  test('createArticle returns 502 when createBlogFile rejects with a plain (non-BlogGitHubError) Error', async () => {
+  test('createArticle returns 502 BLOG-GH-DOWN when createBlogFile rejects with a plain (non-BlogGitHubError) Error', async () => {
     vi.spyOn(blogGitHub, 'listBlogFiles').mockResolvedValue([]);
     vi.spyOn(blogGitHub, 'createBlogFile').mockRejectedValue(new Error('network down'));
     const res = mockRes();
@@ -234,7 +254,8 @@ describe('createArticle', () => {
       res
     );
     expect(res.statusCode).toBe(502);
-    expect(res.body.error).toContain('network down');
+    expect(res.body.code).toBe('BLOG-GH-DOWN');
+    expect(res.body.error).not.toContain('network down');
   });
 
   // I5: validateFrontmatter alone doesn't check `cluster` against the 8
@@ -388,7 +409,8 @@ describe('getArticle / updateArticle / deleteArticle', () => {
       res
     );
     expect(res.statusCode).toBe(502);
-    expect(res.body.error).toContain('network down');
+    expect(res.body.code).toBe('BLOG-GH-DOWN');
+    expect(res.body.error).not.toContain('network down');
   });
 
   test('deleteArticle fetches the current sha first, then deletes with it', async () => {

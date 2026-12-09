@@ -6,6 +6,10 @@
  * changed; no page is added or removed. A save the checks refuse says why,
  * and the preview shows the page as the site would build it. The home page
  * also has the text of its own sections (HomePageFields.tsx).
+ *
+ * seen-blog-github-token-task.md: when GitHub refuses, the reason and the fix
+ * (BlogGitHubNotice.tsx); with a refused key, «حفظ التعديلات» and «انشر
+ * الآن» are off. The last successful publish is under «انشر الآن».
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle, FileText, Pencil, XCircle } from 'lucide-react';
@@ -13,6 +17,8 @@ import { extractErrorMessage, FIELD_CLASS, getAuthHeader } from '../AdminBlogEdi
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import HomePageFields, { HomeSectionPoints, type HomeFieldsValue } from './HomePageFields';
+import { BlogGitHubProblem, LastPublishLine } from './BlogGitHubNotice';
+import { isBlogGitHubCode, type BlogGitHubCode } from '../../shared/blogGitHubCodes';
 
 interface PageRow { key: string; path: string; name: string; kind: 'home' | 'landing' | 'waitlist' }
 interface PageFields {
@@ -29,7 +35,7 @@ const RELATED_SLOTS = 3;
 const LABEL = 'block text-sm font-bold text-content-muted mb-1.5';
 const articleLabel = (slug: string) => slug.replace(/-/g, ' ');
 
-export default function SitePagesEditor(): React.JSX.Element {
+export default function SitePagesEditor({ githubCode = null, lastPublishAt = null }: { githubCode?: BlogGitHubCode | null; lastPublishAt?: string | null } = {}): React.JSX.Element {
   const [pages, setPages] = useState<PageRow[]>([]);
   const [writesAllowed, setWritesAllowed] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
@@ -38,6 +44,10 @@ export default function SitePagesEditor(): React.JSX.Element {
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
   const [busy, setBusy] = useState<'open' | 'save' | 'preview' | 'publish' | null>(null);
   const [notice, setNotice] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  // GitHub refused to open a page: its code. A refused key read by the screen counts too.
+  const [pageProblem, setPageProblem] = useState<BlogGitHubCode | null>(null);
+  const problem = pageProblem ?? (githubCode === 'BLOG-GH-AUTH' ? githubCode : null);
+  const blocked = problem === 'BLOG-GH-AUTH';
 
   const call = useCallback(async (url: string, init: RequestInit = {}) => {
     const headers = { ...(await getAuthHeader()), ...(init.body ? { 'Content-Type': 'application/json' } : {}) };
@@ -68,7 +78,13 @@ export default function SitePagesEditor(): React.JSX.Element {
     setNotice(null);
     try {
       const res = await call(`/api/admin/site-pages/${key}`);
-      if (!res.ok) { setNotice({ message: await extractErrorMessage(res, 'تعذر فتح الصفحة'), type: 'error' }); return; }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (isBlogGitHubCode(data?.code)) setPageProblem(data.code);
+        else setNotice({ message: typeof data?.error === 'string' && data.error ? data.error : 'تعذر فتح الصفحة', type: 'error' });
+        return;
+      }
+      setPageProblem(null);
       setOpen(await res.json());
       setProblems([]);
       setPreviewHtml(null);
@@ -258,7 +274,7 @@ export default function SitePagesEditor(): React.JSX.Element {
 
           <div className="flex flex-wrap items-center gap-3 border-t border-border pt-6">
             <Button type="button" variant="secondary" loading={busy === 'preview'} disabled={busy !== null} onClick={() => void preview()}>معاينة</Button>
-            <Button type="button" variant="primary" loading={busy === 'save'} disabled={busy !== null || !writesAllowed} onClick={() => void save()}>حفظ التعديلات</Button>
+            <Button type="button" variant="primary" loading={busy === 'save'} disabled={busy !== null || !writesAllowed || blocked} onClick={() => void save()}>حفظ التعديلات</Button>
             <Button type="button" variant="ghost" disabled={busy !== null} onClick={() => { setOpen(null); setNotice(null); }}>إلغاء</Button>
           </div>
 
@@ -287,11 +303,15 @@ export default function SitePagesEditor(): React.JSX.Element {
           <p className="text-content-muted font-bold text-sm mt-1">الرئيسية وصفحات الهبوط الست — تعديل النصوص فقط</p>
         </div>
         {/* A saved page goes up with the blog's sweep (15 minutes); this builds now. */}
-        <Button type="button" variant="secondary" disabled={busy !== null || !writesAllowed} onClick={() => void publishNow()}>
-          {busy === 'publish' ? 'جارٍ النشر…' : 'انشر الآن'}
-        </Button>
+        <div className="flex flex-col gap-1">
+          <Button type="button" variant="secondary" disabled={busy !== null || !writesAllowed || blocked} onClick={() => void publishNow()}>
+            {busy === 'publish' ? 'جارٍ النشر…' : 'انشر الآن'}
+          </Button>
+          <LastPublishLine at={lastPublishAt} />
+        </div>
       </header>
       {stagingNote}
+      {problem && <div className="rounded-3xl border border-border bg-surface"><BlogGitHubProblem code={problem} /></div>}
       <div className="bg-surface rounded-3xl border border-border shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="p-12 text-center text-sm text-content-muted font-bold">...جارٍ التحميل</div>

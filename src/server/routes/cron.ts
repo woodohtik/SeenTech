@@ -1,6 +1,8 @@
 import type express from 'express';
 import crypto from "crypto";
-import { logger } from "../logger.ts";
+import { captureServerException, logger } from "../logger.ts";
+import { BlogSweepError, noteSweepFailure, noteSweepSuccess, saasSettingsStore, sweepFailureReply } from "../blogHealth.ts";
+import { blogGitHubCode } from "../blogGitHubFailure.ts";
 import { fetchAllArticles } from "../blogAdmin.ts";
 import { asyncHandler, internalError } from '../http';
 import { ZatcaSendResult, zatcaSendInvoice, zatcaSendCreditNote } from '../zatcaSend';
@@ -31,12 +33,26 @@ async function sweepBlog(force: boolean) {
     .maybeSingle();
   const lastSweepAt = typeof lastSweepSetting?.value === 'string' ? new Date(lastSweepSetting.value) : new Date(0);
   const now = new Date();
-  const result = await runBlogSweep({
-    headMessage: getBranchHeadMessage,
-    articles: fetchAllArticles,
-    lastSweepAt, now, force,
-    rebuild: touchRebuildMarker,
-  });
+  // seen-blog-github-token-task.md, phase 3: all three steps read or write GitHub. A failure was a
+  // generic 500 that nobody saw; now it goes to Sentry with its code once a day, and is kept for
+  // the platform admin's bell (blogHealth.ts).
+  const store = await saasSettingsStore();
+  let result: Awaited<ReturnType<typeof runBlogSweep>>;
+  try {
+    result = await runBlogSweep({
+      headMessage: getBranchHeadMessage,
+      articles: fetchAllArticles,
+      lastSweepAt, now, force,
+      rebuild: touchRebuildMarker,
+    });
+  } catch (err) {
+    const failure = await noteSweepFailure(err, now, store, (e, context) => {
+      logger.error({ code: context.code }, '[blog] the sweep failed');
+      void captureServerException(e, context);
+    }).catch(() => null);
+    throw new BlogSweepError(failure?.code ?? blogGitHubCode(err), err);
+  }
+  await noteSweepSuccess(store).catch((err) => logger.warn({ err }, '[blog] could not clear the kept sweep failure'));
   if (result.rebuilt) {
     await supabaseAdmin
       .from('saas_settings')
@@ -216,7 +232,14 @@ export function registerCronRoutes(app: express.Express) {
     // post (a save commits with [blog-pending], which the Ignored Build Step
     // skips) and for a scheduled post that came due -- as one marker commit
     // without the tag, so it builds with or without a Deploy Hook.
-    const result = await sweepBlog(false);
+    let result: Awaited<ReturnType<typeof sweepBlog>>;
+    try {
+      result = await sweepBlog(false);
+    } catch (err) {
+      // A 502 with the code: the workflow that calls this goes red, as before, and says why.
+      const reply = sweepFailureReply(err);
+      return res.status(reply.status).json({ ok: false, ...reply.body });
+    }
     res.status(200).json({ ok: true, rebuilt: result.rebuilt, reason: result.reason });
   }));
 }

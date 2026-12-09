@@ -4,7 +4,7 @@
  * (`/api/admin/blog/articles[/:slug]`, `/api/admin/blog/preview`) with plain
  * `fetch` -- no dedicated data-fetching library, per the plan.
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CheckCircle, XCircle, Pencil } from 'lucide-react';
 import { CATEGORIES } from '../../scripts/blog/categories';
@@ -12,7 +12,9 @@ import { supabase } from '../lib/supabase/client';
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';
 import { BlogArticleHeadFields, BlogUpdatedDateField } from './admin/BlogArticleHeadFields';
-import BlogArticleList, { type ArticleListItem } from './admin/BlogArticleList';
+import BlogArticleList from './admin/BlogArticleList';
+import { useArticleList } from './admin/useArticleList';
+import type { BlogGitHubCode } from '../shared/blogGitHubCodes';
 
 interface ArticleFormState {
   title: string; slug: string;
@@ -87,9 +89,10 @@ export async function getAuthHeader(): Promise<Record<string, string>> {
   return { Authorization: `Bearer ${session?.access_token || ''}` };
 }
 
-export default function AdminBlogEditor(): React.JSX.Element {
-  const [articles, setArticles] = useState<ArticleListItem[]>([]);
-  const [isLoadingList, setIsLoadingList] = useState(true);
+/** seen-blog-github-token-task.md: what the blog screen read of its link with GitHub (BlogAdminScreen.tsx). */
+interface AdminBlogEditorProps { githubCode?: BlogGitHubCode | null; lastPublishAt?: string | null }
+
+export default function AdminBlogEditor({ githubCode = null, lastPublishAt = null }: AdminBlogEditorProps = {}): React.JSX.Element {
   const [mode, setMode] = useState<'list' | 'form'>('list');
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const [form, setForm] = useState<ArticleFormState>(EMPTY_FORM);
@@ -104,6 +107,7 @@ export default function AdminBlogEditor(): React.JSX.Element {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
   }, []);
+  const { articles, isLoadingList, listProblem, loadArticles } = useArticleList(showToast);
 
   // «انشر الآن» (seen-vercel-usage-round2-task.md, phase 3): one build for every saved post.
   const [isPublishing, setIsPublishing] = useState(false);
@@ -123,28 +127,6 @@ export default function AdminBlogEditor(): React.JSX.Element {
       setIsPublishing(false);
     }
   }, [showToast]);
-
-  const loadArticles = useCallback(async () => {
-    setIsLoadingList(true);
-    try {
-      const authHeader = await getAuthHeader();
-      const res = await fetch('/api/admin/blog/articles', { headers: authHeader });
-      if (!res.ok) {
-        showToast(await extractErrorMessage(res, 'تعذر تحميل قائمة المقالات'));
-        return;
-      }
-      const data = await res.json();
-      setArticles(data.articles ?? []);
-    } catch {
-      showToast('تعذر تحميل قائمة المقالات');
-    } finally {
-      setIsLoadingList(false);
-    }
-  }, [showToast]);
-
-  useEffect(() => {
-    loadArticles();
-  }, [loadArticles]);
 
   const openCreateForm = () => {
     setEditingSlug(null);
@@ -398,6 +380,8 @@ export default function AdminBlogEditor(): React.JSX.Element {
     <BlogArticleList
       articles={articles} isLoadingList={isLoadingList} confirmingDeleteSlug={confirmingDeleteSlug} setConfirmingDeleteSlug={setConfirmingDeleteSlug}
       isPublishing={isPublishing} publishNow={publishNow} openCreateForm={openCreateForm} openEditForm={openEditForm} handleDelete={handleDelete} toastBanner={toastBanner}
+      // The list's own refusal first; a refused key read by the screen turns the buttons off too.
+      problem={listProblem ?? (githubCode === 'BLOG-GH-AUTH' ? githubCode : null)} lastPublishAt={lastPublishAt}
     />
   );
 }

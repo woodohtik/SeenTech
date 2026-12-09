@@ -5,6 +5,7 @@ import { asyncHandler } from '../http';
 import { listSitePages, getSitePage, saveSitePage, previewSitePage } from '../sitePagesAdmin.ts';
 import { sweepBlog } from "./cron.ts";
 import { blogWritesAllowed, refuseBlogWrite } from '../blogWrites.ts';
+import { blogStatus, sweepFailureReply } from '../blogHealth.ts';
 
 export function registerAdminRoutes(app: express.Express) {
   // Example Protected Route: Only accessible by Super Admin
@@ -32,7 +33,17 @@ export function registerBlogPublishNowRoutes(app: express.Express) {
   // «انشر الآن» in the blog admin: the sweep, now (the blog's own permission).
   app.post("/api/admin/blog/publish-now", authenticate, authorize(['super_admin']), asyncHandler(async (_req: any, res) => {
     if (!blogWritesAllowed()) return refuseBlogWrite(res);
-    const result = await sweepBlog(true);
+    let result: Awaited<ReturnType<typeof sweepBlog>>;
+    try {
+      result = await sweepBlog(true);
+    } catch (err) {
+      // seen-blog-github-token-task.md, phase 3 item 2: the same clear message as the screen's.
+      const reply = sweepFailureReply(err);
+      return res.status(reply.status).json(reply.body);
+    }
     res.status(200).json({ ok: true, rebuilt: result.rebuilt });
   }));
+  // seen-blog-github-token-task.md, phases 2 and 3: whether GitHub takes the key and when it ends,
+  // the last successful publish, and a failed sweep -- for the blog screen and the platform admin's bell.
+  app.get("/api/admin/blog/status", authenticate, authorize(['super_admin']), asyncHandler(blogStatus));
 }

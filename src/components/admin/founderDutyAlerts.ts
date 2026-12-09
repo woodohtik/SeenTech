@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase/client';
+import { loadBlogAlerts } from './blogGitHubAlerts';
 
 /**
  * The platform admin's alerts that carry a duty with a time on it
@@ -8,11 +9,13 @@ import { supabase } from '../../lib/supabase/client';
  *    (the terms promise activation within three);
  *  - a shop whose 90 days have ended: it is due for deletion within 30 days,
  *    and nothing deletes it but the founder's own confirmation (the list is on
- *    the licenses page, admin/ShopsDueDeletion.tsx).
+ *    the licenses page, admin/ShopsDueDeletion.tsx);
+ *  - the blog's key with GitHub near its end or refused, and a failed
+ *    scheduled publishing (seen-blog-github-token-task.md: blogGitHubAlerts.ts).
  */
 export interface DutyAlert {
   id: string;
-  type: 'subscription_request' | 'proof_overdue' | 'shop_deletion_due';
+  type: 'subscription_request' | 'proof_overdue' | 'shop_deletion_due' | 'blog_github';
   title: string;
   message: string;
   date: string;
@@ -102,9 +105,10 @@ export async function loadFounderDutyAlerts(t: T, now: Date = new Date()): Promi
     .eq('status', 'pending');
   if (error) throw error;
   // The list is the super admin's: the other roles of the team are refused, and see no such alert.
-  const { data: due, error: dueError } = await supabase.rpc('admin_shops_due_deletion');
+  const [{ data: due, error: dueError }, blog] = await Promise.all([supabase.rpc('admin_shops_due_deletion'), loadBlogAlerts(now)]);
   return [
     ...requestAlerts((pending || []) as PendingRequest[], now, t),
     ...(dueError ? [] : deletionAlerts((due || []) as DueShopLite[], t)),
+    ...blog,
   ];
 }

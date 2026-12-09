@@ -1,10 +1,18 @@
 /**
  * The list of articles in the blog screen (moved from AdminBlogEditor.tsx as it
  * was: seen-blog-github-token-task.md, before its own changes).
+ *
+ * seen-blog-github-token-task.md: when GitHub refuses, the reason and the fix
+ * in place of «لا توجد مقالات بعد», which is said only for a list that did
+ * load empty; with a refused key, «مقالة جديدة» and «انشر الآن» are off, so
+ * nobody writes a whole article that cannot be saved. The last successful
+ * publish is under «انشر الآن».
  */
 import React from 'react';
 import { FileText, Pencil, Trash2, Plus, Clock, BadgeCheck } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { BlogGitHubProblem, LastPublishLine } from './BlogGitHubNotice';
+import type { BlogGitHubCode } from '../../shared/blogGitHubCodes';
 
 export interface ArticleListItem {
   slug: string;
@@ -32,11 +40,16 @@ interface BlogArticleListProps {
   openEditForm: (slug: string) => void;
   handleDelete: (slug: string) => void;
   toastBanner: React.ReactNode;
+  /** GitHub refused: the card in place of the list. */
+  problem?: BlogGitHubCode | null;
+  lastPublishAt?: string | null;
 }
 
 export default function BlogArticleList({
   articles, isLoadingList, confirmingDeleteSlug, setConfirmingDeleteSlug, isPublishing, publishNow, openCreateForm, openEditForm, handleDelete, toastBanner,
+  problem = null, lastPublishAt = null,
 }: BlogArticleListProps): React.JSX.Element {
+  const blocked = problem === 'BLOG-GH-AUTH';
   return (
     <div className="space-y-10">
       {toastBanner}
@@ -55,10 +68,13 @@ export default function BlogArticleList({
         {confirmingDeleteSlug === null && (
           <div className="flex flex-wrap gap-2">
             {/* The saved posts go up together with the sweep (15 minutes); this builds now. */}
-            <Button type="button" variant="secondary" onClick={() => void publishNow()} disabled={isPublishing}>
-              {isPublishing ? 'جارٍ النشر…' : 'انشر الآن'}
-            </Button>
-            <Button type="button" variant="primary" onClick={openCreateForm}>
+            <div className="flex flex-col gap-1">
+              <Button type="button" variant="secondary" onClick={() => void publishNow()} disabled={isPublishing || blocked}>
+                {isPublishing ? 'جارٍ النشر…' : 'انشر الآن'}
+              </Button>
+              <LastPublishLine at={lastPublishAt} />
+            </div>
+            <Button type="button" variant="primary" onClick={openCreateForm} disabled={blocked}>
               <Plus size={18} />
               مقالة جديدة
             </Button>
@@ -69,6 +85,8 @@ export default function BlogArticleList({
       <div className="bg-surface rounded-3xl border border-border shadow-sm overflow-hidden">
         {isLoadingList ? (
           <div className="p-12 text-center text-sm text-content-muted font-bold">...جارٍ التحميل</div>
+        ) : problem ? (
+          <BlogGitHubProblem code={problem} />
         ) : articles.length === 0 ? (
           <div className="p-12 text-center space-y-3">
             <FileText className="mx-auto text-content-muted/80" size={40} />

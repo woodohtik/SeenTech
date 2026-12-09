@@ -34,6 +34,7 @@ import * as blogGitHub from './blogGitHub.ts';
 import * as thisModule from './blogAdmin.ts';
 import { SITE_ORIGIN } from '../../scripts/blog/siteOrigin.ts';
 import { blogWritesAllowed, refuseBlogWrite } from './blogWrites.ts';
+import { respondWithBlogGitHubFailure } from './blogGitHubFailure.ts';
 
 const WORDS_PER_MINUTE = 180;
 const MIN_READ_TIME_MINUTES = 2;
@@ -137,14 +138,15 @@ function validateArticleInput(fields: ArticleInputFields, body: unknown): string
   return null;
 }
 
-// Maps ANY failure from a GitHub read/write (a BlogGitHubError with GitHub's
-// own message, or a plain Error such as a network/DNS failure from the
-// unguarded `fetch()` calls in blogGitHub.ts) to the 502 the brief's
-// response-shape table promises for "GitHub failure". Never rethrows --
-// every call site uses this so no GitHub-adjacent failure can escape a
-// handler as an unhandled rejection.
+// Maps ANY failure from a GitHub read/write (a BlogGitHubError, or a plain
+// Error such as a network/DNS failure from the unguarded `fetch()` calls in
+// blogGitHub.ts) to the 502 the brief's response-shape table promises for
+// "GitHub failure". Never rethrows -- every call site uses this so no
+// GitHub-adjacent failure can escape a handler as an unhandled rejection.
+// seen-blog-github-token-task.md: with a fixed code and an Arabic message,
+// never GitHub's English text (blogGitHubFailure.ts).
 function respondWithGitHubError(res: any, err: unknown): void {
-  res.status(502).json({ error: err instanceof Error ? err.message : 'unknown error' });
+  respondWithBlogGitHubFailure(res, err, 'blog');
 }
 
 /**
@@ -185,7 +187,15 @@ export async function fetchAllArticles(): Promise<LoadedArticle[]> {
 
 /** GET /api/admin/blog/articles */
 export async function listArticles(req: any, res: any): Promise<void> {
-  const articles = await thisModule.fetchAllArticles();
+  // seen-blog-github-token-task.md, phase 1 item 2: caught like every other call. It was not, so a
+  // refused key reached the screen as the generic 500 («Seen is down») and «لا توجد مقالات بعد».
+  let articles: LoadedArticle[];
+  try {
+    articles = await thisModule.fetchAllArticles();
+  } catch (err) {
+    respondWithGitHubError(res, err);
+    return;
+  }
   const now = new Date();
   res.status(200).json({
     articles: articles.map(article => ({

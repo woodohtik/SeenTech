@@ -290,11 +290,14 @@ describe('the routes', () => {
     expect(home.body.html).toContain('class="seen-landing"');
   });
 
-  test('a GitHub failure is a 502 with its message, never a crash', async () => {
-    get.mockRejectedValueOnce(new blogGitHub.BlogGitHubError('Bad credentials', 401));
+  // seen-blog-github-token-task.md: the code and the Arabic message, never GitHub's English text.
+  test('a GitHub failure is a 502 with its code and the Arabic message, never a crash', async () => {
+    get.mockRejectedValueOnce(new blogGitHub.BlogGitHubError('Bad credentials', 401, 'auth'));
     const res = reply();
     await getSitePage({ params: { key: 'home' } }, res);
     expect(res.code).toBe(502);
-    expect(res.body.error).toBe('Bad credentials');
+    expect(res.body.code).toBe('BLOG-GH-AUTH');
+    expect(res.body.error).toContain('BLOG_GITHUB_TOKEN');
+    expect(res.body.error).not.toContain('Bad credentials');
   });
 });
