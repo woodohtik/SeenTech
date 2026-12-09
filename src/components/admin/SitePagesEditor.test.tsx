@@ -38,6 +38,7 @@ beforeEach(() => {
     'POST /api/admin/site-pages/mens/preview': { body: { html: '<h1>معاينة</h1>', problems: [] } },
     'POST /api/admin/blog/publish-now': { body: { ok: true } },
     'GET /api/admin/blog/articles': { body: { articles: [] } },
+    'GET /api/admin/blog/status': { body: { github: { code: null, tokenExpiresAt: null }, lastPublishAt: null, sweepFailure: null, writesAllowed: true } },
   };
   fetchMock = vi.spyOn(global, 'fetch').mockImplementation(async (url: any, init?: any) => {
     const reply = replies[`${init?.method ?? 'GET'} ${url}`];
@@ -228,4 +229,28 @@ test('the blog screen has two tabs: the articles first, the pages on a click', a
   expect(await screen.findByText('صفحات الموقع')).toBeTruthy();
   expect(screen.getByRole('tab', { name: 'الصفحات' }).getAttribute('aria-selected')).toBe('true');
   expect(screen.queryByText('إدارة المقالات')).toBeNull();
+});
+
+// seen-blog-github-token-task.md, phase 1 items 4 and 5: the pages tab with a refused key.
+test('a refused key: the reason and the fix on the pages tab, and save and publish now are off', async () => {
+  render(<SitePagesEditor githubCode="BLOG-GH-AUTH" />);
+  const card = await screen.findByTestId('blog-github-problem');
+  expect(card).toHaveTextContent('BLOG_GITHUB_TOKEN');
+  expect(card).toHaveTextContent('BLOG-GH-AUTH');
+  expect(screen.getByRole('button', { name: 'انشر الآن' })).toBeDisabled();
+});
+
+test('opening a page GitHub refuses shows the Arabic reason, not GitHub\'s text', async () => {
+  replies['GET /api/admin/site-pages/mens'] = { ok: false, status: 502, body: { error: 'ما قدرنا نوصل لـ GitHub. جرّب بعد شوي.', code: 'BLOG-GH-DOWN' } };
+  render(<SitePagesEditor />);
+  fireEvent.click(await screen.findByRole('button', { name: 'تعديل برنامج محل خياطة رجالي' }));
+  expect(await screen.findByTestId('blog-github-problem')).toHaveTextContent('ما قدرنا نوصل لـ GitHub');
+});
+
+test('the blog screen reads the status once: the key\'s end above the tabs, and a refused key reaches the pages tab', async () => {
+  replies['GET /api/admin/blog/status'] = { body: { github: { code: 'BLOG-GH-AUTH', tokenExpiresAt: null }, lastPublishAt: null, sweepFailure: null, writesAllowed: true } };
+  render(<BlogAdminScreen />);
+  fireEvent.click(await screen.findByRole('tab', { name: 'الصفحات' }));
+  expect(await screen.findByTestId('blog-github-problem')).toHaveTextContent('BLOG-GH-AUTH');
+  await waitFor(() => expect(screen.getByRole('button', { name: 'انشر الآن' })).toBeDisabled());
 });

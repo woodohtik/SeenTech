@@ -319,3 +319,46 @@ test('an article that is saved already shows its address and does not let it cha
   fireEvent.change(screen.getByLabelText(/العنوان/), { target: { value: 'عنوان ثاني للثوب' } });
   expect(slug).toHaveValue('how-to-measure-a-thobe');
 });
+
+// seen-blog-github-token-task.md, phase 1 items 4 and 5: when GitHub refuses, the screen says why and
+// how to fix it, never «لا توجد مقالات بعد»; with a refused key nothing can be started that would fail.
+const refusedList = (code: string, error: string) => vi.spyOn(global, 'fetch').mockResolvedValue({ ok: false, status: 502, json: async () => ({ error, code }) } as any);
+
+test('a refused key: the reason and the fix in Arabic, with its code; no "no articles yet"; new article and publish now are off', async () => {
+  refusedList('BLOG-GH-AUTH', 'ربط المدونة مع GitHub متوقف: مفتاح الوصول انتهى أو انسحب. حدّث BLOG_GITHUB_TOKEN في Vercel ثم أعد النشر.');
+  render(<AdminBlogEditor />);
+  const card = await screen.findByTestId('blog-github-problem');
+  expect(card).toHaveTextContent('مفتاح الوصول انتهى أو انسحب');
+  expect(card).toHaveTextContent('BLOG-GH-AUTH');
+  expect(screen.queryByText('لا توجد مقالات بعد')).not.toBeInTheDocument();
+  expect(screen.queryByText('أنشئ أول مقالة')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /مقالة جديدة/ })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'انشر الآن' })).toBeDisabled();
+});
+
+test('a short wait from GitHub: its message, and the buttons stay on', async () => {
+  refusedList('BLOG-GH-RATE', 'GitHub طلب نوقف شوي. جرّب بعد دقايق.');
+  render(<AdminBlogEditor />);
+  expect(await screen.findByTestId('blog-github-problem')).toHaveTextContent('GitHub طلب نوقف شوي');
+  expect(screen.getByRole('button', { name: /مقالة جديدة/ })).toBeEnabled();
+});
+
+test('the key refused as the screen opens (from the status) turns the buttons off too', async () => {
+  vi.spyOn(global, 'fetch').mockResolvedValue({ ok: true, json: async () => ({ articles: [] }) } as any);
+  render(<AdminBlogEditor githubCode="BLOG-GH-AUTH" />);
+  expect(await screen.findByTestId('blog-github-problem')).toHaveTextContent('BLOG_GITHUB_TOKEN');
+  expect(screen.getByRole('button', { name: /مقالة جديدة/ })).toBeDisabled();
+});
+
+test('an empty list that did load says "no articles yet", and no problem card', async () => {
+  vi.spyOn(global, 'fetch').mockResolvedValue({ ok: true, json: async () => ({ articles: [] }) } as any);
+  render(<AdminBlogEditor />);
+  expect(await screen.findByText('لا توجد مقالات بعد')).toBeInTheDocument();
+  expect(screen.queryByTestId('blog-github-problem')).not.toBeInTheDocument();
+});
+
+test('the last successful publish is under «انشر الآن»', async () => {
+  vi.spyOn(global, 'fetch').mockResolvedValue({ ok: true, json: async () => ({ articles: [] }) } as any);
+  render(<AdminBlogEditor lastPublishAt="2026-12-09T04:20:00.000Z" />);
+  expect(await screen.findByText(/آخر نشر ناجح:/)).toBeInTheDocument();
+});
