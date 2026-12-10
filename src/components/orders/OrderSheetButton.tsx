@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { FileDown, Printer, Ruler } from 'lucide-react';
@@ -14,7 +14,9 @@ import { useMeasurementSheetExport } from '../measurements/useMeasurementSheetEx
  * making the same sheet as the order's details (useMeasurementSheetExport).
  * An order with no measurements: dimmed, «ما فيه مقاسات لهذا الطلب», and nothing happens.
  * `variant`: the phone's 40px bordered button or the computer's. The menu
- * sits on the page (a portal), so the next order's card never covers it.
+ * sits on the page (a portal), so the next order's card never covers it. It
+ * closes with a press outside it, Escape, or a scroll (its place is fixed),
+ * with no layer over the page (scripts/modalRatchet.test.ts).
  */
 const MENU_WIDTH = 160;
 const MENU_HEIGHT = 104;
@@ -38,6 +40,23 @@ export default function OrderSheetButton({ order, pieces, unit, variant = 'deskt
   const { busy, run } = useMeasurementSheetExport();
   const [open, setOpen] = useState<React.CSSProperties | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(null);
+    const outside = (e: Event) => {
+      const at = e.target as Node;
+      if (!menuRef.current?.contains(at) && !buttonRef.current?.contains(at)) close();
+    };
+    document.addEventListener('pointerdown', outside, true);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+    };
+  }, [open]);
   const empty = pieces.length === 0;
   const label = t(empty ? 'measurement_sheet.no_measurements' : 'measurement_sheet.button');
 
@@ -68,8 +87,7 @@ export default function OrderSheetButton({ order, pieces, unit, variant = 'deskt
         <Ruler size={variant === 'mobile' ? 16 : 18} />
       </button>
       {open && createPortal(
-        <div onClick={stop} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(null); }}>
-          <div className="fixed inset-0 z-[60]" onClick={() => setOpen(null)} />
+        <div ref={menuRef} onClick={stop} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(null); }}>
           <div role="menu" aria-label={label} style={open} className="z-[61] rounded-xl border border-border bg-surface p-1 shadow-lg">
             <button type="button" role="menuitem" onClick={() => go('print')}
               className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm font-bold text-content hover:bg-brand/10">

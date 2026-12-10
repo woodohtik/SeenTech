@@ -83,4 +83,21 @@ describe('OrderSheetButton', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'measurement_sheet.pdf' }));
     await waitFor(() => expect(toastError).toHaveBeenCalledWith('measurement_sheet.failed'));
   });
+
+  it('closes with a press anywhere outside it, with Escape, or when the page scrolls -- with no layer over the page', () => {
+    render(<div><p data-testid="elsewhere">x</p><OrderSheetButton order={order} pieces={pieces} unit="cm" /></div>);
+    const button = screen.getByRole('button', { name: 'measurement_sheet.button' });
+    fireEvent.click(button);
+    expect(document.querySelector('.fixed.inset-0')).toBeNull();
+    fireEvent.pointerDown(screen.getByRole('menuitem', { name: 'measurement_sheet.pdf' }));
+    expect(screen.getByRole('menu')).toBeTruthy(); // a press inside stays open
+    fireEvent.pointerDown(screen.getByTestId('elsewhere'));
+    expect(screen.queryByRole('menu')).toBeNull();
+    fireEvent.click(button);
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+    expect(screen.queryByRole('menu')).toBeNull();
+    fireEvent.click(button);
+    fireEvent.scroll(window);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
 });

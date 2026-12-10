@@ -6,6 +6,7 @@ import ar from './locales/ar.json';
 // Every Arabic value has an Arabic letter, except names that are not words.
 const ALLOWED = new Set([
   'billing.modal_proof_formats', // PNG, JPG, JPEG, PDF
+  'measurement_sheet.pdf', // PDF, the menu's «طباعة» / «PDF» (seen-order-sheet-untaxed-invoice-task.md, ق6)
   'saas.assistant_settings.provider_openai', // OpenAI
   'saas.assistant_settings.provider_gemini', // Gemini (Google)
 ]);
