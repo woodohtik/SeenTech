@@ -220,7 +220,7 @@ export function usePosCheckout({
       if ((isTaxEnabled || isB2B) && !hasValidTaxSettings(taxSettings)) {
         toastError(
           t('pos.tax_settings_required_title', 'أكمل إعدادات الضريبة أولاً'),
-          t('pos.tax_settings_required_desc', 'يجب إدخال الاسم التجاري والرقم الضريبي الحقيقيين في الإعدادات قبل إصدار أي فاتورة.')
+          t('pos.tax_settings_required_desc', 'يجب إدخال الاسم التجاري في الإعدادات قبل إصدار أي فاتورة.')
         );
         setLoading(false);
         return;

@@ -787,7 +787,8 @@
     "zatca_reported": "Reported",
     "zatca_pending": "Submitting",
     "zatca_rejected": "Rejected",
-    "zatca_not_applicable": "Not linked to ZATCA"
+    "zatca_not_applicable": "Not linked to ZATCA",
+    "zatca_no_trn": "No VAT number"
   },
   "customers": {
     "account_statement": "Account Statement",
@@ -3624,7 +3625,7 @@
     "tax_invoice_issued": "Tax invoice issued successfully",
     "zatca_clearance_rejected_title": "ZATCA rejected the invoice",
     "zatca_clearance_rejected_desc": "The sale and stock deduction were already recorded locally, but ZATCA rejected clearance of the tax invoice. This sale needs immediate manual review from the tax invoices log -- do not hand this invoice to the customer as a valid tax invoice.",
-    "tax_settings_required_desc": "Enter your real trade name and VAT number in Settings before issuing any invoice.",
+    "tax_settings_required_desc": "Enter the trade name in Settings before issuing any invoice.",
     "tax_settings_required_title": "Complete tax settings first",
     "total": "Total",
     "total_due": "Total Debt",
@@ -5875,8 +5876,8 @@
     },
     "tax": {
       "calculation_method": "Custom Item Tax Calculation Method",
-      "enabled": "Advanced Electronic Invoicing Mode",
-      "enabled_desc": "Enabling tax compliance ensures your store matches ZATCA phase 2 requirements, including digital signatures and secured QR codes.",
+      "enabled": "VAT",
+      "enabled_desc": "Calculated on every sale and shown on the invoice",
       "exclusive": "Tax Exclusive",
       "exclusive_desc": "Tax is calculated additionally on top of the item price",
       "exempt": "Tax Exempt",
@@ -5895,7 +5896,8 @@
       "title": "Tax Compliance",
       "trn": "Tax Registration Number (TRN - 15 digits)",
       "vat_rate": "Standard VAT Rate",
-      "vat_rate_hint": "The rate cannot be zero. To charge no tax on tailoring, choose \"Tax exempt\" below."
+      "vat_rate_hint": "The rate cannot be zero. To charge no tax on tailoring, choose \"Tax exempt\" below.",
+      "trn_optional_hint": "Optional. Without it, the invoice shows the VAT number line empty"
     },
     "title": "Settings",
     "whatsapp": {
@@ -6556,7 +6558,8 @@
     "view_invoice": "View Invoice",
     "walk_in_customer": "Walk-in Customer",
     "zatca_compliant": "Compliant with ZATCA (Zakat, Tax and Customs Authority)",
-    "attach_pdf": "Attach a PDF too"
+    "attach_pdf": "Attach a PDF too",
+    "print_receipt": "Print receipt"
   },
   "themes": {
     "dark": "Dark",

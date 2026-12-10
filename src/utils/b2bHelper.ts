@@ -131,7 +131,9 @@ export function decodeInventoryDescription(descStr: string | null): InventoryMet
  * again) is caught by a test instead of only by reading the code.
  */
 export function hasValidTaxSettings(taxSettings: { trn?: string | null; legalName?: string | null } | null | undefined): boolean {
-  return !!(taxSettings?.trn && taxSettings?.legalName);
+  // seen-simplified-invoice-no-trn-task.md: the VAT number is optional (the
+  // founder, 10 December); a real seller name is still required.
+  return !!String(taxSettings?.legalName ?? '').trim();
 }
 
 export interface TaxCalculationResult {

@@ -1,11 +1,13 @@
+import type { DocumentKind } from '../../shared/documentKind';
+
 /**
  * The thermal invoice's title and VAT number (moved from SimplifiedTaxInvoice.tsx).
- * Three kinds (seen-live-audit-round4-2026-12-03-task.md, M1):
- * - provisional: offline, no reserved invoice number, not a tax invoice (P3.2);
- * - receipt: a shop not registered for VAT -- no tax title, no VAT number;
- * - tax: a simplified tax invoice with the shop's VAT number.
+ * The kinds are src/shared/documentKind.ts's: provisional, receipt (no tax
+ * title, no VAT number line), tax (the shop's number), and tax_no_trn -- the
+ * same title, «الرقم الضريبي:» with an empty space after it, no zeros, no dash
+ * (seen-simplified-invoice-no-trn-task.md).
  */
-export type InvoiceKind = 'provisional' | 'receipt' | 'tax';
+export type InvoiceKind = DocumentKind;
 
 export function InvoiceTitle({ kind, vatNumber }: { kind: InvoiceKind; vatNumber: string }) {
   return (
@@ -35,7 +37,9 @@ export function InvoiceTitle({ kind, vatNumber }: { kind: InvoiceKind; vatNumber
       {kind !== 'receipt' && (
         <div className="text-center mb-1 text-[9px] font-bold text-slate-900 whitespace-nowrap">
           <span>الرقم الضريبي: </span>
-          <span className="font-mono font-black text-[9.5px]">{vatNumber}</span>
+          {kind === 'tax_no_trn'
+            ? <span data-testid="vat-number-blank" className="inline-block min-w-[30mm]" />
+            : <span className="font-mono font-black text-[9.5px]">{vatNumber}</span>}
         </div>
       )}
     </>

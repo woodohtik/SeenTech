@@ -30,13 +30,14 @@ export function toTLV(tag: number, value: string): Uint8Array {
 
 export function generateZatcaQR(
     sellerName: string,
-    trn: string,
+    trn: string | null | undefined,
     timestamp: string,
     total: string,
     vatAmount: string
 ): string {
     const tlv1 = toTLV(1, sellerName);
-    const tlv2 = toTLV(2, trn);
+    // seen-simplified-invoice-no-trn-task.md: no VAT number is an empty field 2 (length 0).
+    const tlv2 = toTLV(2, trn ?? '');
     const tlv3 = toTLV(3, timestamp);
     const tlv4 = toTLV(4, total);
     const tlv5 = toTLV(5, vatAmount);

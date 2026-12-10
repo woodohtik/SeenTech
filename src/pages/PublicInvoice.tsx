@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase/client';
 import { Download, ShoppingBag, Loader2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { generateZatcaQR } from '../services/zatcaService';
+import { documentKind, isTaxKind } from '../shared/documentKind';
 import { CurrencySymbol } from '../components/CurrencySymbol';
 import { useDirection } from '../lib/direction';
 import { dateTimeText } from '../lib/dateText';
@@ -84,15 +85,18 @@ export default function PublicInvoice() {
   // P4 (UX-14): a shop that is not tax-registered issues a receipt, with no
   // tax line and no QR; a registered one shows its invoice's own QR, never one
   // built here with a placeholder VAT number.
-  const isTaxed = Boolean(tenant?.isTaxRegistered) && Number(order.vatAmount || 0) > 0;
+  // seen-simplified-invoice-no-trn-task.md: the kind from the one rule (shared/documentKind) --
+  // without a VAT number still the simplified tax invoice (Q5), its QR's field 2 empty.
+  const kind = documentKind({ taxEnabled: tenant?.isTaxEnabled !== false, vatAmount: Number(order.vatAmount || 0), vatNumber: tenant?.vatNumber });
+  const isTaxed = isTaxKind(kind);
   const zatcaQR: string | null = isTaxed
-    ? (invoice?.qr || (tenant?.vatNumber ? generateZatcaQR(
+    ? (invoice?.qr || generateZatcaQR(
       tenant?.storeName || '',
-      tenant.vatNumber,
+      tenant?.vatNumber || '',
       invoiceDate.toISOString(),
       Number(order.totalAmount || 0).toFixed(2),
       Number(order.vatAmount || 0).toFixed(2)
-    ) : null))
+    ))
     : null;
 
   const handleDownloadPdf = async () => {
@@ -161,7 +165,7 @@ export default function PublicInvoice() {
           <div className="text-[11px] text-slate-500 mt-2 space-y-0.5">
             <p>{tenant?.address || ''}</p>
             {tenant?.phone && <p dir="ltr">Tel: {tenant.phone}</p>}
-            {tenant?.vatNumber && <p className="mt-1 font-bold">الرقم الضريبي / VAT: <span className="font-mono">{tenant.vatNumber}</span></p>}
+            {isTaxed && <p data-vat-number-line className="mt-1 font-bold">الرقم الضريبي / VAT: <span className="font-mono inline-block min-w-[30mm]">{kind === 'tax' ? tenant?.vatNumber : ''}</span></p>}
           </div>
 
           <div className="mt-4 inline-block bg-slate-100 px-4 py-1.5 rounded-lg border border-slate-200">

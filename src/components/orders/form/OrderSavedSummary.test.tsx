@@ -15,7 +15,7 @@ const toastError = vi.fn();
 vi.mock('../../../contexts/ToastContext', () => ({ useToast: () => ({ error: toastError }) }));
 const record = vi.fn();
 vi.mock('./recordSkippedDeposit', () => ({ recordSkippedDeposit: (...a: unknown[]) => record(...a) }));
-const invoiceActions = { print: vi.fn(), downloadPdf: vi.fn(), shareWhatsApp: vi.fn(), attachPdf: vi.fn() };
+const invoiceActions = { print: vi.fn(), downloadPdf: vi.fn(), shareWhatsApp: vi.fn(), attachPdf: vi.fn(), printReceipt: vi.fn() };
 vi.mock('../../printing/TaxInvoiceModal', () => ({
   TaxInvoiceDocument: ({ order, controls, actionsRef, untaxed }: { order: { invoiceNumber: string; paidAmount: number }; controls?: string; actionsRef?: React.Ref<unknown>; untaxed?: boolean }) => {
     React.useImperativeHandle(actionsRef, () => invoiceActions);
@@ -183,12 +183,15 @@ describe('after the save: the order beside its document', () => {
     const done = vi.fn();
     open({}, { newOrder, done });
     expect((await screen.findByTestId('tax-invoice')).getAttribute('data-controls')).toBe('none');
-    expect(names()).toEqual(['orders.saved_screen.print_invoice', 'orders.saved_screen.whatsapp', 'orders.saved_screen.pdf', 'orders.saved_screen.attach_pdf', 'orders.saved_screen.new_order', 'orders.saved_done']);
+    expect(names()).toEqual(['orders.saved_screen.print_invoice', 'tax_invoices.print_receipt', 'orders.saved_screen.whatsapp', 'orders.saved_screen.pdf', 'orders.saved_screen.attach_pdf', 'orders.saved_screen.new_order', 'orders.saved_done']);
     expect(card().querySelector('[data-saved-pay-state="partial"]')).toBeTruthy();
     expect(doc().textContent).toContain('orders.saved_screen.doc_simplified');
     expect(doc().textContent).toContain('80mm');
     fireEvent.click(screen.getByRole('button', { name: 'orders.saved_screen.print_invoice' }));
     expect(invoiceActions.print).toHaveBeenCalledTimes(1);
+    // seen-simplified-invoice-no-trn-task.md, phase 4: «طباعة إيصال» under «طباعة الفاتورة».
+    fireEvent.click(screen.getByRole('button', { name: 'tax_invoices.print_receipt' }));
+    expect(invoiceActions.printReceipt).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'orders.saved_screen.whatsapp' }));
     expect(invoiceActions.shareWhatsApp).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'orders.saved_screen.pdf' }));
@@ -259,7 +262,7 @@ describe('after the save in a shop with no tax: «فاتورة»', () => {
     expect(document.querySelector('#tailoring-order-receipt')).toBeNull();
     expect(doc().textContent).toContain('orders.saved_screen.doc_untaxed');
     expect(doc().textContent).toContain('80mm');
-    expect(names()).toEqual(['orders.saved_screen.print_invoice', 'orders.saved_screen.whatsapp', 'orders.saved_screen.pdf', 'orders.saved_screen.attach_pdf', 'orders.saved_screen.new_order', 'orders.saved_done']);
+    expect(names()).toEqual(['orders.saved_screen.print_invoice', 'tax_invoices.print_receipt', 'orders.saved_screen.whatsapp', 'orders.saved_screen.pdf', 'orders.saved_screen.attach_pdf', 'orders.saved_screen.new_order', 'orders.saved_done']);
     fireEvent.click(screen.getByRole('button', { name: 'orders.saved_screen.print_invoice' }));
     expect(invoiceActions.print).toHaveBeenCalledTimes(1);
     expect(document.querySelector('[data-invoice-wait]')).toBeNull();
@@ -284,7 +287,7 @@ describe('after the save in a shop with no tax: «فاتورة»', () => {
   it('the deposit left out: «افتح الوردية وسجّل العربون» first and its reason, with the «فاتورة» beside', async () => {
     open({ order: { ...ORDER_PAID, paid_amount: 0 }, skipped: { amount: 30, method: 'cash', operationId: 'op' } }, false, { ensure: vi.fn(), currentShiftId: () => null });
     await screen.findByTestId('tax-invoice');
-    expect(names()).toEqual(['orders.invoice_wait.open_shift_record', 'orders.saved_screen.print_invoice', 'orders.saved_screen.whatsapp', 'orders.saved_screen.pdf', 'orders.saved_screen.attach_pdf', 'orders.saved_screen.new_order', 'orders.saved_done']);
+    expect(names()).toEqual(['orders.invoice_wait.open_shift_record', 'orders.saved_screen.print_invoice', 'tax_invoices.print_receipt', 'orders.saved_screen.whatsapp', 'orders.saved_screen.pdf', 'orders.saved_screen.attach_pdf', 'orders.saved_screen.new_order', 'orders.saved_done']);
     expect(card().querySelector('[data-invoice-wait="deposit_skipped"]')).toBeTruthy();
   });
 

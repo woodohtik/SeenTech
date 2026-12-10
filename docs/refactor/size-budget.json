@@ -32,7 +32,7 @@
   "src/components/SupplierLedger.tsx": 743,
   "src/services/permissionService.ts": 739,
   "src/components/SaaSTeamManagement.tsx": 711,
-  "src/components/SalesRecord.tsx": 706,
+  "src/components/SalesRecord.tsx": 697,
   "src/components/Layout.tsx": 703,
   "src/components/SaaSAssistantSettings.tsx": 702,
   "src/types/index.ts": 643,
@@ -43,7 +43,7 @@
   "src/components/CashOperationsModal.tsx": 588,
   "src/components/InvoiceLayoutSettings.tsx": 576,
   "src/components/printing/TaxInvoice.tsx": 557,
-  "src/components/printing/SimplifiedTaxInvoice.tsx": 511,
+  "src/components/printing/SimplifiedTaxInvoice.tsx": 508,
   "src/server/assistantTools.ts": 522,
   "src/components/SubscriptionRequestsAdminManager.tsx": 534,
   "src/components/AdminBlogEditor.tsx": 387,
@@ -67,5 +67,5 @@
   "src/components/Inventory/InventoryCatalogCards.tsx": 406,
   "src/components/customers/CustomersList.tsx": 629,
   "src/components/orders/OrdersList.tsx": 517,
-  "src/components/pos/PosPaymentSheet.tsx": 415
+  "src/components/pos/PosPaymentSheet.tsx": 372
 }

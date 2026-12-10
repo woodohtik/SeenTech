@@ -316,9 +316,8 @@ export const settingsSchema = z.object({
     tomorrowDelivery: z.boolean().optional().default(true)
   }).optional(),
 }).refine((data) => {
-  if (data.taxSettings?.enabled) {
-    return !!data.taxSettings.trn && /^\d{15}$/.test(data.taxSettings.trn);
-  }
+  // seen-simplified-invoice-no-trn-task.md: tax may be on without a VAT number
+  // (the founder, 10 December, cancelling M1); a number written is 15 digits.
   if (data.taxSettings?.trn) {
     return /^\d{15}$/.test(data.taxSettings.trn);
   }

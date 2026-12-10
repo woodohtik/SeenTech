@@ -29,14 +29,14 @@ function ZatcaStatusBadge({ status }: { status?: CreditNote['zatcaStatus'] }) {
     reported: 'bg-[var(--seen-success-bg)] text-success',
     pending: 'bg-[var(--seen-warning-bg)] text-warning',
     rejected: 'bg-[var(--seen-danger-bg)] text-danger',
-    not_applicable: 'bg-surface-muted text-content-muted',
+    not_applicable: 'bg-surface-muted text-content-muted', no_trn: 'bg-surface-muted text-content-muted',
   };
   const labels: Record<string, string> = {
     cleared: t('credit_notes.zatca_cleared', 'مخلَّصة'),
     reported: t('credit_notes.zatca_reported', 'مُبلَّغة'),
     pending: t('credit_notes.zatca_pending', 'جاري الإرسال'),
     rejected: t('credit_notes.zatca_rejected', 'مرفوضة'),
-    not_applicable: t('credit_notes.zatca_not_applicable', 'غير مرتبطة بزاتكا'),
+    not_applicable: t('credit_notes.zatca_not_applicable', 'غير مرتبطة بزاتكا'), no_trn: t('credit_notes.zatca_no_trn', 'بدون رقم ضريبي'), // no_trn: Q4, never sent
   };
   const key = status || 'not_applicable';
   return (

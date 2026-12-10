@@ -60,6 +60,8 @@ export function setTestTools(on: boolean): void {
  * «شامل الضريبة 15%». The page is flagged; the stylesheet hides what is
  * marked `data-vat-only` and shows what is marked `data-vat-off-only`.
  * A shop whose row has not loaded is treated as registered, as before.
+ * seen-simplified-invoice-no-trn-task.md: only a shop that turned tax off itself
+ * (is_tax_enabled false) -- a shop without a VAT number keeps «فاتورة ضريبية مبسطة».
  */
 export function setVatOff(on: boolean): void {
   if (typeof document !== 'undefined') document.documentElement.classList.toggle('seen-vat-off', on);

@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import StandardTaxInvoice from './TaxInvoice';
 import SimplifiedTaxInvoice from './SimplifiedTaxInvoice';
 import UntaxedInvoice from './UntaxedInvoice';
+import { ReceiptPrintArea, printReceiptArea, PrintReceiptButton } from './ReceiptPrintArea';
 import { downloadInvoicePDF, shareOrDownloadInvoicePDF } from '../../utils/pdfGenerator';
 import { useToast } from '../../contexts/ToastContext';
 import { openWhatsApp, whatsappMessage } from '../../utils/whatsapp';
@@ -45,6 +46,8 @@ export interface TaxInvoiceActions {
   /** Opens WhatsApp in the same click (see handleShareWhatsApp). */
   shareWhatsApp: () => void;
   attachPdf: () => Promise<void>;
+  /** «طباعة إيصال»: the same sale as a receipt (seen-simplified-invoice-no-trn-task.md, phase 4). */
+  printReceipt: () => Promise<void>;
 }
 
 // Bug report (2026-11-16): POS's debt-settlement flow needs this exact
@@ -139,6 +142,11 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
     }
   };
 
+  const handlePrintReceipt = async () => {
+    const res = await printReceiptArea('print-area-receipt', t('printing.invoice_doc_title', { number: order.invoiceNumber || order.id }));
+    if (!res.ok) toastError(res as any);
+  };
+
   // TaxInvoice carries no customer phone field at all -- this modal's
   // order comes from src/types/index.ts's camelCase TaxInvoice, which
   // (unlike the Order type used elsewhere for POS/Orders/SalesRecord)
@@ -179,10 +187,12 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
   };
 
   React.useImperativeHandle(actionsRef, () => ({
-    print: handlePrint, downloadPdf: handleDownloadPDF, shareWhatsApp: handleShareWhatsApp, attachPdf: handleAttachInvoicePdf,
+    print: handlePrint, downloadPdf: handleDownloadPDF, shareWhatsApp: handleShareWhatsApp, attachPdf: handleAttachInvoicePdf, printReceipt: handlePrintReceipt,
   }));
 
-  // Use pre-computed QR, or fallback logic
+  // Use pre-computed QR, or fallback logic.
+  // seen-simplified-invoice-no-trn-task.md: no VAT number is now an empty field 2 --
+  // still never the 15 zeros below; the QR is drawn with the tax it carries.
   // مراجعة-الفريق-التقني-الكامل-2026-10-19.md (امتثال، متوسطة): كان الرقم
   // الضريبي المفقود يُستبدَل صامتاً بـ'000000000000000' -- رقم بصيغة صحيحة
   // (15 رقماً) يبدو حقيقياً، فيُنتج QR يمر كفاتورة ضريبية سليمة ظاهرياً رغم
@@ -190,9 +200,7 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
   // ظاهر (الفاتورة تُطبَع بلا الرمز) بدل بيانات وهمية صامتة.
   const sellerName = order.sellerName || tenant.name || 'المنشأة';
   const vatNumber = order.sellerTRN || tenant.taxSettings?.trn || tenant.vatNumber || '';
-  const qrCodeBase64 = order.qrCodeBase64 || (vatNumber
-    ? generateZatcaQR(sellerName, vatNumber, invoiceDate.toISOString(), totalIncVat.toFixed(2), vatAmount.toFixed(2))
-    : undefined);
+  const qrCodeBase64 = order.qrCodeBase64 || generateZatcaQR(sellerName, vatNumber, invoiceDate.toISOString(), totalIncVat.toFixed(2), vatAmount.toFixed(2));
 
   // Build items list
   const formattedItems = order.items.map((item: any) => ({
@@ -249,6 +257,13 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
   const orderPayMethod = order.paymentMethod || (order as any).payment_method;
   const { ar: paymentMethodAr, en: paymentMethodEn } = invoicePaymentLabels(orderPayMethod, Number(totalIncVat), paidAmount, t);
 
+  const paidTotals = { ...totals, paidAmount: order.paidAmount, remainingAmount: order.remainingAmount };
+  const untaxedProps = { orderNumber: order.invoiceNumber || order.id.slice(0, 8), issueDate: order.issuedAt, paymentMethod: paymentMethodAr, paymentMethodEn,
+    seller: sellerInfo, customerName: buyerInfo.name, items: formattedItems, offers: order.offers, totals: paidTotals };
+  const simplifiedProps = { invoiceNumber: order.invoiceNumber || order.id.slice(0, 8), issueDate: order.issuedAt, paymentMethod: paymentMethodAr, paymentMethodEn,
+    seller: sellerInfo, customerName: buyerInfo.name, items: formattedItems, offers: order.offers, totals: paidTotals, qrCodeBase64,
+    orderId: order.orderId || order.id, hidePrintButton: true, branchName: order.branchName, sellerName: order.createdBy, vatRate: vatRate / 100 };
+
   return (
     <div className={controls === 'none' ? 'relative flex w-full flex-col bg-white font-sans shadow-[0_6px_24px_rgba(14,42,66,0.16)]'
       : 'bg-white rounded-3xl shadow-2xl relative overflow-y-auto max-h-full flex flex-col font-sans border border-border w-full'}
@@ -282,6 +297,7 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
             >
               <Printer size={16} /> {t('tax_invoices.print')}
             </button>
+            <PrintReceiptButton onClick={() => void handlePrintReceipt()} />
             <button onClick={onClose} aria-label={t('common.close')} className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:bg-surface rounded-full transition-colors shadow-sm text-content-muted cursor-pointer">
               <X size={20} />
             </button>
@@ -291,8 +307,7 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
         {/* Invoice Content (Printable Area) */}
         <div id="print-area" className="flex-1 overflow-y-auto p-2 sm:p-4 bg-surface print:p-2 print:px-3 print:overflow-visible print:max-h-none">
           {untaxed ? (
-            <UntaxedInvoice orderNumber={order.invoiceNumber || order.id.slice(0, 8)} issueDate={order.issuedAt} paymentMethod={paymentMethodAr} paymentMethodEn={paymentMethodEn}
-              seller={sellerInfo} customerName={buyerInfo.name} items={formattedItems} offers={order.offers} totals={{ ...totals, paidAmount: order.paidAmount, remainingAmount: order.remainingAmount }} />
+            <UntaxedInvoice {...untaxedProps} />
           ) : isB2B ? (
             <StandardTaxInvoice
               invoiceNumber={order.invoiceNumber || order.id.slice(0, 8)}
@@ -311,29 +326,13 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
               vatRate={vatRate / 100}
             />
           ) : (
-            <SimplifiedTaxInvoice
-              invoiceNumber={order.invoiceNumber || order.id.slice(0, 8)}
-              issueDate={order.issuedAt}
-              paymentMethod={paymentMethodAr}
-              paymentMethodEn={paymentMethodEn}
-              seller={sellerInfo}
-              customerName={buyerInfo.name}
-              items={formattedItems}
-              offers={order.offers}
-              totals={{
-                ...totals,
-                paidAmount: order.paidAmount,
-                remainingAmount: order.remainingAmount
-              }}
-              qrCodeBase64={qrCodeBase64}
-              orderId={order.orderId || order.id}
-              hidePrintButton={true}
-              branchName={order.branchName}
-              sellerName={order.createdBy}
-              vatRate={vatRate / 100}
-            />
+            <SimplifiedTaxInvoice {...simplifiedProps} />
           )}
         </div>
+
+        <ReceiptPrintArea id="print-area-receipt">
+          {untaxed ? <UntaxedInvoice {...untaxedProps} kind="receipt" /> : <SimplifiedTaxInvoice {...simplifiedProps} asReceipt />}
+        </ReceiptPrintArea>
 
         {/*
           قواعد احتياطية فقط (إن فشل محرك الطباعة الموحّد).

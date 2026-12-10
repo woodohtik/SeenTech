@@ -12,8 +12,11 @@ describe('hasValidTaxSettings', () => {
     expect(hasValidTaxSettings({ trn: '300000000000003' })).toBe(false);
   });
 
-  it('rejects when only legalName is set', () => {
-    expect(hasValidTaxSettings({ legalName: 'مؤسسة حقيقية' })).toBe(false);
+  // seen-simplified-invoice-no-trn-task.md: the VAT number is optional (the
+  // founder, 10 December) -- a real seller name is what is still needed.
+  it('accepts a seller name without a VAT number', () => {
+    expect(hasValidTaxSettings({ legalName: 'مؤسسة حقيقية' })).toBe(true);
+    expect(hasValidTaxSettings({ trn: '', legalName: 'مؤسسة حقيقية' })).toBe(true);
   });
 
   it('rejects empty-string values (not just missing ones)', () => {

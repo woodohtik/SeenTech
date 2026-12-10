@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Download, Paperclip, Plus, Printer, Share2, Wallet } from 'lucide-react';
+import { Check, Download, Paperclip, Plus, Printer, Receipt, Share2, Wallet } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { PriceDisplay } from '../../PriceDisplay';
 import { payState } from '../../../utils/paymentStatus';
@@ -108,6 +108,10 @@ export default function SavedOrderCard({ order, items, note, invoice, onPrint, o
           <>
             <button type="button" onClick={() => void act()?.print()} className={cn(BTN, !onRecord && FIRST)}>
               <Printer size={18} aria-hidden="true" />{t('orders.saved_screen.print_invoice')}
+            </button>
+            {/* «طباعة إيصال» (seen-simplified-invoice-no-trn-task.md, phase 4): the same sale, the total only. */}
+            <button type="button" data-print-receipt onClick={() => void act()?.printReceipt()} className={BTN}>
+              <Receipt size={18} aria-hidden="true" />{t('tax_invoices.print_receipt', 'طباعة إيصال')}
             </button>
             <div className="grid grid-cols-2 gap-2.5 main-900:grid-cols-3">
               <button type="button" onClick={() => act()?.shareWhatsApp()} className={cn(BTN, 'col-span-2 border-[#25D366] bg-[#25D366] text-[#0B3D1F] hover:bg-[#20ba56] main-900:col-span-1')}>

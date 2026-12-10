@@ -41,14 +41,18 @@ export function resolveTaxSettings(tenantRow: any, fallbackRaw?: Record<string, 
   const raw = rawTaxSettings(tenantRow) ?? fallbackRaw ?? null;
   const vatNumber = typeof tenantRow?.vat_number === 'string' ? tenantRow.vat_number : '';
   const hasVat = vatNumber.trim().length > 0;
+  // seen-simplified-invoice-no-trn-task.md: with no «enabled» written, tax follows
+  // the shop's switch (tenant_tax_rules does the same), not whether it has a VAT
+  // number. A row read without the column keeps the old reading.
+  const switchOn: boolean = typeof tenantRow?.is_tax_enabled === 'boolean' ? tenantRow.is_tax_enabled : hasVat;
   const name = tenantRow?.name || '';
   if (!raw) {
-    return { enabled: hasVat, trn: vatNumber, legalName: name, vatRate: 15, tailoringTaxType: 'exclusive' };
+    return { enabled: switchOn, trn: vatNumber, legalName: name, vatRate: 15, tailoringTaxType: 'exclusive' };
   }
   const rate = Number(raw.vatRate ?? 15);
   return {
     ...raw,
-    enabled: storedFlag(raw.enabled) ?? (hasVat || Boolean(raw.trn)),
+    enabled: storedFlag(raw.enabled) ?? (typeof tenantRow?.is_tax_enabled === 'boolean' ? switchOn : (hasVat || Boolean(raw.trn))),
     trn: raw.trn || vatNumber,
     legalName: raw.legalName || name,
     vatRate: Number.isFinite(rate) && rate !== 0 ? rate : 15,

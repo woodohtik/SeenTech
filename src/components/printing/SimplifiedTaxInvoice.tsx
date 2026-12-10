@@ -12,6 +12,7 @@ import type { ProductTaxType } from '../../types';
 import { DEFAULT_THANK_YOU, allocateInvoiceLines, totalsFromLines, useInvoiceLayout, type InvoiceLayoutState } from '../../lib/invoiceLayout';
 import { invoiceOfferRows, type InvoiceOffer } from '../../lib/offers/invoiceOffers';
 import { InvoiceTitle } from './InvoiceTitle';
+import { documentKind, isTaxKind } from '../../shared/documentKind';
 
 export interface SimplifiedInvoiceItem {
   id?: string;
@@ -63,6 +64,7 @@ export interface SimplifiedTaxInvoiceProps {
   offers?: InvoiceOffer[];
   /** P3.2: a provisional receipt (offline, no reserved invoice number): not a tax invoice, no QR. */
   provisional?: boolean;
+  asReceipt?: boolean; // «طباعة إيصال»: the same sale as a receipt -- no tax title, no VAT number line, no QR (Q6).
   orderId?: string;
   onPrint?: () => void;
   hidePrintButton?: boolean;
@@ -86,7 +88,7 @@ export default function SimplifiedTaxInvoice({
   paymentMethod,
   paymentMethodEn = 'Cash',
   seller: rawSeller,
-  provisional = false,
+  provisional = false, asReceipt = false,
   customerName = 'عميل نقدي / Guest Customer',
   items,
   totals,
@@ -139,19 +141,14 @@ export default function SimplifiedTaxInvoice({
   // A tax invoice always shows a real discount (its totals must add up);
   // the setting only hides it on a receipt that is not a tax invoice.
   const isTaxDocument = !provisional && computedTotals.vatAmount > 0;
-  // M1 (round 4): a shop not registered for VAT, with no VAT on this sale, prints a receipt.
-  const kind = provisional ? 'provisional' : layout.shopTaxEnabled === false && computedTotals.vatAmount <= 0 ? 'receipt' : 'tax';
+  // shared/documentKind.ts: no VAT number is still the tax invoice; a receipt by «طباعة إيصال» or tax turned off (Q3).
+  const kind = documentKind({ provisional, asReceipt, taxEnabled: layout.shopTaxEnabled !== false, vatAmount: computedTotals.vatAmount, vatNumber: seller.vatNumber });
   const showDiscountLine = computedTotals.discount > 0 && (isTaxDocument || layout.columns.showDiscount);
   const showUnitPrice = layout.columns.showUnitPrice;
 
   const invoiceDate = new Date(issueDate || new Date().toISOString());
-  const finalQr = qrCodeBase64 || generateZatcaQR(
-    seller.name,
-    seller.vatNumber,
-    invoiceDate.toISOString(),
-    computedTotals.grandTotal.toFixed(2),
-    computedTotals.vatAmount.toFixed(2)
-  );
+  const finalQr = qrCodeBase64 || generateZatcaQR(seller.name, seller.vatNumber, invoiceDate.toISOString(),
+    computedTotals.grandTotal.toFixed(2), computedTotals.vatAmount.toFixed(2)); // no VAT number: field 2 empty
 
   const handlePrint = () => {
     if (onPrint) {
@@ -435,7 +432,7 @@ export default function SimplifiedTaxInvoice({
 
         {/* Separator line between Payment Method and QR Code */}
         {/* ZATCA Compliant QR Code -- none on a provisional receipt (P3.2) or a receipt (M1) */}
-        {kind === 'tax' && (
+        {isTaxKind(kind) && (
           <div className="flex flex-col items-center justify-center py-1 mb-1">
             <div className="p-1">
               <QRCodeSVG value={finalQr} size={95} level="M" />

@@ -148,7 +148,7 @@ export function registerPublicInvoiceRoutes(app: express.Express) {
           vatNumber: tenantData.vat_number,
           phone: tenantData.phone,
           logoUrl: tenantData.logo_url,
-          isTaxRegistered: Boolean(tenantData.is_tax_enabled && tenantData.vat_number),
+          isTaxEnabled: tenantData.is_tax_enabled !== false, // seen-simplified-invoice-no-trn-task.md: the switch, not the number
         } : null,
         customer: customerData ? { name: customerData.name } : null,
       });

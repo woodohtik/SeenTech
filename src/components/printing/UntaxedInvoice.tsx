@@ -34,6 +34,8 @@ export interface UntaxedInvoiceProps {
   totals: { discount: number; grandTotal: number; paidAmount?: number; remainingAmount?: number };
   branchName?: string;
   sellerName?: string;
+  /** «طباعة إيصال» (seen-simplified-invoice-no-trn-task.md): titled «إيصال / Receipt». */
+  kind?: 'invoice' | 'receipt';
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -57,7 +59,7 @@ function Row({ label, en, children }: { label: string; en: string; children: Rea
   );
 }
 
-export default function UntaxedInvoice({ orderNumber, issueDate, paymentMethod, paymentMethodEn = 'Cash', seller: rawSeller, customerName, items, offers, totals, branchName, sellerName }: UntaxedInvoiceProps) {
+export default function UntaxedInvoice({ orderNumber, issueDate, paymentMethod, paymentMethodEn = 'Cash', seller: rawSeller, customerName, items, offers, totals, branchName, sellerName, kind = 'invoice' }: UntaxedInvoiceProps) {
   const layout = useInvoiceLayout();
   const seller = { ...rawSeller, ...sellerForInvoice(rawSeller, layout.header), logoUrl: layout.header.logoUrl || rawSeller.logoUrl };
   const align = layout.header.alignment;
@@ -95,9 +97,9 @@ export default function UntaxedInvoice({ orderNumber, issueDate, paymentMethod, 
         </div>
 
         <div className="text-center my-1 pt-1 border-t border-solid border-slate-300">
-          <h1 className="text-[11.5px] font-black text-slate-900">فاتورة</h1>
-          <p className="text-[8.5px] font-bold uppercase tracking-wider text-slate-600 font-sans mt-0.5">Invoice</p>
-          <p className="text-[8px] font-bold text-slate-700 mt-0.5">المنشأة غير مسجلة في ضريبة القيمة المضافة</p>
+          <h1 className="text-[11.5px] font-black text-slate-900">{kind === 'receipt' ? 'إيصال' : 'فاتورة'}</h1>
+          <p className="text-[8.5px] font-bold uppercase tracking-wider text-slate-600 font-sans mt-0.5">{kind === 'receipt' ? 'Receipt' : 'Invoice'}</p>
+          {kind === 'invoice' && <p className="text-[8px] font-bold text-slate-700 mt-0.5">المنشأة غير مسجلة في ضريبة القيمة المضافة</p>}
         </div>
 
         <div className="space-y-0.5 mb-1 border-t border-solid border-slate-300 pt-1 text-[9px]">

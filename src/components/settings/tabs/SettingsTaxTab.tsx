@@ -42,14 +42,14 @@ export default function SettingsTaxTab({ handleSubmit, onSave, isRtl, t, taxEnab
         )}>
           <div className={cn("max-w-xl", isRtl ? "text-right" : "text-left")}>
             <h4 className="text-base main-640:text-lg font-black text-content flex items-center gap-2 main-640:gap-3">
-              {t('settings_page.tax.enabled', 'وضع الفوترة الإلكترونية المتقدمة')}
+              {t('settings_page.tax.enabled', 'ضريبة القيمة المضافة')}
               {taxEnabled && (
                 <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="bg-success text-white p-1 rounded-full">
                   <ShieldCheck size={14} />
                 </motion.span>
               )}
             </h4>
-            <p className="text-sm text-content-muted mt-1.5 font-medium leading-relaxed">{t('settings_page.tax.enabled_desc', 'تفعيل الضريبة يضمن توافق متجرك مع متطلبات المرحلة الثانية من الفوترة الإلكترونية، بما في ذلك التوقيع الرقمي ورمز الاستجابة السريع المحمي.')}</p>
+            <p className="text-sm text-content-muted mt-1.5 font-medium leading-relaxed">{t('settings_page.tax.enabled_desc', 'تنحسب على كل بيع وتطلع في الفاتورة')}</p>
           </div>
           <div className="relative flex justify-end main-640:justify-start shrink-0">
             <input type="checkbox" {...register('taxSettings.enabled')} className="sr-only" />
@@ -73,11 +73,11 @@ export default function SettingsTaxTab({ handleSubmit, onSave, isRtl, t, taxEnab
               exit={{ opacity: 0, scale: 0.98 }}
               className="grid grid-cols-1 main-640:grid-cols-2 gap-4 main-640:gap-6 bg-surface-muted/30 p-4 main-640:p-6 rounded-2xl border border-border/50"
             >
+              <div className="space-y-1.5">
               <IconInput
                 type="text"
                 maxLength={15}
                 placeholder={t('common.trn_placeholder')}
-                required
                 label={t('settings_page.tax.trn', 'الرقم الضريبي (TRN - 15 خانة)')}
                 {...register('taxSettings.trn')}
                 onChange={(e) => {
@@ -88,9 +88,11 @@ export default function SettingsTaxTab({ handleSubmit, onSave, isRtl, t, taxEnab
                 error={errors.taxSettings?.trn?.message}
                 dir="ltr"
               />
+              {/* seen-simplified-invoice-no-trn-task.md: the number is optional. */}
+              <p className="text-sm text-content-muted font-medium px-1">{t('settings_page.tax.trn_optional_hint', 'اختياري. بدونه تطلع الفاتورة والرقم الضريبي فاضي')}</p>
+              </div>
               <IconInput
                 type="text"
-                required
                 label={t('settings_page.tax.legal_name', 'اسم المكلف القانوني')}
                 {...register('taxSettings.legalName')}
                 placeholder={t('settings_page.tax.legal_name_placeholder', 'الاسم المسجل في الشهادة الضريبية')}

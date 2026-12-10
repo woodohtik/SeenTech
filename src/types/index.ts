@@ -598,7 +598,7 @@ export interface CreditNote {
   createdBy: string;
   // seen-ai-assistant-zatca-cr-task.md, ZATCA #1 -- same vocabulary as
   // TaxInvoice's own zatca status, see /api/zatca/submit-credit-note.
-  zatcaStatus?: 'not_applicable' | 'pending' | 'cleared' | 'reported' | 'rejected';
+  zatcaStatus?: 'not_applicable' | 'pending' | 'cleared' | 'reported' | 'rejected' | 'no_trn';
 }
 
 export interface AppNotification {
