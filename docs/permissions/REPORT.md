@@ -115,3 +115,81 @@
    - `backups/post_release_check_permissions.sql`: كل القيم `true`.
    - `scripts/permissions/find-role-lists.sql`: النتيجة `null`.
 4. **دمج الفرع في `main`.** الواجهة الجديدة ترسل رمز الجلسة، فيجب أن تسبقها القاعدة.
+
+## فحص 10 ديسمبر
+
+`seen-permissions-audit-2026-12-10-task.md`. القرارات ق1 إلى ق4 منك. كله على staging.
+
+### وش انقفل
+
+- **الكتابة المباشرة على الجداول (ق1، ق2)**، في `20270220000000_writes_by_permission_rest.sql`:
+  - `payments`: سياسة الإضافة انحذفت. الدفعات من الدوال بس، وكان قبلها trigger يمنعها أصلاً، والحين صار المنع مرتين.
+  - `inventory_variants`: الإضافة تحتاج `inventory.create`، والتعديل `inventory.edit`، والحذف `inventory.delete`.
+  - `stock_ledger`: الإضافة تحتاج `inventory.create` أو `inventory.edit`. وصار السجل للإضافة بس: الشاشة ما عادت تحذف منه.
+  - `inventory_reconciliations`: تحتاج `inventory.reconcile`.
+  - `purchase_returns` و`purchase_return_items`: تحتاج `suppliers.manage`.
+  - `order_history`: الإضافة تحتاج `orders.update_status` أو `orders.edit` (ق2). فالخياط والكاشير يضيفون مثل قبل، والمحاسب ومدير المستودع لا.
+  - `branch_inventory`: الحذف يحتاج `inventory.delete`.
+- **الدوال (ق4)**، في `20270220000001_functions_by_permission.sql`:
+  - `create_purchase_order` تطلب `suppliers.manage`.
+  - `record_uom_conversion` تطلب `inventory.edit` بدل قائمة الأدوار.
+  - `override_design_approval` تطلب `orders.edit` بدل قائمة الأدوار.
+  - `mark_setup` ما تكتب إلا على محلك.
+- **ثغرة لقيتها المصفوفة الموسعة (مو في المهمة)**، في `20270220000002_alteration_without_tailor.sql`:
+  - `finish_order_alteration`: التعديل اللي ما له خياط كان يقفله أي موظف، لأن «الخياط = أنا» تطلع NULL وتعدّي الفحص كله. الحين يقفله اللي معه `orders.update_status`.
+  - اختبارها: `supabase/tests/alteration_without_tailor_test.sql`.
+- **الخادم:** `/api/inventory-adjustments` يطلب `inventory.view`.
+- **الشاشة:**
+  - أزرار المتغيرات (إضافة، تعديل، حذف) تظهر حسب الصلاحية.
+  - زر تعديل الصنف و«فك وتحويل يدوي» تظهر لصاحب `inventory.edit`.
+  - «تجاوز الاعتماد» لصاحب `orders.edit`، و«اشترِ الناقص» لصاحب `suppliers.manage`.
+- **كل جزء له rollback** في `supabase/rollbacks/20270220_*.down.sql`.
+
+### المصفوفة قبل وبعد
+
+- **قبل:** 30 إجراء، و18 خانة تختلف عن المتوقع. وكلها من الاختبار نفسه، مو ثغرات:
+  - «تحويل مخزون» كان ينادي `transfer_ship_item`، وهي مقفولة على العميل من S-45.
+  - «سند صرف لمورد» كانت ورديته تبدأ بصفر.
+- **بعد:** 71 إجراء × 10 موظفين × وضعين، وصفر فروقات.
+  - «تحويل مخزون» صار ينشئ سند تحويل مثل الشاشة.
+  - كل وردية تبدأ بـ 1000.
+
+### الإجراءات الجديدة في المصفوفة
+
+- **الكتابة المباشرة (10):**
+  - إضافة دفعة (ممنوعة على الكل).
+  - إضافة متغير، وتعديل سعره، وحذفه.
+  - مرتجع مورد وسطره.
+  - قيد مخزون.
+  - سطر جرد.
+  - سطر في سجل الطلب.
+  - حذف مخزون فرع.
+- **الدوال (30)، كل وحدة بالمفتاح اللي تفحصه:**
+  - **الطلبات:** `cancel_order`، `record_partial_delivery`، `record_delivery_receipt`، `record_order_alteration`، `finish_order_alteration`، `request_design_approval`، `override_design_approval`، `set_order_images`، `set_order_image_tags`، `issue_measurements_link`، `revoke_measurements_link`، `convert_quote_to_order`، `update_tailoring_order`، `issue_tax_invoice_for_order`.
+  - **الفلوس:** `issue_credit_note`، `record_cash_movement`.
+  - **المخزون والموردين:** `create_purchase_order`، `confirm_purchase_order`، `record_opening_balance`، `convert_to_remnant`، `add_stock_roll`، `record_uom_conversion`، `ship_stock_transfer`، `receive_stock_transfer`، `reject_stock_transfer`.
+  - **الإعدادات:** `save_whatsapp_settings`، `save_whatsapp_templates`.
+  - **القراءات:** `report_money_readings`، `report_open_order_readings`، `report_attention`.
+- **`mark_setup` لمحل ثاني:** ممنوعة على الكل.
+- **نوع جديد للإجراء («gate»):** يقيس الدالة عند فحص الصلاحية بس. لو عدّاه ورفضته قاعدة عمل بعده (مثل طلب ما جهز)، تنحسب ✅.
+
+### اختبارات تمنع الرجوع (تشتغل في CI)
+
+- `supabase/tests/no_tenant_only_writes_test.sql`: أي سياسة كتابة على جدول فيه `tenant_id` بدون صلاحية توقف CI.
+- `supabase/tests/definer_writes_need_permission_test.sql`: أي دالة `SECURITY DEFINER` مفتوحة للموظفين وتكتب، لازم تفحص صلاحية أو ملكية المحل.
+- كل واحد منهم يزرع جدولاً أو دالة بدون صلاحية، ويتأكد إنه يمسكها.
+- الاستثناءات بالاسم، وكل واحد سببه مكتوب جنبه.
+
+### باقي مفتوح (مو في ق1 إلى ق4)
+
+- **كتابات على مستوى المحل لقيتها خارج المهمة.** مكتوبة في الاختبار كاستثناءات «مفتوحة»، وتحتاج قرارك:
+  - `orders` (إضافة): الخياط يقدر يضيف طلب عن طريق الـ API.
+  - `tenant_categories`.
+  - `inventory_adjustments` و`adjustment_items`.
+  - `stock_operations`.
+  - `listings`.
+  - جداول الوحدات: `fabric_uoms`، `item_uom_conversions`، `uom_conversion_logs`.
+- **`find-role-lists.sql` ما يطلع `null`.** يطلع ثلاث دوال:
+  - `app_branch_scope_of`: تحدد فرع مدير الفرع، وهذا مقصود.
+  - `record_order_alteration` و`finish_order_alteration`: تستثني دور الخياط بالاسم، فوق `orders.update_status`. فالخياط اللي عنده دور مخصص فيه الصلاحية ما يسجّل «رجع للتعديل».
+  - **القرار لك:** نخليها، أو نحوّلها لصلاحية.
