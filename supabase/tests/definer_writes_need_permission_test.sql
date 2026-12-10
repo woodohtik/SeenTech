@@ -1,7 +1,8 @@
 -- seen-permissions-audit-2026-12-10-task.md, phase 4: a SECURITY DEFINER
 -- function the browser may call (EXECUTE for authenticated) that writes
 -- (insert, update ... set, delete) checks who is calling: a permission
--- (app_has_permission), the platform admin (app_is_super_admin), the shop's
+-- (app_has_permission), the platform admin (app_is_super_admin, or
+-- app_is_platform_billing for the billing admin too), the shop's
 -- owner or manager (owner_uid, 'owner', app_is_shop_manager) -- or it is named
 -- below with its reason. A new function that writes for anyone stops CI.
 -- Trigger functions are out: nobody calls them.
@@ -18,7 +19,7 @@ CREATE FUNCTION pg_temp.unguarded_definer_writes() RETURNS SETOF text LANGUAGE s
      AND p.prorettype <> 'trigger'::regtype
      AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
      AND p.prosrc ~* '(insert\s+into|update\s+(public\.)?[a-z_]+\s+set|delete\s+from)'
-     AND p.prosrc !~* '(app_has_permission|app_is_super_admin|app_is_shop_manager|owner_uid|''owner'')'
+     AND p.prosrc !~* '(app_has_permission|app_is_super_admin|app_is_platform_billing|app_is_shop_manager|owner_uid|''owner'')'
 $$;
 
 CREATE TEMP TABLE allowed (name text PRIMARY KEY, why text NOT NULL);
