@@ -3067,7 +3067,10 @@
       "new_order": "New order",
       "doc_simplified": "Simplified tax invoice",
       "doc_b2b": "Tax invoice (VAT-registered business)",
-      "doc_receipt": "Order receipt"
+      "doc_receipt": "Order receipt",
+      "doc_untaxed": "Invoice (no VAT)",
+      "untaxed_note": "Your shop hasn't turned on VAT, so its invoices come out without tax. If your shop is registered for VAT, turn it on in",
+      "untaxed_note_link": "Tax settings"
     }
   },
   "permissions": {
@@ -6526,6 +6529,7 @@
     "no_invoices": "No invoices available at this moment.",
     "phone": "Phone",
     "preview_title": "Tax Invoice Preview",
+    "preview_title_untaxed": "Invoice preview",
     "price": "Price",
     "print": "Print",
     "product": "Product",

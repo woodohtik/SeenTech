@@ -94,6 +94,7 @@ import { historyNoteText } from './orders/historyNoteText';
 import { orderBadgeDue } from '../utils/orderDues';
 import { orderPaymentLabel } from '../utils/paymentStatus';
 import { useOrderReceipt } from './orders/useOrderReceipt';
+import { untaxedInvoiceView } from './printing/untaxedInvoiceData';
 import { OrdersDesk } from './home/OrdersDesk';
 import { OrderAlterations } from './orders/OrderAlterations';
 export { STATUS_CONFIG, getOrderStatusDisplay };
@@ -143,7 +144,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   // provide elsewhere. loadRealInvoiceForOrder is the one fetch shared
   // by openInvoiceView below and handlePrintOrder's quick-print path, so
   // both show/print the same real invoice.
-  const [invoiceViewData, setInvoiceViewData] = useState<{ invoice: TaxInvoice; tenant: Tenant } | null>(null);
+  const [invoiceViewData, setInvoiceViewData] = useState<{ invoice: TaxInvoice; tenant: Tenant; untaxed?: boolean } | null>(null);
   const [invoiceViewError, setInvoiceViewError] = useState(false);
   const loadRealInvoiceForOrder = async (order: Order) => {
     try {
@@ -167,9 +168,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       toastError(t('orders.no_invoice_permission', 'لا تملك صلاحية عرض الفاتورة'));
       return;
     }
-    setSelectedOrder(order);
-    setInvoiceViewData(null);
-    // M5 (seen-full-live-audit-2026-12-02-task.md): read first -- never an empty panel.
+    setSelectedOrder(order); setInvoiceViewData(null);
+    // A shop with no tax: its «فاتورة» from the order, in the same window (seen-order-sheet-untaxed-invoice-task.md, phase 4); M5: read first -- never an empty panel.
+    const untaxed = untaxedInvoiceView(order, tenant); if (untaxed) { setInvoiceViewData(untaxed); setInvoiceViewError(false); setIsInvoiceOpen(true); return; }
     if (await loadRealInvoiceForOrder(order)) setIsInvoiceOpen(true);
     else { setInvoiceViewError(false); showReceipt(order); } // no tax invoice yet: the receipt and why (seen-order-invoice-partial-payment-task.md)
   };
@@ -645,7 +646,6 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       clearTimeout(barcodeTimeout);
     };
   }, [orders, search]);
-
 
   const VisualPart = ({ label, icon: Icon, value, options, onChange }: any) => (
     <div className="space-y-2">
@@ -1743,7 +1743,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
               <TaxInvoiceDocument
                 order={invoiceViewData.invoice}
                 tenant={invoiceViewData.tenant}
-                onClose={() => setIsInvoiceOpen(false)}
+                onClose={() => setIsInvoiceOpen(false)} untaxed={invoiceViewData.untaxed}
               />
             ) : invoiceViewError ? (
               <div className="flex flex-col items-center justify-center text-center h-full gap-4 py-12">

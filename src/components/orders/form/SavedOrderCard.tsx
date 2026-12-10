@@ -106,7 +106,7 @@ export default function SavedOrderCard({ order, items, note, invoice, onPrint, o
         )}
         {invoice ? (
           <>
-            <button type="button" onClick={() => void act()?.print()} className={cn(BTN, FIRST)}>
+            <button type="button" onClick={() => void act()?.print()} className={cn(BTN, !onRecord && FIRST)}>
               <Printer size={18} aria-hidden="true" />{t('orders.saved_screen.print_invoice')}
             </button>
             <div className="grid grid-cols-2 gap-2.5 main-900:grid-cols-3">

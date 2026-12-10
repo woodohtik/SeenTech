@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase/client';
-import { resolveTaxSettings } from '../utils/taxSettings';
+import { shopForInvoice } from './invoiceShop';
 import { Tenant, TaxInvoice } from '../types';
 import { decodeInvoiceExtendedNotes } from '../utils/b2bHelper';
 import { decodeOrderRow } from '../utils/orderHistoryHelper';
@@ -75,19 +75,8 @@ export async function fetchTaxInvoiceForOrder(
     creatorName = staffRow?.name;
   }
 
-  // One reading of the shop's tax settings (utils/taxSettings.ts).
-  const resolvedTax = resolveTaxSettings(tenantData);
-
-  const tenant = {
-    ...tenantData,
-    vatNumber: tenantData?.vat_number || resolvedTax.trn,
-    taxSettings: resolvedTax,
-    logoUrl: tenantData?.logo_url,
-    commercialRegister: tenantData?.commercial_register,
-    legalName: tenantData?.legal_name,
-    createdAt: tenantData?.created_at,
-    updatedAt: tenantData?.updated_at,
-  } as Tenant;
+  // The shop as its invoices print it (services/invoiceShop.ts, moved from here as it was).
+  const tenant = shopForInvoice(tenantData);
 
   const extNotes = decodeInvoiceExtendedNotes(invoiceRow.notes);
   const paidAmount = invoiceRow.paid_amount !== undefined && invoiceRow.paid_amount !== null

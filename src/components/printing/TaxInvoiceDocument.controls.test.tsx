@@ -5,7 +5,8 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, d?: unknown) => (typeof d === 'string' ? k : k), i18n: { language: 'ar' } }) }));
 vi.mock('../../hooks/useVerticalConfig', () => ({ useVerticalConfig: () => ({ orderItemFields: [] }) }));
-vi.mock('../../services/employeeAuditService', () => ({ logEmployeeAction: vi.fn() }));
+const audit = vi.fn();
+vi.mock('../../services/employeeAuditService', () => ({ logEmployeeAction: (...a: unknown[]) => audit(...a) }));
 vi.mock('../../services/zatcaService', () => ({ generateZatcaQR: () => 'qr' }));
 vi.mock('../../contexts/ToastContext', () => ({ useToast: () => ({ error: vi.fn() }) }));
 const download = vi.fn();
@@ -17,6 +18,7 @@ const print = vi.fn().mockResolvedValue({ ok: true });
 vi.mock('../../utils/printManager', () => ({ printElementDetailed: (...a: unknown[]) => print(...a), getConfiguredPaperSize: (d: string) => d }));
 vi.mock('./TaxInvoice', () => ({ default: () => <div data-testid="a4" /> }));
 vi.mock('./SimplifiedTaxInvoice', () => ({ default: () => <div data-testid="simplified" /> }));
+vi.mock('./UntaxedInvoice', () => ({ default: ({ orderNumber }: { orderNumber: string }) => <div data-testid="untaxed">{orderNumber}</div> }));
 
 import { TaxInvoiceDocument, type TaxInvoiceActions } from './TaxInvoiceModal';
 
@@ -51,5 +53,28 @@ describe('the tax invoice document\'s buttons', () => {
     expect(wa).toHaveBeenCalledWith({ message: 'msg', kind: 'customer' });
     await act(async () => { await actions.current!.attachPdf(); });
     expect(attach).toHaveBeenCalledWith('print-area', 'Invoice-INV-7.pdf', 'msg');
+  });
+
+  // seen-order-sheet-untaxed-invoice-task.md, phase 4 (ق1): the orders list's window says «معاينة الفاتورة», not «الضريبية».
+  it('untaxed, with its bar: the title is «معاينة الفاتورة», not the tax invoice one', () => {
+    render(<TaxInvoiceDocument order={{ ...INVOICE, invoiceNumber: '166', taxAmount: 0 }} tenant={TENANT} onClose={() => {}} untaxed />);
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('tax_invoices.preview_title_untaxed');
+    expect(screen.getByRole('button', { name: /tax_invoices\.print/ })).toBeTruthy();
+  });
+
+  // seen-order-sheet-untaxed-invoice-task.md, phase 4 (ق1): a shop with no tax, the same document and buttons.
+  it('untaxed: «فاتورة» in place of the tax invoice, with the same print (80mm), PDF and WhatsApp, logged without «ضريبية»', async () => {
+    const actions = React.createRef<TaxInvoiceActions>();
+    render(<TaxInvoiceDocument order={{ ...INVOICE, invoiceNumber: '166', taxAmount: 0 }} tenant={TENANT} onClose={() => {}} controls="none" actionsRef={actions} untaxed />);
+    expect(screen.getByTestId('untaxed').textContent).toBe('166');
+    expect(screen.queryByTestId('simplified')).toBeNull();
+    print.mockClear(); audit.mockClear();
+    await act(async () => { await actions.current!.print(); });
+    expect(print).toHaveBeenCalledWith('print-area', expect.objectContaining({ paperSize: '80mm' }));
+    expect(String(audit.mock.calls[0][4])).not.toContain('ضريبية');
+    await act(async () => { await actions.current!.downloadPdf(); });
+    expect(download).toHaveBeenCalledWith('print-area', 'Invoice-166.pdf');
+    act(() => { actions.current!.shareWhatsApp(); });
+    expect(wa).toHaveBeenCalledWith({ message: 'msg', kind: 'customer' });
   });
 });

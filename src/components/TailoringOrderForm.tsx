@@ -647,7 +647,7 @@ function TailoringOrderFormBody({
 
         {savedOrder ? (
           <OrderSavedSummary saved={savedOrder} title={tv('orders.receipt_title')} fallbackItems={getValues('items' as any) || []} isRtl={isRtl} onPrint={printReceipt} onDone={onClose} onNewOrder={onNewOrder}
-            tenantId={tenantId} taxOn={tax.enabled} shift={shiftGate} />
+            tenantId={tenantId} taxOn={tax.enabled} manager={currentStaff?.role === 'owner' || currentStaff?.role === 'admin'} shift={shiftGate} />
         ) : (
         <form onSubmit={handleSubmit(onSubmit, onInvalidSubmit)} className={cn('flex min-h-0 flex-1 flex-col', FIT_GAP)}>
           {topSlot}

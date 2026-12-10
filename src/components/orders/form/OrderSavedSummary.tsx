@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PriceDisplay } from '../../PriceDisplay';
 import InvoiceWaitNote from '../InvoiceWaitNote';
@@ -7,6 +7,9 @@ import SavedOrderDocument from './SavedOrderDocument';
 import { cn } from '../../../lib/utils';
 import type { TaxInvoiceActions } from '../../printing/TaxInvoiceModal';
 import { fetchTaxInvoiceForOrder } from '../../../services/taxInvoiceService';
+import { fetchShopForInvoice } from '../../../services/invoiceShop';
+import { savedOrderForInvoice, untaxedInvoiceView } from '../../printing/untaxedInvoiceData';
+import UntaxedInvoiceNote from './UntaxedInvoiceNote';
 import { useToast } from '../../../contexts/ToastContext';
 import { recordSkippedDeposit, type SkippedDeposit } from './recordSkippedDeposit';
 import type { ShiftGate } from '../../shift/useShiftGate';
@@ -36,8 +39,12 @@ export interface SavedOrder {
  * Phase 3-B: two columns once the content area allows (main-900, the A4 invoice main-1024), with no scroll of the page: the order and its buttons (SavedOrderCard)
  * on one side, the document itself (SavedOrderDocument) on the other, the left in Arabic. Narrower, one
  * column, the card first. The receipt is still #tailoring-order-receipt, printed by `onPrint` as before.
+ *
+ * seen-order-sheet-untaxed-invoice-task.md, phase 4: a shop with no tax gets «فاتورة» from the order itself (ق1), with
+ * the invoice's buttons; the manager sees why under the card, with the way to the tax settings (ق2). An order saved
+ * with no network still gets the receipt: it has no number yet.
  */
-export default function OrderSavedSummary({ saved, title, fallbackItems, isRtl, onPrint, onDone, onNewOrder, tenantId, taxOn = false, shift }: {
+export default function OrderSavedSummary({ saved, title, fallbackItems, isRtl, onPrint, onDone, onNewOrder, tenantId, taxOn = false, manager = false, shift }: {
   saved: SavedOrder;
   /** The receipt's heading, in the shop's own terms. */
   title: string;
@@ -51,6 +58,8 @@ export default function OrderSavedSummary({ saved, title, fallbackItems, isRtl, 
   tenantId?: string;
   /** The shop issues tax invoices. */
   taxOn?: boolean;
+  /** The owner or an admin: the line about a shop with no tax (ق2). */
+  manager?: boolean;
   /** Opens the shift for a left-out deposit. */
   shift?: Pick<ShiftGate, 'ensure' | 'currentShiftId'>;
 }) {
@@ -61,7 +70,8 @@ export default function OrderSavedSummary({ saved, title, fallbackItems, isRtl, 
   // Left out, by the save's own window or by the database (`deposit_skipped`), until it is recorded here.
   const [left, setLeft] = useState(!!saved.skipped || saved.depositSkipped);
   const [busy, setBusy] = useState(false);
-  const [invoice, setInvoice] = useState<{ invoice: TaxInvoice; tenant: Tenant } | null>(null);
+  const [taxInvoice, setInvoice] = useState<{ invoice: TaxInvoice; tenant: Tenant } | null>(null);
+  const [shop, setShop] = useState<Tenant | null>(null);
   const actions = useRef<TaxInvoiceActions | null>(null);
   const paid = Number(order.paid_amount) || 0;
 
@@ -73,6 +83,19 @@ export default function OrderSavedSummary({ saved, title, fallbackItems, isRtl, 
     fetchTaxInvoiceForOrder(tenantId, order.id).then((r) => { if (live) setInvoice(r); }).catch(() => undefined);
     return () => { live = false; };
   }, [taxOn, tenantId, saved.queuedOffline, order.id, paid]);
+
+  // A shop with no tax: the shop as its invoice prints it, read once; the «فاتورة» follows the order's own figures.
+  // Only when the shop read has tax off too: a shop with tax never gets it, even if its settings were not read in time.
+  const untaxedOn = !taxOn && !!tenantId && !saved.queuedOffline && !!order.id;
+  useEffect(() => {
+    if (!untaxedOn) return;
+    let live = true;
+    fetchShopForInvoice(tenantId!).then((r) => { if (live) setShop(r); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [untaxedOn, tenantId]);
+  const untaxedInvoice = useMemo(() => (untaxedOn ? untaxedInvoiceView(savedOrderForInvoice(order, tenantId!), shop) : null), [untaxedOn, shop, order, tenantId]);
+  const invoice = taxInvoice ?? untaxedInvoice;
+  const untaxed = !!(invoice && 'untaxed' in invoice);
 
   const recordDeposit = async () => {
     if (!skipped || !shift) return;
@@ -94,7 +117,8 @@ export default function OrderSavedSummary({ saved, title, fallbackItems, isRtl, 
   const waiting = left || (taxOn && !saved.queuedOffline);
   const items: any[] = (order.items as any[]) || fallbackItems || [];
   const wide = !!invoice?.invoice.isB2B;
-  const docLabel = invoice ? t(wide ? 'orders.saved_screen.doc_b2b' : 'orders.saved_screen.doc_simplified') : t('orders.saved_screen.doc_receipt');
+  const docLabel = untaxed ? t('orders.saved_screen.doc_untaxed') : invoice ? t(wide ? 'orders.saved_screen.doc_b2b' : 'orders.saved_screen.doc_simplified') : t('orders.saved_screen.doc_receipt');
+  const waitNote = (!invoice || untaxed) && waiting ? <InvoiceWaitNote boxed paid={paid} skipped={left} amount={skipped?.amount} /> : undefined;
   return (
     <div data-order-saved data-order-saved-invoice={invoice ? '' : undefined} data-saved-wide={wide ? '' : undefined} dir={isRtl ? 'rtl' : 'ltr'}
       className={cn('mx-auto grid min-h-0 w-full max-w-[1240px] flex-1 grid-cols-1 content-start gap-4 overflow-y-auto pb-4 text-start main-900:gap-5 main-1024:gap-6',
@@ -103,13 +127,13 @@ export default function OrderSavedSummary({ saved, title, fallbackItems, isRtl, 
           : 'main-900:grid-cols-[minmax(340px,1fr)_400px] main-900:grid-rows-[minmax(0,1fr)] main-900:content-stretch main-900:overflow-hidden')}>
       <section data-saved-card aria-label={t('orders.saved_screen.summary')} className="@container flex min-w-0 flex-col gap-3.5 main-900:min-h-0 main-900:overflow-y-auto">
         <SavedOrderCard order={order} items={items} invoice={invoice ? actions : undefined} onPrint={onPrint}
-          onRecord={!invoice && left && skipped && shift ? () => void recordDeposit() : undefined} busy={busy} onNewOrder={onNewOrder} onDone={onDone}
-          note={!invoice && waiting ? <InvoiceWaitNote boxed paid={paid} skipped={left} amount={skipped?.amount} /> : undefined} />
+          onRecord={(!invoice || untaxed) && left && skipped && shift ? () => void recordDeposit() : undefined} busy={busy} onNewOrder={onNewOrder} onDone={onDone}
+          note={untaxed && manager ? <>{waitNote}<UntaxedInvoiceNote /></> : waitNote} />
       </section>
       <SavedOrderDocument label={docLabel} size={wide ? 'A4' : '80mm'}>
         {invoice ? (
           <div className={wide ? 'w-full max-w-[600px]' : 'w-[320px] max-w-full'}>
-            <Suspense fallback={null}><TaxInvoiceDocument order={invoice.invoice} tenant={invoice.tenant} onClose={onDone} controls="none" actionsRef={actions} /></Suspense>
+            <Suspense fallback={null}><TaxInvoiceDocument order={invoice.invoice} tenant={invoice.tenant} onClose={onDone} controls="none" actionsRef={actions} untaxed={untaxed} /></Suspense>
           </div>
         ) : (
           <div id="tailoring-order-receipt" className="w-[320px] max-w-full space-y-4 bg-white p-5 text-[#111] shadow-[0_6px_24px_rgba(14,42,66,0.16)] print:shadow-none" dir={isRtl ? 'rtl' : 'ltr'}>
