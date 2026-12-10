@@ -1,0 +1,81 @@
+{
+  "_about": "seen-role-readings-gaps-task.md, phase 3: which cards each job sees on «الرئيسية». study = the table in section 4 of docs/tasks/seen-reports-by-role-study.md as it is (✓ on the home, ت in the reports only, — not theirs, other words: in their own screens). cards = the cards that show a reading. notOnHome = a ✓ that is not a card, with the reason. beyondTable = a card the table has no row for, with the section that asks for it. homeMatrix.test.tsx renders each job's home from its default permissions (src/shared/permissionsMatrix.json) and checks it against this.",
+  "roles": {
+    "owner": { "staffRole": "owner", "permissionsOf": "owner", "home": "owner" },
+    "manager": { "staffRole": "manager", "permissionsOf": "manager", "home": "manager" },
+    "branch_manager": { "staffRole": "branch_manager", "permissionsOf": "branch_manager", "home": "manager" },
+    "accountant": { "staffRole": "accountant", "permissionsOf": "accountant", "home": "accountant" },
+    "cashier": { "staffRole": "cashier", "permissionsOf": "cashier", "home": null },
+    "tailor": { "staffRole": "tailor", "permissionsOf": "tailor", "home": null },
+    "cutter": { "staffRole": "tailor", "permissionsOf": "tailor", "home": null },
+    "warehouse_manager": { "staffRole": "warehouse_manager", "permissionsOf": "warehouse_manager", "home": "warehouse" }
+  },
+  "study": {
+    "صافي المبيعات": { "owner": "✓", "manager": "✓", "branch_manager": "✓ (فرعه)", "accountant": "✓", "cashier": "ورديته", "tailor": "—", "cutter": "—", "warehouse_manager": "—" },
+    "التحصيل حسب الطريقة": { "owner": "✓", "manager": "✓", "branch_manager": "✓", "accountant": "✓", "cashier": "ورديته", "tailor": "—", "cutter": "—", "warehouse_manager": "—" },
+    "المستحق وأعماره": { "owner": "✓", "manager": "ت", "branch_manager": "ت", "accountant": "✓", "cashier": "الجاهز اللي عليه متبقي", "tailor": "—", "cutter": "—", "warehouse_manager": "—" },
+    "المتأخر": { "owner": "✓", "manager": "✓", "branch_manager": "✓", "accountant": "—", "cashier": "—", "tailor": "حقه", "cutter": "—", "warehouse_manager": "—" },
+    "تسليمات اليوم": { "owner": "—", "manager": "✓", "branch_manager": "✓", "accountant": "—", "cashier": "✓", "tailor": "حقه", "cutter": "—", "warehouse_manager": "—" },
+    "جاهز وما انستلم": { "owner": "✓", "manager": "✓", "branch_manager": "✓", "accountant": "—", "cashier": "✓", "tailor": "—", "cutter": "—", "warehouse_manager": "—" },
+    "حمل المشغل لكل خياط": { "owner": "ت", "manager": "✓", "branch_manager": "✓", "accountant": "—", "cashier": "—", "tailor": "حقه", "cutter": "للقص", "warehouse_manager": "—" },
+    "الالتزام بالموعد": { "owner": "✓", "manager": "✓", "branch_manager": "✓", "accountant": "—", "cashier": "—", "tailor": "حقه", "cutter": "—", "warehouse_manager": "—" },
+    "نسبة التعديل": { "owner": "ت", "manager": "✓", "branch_manager": "✓", "accountant": "—", "cashier": "—", "tailor": "حقه", "cutter": "—", "warehouse_manager": "—" },
+    "فرق الكاش": { "owner": "✓", "manager": "ت", "branch_manager": "ت (فرعه)", "accountant": "✓", "cashier": "ورديته", "tailor": "—", "cutter": "—", "warehouse_manager": "—" },
+    "الخصومات حسب الموظف": { "owner": "✓", "manager": "ت", "branch_manager": "ت", "accountant": "ت", "cashier": "خصوماته", "tailor": "—", "cutter": "—", "warehouse_manager": "—" },
+    "هامش الربح": { "owner": "✓", "manager": "ت", "branch_manager": "—", "accountant": "ت", "cashier": "—", "tailor": "—", "cutter": "—", "warehouse_manager": "—" },
+    "الضريبة وموعدها": { "owner": "ت", "manager": "ت", "branch_manager": "—", "accountant": "✓", "cashier": "—", "tailor": "—", "cutter": "—", "warehouse_manager": "—" },
+    "عمولات الخياطين": { "owner": "ت", "manager": "ت", "branch_manager": "ت", "accountant": "✓", "cashier": "—", "tailor": "عمولته", "cutter": "عمولته", "warehouse_manager": "—" },
+    "الناقص من المخزون": { "owner": "ت", "manager": "✓", "branch_manager": "✓", "accountant": "—", "cashier": "—", "tailor": "—", "cutter": "قماشه", "warehouse_manager": "✓" },
+    "احتياج الطلبات من القماش": { "owner": "—", "manager": "ت", "branch_manager": "ت", "accountant": "—", "cashier": "—", "tailor": "—", "cutter": "✓", "warehouse_manager": "✓" },
+    "أوامر الشراء المنتظرة": { "owner": "—", "manager": "ت", "branch_manager": "ت", "accountant": "ت", "cashier": "—", "tailor": "—", "cutter": "—", "warehouse_manager": "✓" },
+    "مواعيد اليوم": { "owner": "—", "manager": "✓", "branch_manager": "✓", "accountant": "—", "cashier": "✓", "tailor": "—", "cutter": "—", "warehouse_manager": "—" },
+    "العملاء الجدد والراجعين": { "owner": "✓", "manager": "ت", "branch_manager": "ت", "accountant": "—", "cashier": "—", "tailor": "—", "cutter": "—", "warehouse_manager": "—" },
+    "مقارنة الفروع": { "owner": "✓", "manager": "ت", "branch_manager": "—", "accountant": "ت", "cashier": "—", "tailor": "—", "cutter": "—", "warehouse_manager": "—" }
+  },
+  "cards": {
+    "صافي المبيعات": ["today_vs_last_week", "today_sales", "money_by_method"],
+    "التحصيل حسب الطريقة": ["collected_today", "today_sales", "money_by_method"],
+    "المستحق وأعماره": ["debt_aging"],
+    "المتأخر": ["late_orders", "late_by_tailor"],
+    "تسليمات اليوم": ["due_today"],
+    "جاهز وما انستلم": ["ready_not_collected"],
+    "حمل المشغل لكل خياط": ["workshop_load"],
+    "الالتزام بالموعد": ["branch_comparison"],
+    "نسبة التعديل": [],
+    "فرق الكاش": ["shift_differences"],
+    "الخصومات حسب الموظف": [],
+    "هامش الربح": ["profit_margin"],
+    "الضريبة وموعدها": ["vat_due"],
+    "عمولات الخياطين": ["commissions"],
+    "الناقص من المخزون": ["low_stock"],
+    "احتياج الطلبات من القماش": ["fabric_need"],
+    "أوامر الشراء المنتظرة": ["awaiting_receipt"],
+    "مواعيد اليوم": ["appointments"],
+    "العملاء الجدد والراجعين": [],
+    "مقارنة الفروع": ["branch_comparison"]
+  },
+  "notOnHome": {
+    "owner": {
+      "فرق الكاش": "Q3: «يحتاج انتباهك» stays off the owner's home; the differences are in «تقارير Z»",
+      "الخصومات حسب الموظف": "Q3: «يحتاج انتباهك» stays off the owner's home; in the reports",
+      "العملاء الجدد والراجعين": "Q2: moved to «الموظفين والعملاء» in the reports"
+    },
+    "manager": {
+      "الالتزام بالموعد": "not on the manager's home before this task, and the manager is unchanged (acceptance); in the reports",
+      "نسبة التعديل": "not on the manager's home before this task, and the manager is unchanged (acceptance)",
+      "الناقص من المخزون": "an alert for the manager (section 3.2), not a card; unchanged"
+    },
+    "branch_manager": {
+      "الالتزام بالموعد": "as the manager",
+      "نسبة التعديل": "as the manager",
+      "الناقص من المخزون": "as the manager"
+    }
+  },
+  "beyondTable": {
+    "owner": { "revenue_chart": "Q1 card 8: the revenue chart below the cards" },
+    "manager": { "today_shifts": "section 3.2 item 6: today's shifts" },
+    "branch_manager": { "today_shifts": "section 3.2 item 6: today's shifts" },
+    "accountant": { "supplier_dues": "section 3.3 item 5", "returns": "section 3.3 item 7" },
+    "warehouse_manager": { "last_stocktake": "section 3.7 item 4", "pending_transfers": "section 3.7 item 5", "remnants": "section 3.7 item 6" }
+  }
+}
