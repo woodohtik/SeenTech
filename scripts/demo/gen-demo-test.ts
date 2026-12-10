@@ -17,13 +17,14 @@ export const TEST_FILE = path.join(root, 'supabase', 'tests', 'demo_shop_seed_te
 const DEMO = 'de000000-0000-4000-8000-000000000001';
 const NOT_TEST = 'de000000-0000-4000-8000-000000000002';
 const WOMENS = 'de000000-0000-4000-8000-000000000003';
+const OWNER_ONLY = 'de000000-0000-4000-8000-000000000004';
 const uid = (shop: number, k: number) => `de10000${shop}-0000-4000-8000-0000000000${String(k).padStart(2, '0')}`;
 const sid = (shop: number, k: number) => `de20000${shop}-0000-4000-8000-0000000000${String(k).padStart(2, '0')}`;
 const bid = (shop: number, k: number) => `de30000${shop}-0000-4000-8000-0000000000${String(k).padStart(2, '0')}`;
 
-/** A shop as the founder leaves it before the script: two branches, the owner and the six, accounts, no PIN. */
-function shop(n: number, id: string, { isTest, vertical }: { isTest: boolean; vertical: string }): string {
-  const people = [['owner', 'المالك', 1], ...DEMO_ROLES.map((r, k) => [r, r, r === 'branch_manager' ? 2 : 1, k])] as Array<[string, string, number]>;
+/** A shop as the founder leaves it: two branches, the owner and (unless not yet) the six, accounts, no PIN. */
+function shop(n: number, id: string, { isTest, vertical, six = true }: { isTest: boolean; vertical: string; six?: boolean }): string {
+  const people = [['owner', 'المالك', 1], ...(six ? DEMO_ROLES.map((r) => [r, r, r === 'branch_manager' ? 2 : 1]) : [])] as Array<[string, string, number]>;
   return [
     `INSERT INTO auth.users (id, email) VALUES ${people.map((_, k) => `('${uid(n, k)}', 'demo-${n}-${k}@example.invalid')`).join(', ')};`,
     `INSERT INTO public.tenants (id, name, owner_email, phone, status, is_test, vertical, owner_uid, is_tax_enabled, vat_number) VALUES ('${id}', 'سين للخياطة (ديمو ${n})', 'demo-${n}@example.invalid', '0500900${n}00', 'active', ${isTest}, '${vertical}', '${uid(n, 0)}', true, '300000000000003');`,
@@ -58,6 +59,9 @@ export function demoTestSql(): string {
     `SELECT is(${count(`public.customers WHERE tenant_id = '${NOT_TEST}'`)}, 0, 'and nothing is written in it');`,
     `SELECT throws_ok(${q(seedSql(WOMENS, { reset: false }))}, '22023', NULL, 'a test shop that is not men''s tailoring is refused');`,
     `SELECT is(${count(`public.orders WHERE tenant_id = '${WOMENS}'`)}, 0, 'and nothing is written in it');`,
+    `SELECT lives_ok(${q(seedSql(OWNER_ONLY, { reset: false }))}, 'before the six are added: the owner does their part');`,
+    `SELECT is(${count(`public.orders WHERE tenant_id = '${OWNER_ONLY}'`)}, 30, 'the same 30 orders');`,
+    `SELECT is(${count(`public.staff WHERE tenant_id = '${OWNER_ONLY}'`)}, 1, 'and no employee made for them');`,
     `CREATE TEMP TABLE demo_staff_before ON COMMIT DROP AS SELECT ${STAFF} AS fp;`,
     `SELECT lives_ok(${q(seedSql(DEMO, { reset: false }))}, 'the demo shop is filled');`,
     `SELECT is(${count(`public.customers WHERE ${D}`)}, 20, '20 customers');`,
@@ -105,6 +109,7 @@ SET LOCAL session_replication_role = replica;
 ${shop(1, DEMO, { isTest: true, vertical: 'mens_tailoring' })}
 ${shop(2, NOT_TEST, { isTest: false, vertical: 'mens_tailoring' })}
 ${shop(3, WOMENS, { isTest: true, vertical: 'womens_tailoring' })}
+${shop(4, OWNER_ONLY, { isTest: true, vertical: 'mens_tailoring', six: false })}
 SET LOCAL session_replication_role = origin;
 
 ${checks.join('\n\n')}

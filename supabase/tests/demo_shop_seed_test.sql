@@ -3,7 +3,7 @@
 --   CI:    supabase test db
 --   Here:  npx tsx scripts/db/pgtap-linked.ts supabase/tests/demo_shop_seed_test.sql   (staging, rolled back)
 BEGIN;
-SELECT plan(37);
+SELECT plan(40);
 
 SET LOCAL session_replication_role = replica;
 INSERT INTO auth.users (id, email) VALUES ('de100001-0000-4000-8000-000000000000', 'demo-1-0@example.invalid'), ('de100001-0000-4000-8000-000000000001', 'demo-1-1@example.invalid'), ('de100001-0000-4000-8000-000000000002', 'demo-1-2@example.invalid'), ('de100001-0000-4000-8000-000000000003', 'demo-1-3@example.invalid'), ('de100001-0000-4000-8000-000000000004', 'demo-1-4@example.invalid'), ('de100001-0000-4000-8000-000000000005', 'demo-1-5@example.invalid'), ('de100001-0000-4000-8000-000000000006', 'demo-1-6@example.invalid');
@@ -39,6 +39,11 @@ INSERT INTO public.staff (id, tenant_id, uid, name, email, role, status, branch_
   ('de200003-0000-4000-8000-000000000004', 'de000000-0000-4000-8000-000000000003', 'de100003-0000-4000-8000-000000000004', 'accountant', 'demo-3-4@example.invalid', 'accountant', 'active', 'de300003-0000-4000-8000-000000000001'),
   ('de200003-0000-4000-8000-000000000005', 'de000000-0000-4000-8000-000000000003', 'de100003-0000-4000-8000-000000000005', 'warehouse_manager', 'demo-3-5@example.invalid', 'warehouse_manager', 'active', 'de300003-0000-4000-8000-000000000001'),
   ('de200003-0000-4000-8000-000000000006', 'de000000-0000-4000-8000-000000000003', 'de100003-0000-4000-8000-000000000006', 'tailor', 'demo-3-6@example.invalid', 'tailor', 'active', 'de300003-0000-4000-8000-000000000001');
+INSERT INTO auth.users (id, email) VALUES ('de100004-0000-4000-8000-000000000000', 'demo-4-0@example.invalid');
+INSERT INTO public.tenants (id, name, owner_email, phone, status, is_test, vertical, owner_uid, is_tax_enabled, vat_number) VALUES ('de000000-0000-4000-8000-000000000004', 'سين للخياطة (ديمو 4)', 'demo-4@example.invalid', '0500900400', 'active', true, 'mens_tailoring', 'de100004-0000-4000-8000-000000000000', true, '300000000000003');
+INSERT INTO public.branches (id, tenant_id, name, location, is_main) VALUES ('de300004-0000-4000-8000-000000000001', 'de000000-0000-4000-8000-000000000004', 'الفرع الرئيسي', 'الرياض', true), ('de300004-0000-4000-8000-000000000002', 'de000000-0000-4000-8000-000000000004', 'الفرع الثاني', 'جدة', false);
+INSERT INTO public.staff (id, tenant_id, uid, name, email, role, status, branch_id) VALUES
+  ('de200004-0000-4000-8000-000000000000', 'de000000-0000-4000-8000-000000000004', 'de100004-0000-4000-8000-000000000000', 'المالك', 'demo-4-0@example.invalid', 'owner', 'active', 'de300004-0000-4000-8000-000000000001');
 SET LOCAL session_replication_role = origin;
 
 SELECT throws_ok($q$DO $demo$
@@ -70,9 +75,14 @@ BEGIN
   SELECT uid INTO u_acc  FROM public.staff WHERE tenant_id = v_t AND role = 'accountant' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
   SELECT uid INTO u_wh   FROM public.staff WHERE tenant_id = v_t AND role = 'warehouse_manager' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
   SELECT uid, id INTO u_tail, s_tail FROM public.staff WHERE tenant_id = v_t AND role = 'tailor' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
-  IF u_owner IS NULL OR u_mgr IS NULL OR u_bm IS NULL OR u_cash IS NULL OR u_acc IS NULL OR u_wh IS NULL OR u_tail IS NULL
-     OR b_main IS NULL OR b_two IS NULL OR b_main = b_two THEN
-    RAISE EXCEPTION 'demo: the six employees with their accounts, and two branches, are needed -- nothing written' USING ERRCODE = '22023';
+  -- Before the founder adds the six (Q4) the owner does their part, at the main
+  -- branch, and no tailor is assigned; a --reset once they are added gives each
+  -- their own work.
+  u_mgr := coalesce(u_mgr, u_owner); u_bm := coalesce(u_bm, u_owner); u_cash := coalesce(u_cash, u_owner);
+  u_acc := coalesce(u_acc, u_owner); u_wh := coalesce(u_wh, u_owner);
+  b_main := coalesce(b_main, (SELECT id FROM public.branches WHERE tenant_id = v_t ORDER BY is_main DESC, created_at LIMIT 1));
+  IF u_owner IS NULL OR b_main IS NULL THEN
+    RAISE EXCEPTION 'demo: the owner and a branch are needed -- nothing written' USING ERRCODE = '22023';
   END IF;
 
   -- --reset: the shop's data only, children first. Triggers set aside for this
@@ -375,9 +385,14 @@ BEGIN
   SELECT uid INTO u_acc  FROM public.staff WHERE tenant_id = v_t AND role = 'accountant' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
   SELECT uid INTO u_wh   FROM public.staff WHERE tenant_id = v_t AND role = 'warehouse_manager' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
   SELECT uid, id INTO u_tail, s_tail FROM public.staff WHERE tenant_id = v_t AND role = 'tailor' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
-  IF u_owner IS NULL OR u_mgr IS NULL OR u_bm IS NULL OR u_cash IS NULL OR u_acc IS NULL OR u_wh IS NULL OR u_tail IS NULL
-     OR b_main IS NULL OR b_two IS NULL OR b_main = b_two THEN
-    RAISE EXCEPTION 'demo: the six employees with their accounts, and two branches, are needed -- nothing written' USING ERRCODE = '22023';
+  -- Before the founder adds the six (Q4) the owner does their part, at the main
+  -- branch, and no tailor is assigned; a --reset once they are added gives each
+  -- their own work.
+  u_mgr := coalesce(u_mgr, u_owner); u_bm := coalesce(u_bm, u_owner); u_cash := coalesce(u_cash, u_owner);
+  u_acc := coalesce(u_acc, u_owner); u_wh := coalesce(u_wh, u_owner);
+  b_main := coalesce(b_main, (SELECT id FROM public.branches WHERE tenant_id = v_t ORDER BY is_main DESC, created_at LIMIT 1));
+  IF u_owner IS NULL OR b_main IS NULL THEN
+    RAISE EXCEPTION 'demo: the owner and a branch are needed -- nothing written' USING ERRCODE = '22023';
   END IF;
 
 
@@ -597,6 +612,264 @@ END $demo$;$q$, '22023', NULL, 'a test shop that is not men''s tailoring is refu
 
 SELECT is((SELECT count(*)::int FROM public.orders WHERE tenant_id = 'de000000-0000-4000-8000-000000000003'), 0, 'and nothing is written in it');
 
+SELECT lives_ok($q$DO $demo$
+DECLARE
+  v_t uuid := 'de000000-0000-4000-8000-000000000004'::uuid;
+  v_shop record;
+  u_owner uuid; u_mgr uuid; u_bm uuid; u_cash uuid; u_acc uuid; u_wh uuid; u_tail uuid;
+  s_tail uuid; s_cash uuid; b_main uuid; b_two uuid;
+  f_white uuid; f_grey uuid; f_navy uuid; v_supplier uuid; v_po jsonb; v_res jsonb;
+  v_shift_y uuid; v_shift_t uuid; v_expected numeric; v_order uuid; v_rem numeric;
+  c uuid[] := '{}'; i int; n int; v_stage text; v_due timestamptz; v_paid numeric; v_who uuid; v_line jsonb;
+  v_today date := (now() AT TIME ZONE 'Asia/Riyadh')::date;
+BEGIN
+  -- The shop again, inside the transaction: nothing is written if it is not a test shop.
+  SELECT id, is_test, vertical, owner_uid INTO v_shop FROM public.tenants WHERE id = v_t FOR UPDATE;
+  IF v_shop.id IS NULL OR v_shop.is_test IS NOT TRUE THEN
+    RAISE EXCEPTION 'demo: not a test shop -- nothing written' USING ERRCODE = '42501';
+  END IF;
+  IF v_shop.vertical IS DISTINCT FROM 'mens_tailoring' THEN
+    RAISE EXCEPTION 'demo: men''s tailoring only -- nothing written' USING ERRCODE = '22023';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.staff WHERE tenant_id = v_t AND pin_hash IS NOT NULL) THEN
+    RAISE EXCEPTION 'demo: a staff member has a PIN (Q4: none) -- nothing written' USING ERRCODE = '22023';
+  END IF;
+  u_owner := v_shop.owner_uid;
+  SELECT uid INTO u_mgr  FROM public.staff WHERE tenant_id = v_t AND role = 'manager' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
+  SELECT uid, branch_id INTO u_bm, b_two FROM public.staff WHERE tenant_id = v_t AND role = 'branch_manager' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
+  SELECT uid, id, branch_id INTO u_cash, s_cash, b_main FROM public.staff WHERE tenant_id = v_t AND role = 'cashier' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
+  SELECT uid INTO u_acc  FROM public.staff WHERE tenant_id = v_t AND role = 'accountant' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
+  SELECT uid INTO u_wh   FROM public.staff WHERE tenant_id = v_t AND role = 'warehouse_manager' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
+  SELECT uid, id INTO u_tail, s_tail FROM public.staff WHERE tenant_id = v_t AND role = 'tailor' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
+  -- Before the founder adds the six (Q4) the owner does their part, at the main
+  -- branch, and no tailor is assigned; a --reset once they are added gives each
+  -- their own work.
+  u_mgr := coalesce(u_mgr, u_owner); u_bm := coalesce(u_bm, u_owner); u_cash := coalesce(u_cash, u_owner);
+  u_acc := coalesce(u_acc, u_owner); u_wh := coalesce(u_wh, u_owner);
+  b_main := coalesce(b_main, (SELECT id FROM public.branches WHERE tenant_id = v_t ORDER BY is_main DESC, created_at LIMIT 1));
+  IF u_owner IS NULL OR b_main IS NULL THEN
+    RAISE EXCEPTION 'demo: the owner and a branch are needed -- nothing written' USING ERRCODE = '22023';
+  END IF;
+
+
+  -- The six as the founder added them; only what is empty is filled (Q4's phones,
+  -- the tailor's cutting and commission). Never a PIN, an account or a role.
+  RESET ROLE;
+  UPDATE public.staff SET phone = '0500000101' WHERE tenant_id = v_t AND role = 'manager' AND status = 'active' AND coalesce(btrim(phone), '') = '';
+  UPDATE public.staff SET phone = '0500000102' WHERE tenant_id = v_t AND role = 'branch_manager' AND status = 'active' AND coalesce(btrim(phone), '') = '';
+  UPDATE public.staff SET phone = '0500000103' WHERE tenant_id = v_t AND role = 'cashier' AND status = 'active' AND coalesce(btrim(phone), '') = '';
+  UPDATE public.staff SET phone = '0500000104' WHERE tenant_id = v_t AND role = 'accountant' AND status = 'active' AND coalesce(btrim(phone), '') = '';
+  UPDATE public.staff SET phone = '0500000105' WHERE tenant_id = v_t AND role = 'warehouse_manager' AND status = 'active' AND coalesce(btrim(phone), '') = '';
+  UPDATE public.staff SET phone = '0500000106' WHERE tenant_id = v_t AND role = 'tailor' AND status = 'active' AND coalesce(btrim(phone), '') = '';
+  UPDATE public.staff SET can_cut = true WHERE id = s_tail AND can_cut IS NOT TRUE;
+  UPDATE public.staff SET commission_type = 'percentage', commission_value = 10
+   WHERE id = s_tail AND coalesce(commission_value, 0) = 0;
+
+  -- The owner sets up: three cloths, a supplier, the customers.
+  
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', u_owner, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', u_owner::text, true);
+  SET LOCAL ROLE authenticated;
+  f_white := md5(v_t::text || ':demo:' || 'fabric-white')::uuid; f_grey := md5(v_t::text || ':demo:' || 'fabric-grey')::uuid; f_navy := md5(v_t::text || ':demo:' || 'fabric-navy')::uuid;
+  INSERT INTO public.inventory_items (id, tenant_id, name, sku, category, category_key, unit, base_unit, conversion_rate, price_per_unit, quantity, min_threshold) VALUES
+    (f_white, v_t, 'قماش ياباني أبيض (ديمو)', 'DEMO-WHITE', 'fabric', 'fabric', 'meter', 'meter', 1, 45, 0, 20),
+    (f_grey,  v_t, 'قماش كوري رمادي (ديمو)',  'DEMO-GREY',  'fabric', 'fabric', 'meter', 'meter', 1, 38, 0, 20),
+    (f_navy,  v_t, 'قماش شتوي كحلي (ديمو)',   'DEMO-NAVY',  'fabric', 'fabric', 'meter', 'meter', 1, 52, 0, 40);
+  v_supplier := md5(v_t::text || ':demo:' || 'supplier')::uuid;
+  INSERT INTO public.suppliers (id, tenant_id, name, phone) VALUES (v_supplier, v_t, 'مورد الأقمشة (ديمو)', '0500000099');
+
+  i := 0;
+  FOR v_line IN SELECT jsonb_build_object('name', x.n, 'phone', x.p) FROM (VALUES ('سعد الديمو', '0500000001'), ('فهد التجريبي', '0500000002'), ('خالد المثال', '0500000003'), ('ناصر الديمو', '0500000004'), ('عبدالله التجربة', '0500000005'), ('تركي الديمو', '0500000006'), ('ماجد المثال', '0500000007'), ('سلطان التجريبي', '0500000008'), ('بندر الديمو', '0500000009'), ('فيصل المثال', '0500000010'), ('راشد التجربة', '0500000011'), ('نايف الديمو', '0500000012'), ('مشعل المثال', '0500000013'), ('يزيد التجريبي', '0500000014'), ('عمر الديمو', '0500000015'), ('زياد المثال', '0500000016'), ('حمد التجربة', '0500000017'), ('سامي الديمو', '0500000018'), ('وليد المثال', '0500000019'), ('هشام التجريبي', '0500000020')) AS x(n, p) LOOP
+    i := i + 1;
+    c := c || md5(v_t::text || ':demo:' || 'customer-' || i)::uuid;
+    INSERT INTO public.customers (id, tenant_id, name, phone) VALUES (c[i], v_t, v_line->>'name', v_line->>'phone');
+  END LOOP;
+  -- Full measurements for 1-10; preferences for 1-5 (with them, through the same function).
+  FOR i IN 1..10 LOOP
+    PERFORM public.save_customer_measurements(c[i], jsonb_build_object(
+      'length', 140 + i, 'shoulder', 44 + (i % 4), 'sleeve', 58 + (i % 5), 'chest', 100 + 2 * i, 'neck', 38 + (i % 4),
+      'handWidth', 16 + (i % 3), 'midSleeveWidth', 20 + (i % 3), 'cuffLength', 6 + (i % 2), 'bottomWidth', 120 + 2 * i)
+      || CASE WHEN i <= 5 THEN jsonb_build_object(
+           'collarType', (ARRAY['classic','mandarin','mandarin2','classic','mandarin'])[i],
+           'cuffType', (ARRAY['square','round','angled','round','square'])[i],
+           'pocketType', (ARRAY['hidden','visible','hidden','none','visible'])[i],
+           'chestStyle', (ARRAY['plain','pleated','plain','plain','pleated'])[i],
+           'cuttingType', (ARRAY['saudi','kuwaiti','qatari','saudi','emirati'])[i]) ELSE '{}'::jsonb END);
+  END LOOP;
+  -- 11: a length that does not look right (445 for 144.5), saved after the warning was confirmed.
+  PERFORM public.save_customer_measurements(c[11], jsonb_build_object(
+    'length', 445, 'shoulder', 46, 'sleeve', 60, 'chest', 108, 'neck', 40, 'handWidth', 17, 'midSleeveWidth', 21, 'cuffLength', 7, 'bottomWidth', 126));
+  -- 12: a measurements link the customer fills in himself.
+  PERFORM public.issue_measurements_link(c[12]);
+
+  -- Stock: PO-0001 received (the cloth on hand), PO-0002 waiting for its goods.
+  v_po := public.create_purchase_order(md5(v_t::text || ':demo:' || 'po-1')::uuid, jsonb_build_object('supplier_id', v_supplier, 'branch_id', b_main, 'notes', 'أول توريد (ديمو)'),
+    jsonb_build_array(
+      jsonb_build_object('item_id', f_white, 'name', 'قماش ياباني أبيض (ديمو)', 'quantity', 120, 'unit', 'meter', 'conversion_rate', 1, 'base_quantity', 120, 'price_per_unit', 30, 'total', 3600),
+      jsonb_build_object('item_id', f_grey,  'name', 'قماش كوري رمادي (ديمو)',  'quantity', 150, 'unit', 'meter', 'conversion_rate', 1, 'base_quantity', 150, 'price_per_unit', 25, 'total', 3750),
+      jsonb_build_object('item_id', f_navy,  'name', 'قماش شتوي كحلي (ديمو)',   'quantity', 25,  'unit', 'meter', 'conversion_rate', 1, 'base_quantity', 25,  'price_per_unit', 35, 'total', 875)));
+  PERFORM public.confirm_purchase_order((v_po->>'purchase_order_id')::uuid);
+  PERFORM public.create_purchase_order(md5(v_t::text || ':demo:' || 'po-2')::uuid, jsonb_build_object('supplier_id', v_supplier, 'branch_id', b_main, 'notes', 'الكحلي ناقص (ديمو)'),
+    jsonb_build_array(jsonb_build_object('item_id', f_navy, 'name', 'قماش شتوي كحلي (ديمو)', 'quantity', 60, 'unit', 'meter', 'conversion_rate', 1, 'base_quantity', 60, 'price_per_unit', 35, 'total', 2100)));
+
+  -- The keeper's count: the grey cloth counted 2 metres short.
+  
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', u_wh, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', u_wh::text, true);
+  SET LOCAL ROLE authenticated;
+  PERFORM public.approve_stock_take(md5(v_t::text || ':demo:' || 'stocktake-1')::uuid, b_main, 'Physical Count', 'جرد الأسبوع (ديمو)',
+    jsonb_build_array(jsonb_build_object('item_id', f_grey, 'physical_qty', 148, 'unit_cost', 25, 'reason', 'فرق جرد')), 'Approved');
+
+  -- Yesterday's shift (the cashier): three orders delivered and paid, closed 5 riyals short.
+  
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', u_cash, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', u_cash::text, true);
+  SET LOCAL ROLE authenticated;
+  v_shift_y := (public.open_shift(md5(v_t::text || ':demo:' || 'shift-yesterday')::uuid, 500, b_main)->>'shift_id')::uuid;
+  FOR i IN 1..3 LOOP
+    v_order := md5(v_t::text || ':demo:' || 'order-delivered-' || i)::uuid;
+    PERFORM public.create_tailoring_order(v_order, jsonb_build_object(
+      'customer_id', c[i], 'delivery_date', (now() - interval '1 day')::text, 'assigned_tailor_id', s_tail,
+      'status', 'measurements_taken', 'status_key', 'measurements_taken', 'payment_method', 'cash', 'paid_amount', 100,
+      'history_note', 'طلب ديمو', 'deposit_note', 'عربون'),
+      jsonb_build_array(jsonb_build_object('garment_type', 'ثوب', 'fabric', 'قماش ياباني أبيض (ديمو)', 'fabric_id', f_white,
+        'quantity', 2, 'price', 180, 'consumed_meters', 7)));
+    
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', u_mgr, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', u_mgr::text, true);
+  SET LOCAL ROLE authenticated;
+    PERFORM public.update_order_status(v_order, 'ready', 'ready', NULL, md5(v_t::text || ':demo:' || 'ready-delivered-' || i)::uuid, NULL);
+    
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', u_cash, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', u_cash::text, true);
+  SET LOCAL ROLE authenticated;
+    SELECT remaining_amount INTO v_rem FROM public.orders WHERE id = v_order;
+    PERFORM public.record_order_payment(md5(v_t::text || ':demo:' || 'pay-delivered-' || i)::uuid, v_order, v_rem, (ARRAY['cash','network','cash']::payment_method[])[i], v_shift_y,
+      'الباقي عند التسليم', 'delivered', 'delivered');
+  END LOOP;
+  SELECT total INTO v_expected FROM public.get_shift_cash_balance(v_shift_y);
+  PERFORM public.close_shift(md5(v_t::text || ':demo:' || 'shift-yesterday-close')::uuid, v_shift_y, v_expected - 5, 'فرق بسيط في الدرج (ديمو)');
+
+  -- Today's shift, open.
+  v_shift_t := (public.open_shift(md5(v_t::text || ':demo:' || 'shift-today')::uuid, 300, b_main)->>'shift_id')::uuid;
+
+  -- 3 pieces with their own preferences (before the offer).
+  v_order := md5(v_t::text || ':demo:' || 'order-three-pieces')::uuid;
+  PERFORM public.create_tailoring_order(v_order, jsonb_build_object(
+    'customer_id', c[4], 'delivery_date', (now() + interval '6 days')::text, 'assigned_tailor_id', s_tail,
+    'status', 'measurements_taken', 'status_key', 'measurements_taken', 'payment_method', 'cash', 'paid_amount', 200,
+    'history_note', 'طلب ديمو: 3 قطع', 'deposit_note', 'عربون'),
+    jsonb_build_array(
+      jsonb_build_object('garment_type', 'ثوب', 'fabric', 'قماش ياباني أبيض (ديمو)', 'fabric_id', f_white, 'quantity', 1, 'price', 180, 'consumed_meters', 3.5,
+        'collar_type', 'classic', 'cuff_type', 'square', 'pocket_type', 'hidden'),
+      jsonb_build_object('garment_type', 'ثوب', 'fabric', 'قماش كوري رمادي (ديمو)', 'fabric_id', f_grey, 'quantity', 1, 'price', 160, 'consumed_meters', 3.5,
+        'collar_type', 'mandarin', 'cuff_type', 'round', 'pocket_type', 'visible'),
+      jsonb_build_object('garment_type', 'ثوب', 'fabric', 'قماش شتوي كحلي (ديمو)', 'fabric_id', f_navy, 'quantity', 1, 'price', 220, 'consumed_meters', 3.5,
+        'collar_type', 'mandarin2', 'cuff_type', 'angled', 'pocket_type', 'none')));
+
+  -- The offer, set by the owner, and an order that takes it.
+  
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', u_owner, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', u_owner::text, true);
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.offers (id, tenant_id, name_ar, kind, rule, starts_on, is_active)
+  VALUES (md5(v_t::text || ':demo:' || 'offer')::uuid, v_t, 'فصّل ثوبين والثالث مجاني', 'buy_x_get_y',
+          '{"buyQty": 2, "getQty": 1, "getPercent": 100, "scope": {"kind": "tailoring"}}'::jsonb, v_today - 7, true);
+  
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', u_cash, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', u_cash::text, true);
+  SET LOCAL ROLE authenticated;
+  PERFORM public.create_tailoring_order(md5(v_t::text || ':demo:' || 'order-offer')::uuid, jsonb_build_object(
+    'customer_id', c[5], 'delivery_date', (now() + interval '8 days')::text, 'assigned_tailor_id', s_tail,
+    'status', 'measurements_taken', 'status_key', 'measurements_taken', 'payment_method', 'network', 'paid_amount', 150,
+    'history_note', 'طلب ديمو: العرض', 'deposit_note', 'عربون'),
+    jsonb_build_array(jsonb_build_object('garment_type', 'ثوب', 'fabric', 'قماش ياباني أبيض (ديمو)', 'fabric_id', f_white,
+      'quantity', 3, 'price', 180, 'consumed_meters', 10.5)));
+
+  -- The other 25 of the 30: at the main branch (the cashier), the last 4 at the second (its manager);
+  -- stage, days to delivery (negative = late), deposit (0 = at delivery, -1 = paid in full).
+  FOR i IN 1..25 LOOP
+    v_stage := (ARRAY['measurements_taken','measurements_taken','measurements_taken','measurements_taken','cutting','cutting','cutting',
+                      'sewing','sewing','sewing','sewing','embroidery','embroidery','embroidery','ironing_packaging','ironing_packaging',
+                      'ready','ready','ready','ready','cancelled','cutting','sewing','embroidery','measurements_taken'])[i];
+    n := (ARRAY[5,7,9,10, -3,4,6, -2,5,8,3, 4,6,2, 2,3, 0,1,-1,-2, 9, -4,6,7,12])[i];
+    v_paid := (ARRAY[100,0,-1,150, 100,0,-1, 100,0,200,100, 0,-1,100, 100,0, 100,150,0,100, 0, 0,0,0,0])[i];
+    v_who := CASE WHEN i >= 22 THEN u_bm ELSE u_cash END;
+    v_order := md5(v_t::text || ':demo:' || 'order-' || i)::uuid;
+    
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_who, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', v_who::text, true);
+  SET LOCAL ROLE authenticated;
+    v_res := public.create_tailoring_order(v_order, jsonb_build_object(
+      'customer_id', c[CASE WHEN i = 7 THEN 11 ELSE 6 + (i % 14) END],
+      'delivery_date', (now() + make_interval(days => n))::text,
+      'assigned_tailor_id', CASE WHEN v_stage = 'measurements_taken' AND i % 2 = 0 THEN NULL ELSE s_tail END,
+      'status', 'measurements_taken', 'status_key', 'measurements_taken',
+      'payment_method', CASE WHEN i % 3 = 0 THEN 'network' ELSE 'cash' END,
+      'paid_amount', GREATEST(v_paid, 0), 'is_urgent', i IN (5, 8),
+      'history_note', 'طلب ديمو', 'deposit_note', 'عربون'),
+      jsonb_build_array(jsonb_build_object('garment_type', 'ثوب',
+        'fabric', (ARRAY['قماش ياباني أبيض (ديمو)','قماش كوري رمادي (ديمو)'])[1 + i % 2],
+        'fabric_id', CASE WHEN i % 2 = 0 THEN f_white ELSE f_grey END,
+        'quantity', 1 + (i % 2), 'price', 180, 'consumed_meters', 3.5 * (1 + (i % 2)))));
+    IF v_paid < 0 AND v_who = u_cash THEN
+      SELECT remaining_amount INTO v_rem FROM public.orders WHERE id = v_order;
+      PERFORM public.record_order_payment(md5(v_t::text || ':demo:' || 'pay-full-' || i)::uuid, v_order, v_rem, 'network', v_shift_t, 'مدفوع كامل', NULL, NULL);
+    END IF;
+    IF v_stage = 'cancelled' THEN
+      
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', u_mgr, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', u_mgr::text, true);
+  SET LOCAL ROLE authenticated;
+      PERFORM public.cancel_order(md5(v_t::text || ':demo:' || 'cancel-' || i)::uuid, v_order, 'العميل غيّر رأيه (ديمو)', 'cash');
+    ELSIF v_stage <> 'measurements_taken' THEN
+      
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', CASE WHEN i >= 22 THEN u_bm ELSE u_mgr END, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', CASE WHEN i >= 22 THEN u_bm ELSE u_mgr END::text, true);
+  SET LOCAL ROLE authenticated;
+      PERFORM public.update_order_status(v_order, v_stage, v_stage, NULL, md5(v_t::text || ':demo:' || 'stage-' || i)::uuid, NULL);
+    END IF;
+  END LOOP;
+
+  -- What the functions stamp "now", moved back: yesterday's shift and what was paid in it,
+  -- the delivered orders' days, two ready orders waiting for more than 3 days.
+  RESET ROLE;
+  SET LOCAL session_replication_role = replica;
+  UPDATE public.shifts SET start_time = now() - interval '1 day' - interval '8 hours', end_time = now() - interval '1 day',
+         created_at = now() - interval '1 day' - interval '8 hours' WHERE id = v_shift_y;
+  UPDATE public.payments SET received_at = now() - interval '1 day' - interval '2 hours' WHERE shift_id = v_shift_y;
+  UPDATE public.shift_entries SET occurred_at = now() - interval '1 day' - interval '2 hours', created_at = now() - interval '1 day' - interval '2 hours' WHERE shift_id = v_shift_y;
+  FOR i IN 1..3 LOOP
+    UPDATE public.orders SET order_date = now() - make_interval(days => 6 + i), created_at = now() - make_interval(days => 6 + i)
+     WHERE id = md5(v_t::text || ':demo:' || 'order-delivered-' || i)::uuid;
+  END LOOP;
+  UPDATE public.order_history SET updated_at = now() - interval '5 days'
+   WHERE status = 'ready' AND order_id IN (md5(v_t::text || ':demo:' || 'order-17')::uuid, md5(v_t::text || ':demo:' || 'order-18')::uuid);
+  UPDATE public.orders SET order_date = now() - make_interval(days => 2 + (abs(hashtext(id::text)) % 12))
+   WHERE tenant_id = v_t AND id NOT IN (md5(v_t::text || ':demo:' || 'order-delivered-1')::uuid, md5(v_t::text || ':demo:' || 'order-delivered-2')::uuid, md5(v_t::text || ':demo:' || 'order-delivered-3')::uuid);
+  -- The customers came weeks ago, so the link every new customer gets (7 days) has
+  -- run out -- except the one just sent to customer 12.
+  UPDATE public.customers SET created_at = now() - make_interval(days => 10 + (abs(hashtext(id::text)) % 50))
+   WHERE tenant_id = v_t;
+  UPDATE public.customers SET measurements_token_expires_at = created_at + interval '7 days'
+   WHERE tenant_id = v_t AND id <> c[12];
+  SET LOCAL session_replication_role = origin;
+END $demo$;$q$, 'before the six are added: the owner does their part');
+
+SELECT is((SELECT count(*)::int FROM public.orders WHERE tenant_id = 'de000000-0000-4000-8000-000000000004'), 30, 'the same 30 orders');
+
+SELECT is((SELECT count(*)::int FROM public.staff WHERE tenant_id = 'de000000-0000-4000-8000-000000000004'), 1, 'and no employee made for them');
+
 CREATE TEMP TABLE demo_staff_before ON COMMIT DROP AS SELECT (SELECT md5(string_agg(id || ':' || coalesce(uid::text, '') || ':' || role || ':' || coalesce(phone, '') || ':' || coalesce(pin_hash, '') || ':' || coalesce(branch_id::text, ''), '|' ORDER BY id)) FROM public.staff WHERE tenant_id = 'de000000-0000-4000-8000-000000000001') AS fp;
 
 SELECT lives_ok($q$DO $demo$
@@ -628,9 +901,14 @@ BEGIN
   SELECT uid INTO u_acc  FROM public.staff WHERE tenant_id = v_t AND role = 'accountant' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
   SELECT uid INTO u_wh   FROM public.staff WHERE tenant_id = v_t AND role = 'warehouse_manager' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
   SELECT uid, id INTO u_tail, s_tail FROM public.staff WHERE tenant_id = v_t AND role = 'tailor' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
-  IF u_owner IS NULL OR u_mgr IS NULL OR u_bm IS NULL OR u_cash IS NULL OR u_acc IS NULL OR u_wh IS NULL OR u_tail IS NULL
-     OR b_main IS NULL OR b_two IS NULL OR b_main = b_two THEN
-    RAISE EXCEPTION 'demo: the six employees with their accounts, and two branches, are needed -- nothing written' USING ERRCODE = '22023';
+  -- Before the founder adds the six (Q4) the owner does their part, at the main
+  -- branch, and no tailor is assigned; a --reset once they are added gives each
+  -- their own work.
+  u_mgr := coalesce(u_mgr, u_owner); u_bm := coalesce(u_bm, u_owner); u_cash := coalesce(u_cash, u_owner);
+  u_acc := coalesce(u_acc, u_owner); u_wh := coalesce(u_wh, u_owner);
+  b_main := coalesce(b_main, (SELECT id FROM public.branches WHERE tenant_id = v_t ORDER BY is_main DESC, created_at LIMIT 1));
+  IF u_owner IS NULL OR b_main IS NULL THEN
+    RAISE EXCEPTION 'demo: the owner and a branch are needed -- nothing written' USING ERRCODE = '22023';
   END IF;
 
 
@@ -941,9 +1219,14 @@ BEGIN
   SELECT uid INTO u_acc  FROM public.staff WHERE tenant_id = v_t AND role = 'accountant' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
   SELECT uid INTO u_wh   FROM public.staff WHERE tenant_id = v_t AND role = 'warehouse_manager' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
   SELECT uid, id INTO u_tail, s_tail FROM public.staff WHERE tenant_id = v_t AND role = 'tailor' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
-  IF u_owner IS NULL OR u_mgr IS NULL OR u_bm IS NULL OR u_cash IS NULL OR u_acc IS NULL OR u_wh IS NULL OR u_tail IS NULL
-     OR b_main IS NULL OR b_two IS NULL OR b_main = b_two THEN
-    RAISE EXCEPTION 'demo: the six employees with their accounts, and two branches, are needed -- nothing written' USING ERRCODE = '22023';
+  -- Before the founder adds the six (Q4) the owner does their part, at the main
+  -- branch, and no tailor is assigned; a --reset once they are added gives each
+  -- their own work.
+  u_mgr := coalesce(u_mgr, u_owner); u_bm := coalesce(u_bm, u_owner); u_cash := coalesce(u_cash, u_owner);
+  u_acc := coalesce(u_acc, u_owner); u_wh := coalesce(u_wh, u_owner);
+  b_main := coalesce(b_main, (SELECT id FROM public.branches WHERE tenant_id = v_t ORDER BY is_main DESC, created_at LIMIT 1));
+  IF u_owner IS NULL OR b_main IS NULL THEN
+    RAISE EXCEPTION 'demo: the owner and a branch are needed -- nothing written' USING ERRCODE = '22023';
   END IF;
 
   -- --reset: the shop's data only, children first. Triggers set aside for this
@@ -1256,9 +1539,14 @@ BEGIN
   SELECT uid INTO u_acc  FROM public.staff WHERE tenant_id = v_t AND role = 'accountant' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
   SELECT uid INTO u_wh   FROM public.staff WHERE tenant_id = v_t AND role = 'warehouse_manager' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
   SELECT uid, id INTO u_tail, s_tail FROM public.staff WHERE tenant_id = v_t AND role = 'tailor' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
-  IF u_owner IS NULL OR u_mgr IS NULL OR u_bm IS NULL OR u_cash IS NULL OR u_acc IS NULL OR u_wh IS NULL OR u_tail IS NULL
-     OR b_main IS NULL OR b_two IS NULL OR b_main = b_two THEN
-    RAISE EXCEPTION 'demo: the six employees with their accounts, and two branches, are needed -- nothing written' USING ERRCODE = '22023';
+  -- Before the founder adds the six (Q4) the owner does their part, at the main
+  -- branch, and no tailor is assigned; a --reset once they are added gives each
+  -- their own work.
+  u_mgr := coalesce(u_mgr, u_owner); u_bm := coalesce(u_bm, u_owner); u_cash := coalesce(u_cash, u_owner);
+  u_acc := coalesce(u_acc, u_owner); u_wh := coalesce(u_wh, u_owner);
+  b_main := coalesce(b_main, (SELECT id FROM public.branches WHERE tenant_id = v_t ORDER BY is_main DESC, created_at LIMIT 1));
+  IF u_owner IS NULL OR b_main IS NULL THEN
+    RAISE EXCEPTION 'demo: the owner and a branch are needed -- nothing written' USING ERRCODE = '22023';
   END IF;
 
   -- --reset: the shop's data only, children first. Triggers set aside for this

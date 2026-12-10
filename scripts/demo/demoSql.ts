@@ -68,20 +68,35 @@ export function refusals(p: Precheck, { reset }: { reset: boolean }): string[] {
   const out: string[] = [];
   if (p.vertical !== 'mens_tailoring') out.push(`نشاط المحل «${p.vertical ?? '-'}»: الديمو للخياطة الرجالية بس (ق1).`);
   if (!p.owner_uid || p.owner_staff < 1) out.push('ما لقيت المالك كموظف نشط في المحل.');
+  if (!p.branches.length) out.push('المحل ما فيه فرع.');
   if (!p.tax_on || !p.has_vat) out.push('الضريبة مو مفعّلة برقم ضريبي (ق2): فعّلها من الإعدادات برقم تجريبي.');
-  if (p.branches.length < 2) out.push('المحل فيه فرع واحد: أضف فرع ثاني لمدير الفرع.');
   if (p.any_pin) out.push('فيه موظف عنده PIN: الديمو بدون PIN أبداً (ق4). شيله من «طاقم الموظفين».');
+  if (!reset && (p.customers > 0 || p.orders > 0)) out.push(`المحل فيه بيانات (${p.customers} عميل، ${p.orders} طلب): شغّله بـ --reset.`);
+  return out;
+}
+
+/**
+ * What is missing for the seven roles to be tried (Q4), not a refusal: until
+ * the six are added the owner does their part, and a --reset afterwards gives
+ * each their own.
+ */
+export function notes(p: Precheck): string[] {
+  if (!p.found || !p.is_test) return [];
+  const out: string[] = [];
   for (const role of DEMO_ROLES) {
     const s = p.staff.find((x) => x.role === role && x.active);
-    if (!s) out.push(`ما فيه موظف نشط بوظيفة ${role}: أضفه من «طاقم الموظفين ← إضافة موظف» بإيميل وكلمة مرور، بدون PIN.`);
-    else if (!s.has_account) out.push(`موظف ${role} ما له حساب دخول.`);
+    if (!s) out.push(`ما فيه موظف بوظيفة ${role} بعد: المالك يسوي شغله الحين. أضفه من «طاقم الموظفين ← إضافة موظف» بإيميل وكلمة مرور، بدون PIN، ثم --reset.`);
+    else if (!s.has_account) out.push(`موظف ${role} ما له حساب دخول: المالك يسوي شغله.`);
   }
+  if (p.branches.length < 2) out.push('المحل فيه فرع واحد: أضف فرع ثاني لمدير الفرع (عشان «فروع ثانية» تتجرّب).');
   const bm = p.staff.find((x) => x.role === 'branch_manager' && x.active);
   const cashier = p.staff.find((x) => x.role === 'cashier' && x.active);
   if (bm && cashier && (!bm.branch_id || bm.branch_id === cashier.branch_id)) {
-    out.push('مدير الفرع لازم يكون على فرع غير فرع الكاشير (عشان «فروع ثانية» تتجرّب).');
+    out.push('مدير الفرع على نفس فرع الكاشير: خلّه على الفرع الثاني (عشان «فروع ثانية» تتجرّب).');
   }
-  if (!reset && (p.customers > 0 || p.orders > 0)) out.push(`المحل فيه بيانات (${p.customers} عميل، ${p.orders} طلب): شغّله بـ --reset.`);
+  if (p.max_staff !== null && p.max_staff < DEMO_ROLES.length + 1) {
+    out.push(`باقة المحل تسمح بـ ${p.max_staff} موظفين نشطين بس (مع المالك): السبعة ما يدخلون كلهم.`);
+  }
   return out;
 }
 
@@ -169,9 +184,14 @@ BEGIN
   SELECT uid INTO u_acc  FROM public.staff WHERE tenant_id = v_t AND role = 'accountant' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
   SELECT uid INTO u_wh   FROM public.staff WHERE tenant_id = v_t AND role = 'warehouse_manager' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
   SELECT uid, id INTO u_tail, s_tail FROM public.staff WHERE tenant_id = v_t AND role = 'tailor' AND status = 'active' AND uid IS NOT NULL ORDER BY created_at LIMIT 1;
-  IF u_owner IS NULL OR u_mgr IS NULL OR u_bm IS NULL OR u_cash IS NULL OR u_acc IS NULL OR u_wh IS NULL OR u_tail IS NULL
-     OR b_main IS NULL OR b_two IS NULL OR b_main = b_two THEN
-    RAISE EXCEPTION 'demo: the six employees with their accounts, and two branches, are needed -- nothing written' USING ERRCODE = '22023';
+  -- Before the founder adds the six (Q4) the owner does their part, at the main
+  -- branch, and no tailor is assigned; a --reset once they are added gives each
+  -- their own work.
+  u_mgr := coalesce(u_mgr, u_owner); u_bm := coalesce(u_bm, u_owner); u_cash := coalesce(u_cash, u_owner);
+  u_acc := coalesce(u_acc, u_owner); u_wh := coalesce(u_wh, u_owner);
+  b_main := coalesce(b_main, (SELECT id FROM public.branches WHERE tenant_id = v_t ORDER BY is_main DESC, created_at LIMIT 1));
+  IF u_owner IS NULL OR b_main IS NULL THEN
+    RAISE EXCEPTION 'demo: the owner and a branch are needed -- nothing written' USING ERRCODE = '22023';
   END IF;
 ${reset ? resetSql() : ''}
 

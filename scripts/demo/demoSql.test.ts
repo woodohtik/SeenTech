@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { DEMO_ROLES, RESET_TABLES, refusals, seedSql, type Precheck } from './demoSql';
+import { DEMO_ROLES, RESET_TABLES, notes, refusals, seedSql, type Precheck } from './demoSql';
 import { TEST_FILE, demoTestSql } from './gen-demo-test';
 import { parseArgs } from './seed-demo-shop';
 
@@ -25,25 +25,27 @@ describe('the shop is read before anything is written', () => {
   test('no such shop', () => {
     expect(refusals({ ...ready, found: false }, { reset: true })).toHaveLength(1);
   });
-  test('men\'s tailoring only, tax on, two branches', () => {
+  test('men\'s tailoring only, tax on, a branch', () => {
     expect(refusals({ ...ready, vertical: 'womens_tailoring' }, { reset: false })).toHaveLength(1);
     expect(refusals({ ...ready, tax_on: false }, { reset: false })).toHaveLength(1);
-    expect(refusals({ ...ready, branches: [ready.branches[0]] }, { reset: false })).toHaveLength(1);
+    expect(refusals({ ...ready, branches: [] }, { reset: false })).toHaveLength(1);
   });
   test('a PIN anywhere: refused (Q4)', () => {
     expect(refusals({ ...ready, any_pin: true }, { reset: false })).toEqual([expect.stringContaining('PIN')]);
   });
-  test('each of the six must be there, with an account', () => {
-    for (const role of DEMO_ROLES) {
-      const out = refusals({ ...ready, staff: ready.staff.filter((s) => s.role !== role) }, { reset: false });
-      expect(out.join(' ')).toContain(role);
-    }
+  test('before the six are added it still runs (the owner does their part), and says what is missing', () => {
+    expect(notes(ready)).toEqual([]);
+    const ownerOnly = { ...ready, staff: [], branches: [ready.branches[0]] };
+    expect(refusals(ownerOnly, { reset: false })).toEqual([]);
+    for (const role of DEMO_ROLES) expect(notes(ownerOnly).join(' ')).toContain(role);
+    expect(notes(ownerOnly).join(' ')).toContain('فرع ثاني');
     const noAccount = ready.staff.map((s) => (s.role === 'tailor' ? { ...s, has_account: false } : s));
-    expect(refusals({ ...ready, staff: noAccount }, { reset: false }).join(' ')).toContain('حساب دخول');
+    expect(notes({ ...ready, staff: noAccount }).join(' ')).toContain('حساب دخول');
   });
-  test('the branch manager is on another branch than the cashier', () => {
+  test('the branch manager on the cashier\'s branch, or a plan too small for seven: said', () => {
     const same = ready.staff.map((s) => (s.role === 'branch_manager' ? { ...s, branch_id: 'b1' } : s));
-    expect(refusals({ ...ready, staff: same }, { reset: false })).toHaveLength(1);
+    expect(notes({ ...ready, staff: same })).toHaveLength(1);
+    expect(notes({ ...ready, max_staff: 2 })).toEqual([expect.stringContaining('2')]);
   });
   test('a shop with data is filled only with --reset', () => {
     expect(refusals({ ...ready, orders: 3 }, { reset: false })).toHaveLength(1);

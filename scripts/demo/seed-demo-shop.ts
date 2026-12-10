@@ -5,11 +5,12 @@
  *
  * Through the Supabase CLI (`db query --linked`), as the database's own user:
  * no service key, no secret, nothing to put in .env. It reads the shop first
- * and writes nothing unless it is a test shop (is_test) of men's tailoring
- * with the six employees the founder added (accounts, no PIN), two branches
- * and tax on. Then one transaction (scripts/demo/demoSql.ts): with --reset
- * the shop's data is deleted and filled again, the same each time; never an
- * account, a password, a PIN, a staff row or a setting.
+ * and writes nothing unless it is a test shop (is_test) of men's tailoring,
+ * tax on, no PIN. Until the founder adds the six employees (accounts, no
+ * PIN) the owner does their part; a --reset afterwards gives each their own.
+ * Then one transaction (scripts/demo/demoSql.ts): with --reset the shop's
+ * data is deleted and filled again, the same each time; never an account, a
+ * password, a PIN, a staff row or a setting.
  * The steps for the founder: scripts/demo/README.md.
  */
 import { execFileSync } from 'node:child_process';
@@ -17,7 +18,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertTenantId, precheckSql, refusals, seedSql, summarySql, type Precheck } from './demoSql';
+import { assertTenantId, notes, precheckSql, refusals, seedSql, summarySql, type Precheck } from './demoSql';
 
 export interface Args { tenant: string; reset: boolean; projectRef: string | null }
 
@@ -56,6 +57,7 @@ export function main(argv: string[]): number {
     for (const line of no) console.error(`  - ${line}`);
     return 1;
   }
+  for (const line of notes(shop)) console.log(`ملاحظة: ${line}`);
   console.log(args.reset ? 'أمسح بيانات المحل التجريبي وأعبّيه من جديد…' : 'أعبّي المحل التجريبي…');
   query(seedSql(args.tenant, { reset: args.reset }), args.projectRef);
   console.log(JSON.stringify(query(summarySql(args.tenant), args.projectRef)[0]?.demo, null, 2));
