@@ -70,6 +70,45 @@ describe('buildMeasurementSheet', () => {
   });
 });
 
+// seen-order-sheet-untaxed-invoice-task.md, question 3: a filled sheet shows
+// what was chosen only; a blank one keeps every option to tick by hand.
+describe('the chosen options only (filled)', () => {
+  const template = resolveMeasurementTemplate([], 'thobe');
+  const groups = resolveStyleOptions([]);
+  it('each group with a choice keeps that option alone; a group with none is left out', () => {
+    const sheet = buildMeasurementSheet({ ...base, kind: 'filled', template, groups, values: { closureType: 'snaps', collarType: 'mandarin', cuttingType: 'qatari' } });
+    expect(sheet.groups.map((g) => g.key)).toEqual(['collarType', 'closureType', 'cuttingType']);
+    for (const g of sheet.groups) expect(g.options).toHaveLength(1);
+    expect(sheet.groups.map((g) => g.options[0].id)).toEqual(['mandarin', 'snaps', 'qatari']);
+    expect(sheet.groups.every((g) => g.options[0].chosen)).toBe(true);
+  });
+  it('nothing chosen: no groups at all', () => {
+    expect(buildMeasurementSheet({ ...base, kind: 'filled', template, groups, values: { length: 140 } }).groups).toEqual([]);
+  });
+  it('the blank sheet keeps every group and every option', () => {
+    const blank = buildMeasurementSheet({ ...base, kind: 'blank', template, groups, values: { closureType: 'snaps' } });
+    expect(blank.groups).toHaveLength(groups.length);
+    expect(blank.groups.map((g) => g.options.length)).toEqual(groups.map((g) => g.all.length));
+    expect(blank.groups.flatMap((g) => g.options).some((o) => o.chosen)).toBe(false);
+  });
+  it('the piece\'s extras and its title on an order with more than one piece, both languages', () => {
+    const sheet = buildMeasurementSheet({
+      ...base, kind: 'filled', template, groups, values: {}, extras: ['تطريز على الصدر', 'جيب إضافي'],
+      piece: { numbers: [1, 2], total: 3, name: 'ثوب صيفي' },
+    });
+    expect(sheet.extras).toEqual(['تطريز على الصدر', 'جيب إضافي']);
+    expect(sheet.piece!.ar).toContain('1');
+    expect(sheet.piece!.ar).toContain('2');
+    expect(sheet.piece!.ar).toContain('ثوب صيفي');
+    expect(sheet.piece!.ar).not.toMatch(/\{\{/);
+    expect(sheet.piece!.second).toContain('ثوب صيفي');
+    const one = buildMeasurementSheet({ ...base, kind: 'filled', template, groups, values: {}, piece: { numbers: [2], total: 2, name: 'ثوب' } });
+    expect(one.piece!.ar).toContain('2');
+    expect(buildMeasurementSheet({ ...base, kind: 'filled', template, groups, values: {} }).piece).toBeNull();
+    expect(buildMeasurementSheet({ ...base, kind: 'blank', template, groups, extras: ['x'] }).extras).toEqual([]);
+  });
+});
+
 describe('lookup and the file name', () => {
   it('reads a nested key; a missing one is null', () => {
     expect(lookup(ar, 'measurements.length')).toBe(ar.measurements.length);
@@ -79,5 +118,9 @@ describe('lookup and the file name', () => {
     expect(sheetFileName('أحمد علي', ar)).toBe(`${ar.measurement_sheet.file_prefix}-أحمد علي.pdf`);
     expect(sheetFileName('a/b:c', ar)).toBe(`${ar.measurement_sheet.file_prefix}-a-b-c.pdf`);
     expect(sheetFileName('', ar)).toBe(`${ar.measurement_sheet.file_prefix}.pdf`);
+  });
+  it('an order\'s sheet: مقاسات-<the customer>-<the order number>.pdf', () => {
+    expect(sheetFileName('أحمد', ar, '1042')).toBe(`${ar.measurement_sheet.file_prefix}-أحمد-1042.pdf`);
+    expect(sheetFileName('', ar, 7)).toBe(`${ar.measurement_sheet.file_prefix}-7.pdf`);
   });
 });

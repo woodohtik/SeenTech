@@ -17,21 +17,17 @@ import { OrdersTabs } from './orders/OrdersTabs'; import { DueTodayChip, isDueBy
 import { useMeasurementUnit } from '../hooks/useMeasurementUnit';
 import { measurementText, unitLabelKey } from '../utils/measurementUnits';
 import { measurementRows, measurementSetFor } from '../constants/measurementFields';
-import { missingMeasurementsNote } from '../utils/cuttingMeasurements';
-import { orderItemRowToLine, cuttingFabricLines, isFabricDeductionDue, isFabricReviewOffered, type CuttingFabricLine } from '../utils/tailoringOrder';
+import { orderItemRowToLine, type CuttingFabricLine } from '../utils/tailoringOrder';
 import CuttingFabricDialog from './CuttingFabricDialog';
-import type { CuttingComponentsValue } from './cutting/CuttingComponentsSection';
 import { useGarmentComponents } from './cutting/useGarmentComponents';
-import { defaultComponentsFor, garmentTypesOf, isComponentsDue, type CuttingComponent } from '../utils/garmentComponents';
-import { saveGarmentComponentDefaults } from '../services/garmentComponentsService';
+import { type CuttingComponent } from '../utils/garmentComponents';
 import { OrderReadyPrompt, type ReadyOrder } from './orders/OrderReadyPrompt';
-import { isBackwardMove } from '../utils/stageMoves';
 import { OrderImageGallery, useOrderImageLinks } from './orders/OrderImageGallery';
 import { deleteOrderImageFolder } from '../lib/orderImages';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useRealtimeSync } from '../hooks/useRealtimeSync';
-import { decodeOrderRow, encodeOrderRow } from '../utils/orderHistoryHelper';
+import { decodeOrderRow } from '../utils/orderHistoryHelper';
 import { getOpenShiftId } from '../utils/shiftHelper';
 import { useShiftGate } from './shift/useShiftGate'; import ShiftIndicator from './shift/ShiftIndicator';
 import { useRouter, useRefreshCounter } from '../hooks/useRouter';
@@ -65,7 +61,6 @@ import { useConfirm } from '../contexts/ConfirmContext';
 import { useAuth } from '../contexts/AuthContext';
 import * as XLSX from 'xlsx';
 import { openWhatsApp, whatsappMessage } from '../utils/whatsapp';
-import { notifyOrderStatusChange } from '../utils/orderNotify';
 import WhatsAppPhoneModal from './ui/WhatsAppPhoneModal';
 import ScannerModal from './ScannerModal';
 import { SmartSelect } from './ui/SmartSelect';
@@ -85,6 +80,7 @@ import { ownMessageOr } from '../lib/userFacingError';
 import OrderStepper from './orders/OrderStepper';
 import DueDetailsModal from './orders/DueDetailsModal';
 import { useOrderCancel } from './orders/useOrderCancel';
+import { useOrderStatusUpdate } from './orders/useOrderStatusUpdate';
 import FabricShortageModal from './orders/FabricShortageModal';
 import OrdersList from './orders/OrdersList';
 import OrdersFilters from './orders/OrdersFilters';
@@ -98,6 +94,7 @@ import { historyNoteText } from './orders/historyNoteText';
 import { orderBadgeDue } from '../utils/orderDues';
 import { orderPaymentLabel } from '../utils/paymentStatus';
 import { useOrderReceipt } from './orders/useOrderReceipt';
+import { untaxedInvoiceView } from './printing/untaxedInvoiceData';
 import { OrdersDesk } from './home/OrdersDesk';
 import { OrderAlterations } from './orders/OrderAlterations';
 export { STATUS_CONFIG, getOrderStatusDisplay };
@@ -147,7 +144,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   // provide elsewhere. loadRealInvoiceForOrder is the one fetch shared
   // by openInvoiceView below and handlePrintOrder's quick-print path, so
   // both show/print the same real invoice.
-  const [invoiceViewData, setInvoiceViewData] = useState<{ invoice: TaxInvoice; tenant: Tenant } | null>(null);
+  const [invoiceViewData, setInvoiceViewData] = useState<{ invoice: TaxInvoice; tenant: Tenant; untaxed?: boolean } | null>(null);
   const [invoiceViewError, setInvoiceViewError] = useState(false);
   const loadRealInvoiceForOrder = async (order: Order) => {
     try {
@@ -171,9 +168,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       toastError(t('orders.no_invoice_permission', 'لا تملك صلاحية عرض الفاتورة'));
       return;
     }
-    setSelectedOrder(order);
-    setInvoiceViewData(null);
-    // M5 (seen-full-live-audit-2026-12-02-task.md): read first -- never an empty panel.
+    setSelectedOrder(order); setInvoiceViewData(null);
+    // A shop with no tax: its «فاتورة» from the order, in the same window (seen-order-sheet-untaxed-invoice-task.md, phase 4); M5: read first -- never an empty panel.
+    const untaxed = untaxedInvoiceView(order, tenant); if (untaxed) { setInvoiceViewData(untaxed); setInvoiceViewError(false); setIsInvoiceOpen(true); return; }
     if (await loadRealInvoiceForOrder(order)) setIsInvoiceOpen(true);
     else { setInvoiceViewError(false); showReceipt(order); } // no tax invoice yet: the receipt and why (seen-order-invoice-partial-payment-task.md)
   };
@@ -650,7 +647,6 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     };
   }, [orders, search]);
 
-
   const VisualPart = ({ label, icon: Icon, value, options, onChange }: any) => (
     <div className="space-y-2">
       <label className="text-sm font-bold text-content-muted uppercase flex items-center gap-2">
@@ -705,294 +701,41 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   }
 
 
-  const updateStatus = async (id: string, status: string, notes?: string, deliveryRecorded = false) => {
-    setOpenStatusDropdownId(null);
-    const order = orders.find(o => o.id === id);
-    if (!order) return;
-    if (!canUpdateStatus) {
-      toastError(t('orders.no_status_permission', 'لا تملك صلاحية تغيير حالة الطلب'));
-      return;
-    }
-
-    // Prevent any changes if order is already delivered (locked)
-    if (order.status === 'delivered') {
-      toastError(t('orders.cannot_edit_delivered'));
-      return;
-    }
-
-    // Round 5 M2: «تسليم جزئي» records which pieces went (PartialDeliveries), then the status follows.
-    if (legacyOrderStatusFor(status, workflowStages) === 'partial_delivered' && !deliveryRecorded) {
-      setSelectedOrder(order); setIsDetailsOpen(true); setDeliveryFor(order.id);
-      return;
-    }
-
-    // Cancelling is never one tap: it is confirmed, with a reason, and any
-    // money paid is given back from a shift (P1.4, OPERATIONS-03).
-    if (legacyOrderStatusFor(status, workflowStages) === 'cancelled') {
-      startCancel(order);
-      return;
-    }
-
-    // Back to an earlier stage: asked first (seen-merchant-trial-test-2026-11-26.md, phase 3 item 6).
-    if (isBackwardMove(order.status, status, isLegacyVertical ? [] : workflowStages)) {
-      const ok = await confirm(t('orders.move_back_confirm', {
-        from: t(getOrderStatusDisplay(order.status, workflowStages).labelKey),
-        to: t(getOrderStatusDisplay(status, workflowStages).labelKey),
-      }));
-      if (!ok) return;
-    }
-
-    // Prevent delivery if there's a remaining balance
-    if (status === 'delivered') {
-      const remaining = Number(order.remainingAmount || 0);
-      if (remaining > 0) {
-        // Settling it first needs payments.collect; the payment window says why itself (round 4 T3).
-        if (!canCollect) { toastError(t('orders.cannot_deliver_unpaid')); return; }
-        setPendingStatusUpdate({ id, status });
-        setSelectedOrder(order);
-        setIsPaymentModalOpen(true);
-        return;
-      } else {
-        // If balance is 0, show confirmation modal
-        setPendingStatusUpdate({ id, status });
-        setIsConfirmDeliveryOpen(true);
-        return;
-      }
-    }
-
-    // M7 (seen-full-live-audit-2026-12-02-task.md): cutting with measurements missing is warned about by name, not refused.
-    if (legacyOrderStatusFor(status, workflowStages) === 'cutting' && legacyOrderStatusFor(order.status, workflowStages) !== 'cutting' && (order as any).kind !== 'pos_sale') {
-      const note = missingMeasurementsNote(orderMeasurements(order), capabilities.body_measurements, t as any);
-      if (note && !(await confirm({ title: t('orders.cutting_no_measurements_title'), description: note, confirmLabel: t('orders.continue_anyway') }))) return;
-    }
-
-    // The move that first takes the order to cutting (or past it) deducts its
-    // fabric. Show the quantities first; the deduction runs on the server with
-    // the status change once they are confirmed.
-    const fabricLines = cuttingFabricLines(order.items);
-    const deductionDue = isFabricDeductionDue({
-      currentStatus: legacyOrderStatusFor(order.status, workflowStages),
-      targetStatus: legacyOrderStatusFor(status, workflowStages),
-      fabricDeductedAt: (order as any).fabricDeductedAt,
-      kind: (order as any).kind,
-    });
-    // The garment's components come with the first move to cutting, once.
-    const componentsDue = isComponentsDue({
-      currentStatus: legacyOrderStatusFor(order.status, workflowStages),
-      targetStatus: legacyOrderStatusFor(status, workflowStages),
-      componentsTakenAt: (order as any).componentsTakenAt,
-    }) && (order as any).kind !== 'pos_sale';
-    const defaultComponents = componentsDue ? defaultComponentsFor(order.items, garmentComponents.defaults) : [];
-    const componentsPrompt = componentsDue ? { initial: defaultComponents, garmentTypes: garmentTypesOf(order.items) } : undefined;
-    if ((deductionDue && fabricLines.length > 0) || defaultComponents.length > 0) {
-      setCuttingPrompt({ id, status, notes, lines: deductionDue ? fabricLines : [], components: componentsPrompt });
-      return;
-    }
-    // A POS thobe whose cloth was taken at the sale: the window is offered,
-    // not forced -- the real figure may differ, and only the difference moves.
-    const reviewOffered = isFabricReviewOffered({
-      currentStatus: legacyOrderStatusFor(order.status, workflowStages),
-      targetStatus: legacyOrderStatusFor(status, workflowStages),
-      fabricDeductedAt: (order as any).fabricDeductedAt,
-      kind: (order as any).kind,
-    });
-    if (reviewOffered && fabricLines.length > 0) {
-      setCuttingPrompt({ id, status, notes, lines: fabricLines, optional: true });
-      return;
-    }
-
-    await performStatusUpdate(order, status, notes);
-  };
-
-  const performStatusUpdate = async (order: Order, status: string, notes?: string, fabricLines?: CuttingFabricLine[], components?: CuttingComponentsValue) => {
-    const id = order.id;
-    let sentArgs: Record<string, unknown> | null = null;
-    try {
-      const historyEntry: OrderHistory = {
-        status,
-        updatedAt: new Date().toISOString(),
-        updatedBy: currentStaff?.name || t('common.roles.owner'),
-        updatedByUid: currentStaff?.id || currentAuthUser?.id,
-        notes: notes || t('orders.status_change_note', { status: t(getOrderStatusDisplay(status, workflowStages).labelKey) })
-      };
-
-      const updatedHistory = [...(order.history || []), historyEntry];
-
-      // update_order_status (20261124000000): 20261122000000 narrowed direct
-      // orders UPDATE to owner/admin/manager, which silently no-op'd this
-      // status change for cashier/tailor. The RPC bypasses RLS with its own
-      // role check (owner/admin/manager/cashier/tailor, matching the
-      // /orders route). history/items aren't real columns (see
-      // orderHistoryHelper.ts) -- encodeOrderRow packs them into notes the
-      // same way the fetch interceptor does for a direct table write, so
-      // decodeOrderRow on read still finds them.
-      const encodedNotes = encodeOrderRow({ notes: order.notes, history: updatedHistory, items: order.items || [] }).notes;
-      const statusArgs = {
-        p_order_id: id,
-        // status_key: القيمة الفعلية الحرة لأي نشاط. status: enum قديم ثابت —
-        // يبقى دوماً صالحاً عبر legacyOrderStatusFor (انظر تعليق verticalService.ts).
-        p_status: legacyOrderStatusFor(status, workflowStages),
-        p_status_key: status,
-        p_notes: encodedNotes,
-        p_op_id: globalThis.crypto.randomUUID(),
-        p_history_note: historyEntry.notes
-      };
-      sentArgs = {
-        ...statusArgs,
-        p_fabric_lines: fabricLines ? fabricLines.map((line) => ({ line_key: line.lineKey, fabric_id: line.fabricId, meters: line.meters })) : null,
-      };
-      // With reviewed fabric lines the deduction and the status change are one
-      // server transaction: short stock fails both.
-      const fabricArg = fabricLines && fabricLines.length > 0
-        ? fabricLines.map((line) => ({ line_key: line.lineKey, fabric_id: line.fabricId, meters: line.meters }))
-        : null;
-      // Components (phase 2 item 2): taken in the same server transaction.
-      const { error } = components
-        ? await supabase.rpc('update_order_status_with_components', {
-            ...statusArgs,
-            p_fabric_lines: fabricArg,
-            p_components: components.components.map((c) => ({ item_id: c.itemId, quantity: c.quantity })),
-          })
-        : fabricArg
-          ? await supabase.rpc('update_order_status_with_fabric', { ...statusArgs, p_fabric_lines: fabricArg })
-          : await supabase.rpc('update_order_status', statusArgs);
-
-      if (error) throw error;
-
-      if (components?.saveAsDefault) {
-        const types = garmentTypesOf(order.items);
-        if (types.length === 1) {
-          const pieces = (order.items || []).filter((it: any) => String(it?.garmentType || it?.name || '').trim() === types[0])
-            .reduce((n: number, it: any) => n + Math.max(1, Number(it?.quantity) || 1), 0);
-          await saveGarmentComponentDefaults(tenantId, types[0], components.components, pieces)
-            .then(() => garmentComponents.reload())
-            .catch(() => toastWarning(t('orders.cutting_components_default_not_saved')));
-        }
-      }
-
-      // Realtime local update
-      const patch = (o: Order) => o.id === id
-        ? {
-            ...o, status, history: updatedHistory,
-            ...(components && components.components.length > 0 ? { componentsTakenAt: new Date().toISOString() } : {}),
-            ...(fabricLines && fabricLines.length > 0 ? {
-              // Mirrors the server: stamped only when something was deducted.
-              ...(fabricLines.some((l) => l.meters > 0) ? { fabricDeductedAt: new Date().toISOString() } : {}),
-              items: (o.items || []).map((item: any, index: number) => {
-                const line = fabricLines.find((l) => l.lineKey === (item.id ? String(item.id) : `idx-${index}`));
-                return line ? { ...item, consumedMeters: line.meters, ...(line.takenMeters !== undefined ? { fabricTakenMeters: line.meters } : {}) } : item;
-              }),
-            } : {}),
-          } as Order
-        : o;
-      setOrders(prev => prev.map(patch));
-      setUnpaidOrders(prev => prev.map(patch));
-      // The open details window too: it kept showing the old stage after the
-      // move (found by golden path 5, seen-merchant-trial-test-2026-11-26.md).
-      setSelectedOrder(prev => (prev ? patch(prev) : prev));
-      setCuttingPrompt(null);
-
-      void notifyOrderStatusChange(id);
-      router.refresh();
-      toastSuccess(t('orders.status_updated_success'));
-      if (legacyOrderStatusFor(status, workflowStages) === 'ready' && legacyOrderStatusFor(order.status, workflowStages) !== 'ready') {
-        setReadyPrompt({
-          customerName: order.customerName,
-          orderNumber: (order as any).orderNumber,
-          totalAmount: order.totalAmount,
-          trackingToken: (order as any).trackingToken,
-          phone: orderPhone(order),
-        });
-      }
-    } catch (error) {
-      // P4 (OPERATIONS-09): short fabric -- say what is short and offer a way on.
-      if ((error as any)?.hint === 'component_shortage' || (error as any)?.hint === 'component_unknown') {
-        toastError(String((error as any).message || ''));
-        return;
-      }
-      if ((error as any)?.hint === 'fabric_shortage' && sentArgs) {
-        setFabricShortage({ args: sentArgs, message: String((error as any).message || '') });
-        setShortageReason('');
-        return;
-      }
-      handleFirestoreError(error as any, OperationType.UPDATE, 'orders');
-    }
-  };
-
-  // P4 (OPERATIONS-09): the stage move refused for short fabric.
-  const [fabricShortage, setFabricShortage] = useState<{ args: Record<string, unknown>; message: string } | null>(null);
-  const [shortageReason, setShortageReason] = useState('');
-  const [shortageBusy, setShortageBusy] = useState(false);
-  const canReconcileStock = hasPermission('inventory.reconcile');
-  const continueWithShortage = async () => {
-    if (!fabricShortage || shortageReason.trim().length < 3) return;
-    setShortageBusy(true);
-    try {
-      const { error } = await supabase.rpc('continue_with_fabric_shortage', { ...fabricShortage.args, p_reason: shortageReason.trim() });
-      if (error) throw error;
-      setFabricShortage(null);
-      setCuttingPrompt(null);
-      toastSuccess(t('orders.fabric_shortage_continued'));
-      void fetchOrders();
-    } catch (error) {
-      toastError(dbRefusalMessage(error) ?? t('orders.fabric_shortage_failed'));
-    } finally {
-      setShortageBusy(false);
-    }
-  };
-
-  const confirmDelivery = async () => {
-    if (!pendingStatusUpdate) return;
-    try {
-      const { id, status } = pendingStatusUpdate;
-      const order = orders.find(o => o.id === id);
-      if (!order) return;
-
-      const historyEntry: OrderHistory = {
-        status,
-        updatedAt: new Date().toISOString(),
-        updatedBy: currentStaff?.name || t('common.owner'),
-        updatedByUid: currentStaff?.id || currentAuthUser?.id,
-        notes: t('orders.order_delivered_closed_note')
-      };
-
-      const updatedHistory = [...(order.history || []), historyEntry];
-
-      // update_order_status (20261124000000): same fix as updateStatus()
-      // above -- this direct-UPDATE path was also silently blocked for
-      // cashier/tailor by 20261122000000's role guard.
-      const encodedNotes = encodeOrderRow({ notes: order.notes, history: updatedHistory, items: order.items || [] }).notes;
-      const { error } = await supabase.rpc('update_order_status', {
-        p_order_id: id,
-        p_status: legacyOrderStatusFor(status, workflowStages),
-        p_status_key: status,
-        p_notes: encodedNotes,
-        p_op_id: globalThis.crypto.randomUUID(),
-        p_history_note: historyEntry.notes
-      });
-
-      if (error) throw error;
-
-      // Realtime local update
-      setOrders(prev => prev.map(o => o.id === id ? { ...o, status, history: updatedHistory } : o));
-      setUnpaidOrders(prev => prev.filter(o => o.id !== id));
-
-      // Track Order Delivered
-      analytics.track(AnalyticsEvent.ORDER_DELIVERED, {
-        order_id: id,
-        customer_id: order.customerId,
-        total_amount: order.totalAmount
-      });
-
-      void notifyOrderStatusChange(id);
-      setIsConfirmDeliveryOpen(false);
-      setPendingStatusUpdate(null);
-      router.refresh();
-      toastSuccess(t('orders.order_delivered_success'));
-    } catch (error) {
-      handleFirestoreError(error as any, OperationType.UPDATE, 'orders');
-    }
-  };
+  const { updateStatus, performStatusUpdate, continueWithShortage, confirmDelivery, fabricShortage, setFabricShortage, shortageReason, setShortageReason, shortageBusy, canReconcileStock } = useOrderStatusUpdate({
+    tenantId,
+    orders,
+    pendingStatusUpdate,
+    canUpdateStatus,
+    canCollect,
+    workflowStages,
+    isLegacyVertical,
+    capabilities,
+    garmentComponents,
+    currentStaff,
+    currentAuthUser,
+    router,
+    t,
+    toastError,
+    toastSuccess,
+    toastWarning,
+    confirm,
+    hasPermission,
+    startCancel,
+    fetchOrders,
+    orderMeasurements,
+    orderPhone,
+    setOpenStatusDropdownId,
+    setSelectedOrder,
+    setIsDetailsOpen,
+    setDeliveryFor,
+    setPendingStatusUpdate,
+    setIsPaymentModalOpen,
+    setIsConfirmDeliveryOpen,
+    setCuttingPrompt,
+    setOrders,
+    setUnpaidOrders,
+    setReadyPrompt,
+  });
 
   const handleDelete = async (id: string, orderNumber: string) => {
     const allowed = await checkPermission('orders.delete', t('orders.manage_orders'));
@@ -2000,7 +1743,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
               <TaxInvoiceDocument
                 order={invoiceViewData.invoice}
                 tenant={invoiceViewData.tenant}
-                onClose={() => setIsInvoiceOpen(false)}
+                onClose={() => setIsInvoiceOpen(false)} untaxed={invoiceViewData.untaxed}
               />
             ) : invoiceViewError ? (
               <div className="flex flex-col items-center justify-center text-center h-full gap-4 py-12">
@@ -2127,8 +1870,8 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         updateStatus={updateStatus}
         canViewInvoice={canViewInvoice}
         openInvoiceView={openInvoiceView} onCreate={canCreate ? () => openNewOrder() : undefined}
-        handlePrintOrder={handlePrintOrder}
-        canViewDetails={canViewDetails}
+        handlePrintOrder={handlePrintOrder} measurementUnit={measurementUnit}
+        canViewDetails={canViewDetails} orderMeasurements={canViewDetails && measurementSetFor(capabilities.body_measurements).length > 0 && canSeeMeasurements(capabilities.body_measurements, hasPermission) ? orderMeasurements : undefined}
         canDelete={canDelete}
         handleDelete={handleDelete}
       />

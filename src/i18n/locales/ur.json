@@ -3067,7 +3067,10 @@
       "new_order": "نیا آرڈر",
       "doc_simplified": "سادہ ٹیکس انوائس",
       "doc_b2b": "ٹیکس انوائس (ٹیکس نمبر والا ادارہ)",
-      "doc_receipt": "آرڈر کی رسید"
+      "doc_receipt": "آرڈر کی رسید",
+      "doc_untaxed": "انوائس (ٹیکس کے بغیر)",
+      "untaxed_note": "آپ کی دکان نے ٹیکس فعال نہیں کیا، اس لیے انوائس ٹیکس کے بغیر بنتی ہے۔ اگر آپ کی دکان ٹیکس میں رجسٹرڈ ہے تو اسے یہاں سے فعال کریں:",
+      "untaxed_note_link": "ٹیکس کی ترتیبات"
     }
   },
   "permissions": {
@@ -6515,6 +6518,7 @@
     "no_invoices": "فی الحال کوئی انوائس دستیاب نہیں۔",
     "phone": "فون نمبر",
     "preview_title": "ٹیکس انوائس کا پیش منظر",
+    "preview_title_untaxed": "انوائس کا جائزہ",
     "price": "قیمت",
     "print": "پرنٹ",
     "product": "پروڈکٹ",
@@ -7066,7 +7070,16 @@
     "print": "پرنٹ کریں",
     "blank_button": "خالی ناپ کی شیٹ",
     "preparing": "شیٹ تیار ہو رہی ہے…",
-    "failed": "ناپ کی شیٹ تیار نہیں ہو سکی۔ دوبارہ کوشش کریں۔"
+    "failed": "ناپ کی شیٹ تیار نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
+    "measurements": "ناپ",
+    "selected_options": "منتخب اختیارات",
+    "extras": "اضافے",
+    "continued": "جاری: {{section}} ({{n}} از {{total}})",
+    "piece": "ٹکڑا {{n}} از {{total}}: {{name}}",
+    "pieces": "ٹکڑے {{list}}: {{name}}",
+    "pieces_join": " اور ",
+    "pdf": "PDF",
+    "no_measurements": "اس آرڈر کے ناپ نہیں ہیں"
   },
   "referral_dashboard": {
     "wallet_balance": "آپ کے والٹ کا بیلنس",

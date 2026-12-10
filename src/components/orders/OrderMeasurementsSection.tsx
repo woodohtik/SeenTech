@@ -16,6 +16,7 @@ interface OrderMeasurementsSectionProps {
 }
 
 import MeasurementSheetButtons from '../measurements/MeasurementSheetButtons';
+import { orderSheetPieces } from './orderMeasurementSheet';
 
 export default function OrderMeasurementsSection({ t, orderMeasurements, order, capabilities, measurementUnit }: OrderMeasurementsSectionProps) {
   return (
@@ -26,7 +27,8 @@ export default function OrderMeasurementsSection({ t, orderMeasurements, order, 
           {t('orders.customer_measurements')}
         </h3>
         {/* The sheet with the order's measurements (seen-measurement-templates-task.md, phase 6). */}
-        <MeasurementSheetButtons kind="filled" values={orderMeasurements(order)} customerName={order.customerName} orderNumber={order.orderNumber} unit={measurementUnit} />
+        {/* An order's pieces each on its sheet, the same as the orders list's ruler (seen-order-sheet-untaxed-invoice-task.md, phase 3). */}
+        <MeasurementSheetButtons kind="filled" values={orderMeasurements(order)} pieces={orderSheetPieces(order, orderMeasurements(order))} customerName={order.customerName} orderNumber={order.orderNumber} unit={measurementUnit} />
       </div>
       <div className="bg-brand/5 p-6 rounded-3xl border border-brand/10">
         <div className="grid grid-cols-3 gap-4">

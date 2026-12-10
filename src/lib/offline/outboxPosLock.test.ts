@@ -46,7 +46,7 @@ describe('selling-screen sales saved before the lock', () => {
 
   it('it is started by the app, not by the selling screen', () => {
     expect(readFileSync('src/App.tsx', 'utf8')).toContain('m.initOutboxSync()');
-    for (const file of ['src/components/POS.tsx', 'src/components/Sales.tsx']) {
+    for (const file of ['src/components/POS.tsx', 'src/components/pos/usePosCheckout.ts', 'src/components/Sales.tsx']) {
       expect(readFileSync(file, 'utf8'), file).not.toContain('initOutboxSync');
     }
   });

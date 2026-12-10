@@ -39,9 +39,18 @@ export interface MeasurementSheetData {
   date: string;
   unit: SheetLabel;
   fields: SheetField[];
+  /** Blank: every group and option, to tick by hand. Filled: the chosen option of each group that has one, nothing else. */
   groups: SheetGroup[];
-  text: Record<'title' | 'customer' | 'order' | 'date' | 'unit' | 'notes' | 'options' | 'extra', SheetLabel>;
+  /** The piece's extras and embroidery (filled only), one card «إضافات». */
+  extras: string[];
+  /** «القطعة 1 من 2: <the piece>» on an order with more than one piece; null otherwise. */
+  piece: SheetLabel | null;
+  text: Record<SheetTextKey, SheetLabel>;
 }
+type SheetTextKey = 'title' | 'customer' | 'order' | 'date' | 'unit' | 'notes' | 'options' | 'extra'
+  | 'measurements' | 'selected_options' | 'extras' | 'continued';
+/** Which pieces of an order a sheet is for (seen-order-sheet-untaxed-invoice-task.md, question 5). */
+export interface SheetPieceRef { numbers: number[]; total: number; name: string }
 
 export interface MeasurementSheetInput {
   kind: 'blank' | 'filled';
@@ -57,6 +66,8 @@ export interface MeasurementSheetInput {
   customerName?: string | null;
   orderNumber?: string | number | null;
   date: Date;
+  piece?: SheetPieceRef | null;
+  extras?: readonly string[];
 }
 
 /** A nested translation key in a locale file; null when missing. */
@@ -69,11 +80,19 @@ export function lookup(dict: Dict, key: string): string | null {
   return typeof at === 'string' ? at : null;
 }
 
-/** «مقاسات-<the customer>.pdf»: characters a file name cannot hold become dashes. */
-export function sheetFileName(customerName: string | null | undefined, ar: Dict): string {
+/**
+ * «مقاسات-<the customer>.pdf», an order's «مقاسات-<the customer>-<the order number>.pdf»:
+ * characters a file name cannot hold become dashes.
+ */
+export function sheetFileName(customerName: string | null | undefined, ar: Dict, orderNumber?: string | number | null): string {
   const prefix = lookup(ar, 'measurement_sheet.file_prefix') ?? 'measurements';
-  const name = (customerName || '').replace(/[\\/:*?"<>|]+/g, '-').trim();
-  return name ? `${prefix}-${name}.pdf` : `${prefix}.pdf`;
+  const clean = (v: unknown) => String(v ?? '').replace(/[\\/:*?"<>|]+/g, '-').trim();
+  return [prefix, clean(customerName), clean(orderNumber)].filter(Boolean).join('-') + '.pdf';
+}
+
+/** A locale's text with its {{placeholders}} filled. */
+export function fillText(text: string, vars: Record<string, string | number>): string {
+  return text.replace(/\{\{(\w+)\}\}/g, (all, k: string) => (k in vars ? String(vars[k]) : all));
 }
 
 export function buildMeasurementSheet(input: MeasurementSheetInput): MeasurementSheetData {
@@ -100,15 +119,29 @@ export function buildMeasurementSheet(input: MeasurementSheetInput): Measurement
   const chosenOf = (key: string) => (typeof values[key] === 'string' && !isUnsetStyleValue(key, values[key]) ? String(values[key]) : '');
   // A group the shop hid: not on a blank sheet; on a filled one only with its
   // value chosen (seen-splash-pickers-style-groups-google-signup-task.md, phase 4).
-  const groups = input.groups.filter((g) => !g.hidden || (filled && !!chosenOf(g.key))).map((g): SheetGroup => {
+  // Filled: the chosen option alone, a group with none left out
+  // (seen-order-sheet-untaxed-invoice-task.md, question 3); blank: all of them.
+  const offered = filled ? input.groups.filter((g) => g.all.some((o) => o.id === chosenOf(g.key)))
+    : input.groups.filter((g) => !g.hidden);
+  const groups = offered.map((g): SheetGroup => {
     const chosen = chosenOf(g.key);
-    const shown = g.all.filter((o) => !o.hidden || o.id === chosen);
+    const shown = filled ? g.all.filter((o) => o.id === chosen) : g.all.filter((o) => !o.hidden);
     return {
       key: g.key,
       label: both(g.labelKey),
       options: shown.map((o) => ({ id: o.id, label: optionLabel(o), chosen: !!chosen && o.id === chosen, imageUrl: o.imageUrl })),
     };
   });
+
+  const pieceLabel = (dict: Dict): string | null => {
+    const p = input.piece;
+    if (!filled || !p) return null;
+    const text = lookup(dict, p.numbers.length > 1 ? 'measurement_sheet.pieces' : 'measurement_sheet.piece');
+    if (!text) return null;
+    const list = p.numbers.join(lookup(dict, 'measurement_sheet.pieces_join') ?? ', ');
+    return fillText(text, { n: p.numbers[0], total: p.total, list, name: p.name });
+  };
+  const pieceAr = pieceLabel(dicts.ar);
 
   return {
     kind, set: input.set, secondLang,
@@ -118,10 +151,14 @@ export function buildMeasurementSheet(input: MeasurementSheetInput): Measurement
     date: localDateISO(input.date),
     unit: both(input.unit === 'inch' ? 'measurements.unit_inch' : 'measurements.unit_cm'),
     fields, groups,
+    extras: filled ? (input.extras ?? []).map((x) => String(x).trim()).filter(Boolean) : [],
+    piece: pieceAr ? { ar: pieceAr, second: pieceLabel(dicts.second) } : null,
     text: {
       title: both('measurement_sheet.title'), customer: both('measurement_sheet.customer'), order: both('measurement_sheet.order'),
       date: both('measurement_sheet.date'), unit: both('measurement_sheet.unit'), notes: both('measurement_sheet.notes'),
       options: both('measurement_sheet.options'), extra: both('measurement_sheet.extra'),
+      measurements: both('measurement_sheet.measurements'), selected_options: both('measurement_sheet.selected_options'),
+      extras: both('measurement_sheet.extras'), continued: both('measurement_sheet.continued'),
     },
   };
 }

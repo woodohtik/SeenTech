@@ -19,8 +19,11 @@ describe('the drawing sizes', () => {
     expect(cards).toContain('option={option} size={48}');
     expect(cards).toContain('w-16 h-16 main-640:w-[72px] main-640:h-[72px]');
     expect(src('src/components/measurements/StyleChoices.tsx')).toContain('option={e.option} size={32}');
-    const sheet = src('src/components/printing/MeasurementSheet.tsx');
-    expect(sheet).toContain('option={o} size={40}');
-    expect(sheet).toContain("style={{ width: 40, height: 40, objectFit: 'cover' }}");
+    // The sheet's parts moved to measurementSheetParts.tsx; a blank sheet's options
+    // at 40, a filled sheet's chosen cards at 56 (seen-order-sheet-untaxed-invoice-task.md, question 3).
+    const sheet = src('src/components/printing/measurementSheetParts.tsx');
+    expect(sheet).toContain('<OptionPicture group={group.key} option={o} size={40} />');
+    expect(sheet).toContain('<OptionPicture group={group.key} option={o} size={56} />');
+    expect(sheet).toContain("style={{ width: size, height: size, objectFit: 'cover' }}");
   });
 });

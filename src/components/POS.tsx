@@ -5,46 +5,40 @@ import { useUnsavedWork } from '../lib/unsavedWork';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { formatSaudiPhone } from '../utils/phoneUtils';
 import { fuzzyIncludes } from '../utils/fuzzySearch';
-import { flushSync } from 'react-dom';
 import { Search, ShoppingCart, Package, Barcode, X, Ruler, Zap, LayoutGrid, List, Keyboard } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { resolveTaxSettings } from '../utils/taxSettings';
 import { cachedOpenShift, cachedTaxSettings, rememberTaxSettings } from '../lib/offline/posOfflineState';
-import { saleTimestamp, takeOfflineNumber, topUpOfflineNumbers } from '../lib/offline/offlineNumbers';
+import { topUpOfflineNumbers } from '../lib/offline/offlineNumbers';
 import { refreshCustomersCache, refreshInventoryCache, refreshBranchStockCache, getCachedCustomers, getCachedInventory, getCachedBranchStock, getCachedVariantStock } from '../lib/offline/cacheSync';
 import { getLastKnown, saveLastKnown } from '../lib/offline/lastKnownCache';
-import { enqueuePosSale, isNetworkFailure, decidePosSaleFailureAction, SALE_TIMEOUT_MS } from '../lib/offline/outbox';
+import { isNetworkFailure } from '../lib/offline/outbox';
 import { handleError, OperationType, getFriendlyErrorMessage } from '../lib/appErrors';
 import { Transition, Dialog } from '@headlessui/react';
-import { Customer, InventoryItem, OrderItem, Order, PaymentMethod, OrderStatus, ProductVariant, TaxInvoice, Tenant } from '../types';
+import { Customer, InventoryItem, OrderItem, Order, PaymentMethod, ProductVariant, TaxInvoice, Tenant } from '../types';
 import { fetchTaxInvoiceForOrder, issueTaxInvoiceForOrder } from '../services/taxInvoiceService';
-import { cn, generateOrderNumber } from '../lib/utils';
+import { cn } from '../lib/utils';
 import { SmartSelect } from './ui/SmartSelect';
 import { IconInput } from './ui/IconInput';
 import { VoiceMicButton } from './ui/VoiceMicButton';
 import { isSpeechRecognitionSupported } from '../hooks/useSpeechRecognition';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { PriceDisplay } from './PriceDisplay';
-import { decodeInventoryDescription, hasValidTaxSettings } from '../utils/b2bHelper';
+import { decodeInventoryDescription } from '../utils/b2bHelper';
 import { computeCartTotals } from '../utils/cartTotals';
 import { QRCodeSVG } from 'qrcode.react';
 import { useStaff } from '../contexts/StaffContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../contexts/ConfirmContext';
-import { notifyNewOrderForStaff } from '../utils/orderNotify';
-import { submitZatcaInvoice } from '../utils/zatcaSubmit';
-import { generateZatcaQR } from '../lib/zatca';
 import { newOrderPath } from './orders/NewOrderPage'; import { clearPosResume, readPosResume, savePosResume, type PosResume } from './pos/posResume';
 import Branding from './Branding';
 import { shareOrDownloadInvoicePDF } from '../utils/pdfGenerator';
 import { openWhatsApp, whatsappMessage } from '../utils/whatsapp';
 import { buildPosInvoiceData } from './pos/posInvoiceData';
 import { useSaleBranchName } from './pos/useSaleBranchName';
-import { isAutoPrintOn } from './pos/autoPrint';
 import { useRealtimeSync } from '../hooks/useRealtimeSync';
 import { useRouter, useRefreshCounter } from '../hooks/useRouter';
-import { encodeOrderB2BNotes, encodeInvoiceExtendedNotes } from '../utils/b2bHelper';
 import { useTranslation } from 'react-i18next';
 import ScannerModal from './ScannerModal';
 import WhatsAppPhoneModal from './ui/WhatsAppPhoneModal';
@@ -52,8 +46,7 @@ import VariantPickerModal from './ui/VariantPickerModal';
 
 import { isRtlLang } from '../lib/direction';
 import { useMeasurementUnit } from '../hooks/useMeasurementUnit';
-import { measurementText, unitLabelKey, type MeasurementUnit } from '../utils/measurementUnits';
-import { measurementRows, measurementSetFor } from '../constants/measurementFields';
+import { measurementSetFor } from '../constants/measurementFields';
 import { isLengthItem } from '../utils/itemUnits';
 import { isOrdersModuleOn } from '../services/verticalService';
 import { useVerticalTerms } from '../hooks/useVerticalTerms';
@@ -76,28 +69,7 @@ import PosProductList from './pos/PosProductList';
 import PosProductGrid from './pos/PosProductGrid';
 import PosCartPanel from './pos/PosCartPanel';
 import { usePosOffers } from './pos/usePosOffers';
-// Body measurements live on the Customer record (not per order item), so a
-// custom-garment item's printed measurement table is the selected
-// customer's own measurements at checkout time -- only for 'custom' items,
-// and only the fields that are actually filled in.
-function buildInvoiceMeasurements(
-  item: { type?: string },
-  customer: Customer | null,
-  t: (key: string) => string,
-  measurementUnit: MeasurementUnit,
-  set: 'thobe' | 'womens' = 'thobe'
-): { label: string; value: string | number }[] | undefined {
-  if (item.type !== 'custom' || !customer?.measurements) return undefined;
-  // A women's shop's receipt never carries the measurements (seen-open-verticals-task.md, question 6).
-  if (set === 'womens') return undefined;
-  // The customer's receipt: values only, never the tailor's notes.
-  const list = measurementRows(customer.measurements, false, set).filter((row) => row.value > 0).map((row) => ({
-    label: row.label ?? t(row.labelKey),
-    value: measurementText(row.value, measurementUnit, t(unitLabelKey(measurementUnit))),
-  }));
-  return list.length > 0 ? list : undefined;
-}
-
+import { usePosCheckout } from './pos/usePosCheckout';
 const isUuidLike = (val: string | undefined | null) =>
   val ? /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val) : false;
 
@@ -1205,443 +1177,53 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
   } = computeCartTotals(posOffers.pricedCart, taxSettings, discountType, discountValue);
   totalAmountRef.current = totalAmount;
 
-  const handleCheckout = async () => {
-    // Real synchronous re-entrancy guard (see isSubmittingRef's own comment
-    // above) -- must be the first thing this function does, before any
-    // other check or async work.
-    if (isSubmittingRef.current) return;
-    isSubmittingRef.current = true;
-    try {
-    if (loading) return;
-    if (cart.length === 0) {
-      toastError(t('pos.empty_cart'), t('pos.add_products_to_checkout'));
-      return;
-    }
-
-    // Verify stock before checkout for ready_made items
-    for (const item of cart) {
-      if (item.type === 'ready_made' && item.itemId) {
-        const availableStock = isServiceItem(item.itemId) ? Infinity : item.variantId ? (variantStock[item.variantId] || 0) : (branchStock[item.itemId] || 0);
-        if (item.quantity > availableStock) {
-          toastError(t('pos.insufficient_stock_checkout'), `${item.name} (${t('inventory.available')}: ${availableStock})`);
-          return;
-        }
-      }
-    }
-
-    setLoading(true);
-    try {
-      const hasCustom = cart.some(i => i.type === 'custom');
-      const hasReadyMade = cart.some(i => i.type === 'ready_made');
-      
-      let orderStatus: OrderStatus | 'partial_delivered' = 'delivered';
-      if (hasCustom && hasReadyMade) {
-        orderStatus = 'partial_delivered';
-      } else if (hasCustom) {
-        orderStatus = 'measurements_taken';
-      }
-
-      const orderNumber = generateOrderNumber();
-      let qrCodeBase64 = "";
-      
-      let invoiceType = 'simplified_b2c';
-      const b2bCompanyName = isB2B ? b2bData.companyName : '';
-      const b2bTRN = isB2B ? b2bData.trn : '';
-      
-      if (isB2B) {
-         if (!b2bCompanyName || !b2bTRN) {
-             toastError(t('common.missing_data'), t('pos.b2b_requires_company_and_trn'));
-             setLoading(false);
-             return;
-         }
-         invoiceType = 'standard_b2b';
-      }
-
-      // ZATCA Phase 0 (seen-zatca-readiness-task.md): this used to fall
-      // back to a placeholder trade name/TRN ("مؤسسة وضوح الشاملة" --
-      // literally a leftover from the "wdooh" template this app was built
-      // on -- and TRN 300000000000003) whenever a tenant hadn't filled in
-      // real tax settings yet, silently printing a fake business name and
-      // tax number on a real customer-facing tax invoice with no warning.
-      // Blocked outright now instead: no invoice may be issued under a
-      // fabricated identity.
-      //
-      // Only enforced when tax invoicing is actually enabled (isTaxEnabled)
-      // or the sale itself is marked B2B (a standard tax invoice always
-      // needs the seller's own TRN, regardless of the tenant-wide toggle).
-      // A merchant who hasn't turned isTaxEnabled on (the default) has no
-      // TRN/legal-name fields in Settings at all, so this used to block
-      // every sale, plain B2C included, with no way out of the app's own UI
-      // (found live via /qa-test on staging: 2026-09-20).
-      // P3.1 / RELIABILITY-11: never sell without VAT because the settings
-      // could not be loaded (offline, nothing kept on this device yet).
-      if (taxSettingsUnavailable) {
-        toastError(
-          t('pos.tax_settings_offline_title', 'تعذّر تحميل إعدادات الضريبة'),
-          t('pos.tax_settings_offline_desc', 'اتصل بالإنترنت مرة واحدة ليحفظ الجهاز إعدادات الضريبة، ثم يمكنك البيع بدون إنترنت.')
-        );
-        setLoading(false);
-        return;
-      }
-
-      if ((isTaxEnabled || isB2B) && !hasValidTaxSettings(taxSettings)) {
-        toastError(
-          t('pos.tax_settings_required_title', 'أكمل إعدادات الضريبة أولاً'),
-          t('pos.tax_settings_required_desc', 'يجب إدخال الاسم التجاري والرقم الضريبي الحقيقيين في الإعدادات قبل إصدار أي فاتورة.')
-        );
-        setLoading(false);
-        return;
-      }
-
-      // P3.2: whole seconds, the way the server writes the time into the QR.
-      const timestamp = saleTimestamp();
-      const sellerName = taxSettings?.legalName;
-      const trn = taxSettings?.trn;
-
-      // seen-cto-sprint1-financial-engine-task.md (POS-01): the QR used to
-      // be built here from totalAmount/taxAmount computed in THIS browser,
-      // before create_pos_sale ever ran -- exactly the "browser is the
-      // source of truth" pattern this fix closes. The real QR (built from
-      // the server's own authoritative total/tax, with the real seller
-      // name/TRN read from the tenant row, not whatever this tab had
-      // loaded) now comes back from create_pos_sale itself once the sale
-      // succeeds (see saleResult.qr_code below). This client-side
-      // generateZatcaQR() call only remains as a last-resort placeholder
-      // for the OFFLINE-QUEUED path, where no server round-trip has
-      // happened yet to get a real one from.
-      const isUuid = (val: string | undefined | null) =>
-        val ? /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val) : false;
-
-      const customerId = (selectedCustomer?.id && isUuid(selectedCustomer.id)) ? selectedCustomer.id : null;
-      const customerName = selectedCustomer?.name || 'عميل نقدي';
-      let invoiceNumber = `INV-${orderNumber}`;
-
-      /* --------------------------------------------------------------------
-         Was: 6 separate writes with no shared transaction (orders ->
-         order_items -> order_history -> tax_invoices -> audit log -> a
-         per-item stock deduction loop whose failures were only
-         console.error'd). Any interruption mid-sequence left an order with
-         no items, no invoice, or silently un-deducted stock.
-
-         One atomic, idempotent RPC instead (seen-offline-sync-architecture
-         -task.md Phase 0) -- operationId doubles as the new order's id, so
-         a retried submission after a dropped connection can never create
-         the sale twice, and any failure (including insufficient stock)
-         rolls back the whole sale instead of leaving it half-written.
-         -------------------------------------------------------------------- */
-      // A customer's credit limit (seen-open-verticals-task.md, wave 1): a warning, not a block --
-      // what this sale leaves unpaid plus what they already owe, past the limit.
-      const creditLimit = Number((selectedCustomer as any)?.credit_limit);
-      const leftUnpaid = Math.max(0, Number(totalAmount) - (Number(paidAmount) || 0));
-      if (creditLimit > 0 && leftUnpaid > 0 && customerUnpaidBalance + leftUnpaid > creditLimit) {
-        toastError(t('customers.credit_limit_exceeded', { limit: creditLimit.toFixed(2) }));
-      }
-
-      const operationId = globalThis.crypto.randomUUID();
-
-      const salePayload = {
-        p_operation_id: operationId,
-        p_order: {
-          // branch_id/total_amount/tax_amount/discount_amount/tax_rate/
-          // qr_code/order_number are no longer sent -- create_pos_sale now
-          // derives branch_id from the open shift itself and computes every
-          // money figure and both numbers server-side from the tenant's own
-          // catalog/tax settings/role-based discount cap (POS-01). Sending
-          // stale client-computed versions of them would just be ignored by
-          // the RPC, so they're left out entirely rather than kept as dead
-          // weight that looks authoritative but isn't.
-          shift_id: (shiftId && isUuid(shiftId)) ? shiftId : null,
-          customer_id: customerId,
-          customer_name: customerName,
-          status: orderStatus,
-          payment_method: paymentMethod,
-          // paid_amount is still the cashier's own input -- it's what they
-          // actually received -- but the RPC now validates it against the
-          // REAL total it computes, not the client's estimate.
-          paid_amount: Number(paidAmount) >= 0 ? Number(paidAmount) : 0,
-          order_date: timestamp,
-          delivery_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-          notes: encodeOrderB2BNotes(isB2B ? b2bCompanyName : '', isB2B ? b2bTRN : ''),
-        },
-        p_items: cart.map(item => ({
-          type: item.type,
-          status: item.type === 'custom' ? orderStatus : null,
-          item_id: (item.type === 'ready_made' && item.itemId && isUuid(item.itemId)) ? item.itemId : null,
-          variant_id: (item.type === 'ready_made' && item.variantId && isUuid(item.variantId)) ? item.variantId : null,
-          // The scanned roll (roll tracking): the metres come off it.
-          roll_id: (item.type === 'ready_made' && (item as any).rollId && isUuid((item as any).rollId)) ? (item as any).rollId : null,
-          name: item.name || item.garmentType || 'منتج مخصص',
-          garment_type: item.garmentType || null,
-          fabric: item.fabric || null,
-          fabric_id: (item.type === 'custom' && item.fabricId) ? item.fabricId : null,
-          quantity: Number(item.quantity) > 0 ? Number(item.quantity) : 1,
-          // A length line's quantity is metres (Phase 5).
-          selected_unit: (item as any).isLength ? 'meter' : (item.selectedUnit || null),
-          consumed_meters: item.consumedMeters ? Number(item.consumedMeters) : null,
-          price: Number(item.price) >= 0 ? Number(item.price) : 0,
-          closure_type: item.closureType || null,
-          closure_visibility: item.closureVisibility || null,
-          collar_type: item.collarType || null,
-          cuff_type: item.cuffType || null,
-          pocket_type: item.pocketType || null,
-          chest_style: item.chestStyle || null,
-          shoulder_style: item.shoulderStyle || null,
-          cutting_type: item.cuttingType || null,
-          collar_padding: item.collarPadding || null,
-          additions: item.additions || null,
-          embroidery: item.embroidery || null,
-          measurements: (item as any).measurements || {}
-        })),
-        p_invoice: {
-          // invoice_number/subtotal are no longer read by the RPC either --
-          // the server allocates its own sequential invoice number and
-          // derives subtotal from its own totals (POS-01, POS-19).
-          // discount_type/discount_value are the cashier's actual
-          // intent -- the RPC caps the applied amount by the caller's own
-          // role server-side and returns what was really applied.
-          discount_type: discountType,
-          discount_value: Number(discountValue) >= 0 ? Number(discountValue) : 0,
-          excluded_offers: posOffers.excluded,
-          vat_number: b2bTRN || null,
-          notes: encodeInvoiceExtendedNotes({
-            invoiceType: invoiceType,
-            isB2B: invoiceType === 'standard_b2b',
-            b2bCompanyName: isB2B ? b2bCompanyName : undefined,
-            items: cart.map(item => ({
-              name: item.name || item.garmentType || 'منتج مخصص',
-              quantity: Number(item.quantity) > 0 ? Number(item.quantity) : 1,
-              price: Number(item.price) >= 0 ? Number(item.price) : 0,
-              type: item.type
-            })),
-            createdBy: currentStaff?.name || 'System'
-          })
-        }
-      };
-
-      let queuedOffline = false;
-      // P3.2: offline with no reserved number left -- a provisional receipt, not a tax invoice.
-      let provisionalReceipt = false;
-
-      // Wrapped in its own try/catch: postgrest-js normally resolves with
-      // {error} even on a network failure, but that's an implementation
-      // detail of the library, not a guarantee -- a thrown exception here
-      // must reach the exact same isNetworkFailure/enqueuePosSale fallback
-      // below instead of skipping straight to the outer catch, which
-      // previously showed a generic "connection failed" toast with no
-      // print and nothing queued.
-      let saleResult: any = null;
-      let saleError: any = null;
-      try {
-        // P3.3 / RELIABILITY-10: a slow or stuck server is treated as offline after
-        // 15 seconds -- the sale goes to the queue (create_pos_sale is idempotent).
-        const res = await supabase.rpc('create_pos_sale', salePayload).abortSignal(AbortSignal.timeout(SALE_TIMEOUT_MS));
-        saleResult = res.data;
-        saleError = res.error ? Object.assign(res.error, { status: res.status }) : null;
-      } catch (rpcThrow) {
-        saleError = rpcThrow;
-      }
-
-      if (saleError) {
-        const failureAction = decidePosSaleFailureAction(saleError, isB2B);
-        if (failureAction.kind === 'rethrow') throw saleError;
-        if (failureAction.kind === 'b2b_offline_blocked') {
-          throw new Error(t('pos.b2b_requires_connection', 'الفواتير الضريبية القياسية (B2B) تتطلب اتصالاً حياً بالإنترنت — لا يمكن إصدارها أوفلاين.'));
-        }
-        // P3.2 / RELIABILITY-02: the number and the time printed are the ones
-        // the server keeps (a slot reserved for this device, and sold_at).
-        const reserved = tenantId ? takeOfflineNumber(tenantId) : null;
-        await enqueuePosSale(operationId, {
-          ...salePayload,
-          p_order: {
-            ...salePayload.p_order,
-            sold_at: timestamp,
-            ...(reserved ? { offline_number: { block_id: reserved.block_id, slot: reserved.slot } } : {}),
-          },
-        });
-        queuedOffline = true;
-        provisionalReceipt = !reserved;
-        if (reserved) invoiceNumber = `INV-${reserved.invoiceNumber}`;
-        // No server round-trip has happened yet to get a real QR/total
-        // from (see the finalTotal/finalTaxAmount fallback below) -- this
-        // is a best-effort estimate from this tab's own cart math purely
-        // so the printed receipt isn't blank while offline; the real
-        // numbers (and tax reporting) only exist once the queue replays.
-        qrCodeBase64 = (isTaxEnabled || isB2B) && !provisionalReceipt
-          ? generateZatcaQR(sellerName, trn, timestamp, totalAmount.toFixed(2), taxAmount.toFixed(2))
-          : '';
-      }
-
-      const newOrder = { id: operationId };
-      // Only available when the sale actually reached the server (not
-      // queued offline) -- create_pos_sale returns the order's real
-      // tracking_token (seen-whatsapp-instant-send-task.md follow-up:
-      // needed for the WhatsApp invoice link, /track/:token -- the public,
-      // no-auth customer tracking page, not the nonexistent /order/:id
-      // this used to build).
-      const trackingToken: string | undefined = !queuedOffline ? saleResult?.tracking_token : undefined;
-
-      // seen-cto-sprint1-financial-engine-task.md (POS-01): once the sale
-      // actually reached the server, print/show the numbers IT computed
-      // (catalog prices, role-capped discount, real VAT) -- never the
-      // client's own pre-submit estimate, which may differ (e.g. a
-      // discount the cashier typed got capped by their role). The
-      // client-computed totals remain the fallback only for a sale that
-      // got queued offline, where no server round-trip has happened yet
-      // to get real numbers from -- that receipt is necessarily a
-      // best-effort estimate until the queue replays.
-      const finalTotal = !queuedOffline && saleResult ? Number(saleResult.total_amount) : totalAmount;
-      const finalSubtotal = !queuedOffline && saleResult ? Number(saleResult.subtotal) : subTotalAmount;
-      const finalTaxAmount = !queuedOffline && saleResult ? Number(saleResult.tax_amount) : taxAmount;
-      const finalDiscountAmount = !queuedOffline && saleResult ? Number(saleResult.discount_amount) : calculatedDiscountAmount;
-      if (!queuedOffline && posOffers.differs(saleResult)) toastWarning(t('offers_ui.server_differs'));
-      if (!queuedOffline && saleResult) {
-        invoiceNumber = saleResult.invoice_number || invoiceNumber;
-        qrCodeBase64 = saleResult.qr_code || '';
-      }
-      // مراجعة-الفريق-التقني-الكامل-2026-10-19.md (امتثال، حرجة): كان رفض
-      // زاتكا لفاتورة B2B يُكتشَف بعد فوات الأوان -- toast عابر بعد أن
-      // الكاشير رأى شاشة "تم بنجاح" وربما سلّم الفاتورة للعميل فعلاً. زاتكا
-      // نفسها تتطلب Clearance متزامنة لفواتير B2B تحديداً (بعكس Reporting
-      // غير المتزامنة خلال 24 ساعة لفواتير B2C) -- فالانتظار هنا قبل
-      // اعتبار البيع مكتملاً هو السلوك الصحيح تقنياً، لا مجرد تشديد. هذا
-      // لا يُلغي البيع/خصم المخزون المُلتزَم بهما فعلاً داخل create_pos_sale
-      // (لا توجد بعد RPC عكس/إلغاء مخصّصة لذلك)، لكنه يمنع ظهور الأمر وكأنه
-      // اكتمل بنجاح ضريبياً بينما زاتكا رفضته فعلياً -- الكاشير يرى تنبيهاً
-      // حاجباً (alertModal) يجب إقراره صراحة قبل المتابعة، لا toast عابر.
-      let zatcaRejected = false;
-      if (!queuedOffline) {
-        void notifyNewOrderForStaff(newOrder.id);
-        if (tenantId) void topUpOfflineNumbers(tenantId);
-        if (isB2B) {
-          // loading (مضبوطة true بالفعل أعلى الدالة) تبقى كما هي خلال هذا
-          // الانتظار -- زر الدفع يبقى معطَّلاً/بحالة تحميل، لا حاجة لحالة نص جديدة.
-          const zatcaResult = await submitZatcaInvoice(newOrder.id, isB2B);
-          if (zatcaResult.status === 'rejected') {
-            zatcaRejected = true;
-            await alertModal({
-              title: t('pos.zatca_clearance_rejected_title', 'رفضت زاتكا الفاتورة'),
-              description: t('pos.zatca_clearance_rejected_desc', 'تم تسجيل البيع والمخزون محلياً، لكن زاتكا رفضت اعتماد الفاتورة الضريبية. هذا البيع يحتاج مراجعة يدوية فورية من سجل الفواتير الضريبية -- لا تُسلِّم هذه الفاتورة للعميل كفاتورة ضريبية سارية.',
-              ),
-              danger: true,
-            });
-          }
-        } else {
-          // B2C: Reporting غير متزامنة خلال 24 ساعة حسب مواصفة زاتكا نفسها
-          // -- الانتظار هنا غير مطلوب ولا مبرَّر، يبقى "أرسل ولا تنتظر" كما كان.
-          void submitZatcaInvoice(newOrder.id, isB2B);
-        }
-      }
-
-      setCart([]);
-      setSelectedCustomer(null);
-      setIsB2B(false);
-      setB2bData({ companyName: '', trn: '' });
-      setPaidAmount(0);
-      setCompletedOrder({
-         id: newOrder.id,
-         trackingToken,
-         invoiceNumber,
-         invoiceType,
-         paymentMethod: paymentMethod,
-         total: finalTotal, subTotal: finalSubtotal,
-         taxAmount: finalTaxAmount,
-         discountAmount: finalDiscountAmount, offers: posOffers.receiptOffers(queuedOffline ? null : saleResult),
-         // Was absent entirely -- the printed receipt (invoiceData below)
-         // had no way to know this sale was a partial payment, so it always
-         // showed the full grand total as "paid" with nothing remaining,
-         // even though paidAmount was already tracked in POS state and
-         // already sent to the server (paid_amount in handleCheckout above).
-         paidAmount: Number(paidAmount) >= 0 ? Number(paidAmount) : 0,
-         customerName,
-         customerPhone: selectedCustomer?.phone,
-         customerVat: b2bTRN,
-         items: posOffers.pricedCart.map(item => ({
-           name: item.name || item.garmentType || 'منتج مخصص',
-           quantity: item.quantity, offerDiscount: item.offerDiscount,
-           // «2.5 م × السعر» for a line sold by length (Phase 5).
-           quantityUnit: (item as any).isLength ? t('pos.unit_meter_short', 'م') : undefined,
-           price: item.price,
-           // Was dropped here -- every printed receipt line item rendered
-           // as if it were VAT-inclusive regardless of how this product is
-           // actually configured (ProductFormFields.tsx lets a product be
-           // exclusive or exempt too).
-           taxType: item.taxType,
-           measurements: hasBodyMeasurements ? buildInvoiceMeasurements(item, selectedCustomer, t, measurementUnit, capabilities.body_measurements === 'womens' ? 'womens' : 'thobe') : undefined
-         })),
-         qrCode: qrCodeBase64,
-         issuedAt: timestamp,
-         provisional: provisionalReceipt,
-      });
-      try {
-        await fetchCashDrawerBalance();
-      } catch (err) {
-        console.error('Failed to trigger fetchCashDrawerBalance after order:', err);
-      }
-      if (!queuedOffline) {
-        router.refresh();
-      }
-      if (queuedOffline) {
-        toastSuccess(
-          t('pos.sale_queued_offline_title', 'سُجِّلت الفاتورة محلياً'),
-          provisionalReceipt
-            ? t('pos.sale_queued_provisional_desc', 'طُبع إيصال مؤقت (لا توجد أرقام فواتير محجوزة على هذا الجهاز). تصدر الفاتورة الضريبية فور عودة الإنترنت.')
-            : t('pos.sale_queued_offline_desc', 'لا يوجد اتصال حالياً — ستُرسَل تلقائياً للخادم فور عودة الإنترنت.')
-        );
-      } else if (zatcaRejected) {
-        // alertModal الحاجبة أعلى الدالة أبلغت الكاشير صراحة بالفعل -- toast
-        // "تم بنجاح" هنا سيناقض تلك الرسالة مباشرة، فلا داعي له إطلاقاً.
-      } else if (saleResult?.stock_conflicts > 0) {
-        /* Phase 4: a stock deduction lost the race against another
-           (likely offline) device selling the same item -- the sale
-           itself still succeeded and must not be hidden as a failure,
-           but the cashier needs to know a line needs manual stock
-           reconciliation. */
-        toastError(
-          t('pos.stock_conflict_title', 'الفاتورة صدرت، لكن يوجد تعارض مخزون'),
-          t('pos.stock_conflict_desc', 'صنف واحد أو أكثر بِيع أكثر من المتاح فعلياً (على الأرجح جهاز آخر باع نفس القطعة). راجع المخزون يدوياً.')
-        );
-      } else {
-        toastSuccess(t('pos.tax_invoice_issued'));
-      }
-
-      // Read now: the setting may have changed in Settings since the POS opened.
-      if (isAutoPrintOn() && !zatcaRejected) {
-        flushSync(() => {
-          // ensure state is flushed before printing
-        });
-        setTimeout(async () => {
-          try {
-            const { printElementDetailed, getConfiguredPaperSize } = await import('../utils/printManager');
-            // الفاتورة الضريبية الكاملة (B2B) تُطبع على ورق A4، أما إيصال الكاشير
-            // فيتبع إعداد الطابعة إن وُجد، وإلا مقاس الورق في تخطيط الفاتورة
-            // (lib/invoiceLayout.ts paperSizeFromLayout).
-            const paperSize =
-              invoiceData?.invoiceType === 'standard_b2b' ? 'A4' : getConfiguredPaperSize('80mm');
-
-            const res = await printElementDetailed('pos-invoice-print-area', {
-              paperSize,
-              title: t('pos.cashier_invoice_print_title'),
-            });
-            if (!res.ok) {
-              console.error('Print failed in POS:', res.message);
-              toastError(res);
-            }
-          } catch (printErr) {
-            console.error('Print error in POS:', printErr);
-            window.print();
-          }
-        }, 250);
-      }
-    } catch (error) {
-      console.error('Checkout error:', error);
-      handleError(error as any, t('pos.checkout_failed'));
-    } finally {
-      setLoading(false);
-    }
-    } finally {
-      isSubmittingRef.current = false;
-    }
-  };
+  const handleCheckout = usePosCheckout({
+    isSubmittingRef,
+    loading,
+    setLoading,
+    cart,
+    setCart,
+    t,
+    toastError,
+    toastSuccess,
+    toastWarning,
+    handleError,
+    alertModal,
+    router,
+    isServiceItem,
+    variantStock,
+    branchStock,
+    isB2B,
+    setIsB2B,
+    b2bData,
+    setB2bData,
+    taxSettingsUnavailable,
+    isTaxEnabled,
+    taxSettings,
+    selectedCustomer,
+    setSelectedCustomer,
+    customerUnpaidBalance,
+    paymentMethod,
+    paidAmount,
+    setPaidAmount,
+    discountType,
+    discountValue,
+    posOffers,
+    currentStaff,
+    tenantId,
+    shiftId,
+    totalAmount,
+    subTotalAmount,
+    taxAmount,
+    calculatedDiscountAmount,
+    setCompletedOrder,
+    hasBodyMeasurements,
+    measurementUnit,
+    capabilities,
+    fetchCashDrawerBalance,
+    // Read when the print runs: invoiceData is worked out further down this render.
+    getInvoiceData: () => invoiceData,
+  });
   handleCheckoutRef.current = handleCheckout;
 
   const renderCartPanel = (isMobilePanel: boolean = false) => {

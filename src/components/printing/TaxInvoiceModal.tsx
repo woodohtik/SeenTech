@@ -10,6 +10,7 @@ import { generateZatcaQR } from '../../services/zatcaService';
 import { useTranslation } from 'react-i18next';
 import StandardTaxInvoice from './TaxInvoice';
 import SimplifiedTaxInvoice from './SimplifiedTaxInvoice';
+import UntaxedInvoice from './UntaxedInvoice';
 import { downloadInvoicePDF, shareOrDownloadInvoicePDF } from '../../utils/pdfGenerator';
 import { useToast } from '../../contexts/ToastContext';
 import { openWhatsApp, whatsappMessage } from '../../utils/whatsapp';
@@ -34,6 +35,8 @@ interface TaxInvoiceModalProps {
   controls?: 'top' | 'none';
   /** The bar's own print, PDF, WhatsApp and attach, unchanged, for those outside buttons. */
   actionsRef?: React.Ref<TaxInvoiceActions>;
+  /** A shop with no tax: «فاتورة» (UntaxedInvoice) with the same buttons (seen-order-sheet-untaxed-invoice-task.md, phase 4). */
+  untaxed?: boolean;
 }
 
 export interface TaxInvoiceActions {
@@ -53,7 +56,7 @@ export interface TaxInvoiceActions {
 // drawer -- render identically from the same code, instead of POS.tsx
 // reimplementing the seller/buyer/totals mapping and print/share/PDF
 // logic a second time.
-export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', actionsRef }: TaxInvoiceModalProps) {
+export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', actionsRef, untaxed = false }: TaxInvoiceModalProps) {
   const { t, i18n } = useTranslation();
   const { orderItemFields } = useVerticalConfig();
   const isRtl = isRtlLang(i18n.language);
@@ -116,7 +119,7 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
       // @ts-expect-error currentStaffName is set on window ad hoc elsewhere, not declared on its type
       window.currentStaffName || 'System',
       'print_invoice',
-      `طباعة فاتورة ضريبية رقم ${order.invoiceNumber || order.id}`
+      `${untaxed ? 'طباعة فاتورة طلب رقم' : 'طباعة فاتورة ضريبية رقم'} ${order.invoiceNumber || order.id}`
     );
 
     try {
@@ -253,7 +256,7 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
 
         {/* Modal Controls */}
         {controls === 'top' && <div className="p-4 border-b border-border flex flex-wrap gap-3 justify-between items-center bg-surface-muted/50 print:hidden shrink-0">
-          <h3 className="text-lg font-black text-content">{t('tax_invoices.preview_title')}</h3>
+          <h3 className="text-lg font-black text-content">{t(untaxed ? 'tax_invoices.preview_title_untaxed' : 'tax_invoices.preview_title')}</h3>
           <div className="flex flex-wrap gap-2 w-full sm:w-auto">
             <button
               onClick={handleDownloadPDF}
@@ -287,7 +290,10 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
 
         {/* Invoice Content (Printable Area) */}
         <div id="print-area" className="flex-1 overflow-y-auto p-2 sm:p-4 bg-surface print:p-2 print:px-3 print:overflow-visible print:max-h-none">
-          {isB2B ? (
+          {untaxed ? (
+            <UntaxedInvoice orderNumber={order.invoiceNumber || order.id.slice(0, 8)} issueDate={order.issuedAt} paymentMethod={paymentMethodAr} paymentMethodEn={paymentMethodEn}
+              seller={sellerInfo} customerName={buyerInfo.name} items={formattedItems} offers={order.offers} totals={{ ...totals, paidAmount: order.paidAmount, remainingAmount: order.remainingAmount }} />
+          ) : isB2B ? (
             <StandardTaxInvoice
               invoiceNumber={order.invoiceNumber || order.id.slice(0, 8)}
               issueDate={order.issuedAt}
