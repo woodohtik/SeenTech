@@ -65,8 +65,10 @@ SELECT is((SELECT location FROM public.branches WHERE id = 'bb100000-0000-4000-8
 SELECT is((SELECT count(*) FROM public.tailor_requests WHERE uid::text LIKE 'db100000-%' AND onboarding_step = 4), 3::bigint,
   'the setup is marked finished for all three');
 
-SELECT is((SELECT count(*) FROM public.tenants WHERE owner_uid = 'db100000-0000-4000-8000-000000000003' AND name = 'محل ناصر' AND NOT is_tax_enabled AND city = 'الدمام'), 1::bigint,
-  'the third account has its shop, VAT off');
+-- seen-simplified-invoice-no-trn-task.md, Q2 (the founder, 10 December): every new
+-- shop starts with VAT on, 15% inclusive -- a VAT number is no longer needed for it.
+SELECT is((SELECT count(*) FROM public.tenants WHERE owner_uid = 'db100000-0000-4000-8000-000000000003' AND name = 'محل ناصر' AND is_tax_enabled AND city = 'الدمام'), 1::bigint,
+  'the third account has its shop, VAT on without a number (Q2)');
 SELECT is((SELECT count(*) FROM public.branches b JOIN public.tenants t ON t.id = b.tenant_id
             WHERE t.owner_uid = 'db100000-0000-4000-8000-000000000003' AND b.is_main), 1::bigint, 'with a main branch');
 SELECT is((SELECT name || '/' || role FROM public.staff WHERE uid = 'db100000-0000-4000-8000-000000000003'), 'ناصر المالك/owner',

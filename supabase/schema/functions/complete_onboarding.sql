@@ -58,7 +58,8 @@ BEGIN
          inventory_strategy = v_strategy::public.inventory_strategy,
          status = 'active',
          vat_number = v_vat,
-         is_tax_enabled = v_registered,
+         tax_settings = jsonb_build_object('enabled', true, 'vatRate', 15, 'tailoringTaxType', 'inclusive')
+                        || COALESCE(CASE WHEN jsonb_typeof(tax_settings) = 'object' THEN tax_settings END, '{}'::jsonb),
          default_tax_rate = 15,
          logo_url = COALESCE(p->>'logoUrl', ''),
          default_layout = COALESCE(NULLIF(p->>'defaultLayout', ''), 'sidebar')::public.layout_mode,

@@ -8,6 +8,9 @@ SELECT plan(4);
 SET session_replication_role = replica;
 INSERT INTO public.tenants (id, name, owner_email, phone, status, is_test, vertical) VALUES
   ('af100000-0000-4000-8000-000000000001', 'Uniform Shop', 'qd-shop@example.invalid', '0500015001', 'active', true, 'specialty_clothing');
+-- seen-simplified-invoice-no-trn-task.md: a shop's VAT is now on by default; this test's
+-- sums are without tax, as they were written, so its shops say tax off.
+UPDATE public.tenants SET is_tax_enabled = false WHERE id IN ('af100000-0000-4000-8000-000000000001');
 INSERT INTO public.branches (id, tenant_id, name, location, is_main) VALUES
   ('bf100000-0000-4000-8000-000000000001', 'af100000-0000-4000-8000-000000000001', 'Main', 'x', true);
 INSERT INTO public.staff (id, tenant_id, uid, name, email, role, role_id, status, branch_id) VALUES

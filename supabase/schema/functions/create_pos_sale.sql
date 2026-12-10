@@ -230,8 +230,8 @@ BEGIN
   -- an invoice is needed -- a cashier bypassing the UI must hit the same
   -- wall, not a different, looser one.
   IF (v_tax_enabled OR v_buyer_trn IS NOT NULL)
-     AND (COALESCE(v_seller_name, '') = '' OR COALESCE(v_seller_trn, '') = '') THEN
-    RAISE EXCEPTION 'أكمل الاسم التجاري والرقم الضريبي في الإعدادات قبل إصدار أي فاتورة'
+     AND COALESCE(v_seller_name, '') = '' THEN
+    RAISE EXCEPTION 'أكمل الاسم التجاري في الإعدادات قبل إصدار أي فاتورة'
       USING ERRCODE = '22023';
   END IF;
 

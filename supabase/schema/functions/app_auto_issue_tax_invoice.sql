@@ -29,7 +29,7 @@ BEGIN
     RETURN NEW;
   END IF;
   SELECT is_tax_enabled, name, vat_number INTO v_tax_on, v_name, v_trn FROM public.tenants WHERE id = NEW.tenant_id;
-  IF NOT COALESCE(v_tax_on, false) OR COALESCE(v_name, '') = '' OR COALESCE(v_trn, '') = '' THEN
+  IF NOT COALESCE(v_tax_on, false) OR COALESCE(v_name, '') = '' THEN
     RETURN NEW;
   END IF;
 

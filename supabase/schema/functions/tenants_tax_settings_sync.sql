@@ -43,7 +43,7 @@ BEGIN
   IF jsonb_typeof(NEW.tax_settings) = 'object' THEN
     NEW.is_tax_enabled := COALESCE(
       (NEW.tax_settings->>'enabled')::boolean,
-      COALESCE(btrim(NEW.vat_number), '') <> '' OR COALESCE(NEW.tax_settings->>'trn', '') <> ''
+      COALESCE(NEW.is_tax_enabled, false)
     );
     NEW.default_tax_rate := COALESCE(NULLIF(NULLIF(NEW.tax_settings->>'vatRate', '')::numeric, 0), 15);
   END IF;

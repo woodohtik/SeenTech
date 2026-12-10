@@ -61,6 +61,11 @@ async function zatcaSendDocument(kind: 'invoice' | 'credit_note', tenantId: stri
   if (doc.zatca_status === 'cleared' || doc.zatca_status === 'reported') {
     return reply(200, { ok: true, status: doc.zatca_status, replayed: true });
   }
+  // seen-simplified-invoice-no-trn-task.md, Q4: issued while the shop had no
+  // VAT number -- outside the chain for good, nothing to send.
+  if (doc.zatca_status === 'no_trn') {
+    return reply(200, { ok: true, status: 'not_applicable', reason: 'no_trn' });
+  }
   if (doc.icv === null || doc.icv === undefined) {
     return reply(409, { error: 'Issued before the ZATCA chain -- not sent' });
   }

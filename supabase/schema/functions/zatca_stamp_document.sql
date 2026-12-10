@@ -12,13 +12,26 @@ DECLARE
   v_inv   record;
   v_total numeric;
   v_tax   numeric;
+  v_out   boolean;
 BEGIN
+  -- Q4: a document issued while the shop has no VAT number (and a credit note
+  -- on one) never enters the ZATCA chain: no ICV, never sent, even after a
+  -- number is added and ZATCA linked.
+  IF TG_TABLE_NAME = 'tax_invoices' THEN
+    v_out := NOT EXISTS (SELECT 1 FROM public.tenants WHERE id = NEW.tenant_id AND COALESCE(btrim(vat_number), '') <> '');
+  ELSE
+    v_out := EXISTS (SELECT 1 FROM public.tax_invoices WHERE id = NEW.invoice_id AND zatca_status = 'no_trn');
+  END IF;
+  IF v_out THEN
+    NEW.zatca_status := 'no_trn';
+  ELSE
   INSERT INTO public.zatca_invoice_chain_state (tenant_id) VALUES (NEW.tenant_id) ON CONFLICT (tenant_id) DO NOTHING;
   UPDATE public.zatca_invoice_chain_state
      SET last_icv = last_icv + 1, updated_at = now()
    WHERE tenant_id = NEW.tenant_id
   RETURNING last_icv INTO NEW.icv;
   NEW.zatca_uuid := COALESCE(NEW.zatca_uuid, gen_random_uuid());
+  END IF;
 
   IF TG_TABLE_NAME = 'tax_invoices' THEN
     NEW.issued_at := COALESCE(NEW.issued_at, now());

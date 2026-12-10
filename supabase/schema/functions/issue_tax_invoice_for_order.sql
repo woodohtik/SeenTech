@@ -104,8 +104,8 @@ BEGIN
 
   -- Same wall create_pos_sale already enforces: never issue a tax invoice
   -- under a blank/unconfigured seller identity.
-  IF v_tax_enabled AND (COALESCE(v_seller_name, '') = '' OR COALESCE(v_seller_trn, '') = '') THEN
-    RAISE EXCEPTION 'أكمل الاسم التجاري والرقم الضريبي في الإعدادات قبل إصدار أي فاتورة'
+  IF v_tax_enabled AND COALESCE(v_seller_name, '') = '' THEN
+    RAISE EXCEPTION 'أكمل الاسم التجاري في الإعدادات قبل إصدار أي فاتورة'
       USING ERRCODE = '22023';
   END IF;
 
@@ -137,7 +137,7 @@ BEGIN
   v_invoice_number := public.allocate_tenant_invoice_number(v_tenant);
   v_invoice_number_str := 'INV-' || v_invoice_number::text;
 
-  v_qr_code := CASE WHEN v_tax_enabled AND COALESCE(v_seller_trn, '') <> ''
+  v_qr_code := CASE WHEN v_tax_enabled
     THEN public.zatca_qr_payload(v_seller_name, v_seller_trn, v_now, v_order.total_amount::text, v_order.tax_amount::text)
     ELSE NULL END;
 
