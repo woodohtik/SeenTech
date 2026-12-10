@@ -2339,7 +2339,47 @@
       "chosen": "التفضيلات ({{count}})",
       "less": "إخفاء"
     },
-    "note_title": "ملاحظة: {{name}}"
+    "note_title": "ملاحظة: {{name}}",
+    "guard": {
+      "unit_cm": "رقم كأنه بالسنتي، والمحل يقيس بالإنش.",
+      "unit_inch": "رقم كأنه بالإنش، والمحل يقيس بالسنتي.",
+      "decimal": "يمكن الفاصلة ضايعة.",
+      "range_high": "أكبر من أي مقاس معتاد لـ«{{name}}» ({{min}} إلى {{max}}).",
+      "range_low": "أصغر من أي مقاس معتاد لـ«{{name}}» ({{min}} إلى {{max}}).",
+      "relation_longer": "«{{name}}» أطول من «{{other}}».",
+      "relation_wider": "«{{name}}» أكبر من «{{other}}».",
+      "relation_shoulder": "الكتف قريب من «{{other}}» (عادة أقل من 70٪ منه).",
+      "relation_near": "بعيد عن «{{other}}» بأكثر من {{limit}}.",
+      "change": "تغيّر كثير عن مقاسه المحفوظ ({{old}}).",
+      "change_customer": "تغيّر كثير عن مقاسك المحفوظ ({{old}}).",
+      "typed": "كتبت {{value}}، وأكبر رقم تقبله الخانة {{max}}.",
+      "fix_unit": "حوّله لـ {{value}} {{unit}}",
+      "fix_decimal": "قصدك {{value}}؟",
+      "fix_change": "رجّع {{value}}",
+      "keep": "الرقم صحيح",
+      "title": "«{{name}}» غير معتاد",
+      "title_customer": "تأكد من هذا المقاس",
+      "mark": "تنبيه: {{name}}",
+      "pending_one": "مقاس يحتاج تأكيد",
+      "pending_two": "مقاسين تحتاج تأكيد",
+      "pending_few": "{{count}} مقاسات تحتاج تأكيد",
+      "pending_many": "{{count}} مقاساً تحتاج تأكيد",
+      "pending_other": "{{count}} مقاس تحتاج تأكيد",
+      "dialog_title_one": "مقاس غير معتاد",
+      "dialog_title_two": "مقاسين غير معتادة",
+      "dialog_title_few": "{{count}} مقاسات غير معتادة",
+      "dialog_title_many": "{{count}} مقاساً غير معتادة",
+      "dialog_title_other": "{{count}} مقاس غير معتادة",
+      "dialog_hint": "راجعها قبل الحفظ. لو صحيحة، احفظ عادي.",
+      "dialog_back": "رجوع للتعديل",
+      "dialog_save": "المقاسات صحيحة، احفظ",
+      "dialog_title_customer": "تأكد من المقاسات",
+      "dialog_hint_customer": "فيه مقاسات غير معتادة. راجعها قبل الإرسال، ولو صحيحة أرسلها.",
+      "dialog_save_customer": "صحيحة، أرسل",
+      "voice_say": "المقاس غير معتاد. قله مرة ثانية أو اضغط تأكيد",
+      "voice_confirm": "تأكيد",
+      "voice_again": "أعد"
+    }
   },
   "onboarding": {
     "categories": {
@@ -2547,6 +2587,27 @@
     "payment_error_toast": "حدث خطأ أثناء حفظ عملية السداد",
     "payment_method": "طريقة الدفع",
     "deposit_note": "عربون عند إنشاء الطلب",
+    "invoice_wait": {
+      "unpaid": "الفاتورة الضريبية تطلع أول ما ينسدد أي مبلغ",
+      "paid_no_invoice": "ما انصدرت فاتورة ضريبية لهذا الطلب بعد، وتطلع مع الدفعة الجاية أو عند التسليم",
+      "deposit_skipped": "العربون ما انسجّل لأن ما فيه وردية مفتوحة",
+      "open_shift_record": "افتح الوردية وسجّل العربون",
+      "title": {
+        "unpaid": "ما فيه فاتورة لين الحين",
+        "paid_no_invoice": "ما انصدرت فاتورة لين الحين",
+        "deposit_skipped": "العربون ما انسجّل"
+      },
+      "detail": {
+        "unpaid": "الفاتورة الضريبية المبسطة تطلع أول ما ينسدد أي مبلغ.",
+        "paid_no_invoice": "الفاتورة الضريبية تطلع مع الدفعة الجاية أو عند التسليم.",
+        "deposit_skipped": "ما فيه وردية مفتوحة، فالـ {{amount}} ريال ما دخلت الصندوق. افتح الوردية وسجّلها، وتطلع الفاتورة الضريبية المبسطة هنا مكان الإيصال."
+      }
+    },
+    "pay_state": {
+      "label": "الحالة",
+      "paid": "مدفوع",
+      "paid_with": "دفع بـ"
+    },
     "payment_method_label": "طريقة الدفع",
     "payment_network_card": "شبكة / بطاقة",
     "payment_note": "تسديد مبلغ: {{amount}} ريال عبر {{method}}",
@@ -2995,7 +3056,26 @@
       "extras_button": "إضافات وتطريز"
     },
     "saved_done": "تم",
-    "saved_offline_sends_later": "ينرسل لما يرجع النت"
+    "saved_offline_sends_later": "ينرسل لما يرجع النت",
+    "saved_screen": {
+      "title": "تم حفظ الطلب",
+      "summary": "ملخص الطلب",
+      "order_number": "رقم الطلب",
+      "pieces": "القطع",
+      "delivery": "موعد التسليم",
+      "total": "الإجمالي",
+      "paid": "المدفوع",
+      "remaining": "المتبقي",
+      "pay_state": "حالة الدفع",
+      "print_invoice": "طباعة الفاتورة",
+      "whatsapp": "واتساب",
+      "pdf": "تحميل PDF",
+      "attach_pdf": "إرفاق PDF",
+      "new_order": "طلب جديد",
+      "doc_simplified": "الفاتورة الضريبية المبسطة",
+      "doc_b2b": "فاتورة ضريبية (مؤسسة لها رقم ضريبي)",
+      "doc_receipt": "إيصال الطلب"
+    }
   },
   "permissions": {
     "access_denied_desc": "غير محدد",
@@ -3482,7 +3562,7 @@
     "net_amount": "الصافي:",
     "net_payable": "الصافي للدفع",
     "network_mada": "شبكة (مدى)",
-    "no_invoice_fallback_notice": "هذا الطلب لم يُفوَتر عبر نقطة البيع، فلا توجد له فاتورة ضريبية أصلية — هذا تأكيد دفع عادي فقط.",
+    "no_invoice_fallback_notice": "الفاتورة الضريبية تطلع أول ما ينسدد أي مبلغ",
     "no_orders": "لا توجد مبيعات مسجلة في هذه الفترة",
     "no_previous_due": "الحساب سليم (لا توجد مبالغ متبقية)",
     "no_products_found": "لم يتم العثور على منتجات في هذا التصنيف",

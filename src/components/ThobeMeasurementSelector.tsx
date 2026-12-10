@@ -6,10 +6,10 @@ import { Measurements } from '../types';
 import Branding from './Branding';
 import VoiceMeasurementWizard from './VoiceMeasurementWizard';
 import { isSpeechRecognitionSupported } from '../hooks/useSpeechRecognition';
-import { MeasurementUnit, cmToDisplayUnit, displayUnitToCm, formatMeasurement, parseMeasurementInput, roundToQuarter, spokenMeasurement, unitLabelKey } from '../utils/measurementUnits';
+import { cmToDisplayUnit, displayUnitToCm, formatMeasurement, parseMeasurementInput, roundToQuarter, spokenMeasurement, unitLabelKey } from '../utils/measurementUnits';
 import { FractionPicker } from './ui/FractionPicker';
 import ThobeFigureArt from './measurements/ThobeFigureArt';
-import { ZoneShapes, type FigureStyleZones } from './measurements/ThobeStyleZones';
+import { ZoneShapes } from './measurements/ThobeStyleZones';
 import {
   FIELD_NOTE_MAX,
   fieldNoteOf,
@@ -17,41 +17,12 @@ import {
   type MeasurementKey,
 } from '../constants/measurementFields';
 import { fieldLabel, fieldValue, resolveMeasurementTemplate, withFieldValue, type TemplateField } from '../constants/measurementTemplate';
-import { estimateFabricMeters, fabricInputFromMeasurements, metersToYards, type FabricEstimateSettings } from '../utils/fabricEstimate';
+import { estimateFabricMeters, fabricInputFromMeasurements, metersToYards } from '../utils/fabricEstimate';
 import { thobeFieldAt, thobeFieldGeometry } from './measurements/figureGeometry';
 import FigureDims from './measurements/FigureDims';
-
-interface ThobeMeasurementSelectorProps {
-  values: Measurements;
-  /** The thobe's parts to press, drawn as chosen (seen-thobe-tap-style-prefs-task.md, phase 3): the areas; the marks are the card's part buttons here. */
-  styleZones?: FigureStyleZones;
-  onChange: (values: Measurements) => void;
-  readOnly?: boolean;
-  measurementUnit: MeasurementUnit;
-  /**
-   * Staff screens only: shows how much fabric the thobe takes under the
-   * figure, recomputed on every change. Leave it out on the customer form.
-   */
-  fabricEstimate?: { settings: FabricEstimateSettings; fabricWidthCm?: number | null };
-  /**
-   * A note field beside each measurement (staff only). Off on the customer's
-   * own link: it neither shows nor sends the tailor's notes.
-   */
-  showNotes?: boolean;
-  /**
-   * The shop's measurement template (seen-measurement-templates-task.md):
-   * its order, numbers, columns and its own measurements. Left out: today's
-   * list, exactly.
-   */
-  template?: readonly TemplateField[];
-  /** The required measurements left empty after a save was refused (a piece's page): each one's field is marked. Left out: nothing is marked. */
-  invalid?: ReadonlySet<string>;
-  /**
-   * The drawing stays in view while the fields scroll by, no taller than the box that scrolls them (--figure-room, set by that box;
-   * a piece's page, which is the window's height). Left out: the drawing is as it was.
-   */
-  stickyFigure?: boolean;
-}
+import type { ThobeMeasurementSelectorProps } from './ThobeMeasurementSelector.types';
+import { GuardSlot, useGuard } from './measurements/guard/MeasureGuard';
+import { fitNote } from './measurements/fitNote';
 
 /**
  * No «مقاسات متقدمة» section any more: a measurement is shown or off
@@ -121,12 +92,6 @@ export default function ThobeMeasurementSelector({
     }
     setStripAbove(limit - bottom < 72);
   };
-  // A note grows to its text, up to two lines.
-  const fitNote = (el: HTMLTextAreaElement | null) => {
-    if (!el) return;
-    el.style.height = 'auto';
-    if (el.scrollHeight > 0) el.style.height = `${Math.min(el.scrollHeight, 64)}px`;
-  };
   // Which input of the active card has focus: the fraction strip is for the value only.
   const [activeTarget, setActiveTarget] = useState<'value' | 'note'>('value');
   // What the person is typing in the focused field, as typed ("20 3/4"); the
@@ -173,15 +138,17 @@ export default function ThobeMeasurementSelector({
     setRoundedNote(null);
     setDraft({ part, text: formatMeasurement(storedOf(part), measurementUnit), dirty: false });
   };
+  const guard = useGuard();
   const handleType = (part: ThobePart, text: string) => {
     if (readOnly) return;
-    setDraft({ part, text, dirty: true });
+    setDraft({ part, text, dirty: true }); guard?.editing(part); // seen-measure-guard-task.md
     const parsed = parseMeasurementInput(text);
     if (parsed !== null) storeValue(part, parsed);
   };
   // Leaving the field: what was typed goes to the nearest quarter (2.2/4), and
   // says so if that changed it. Unreadable text falls back to the last value.
   const handleLeave = (part: ThobePart) => {
+    guard?.leave(part, draft?.part === part && draft.dirty ? parseMeasurementInput(draft.text) : null);
     if (draft?.part === part && draft.dirty) {
       const parsed = parseMeasurementInput(draft.text);
       if (parsed !== null && parsed > 0) {
@@ -282,6 +249,7 @@ export default function ThobeMeasurementSelector({
         </div>
 
         <div className="flex items-center gap-2">
+          <GuardSlot k={part} invalid={!!invalid?.has(part)}>
           <input
             id={`thobe-part-${part}`}
             ref={(el) => { inputRefs.current[part] = el; }}
@@ -307,6 +275,7 @@ export default function ThobeMeasurementSelector({
               invalid?.has(part) && "border-danger"
             )}
           />
+          </GuardSlot>
           <span className="text-sm text-content-muted">{t(unitLabelKey(measurementUnit))}</span>
         </div>
 

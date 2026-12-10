@@ -1,11 +1,10 @@
-import { blogConfig } from '../../../content/blog.config';
 import { escapeHtml } from '../../blog/templates/shared';
 import { SITE_PAGES } from '../clusterLinks';
 import type { HomeLanding } from '../homeContent';
 import { SITE_PRICE_SAR } from '../sitePrice';
-import { BADGE_ICONS, CHECK, GIFT, INDUSTRY_IMAGES, PAUSE, PLAY, SOLUTION_ICONS, USER, WHY_ICONS, dashboardMock } from './homeParts';
+import { BADGE_ICONS, CHECK, INDUSTRY_IMAGES, PAUSE, PLAY, SOLUTION_ICONS, WHY_ICONS, dashboardMock } from './homeParts';
 import { LANDING_CSS } from './landingCss';
-import { renderBusinessBlock } from './businessBlock';
+import { FONT_FACES, SITE_CHROME_CSS, renderSiteFooter, renderSiteHeader } from '../../../src/site/siteChrome';
 import type { RenderedHome, RenderedSitePage } from './pageShell';
 
 /**
@@ -106,23 +105,10 @@ export function renderHomeLanding(r: RenderedSitePage): string {
   const h1 = page.h1.endsWith(H1_ACCENT) ? `${escapeHtml(page.h1.slice(0, -H1_ACCENT.length))}<span class="grad">${H1_ACCENT}</span>` : escapeHtml(page.h1);
   const [problems, features, steps] = html.items;
   const faq = r.faq.map((f) => `<details class="q"><summary>${escapeHtml(f.q)}</summary><div class="a">${pageLinks(f.aHtml)}</div></details>`).join('');
-  const pages = Object.values(SITE_PAGES).filter((p) => p.kind !== 'home').map((p) => `<a href="${p.path}" data-page>${escapeHtml(p.name)}</a>`).join('');
-  // The site publishes no WhatsApp number yet (content/blog.config.ts): until it does, the link asks through the form.
-  const whatsapp = blogConfig.whatsappNumber ? `https://wa.me/${blogConfig.whatsappNumber}` : '#demo';
   return `<div id="seen-landing" class="seen-landing" lang="ar" dir="rtl">
-<style>${LANDING_CSS}</style>
+<style>${LANDING_CSS}${SITE_CHROME_CSS}</style>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
-<header>
-  <div class="wrap"><nav class="nav" id="nav" aria-label="الرئيسية">
-    <a class="logo" href="#top"><span class="lmark"><img src="/assets/logo-with-text.png" alt="سين" width="57" height="56" loading="lazy"></span></a>
-    <div class="nav-links"><a href="#problem">المشكلة</a><a href="#solution">الحل</a><a href="#industries">لمن سين</a><a href="#how">كيف نبدأ</a><a href="#pricing">السعر</a><a href="#faq">أسئلة</a><a href="/blog/" data-page>المدونة</a></div>
-    <div class="nav-cta">
-      <a href="/partner/login" class="btn-login btn-partner" aria-label="برنامج الشركاء" title="برنامج الشركاء">${GIFT}</a>
-      <a href="/login" class="btn-login">${USER} تسجيل الدخول</a>
-      <button class="burger" id="burger" type="button" aria-label="القائمة" aria-expanded="false"><span></span><span></span><span></span></button>
-    </div>
-  </nav></div>
-</header>
+${renderSiteHeader({ current: 'home', onHome: true })}
 <main id="main" tabindex="-1">
 <section class="hero" id="top">
   <video muted loop playsinline preload="none" data-hero-video><source src="/assets/hero-tailor.mp4" type="video/mp4"></video>
@@ -169,27 +155,11 @@ ${head('أسئلة شائعة', 'أسئلة شائعة', home.leads.faq)}
 <div class="faq reveal">${faq}</div>
 </div></section>
 </main>
-<footer>
-  <div class="wrap">
-    <div class="foot">
-      <a class="logo" href="#top"><span class="lmark"><img src="/assets/logo-with-text.png" alt="سين" width="57" height="56" loading="lazy" style="filter:brightness(0) invert(1)"></span></a>
-      <div class="foot-links">
-        <a href="#solution">الحل</a><a href="#industries">لمن سين</a><a href="#pricing">السعر</a><a href="#faq">أسئلة</a><a href="/blog/" data-page>المدونة</a>
-        <a href="/partner/login">برنامج الشركاء</a><a href="${whatsapp}">تواصل عبر واتساب</a>
-      </div>
-    </div>
-    <div class="foot-pages">${pages}</div>
-    ${renderBusinessBlock()}
-    <div class="copy">© 2026 سين</div>
-  </div>
-</footer>
+${renderSiteFooter({ onHome: true })}
 <div class="mobile-cta"><a href="${REGISTER}" class="btn btn-cta" data-track="cta_sticky">${cta}</a></div>
 </div>`;
 }
 
-const FONT_FACES = [['Tajawal', 'Tajawal-Bold', 700], ['Tajawal', 'Tajawal-ExtraBold', 800], ['Tajawal', 'Tajawal-Black', 900],
-  ['IBM Plex Sans Arabic', 'IBMPlexSansArabic-Regular', 400], ['IBM Plex Sans Arabic', 'IBMPlexSansArabic-Medium', 500], ['IBM Plex Sans Arabic', 'IBMPlexSansArabic-SemiBold', 600]]
-  .map(([family, file, weight]) => `@font-face{font-family:"${family}";src:url("/fonts/${file}.woff2") format("woff2");font-weight:${weight};font-display:swap}`).join('');
 
 /** The home page alone in a document, for the pages screen's preview (the site writes it into index.html instead). */
 export function homePreviewDocument(r: RenderedSitePage): string {

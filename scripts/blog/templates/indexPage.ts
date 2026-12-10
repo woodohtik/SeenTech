@@ -2,11 +2,9 @@ import { blogConfig } from '../../../content/blog.config';
 import { CATEGORIES, getCategory, type CategoryDef } from '../categories';
 import type { LoadedArticle } from '../frontmatter';
 import { SITE_ORIGIN } from '../siteOrigin';
+import { renderSiteFooter, renderSiteHeader } from '../../../src/site/siteChrome';
 import {
   STYLE_BLOCK,
-  FONTS_PRECONNECT,
-  renderSiteHeader,
-  renderSiteFooter,
   renderStickyMobileCta,
   BLOG_CLIENT_SCRIPT_TAG,
   renderAnalyticsLoaderTags,
@@ -101,7 +99,6 @@ ${ICON_LINKS}
 <meta name="twitter:description" content="${escapeHtml(description)}">${image ? `
 <meta name="twitter:image" content="${image}">` : ''}
 ${renderRobotsMetaTag()}
-${FONTS_PRECONNECT}
 <style>${STYLE_BLOCK}</style>
 ${renderAnalyticsLoaderTags()}
 </head>`;
@@ -117,7 +114,7 @@ function renderPageShell(head: string, mainContent: string, pageType: 'index' | 
 <html lang="ar" dir="rtl">
 ${head}
 <body data-blog-page="${pageType}">
-${renderSiteHeader()}
+${renderSiteHeader({ current: 'blog' })}
 <main>
 ${mainContent}
 ${renderCtaPanel()}

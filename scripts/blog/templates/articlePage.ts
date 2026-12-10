@@ -4,11 +4,9 @@ import type { LoadedArticle } from '../frontmatter';
 import type { ParsedArticle } from '../parseArticleSections';
 import { BLOG_AUTHOR, buildArticleBreadcrumbJsonLd, buildArticleJsonLd, buildFaqJsonLd } from '../jsonLd';
 import { SIGNUP_URL, SITE_ORIGIN } from '../siteOrigin';
+import { renderSiteFooter, renderSiteHeader } from '../../../src/site/siteChrome';
 import {
   STYLE_BLOCK,
-  FONTS_PRECONNECT,
-  renderSiteHeader,
-  renderSiteFooter,
   renderStickyMobileCta,
   renderSideCta,
   BLOG_CLIENT_SCRIPT_TAG,
@@ -176,13 +174,12 @@ ${ICON_LINKS}
 <meta name="twitter:description" content="${metaDescription}">
 <meta name="twitter:image" content="${SITE_ORIGIN}/blog/og/${article.slug}.png">
 ${renderRobotsMetaTag()}
-${FONTS_PRECONNECT}
 <style>${STYLE_BLOCK}</style>
 ${renderAnalyticsLoaderTags()}
 ${jsonLdScripts}
 </head>
 <body>
-${renderSiteHeader()}
+${renderSiteHeader({ current: 'blog' })}
 <main class="art">
 <div class="wrap">
   <nav class="crumbs" aria-label="مسار الصفحة"><a href="${getSiteUrl()}/blog/">المدونة</a><span>/</span><a href="${getSiteUrl()}/blog/category/${article.frontmatter.cluster}">${category?.label ?? ''}</a></nav>

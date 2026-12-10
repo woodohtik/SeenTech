@@ -14,8 +14,9 @@ describe('the 404 page', () => {
     expect(doc.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(doc).toContain('<h1>الصفحة اللي تدورها مو موجودة</h1>');
     expect(doc).toContain('<html lang="ar" dir="rtl">');
-    expect(doc).toContain('<header class="top">');
-    expect(doc).toContain('<footer>');
+    // The site's one header and footer (seen-site-chrome-unify-task.md).
+    expect(doc.match(/data-site-header/g)).toHaveLength(1);
+    expect(doc.match(/data-site-footer/g)).toHaveLength(1);
   });
 
   it('is never indexed, on production too, and names no canonical address', () => {
@@ -28,8 +29,10 @@ describe('the 404 page', () => {
   it('the way home, «ابدأ الآن», the site\'s pages and the blog', () => {
     expect(doc).toContain('<a class="btn btn-ink" href="/">الرئيسية</a>');
     expect(doc).toMatch(/<a class="btn btn-cta" href="https:\/\/www\.seentech\.io\/login\?view=register"[^>]*>ابدأ الآن<\/a>/);
+    // The site's pages and the blog are in the footer now, not in a list above it.
     for (const page of Object.values(SITE_PAGES).filter((p) => p.kind !== 'home')) expect(doc).toContain(`<a href="${page.path}">${page.name}</a>`);
     expect(doc).toContain('<a href="/blog/">المدونة</a>');
+    expect(doc).not.toContain('site-links');
   });
 
   it('it is served under any address: every link, script and picture starts at the root', () => {

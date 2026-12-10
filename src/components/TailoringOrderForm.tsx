@@ -49,6 +49,9 @@ import { OrderCustomerCard } from './orders/form/OrderCustomerCard';
 import { lineMeasureState } from './orders/form/OrderLineMeasureButton';
 import { OrderPieceRow } from './orders/form/OrderPieceRow';
 import { OrderMoneyCard } from './orders/form/OrderMoneyCard';
+import { sentPaymentMethod } from '../utils/paymentStatus';
+import { skippedDeposit } from './orders/form/recordSkippedDeposit';
+import { useMissingFieldsNotice } from './orders/form/useMissingFieldsNotice';
 import OrderSavedSummary, { type SavedOrder } from './orders/form/OrderSavedSummary';
 import { depositAfterGate, useShiftGate } from './shift/useShiftGate';
 import { OrderExtraButtons, OrderImagesWindow, OrderNotesWindow, type OrderExtra } from './orders/form/OrderExtras';
@@ -86,8 +89,8 @@ export interface TailoringOrderFormProps {
   onCancel?: () => void;
   /** Another step is shown over the order, which stays loaded: its keys are not this page's. */
   behind?: boolean;
-  /** «تغيير العميل»: back to the pick, the pieces kept. */
-  onChangeCustomer?: () => void;
+  /** «تغيير العميل»: back to the pick, the pieces kept. «طلب جديد» after a save (onNewOrder): the pick, for another order. */
+  onChangeCustomer?: () => void; onNewOrder?: () => void;
   /** The piece whose «المقاسات والتفضيلات» page is open (the address has it), and what opens and closes it. */
   measureLine?: number | null;
   onMeasureLine?: (index: number | null) => void;
@@ -144,7 +147,7 @@ function TailoringOrderFormGate(props: TailoringOrderFormProps) {
 }
 
 function TailoringOrderFormBody({
-  onClose: onCloseProp, tenantId, initialCustomerId, initialLines, topSlot, showReceipt, onCreated, backLabel,
+  onClose: onCloseProp, tenantId, initialCustomerId, initialLines, topSlot, showReceipt, onCreated, backLabel, onNewOrder,
   onCancel: onCancelProp, behind, onChangeCustomer, measureLine = null, onMeasureLine,
 }: TailoringOrderFormProps) {
   const { t, i18n } = useTranslation();
@@ -259,6 +262,7 @@ function TailoringOrderFormBody({
       isTest: false,
     } as any,
   });
+  const missingNotice = useMissingFieldsNotice(errors, t); // «يرجى إكمال الحقول التالية…» (phase 4)
   const { fields, append, remove } = useFieldArray({ control, name: 'items' as any });
 
   const watchItems: any[] = watch('items' as any) || [];
@@ -434,24 +438,7 @@ function TailoringOrderFormBody({
 
   // ---- submit ----
   const onInvalidSubmit = useCallback((formErrors: any) => {
-    const missing: string[] = [];
-    if (formErrors.customerId) missing.push(t('common.customer'));
-    if (formErrors.deliveryDate) missing.push(t('orders.expected_delivery_date'));
-    if (Array.isArray(formErrors.items)) {
-      formErrors.items.forEach((itemErr: any, idx: number) => {
-        if (!itemErr) return;
-        const field = (key: string) => t('orders.missing_item_field', { field: t(key), index: idx + 1 });
-        if (itemErr.garmentType) missing.push(field('orders.item_type'));
-        if (itemErr.fabric) missing.push(field('orders.fabric'));
-        if (itemErr.price) missing.push(field('orders.piece_price'));
-        if (itemErr.quantity) missing.push(field('orders.quantity_pieces'));
-      });
-    } else if (formErrors.items) {
-      missing.push(t('orders.required_items'));
-    }
-    toastError(missing.length > 0
-      ? t('orders.complete_following_fields', { fields: missing.join(t('common.list_separator')) })
-      : t('orders.fill_required_fields'));
+    missingNotice.notify(formErrors); // «يرجى إكمال الحقول التالية…»: refreshed as fields are fixed, gone when none is left (phase 4)
     // A phone shows one tab at a time: «تأكيد» opens the one that holds the missing field (phase 3 item 7).
     setTab((now) => orderTabWithError(now, { pieces: !!formErrors.items, pay: !!formErrors.deliveryDate }));
     setTimeout(() => {
@@ -459,7 +446,7 @@ function TailoringOrderFormBody({
       const bad = [...document.querySelectorAll<HTMLElement>('[data-tailoring-order-form] [aria-invalid="true"]')].find((el) => el.getClientRects().length > 0); bad?.scrollIntoView({ behavior: 'smooth', block: 'center' }); // A6: and the cursor goes there
       (bad?.matches('input,select,textarea,button') ? bad : bad?.querySelector<HTMLElement>('input,select,textarea,button'))?.focus({ preventScroll: true });
     }, 100);
-  }, [t, toastError]);
+  }, [missingNotice]);
 
   const onSubmit = async (data: any) => {
     if (!tenantId) {
@@ -517,7 +504,8 @@ function TailoringOrderFormBody({
         excludedOffers: orderOffers.excluded,
         paidAmount: deposit,
         discountAmount: canDiscount ? Number(data.discountAmount || 0) : 0,
-        paymentMethod: data.paymentMethod || 'cash',
+        // What the money was paid with, or cash_on_delivery when nothing was: never `partial` (seen-order-invoice-partial-payment-task.md, Q2).
+        paymentMethod: sentPaymentMethod(Number(data.paidAmount || 0), data.paymentMethod),
         deliveryDate: data.deliveryDate,
         occasionDate: (data as any).occasionDate || undefined,
         isUrgent: !!(data as any).isUrgent,
@@ -553,7 +541,7 @@ function TailoringOrderFormBody({
         // The order is saved; only the deposit was left out.
         toastWarning(t('orders.deposit_needs_shift_title'), t('orders.deposit_needs_shift_desc'));
       }
-      if (showReceipt) setSavedOrder({ order: result.order, queuedOffline, depositSkipped: result.depositSkipped });
+      if (showReceipt) setSavedOrder({ order: result.order, queuedOffline, depositSkipped: result.depositSkipped, skipped: skippedDeposit(Number(data.paidAmount || 0), deposit, result.depositSkipped, data.paymentMethod) });
       else onClose();
     } catch (error: any) {
       console.error('Order submission error:', error);
@@ -658,7 +646,8 @@ function TailoringOrderFormBody({
         </OrderPageHeader>
 
         {savedOrder ? (
-          <OrderSavedSummary saved={savedOrder} title={tv('orders.receipt_title')} fallbackItems={getValues('items' as any) || []} isRtl={isRtl} onPrint={printReceipt} onDone={onClose} />
+          <OrderSavedSummary saved={savedOrder} title={tv('orders.receipt_title')} fallbackItems={getValues('items' as any) || []} isRtl={isRtl} onPrint={printReceipt} onDone={onClose} onNewOrder={onNewOrder}
+            tenantId={tenantId} taxOn={tax.enabled} shift={shiftGate} />
         ) : (
         <form onSubmit={handleSubmit(onSubmit, onInvalidSubmit)} className={cn('flex min-h-0 flex-1 flex-col', FIT_GAP)}>
           {topSlot}
@@ -813,7 +802,7 @@ function TailoringOrderFormBody({
                 register={register as any}
                 paymentMethod={watch('paymentMethod' as any)}
                 onPaymentMethod={(id) => setValue('paymentMethod' as any, id)}
-                paidAmount={paidAmount}
+                paidAmount={paidAmount} onPaidAmount={(n) => setValue('paidAmount' as any, n, { shouldDirty: true })}
                 shiftNotice={shiftGate.notice(paidAmount, 'onBrand')}
                 tight={!roomy}
                 dense={dense}

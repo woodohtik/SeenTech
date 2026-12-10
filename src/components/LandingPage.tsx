@@ -27,7 +27,7 @@ export function resolveLandingNavigation(raw: string, hard: boolean, origin: str
  * (content/pages/home.md, scripts/site/templates/homePage.ts), so it is on
  * screen before any JavaScript and search engines read it. This component
  * shows it while mounted and gives it its behaviour: links through the app's
- * router, the menu button, the video and its pause button, and the blocks
+ * router, the video and its pause button, and the blocks
  * that fade in as they are reached (src/landing/reveal.ts; every block is
  * visible without it). What must work from the first bytes,
  * before this component exists, is in index.html itself: the «احجز عرضاً»
@@ -63,19 +63,17 @@ export default function LandingPage() {
     // Whoever watches a video that plays by itself can stop it.
     const stopVideoButton = lessMotion ? () => {} : startVideoButton(node, video);
     const stopReveal = startReveal(node);
-    const nav = node.querySelector('#nav');
-    const burger = node.querySelector('#burger');
-    const menu = (open: boolean) => {
-      nav?.classList.toggle('open', open);
-      burger?.setAttribute('aria-expanded', String(open));
+    // The menu button is the site header's own (/assets/site-nav.js, every page's; src/site/siteChrome.ts).
+    const closeMenu = () => {
+      const nav = node.querySelector('.sc-nav');
+      nav?.classList.remove('open');
+      nav?.querySelector('[data-sc-burger]')?.setAttribute('aria-expanded', 'false');
     };
     const onClick = (event: MouseEvent) => {
       const target = event.target as Element;
-      if (target.closest('#burger')) { menu(!nav?.classList.contains('open')); return; }
       const link = target.closest('a');
       const href = link?.getAttribute('href');
       if (!link || !href) return;
-      if (link.closest('.nav-links')) menu(false);
       if (href.startsWith('#')) {
         event.preventDefault();
         if (href === '#top') window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -98,7 +96,7 @@ export default function LandingPage() {
     node.addEventListener('click', onClick);
     return () => {
       node.removeEventListener('click', onClick);
-      menu(false);
+      closeMenu();
       stopReveal();
       stopVideoButton();
       video?.pause?.();

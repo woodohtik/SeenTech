@@ -1,10 +1,23 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 vi.mock('../../PriceDisplay', () => ({ PriceDisplay: ({ amount }: { amount: number }) => <span>{Number(amount).toFixed(2)}</span> }));
+const fetchInvoice = vi.fn();
+vi.mock('../../../services/taxInvoiceService', () => ({ fetchTaxInvoiceForOrder: (...a: unknown[]) => fetchInvoice(...a) }));
+const toastError = vi.fn();
+vi.mock('../../../contexts/ToastContext', () => ({ useToast: () => ({ error: toastError }) }));
+const record = vi.fn();
+vi.mock('./recordSkippedDeposit', () => ({ recordSkippedDeposit: (...a: unknown[]) => record(...a) }));
+const invoiceActions = { print: vi.fn(), downloadPdf: vi.fn(), shareWhatsApp: vi.fn(), attachPdf: vi.fn() };
+vi.mock('../../printing/TaxInvoiceModal', () => ({
+  TaxInvoiceDocument: ({ order, controls, actionsRef }: { order: { invoiceNumber: string; paidAmount: number }; controls?: string; actionsRef?: React.Ref<unknown> }) => {
+    React.useImperativeHandle(actionsRef, () => invoiceActions);
+    return <div data-testid="tax-invoice" data-controls={controls}>{order.invoiceNumber} {order.paidAmount}</div>;
+  },
+}));
 
 import OrderSavedSummary, { type SavedOrder } from './OrderSavedSummary';
 
@@ -55,12 +68,164 @@ describe('the summary after an order is saved', () => {
 
   it('a deposit left out for want of a shift is said, not hidden', () => {
     show({ depositSkipped: true });
-    expect(screen.getByRole('alert').textContent).toBe('orders.deposit_needs_shift_desc');
+    expect(screen.getByRole('alert').textContent).toContain('orders.invoice_wait.title.deposit_skipped');
   });
 
   it('the form\'s pieces stand in when the saved copy carries none', () => {
     render(<OrderSavedSummary saved={{ order: { ...ORDER, items: undefined }, queuedOffline: true, depositSkipped: false }} title="x"
       fallbackItems={[{ garmentType: 'سروال', quantity: 1, price: 80 }]} isRtl onPrint={() => {}} onDone={() => {}} />);
     expect(document.querySelector('#tailoring-order-receipt')!.textContent).toContain('سروال × 1');
+  });
+});
+
+// seen-order-invoice-partial-payment-task.md, phase 3.
+describe('after the save: the tax invoice, or the receipt and why', () => {
+  const INVOICE = { invoice: { id: 'inv-1', invoiceNumber: 'INV-7', paidAmount: 30 }, tenant: { id: 't1' } };
+  const taxShow = (saved: Partial<SavedOrder>, shift?: { ensure: () => Promise<'open' | 'skip' | 'cancel'>; currentShiftId: () => string | null }) => render(
+    <OrderSavedSummary saved={{ order: { ...ORDER, id: 'o1', total_amount: 100, paid_amount: 30 }, queuedOffline: false, depositSkipped: false, ...saved }} title="x"
+      fallbackItems={[]} isRtl onPrint={() => {}} onDone={() => {}} tenantId="t1" taxOn shift={shift} />,
+  );
+  afterEach(() => { fetchInvoice.mockReset(); record.mockReset(); toastError.mockReset(); });
+
+  it('a deposit of 30: the order\'s own tax invoice shows in place of the receipt', async () => {
+    fetchInvoice.mockResolvedValue(INVOICE);
+    taxShow({});
+    expect((await screen.findByTestId('tax-invoice')).textContent).toBe('INV-7 30');
+    expect(fetchInvoice).toHaveBeenCalledWith('t1', 'o1');
+    expect(document.querySelector('#tailoring-order-receipt')).toBeNull();
+    expect(screen.getByRole('button', { name: 'orders.saved_done' })).toBeTruthy();
+  });
+
+  it('nothing paid: the receipt, with «الفاتورة الضريبية تطلع أول ما ينسدد أي مبلغ», and no invoice is looked for', () => {
+    taxShow({ order: { ...ORDER, id: 'o1', total_amount: 100, paid_amount: 0 } });
+    expect(document.querySelector('#tailoring-order-receipt')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('orders.invoice_wait.title.unpaidorders.invoice_wait.detail.unpaid');
+    expect(fetchInvoice).not.toHaveBeenCalled();
+  });
+
+  it('a shop with no tax: the receipt as before, with no line', () => {
+    render(<OrderSavedSummary saved={{ order: { ...ORDER, id: 'o1', paid_amount: 0 }, queuedOffline: false, depositSkipped: false }} title="x"
+      fallbackItems={[]} isRtl onPrint={() => {}} onDone={() => {}} tenantId="t1" taxOn={false} />);
+    expect(document.querySelector('[data-invoice-wait]')).toBeNull();
+    expect(fetchInvoice).not.toHaveBeenCalled();
+  });
+
+  it('the deposit left out: the line and «افتح الوردية وسجّل العربون», which opens the shift, records the same 30 by network, and shows the invoice', async () => {
+    const skipped = { amount: 30, method: 'network' as const, operationId: 'op-1' };
+    const ensure = vi.fn().mockResolvedValue('open');
+    record.mockResolvedValue({ paidAmount: 30, remainingAmount: 70 });
+    fetchInvoice.mockResolvedValue(INVOICE);
+    taxShow({ order: { ...ORDER, id: 'o1', total_amount: 100, paid_amount: 0 }, skipped }, { ensure, currentShiftId: () => 'shift-9' });
+    expect(screen.getByRole('alert').textContent).toContain('orders.invoice_wait.title.deposit_skipped');
+    fireEvent.click(screen.getByRole('button', { name: 'orders.invoice_wait.open_shift_record' }));
+    expect((await screen.findByTestId('tax-invoice')).textContent).toBe('INV-7 30');
+    expect(ensure).toHaveBeenCalledTimes(1);
+    expect(record).toHaveBeenCalledWith('o1', skipped, 'shift-9', expect.any(String));
+  });
+
+  it('the shift window closed without opening: nothing is recorded, and the line stays', async () => {
+    const ensure = vi.fn().mockResolvedValue('cancel');
+    taxShow({ order: { ...ORDER, id: 'o1', total_amount: 100, paid_amount: 0 }, skipped: { amount: 30, method: 'cash', operationId: 'op-2' } },
+      { ensure, currentShiftId: () => null });
+    fireEvent.click(screen.getByRole('button', { name: 'orders.invoice_wait.open_shift_record' }));
+    await waitFor(() => expect(ensure).toHaveBeenCalled());
+    expect(record).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toBeTruthy();
+  });
+
+  it('the database refuses: said, and the line stays', async () => {
+    record.mockRejectedValue(new Error('no'));
+    taxShow({ order: { ...ORDER, id: 'o1', total_amount: 100, paid_amount: 0 }, skipped: { amount: 30, method: 'cash', operationId: 'op-3' } },
+      { ensure: vi.fn().mockResolvedValue('open'), currentShiftId: () => 's' });
+    fireEvent.click(screen.getByRole('button', { name: 'orders.invoice_wait.open_shift_record' }));
+    await waitFor(() => expect(toastError).toHaveBeenCalled());
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.queryByTestId('tax-invoice')).toBeNull();
+  });
+});
+
+// seen-order-invoice-partial-payment-task.md, phase 3-B: the order and its buttons on one side, the document on the other.
+describe('after the save: the order beside its document', () => {
+  const INVOICE = { invoice: { id: 'inv-1', invoiceNumber: 'INV-7', paidAmount: 30 }, tenant: { id: 't1' } };
+  const B2B = { invoice: { id: 'inv-2', invoiceNumber: 'INV-8', paidAmount: 150, isB2B: true }, tenant: { id: 't1' } };
+  const ORDER_30 = { ...ORDER, id: 'o1', total_amount: 100, paid_amount: 30, items: [{ garmentType: 'ثوب', quantity: 1, price: 100 }] };
+  const open = (saved: Partial<SavedOrder> = {}, on: { print?: () => void; done?: () => void; newOrder?: () => void } = {}, shift?: any) => render(
+    <OrderSavedSummary saved={{ order: ORDER_30, queuedOffline: false, depositSkipped: false, ...saved }} title="إيصال طلب تفصيل"
+      fallbackItems={[]} isRtl onPrint={on.print ?? (() => {})} onDone={on.done ?? (() => {})} onNewOrder={on.newOrder} tenantId="t1" taxOn shift={shift} />,
+  );
+  const card = () => document.querySelector('[data-saved-card]') as HTMLElement;
+  const doc = () => document.querySelector('[data-saved-document]') as HTMLElement;
+  const names = () => [...card().querySelectorAll('button')].map((b) => b.textContent!.trim());
+  afterEach(() => { fetchInvoice.mockReset(); Object.values(invoiceActions).forEach((f) => f.mockReset()); });
+
+  it('the card comes first (the right in Arabic), the document after it (the left)', async () => {
+    fetchInvoice.mockResolvedValue(INVOICE);
+    open();
+    await screen.findByTestId('tax-invoice');
+    expect(card().compareDocumentPosition(doc()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(doc().contains(screen.getByTestId('tax-invoice'))).toBe(true);
+  });
+
+  it('the card: ✓, the number, the customer, the pieces, the date, the money and the state of payment', () => {
+    open({ order: { ...ORDER_30, paid_amount: 0 } });
+    const text = card().textContent!;
+    for (const part of ['orders.saved_screen.title', 'ORD-0042', 'عميل الاختبار', 'ثوب', '2026-12-20', '100.00', '0.00', 'common.payment_methods.cash_on_delivery_short']) expect(text).toContain(part);
+    expect(card().querySelector('[data-saved-pay-state="unpaid"]')).toBeTruthy();
+  });
+
+  it('a tax invoice: no bar over it; «طباعة الفاتورة» first, then WhatsApp, PDF and attach, then «طلب جديد» and «تم»', async () => {
+    fetchInvoice.mockResolvedValue(INVOICE);
+    const newOrder = vi.fn();
+    const done = vi.fn();
+    open({}, { newOrder, done });
+    expect((await screen.findByTestId('tax-invoice')).getAttribute('data-controls')).toBe('none');
+    expect(names()).toEqual(['orders.saved_screen.print_invoice', 'orders.saved_screen.whatsapp', 'orders.saved_screen.pdf', 'orders.saved_screen.attach_pdf', 'orders.saved_screen.new_order', 'orders.saved_done']);
+    expect(card().querySelector('[data-saved-pay-state="partial"]')).toBeTruthy();
+    expect(doc().textContent).toContain('orders.saved_screen.doc_simplified');
+    expect(doc().textContent).toContain('80mm');
+    fireEvent.click(screen.getByRole('button', { name: 'orders.saved_screen.print_invoice' }));
+    expect(invoiceActions.print).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'orders.saved_screen.whatsapp' }));
+    expect(invoiceActions.shareWhatsApp).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'orders.saved_screen.pdf' }));
+    expect(invoiceActions.downloadPdf).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'orders.saved_screen.attach_pdf' }));
+    expect(invoiceActions.attachPdf).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'orders.saved_screen.new_order' }));
+    expect(newOrder).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'orders.saved_done' }));
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it('nothing paid: the receipt on the paper side, the reason in a box, «طباعة الإيصال» first', () => {
+    const print = vi.fn();
+    open({ order: { ...ORDER_30, paid_amount: 0 } }, { print, newOrder: () => {} });
+    expect(doc().contains(document.querySelector('#tailoring-order-receipt'))).toBe(true);
+    expect(doc().textContent).toContain('orders.saved_screen.doc_receipt');
+    expect(card().querySelector('[data-invoice-wait="unpaid"]')).toBeTruthy();
+    expect(names()).toEqual(['orders.receipt_print', 'orders.saved_screen.new_order', 'orders.saved_done']);
+    fireEvent.click(screen.getByRole('button', { name: 'orders.receipt_print' }));
+    expect(print).toHaveBeenCalledTimes(1);
+  });
+
+  it('the deposit left out: «افتح الوردية وسجّل العربون» first, then «طباعة الإيصال»', () => {
+    open({ order: { ...ORDER_30, paid_amount: 0 }, skipped: { amount: 30, method: 'cash', operationId: 'op' } }, { newOrder: () => {} },
+      { ensure: vi.fn(), currentShiftId: () => null });
+    expect(names()).toEqual(['orders.invoice_wait.open_shift_record', 'orders.receipt_print', 'orders.saved_screen.new_order', 'orders.saved_done']);
+    expect(card().querySelector('[data-invoice-wait="deposit_skipped"]')).toBeTruthy();
+  });
+
+  it('a company\'s tax invoice: A4, in the wider column', async () => {
+    fetchInvoice.mockResolvedValue(B2B);
+    open({ order: { ...ORDER_30, total_amount: 400, paid_amount: 150 } });
+    await screen.findByTestId('tax-invoice');
+    expect(doc().textContent).toContain('orders.saved_screen.doc_b2b');
+    expect(doc().textContent).toContain('A4');
+    expect(document.querySelector('[data-order-saved]')!.getAttribute('data-saved-wide')).toBe('');
+  });
+
+  it('no «طلب جديد» where nothing opens one', () => {
+    open({ order: { ...ORDER_30, paid_amount: 0 } });
+    expect(screen.queryByRole('button', { name: 'orders.saved_screen.new_order' })).toBeNull();
   });
 });

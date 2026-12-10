@@ -1,13 +1,14 @@
 import { SIGNUP_URL } from '../../blog/siteOrigin';
-import { BLOG_CLIENT_SCRIPT_TAG, FONTS_PRECONNECT, ICON_LINKS, renderSiteFooter, renderSiteHeader, STYLE_BLOCK } from '../../blog/templates/shared';
-import { renderSiteLinks, SITE_STYLE } from './pageShell';
+import { BLOG_CLIENT_SCRIPT_TAG, ICON_LINKS, STYLE_BLOCK } from '../../blog/templates/shared';
+import { renderSiteFooter, renderSiteHeader } from '../../../src/site/siteChrome';
+import { SITE_STYLE } from './pageShell';
 
 /**
  * dist/404.html (seen-seo-geo-final-gaps-task.md, phase 1): what an address
  * that is neither a file nor one of the app's gets, with status 404 -- Vercel
  * serves the file of this name for it, and the local server does the same
  * (src/server/missingFile.ts). The site pages' look: their header, footer and
- * CSS, the way home, «ابدأ الآن», and the site's pages.
+ * CSS, the way home and «ابدأ الآن»; the site's pages are in the footer.
  *
  * It is served under any address, so every link in it starts at the site's
  * root. And it is never indexed, on production too: its robots tag is its own,
@@ -22,14 +23,13 @@ export function renderNotFoundPage(): string {
 ${ICON_LINKS}
 <title>الصفحة غير موجودة | سين</title>
 <meta name="robots" content="noindex">
-${FONTS_PRECONNECT}
 <style>${STYLE_BLOCK}
 ${SITE_STYLE}
 .not-found .art-h{padding-block:48px 24px}
 .not-found .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}</style>
 </head>
 <body data-site-page="not-found">
-${renderSiteHeader('site')}
+${renderSiteHeader({ current: 'other' })}
 <main class="art site-page not-found">
 <div class="wrap">
   <header class="art-h">
@@ -39,7 +39,6 @@ ${renderSiteHeader('site')}
   </header>
 </div>
 </main>
-${renderSiteLinks('/')}
 ${renderSiteFooter()}
 ${BLOG_CLIENT_SCRIPT_TAG}
 </body>

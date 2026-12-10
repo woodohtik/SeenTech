@@ -94,6 +94,17 @@ export default function NewOrderPage({ tenantId }: { tenantId: string }) {
     setSaved(true);
   }, []);
 
+  /**
+   * «طلب جديد» on the screen after a save (seen-order-invoice-partial-payment-task.md, phase 3-B): the pick
+   * of a customer in place of the saved order, at the same depth of the steps, so its way back still leaves
+   * them. The saved order is behind it now: nothing is handed over, and the next save starts afresh.
+   */
+  const newOrder = useCallback(() => {
+    created.current = null;
+    setSaved(false);
+    navigate(address({}), { replace: true, state: { steps, rooted } });
+  }, [navigate, address, steps, rooted]);
+
   /** Out of the steps: back to the page the staff member came from, as it was; opened by a link: the page it names. */
   const leave = useCallback(() => {
     // Started from «الوصول السريع»: back to it once saved (question 7 of the quick-start task).
@@ -153,6 +164,7 @@ export default function NewOrderPage({ tenantId }: { tenantId: string }) {
             initialLines={state.lines}
             showReceipt
             onCreated={onCreated}
+            onNewOrder={newOrder}
             behind={picking}
             onChangeCustomer={() => deeper(address({ customerId, pick: true }))}
             measureLine={line}

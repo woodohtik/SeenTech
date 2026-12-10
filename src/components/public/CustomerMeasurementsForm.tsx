@@ -17,6 +17,8 @@
  */
 
 import { MeasurementSelector } from '../measurements/MeasurementSelector';
+import { MeasureGuardProvider } from '../measurements/guard/MeasureGuard';
+import { useMeasureGuard } from '../measurements/guard/useMeasureGuard';
 import CustomerPrivacyLine from './CustomerPrivacyLine';
 import PublicLanguageSwitch from './PublicLanguageSwitch';
 import { useUnsavedWork } from '../../lib/unsavedWork';
@@ -96,6 +98,8 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
   // The groups the shop hid: not offered here (seen-splash-pickers-style-groups-google-signup-task.md, phase 4).
   const [styleGroups, setStyleGroups] = useState<StyleGroupRow[]>([]);
   const [measurements, setMeasurements] = useState<Measurements>({});
+  // What the link opened with: the customer's saved measurements, which its fields show (seen-measure-guard-task.md).
+  const [loaded, setLoaded] = useState<Measurements>({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   // Changes typed but not sent hold off an update (seen-update-delivery-fix-task.md 3.1).
@@ -128,6 +132,7 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
           setStyleRows(data.style_options ?? []);
           setStyleGroups((data.hidden_style_groups ?? []).map((key) => ({ group_key: key, hidden: true })));
           setMeasurements(data.measurements || {});
+          setLoaded(data.measurements || {});
         }
       } catch {
         if (alive) setError('public_measurements.load_failed');
@@ -139,6 +144,8 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
   }, [token]);
 
   const handleSave = async () => {
+    // Unusual measurements: «تأكد من المقاسات» first; «صحيحة، أرسل» sends them as they are.
+    if (guard.ask()) return;
     setSaving(true);
     setSaveError(null);
     try {
@@ -162,6 +169,10 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
       setSaving(false);
     }
   };
+
+  const typed = (next: Measurements) => { setMeasurements(next); setSaved(false); setTouched(true); };
+  const guard = useMeasureGuard({ set: measurementSet, template, values: measurements, saved: loaded, unit: measurementUnit,
+    onChange: typed as (v: never) => void, onConfirm: () => void handleSave(), audience: 'customer' });
 
   const stylePick = {
     styleRows, styleGroups, values: measurements,
@@ -213,13 +224,10 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
             <div style={styles.formWrap}>
               {/* seen-thobe-tap-style-prefs-task.md, phase 5: the thobe to press (question 5); the dress keeps the list (question 6). */}
               {measurementSet === 'thobe' ? <StyleFigurePicker {...stylePick} /> : <VisualMeasurements {...stylePick} />}
+              <MeasureGuardProvider guard={guard}>
               <MeasurementSelector set={measurementSet}
                 values={measurements}
-                onChange={(next) => {
-                  setMeasurements(next);
-                  setSaved(false);
-                  setTouched(true);
-                }}
+                onChange={typed}
                 measurementUnit={measurementUnit}
                 // The customer's own phone: the data view (the simplest), with
                 // the measurements the shop shows its customer.
@@ -230,6 +238,7 @@ export default function CustomerMeasurementsForm({ token }: { token: string }) {
                 // The tailor's notes are staff only: no note fields here.
                 showNotes={false}
               />
+              </MeasureGuardProvider>
             </div>
 
             {saveError && <p style={styles.error}>{t(saveError)}</p>}

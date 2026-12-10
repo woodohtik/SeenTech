@@ -16,8 +16,11 @@ BEGIN
   IF NEW.kind IS DISTINCT FROM 'tailoring' OR NEW.status = 'cancelled' THEN
     RETURN NEW;
   END IF;
-  -- Only at the moment it becomes delivered or fully paid.
+  -- At the first amount received, at the delivery, or when it becomes fully paid
+  -- (seen-order-invoice-partial-payment-task.md, Q1). A payment that raises what is paid
+  -- counts as a first one for an order that still has no invoice (one paid in part before this).
   IF NOT ((NEW.status = 'delivered' AND OLD.status IS DISTINCT FROM 'delivered')
+          OR (COALESCE(NEW.paid_amount, 0) > 0 AND COALESCE(NEW.paid_amount, 0) > COALESCE(OLD.paid_amount, 0))
           OR (round(COALESCE(NEW.total_amount, 0) - COALESCE(NEW.paid_amount, 0), 2) <= 0
               AND round(COALESCE(OLD.total_amount, 0) - COALESCE(OLD.paid_amount, 0), 2) > 0)) THEN
     RETURN NEW;

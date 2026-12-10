@@ -53,7 +53,8 @@ import PageSkeleton from "./PageSkeleton";
 import Header from './Header';
 import { newOrderPath, takeCreatedOrder, type CreatedOrderHandoff } from './orders/NewOrderPage';
 import OrderItemAttributes from './orders/OrderItemAttributes';
-import OrderWorkCard, { WORK_CARD_ELEMENT_ID, type WorkCardMeasurement } from './orders/OrderWorkCard';
+import OrderWorkCard, { type WorkCardMeasurement } from './orders/OrderWorkCard';
+import { printWorkCard } from './orders/printWorkCard';
 import { useVerticalTerms } from '../hooks/useVerticalTerms';
 import { motion, AnimatePresence } from 'motion/react';
 import { usePermissions } from '../hooks/usePermissions';
@@ -95,6 +96,8 @@ import { applyPayment, applyPaymentResult } from './orders/orderPaymentPatch'; i
 import { historyUpdaterRole } from './orders/historyUpdaterRole';
 import { historyNoteText } from './orders/historyNoteText';
 import { orderBadgeDue } from '../utils/orderDues';
+import { orderPaymentLabel } from '../utils/paymentStatus';
+import { useOrderReceipt } from './orders/useOrderReceipt';
 import { OrdersDesk } from './home/OrdersDesk';
 import { OrderAlterations } from './orders/OrderAlterations';
 export { STATUS_CONFIG, getOrderStatusDisplay };
@@ -172,7 +175,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     setInvoiceViewData(null);
     // M5 (seen-full-live-audit-2026-12-02-task.md): read first -- never an empty panel.
     if (await loadRealInvoiceForOrder(order)) setIsInvoiceOpen(true);
-    else { setInvoiceViewError(false); toastWarning(t('orders.invoice_on_payment')); }
+    else { setInvoiceViewError(false); showReceipt(order); } // no tax invoice yet: the receipt and why (seen-order-invoice-partial-payment-task.md)
   };
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
@@ -232,6 +235,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   // Amounts for whoever may see prices (by default not the tailor).
   const money = (amount: number | null | undefined) =>
     canViewPrices ? <PriceDisplay amount={amount as number} /> : <span className="text-content-muted">—</span>;
+  const { showReceipt, receipt } = useOrderReceipt({ i18n, t, money, toastError, taxOn: tenant?.taxSettings?.enabled !== false });
   const openDetails = (order: Order) => {
     if (!canViewDetails) return;
     setSelectedOrder(order);
@@ -1208,7 +1212,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     setSelectedOrder(order);
     const result = await loadRealInvoiceForOrder(order);
     if (!result) {
-      setInvoiceViewError(false); toastWarning(t('orders.invoice_on_payment'));
+      setInvoiceViewError(false); showReceipt(order);
       return;
     }
     setIsInvoiceOpen(true);
@@ -1225,21 +1229,6 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     } catch (e) {
       console.error('[Orders] خطأ الطباعة:', e);
       window.print();
-    }
-  };
-
-  // The workshop's work card for one order (seen-verticals-readiness-task.md Phase 3).
-  const printWorkCard = async (order: Order) => {
-    try {
-      const { printElementDetailed, getConfiguredPaperSize } = await import('../utils/printManager');
-      const res = await printElementDetailed(WORK_CARD_ELEMENT_ID, {
-        paperSize: getConfiguredPaperSize('80mm'),
-        title: t('orders.work_card_title', 'بطاقة عمل') + ' ' + (order.orderNumber || order.id.slice(-6).toUpperCase()),
-      });
-      if (!res.ok) toastError(res);
-    } catch (e) {
-      console.error('[Orders] work card print failed:', e);
-      toastError(t('printing.print_failed'));
     }
   };
 
@@ -1277,7 +1266,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     // auto-issuing on every plain view.
     const canIssueInvoice =
       !!currentStaff?.role && ['owner', 'admin', 'manager', 'accountant'].includes(currentStaff.role) &&
-      (order.status === 'delivered' || (order.remainingAmount || 0) <= 0);
+      (order.status === 'delivered' || (order.remainingAmount || 0) <= 0 || (order.paidAmount || 0) > 0); // any amount received (Q1)
     const [isIssuingInvoice, setIsIssuingInvoice] = useState(false);
     const handleIssueInvoice = async () => {
       setIsIssuingInvoice(true);
@@ -1393,7 +1382,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             canIssueInvoice={canIssueInvoice}
             isIssuingInvoice={isIssuingInvoice}
             handleIssueInvoice={handleIssueInvoice}
-            toastError={toastError}
+            toastError={toastError} taxOn={tenant?.taxSettings?.enabled !== false}
           />
         )}
       </AnimatePresence>
@@ -1577,8 +1566,8 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                       className="w-full bg-surface border border-border rounded-xl p-4 text-sm font-black text-content outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {PAYMENT_METHODS.map(m => (
+                  <div className="grid grid-cols-2 gap-2">{/* Money in hand: cash or network, never «دفع جزئي» (seen-order-invoice-partial-payment-task.md, Q2). */}
+                    {PAYMENT_METHODS.filter(m => m.id === 'cash' || m.id === 'network').map(m => (
                       <button
                         key={m.id}
                         onClick={() => setPayMethod(m.id as PaymentMethod)}
@@ -1763,7 +1752,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             )}
             {(!isLegacyVertical || ((order as any).kind === 'tailoring' && workCardMeasurements(order).length > 0)) && (
               <button
-                onClick={() => void printWorkCard(order)}
+                onClick={() => void printWorkCard(order, t, toastError)}
                 className="col-span-2 min-h-12 flex items-center justify-center gap-2 bg-surface text-content rounded-xl font-bold border border-border hover:bg-surface-muted transition-all text-sm"
               >
                 <ClipboardList size={18} />
@@ -2066,7 +2055,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                   [t('orders.remaining_label')]: o.remainingAmount,
                 } : {}),
                 [t('common.status')]: t(getOrderStatusDisplay(o.status, workflowStages).labelKey),
-                [t('orders.payment_method')]: t(`common.payment_methods.${o.paymentMethod}`, o.paymentMethod)
+                [t('orders.payment_method')]: orderPaymentLabel(o, t)
               }));
               const worksheet = XLSX.utils.json_to_sheet(exportData);
               const workbook = XLSX.utils.book_new();
@@ -2205,6 +2194,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         />
       )}
       {cancelModal}
+      {receipt}
       {isPaymentModalOpen && selectedOrder && (
         <PaymentModal order={selectedOrder} />
       )}

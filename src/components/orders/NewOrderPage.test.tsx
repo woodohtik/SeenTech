@@ -20,6 +20,7 @@ vi.mock('../TailoringOrderForm', () => {
         <button onClick={() => { p.onCreated?.({ id: 'o9' }, { queuedOffline: true }); p.onClose(); }}>save</button>
         <button onClick={() => p.onCreated?.({ id: 'o9' }, { queuedOffline: false })}>save-receipt</button>
         <button onClick={p.onChangeCustomer}>change-customer</button>
+        <button onClick={p.onNewOrder}>new-order</button>
         <button onClick={() => p.onMeasureLine(1)}>open-line</button>
         <button onClick={() => p.onMeasureLine(null)}>close-line</button>
       </div>
@@ -277,6 +278,22 @@ describe('the summary with «طباعة الإيصال» after any order', () =>
     press('save-receipt');
     press('close');
     expect(where()).toBe('/start|null');
+  });
+
+  // seen-order-invoice-partial-payment-task.md, phase 3-B: «طلب جديد» on the screen after a save.
+  it('«طلب جديد» after a save: the pick for another order, in place of the saved one; its way back leaves as before', () => {
+    at(['/orders', '/orders/new?from=orders']);
+    press('pick-c7');
+    press('save-receipt');
+    press('new-order');
+    expect(where()).toBe('/orders/new?from=orders|{}');
+    expect(screen.getByTestId('pick')).toBeTruthy();
+    expect(screen.queryByTestId('form')).toBeNull();
+    expect(screen.getByTestId('pick-back').textContent).toBe('orders.back_to_orders');
+    press('pick-c7');
+    expect(lastProps().backLabel).toBe('orders.back_to_pick'); // a new order, not the saved one
+    press('cancel');
+    expect(where()).toBe('/orders|null'); // out of the steps, with no saved order handed over
   });
 
   it('the saved order\'s way back is named by where it really goes', () => {

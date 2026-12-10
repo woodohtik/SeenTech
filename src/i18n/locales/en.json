@@ -2347,7 +2347,41 @@
       "chosen": "Preferences ({{count}})",
       "less": "Less"
     },
-    "note_title": "Note: {{name}}"
+    "note_title": "Note: {{name}}",
+    "guard": {
+      "unit_cm": "This looks like centimetres, and the shop measures in inches.",
+      "unit_inch": "This looks like inches, and the shop measures in centimetres.",
+      "decimal": "The decimal point may be missing.",
+      "range_high": "Larger than any usual “{{name}}” ({{min}} to {{max}}).",
+      "range_low": "Smaller than any usual “{{name}}” ({{min}} to {{max}}).",
+      "relation_longer": "“{{name}}” is longer than “{{other}}”.",
+      "relation_wider": "“{{name}}” is larger than “{{other}}”.",
+      "relation_shoulder": "The shoulder is close to “{{other}}” (usually under 70% of it).",
+      "relation_near": "More than {{limit}} away from “{{other}}”.",
+      "change": "Far from the saved measurement ({{old}}).",
+      "change_customer": "Far from your saved measurement ({{old}}).",
+      "typed": "You typed {{value}}; the field takes at most {{max}}.",
+      "fix_unit": "Convert to {{value}} {{unit}}",
+      "fix_decimal": "Did you mean {{value}}?",
+      "fix_change": "Restore {{value}}",
+      "keep": "The number is right",
+      "title": "Unusual “{{name}}”",
+      "title_customer": "Check this measurement",
+      "mark": "Warning: {{name}}",
+      "pending_one": "1 measurement to confirm",
+      "pending_other": "{{count}} measurements to confirm",
+      "dialog_title_one": "1 unusual measurement",
+      "dialog_title_other": "{{count}} unusual measurements",
+      "dialog_hint": "Check them before saving. If they are right, save as usual.",
+      "dialog_back": "Back to editing",
+      "dialog_save": "The measurements are right, save",
+      "dialog_title_customer": "Check the measurements",
+      "dialog_hint_customer": "Some measurements look unusual. Check them before sending; if they are right, send them.",
+      "dialog_save_customer": "They are right, send",
+      "voice_say": "Unusual measurement. Say it again or press confirm",
+      "voice_confirm": "Confirm",
+      "voice_again": "Again"
+    }
   },
   "onboarding": {
     "categories": {
@@ -2555,6 +2589,27 @@
     "payment_error_toast": "An error occurred while saving the payment",
     "payment_method": "Payment Method",
     "deposit_note": "Deposit at order creation",
+    "invoice_wait": {
+      "unpaid": "The tax invoice is issued as soon as any amount is paid",
+      "paid_no_invoice": "No tax invoice has been issued for this order yet; it comes with the next payment or at delivery",
+      "deposit_skipped": "The deposit was not recorded because no shift is open",
+      "open_shift_record": "Open the shift and record the deposit",
+      "title": {
+        "unpaid": "No invoice yet",
+        "paid_no_invoice": "No invoice issued yet",
+        "deposit_skipped": "The deposit was not recorded"
+      },
+      "detail": {
+        "unpaid": "The simplified tax invoice is issued as soon as any amount is paid.",
+        "paid_no_invoice": "The tax invoice comes with the next payment or at delivery.",
+        "deposit_skipped": "No shift is open, so the {{amount}} SAR did not go into the drawer. Open the shift and record it, and the simplified tax invoice shows here in place of the receipt."
+      }
+    },
+    "pay_state": {
+      "label": "Status",
+      "paid": "Paid",
+      "paid_with": "Paid with"
+    },
     "payment_method_label": "Payment Method",
     "payment_network_card": "Network / Card",
     "payment_note": "Paid amount: {{amount}} via {{method}}",
@@ -2994,7 +3049,26 @@
       "extras_button": "Extras and embroidery"
     },
     "saved_done": "Done",
-    "saved_offline_sends_later": "It is sent when the connection is back"
+    "saved_offline_sends_later": "It is sent when the connection is back",
+    "saved_screen": {
+      "title": "Order saved",
+      "summary": "Order summary",
+      "order_number": "Order number",
+      "pieces": "Pieces",
+      "delivery": "Delivery date",
+      "total": "Total",
+      "paid": "Paid",
+      "remaining": "Remaining",
+      "pay_state": "Payment status",
+      "print_invoice": "Print invoice",
+      "whatsapp": "WhatsApp",
+      "pdf": "PDF",
+      "attach_pdf": "Attach PDF",
+      "new_order": "New order",
+      "doc_simplified": "Simplified tax invoice",
+      "doc_b2b": "Tax invoice (VAT-registered business)",
+      "doc_receipt": "Order receipt"
+    }
   },
   "permissions": {
     "access_denied_desc": "Not specified",
@@ -3481,7 +3555,7 @@
     "net_amount": "Net:",
     "net_payable": "Net Payable",
     "network_mada": "Card (Mada)",
-    "no_invoice_fallback_notice": "This order was never invoiced through the POS, so it has no original tax invoice -- this is just a plain payment confirmation.",
+    "no_invoice_fallback_notice": "The tax invoice is issued as soon as any amount is paid",
     "no_orders": "No sales recorded in this period",
     "no_previous_due": "Account is clear (no outstanding balance)",
     "no_products_found": "No products match this category/search",

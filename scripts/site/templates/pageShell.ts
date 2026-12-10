@@ -1,9 +1,10 @@
 import { SIGNUP_URL, SITE_ORIGIN } from '../../blog/siteOrigin';
 import {
-  BLOG_CLIENT_SCRIPT_TAG, escapeHtml, FONTS_PRECONNECT, ICON_LINKS, renderRobotsMetaTag, renderSiteFooter, renderSiteHeader, STYLE_BLOCK,
+  BLOG_CLIENT_SCRIPT_TAG, escapeHtml, ICON_LINKS, renderRobotsMetaTag, STYLE_BLOCK,
 } from '../../blog/templates/shared';
 import { renderRelatedCard } from '../../blog/templates/articlePage';
 import type { LoadedArticle } from '../../blog/frontmatter';
+import { renderSiteFooter, renderSiteHeader } from '../../../src/site/siteChrome';
 import { SITE_PAGES, type SitePageKey } from '../clusterLinks';
 import { buildBreadcrumbJsonLd, buildPageExtraJsonLd, buildSiteFaqJsonLd, jsonLdTag } from '../jsonLd';
 import type { SitePageContent } from '../pageContent';
@@ -57,18 +58,13 @@ export const SITE_STYLE = `.site-page .lede{font-size:20px;color:var(--ink-2);ma
 .site-form .lead-error{color:#b42318;font-size:15px;margin:0 0 10px}
 .site-form .success{display:none;font-weight:700;font-size:18px;padding:10px 0}
 .site-form .success.show{display:block}
-.site-links{border-top:1px solid var(--line);margin-top:40px;padding:22px 0}
-.site-links ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:16px}
-.site-links a{text-decoration:none;color:var(--ink-2)}
-.site-links a:hover{text-decoration:underline}`;
+`;
 
-/** Links to the site's other pages and the blog (every page's footer). */
-export function renderSiteLinks(currentPath: string): string {
-  const items = Object.values(SITE_PAGES)
-    .filter((p) => p.path !== currentPath)
-    .map((p) => `<li><a href="${p.path}">${p.kind === 'home' ? 'الرئيسية' : escapeHtml(p.name)}</a></li>`);
-  return `<nav class="wrap site-links" aria-label="صفحات سين"><ul>${items.join('')}<li><a href="/blog/">المدونة</a></li></ul></nav>`;
-}
+/**
+ * The pages of a kind of work (seen-site-chrome-unify-task.md, decision 3): their header marks «لمن سين».
+ * The price and «عن سين» mark no tab. (The links to every page are the footer's: src/site/siteChrome.ts.)
+ */
+const ACTIVITY_PAGES = new Set<SitePageKey>(['mens', 'womens', 'curtains', 'zatca', 'riyadh', 'jeddah']);
 
 export function renderFaqSection(faq: RenderedSitePage['faq']): string {
   const items = faq.map((f) => {
@@ -112,14 +108,13 @@ ${ICON_LINKS}
 <meta name="twitter:description" content="${description}">
 <meta name="twitter:image" content="${ogImage}">
 ${renderRobotsMetaTag()}
-${FONTS_PRECONNECT}
 <style>${STYLE_BLOCK}
 ${SITE_STYLE}</style>
 ${jsonLdTag(buildBreadcrumbJsonLd(SITE_PAGES[r.key].name, page.path))}
 ${[buildSiteFaqJsonLd(page.faq), ...buildPageExtraJsonLd(r.key)].map(jsonLdTag).join('\n')}
 </head>
 <body data-site-page="${page.kind}">
-${renderSiteHeader('site')}
+${renderSiteHeader({ current: ACTIVITY_PAGES.has(r.key) ? 'activity' : 'other' })}
 <main class="art site-page">
 <div class="wrap">
   <nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a><span>/</span><span>${escapeHtml(SITE_PAGES[r.key].name)}</span></nav>
@@ -139,7 +134,6 @@ ${renderSiteHeader('site')}
 </div>
 ${related}
 </main>
-${renderSiteLinks(page.path)}
 ${renderSiteFooter()}
 ${BLOG_CLIENT_SCRIPT_TAG}
 ${parts.scripts ?? ''}

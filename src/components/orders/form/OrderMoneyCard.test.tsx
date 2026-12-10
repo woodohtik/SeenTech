@@ -9,7 +9,8 @@ vi.mock('../../PriceDisplay', () => ({ PriceDisplay: ({ amount }: { amount: numb
 vi.mock('../../offers/OffersSummary', () => ({ default: () => <div data-testid="offers" /> }));
 
 import { OrderMoneyCard } from './OrderMoneyCard';
-import { PAYMENT_METHODS } from './paymentMethods';
+import { PAID_WITH } from './paymentMethods';
+import { sentPaymentMethod } from '../../../utils/paymentStatus';
 
 afterEach(cleanup);
 
@@ -22,7 +23,8 @@ function Card(props: Partial<React.ComponentProps<typeof OrderMoneyCard>>) {
   values = getValues;
   return (
     <OrderMoneyCard totals={TOTALS} tax={{ enabled: true, vatRatePercentage: 15 }} offers={OFFERS} onToggleOffer={() => {}} canDiscount
-      register={register} paymentMethod={watch('paymentMethod')} onPaymentMethod={(id) => setValue('paymentMethod', id)} paidAmount={Number(watch('paidAmount')) || 0} {...props} />
+      register={register} paymentMethod={watch('paymentMethod')} onPaymentMethod={(id) => setValue('paymentMethod', id)} paidAmount={Number(watch('paidAmount')) || 0}
+      onPaidAmount={(n) => setValue('paidAmount', n)} {...props} />
   );
 }
 
@@ -44,42 +46,97 @@ describe('the new order\'s money card', () => {
     });
   }
 
-  it('every way to pay is a button, and the chosen one is pressed', () => {
-    render(<Card />);
-    const group = screen.getByRole('group', { name: 'orders.payment_method_label' });
-    expect(group.querySelectorAll('button')).toHaveLength(PAYMENT_METHODS.length);
-    expect(screen.getByRole('button', { name: PAYMENT_METHODS[0].labelKey }).getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: PAYMENT_METHODS[1].labelKey }));
-    expect(values().paymentMethod).toBe(PAYMENT_METHODS[1].id);
-    expect(screen.getByRole('button', { name: PAYMENT_METHODS[1].labelKey }).getAttribute('aria-pressed')).toBe('true');
-  });
+  // seen-order-invoice-partial-payment-task.md, phase 1: «الحالة» follows what is paid; «دفع بـ» is what it was paid with.
+  const state = () => screen.getByRole('group', { name: 'orders.pay_state.label' });
+  const pressedState = () => [...state().querySelectorAll('button[aria-pressed="true"]')].map((b) => b.getAttribute('data-pay-state'));
+  const paidWith = () => screen.queryByRole('group', { name: 'orders.pay_state.paid_with' });
+  const typePaid = (v: string) => fireEvent.change(screen.getByLabelText('orders.fit.paid_now'), { target: { value: v } });
 
-  // seen-home-order-login-polish-task.md, phase 2, items 4 and 5.
-  it('«الدفع عند الاستلام» is «عند الاستلام» on its button, in one line; the whole name stays for a screen reader and on hover', () => {
+  for (const shape of [{}, { tight: true }, { tight: true, dense: true }]) {
+    it(`the state follows what is typed: nothing, part, all (${JSON.stringify(shape)})`, () => {
+      render(<Card {...shape} />);
+      expect(pressedState()).toEqual(['unpaid']);
+      typePaid('30');
+      expect(pressedState()).toEqual(['partial']);
+      typePaid('575');
+      expect(pressedState()).toEqual(['paid']);
+      typePaid('0');
+      expect(pressedState()).toEqual(['unpaid']);
+    });
+  }
+
+  it('the three states are named «عند الاستلام», «دفع جزئي» and «مدفوع»; the whole of «الدفع عند الاستلام» stays for a screen reader', () => {
     render(<Card />);
+    const names = [...state().querySelectorAll('button')].map((b) => b.textContent);
+    expect(names).toEqual(['common.payment_methods.cash_on_delivery_short', 'common.payment_methods.partial', 'orders.pay_state.paid']);
     const cod = screen.getByRole('button', { name: 'common.payment_methods.cash_on_delivery' });
-    expect(cod.textContent).toBe('common.payment_methods.cash_on_delivery_short');
     expect(cod.getAttribute('title')).toBe('common.payment_methods.cash_on_delivery');
-    const name = cod.querySelector('[data-pay-name]')!;
-    expect(name.className).toContain('whitespace-nowrap');
-    expect(cod.innerHTML).not.toContain('line-clamp');
-    // The others are named by their own words: no second name to read.
-    expect(screen.getByRole('button', { name: 'common.payment_methods.cash' }).hasAttribute('aria-label')).toBe(false);
+    expect(cod.querySelector('[data-pay-name]')!.className).toContain('whitespace-nowrap');
   });
 
-  it('each payment button holds its icon and its name in one group, 6px apart, centred together', () => {
-    render(<Card />);
-    const buttons = [...screen.getByRole('group', { name: 'orders.payment_method_label' }).querySelectorAll('button')];
-    expect(buttons).toHaveLength(4);
-    for (const button of buttons) {
-      expect(button.children).toHaveLength(1);
-      const group = button.firstElementChild!;
-      expect(group.className).toContain('inline-flex');
-      expect(group.className).toContain('gap-1.5');
-      expect(group.querySelector('svg')).toBeTruthy();
-      expect(button.className).toContain('justify-center');
-    }
+  it('after the discount: 30 of 100 is part paid, and the same 30 once the total comes down to 30 is paid', () => {
+    const { rerender } = render(<Card totals={{ ...TOTALS, total: 100 }} />);
+    typePaid('30');
+    expect(pressedState()).toEqual(['partial']);
+    rerender(<Card totals={{ ...TOTALS, total: 30 }} />);
+    expect(pressedState()).toEqual(['paid']);
+    expect(document.querySelector('[data-order-remaining]')!.textContent).toBe('0.00');
   });
+
+  it('«دفع بـ» shows only when something is paid: «نقدي» first, «شبكة» on a press', () => {
+    render(<Card />);
+    expect(paidWith()).toBeNull();
+    typePaid('30');
+    const group = paidWith()!;
+    expect([...group.querySelectorAll('button')].map((b) => b.textContent)).toEqual(PAID_WITH.map((m) => m.labelKey));
+    expect(screen.getByRole('button', { name: 'common.payment_methods.cash' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'common.payment_methods.network' }));
+    expect(values().paymentMethod).toBe('network');
+    expect(screen.getByRole('button', { name: 'common.payment_methods.network' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('«عند الاستلام» empties what is paid now; «دفع جزئي» puts the cursor in it; «مدفوع» fills the total', () => {
+    render(<Card />);
+    typePaid('200');
+    fireEvent.click(screen.getByRole('button', { name: 'common.payment_methods.cash_on_delivery' }));
+    expect(Number(values().paidAmount)).toBe(0);
+    expect(pressedState()).toEqual(['unpaid']);
+    fireEvent.click(screen.getByRole('button', { name: 'common.payment_methods.partial' }));
+    expect(document.activeElement).toBe(screen.getByLabelText('orders.fit.paid_now'));
+    fireEvent.click(screen.getByRole('button', { name: 'orders.pay_state.paid' }));
+    expect(Number(values().paidAmount)).toBe(575);
+    expect(pressedState()).toEqual(['paid']);
+  });
+
+  it('what the order sends is never «partial»: cash or network with money, cash_on_delivery without', () => {
+    render(<Card />);
+    const sent = () => sentPaymentMethod(Number(values().paidAmount) || 0, values().paymentMethod);
+    expect(sent()).toBe('cash_on_delivery');
+    typePaid('30');
+    expect(sent()).toBe('cash');
+    fireEvent.click(screen.getByRole('button', { name: 'common.payment_methods.partial' }));
+    expect(sent()).toBe('cash');
+    fireEvent.click(screen.getByRole('button', { name: 'common.payment_methods.network' }));
+    expect(sent()).toBe('network');
+    fireEvent.click(screen.getByRole('button', { name: 'orders.pay_state.paid' }));
+    expect(sent()).toBe('network');
+    fireEvent.click(screen.getByRole('button', { name: 'common.payment_methods.cash_on_delivery' }));
+    expect(sent()).toBe('cash_on_delivery');
+    expect(values().paymentMethod).not.toBe('partial');
+  });
+
+  // Phase 5, no new scroll: on a 1684x821 window the money column ran 44px over its height with «دفع بـ» showing.
+  for (const shape of [{}, { tight: true }]) {
+    it(`no heading lines over the two rows; «دفع بـ» joins the paid amount (${JSON.stringify(shape)})`, () => {
+      render(<Card {...shape} />);
+      typePaid('30');
+      const card = document.querySelector('[data-order-money]')!;
+      expect(card.textContent).not.toContain('orders.pay_state.label');
+      expect(card.textContent).not.toContain('orders.pay_state.paid_with');
+      expect(paidWith()).toBeTruthy();
+      if (!('tight' in shape)) expect(paidWith()!.parentElement!.contains(screen.getByLabelText('orders.fit.paid_now'))).toBe(true);
+    });
+  }
 
   it('no discount without the permission; no tax line where the shop has none', () => {
     render(<Card canDiscount={false} tax={{ enabled: false, vatRatePercentage: 0 }} tight />);

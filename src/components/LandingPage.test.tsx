@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
 import LandingPage from './LandingPage';
 
 // Visitors here are never authenticated (App.tsx only renders this component
@@ -32,8 +33,9 @@ vi.mock('react-router-dom', () => ({
 }));
 
 // The page as the build writes it into index.html (scripts/site/templates/homePage.ts), in short.
-const PAGE = `<div id="seen-landing"><a class="skip" href="#main">تخطَّ إلى المحتوى</a><header><nav id="nav"><div class="nav-links"><a href="#s1">المشكلة</a><a href="/blog/" data-page>المدونة</a></div>
-<button id="burger" type="button" aria-expanded="false"></button></nav></header>
+// Its top bar is the site's one header (src/site/siteChrome.ts); its menu button works through /assets/site-nav.js.
+const PAGE = `<div id="seen-landing"><a class="skip" href="#main">تخطَّ إلى المحتوى</a><header class="sc-head" data-site-header><nav class="sc-nav"><div class="sc-links"><a href="#s1">المشكلة</a><a href="/blog/" data-page>المدونة</a></div>
+<button class="sc-burger" data-sc-burger type="button" aria-expanded="false"></button></nav></header>
 <video data-hero-video></video><button data-hero-video-toggle data-pause-label="إيقاف الفيديو" data-play-label="تشغيل الفيديو" aria-label="إيقاف الفيديو" hidden></button>
 <main id="main" tabindex="-1"><div class="reveal" id="block"></div></main>
 <a id="start" href="/login?view=register">ابدأ الآن</a><a id="privacy" href="/privacy">سياسة الخصوصية</a>
@@ -107,21 +109,34 @@ describe('LandingPage shows the page that is already in index.html', () => {
   test('a static page, a new tab and a mail link are left to the browser', () => {
     render(<LandingPage />);
     expect(click('#page').defaultPrevented).toBe(false);
-    expect(click('.nav-links a[data-page]').defaultPrevented).toBe(false);
+    expect(click('.sc-links a[data-page]').defaultPrevented).toBe(false);
     expect(click('#mail').defaultPrevented).toBe(false);
     expect(click('#start', { ctrlKey: true }).defaultPrevented).toBe(false);
     expect(mocks.navigate).not.toHaveBeenCalled();
   });
 
   test('the menu button opens the menu, and a link in it closes it and scrolls to its section', () => {
+    // index.html loads the menu's script in its head, as every static page does (no script in the page: the CSP).
+    new Function(readFileSync('public/assets/site-nav.js', 'utf8'))();
     render(<LandingPage />);
-    const nav = document.querySelector('#nav')!;
-    click('#burger');
+    const nav = document.querySelector('.sc-nav')!;
+    click('[data-sc-burger]');
     expect(nav.classList.contains('open')).toBe(true);
-    expect(document.querySelector('#burger')!.getAttribute('aria-expanded')).toBe('true');
-    expect(click('.nav-links a[href="#s1"]').defaultPrevented).toBe(true);
+    expect(document.querySelector('[data-sc-burger]')!.getAttribute('aria-expanded')).toBe('true');
+    expect(click('.sc-links a[href="#s1"]').defaultPrevented).toBe(true);
     expect(nav.classList.contains('open')).toBe(false);
     expect(document.querySelector('#s1')!.scrollIntoView).toHaveBeenCalled();
+  });
+
+  test('leaving the page closes a menu left open, so the app does not find it open on the way back', () => {
+    const { unmount } = render(<LandingPage />);
+    const nav = document.querySelector('.sc-nav')!;
+    const button = nav.querySelector('[data-sc-burger]')!;
+    nav.classList.add('open');
+    button.setAttribute('aria-expanded', 'true');
+    unmount();
+    expect(nav.classList.contains('open')).toBe(false);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
   });
 
   // seen-landing-restore-design-task.md, phases 3 and 4.

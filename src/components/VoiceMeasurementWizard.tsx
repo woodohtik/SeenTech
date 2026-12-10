@@ -11,6 +11,10 @@ import { ThobePart, getNextMeasurementStep, measurementWizardOrder } from '../ut
 import { measurementLabelKey } from '../constants/measurementFields';
 import { MeasurementUnit, displayUnitToCm, cmToDisplayUnit, formatMeasurement, spokenMeasurement, unitLabelKey } from '../utils/measurementUnits';
 import { FractionPicker } from './ui/FractionPicker';
+import { useGuard } from './measurements/guard/MeasureGuard';
+import { VoiceGuardHold } from './measurements/guard/VoiceGuardHold';
+import { speakThen } from './measurements/guard/speakThen';
+import type { GuardWarning } from '../utils/measurementGuard';
 
 // Global Constraint: TTS/recognition for the voice wizard stay Arabic
 // regardless of the merchant's active UI language. `t()` (below, for
@@ -47,6 +51,9 @@ export default function VoiceMeasurementWizard({ values, onChange, onClose, meas
   const [heard, setHeard] = useState<string | null>(null);
   const [manualEditPart, setManualEditPart] = useState<ThobePart | null>(null);
   const [manualValue, setManualValue] = useState('');
+  // seen-measure-guard-task.md: an unusual number heard holds the wizard on its field (cm as heard).
+  const guard = useGuard();
+  const [held, setHeld] = useState<{ part: ThobePart; warnings: GuardWarning[]; cm: number } | null>(null);
 
   // The part the hook's next transcript/error event applies to. Kept in a
   // ref (not state) because it must be set synchronously before `start()`
@@ -139,6 +146,10 @@ export default function VoiceMeasurementWizard({ values, onChange, onClose, meas
     setLastResult({ part: activePart, value: cmToDisplayUnit(valueInCm, measurementUnit) });
     setRetryError(null);
     setHeard(null);
+    // Unusual: not on to the next field -- it says so and listens again («قله مرة ثانية أو اضغط تأكيد»).
+    const warnings = guard?.check(activePart, valueInCm) ?? [];
+    setHeld(warnings.length ? { part: activePart, warnings, cm: valueInCm } : null);
+    if (warnings.length) { guard!.leave(activePart, null); say(arabicT('measurements.guard.voice_say')); return; }
 
     advanceTimeoutRef.current = setTimeout(() => {
       setStepIndex((i) => i + 1);
@@ -180,6 +191,9 @@ export default function VoiceMeasurementWizard({ values, onChange, onClose, meas
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Said, then listening again on the same field (unless the wizard closed or moved on meanwhile).
+  const say = (text: string) => { const id = ++promptIdRef.current; speakThen(text, () => { if (!closingRef.current && promptIdRef.current === id) start(); }); };
+
   const handleRetry = () => {
     setRetryError(null);
     setHeard(null);
@@ -198,6 +212,16 @@ export default function VoiceMeasurementWizard({ values, onChange, onClose, meas
     }
     stop();
     setStepIndex((i) => i + 1);
+  };
+
+  // The held number: kept as heard («تأكيد») or fixed, then the next field; or said again («أعد»).
+  const leaveHeld = (keep: boolean) => { if (keep && held) guard?.keep(held.part); setHeld(null); handleSkip(); };
+  const againHeld = () => {
+    setHeld(null);
+    setLastResult(null);
+    promptIdRef.current += 1;
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    handleRetry();
   };
 
   const handleCancel = () => {
@@ -303,7 +327,12 @@ export default function VoiceMeasurementWizard({ values, onChange, onClose, meas
           </div>
         )}
 
-        {!manualEditPart && lastResult && (
+        {!manualEditPart && held && guard && (
+          <VoiceGuardHold guard={guard} k={held.part} list={held.warnings} cm={held.cm}
+            onConfirm={() => leaveHeld(true)} onAgain={againHeld} onFixed={() => leaveHeld(false)} />
+        )}
+
+        {!manualEditPart && lastResult && !held && (
           <button
             type="button"
             onClick={handleTapResult}

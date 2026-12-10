@@ -12,6 +12,7 @@ import type { Order } from '../../types';
 import type { TFunction, i18n } from 'i18next';
 import type { WorkflowStage } from '../../types/expansion';
 import type { JSX } from 'react';
+import { orderPaymentLabel } from '../../utils/paymentStatus';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Orders.tsx. */
 interface OrdersListProps {
@@ -226,10 +227,7 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
                       {t('orders.payment_method')}
                     </span>
                     <span className="font-bold text-content text-sm truncate">
-                      {(order.paymentMethod as any) === 'network' || (order.paymentMethod as any) === 'card' ? t('orders.payment_network_card') :
-                       order.paymentMethod === 'bank_transfer' ? t('pos.bank_transfer') :
-                       order.paymentMethod === 'partial' ? t('orders.payment_deferred_partial_short') :
-                       order.paymentMethod === 'cash_on_delivery' ? t('orders.payment_on_delivery_short') : t('common.payment_methods.cash')}
+                      {orderPaymentLabel(order, t, true)}
                     </span>
                   </div>
     
@@ -383,10 +381,7 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
                       <div className="w-1 h-1 bg-border rounded-full hidden main-640:block" />
                       <span className="text-sm font-bold bg-surface-muted px-2.5 py-1 rounded-lg border border-border flex items-center gap-1">
                         <CreditCard size={12} className="text-brand" />
-                        {(order.paymentMethod as any) === 'network' || (order.paymentMethod as any) === 'card' ? t('orders.payment_network_card') :
-                         order.paymentMethod === 'bank_transfer' ? t('pos.bank_transfer') :
-                         order.paymentMethod === 'partial' ? t('orders.payment_deferred_partial') :
-                         order.paymentMethod === 'cash_on_delivery' ? t('common.payment_methods.cash_on_delivery') : t('common.payment_methods.cash')}
+                        {orderPaymentLabel(order, t)}
                       </span>
                       <div className="w-1 h-1 bg-border rounded-full hidden main-640:block" />
                       <span className="font-black text-brand text-lg tabular-nums">

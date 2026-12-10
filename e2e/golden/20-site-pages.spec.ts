@@ -138,19 +138,19 @@ test("a visitor: the partners' gift is 44 by 44 with no text at a phone's and a 
   for (const width of [390, 820, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    const gift = page.locator('#seen-landing .nav-cta').getByRole('link', { name: 'برنامج الشركاء' });
+    const gift = page.locator('#seen-landing .sc-cta').getByRole('link', { name: 'برنامج الشركاء' });
     await expect(gift, `at ${width}`).toBeVisible();
     await expect(gift).toHaveText('');
     const box = (await gift.boundingBox())!;
     expect([Math.round(box.width), Math.round(box.height)], `at ${width}`).toEqual([44, 44]);
     // Beside «تسجيل الدخول», on its line.
-    const signIn = (await page.locator('#seen-landing .nav-cta a[href="/login"]').boundingBox())!;
+    const signIn = (await page.locator('#seen-landing .sc-cta a[href="/login"]').boundingBox())!;
     expect(Math.abs(box.y + box.height / 2 - (signIn.y + signIn.height / 2)), `at ${width}`).toBeLessThan(2);
     expect(signIn.height, `at ${width}`).toBeGreaterThanOrEqual(44);
-    await expect(page.locator('#seen-landing .nav-links a[href="/partner/login"]')).toHaveCount(0);
+    await expect(page.locator('#seen-landing .sc-links a[href="/partner/login"]')).toHaveCount(0);
     await expect(page.locator('#seen-landing footer a[href="/partner/login"]')).toHaveText('برنامج الشركاء');
   }
-  await page.locator('#seen-landing .nav-cta').getByRole('link', { name: 'برنامج الشركاء' }).click();
+  await page.locator('#seen-landing .sc-cta').getByRole('link', { name: 'برنامج الشركاء' }).click();
   await expect(page).toHaveURL(/\/partner\/login/);
 });
 
@@ -173,7 +173,7 @@ test('the old design is back: its sections in order at three widths, with no sid
     const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(size[0], `sideways scroll at ${width}`).toBeLessThanOrEqual(size[1]);
     // The top bar's targets are 44px.
-    const targets = width <= 980 ? ['#burger', '.btn-partner', '.nav-cta a[href="/login"]'] : ['.nav-links a >> nth=0', '.btn-partner', '.nav-cta a[href="/login"]'];
+    const targets = width <= 980 ? ['[data-sc-burger]', '.sc-partner', '.sc-cta a[href="/login"]'] : ['.sc-links a >> nth=0', '.sc-partner', '.sc-cta a[href="/login"]'];
     for (const target of targets) expect((await landing.locator(target).boundingBox())!.height, `${target} at ${width}`).toBeGreaterThanOrEqual(44);
   }
 });
@@ -198,8 +198,8 @@ test("a phone: the first kind of work is across, the other four in two columns, 
   await expect(page.locator('#seen-landing #dashboard')).toHaveAttribute('aria-hidden', 'true');
   // The menu button opens the sections' links (it is the app's script that opens it: wait for it to have started).
   await expect(page.locator('body > #seen-landing [data-hero-video-toggle]')).toBeVisible();
-  await page.locator('#seen-landing #burger').click();
-  await page.locator('#seen-landing .nav-links a[href="#pricing"]').click();
+  await page.locator('#seen-landing [data-sc-burger]').click();
+  await page.locator('#seen-landing .sc-links a[href="#pricing"]').click();
   await expect(page.locator('#seen-landing #pricing h2')).toBeInViewport();
 });
 

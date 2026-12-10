@@ -7,6 +7,7 @@ import type { MeasurementSetKey } from '../../constants/measurementFields';
 import { fieldLabel, type TemplateField } from '../../constants/measurementTemplate';
 import { formatMeasurement, unitLabelKey, type MeasurementUnit } from '../../utils/measurementUnits';
 import { useMeasurementInputs } from './useMeasurementInputs';
+import { useGuardField } from './guard/MeasureGuard';
 import MeasurementFieldCard from './MeasurementFieldCard';
 import ThobeFigureArt from './ThobeFigureArt';
 import ThobeFigureBoard from './ThobeFigureBoard';
@@ -86,6 +87,8 @@ export default function MeasurementFigureForm({
 
   // On a phone the bar always holds one field: the active one, else the first.
   const barField = activeField && onFigure.includes(activeField) ? activeField : onFigure[0];
+  // seen-measure-guard-task.md: the phone bar's field marked like any other.
+  const barGuard = useGuardField(barField?.key ?? '', !!barField && !!invalid?.has(barField.key));
   const [focusBar, setFocusBar] = useState(false);
   useEffect(() => {
     if (!focusBar || !barField) return;
@@ -244,20 +247,24 @@ export default function MeasurementFigureForm({
                 {barField.required && <span aria-hidden="true" className="ms-1 text-danger">*</span>}
               </label>
               <div className="flex items-center gap-2">
+                <span className="relative flex min-w-0 flex-1">
                 <input
                   id={`mfig-${barField.key}`}
                   ref={(el) => { inputs.inputs.current[barField.key] = el; }}
                   type="text" inputMode="decimal" enterKeyHint="next" dir="ltr" autoComplete="off"
                   aria-required={barField.required || undefined}
                   aria-invalid={invalid?.has(barField.key) || undefined}
+                  {...barGuard.inputProps}
                   value={inputs.display(barField.key)}
                   placeholder="—"
-                  onFocus={() => inputs.setActive(barField.key)}
+                  onFocus={(e) => { inputs.setActive(barField.key); barGuard.onFocus(e.currentTarget.parentElement ?? e.currentTarget); }}
                   onChange={(e) => inputs.type(barField.key, e.target.value)}
                   onBlur={() => inputs.leave(barField.key)}
                   onKeyDown={inputs.onKeyDown(barField.key)}
-                  className="h-12 min-w-0 flex-1 rounded-[8px] border border-[var(--seen-neutral-500)] bg-surface px-3 text-center text-lg font-bold tabular-nums outline-none focus:border-brand"
+                  className={cn('h-12 w-full min-w-0 rounded-[8px] border border-[var(--seen-neutral-500)] bg-surface px-3 text-center text-lg font-bold tabular-nums outline-none focus:border-brand', barGuard.inputClass)}
                 />
+                {barGuard.mark}
+                </span>
                 <span className="shrink-0 text-sm text-content-muted">{t(unitLabelKey(measurementUnit))}</span>
               </div>
             </div>

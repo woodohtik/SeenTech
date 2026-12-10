@@ -3,6 +3,7 @@ import type { Measurements } from '../../types';
 import { FIELD_NOTE_MAX, fieldNoteOf, type MeasurementKey } from '../../constants/measurementFields';
 import { fieldValue, withFieldValue, type TemplateField } from '../../constants/measurementTemplate';
 import { displayUnitToCm, formatMeasurement, parseMeasurementInput, roundToQuarter, type MeasurementUnit } from '../../utils/measurementUnits';
+import { useGuard } from './guard/MeasureGuard';
 
 /**
  * What the data and figure views share (seen-measurement-templates-task.md,
@@ -25,6 +26,8 @@ export function useMeasurementInputs({ template, values, onChange, measurementUn
   const shown = entered;
   const fieldOf = useMemo(() => Object.fromEntries(entered.map((f) => [f.key, f])) as Record<string, TemplateField>, [entered]);
 
+  // seen-measure-guard-task.md: the screen's guard, when it has one -- told what is typed and when a field is left.
+  const guard = useGuard();
   const [active, setActive] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const inputs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -46,6 +49,7 @@ export function useMeasurementInputs({ template, values, onChange, measurementUn
   };
   const type = (key: string, text: string) => {
     if (readOnly) return;
+    guard?.editing(key);
     setDrafts((d) => ({ ...d, [key]: text }));
     const parsed = parseMeasurementInput(text);
     if (parsed !== null) store(key, parsed);
@@ -53,13 +57,13 @@ export function useMeasurementInputs({ template, values, onChange, measurementUn
   /** Leaving a field: what was typed goes to the nearest quarter. */
   const leave = (key: string) => {
     const text = drafts[key];
-    if (text !== undefined) {
-      const parsed = parseMeasurementInput(text);
-      if (parsed !== null && parsed > 0) {
-        const quarter = roundToQuarter(parsed);
-        if (quarter !== parsed) store(key, quarter);
-      }
+    const parsed = text !== undefined ? parseMeasurementInput(text) : null;
+    if (parsed !== null && parsed > 0) {
+      const quarter = roundToQuarter(parsed);
+      if (quarter !== parsed) store(key, quarter);
     }
+    // The number as typed, before the field's cap: the guard checks that one (445 for 44.5).
+    guard?.leave(key, parsed !== null && parsed > 0 ? parsed : null);
     setDrafts((d) => { const n = { ...d }; delete n[key]; return n; });
   };
 

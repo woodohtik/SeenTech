@@ -184,19 +184,33 @@ test('a piece\'s row on the eight windows: room for the quantity and the price; 
 
     await orderTab(form, 'pay');
     await expect(form.locator('[data-order-money]'), size).toBeVisible();
+    // How far the money's column scrolls with nothing paid: on a low window (1280x609) it already did before the task.
+    const sideBefore = await form.locator('[data-order-side]').evaluate((e: HTMLElement) => e.scrollHeight - e.clientHeight);
+    // seen-order-invoice-partial-payment-task.md, phase 1: «الحالة» and, once something is paid, «دفع بـ».
+    await form.locator('#order-paid').fill('100');
+    await expect(form.locator('[data-paid-with]'), size).toBeVisible();
     const pay = await measurePay(page);
     console.log(`[polish] ${size} payment: ${JSON.stringify(pay)}`);
-    expect(pay.map((p) => p.name), size).toEqual(['نقدي', 'شبكة', 'عند الاستلام', 'دفع جزئي']);
+    expect(pay.map((p) => p.name), size).toEqual(['عند الاستلام', 'دفع جزئي', 'مدفوع', 'نقدي', 'شبكة']);
     for (const p of pay) {
       expect(p.lines, `${size}: «${p.name}» is on ${p.lines} lines`).toBe(1);
       expect(p.inside, `${size}: «${p.name}» leaves its button`).toBe(true);
       if (p.gap !== null) expect(p.gap, `${size}: «${p.name}» is ${p.gap}px from its icon`).toBeLessThanOrEqual(8);
     }
     // The whole name is still the button's, for a screen reader and on hover.
-    expect(pay[2].label, size).toBe('الدفع عند الاستلام');
-    expect(pay[2].title, size).toBe('الدفع عند الاستلام');
-    const money = await form.locator('[data-order-money] [role="group"]').evaluate((g: HTMLElement) => g.scrollWidth - g.clientWidth);
+    expect(pay[0].label, size).toBe('الدفع عند الاستلام');
+    expect(pay[0].title, size).toBe('الدفع عند الاستلام');
+    const money = Math.max(...await form.locator('[data-order-money] [role="group"]').evaluateAll((gs: HTMLElement[]) => gs.map((g) => g.scrollWidth - g.clientWidth)));
     expect(money, `${size}: the ways to pay hold more than their width`).toBeLessThanOrEqual(0);
+    // With something paid, «دفع بـ» shows: the column of the money is no taller for it (phase 5, no new scroll).
+    // It shares a line with the state, as the four ways to pay did. What may add height is the notice of no open
+    // shift, which came before the task (useShiftGate) and shows with any amount.
+    const side = await form.locator('[data-order-side]').evaluate((e: HTMLElement) => e.scrollHeight - e.clientHeight);
+    const notice = await form.locator('[data-order-side] [data-shift-notice]').evaluateAll((ns: HTMLElement[]) => ns.reduce((h, n) => h + n.getBoundingClientRect().height + 8, 0));
+    console.log(`[polish] ${size} money column: scroll ${sideBefore} with nothing paid, ${side} with 100 paid; the shift notice ${notice}`);
+    expect(side - Math.max(0, sideBefore), `${size}: the money's column grows with something paid (the shift notice is ${notice}px)`).toBeLessThanOrEqual(notice + 1);
+    // Where nothing scrolled before the notice, nothing scrolls now (1366x657 and taller: no scroll at all).
+    if (sideBefore <= 0 && notice === 0) expect(side, `${size}: the money's column scrolls with something paid`).toBeLessThanOrEqual(1);
     await expectNoPageScroll(page, `the new order's payment at ${size}`);
   }
 });

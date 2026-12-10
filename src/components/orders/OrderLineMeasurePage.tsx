@@ -1,3 +1,5 @@
+import { MeasureGuardProvider } from '../measurements/guard/MeasureGuard';
+import { useMeasureGuard } from '../measurements/guard/useMeasureGuard';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, History, Mic } from 'lucide-react';
@@ -169,7 +171,8 @@ export function OrderLineMeasurePage({
     if (!goToMissing) return;
     setGoToMissing(false);
     // The measurements show the first marked one themselves when it is on another of their pages (CompactMeasurements).
-    page.current?.querySelector<HTMLInputElement>('[data-measure-fields] input[aria-invalid="true"]')?.focus();
+    // A field marked for a warning (seen-measure-guard-task.md) is not an empty one: it has a number.
+    page.current?.querySelector<HTMLInputElement>('[data-measure-fields] input[aria-invalid="true"]:not([aria-describedby^="guard-why-"])')?.focus();
   }, [goToMissing]);
 
   const done = async () => {
@@ -182,6 +185,8 @@ export function OrderLineMeasurePage({
         setGoToMissing(true);
         return;
       }
+      // Then the unusual ones are asked about, once, in one window; confirmed, they are saved as they are (seen-measure-guard-task.md).
+      if (guard.ask()) { setTab('measures'); return; }
       setSaving(true);
       try {
         // Allowed to whoever may create an order; it changes the measurements only (seen-permissions-fix-task.md, phase 3).
@@ -197,6 +202,11 @@ export function OrderLineMeasurePage({
     }
     onDone({ line: changed, measurements: measurementsChanged ? measurements : undefined });
   };
+
+  const guard = useMeasureGuard({
+    set, values: measurements, saved: customer.measurements || {}, unit: measurementUnit,
+    onChange: setMeasurements as (v: never) => void, onConfirm: () => void done(),
+  });
 
   const cancel = async () => {
     if (dirty && !(await confirm(t('orders.line_page.discard_confirm')))) return;
@@ -235,6 +245,7 @@ export function OrderLineMeasurePage({
   );
 
   return (
+    <MeasureGuardProvider guard={guard}>
     <section ref={page} aria-label={title} data-order-line-page className={cn('flex min-h-0 w-full flex-1 flex-col text-start', FIT_GAP)} dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'}>
       <OrderFitHeader title={piece ?? title} sub={switchOnTop && !wide ? undefined : customer.name} backLabel={t('orders.back_to_order')} onBack={cancel}>
         {retired > 0 && (
@@ -309,7 +320,7 @@ export function OrderLineMeasurePage({
         <button type="button" onClick={cancel} className="min-h-12 shrink-0 rounded-xl px-4 text-base font-bold text-content-muted hover:bg-surface-muted hover:text-content main-640:px-6">
           {t('common.cancel')}
         </button>
-        <button type="button" onClick={done} disabled={saving}
+        <button type="button" onClick={() => void done()} disabled={saving}
           className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-brand px-6 text-base font-bold text-white shadow-lg shadow-brand/20 hover:bg-brand/90 disabled:opacity-50 main-640:px-10">
           <Check size={18} aria-hidden="true" />
           {saving ? t('common.saving') : t('orders.line_page.ok')}
@@ -331,6 +342,7 @@ export function OrderLineMeasurePage({
         <RetiredMeasurements template={template} values={measurements} measurementUnit={measurementUnit} />
       </OrderWindow>
     </section>
+    </MeasureGuardProvider>
   );
 }
 

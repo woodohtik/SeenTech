@@ -32,6 +32,7 @@ vi.mock('../measurements/compact/CompactMeasurements', () => ({
       <div data-testid="compact" data-view={p.view}>
         <button onClick={() => p.onChange({ ...p.values, length: 150 })}>set-length</button>
         <button onClick={() => p.onChange({ ...p.values, length: 0 })}>clear-length</button>
+        <button onClick={() => p.onChange({ ...p.values, length: 1500 })}>set-length-odd</button>
         <input aria-label="length" aria-invalid={p.invalid?.has('length') || undefined} />
         {p.styleZones && p.view !== 'data' && <button onClick={() => p.styleZones.onPick('neck')}>press-neck-on-view</button>}
         {p.around && <div data-testid="around" data-filled={p.around.extrasFilled ? '' : undefined}><button onClick={p.around.onAll}>all-from-figure</button>{p.around.extras}</div>}
@@ -483,6 +484,40 @@ describe('the other activities and staff', () => {
     press('choose-saudi');
     ok();
     await waitFor(() => expect(onDone).toHaveBeenCalledWith({ line: { collarType: 'saudi' }, measurements: undefined }));
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+// seen-measure-guard-task.md, phase 4: an unusual measurement asks, never refuses; the required ones still come first.
+describe('an unusual measurement at «موافق»', () => {
+  it('opens one window instead of saving; «المقاسات صحيحة، احفظ» saves the number as it is', async () => {
+    const { onDone } = show();
+    press('set-length-odd');
+    ok();
+    await act(async () => { await Promise.resolve(); });
+    expect(rpc).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-guard-row="length"]')).not.toBeNull();
+    fireEvent.click(document.querySelector<HTMLButtonElement>('[data-guard-save]')!);
+    await act(async () => { await Promise.resolve(); });
+    expect(rpc).toHaveBeenCalledWith('save_customer_measurements', expect.objectContaining({ p_measurements: expect.objectContaining({ length: 1500 }) }));
+    expect(onDone).toHaveBeenCalled();
+  });
+  it('fixed from the window, it is saved straight away with the fix', async () => {
+    show();
+    press('set-length-odd');
+    ok();
+    await act(async () => { await Promise.resolve(); });
+    fireEvent.click(document.querySelector<HTMLButtonElement>('[data-guard-fix="length"]')!);
+    await act(async () => { await Promise.resolve(); });
+    expect(rpc).toHaveBeenCalledWith('save_customer_measurements', expect.objectContaining({ p_measurements: expect.objectContaining({ length: 150 }) }));
+  });
+  it('a required measurement left empty still stops «موافق» first, with no window', async () => {
+    show();
+    requiredOk.mockReturnValue(false);
+    press('set-length-odd');
+    ok();
+    await act(async () => { await Promise.resolve(); });
+    expect(document.querySelector('[data-guard-row]')).toBeNull();
     expect(rpc).not.toHaveBeenCalled();
   });
 });

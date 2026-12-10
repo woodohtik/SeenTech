@@ -6,6 +6,7 @@ import type { Measurements } from '../../../types';
 import { fieldLabel, type TemplateField, type TemplateView } from '../../../constants/measurementTemplate';
 import { unitLabelKey, type MeasurementUnit } from '../../../utils/measurementUnits';
 import { useMeasurementInputs } from '../useMeasurementInputs';
+import { GuardStatus, useGuard } from '../guard/MeasureGuard';
 import type { FigureStyleZones } from '../ThobeStyleZones';
 import { useCalloutEntries } from '../StyleCallouts';
 import { STYLE_ANCHORS, type StylePartKey } from '../figureStyleZones';
@@ -113,6 +114,13 @@ export function CompactMeasurements({ dress, template, view, values, onChange, m
     if (at >= 0 && at !== page) { wanted.current = firstMissing!; setPage(at); }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the marked fields change
   }, [firstMissing, invalid]);
+  // seen-measure-guard-task.md: «رجوع للتعديل» goes to the first unusual field, on its page.
+  const backTo = useGuard()?.want;
+  useEffect(() => {
+    const at = pageOf(backTo);
+    if (at >= 0 && at !== page) setPage(at);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a field is asked for
+  }, [backTo]);
   useEffect(() => {
     const key = wanted.current;
     if (!key) return;
@@ -174,6 +182,7 @@ export function CompactMeasurements({ dress, template, view, values, onChange, m
       {/* With the preferences' buttons in it the line is as high as the pager's, so the stage keeps its height when the pager comes. */}
       <div data-fit-head="" className={cn('flex shrink-0 items-center gap-2', view === 'figure' && around ? 'min-h-11' : 'min-h-7')}>
         <p className="m-0 min-w-0 flex-1 truncate text-sm font-medium text-content-muted">{t('measurements.figure_unit', { unit: t(unitLabelKey(measurementUnit)) })}</p>
+        <GuardStatus />
         {view === 'figure' && around && (
           <FigureTools count={zones ? entries.length : undefined} onAll={around.onAll} extras={around.extras} extrasFilled={around.extrasFilled} />
         )}

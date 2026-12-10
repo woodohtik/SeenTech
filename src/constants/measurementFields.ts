@@ -106,6 +106,57 @@ export const MEASUREMENT_FIELDS: readonly MeasurementField[] = [
   { key: 'neckFold', side: 'right', zone: 'neck', maxCm: 100, tier: 'advanced', figureY: 92, slot: 16, column: 'end' },
 ];
 
+/**
+ * What a measurement usually is, in cm (seen-measure-guard-task.md, Q2 and
+ * Q4): wide on purpose, children and tall men included -- it catches the
+ * obvious mistake, it does not judge the customer. Outside it the staff is
+ * asked to confirm (src/utils/measurementGuard.ts); nothing is refused for
+ * it (maxCm above still is). `change`: more than this from the customer's
+ * saved measurement is asked about too.
+ */
+export const GUARD_RANGES_CM: Readonly<Record<string, { min: number; max: number; change: number }>> = {
+  length: { min: 60, max: 175, change: 5 },
+  shoulder: { min: 25, max: 65, change: 4 },
+  sleeve: { min: 30, max: 95, change: 5 },
+  chest: { min: 50, max: 170, change: 8 },
+  neck: { min: 25, max: 60, change: 8 },
+  handWidth: { min: 12, max: 45, change: 8 },
+  midSleeveWidth: { min: 12, max: 60, change: 8 },
+  cuffLength: { min: 3, max: 20, change: 3 },
+  bottomWidth: { min: 40, max: 220, change: 8 },
+  sleeveCuff: { min: 30, max: 95, change: 5 },
+  sleeveTopWidth: { min: 20, max: 80, change: 8 },
+  sleeveHem: { min: 0.5, max: 10, change: 3 },
+  cuffWidth: { min: 3, max: 15, change: 3 },
+  waist: { min: 50, max: 180, change: 8 },
+  bottomHem: { min: 0.5, max: 12, change: 3 },
+  neckFold: { min: 25, max: 60, change: 8 },
+  // Women's tailoring (Q4): only the hips are its own.
+  hips: { min: 60, max: 200, change: 8 },
+};
+
+/** Women's measurements with the thobe's range (Q4); its other ones, and a shop's own, are asked about a change only. */
+export const GUARD_WOMENS_RANGED: readonly string[] = ['length', 'shoulder', 'chest', 'waist', 'sleeve', 'neck', 'bottomWidth', 'hips'];
+/** A change from the saved one, for a measurement with no range. */
+export const GUARD_CHANGE_CM = 8;
+
+/**
+ * Q3: how two thobe measurements go together, checked only when both are
+ * filled; the warning is on the first. `below`: under the second times `ratio`.
+ * `near`: no further than `within` cm from it.
+ */
+export const GUARD_RELATIONS: readonly (
+  | { key: string; other: string; rule: 'below'; ratio: number; reason: 'longer' | 'wider' | 'shoulder' }
+  | { key: string; other: string; rule: 'near'; within: number; reason: 'near' }
+)[] = [
+  { key: 'sleeve', other: 'length', rule: 'below', ratio: 1, reason: 'longer' },
+  { key: 'sleeveCuff', other: 'length', rule: 'below', ratio: 1, reason: 'longer' },
+  { key: 'neck', other: 'chest', rule: 'below', ratio: 1, reason: 'wider' },
+  { key: 'cuffLength', other: 'sleeve', rule: 'below', ratio: 1, reason: 'longer' },
+  { key: 'shoulder', other: 'chest', rule: 'below', ratio: 0.7, reason: 'shoulder' },
+  { key: 'neckFold', other: 'neck', rule: 'near', within: 5, reason: 'near' },
+];
+
 export const MEASUREMENT_KEYS: readonly MeasurementKey[] = MEASUREMENT_FIELDS.map((f) => f.key);
 
 /** The nine always on screen, in list order. */

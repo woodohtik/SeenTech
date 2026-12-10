@@ -70,8 +70,11 @@ BEGIN
     RAISE EXCEPTION 'لا يمكن إصدار فاتورة لطلب مُلغى' USING ERRCODE = '22023';
   END IF;
 
-  IF v_order.status <> 'delivered' AND round(COALESCE(v_order.total_amount, 0) - COALESCE(v_order.paid_amount, 0), 2) > 0 THEN
-    RAISE EXCEPTION 'لا يمكن إصدار فاتورة لطلب غير مدفوع بالكامل أو غير مُسلَّم' USING ERRCODE = '22023';
+  -- Any amount received is enough (seen-order-invoice-partial-payment-task.md, Q1): the invoice is
+  -- for the whole order and shows what is paid and what is left.
+  IF v_order.status <> 'delivered' AND COALESCE(v_order.paid_amount, 0) <= 0
+     AND round(COALESCE(v_order.total_amount, 0) - COALESCE(v_order.paid_amount, 0), 2) > 0 THEN
+    RAISE EXCEPTION 'لا يمكن إصدار فاتورة لطلب لم يُدفع منه شيء ولم يُسلَّم' USING ERRCODE = '22023';
   END IF;
 
   -- Re-checked here, AFTER the order's own FOR UPDATE lock above (not

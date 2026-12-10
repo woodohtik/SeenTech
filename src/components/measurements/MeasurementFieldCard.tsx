@@ -1,3 +1,4 @@
+import { useGuardField } from './guard/MeasureGuard';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StickyNote } from 'lucide-react';
@@ -35,6 +36,8 @@ export default function MeasurementFieldCard({
 }: MeasurementFieldCardProps) {
   const { t, i18n } = useTranslation();
   const [noteOpen, setNoteOpen] = useState(false);
+  // seen-measure-guard-task.md: an unusual number marked in its field.
+  const guard = useGuardField(field.key, invalid);
   const label = fieldLabel(field, t, i18n.language);
   const id = `${idPrefix}-${field.key}`;
   const note = inputs.noteOf(field.key);
@@ -76,6 +79,7 @@ export default function MeasurementFieldCard({
             {inputs.valueOf(field.key) > 0 ? inputs.display(field.key) : '—'}
           </output>
         ) : (
+        <span className="relative flex min-w-0 flex-1">
         <input
           id={id}
           ref={(el) => { inputs.inputs.current[field.key] = el; }}
@@ -87,14 +91,17 @@ export default function MeasurementFieldCard({
           readOnly={readOnly}
           aria-required={field.required || undefined}
           aria-invalid={invalid || undefined}
+          {...guard.inputProps}
           value={inputs.display(field.key)}
           placeholder="—"
-          onFocus={() => inputs.setActive(field.key)}
+          onFocus={(e) => { inputs.setActive(field.key); guard.onFocus(e.currentTarget.parentElement ?? e.currentTarget); }}
           onChange={(e) => inputs.type(field.key, e.target.value)}
           onBlur={() => inputs.leave(field.key)}
           onKeyDown={inputs.onKeyDown(field.key)}
-          className={cn('h-12 min-w-0 flex-1 rounded-[8px] border border-[var(--seen-neutral-500)] bg-surface px-3 text-center font-heading text-lg font-bold text-content tabular-nums outline-none placeholder:text-content-muted/50 focus:border-brand focus:ring-2 focus:ring-brand/20', invalid && 'border-danger')}
+          className={cn('h-12 min-w-0 flex-1 rounded-[8px] border border-[var(--seen-neutral-500)] bg-surface px-3 text-center font-heading text-lg font-bold text-content tabular-nums outline-none placeholder:text-content-muted/50 focus:border-brand focus:ring-2 focus:ring-brand/20', invalid && 'border-danger', guard.inputClass)}
         />
+        {guard.mark}
+        </span>
         )}
         <span className="shrink-0 text-sm font-medium text-content-muted">{t(unitLabelKey(measurementUnit))}</span>
       </div>

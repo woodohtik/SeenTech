@@ -1,3 +1,4 @@
+import { GuardSlot, useGuard } from './guard/MeasureGuard';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils';
@@ -71,10 +72,13 @@ export function WomensMeasurementSelector({
     return cm > 0 ? String(cmToDisplayUnit(cm, measurementUnit)) : '';
   };
 
+  const guard = useGuard();
   const commit = (key: WomensMeasurementKey) => {
     const text = drafts[key];
+    const parsed = text === undefined ? null : parseMeasurementInput(text);
+    // seen-measure-guard-task.md: the number as typed, before the field's cap.
+    guard?.leave(key, parsed !== null && parsed > 0 ? parsed : null);
     if (text === undefined) return;
-    const parsed = parseMeasurementInput(text);
     setDrafts((d) => { const n = { ...d }; delete n[key]; return n; });
     if (parsed === null) return; // not a measurement: keep the stored value
     const cm = parsed > 0 ? Math.min(displayUnitToCm(parsed, measurementUnit), FIELD_OF[key].maxCm) : 0;
@@ -109,6 +113,7 @@ export function WomensMeasurementSelector({
           </label>
         </div>
         <div className="flex items-center gap-2">
+          <GuardSlot k={key} invalid={!!invalid?.has(key)} className="relative flex min-w-0 flex-1">
           <input
             id={id}
             ref={(el) => { inputs.current[key] = el; }}
@@ -121,7 +126,7 @@ export function WomensMeasurementSelector({
             aria-invalid={invalid?.has(key) || undefined}
             value={display(key)}
             onFocus={() => setActive(key)}
-            onChange={(e) => setDrafts((d) => ({ ...d, [key]: e.target.value }))}
+            onChange={(e) => { setDrafts((d) => ({ ...d, [key]: e.target.value })); guard?.editing(key); }}
             onBlur={() => commit(key)}
             onKeyDown={(e) => {
               if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
@@ -131,6 +136,7 @@ export function WomensMeasurementSelector({
             }}
             className={cn('h-12 min-w-0 flex-1 rounded-[8px] border border-border bg-surface px-3 text-lg font-bold text-content tabular-nums outline-none focus:border-brand focus:ring-2 focus:ring-brand/20', invalid?.has(key) && 'border-danger')}
           />
+          </GuardSlot>
           <span className="shrink-0 text-sm font-medium text-content-muted">{unit}</span>
         </div>
         {showNotes && !readOnly && (

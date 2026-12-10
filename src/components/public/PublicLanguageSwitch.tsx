@@ -28,7 +28,11 @@ export function langFromQuery(search: string): Code | null {
   return LANGS.some((l) => l.code === v) ? (v as Code) : null;
 }
 
-export default function PublicLanguageSwitch({ className = '' }: { className?: string }) {
+/**
+ * `variant="seg"`: the policies' pages (seen-site-chrome-unify-task.md, phase 3), joined buttons drawn by
+ * their own stylesheet (.lg-seg, src/pages/legal/legalPageCss.ts).
+ */
+export default function PublicLanguageSwitch({ className = '', variant = 'pill', label }: { className?: string; variant?: 'pill' | 'seg'; label?: string }) {
   const { i18n } = useTranslation();
 
   useEffect(() => {
@@ -37,6 +41,16 @@ export default function PublicLanguageSwitch({ className = '' }: { className?: s
     // only on arrival
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  if (variant === 'seg') {
+    return (
+      <div className={`lg-seg ${className}`} role="group" aria-label={label ?? 'Language / اللغة / زبان'}>
+        {LANGS.map((l) => (
+          <button key={l.code} type="button" lang={l.code} onClick={() => apply(i18n, l.code)} aria-pressed={i18n.language === l.code}>{l.name}</button>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className={`flex items-center justify-center gap-1 text-sm font-bold ${className}`} role="group" aria-label="Language / اللغة / زبان">
