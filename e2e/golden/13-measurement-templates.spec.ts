@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { db } from './db';
 import { CUSTOMER, FABRIC, SHOP } from './fixtures';
 import { chooseOrderCustomer, signIn } from './helpers';
@@ -21,6 +21,43 @@ const LIBRARY = 'فتحة الإبط';
 let original: { measurements: unknown; phone: unknown } | null = null;
 let orderId: string | null = null;
 let pathStartedAt = '';
+
+/**
+ * seen-order-sheet-untaxed-invoice-task.md, phase 5: while the sheet is drawn, each final page (A4, cut at
+ * its edge) is looked at: its content no taller than the page, and no measurement, option or block crossing
+ * its edge. The pages are off screen and gone once the file is made, so they are read as they are drawn.
+ */
+async function watchSheet(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __sheet: { pages: number[]; cut: string[] }; __sheetStop: () => void };
+    const seen = new WeakSet<Element>();
+    w.__sheet = { pages: [], cut: [] };
+    const timer = setInterval(() => {
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-sheet-page]'))) {
+        if (el.style.overflow !== 'hidden' || seen.has(el)) continue;
+        seen.add(el);
+        const box = el.getBoundingClientRect();
+        w.__sheet.pages.push(el.scrollHeight);
+        for (const part of Array.from(el.querySelectorAll('[data-field], [data-option], [data-block]'))) {
+          const r = part.getBoundingClientRect();
+          if (r.height > 0 && (r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5)) w.__sheet.cut.push(`${el.dataset.sheetPage}: ${(part.textContent || '').trim().slice(0, 30)}`);
+        }
+      }
+    }, 25);
+    w.__sheetStop = () => clearInterval(timer);
+  });
+}
+
+async function sheetReport(page: Page) {
+  return page.evaluate(() => {
+    const w = window as unknown as { __sheet: { pages: number[]; cut: string[] }; __sheetStop: () => void };
+    w.__sheetStop();
+    return w.__sheet;
+  });
+}
+
+/** A PDF's sheets: jsPDF writes one «/Type /Page» object for each. */
+const pdfSheets = (file: Buffer) => (file.toString('latin1').match(/\/Type \/Page(?![a-zA-Z])/g) || []).length;
 
 test.beforeAll(async () => {
   pathStartedAt = new Date().toISOString();
@@ -124,13 +161,39 @@ test('the shop\'s own measurements: the template, the three views, the order, th
   await expect(details.getByText(OWN).filter({ visible: true }).first()).toBeVisible();
   await expect(details.getByText(LIBRARY).filter({ visible: true }).first()).toBeVisible();
 
-  // 4. The measurement sheet, downloaded: مقاسات-<the customer>.pdf.
+  // 4. The measurement sheet, downloaded: مقاسات-<the customer>-<the order>.pdf (seen-order-sheet-untaxed-invoice-task.md, phase 2).
+  const fileName = `مقاسات-${CUSTOMER.name}-${orders![0].order_number}.pdf`;
+  await watchSheet(page);
   const [download] = await Promise.all([
     page.waitForEvent('download', { timeout: 60_000 }),
     details.getByRole('button', { name: 'ورقة المقاسات: تحميل PDF' }).click(),
   ]);
-  expect(download.suggestedFilename()).toBe(`مقاسات-${CUSTOMER.name}.pdf`);
+  expect(download.suggestedFilename()).toBe(fileName);
   const file = readFileSync(await download.path());
   expect(file.subarray(0, 5).toString('latin1'), 'a PDF').toBe('%PDF-');
   expect(file.length, 'with its pages in it').toBeGreaterThan(30_000);
+  // Phase 5: no page taller than A4, nothing cut at a page's edge, one sheet of paper for each page.
+  const report = await sheetReport(page);
+  expect(report.pages.length, 'the pages of the sheet were seen').toBeGreaterThan(0);
+  expect(report.pages.filter((h) => h > 1123), 'no page taller than A4').toEqual([]);
+  expect(report.cut, 'nothing crosses the edge of a page').toEqual([]);
+  expect(pdfSheets(file), 'one sheet of paper for each page').toBe(report.pages.length);
+
+  // 5. The same sheet from the order's row (phase 3, ق6): the ruler, «طباعة» and «PDF», on a computer and a phone.
+  await page.keyboard.press('Escape');
+  await expect(details).toBeHidden();
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: width > 1000 ? 1000 : 844 });
+    const ruler = page.getByRole('button', { name: 'ورقة المقاسات', exact: true }).filter({ visible: true }).first();
+    await ruler.click();
+    const menu = page.getByRole('menu', { name: 'ورقة المقاسات' });
+    await expect(menu.getByRole('menuitem')).toHaveText(['طباعة', 'PDF']);
+    const [fromRow] = await Promise.all([
+      page.waitForEvent('download', { timeout: 60_000 }),
+      menu.getByRole('menuitem', { name: 'PDF' }).click(),
+    ]);
+    expect(fromRow.suggestedFilename(), `the same file from the row at ${width}`).toBe(fileName);
+    await expect(menu).toBeHidden();
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
 });
