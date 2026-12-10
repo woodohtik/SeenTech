@@ -28,6 +28,7 @@ import { useConfirm } from '../contexts/ConfirmContext';
 
 import { isRtlLang, localeOf } from '../lib/direction';
 import { UserFacingError } from '../lib/userFacingError';
+import { logAdminAction } from '../services/adminActionLog';
 
 export default function SaaSTeamManagement() {
   const { t, i18n } = useTranslation();
@@ -150,15 +151,8 @@ export default function SaaSTeamManagement() {
 
         if (error) throw error;
         if (editingUser.role !== formData.role) {
-          await supabase.from('audit_logs').insert({
-            action: 'تغيير صلاحية موظف SaaS',
-            performed_by: dbUser?.id || null,
-            performed_by_email: dbUser?.email || null,
-            target_tenant_id: null,
-            details: `تم تغيير صلاحية ${editingUser.name || editingUser.email} من ${editingUser.role} إلى ${formData.role}`,
-            occurred_at: new Date().toISOString(),
-            type: 'security'
-          });
+          // The platform's one security log (seen-superadmin-audit-2026-12-10-task.md, phase 2 item 6).
+          await logAdminAction('change_saas_user_role', `${editingUser.name || editingUser.email}: ${editingUser.role} → ${formData.role}`);
         }
         setToast({ message: t('saas.update_success', 'تم تحديث بيانات الموظف بنجاح'), type: 'success' });
       } else {
@@ -347,16 +341,16 @@ export default function SaaSTeamManagement() {
       </div>
 
       {/* Main Table */}
-      <div className="bg-surface rounded-2xl p-6 shadow-sm border border-border overflow-hidden">
+      <div className="bg-surface rounded-2xl p-3 main-640:p-6 shadow-sm border border-border overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-start rtl:text-right ltr:text-left">
             <thead>
               <tr className="border-b border-border">
-                <th className="px-6 py-4 text-start rtl:text-right ltr:text-left text-sm font-black text-content-muted uppercase">{t('common.employee', 'الموظف')}</th>
-                <th className="px-6 py-4 text-start rtl:text-right ltr:text-left text-sm font-black text-content-muted uppercase">{t('common.role', 'الدور الوظيفي')}</th>
-                <th className="px-6 py-4 text-start rtl:text-right ltr:text-left text-sm font-black text-content-muted uppercase">{t('common.date_added', 'تاريخ الإضافة')}</th>
-                <th className="px-6 py-4 text-start rtl:text-right ltr:text-left text-sm font-black text-content-muted uppercase">{t('common.status', 'الحالة')}</th>
-                <th className="px-6 py-4 text-end rtl:text-left ltr:text-right text-sm font-black text-content-muted uppercase">{t('common.actions', 'إجراءات')}</th>
+                <th className="px-3 main-640:px-6 py-4 text-start rtl:text-right ltr:text-left text-sm font-black text-content-muted uppercase">{t('common.employee', 'الموظف')}</th>
+                <th className="px-3 main-640:px-6 py-4 text-start rtl:text-right ltr:text-left text-sm font-black text-content-muted uppercase">{t('common.role', 'الدور الوظيفي')}</th>
+                <th className="hidden main-720:table-cell px-3 main-640:px-6 py-4 text-start rtl:text-right ltr:text-left text-sm font-black text-content-muted uppercase">{t('common.date_added', 'تاريخ الإضافة')}</th>
+                <th className="hidden main-720:table-cell px-3 main-640:px-6 py-4 text-start rtl:text-right ltr:text-left text-sm font-black text-content-muted uppercase">{t('common.status', 'الحالة')}</th>
+                <th className="px-3 main-640:px-6 py-4 text-end rtl:text-left ltr:text-right text-sm font-black text-content-muted uppercase">{t('common.actions', 'إجراءات')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -376,23 +370,23 @@ export default function SaaSTeamManagement() {
               ) : (
                 filteredTeam.map((member) => (
                   <tr key={member.uid} className="hover:bg-surface-muted/50 transition-colors">
-                    <td className="px-6 py-4">
+                    <td className="px-3 main-640:px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-brand/10 text-brand flex items-center justify-center font-bold shrink-0">
                           {member.name.charAt(0).toUpperCase()}
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <p className="font-bold text-content">{member.name}</p>
-                          <p className="text-sm text-content-muted block" dir="ltr">{member.email}</p>
+                          <p className="text-sm text-content-muted block break-all" dir="ltr">{member.email}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-3 main-640:px-6 py-4">
                       <span className={cn("px-3 py-1 rounded-full text-sm font-bold whitespace-nowrap", roleColors[member.role])}>
                         {roleLabels[member.role] || member.role}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-sm text-content-muted font-medium">
+                    <td className="hidden main-720:table-cell px-3 main-640:px-6 py-4 text-sm text-content-muted font-medium">
                       <div className="flex items-center gap-1.5">
                         <Clock size={14} />
                         <span>
@@ -402,7 +396,7 @@ export default function SaaSTeamManagement() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="hidden main-720:table-cell px-3 main-640:px-6 py-4">
                       {member.is_active ? (
                         <div className="flex items-center gap-1.5 text-success font-bold text-sm">
                           <CheckCircle size={14} />
@@ -415,7 +409,7 @@ export default function SaaSTeamManagement() {
                         </div>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-end rtl:text-left ltr:text-right">
+                    <td className="px-3 main-640:px-6 py-4 text-end rtl:text-left ltr:text-right">
                       <button
                         type="button"
                         onClick={(e) => {

@@ -66,3 +66,26 @@ export function validatePlanForm(input: PlanFormInput, isEditing: boolean): Plan
 
   return { valid: Object.keys(errors).length === 0, errors };
 }
+
+/** A plan limit of 0 is «بلا حد» (max_staff: enforce_staff_plan_limit; max_orders: its trigger). */
+export function limitText(value: number, unlimitedLabel: string): string {
+  return value > 0 ? String(value) : unlimitedLabel;
+}
+
+const limitOf = (v: number) => (v > 0 ? v : Number.POSITIVE_INFINITY);
+
+/**
+ * The limits on which a paid plan gives less than the free plan
+ * (seen-superadmin-audit-2026-12-10-task.md, phase 2 item 11): shown as a
+ * warning in the plan form, not a refusal.
+ */
+export function limitBelowFreePlan(
+  input: Pick<PlanFormInput, 'price' | 'maxStaff' | 'maxOrders'>,
+  free: { maxStaff: number; maxOrders: number } | null,
+): Array<'maxStaff' | 'maxOrders'> {
+  if (!free || !(Number(input.price) > 0)) return [];
+  const out: Array<'maxStaff' | 'maxOrders'> = [];
+  if (limitOf(Number(input.maxStaff)) < limitOf(free.maxStaff)) out.push('maxStaff');
+  if (limitOf(Number(input.maxOrders)) < limitOf(free.maxOrders)) out.push('maxOrders');
+  return out;
+}

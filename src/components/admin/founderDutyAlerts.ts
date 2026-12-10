@@ -98,14 +98,16 @@ export function deletionAlerts(rows: DueShopLite[], t: T): DutyAlert[] {
 }
 
 /** Reads the pending requests and the shops due for deletion, and turns them into alerts. */
-export async function loadFounderDutyAlerts(t: T, now: Date = new Date()): Promise<DutyAlert[]> {
-  const { data: pending, error } = await supabase
-    .from('subscription_requests')
-    .select('id, tenant_name, plan_name, created_at, proof_url')
-    .eq('status', 'pending');
+export async function loadFounderDutyAlerts(t: T, now: Date = new Date(), loadDue?: () => Promise<unknown[]>): Promise<DutyAlert[]> {
+  // The three at once (seen-superadmin-audit-2026-12-10-task.md, phase 4): they were one after another.
+  // The deletion list is the super admin's: the other roles of the team are refused, and see no such alert.
+  const [{ data: pending, error }, { data: due, error: dueError }, blog] = await Promise.all([
+    supabase.from('subscription_requests').select('id, tenant_name, plan_name, created_at, proof_url').eq('status', 'pending'),
+    // The licenses page reads the same list: the caller can share one read (superadmin/adminData.ts).
+    loadDue ? loadDue().then((data) => ({ data, error: null }), (error: unknown) => ({ data: null, error })) : supabase.rpc('admin_shops_due_deletion'),
+    loadBlogAlerts(now),
+  ]);
   if (error) throw error;
-  // The list is the super admin's: the other roles of the team are refused, and see no such alert.
-  const [{ data: due, error: dueError }, blog] = await Promise.all([supabase.rpc('admin_shops_due_deletion'), loadBlogAlerts(now)]);
   return [
     ...requestAlerts((pending || []) as PendingRequest[], now, t),
     ...(dueError ? [] : deletionAlerts((due || []) as DueShopLite[], t)),

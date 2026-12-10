@@ -14,6 +14,7 @@ import { isRtlLang } from '../lib/direction';
 import { useConfirm } from '../contexts/ConfirmContext';
 import { cn } from '../lib/utils';
 import { ownMessageOr } from '../lib/userFacingError';
+import { ResponsiveTable } from './ui/ResponsiveTable';
 
 type WithdrawalRow = Withdrawal & { source: 'tenant' | 'partner' };
 
@@ -96,55 +97,79 @@ export default function SaaSWithdrawals() {
       ) : rows.length === 0 ? (
         <div className="text-content-muted text-[15px] py-[30px] text-center bg-surface-muted rounded-2xl">{t('saas.no_withdrawals')}</div>
       ) : (
-        <div className="seen-table-scroll">
-          <table className="w-full border-collapse bg-surface rounded-2xl overflow-hidden border border-border">
-            <thead>
-              <tr>
-                {[
-                  t('saas.date'),
-                  t('saas.withdrawal_source', 'المصدر'),
-                  t('saas.amount'),
-                  t('saas.beneficiary'),
-                  t('saas.iban'),
-                  t('saas.action'),
-                ].map(h => (
-                  <th key={h} className={cn('bg-[#0E2A42] text-white font-bold text-sm py-3 px-3.5', cellAlign)}>{h}</th>
+        <ResponsiveTable
+          table={
+            <table className="w-full border-collapse bg-surface rounded-2xl overflow-hidden border border-border">
+              <thead>
+                <tr>
+                  {[
+                    t('saas.date'),
+                    t('saas.withdrawal_source', 'المصدر'),
+                    t('saas.amount'),
+                    t('saas.beneficiary'),
+                    t('saas.iban'),
+                    t('saas.action'),
+                  ].map(h => (
+                    <th key={h} className={cn('bg-[#0E2A42] text-white font-bold text-sm py-3 px-3.5', cellAlign)}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(w => (
+                  <tr key={w.id}>
+                    <td className={cn('py-3 px-3.5 border-b border-border text-[14.5px]', cellAlign)}>{new Date(w.requested_at).toLocaleDateString('en-GB')}</td>
+                    <td className={cn('py-3 px-3.5 border-b border-border text-sm', cellAlign)}>
+                      <span className={cn('rounded-full px-2.5 py-1 font-bold text-sm', w.source === 'partner' ? 'bg-brand/10 text-brand' : 'bg-surface-muted text-content-muted')}>
+                        {w.source === 'partner' ? t('saas.withdrawal_source_partner', 'شريك إحالة') : t('saas.withdrawal_source_tenant', 'تاجر')}
+                      </span>
+                    </td>
+                    <td className={cn('py-3 px-3.5 border-b border-border text-[14.5px] font-extrabold text-[#0E2A42]', cellAlign)}>{w.amount.toLocaleString('en-US')} {t('common.currency_word')}</td>
+                    <td className={cn('py-3 px-3.5 border-b border-border text-[14.5px]', cellAlign)}>{w.beneficiary || '—'}</td>
+                    <td className={cn('py-3 px-3.5 border-b border-border text-sm [direction:ltr]', cellAlign)}>{w.iban || '—'}</td>
+                    <td className={cn('py-3 px-3.5 border-b border-border', cellAlign)}>
+                      <button
+                        disabled={busyId === w.id}
+                        onClick={() => act(w.id, true)}
+                        className={cn('bg-success text-white rounded-[9px] py-2 px-4 font-black text-sm cursor-pointer', isRtl ? 'ml-2' : 'mr-2')}
+                      >
+                        {t('saas.transferred')}
+                      </button>
+                      <button
+                        disabled={busyId === w.id}
+                        onClick={() => act(w.id, false)}
+                        className="bg-transparent text-danger border border-danger rounded-[9px] py-2 px-3.5 font-bold text-sm cursor-pointer"
+                      >
+                        {t('saas.reject')}
+                      </button>
+                    </td>
+                  </tr>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
+              </tbody>
+            </table>
+          }
+          cards={
+            // seen-superadmin-audit-2026-12-10-task.md, phase 3: a card each under 900px, nothing scrolls sideways.
+            <ul className="space-y-3" data-withdrawal-cards="">
               {rows.map(w => (
-                <tr key={w.id}>
-                  <td className={cn('py-3 px-3.5 border-b border-border text-[14.5px]', cellAlign)}>{new Date(w.requested_at).toLocaleDateString('en-GB')}</td>
-                  <td className={cn('py-3 px-3.5 border-b border-border text-sm', cellAlign)}>
-                    <span className={cn('rounded-full px-2.5 py-1 font-bold text-sm', w.source === 'partner' ? 'bg-brand/10 text-brand' : 'bg-surface-muted text-content-muted')}>
+                <li key={w.id} className="rounded-2xl border border-border bg-surface p-4 space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-sm">
+                    <span className="text-content-muted font-bold">{new Date(w.requested_at).toLocaleDateString('en-GB')}</span>
+                    <span className={cn('rounded-full px-2.5 py-1 font-bold', w.source === 'partner' ? 'bg-brand/10 text-brand' : 'bg-surface-muted text-content-muted')}>
                       {w.source === 'partner' ? t('saas.withdrawal_source_partner', 'شريك إحالة') : t('saas.withdrawal_source_tenant', 'تاجر')}
                     </span>
-                  </td>
-                  <td className={cn('py-3 px-3.5 border-b border-border text-[14.5px] font-extrabold text-[#0E2A42]', cellAlign)}>{w.amount.toLocaleString('en-US')} {t('common.currency_word')}</td>
-                  <td className={cn('py-3 px-3.5 border-b border-border text-[14.5px]', cellAlign)}>{w.beneficiary || '—'}</td>
-                  <td className={cn('py-3 px-3.5 border-b border-border text-sm [direction:ltr]', cellAlign)}>{w.iban || '—'}</td>
-                  <td className={cn('py-3 px-3.5 border-b border-border', cellAlign)}>
-                    <button
-                      disabled={busyId === w.id}
-                      onClick={() => act(w.id, true)}
-                      className={cn('bg-success text-white rounded-[9px] py-2 px-4 font-black text-sm cursor-pointer', isRtl ? 'ml-2' : 'mr-2')}
-                    >
-                      {t('saas.transferred')}
-                    </button>
-                    <button
-                      disabled={busyId === w.id}
-                      onClick={() => act(w.id, false)}
-                      className="bg-transparent text-danger border border-danger rounded-[9px] py-2 px-3.5 font-bold text-sm cursor-pointer"
-                    >
-                      {t('saas.reject')}
-                    </button>
-                  </td>
-                </tr>
+                  </div>
+                  <div className="text-lg font-black text-content">{w.amount.toLocaleString('en-US')} {t('common.currency_word')}</div>
+                  <div className="text-sm font-bold text-content">{w.beneficiary || '—'}</div>
+                  <bdi dir="ltr" className="block text-sm text-content-muted break-all">{w.iban || '—'}</bdi>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <button type="button" disabled={busyId === w.id} onClick={() => act(w.id, true)} className="min-h-11 bg-success text-white rounded-[9px] px-4 font-black text-sm cursor-pointer">{t('saas.transferred')}</button>
+                    <button type="button" disabled={busyId === w.id} onClick={() => act(w.id, false)} className="min-h-11 bg-transparent text-danger border border-danger rounded-[9px] px-3.5 font-bold text-sm cursor-pointer">{t('saas.reject')}</button>
+                  </div>
+                </li>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </ul>
+          }
+        />
       )}
     </div>
   );

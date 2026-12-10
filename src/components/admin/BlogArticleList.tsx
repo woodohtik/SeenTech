@@ -100,16 +100,16 @@ export default function BlogArticleList({
           <table className="w-full text-right">
             <thead className="bg-surface-muted text-content-muted text-sm font-black uppercase border-b border-border">
               <tr>
-                <th className="px-8 py-5">العنوان</th>
-                <th className="px-8 py-5">الحالة</th>
-                <th className="px-8 py-5 text-left">الإجراءات</th>
+                <th className="px-3 main-640:px-8 py-5">العنوان</th>
+                <th className="px-3 main-640:px-8 py-5">الحالة</th>
+                <th className="px-3 main-640:px-8 py-5 text-left">الإجراءات</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {articles.map(article => (
                 <tr key={article.slug} className="hover:bg-surface-muted/30 transition-all">
                   {confirmingDeleteSlug === article.slug ? (
-                    <td colSpan={3} className="px-8 py-6">
+                    <td colSpan={3} className="px-3 main-640:px-8 py-6">
                       <div className="flex flex-col main-640:flex-row main-640:items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className="font-black text-content text-sm">تأكيد الحذف</p>
@@ -123,8 +123,8 @@ export default function BlogArticleList({
                     </td>
                   ) : (
                     <>
-                      <td className="px-8 py-6 font-black text-content">{article.title}</td>
-                      <td className="px-8 py-6">
+                      <td className="px-3 main-640:px-8 py-6 font-black text-content">{article.title}</td>
+                      <td className="px-3 main-640:px-8 py-6">
                         {article.status === 'published' ? (
                           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-black uppercase bg-[var(--seen-success-bg)] text-success border border-success/20">
                             <BadgeCheck size={12} />
@@ -137,7 +137,7 @@ export default function BlogArticleList({
                           </span>
                         )}
                       </td>
-                      <td className="px-8 py-6">
+                      <td className="px-3 main-640:px-8 py-6">
                         <div className="flex items-center justify-start gap-2">
                           <button
                             type="button"

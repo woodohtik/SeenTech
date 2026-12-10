@@ -19,7 +19,6 @@ import {
   Tag
 } from 'lucide-react';
 import { PriceDisplay } from './PriceDisplay';
-import LeadsInbox from './superadmin/LeadsInbox';
 import { IconInput } from './ui/IconInput';
 import { 
   fetchSubscriptionRequests, 
@@ -121,6 +120,8 @@ export default function SubscriptionRequestsAdminManager() {
 
   return (
     <div className="space-y-6 w-full">
+      <header><h2 className="text-3xl font-black text-content">{t('saas.menu_subscriptions')}</h2>
+        <p className="text-content-muted font-bold text-sm mt-1">{t('saas.console.requests_subtitle')}</p></header>
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-6 py-3 rounded-2xl shadow-2xl text-sm font-black flex items-center gap-3 border border-brand/30 animate-bounce">
@@ -162,7 +163,7 @@ export default function SubscriptionRequestsAdminManager() {
 
       {/* Control Bar: Search & Status Filters */}
       <div className="bg-surface p-4 main-640:p-6 rounded-3xl border border-border shadow-sm flex flex-col main-720:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-2 w-full main-720:w-auto overflow-x-auto pb-2 main-720:pb-0 scrollbar-none">
+        <div className="flex flex-wrap items-center gap-2 w-full main-720:w-auto">
           <button
             onClick={() => setFilterStatus('pending')}
             className={`px-5 py-2.5 rounded-2xl text-sm font-black transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
@@ -528,7 +529,6 @@ export default function SubscriptionRequestsAdminManager() {
           </div>
         </div>
       )}
-      <LeadsInbox />
     </div>
   );
 }

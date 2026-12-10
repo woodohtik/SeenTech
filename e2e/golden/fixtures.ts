@@ -28,6 +28,9 @@ export const STAFF = {
   accountant: { staffId: '0e000000-0000-4000-8000-0000000000c6', email: 'accountant@golden.test', name: 'المحاسب', role: 'accountant' },
 } as const;
 
+/** The platform's own admin, for its pages (seen-superadmin-audit-2026-12-10-task.md, phase 5): a saas_users row, no shop. */
+export const SUPER_ADMIN = { email: 'superadmin@golden.test', name: 'مدير المنصة للاختبار' } as const;
+
 export const CUSTOMER = { id: '0e000000-0000-4000-8000-0000000000e1', name: 'عميل الاختبار', phone: '0501111111' } as const;
 
 export const FABRIC = { id: '0e000000-0000-4000-8000-0000000000f1', name: 'قطن الاختبار', stock: 100 } as const;

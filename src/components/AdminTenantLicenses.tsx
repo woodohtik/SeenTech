@@ -1,171 +1,105 @@
-import React, { useState, useEffect } from 'react';
-import { Crown, Clock, Search } from 'lucide-react';
-import { motion } from 'motion/react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Crown, Clock, CreditCard } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase/client';
 import { useAuth } from '../contexts/AuthContext';
-import { useConfirm } from '../contexts/ConfirmContext';
 import { useToast } from '../contexts/ToastContext';
-import { useTranslation } from 'react-i18next';
 import { cn } from '../lib/utils';
-import { IconInput } from './ui/IconInput';
-import { SmartSelect } from './ui/SmartSelect';
-import type { Tenant, Plan } from '../types';
-import ShopsDueDeletion from './admin/ShopsDueDeletion';
-import { getPlanName, getSubscriptionInfo } from '../utils/tenantSubscription';
+import { ResponsiveTable } from './ui/ResponsiveTable';
+import { getPlanName } from '../utils/tenantSubscription';
+import ShopsDueDeletionSummary from './admin/ShopsDueDeletionSummary';
+import ActivatePlanModal from './superadmin/ActivatePlanModal';
+import ExtendTrialModal from './superadmin/ExtendTrialModal';
+import { ADMIN_KEYS, useAdminPlans, useAdminTenants, useRefreshAdminData, useRevenueReport } from './superadmin/adminData';
+import { buildShopRows, filterShopRows, type ShopFilter, type ShopRow } from './superadmin/shopRows';
+import { ShopFilterBar, ShopFlags } from './superadmin/ShopListParts';
+import { SubscriptionStateBadge, daysLeftText } from './superadmin/SubscriptionStateBadge';
+import type { Tenant } from '../types';
 
 /**
- * كانت هذه الشاشة تبويباً داخلياً بصفحة /admin/tailors (AdminTailors.tsx)
- * باسم "إدارة الاشتراكات" -- فُصلت لرابط مستقل بالقائمة الجانبية لأن اسمها
- * كان يتشابه لدرجة مربكة مع صفحة "طلبات الاشتراك" المنفصلة أصلاً
- * (/admin/subscriptions، SubscriptionRequestsAdminManager)، رغم أنها شيء
- * مختلف فعلياً (تراخيص/خطط كل تاجر الحالية، لا طلبات ترقية معلّقة).
+ * «التراخيص» (/admin/licenses): each shop's plan and subscription, as the
+ * server holds them (seen-superadmin-audit-2026-12-10-task.md, phases 1-3).
+ * Activating, renewing or changing a plan is one window (admin_activate_plan,
+ * with an amount and a reason); extending is for a trial only
+ * (admin_extend_trial, with days and a reason). Plans come from the plans
+ * table -- no plan or price is written here.
  */
 export default function AdminTenantLicenses() {
   const { t } = useTranslation();
   const { dbUser } = useAuth();
-  const { confirm, promptText } = useConfirm();
-  const { success: showSuccess, error: showError } = useToast();
+  const { success: showSuccess } = useToast();
+  const qc = useQueryClient();
+  const refresh = useRefreshAdminData();
 
-  const [tenants, setTenants] = useState<Tenant[]>([]);
-  const [plans, setPlans] = useState<Plan[]>([]);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [loading, setLoading] = useState(true);
+  const { data: tenants = [], isLoading } = useAdminTenants();
+  const { data: plans = [] } = useAdminPlans();
+  const { data: report } = useRevenueReport();
+
+  const [filter, setFilter] = useState<ShopFilter>({ search: '', hideTest: true, unpaidOnly: false });
+  const [activating, setActivating] = useState<Tenant | null>(null);
+  const [extending, setExtending] = useState<Tenant | null>(null);
+  const canAct = dbUser?.role === 'super_admin';
 
   useEffect(() => {
-    const fetchTenants = async () => {
-      const { data } = await supabase.from('tenants').select('*');
-      if (data) {
-        setTenants(
-          data.map(
-            (d) =>
-              ({
-                ...d,
-                customerId: d.customer_id,
-                ownerEmail: d.owner_email,
-                planId: d.plan_id,
-                createdAt: d.created_at,
-                trashedAt: d.trashed_at,
-              }) as unknown as Tenant
-          )
-        );
-      }
-      setLoading(false);
-    };
-    const fetchPlans = async () => {
-      const { data } = await supabase.from('plans').select('*');
-      if (data) setPlans(data);
-    };
-
-    fetchTenants();
-    fetchPlans();
-
-    const tenantChannel = supabase
+    const channel = supabase
       .channel('tenants_changes_licenses')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'tenants' }, () => fetchTenants())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'tenants' }, () => void qc.invalidateQueries({ queryKey: ADMIN_KEYS.tenants }))
       .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [qc]);
 
-    return () => {
-      supabase.removeChannel(tenantChannel);
-    };
-  }, []);
+  const unpaidIds = useMemo(() => report?.unpaidPaidPlan ?? [], [report]);
+  const rows = useMemo(() => buildShopRows(tenants, unpaidIds), [tenants, unpaidIds]);
+  const shown = filterShopRows(rows, filter);
+  const unpaidCount = rows.filter((r) => r.unpaid && !(filter.hideTest && r.isTest)).length;
 
-  const visibleTenants = tenants.filter((tenant) => !tenant.trashedAt);
+  const planName = (row: ShopRow) => getPlanName(plans, row.tenant.planId, t('saas.tenants.custom_plan'));
 
-  const handleUpdateTenantPlan = async (tenantId: string, newPlanId: string) => {
-    if (dbUser?.role !== 'super_admin') {
-      showError(t('saas.unauthorized_action'));
-      return;
-    }
-    // P6 (PLATFORM-10): the server activates the plan, with the reason and
-    // the amount actually paid (0 for a gift) -- recorded in Seen's ledger
-    // and the admin log. It used to be a direct update from this screen,
-    // with no record, and it credited referral rewards for free grants.
-    const newPlan = plans.find((p) => p.id === newPlanId);
-    const isPaidPlan = Number(newPlan?.price || 0) > 0;
-    const reason = await promptText({
-      title: t('saas.tenants.activate_reason_title'),
-      description: t('saas.tenants.activate_reason_desc'),
-      placeholder: t('saas.tenants.activate_reason_placeholder'),
-    });
-    if (reason === null) return;
-    if (!reason.trim()) {
-      showError(t('saas.tenants.activate_reason_required'));
-      return;
-    }
-    let amount = 0;
-    if (isPaidPlan) {
-      const typed = await promptText({
-        title: t('saas.tenants.activate_amount_title'),
-        description: t('saas.tenants.activate_amount_desc'),
-        defaultValue: String(newPlan?.price ?? 0),
-      });
-      if (typed === null) return;
-      amount = Number(typed);
-      if (!Number.isFinite(amount) || amount < 0) {
-        showError(t('saas.tenants.activate_amount_invalid'));
-        return;
-      }
-    }
-
-    try {
-      const { data, error } = await supabase.rpc('admin_activate_plan', {
-        p_tenant_id: tenantId,
-        p_plan_id: newPlanId,
-        p_amount: amount,
-        p_reason: reason.trim(),
-      });
-      if (error) throw error;
-      const endDate = (data as { subscription_end_date?: string | null } | null)?.subscription_end_date ?? null;
-      setTenants((prev) =>
-        prev.map((tenant) =>
-          tenant.id === tenantId
-            ? ({
-                ...tenant,
-                planId: newPlanId,
-                ...(endDate ? { subscription_end_date: endDate, subscription_status: 'active', is_trial: false, locked_at: null, purge_at: null } : {}),
-              } as unknown as Tenant)
-            : tenant
-        )
-      );
-      showSuccess(t('saas.tenants.plan_updated'));
-    } catch (err) {
-      console.warn('Error updating tenant plan:', err);
-      showError(t('saas.tenants.plan_update_failed'));
-    }
-  };
-
-  const handleExtendTrial = async (tenantId: string) => {
-    if (dbUser?.role !== 'super_admin') {
-      showError(t('saas.unauthorized_action'));
-      return;
-    }
-    const ok = await confirm({ description: t('saas.tenants.confirm_extend_trial') });
-    if (!ok) return;
-
-    try {
-      // P5 (PLATFORM-07): the server moves trial_ends_at, unlocks the shop and
-      // logs it (this used to rewrite created_at, which extended nothing).
-      const { data, error } = await supabase.rpc('admin_extend_trial', { p_tenant_id: tenantId, p_days: 14 });
-      if (error) throw error;
-      const trialEndsAt = (data as { trial_ends_at?: string } | null)?.trial_ends_at ?? null;
-      setTenants((prev) => prev.map((tenant) => (tenant.id === tenantId
-        ? ({ ...tenant, trial_ends_at: trialEndsAt, subscription_status: 'trial', is_trial: true, locked_at: null, purge_at: null } as unknown as Tenant)
-        : tenant)));
-      showSuccess(t('saas.tenants.trial_extended'));
-    } catch (err) {
-      console.warn('Error extending trial:', err);
-      showError(t('saas.tenants.trial_extend_failed'));
-    }
-  };
-
-  const filteredTenants = visibleTenants.filter(
-    (tenant) =>
-      tenant.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      tenant.ownerEmail.toLowerCase().includes(searchTerm.toLowerCase())
+  const actions = (row: ShopRow) => canAct && (
+    <div className="flex flex-wrap gap-2 justify-end">
+      <button type="button" onClick={() => setActivating(row.tenant)}
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand px-4 text-sm font-black text-white hover:bg-brand/90">
+        <CreditCard size={16} />
+        {t('saas.console.activate.open')}
+      </button>
+      {row.info.isTrial && (
+        <button type="button" onClick={() => setExtending(row.tenant)}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-border bg-surface px-4 text-sm font-black text-content hover:bg-surface-muted">
+          <Clock size={16} />
+          {t('saas.console.extend.open')}
+        </button>
+      )}
+    </div>
   );
 
+  const remaining = (row: ShopRow) => (
+    <span className={cn('text-sm font-black whitespace-nowrap', (row.info.daysLeft ?? 99) < 0 ? 'text-danger' : (row.info.daysLeft ?? 99) <= 3 ? 'text-warning' : 'text-content')}>
+      {daysLeftText(row.info, t)}
+    </span>
+  );
+
+  const name = (row: ShopRow) => (
+    <div className="min-w-[12rem]">
+      <div className="font-black text-sm text-content">{row.tenant.name}</div>
+      <bdi dir="ltr" className="block text-sm font-bold text-content-muted">{row.tenant.ownerEmail}</bdi>
+      <ShopFlags row={row} />
+    </div>
+  );
+
+  const planBadge = (row: ShopRow) => (
+    <span className="inline-block whitespace-nowrap rounded-full border border-brand/10 bg-brand/5 px-3 py-1 text-sm font-black text-brand">{planName(row)}</span>
+  );
+
+  const done = async (message: string) => {
+    setActivating(null);
+    setExtending(null);
+    showSuccess(message);
+    await refresh();
+  };
+
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <header>
         <h2 className="text-3xl font-black text-content flex items-center gap-3">
           <Crown className="text-brand" size={32} />
@@ -174,121 +108,70 @@ export default function AdminTenantLicenses() {
         <p className="text-content-muted font-bold text-sm mt-1">{t('saas.tenants.licenses_subtitle')}</p>
       </header>
 
-      {/* Decision 10 (7 December 2026): no shop is deleted by itself; the founder confirms each one here. */}
-      <ShopsDueDeletion />
+      <ShopsDueDeletionSummary />
 
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-surface rounded-2xl border border-border shadow-sm overflow-hidden">
-        <div className="p-8 border-b border-border bg-brand/5 flex flex-col main-640:flex-row justify-between items-start main-640:items-center gap-4">
-          <div className="w-full main-640:w-80">
-            <IconInput
-              type="text"
-              placeholder={t('saas.tenants.quick_search_placeholder')}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              startIcon={Search}
-              className="rounded-xl bg-surface-muted/60"
-            />
-          </div>
+      <section className="bg-surface rounded-2xl border border-border shadow-sm" data-licenses>
+        <div className="p-5 border-b border-border">
+          <ShopFilterBar filter={filter} onChange={setFilter} unpaidCount={unpaidCount} />
         </div>
-
-        {loading ? (
-          <div className="py-12 text-center text-content-muted font-bold">{t('blog_admin.loading', 'جاري التحميل...')}</div>
+        {isLoading ? (
+          <div className="py-12 text-center text-content-muted font-bold">{t('saas.console.loading')}</div>
+        ) : shown.length === 0 ? (
+          <div className="py-12 text-center text-content-muted font-bold">{t('saas.console.no_shops')}</div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-right min-w-[900px]">
-              <thead>
-                <tr className="bg-surface-muted/30 border-b border-border">
-                  <th className="px-8 py-5 text-sm font-black text-content-muted uppercase text-center">{t('saas.tenants.col_subscriber')}</th>
-                  <th className="px-8 py-5 text-sm font-black text-content-muted uppercase text-center">{t('saas.tenants.col_current_plan')}</th>
-                  <th className="px-8 py-5 text-sm font-black text-content-muted uppercase text-center">{t('saas.tenants.col_remaining_period')}</th>
-                  <th className="px-8 py-5 text-sm font-black text-content-muted uppercase text-center">{t('saas.tenants.col_change_plan')}</th>
-                  <th className="px-8 py-5 text-sm font-black text-content-muted uppercase text-left">{t('shift_history.actions')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {filteredTenants.map((tenant) => {
-                  const sub = getSubscriptionInfo(plans, tenant, {
-                    trialBadge: t('billing.plans.free.badge'),
-                    paidSubscription: t('saas.tenants.paid_subscription'),
-                  });
-                  return (
-                    <tr key={tenant.id} className="hover:bg-surface-muted/20 transition-all">
-                      <td className="px-8 py-6">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-brand/5 border border-brand/10 text-brand rounded-2xl flex items-center justify-center shrink-0">
-                            <Crown size={18} />
-                          </div>
-                          <div>
-                            <div className="font-black text-sm text-content">{tenant.name}</div>
-                            <div className="text-sm font-bold text-content-muted">{tenant.ownerEmail}</div>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="px-8 py-6 text-center">
-                        <span
-                          className={cn(
-                            'px-3 py-1 rounded-full text-sm font-black uppercase',
-                            tenant.planId === 'basic'
-                              ? 'bg-info/10 text-info border border-info/20'
-                              : tenant.planId === 'free'
-                                ? 'bg-[var(--seen-success-bg)] text-success border border-success/20'
-                                : 'bg-surface-muted text-content-muted shadow-sm'
-                          )}
-                        >
-                          {getPlanName(plans, tenant.planId, t('saas.tenants.custom_plan'))}
-                        </span>
-                      </td>
-
-                      <td className="px-8 py-6">
-                        <div className="flex items-center gap-3">
-                          <div className="flex-1 bg-surface-muted h-2.5 rounded-full overflow-hidden border border-border max-w-[120px]">
-                            <div
-                              className={cn(
-                                'h-full rounded-full transition-all duration-700',
-                                sub.daysLeft < 7 ? 'bg-danger shadow-[0_0_8px_rgba(206,5,0,0.4)]' : 'bg-brand shadow-[0_0_8px_rgba(var(--brand-rgb),0.4)]'
-                              )}
-                              style={{ width: `${sub.progress}%` }}
-                            />
-                          </div>
-                          <span className={cn('text-sm font-black min-w-[60px]', sub.daysLeft < 7 ? 'text-danger animate-pulse' : 'text-brand')}>
-                            {t('saas.tenants.days_left', { days: sub.daysLeft })}
-                          </span>
-                        </div>
-                      </td>
-
-                      <td className="px-8 py-6 text-center">
-                        <div className="w-48 mx-auto">
-                          <SmartSelect
-                            startIcon={Crown}
-                            value={tenant.planId || 'free'}
-                            onChange={(v) => handleUpdateTenantPlan(tenant.id, v)}
-                            className="w-full rounded-xl text-sm"
-                            options={[
-                              { value: 'free', label: t('saas.tenants.plan_option_free') },
-                              { value: 'basic', label: t('saas.tenants.plan_option_basic') },
-                            ]}
-                          />
-                        </div>
-                      </td>
-
-                      <td className="px-8 py-6 text-left">
-                        <button
-                          onClick={() => handleExtendTrial(tenant.id)}
-                          className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-brand text-white hover:bg-brand/90 rounded-2xl text-sm font-black shadow-lg shadow-brand/20 transition-all active:scale-95 group"
-                        >
-                          <Clock size={16} className="group-hover:rotate-12 transition-transform" />
-                          {t('saas.tenants.extend_period')}
-                        </button>
-                      </td>
+          <ResponsiveTable
+            label={t('saas.tenants.licenses_title')}
+            table={
+              <table className="w-full text-start">
+                <thead>
+                  <tr className="bg-surface-muted/30 border-b border-border text-sm font-black text-content-muted">
+                    <th className="px-5 py-4 text-start">{t('saas.tenants.col_subscriber')}</th>
+                    <th className="px-5 py-4 text-start">{t('saas.tenants.col_current_plan')}</th>
+                    <th className="px-5 py-4 text-start">{t('common.status')}</th>
+                    <th className="px-5 py-4 text-start">{t('saas.tenants.col_remaining_period')}</th>
+                    <th className="px-5 py-4 text-end">{t('shift_history.actions')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {shown.map((row) => (
+                    <tr key={row.tenant.id} data-shop-row={row.tenant.id} className="hover:bg-surface-muted/20">
+                      <td className="px-5 py-4 whitespace-normal">{name(row)}</td>
+                      <td className="px-5 py-4">{planBadge(row)}</td>
+                      <td className="px-5 py-4"><SubscriptionStateBadge info={row.info} /></td>
+                      <td className="px-5 py-4">{remaining(row)}</td>
+                      <td className="px-5 py-4">{actions(row)}</td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                  ))}
+                </tbody>
+              </table>
+            }
+            cards={
+              <ul className="divide-y divide-border">
+                {shown.map((row) => (
+                  <li key={row.tenant.id} data-shop-card={row.tenant.id} className="p-4 space-y-3">
+                    {name(row)}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {planBadge(row)}
+                      <SubscriptionStateBadge info={row.info} />
+                      {remaining(row)}
+                    </div>
+                    {actions(row)}
+                  </li>
+                ))}
+              </ul>
+            }
+          />
         )}
-      </motion.div>
+      </section>
+
+      {activating && (
+        <ActivatePlanModal isOpen tenant={activating} plans={plans} onClose={() => setActivating(null)}
+          onDone={() => void done(t('saas.tenants.plan_updated'))} />
+      )}
+      {extending && (
+        <ExtendTrialModal isOpen tenant={extending} onClose={() => setExtending(null)}
+          onDone={() => void done(t('saas.tenants.trial_extended'))} />
+      )}
     </div>
   );
 }

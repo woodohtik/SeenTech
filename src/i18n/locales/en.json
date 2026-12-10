@@ -235,7 +235,6 @@
       "live_support": "Live Support 24/7",
       "unlimited": "Unlimited"
     },
-    "compare_col_basic": "Basic Plan (599 SAR)",
     "compare_col_feature": "Feature / Benefit",
     "compare_col_free": "Free Plan (14 Days)",
     "compare_table_subtitle": "Comparison between the free trial and the comprehensive basic plan",
@@ -4667,7 +4666,7 @@
     "plan_field_max_orders": "Max Orders",
     "plan_field_max_orders_hint": "Not enforced automatically yet -- stored only",
     "plan_field_max_staff": "Max Staff",
-    "plan_field_max_staff_hint": "0 means no active staff allowed",
+    "plan_field_max_staff_hint": "0 = no limit",
     "plan_field_name": "Name",
     "plan_field_price": "Price (SAR)",
     "plan_modal_title_create": "New Plan",
@@ -4833,7 +4832,6 @@
       "owner_email": "Owner Email",
       "paid_subscription": "Paid Subscription",
       "payment_paid_active": "Paid – Active",
-      "plan_option_basic": "Basic (599/year)",
       "plan_option_free": "Free Plan (14 days)",
       "plan_update_failed": "Failed to update the plan.",
       "plan_updated": "Plan updated successfully.",
@@ -4929,7 +4927,219 @@
     },
     "system_database": "Database",
     "sentry_test_button": "Send a test error to Sentry",
-    "sentry_test_sent": "Test error sent. Browser: {{browser}} — server: {{server}}"
+    "sentry_test_sent": "Test error sent. Browser: {{browser}} — server: {{server}}",
+    "console": {
+      "title": "Dashboard",
+      "subtitle_one": "1 shop on the platform",
+      "subtitle_other": "{{count}} shops on the platform",
+      "shops_count_one": "1 shop",
+      "shops_count_other": "{{count}} shops",
+      "loading": "Loading…",
+      "no_shops": "No matching shops",
+      "unknown_shop": "Unknown shop",
+      "report_failed": "The financial report could not be loaded. Try again.",
+      "someone": "A staff member",
+      "search_shops": "Search by shop name, email or phone",
+      "unlimited": "No limit",
+      "no_payments": "No payments recorded yet",
+      "payments": "Payments",
+      "revenue_by_month": "Revenue by month",
+      "revenue_by_month_note": "From recorded payments, the last 12 months",
+      "plan_distribution_note": "Shops on each plan, test shops left out",
+      "plans_performance_note": "Shops whose payment covers today, by plan",
+      "paying_on_plan": "Paying now",
+      "monthly_share": "Monthly at the plan price",
+      "requests_subtitle": "Shops asking to activate a paid plan: check the proof, then approve or reject",
+      "coupon_delete": "Delete coupon {{code}}",
+      "price_free": "Free",
+      "price_month": "{{price}} SAR / month",
+      "price_year": "{{price}} SAR / year ({{monthly}} a month)",
+      "plan_free": "{{name}} (free)",
+      "plan_price_month": "{{name}}: {{price}} SAR / month",
+      "plan_price_year": "{{name}}: {{price}} SAR / year ({{monthly}} a month)",
+      "state": {
+        "trial_one": "Trial (1 day left)",
+        "trial_other": "Trial ({{count}} days left)",
+        "trial_ended": "Trial ended, locked",
+        "paid_until": "Paid (until {{date}})",
+        "paid": "Paid",
+        "paid_ended": "Paid, ended",
+        "disabled": "Disabled"
+      },
+      "days": {
+        "no_end": "No end date",
+        "left_one": "1 day left",
+        "left_other": "{{count}} days left",
+        "ended_ago_one": "Ended 1 day ago",
+        "ended_ago_other": "Ended {{count}} days ago"
+      },
+      "count": {
+        "paid": "Paid",
+        "trial": "On trial",
+        "ending_soon": "Ending within 3 days",
+        "locked": "Locked"
+      },
+      "flag": {
+        "test": "Internal test",
+        "unpaid": "Paid plan, no payment",
+        "duplicate": "Possible duplicate"
+      },
+      "filter": {
+        "hide_test": "Hide test shops"
+      },
+      "aria": {
+        "view_shop": "View {{name}}",
+        "edit_shop": "Edit {{name}}",
+        "disable_shop": "Disable {{name}}",
+        "enable_shop": "Enable {{name}}",
+        "trash_shop": "Move {{name}} to the bin"
+      },
+      "kpi": {
+        "shops": "Shops",
+        "shops_note": "{{paid}} paid, {{trial}} on trial",
+        "mrr": "Monthly recurring revenue",
+        "mrr_note": "From payments covering today; a year is divided by 12",
+        "arr": "Annual recurring revenue",
+        "arr_note": "Monthly revenue × 12",
+        "paying": "Shops paying now",
+        "paying_note": "With a recorded payment covering today",
+        "arpu": "Average revenue per shop",
+        "arpu_note": "Monthly revenue ÷ paying shops",
+        "ltv": "Expected value per shop",
+        "ltv_note": "An estimate: average revenue × {{months}} months",
+        "unpaid_note_one": "1 shop on a paid plan without a payment",
+        "unpaid_note_other": "{{count}} shops on a paid plan without a payment"
+      },
+      "latency": {
+        "title": "Database response time",
+        "measure": "Measure now",
+        "value": "{{ms}} ms",
+        "good": "Fast",
+        "slow": "A little slow",
+        "bad": "Slow",
+        "note": "One light request from your browser to the database and back"
+      },
+      "activity_actions": {
+        "pos_module_change": "Point of sale change",
+        "security": "Security action",
+        "other": "Other action"
+      },
+      "log_kind": {
+        "billing": "Billing",
+        "deletion": "Deletion",
+        "login": "Sign-in",
+        "update": "Change"
+      },
+      "log_actions": {
+        "activate_plan": "Plan activated",
+        "extend_trial": "Trial extended",
+        "approve_subscription_request": "Subscription request approved",
+        "reject_subscription_request": "Subscription request rejected",
+        "trash_tenant": "Shop moved to the bin",
+        "restore_tenant": "Shop restored from the bin",
+        "permanently_delete_tenant": "Shop deleted for good",
+        "change_tenant_vertical": "Shop trade changed",
+        "toggle_tenant_status": "Shop disabled or enabled",
+        "toggle_tenant_assistant": "Shop assistant switched",
+        "tax_invoice_tamper_bypass": "Tax invoice deleted by the admin exception",
+        "saas_logout": "Signed out",
+        "saas_password_changed": "Password changed",
+        "update_branding": "Platform branding updated",
+        "update_platform": "Platform settings updated",
+        "update_referral_program": "Referral programme updated",
+        "update_bank_transfer": "Bank transfer details updated",
+        "update_plan": "Plan updated",
+        "change_saas_user_role": "Team member role changed",
+        "create_global_role": "Default role added",
+        "update_global_role": "Default role updated",
+        "delete_global_role": "Default role deleted",
+        "assistant_settings_updated": "Assistant settings updated",
+        "assistant_provider_auto_fallback": "Assistant switched to its backup provider",
+        "wipe_tenant_data": "Shop data wiped (old)",
+        "delete_test_data": "Test data deleted",
+        "other": "Other action"
+      },
+      "security": {
+        "title": "Security log",
+        "note": "Every action by the platform team: who and when"
+      },
+      "payment_method": {
+        "bank_transfer": "Bank transfer",
+        "cash": "Cash",
+        "card": "Card"
+      },
+      "activate": {
+        "title": "Activate or renew a plan: {{name}}",
+        "open": "Activate or renew",
+        "submit": "Activate",
+        "plan": "Plan",
+        "amount": "Amount paid (SAR)",
+        "amount_help": "Recorded as a payment and counted in revenue. Zero = no payment",
+        "amount_invalid": "Enter an amount of zero or more",
+        "method": "Payment method",
+        "reason": "Reason",
+        "reason_placeholder": "For example: bank transfer no. ...",
+        "reason_required": "Enter the reason",
+        "failed": "The plan was not activated. Try again."
+      },
+      "extend": {
+        "title": "Extend the trial: {{name}}",
+        "open": "Extend trial",
+        "submit": "Extend",
+        "days": "Days",
+        "days_help": "From {{min}} to {{max}} days",
+        "days_invalid": "Enter a number from {{min}} to {{max}}",
+        "reason": "Reason",
+        "reason_placeholder": "For example: the owner asked for more time",
+        "reason_required": "Enter the reason",
+        "failed": "The trial was not extended. Try again."
+      },
+      "due_deletion": {
+        "title": "Shops due for deletion",
+        "none": "No shop is due for deletion",
+        "open": "View",
+        "count_one": "1 shop due for deletion",
+        "count_other": "{{count}} shops due for deletion",
+        "count_late_one": "1 shop due for deletion, {{late}} past the deadline",
+        "count_late_other": "{{count}} shops due for deletion, {{late}} past the deadline"
+      },
+      "plans": {
+        "below_free": "Note: this paid plan allows less than the free plan",
+        "confirm_on": "Turn on «{{name}}»? New shops will see it",
+        "confirm_off": "Turn off «{{name}}»? It is hidden from new shops",
+        "switch": "Plan «{{name}}» is on",
+        "edit": "Edit plan {{name}}",
+        "delete": "Delete plan {{name}}"
+      },
+      "leads": {
+        "title": "Visitor requests",
+        "subtitle": "Forms sent by visitors from the landing page"
+      },
+      "system": {
+        "checks_title": "Error alerts check",
+        "checks_note": "Sends one test error from the browser and one from the server, to see that alerts arrive",
+        "roles_note": "Default roles and their permissions, in one place"
+      },
+      "roles": {
+        "super_admin": "Super admin",
+        "billing_admin": "Sales and billing",
+        "support_tech": "Technical support",
+        "sales": "Sales",
+        "staff": "Platform team"
+      },
+      "layout": {
+        "brand": "Seen",
+        "brand_note": "Platform management",
+        "account": "Account: {{name}}, {{role}}",
+        "mfa_banner": "Your account has no two-step verification. Turn it on now; it becomes required on {{date}}.",
+        "mfa_banner_plain": "Your account has no two-step verification. Turn it on now.",
+        "mfa_banner_action": "Turn on two-step verification",
+        "mfa_required_title": "Two-step verification is required",
+        "mfa_required_note": "Turn it on to continue to the platform pages, then reload the page.",
+        "reload": "Reload the page",
+        "menu_leads": "Visitor requests"
+      }
+    }
   },
   "sales": {
     "active_shift": "Active Shift",

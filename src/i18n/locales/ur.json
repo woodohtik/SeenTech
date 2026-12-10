@@ -235,7 +235,6 @@
       "live_support": "لائیو سپورٹ 24/7",
       "unlimited": "لامحدود"
     },
-    "compare_col_basic": "بنیادی پلان (599 ریال)",
     "compare_col_feature": "خصوصیت / فائدہ",
     "compare_col_free": "مفت پلان (14 دن)",
     "compare_table_subtitle": "مفت آزمائشی پلان اور جامع بنیادی پلان کا موازنہ",
@@ -4656,7 +4655,7 @@
     "plan_field_max_orders": "زیادہ سے زیادہ آرڈرز",
     "plan_field_max_orders_hint": "ابھی خودکار طور پر نافذ نہیں — صرف محفوظ ہوتا ہے",
     "plan_field_max_staff": "زیادہ سے زیادہ عملہ",
-    "plan_field_max_staff_hint": "0 کا مطلب ہے کوئی فعال عملہ کی اجازت نہیں",
+    "plan_field_max_staff_hint": "0 = کوئی حد نہیں",
     "plan_field_name": "نام",
     "plan_field_price": "قیمت (SAR)",
     "plan_modal_title_create": "نیا پیکیج",
@@ -4822,7 +4821,6 @@
       "owner_email": "دکان کے مالک کا ای میل",
       "paid_subscription": "ادا شدہ سبسکرپشن",
       "payment_paid_active": "ادا شدہ – فعال",
-      "plan_option_basic": "بنیادی (599/سال)",
       "plan_option_free": "مفت پلان (14 دن)",
       "plan_update_failed": "پلان اپ ڈیٹ کرنے میں ناکامی۔",
       "plan_updated": "پلان کامیابی سے اپ ڈیٹ ہو گیا۔",
@@ -4918,7 +4916,219 @@
     },
     "system_database": "ڈیٹابیس",
     "sentry_test_button": "Sentry کو آزمائشی خرابی بھیجیں",
-    "sentry_test_sent": "آزمائشی خرابی بھیج دی گئی۔ براؤزر: {{browser}} — سرور: {{server}}"
+    "sentry_test_sent": "آزمائشی خرابی بھیج دی گئی۔ براؤزر: {{browser}} — سرور: {{server}}",
+    "console": {
+      "title": "ڈیش بورڈ",
+      "subtitle_one": "پلیٹ فارم پر 1 دکان",
+      "subtitle_other": "پلیٹ فارم پر {{count}} دکانیں",
+      "shops_count_one": "1 دکان",
+      "shops_count_other": "{{count}} دکانیں",
+      "loading": "لوڈ ہو رہا ہے…",
+      "no_shops": "کوئی مماثل دکان نہیں",
+      "unknown_shop": "نامعلوم دکان",
+      "report_failed": "مالی رپورٹ لوڈ نہیں ہو سکی، دوبارہ کوشش کریں",
+      "someone": "عملے کا رکن",
+      "search_shops": "دکان کا نام، ای میل یا فون سے تلاش کریں",
+      "unlimited": "کوئی حد نہیں",
+      "no_payments": "ابھی تک کوئی ادائیگی درج نہیں",
+      "payments": "ادائیگیاں",
+      "revenue_by_month": "ماہانہ آمدنی",
+      "revenue_by_month_note": "درج ادائیگیوں سے، پچھلے 12 مہینے",
+      "plan_distribution_note": "ہر پلان پر دکانیں، آزمائشی دکانوں کے بغیر",
+      "plans_performance_note": "وہ دکانیں جن کی ادائیگی آج کو شامل کرتی ہے، پلان کے لحاظ سے",
+      "paying_on_plan": "ابھی ادائیگی کرنے والے",
+      "monthly_share": "پلان کی قیمت پر ماہانہ",
+      "requests_subtitle": "ادا شدہ پلان کے لیے دکانوں کی درخواستیں: ثبوت دیکھیں، پھر منظور یا مسترد کریں",
+      "coupon_delete": "کوپن {{code}} حذف کریں",
+      "price_free": "مفت",
+      "price_month": "{{price}} ریال / مہینہ",
+      "price_year": "{{price}} ریال / سال ({{monthly}} ماہانہ)",
+      "plan_free": "{{name}} (مفت)",
+      "plan_price_month": "{{name}}: {{price}} ریال / مہینہ",
+      "plan_price_year": "{{name}}: {{price}} ریال / سال ({{monthly}} ماہانہ)",
+      "state": {
+        "trial_one": "آزمائش (1 دن باقی)",
+        "trial_other": "آزمائش ({{count}} دن باقی)",
+        "trial_ended": "آزمائش ختم، بند",
+        "paid_until": "ادا شدہ ({{date}} تک)",
+        "paid": "ادا شدہ",
+        "paid_ended": "ادا شدہ، ختم",
+        "disabled": "غیر فعال"
+      },
+      "days": {
+        "no_end": "کوئی اختتامی تاریخ نہیں",
+        "left_one": "1 دن باقی",
+        "left_other": "{{count}} دن باقی",
+        "ended_ago_one": "1 دن پہلے ختم",
+        "ended_ago_other": "{{count}} دن پہلے ختم"
+      },
+      "count": {
+        "paid": "ادا شدہ",
+        "trial": "آزمائش پر",
+        "ending_soon": "3 دن میں ختم",
+        "locked": "بند"
+      },
+      "flag": {
+        "test": "اندرونی آزمائش",
+        "unpaid": "ادا شدہ پلان، ادائیگی نہیں",
+        "duplicate": "ممکنہ نقل"
+      },
+      "filter": {
+        "hide_test": "آزمائشی دکانیں چھپائیں"
+      },
+      "aria": {
+        "view_shop": "{{name}} دیکھیں",
+        "edit_shop": "{{name}} میں ترمیم",
+        "disable_shop": "{{name}} بند کریں",
+        "enable_shop": "{{name}} فعال کریں",
+        "trash_shop": "{{name}} ردی میں ڈالیں"
+      },
+      "kpi": {
+        "shops": "دکانیں",
+        "shops_note": "{{paid}} ادا شدہ، {{trial}} آزمائش پر",
+        "mrr": "ماہانہ بار بار آمدنی",
+        "mrr_note": "آج کو شامل ادائیگیوں سے؛ سالانہ کو 12 سے تقسیم",
+        "arr": "سالانہ بار بار آمدنی",
+        "arr_note": "ماہانہ آمدنی × 12",
+        "paying": "ابھی ادائیگی کرنے والی دکانیں",
+        "paying_note": "آج کو شامل درج ادائیگی کے ساتھ",
+        "arpu": "فی دکان اوسط آمدنی",
+        "arpu_note": "ماہانہ آمدنی ÷ ادائیگی کرنے والی دکانیں",
+        "ltv": "فی دکان متوقع قدر",
+        "ltv_note": "اندازہ: اوسط آمدنی × {{months}} مہینے",
+        "unpaid_note_one": "ادا شدہ پلان پر 1 دکان بغیر ادائیگی",
+        "unpaid_note_other": "ادا شدہ پلان پر {{count}} دکانیں بغیر ادائیگی"
+      },
+      "latency": {
+        "title": "ڈیٹا بیس کا جوابی وقت",
+        "measure": "ابھی ناپیں",
+        "value": "{{ms}} ملی سیکنڈ",
+        "good": "تیز",
+        "slow": "کچھ سست",
+        "bad": "سست",
+        "note": "آپ کے براؤزر سے ڈیٹا بیس تک ایک ہلکی درخواست اور واپسی"
+      },
+      "activity_actions": {
+        "pos_module_change": "پوائنٹ آف سیل میں تبدیلی",
+        "security": "سیکیورٹی کارروائی",
+        "other": "دوسری کارروائی"
+      },
+      "log_kind": {
+        "billing": "بلنگ",
+        "deletion": "حذف",
+        "login": "سائن ان",
+        "update": "تبدیلی"
+      },
+      "log_actions": {
+        "activate_plan": "پلان فعال کیا گیا",
+        "extend_trial": "آزمائش بڑھائی گئی",
+        "approve_subscription_request": "سبسکرپشن درخواست منظور",
+        "reject_subscription_request": "سبسکرپشن درخواست مسترد",
+        "trash_tenant": "دکان ردی میں منتقل",
+        "restore_tenant": "دکان ردی سے بحال",
+        "permanently_delete_tenant": "دکان مستقل طور پر حذف",
+        "change_tenant_vertical": "دکان کا شعبہ تبدیل",
+        "toggle_tenant_status": "دکان بند یا فعال",
+        "toggle_tenant_assistant": "دکان کا معاون تبدیل",
+        "tax_invoice_tamper_bypass": "منتظم کی استثنا سے ٹیکس انوائس حذف",
+        "saas_logout": "سائن آؤٹ",
+        "saas_password_changed": "پاس ورڈ تبدیل",
+        "update_branding": "پلیٹ فارم کی پہچان تبدیل",
+        "update_platform": "پلیٹ فارم کی ترتیبات تبدیل",
+        "update_referral_program": "ریفرل پروگرام تبدیل",
+        "update_bank_transfer": "بینک ٹرانسفر کی تفصیلات تبدیل",
+        "update_plan": "پلان تبدیل",
+        "change_saas_user_role": "ٹیم ممبر کا کردار تبدیل",
+        "create_global_role": "پہلے سے طے شدہ کردار شامل",
+        "update_global_role": "پہلے سے طے شدہ کردار تبدیل",
+        "delete_global_role": "پہلے سے طے شدہ کردار حذف",
+        "assistant_settings_updated": "معاون کی ترتیبات تبدیل",
+        "assistant_provider_auto_fallback": "معاون متبادل فراہم کنندہ پر منتقل",
+        "wipe_tenant_data": "دکان کا ڈیٹا صاف (پرانا)",
+        "delete_test_data": "آزمائشی ڈیٹا حذف",
+        "other": "دوسری کارروائی"
+      },
+      "security": {
+        "title": "سیکیورٹی لاگ",
+        "note": "پلیٹ فارم ٹیم کی ہر کارروائی: کس نے اور کب"
+      },
+      "payment_method": {
+        "bank_transfer": "بینک ٹرانسفر",
+        "cash": "نقد",
+        "card": "کارڈ"
+      },
+      "activate": {
+        "title": "پلان فعال یا تجدید: {{name}}",
+        "open": "فعال یا تجدید",
+        "submit": "فعال کریں",
+        "plan": "پلان",
+        "amount": "ادا شدہ رقم (ریال)",
+        "amount_help": "ادائیگی کے طور پر درج اور آمدنی میں شامل۔ صفر = بغیر ادائیگی",
+        "amount_invalid": "صفر یا زیادہ رقم لکھیں",
+        "method": "ادائیگی کا طریقہ",
+        "reason": "وجہ",
+        "reason_placeholder": "مثال: بینک ٹرانسفر نمبر ...",
+        "reason_required": "وجہ لکھیں",
+        "failed": "پلان فعال نہیں ہوا، دوبارہ کوشش کریں"
+      },
+      "extend": {
+        "title": "آزمائش بڑھائیں: {{name}}",
+        "open": "آزمائش بڑھائیں",
+        "submit": "بڑھائیں",
+        "days": "دن",
+        "days_help": "{{min}} سے {{max}} دن",
+        "days_invalid": "{{min}} سے {{max}} تک عدد لکھیں",
+        "reason": "وجہ",
+        "reason_placeholder": "مثال: مالک نے مزید وقت مانگا",
+        "reason_required": "وجہ لکھیں",
+        "failed": "آزمائش نہیں بڑھی، دوبارہ کوشش کریں"
+      },
+      "due_deletion": {
+        "title": "حذف کے لیے مقررہ دکانیں",
+        "none": "کوئی دکان حذف کے لیے مقرر نہیں",
+        "open": "دیکھیں",
+        "count_one": "1 دکان حذف کے لیے مقرر",
+        "count_other": "{{count}} دکانیں حذف کے لیے مقرر",
+        "count_late_one": "1 دکان حذف کے لیے مقرر، {{late}} مہلت سے آگے",
+        "count_late_other": "{{count}} دکانیں حذف کے لیے مقرر، {{late}} مہلت سے آگے"
+      },
+      "plans": {
+        "below_free": "نوٹ: یہ ادا شدہ پلان مفت پلان سے کم اجازت دیتا ہے",
+        "confirm_on": "«{{name}}» آن کریں؟ نئی دکانیں اسے دیکھیں گی",
+        "confirm_off": "«{{name}}» بند کریں؟ یہ نئی دکانوں سے چھپ جائے گا",
+        "switch": "پلان «{{name}}» فعال ہے",
+        "edit": "پلان {{name}} میں ترمیم",
+        "delete": "پلان {{name}} حذف کریں"
+      },
+      "leads": {
+        "title": "وزیٹر کی درخواستیں",
+        "subtitle": "لینڈنگ پیج سے وزیٹرز کے بھیجے گئے فارم"
+      },
+      "system": {
+        "checks_title": "خرابی کی اطلاع کی جانچ",
+        "checks_note": "براؤزر اور سرور سے ایک آزمائشی خرابی بھیجتا ہے، تاکہ اطلاعات پہنچنے کی تصدیق ہو",
+        "roles_note": "پہلے سے طے شدہ کردار اور ان کی اجازتیں، ایک جگہ"
+      },
+      "roles": {
+        "super_admin": "سپر ایڈمن",
+        "billing_admin": "سیلز اور بلنگ",
+        "support_tech": "تکنیکی معاونت",
+        "sales": "سیلز",
+        "staff": "پلیٹ فارم ٹیم"
+      },
+      "layout": {
+        "brand": "سین",
+        "brand_note": "پلیٹ فارم کا انتظام",
+        "account": "اکاؤنٹ: {{name}}، {{role}}",
+        "mfa_banner": "آپ کے اکاؤنٹ میں دو مرحلہ تصدیق نہیں۔ ابھی فعال کریں، یہ {{date}} کو لازمی ہو جائے گی۔",
+        "mfa_banner_plain": "آپ کے اکاؤنٹ میں دو مرحلہ تصدیق نہیں، ابھی فعال کریں۔",
+        "mfa_banner_action": "دو مرحلہ تصدیق فعال کریں",
+        "mfa_required_title": "دو مرحلہ تصدیق لازمی ہے",
+        "mfa_required_note": "پلیٹ فارم کے صفحات تک جانے کے لیے اسے فعال کریں، پھر صفحہ دوبارہ لوڈ کریں۔",
+        "reload": "صفحہ دوبارہ لوڈ کریں",
+        "menu_leads": "وزیٹر کی درخواستیں"
+      }
+    }
   },
   "sales": {
     "active_shift": "فعال شفٹ",

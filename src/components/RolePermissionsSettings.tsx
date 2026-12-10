@@ -686,7 +686,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                   containerClassName="flex-1 w-full"
                 />
 
-                <div className="flex items-center gap-1.5 overflow-x-auto w-full main-720:w-auto pb-2 main-720:pb-0 scrollbar-none">
+                <div className="flex flex-wrap items-center gap-1.5 w-full main-720:w-auto">
                   <button
                     onClick={() => setSelectedCategory('all')}
                     className={cn(
