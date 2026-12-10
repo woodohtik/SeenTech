@@ -3071,7 +3071,8 @@
       "doc_untaxed": "Invoice (no VAT)",
       "untaxed_note": "Your shop hasn't turned on VAT, so its invoices come out without tax. If your shop is registered for VAT, turn it on in",
       "untaxed_note_link": "Tax settings"
-    }
+    },
+    "mine_title": "My orders"
   },
   "permissions": {
     "access_denied_desc": "Not specified",

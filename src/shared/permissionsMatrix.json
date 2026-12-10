@@ -297,7 +297,6 @@
     ],
     "tailor": [
       "orders.view",
-      "customers.view",
       "orders.view_details",
       "orders.update_status",
       "orders.my_work",
