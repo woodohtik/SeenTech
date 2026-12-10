@@ -109,7 +109,8 @@ export function OrderCustomerField({ tenantId, customer, pending, error, canAdd,
             onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
             onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
             onBlur={() => setOpen(false)} onKeyDown={onKeyDown}
-            className={cn(inputClass, 'ps-10', error && 'border-danger')} />
+            // Room for the 🔍 (the shared class's p-3 comes after a ps-* in the CSS).
+            style={{ paddingInlineStart: '2.5rem' }} className={cn(inputClass, error && 'border-danger')} />
         </div>
       )}
       {error && <p className="m-0 mt-1 text-sm font-bold text-danger">{error}</p>}
