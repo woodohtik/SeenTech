@@ -1,6 +1,6 @@
 {
   "src/components/Inventory/InventoryManager.tsx": 964,
-  "src/components/POS.tsx": 2237,
+  "src/components/POS.tsx": 1819,
   "server.ts": 336,
   "src/components/Orders.tsx": 2221,
   "src/components/Customers.tsx": 738,
