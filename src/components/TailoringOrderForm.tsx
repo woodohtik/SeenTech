@@ -45,7 +45,7 @@ import { applyStylePrefs, countStylePrefs } from '../utils/customerStylePrefs';
 import { DatePicker, todayYmd } from './ui/DatePicker';
 import { stripLabelClass } from './orders/form/formClasses';
 import DynamicOrderItemFields from './orders/form/DynamicOrderItemFields';
-import { OrderCustomerCard } from './orders/form/OrderCustomerCard';
+import { OrderCustomerField } from './orders/form/OrderCustomerField';
 import { lineMeasureState } from './orders/form/OrderLineMeasureButton';
 import { OrderPieceRow } from './orders/form/OrderPieceRow';
 import { OrderMoneyCard } from './orders/form/OrderMoneyCard';
@@ -87,10 +87,8 @@ export interface TailoringOrderFormProps {
    * /orders/new (NewOrderPage). «إلغاء» leaves them all (onClose: one step back).
    */
   onCancel?: () => void;
-  /** Another step is shown over the order, which stays loaded: its keys are not this page's. */
-  behind?: boolean;
-  /** «تغيير العميل»: back to the pick, the pieces kept. «طلب جديد» after a save (onNewOrder): the pick, for another order. */
-  onChangeCustomer?: () => void; onNewOrder?: () => void;
+  /** The customer chosen in the strip's field ('' when cleared; the pieces stay). «طلب جديد» after a save: onNewOrder. */
+  onCustomerChange?: (customerId: string) => void; onNewOrder?: () => void;
   /** The piece whose «المقاسات والتفضيلات» page is open (the address has it), and what opens and closes it. */
   measureLine?: number | null;
   onMeasureLine?: (index: number | null) => void;
@@ -148,7 +146,7 @@ function TailoringOrderFormGate(props: TailoringOrderFormProps) {
 
 function TailoringOrderFormBody({
   onClose: onCloseProp, tenantId, initialCustomerId, initialLines, topSlot, showReceipt, onCreated, backLabel, onNewOrder,
-  onCancel: onCancelProp, behind, onChangeCustomer, measureLine = null, onMeasureLine,
+  onCancel: onCancelProp, onCustomerChange, measureLine = null, onMeasureLine,
 }: TailoringOrderFormProps) {
   const { t, i18n } = useTranslation();
   const isRtl = isRtlLang(i18n.language);
@@ -277,10 +275,11 @@ function TailoringOrderFormBody({
     customer: selectedCustomer as any,
     lineCount: watchItems.length,
     setLineValue: (index, key, value) => setValue(`items.${index}.${key}` as any, value, { shouldDirty: true }),
+    getLineValue: (index, key) => getValues(`items.${index}.${key}` as any),
   });
   // The piece whose page is open: a piece of this order (not a service), its customer read and their preferences in its line.
   const measuredItem = measureLine !== null && !watchItems[measureLine]?.serviceId ? watchItems[measureLine] : undefined;
-  const measuring = !behind && !savedOrder && !!selectedCustomer && stylePrefill.settled && !!measuredItem;
+  const measuring = !savedOrder && !!selectedCustomer && stylePrefill.settled && !!measuredItem;
   const offersLinePage = isLegacyVertical || hasBodyMeasurements;
   const pieceName = (index: number) => `${watchItems[index]?.garmentType || t('orders.line_page.piece')} ${index + 1}`;
 
@@ -339,13 +338,14 @@ function TailoringOrderFormBody({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantId]);
 
-  // The customer is chosen on the step before, and changed there: the address says who.
+  // Opened with a customer (the address says who: the customers page, «كرر الطلب», the till) -- chosen.
   useEffect(() => {
-    if (initialCustomerId && initialCustomerId !== getValues('customerId' as any)) {
-      setValue('customerId' as any, initialCustomerId, { shouldValidate: true, shouldDirty: true });
-    }
+    if (initialCustomerId && initialCustomerId !== getValues('customerId' as any)) setValue('customerId' as any, initialCustomerId, { shouldValidate: true, shouldDirty: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialCustomerId]);
+  // seen-order-one-page-customer-task.md: the field chooses (or clears) the customer, and the address follows; a piece's page needs one (Q3).
+  const pickCustomer = (id: string) => { setValue('customerId' as any, id, { shouldValidate: !!id, shouldDirty: true }); onCustomerChange?.(id); };
+  const pickFirst = () => { toastWarning(t('orders.customer_field.pick_first')); document.querySelector<HTMLInputElement>('[data-order-customer] input')?.focus(); };
 
   // A customer the list was read before («عميل جديد» from «تغيير العميل»), or past its end: read alone, then from the device.
   const [customerLookup, setCustomerLookup] = useState(false);
@@ -368,15 +368,15 @@ function TailoringOrderFormBody({
   }, [isLoading, watchCustomerId, !selectedCustomer, tenantId]);
 
   useEffect(() => {
-    // Under the pick or a piece's page, Esc is theirs.
-    if (behind || measuring) return;
+    // Under a piece's page, Esc is its own.
+    if (measuring) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return; // not the Esc that closed a list or a calendar
       onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [behind, measuring, onClose]);
+  }, [measuring, onClose]);
 
   // Back from a piece's page: the order at that piece.
   const lastMeasured = useRef<number | null>(null);
@@ -652,14 +652,13 @@ function TailoringOrderFormBody({
         <form onSubmit={handleSubmit(onSubmit, onInvalidSubmit)} className={cn('flex min-h-0 flex-1 flex-col', FIT_GAP)}>
           {topSlot}
 
-          {/* The customer, chosen on the step before (seen-order-flow-customer-first-task.md, phase 3), then when and who. */}
+          {/* The customer, chosen here in its field (seen-order-one-page-customer-task.md), then when and who. */}
           <section aria-label={t('common.customer')} data-order-strip
             className={cn(ORDER_FIT_CARD, 'grid shrink-0 items-end gap-3', wide ? 'p-2 main-640:px-3' : 'px-2', wide && (occasionOnStrip && vertical === 'womens_tailoring' ? 'grid-cols-[minmax(0,1.8fr)_repeat(3,minmax(0,1fr))_minmax(0,0.8fr)]' : 'grid-cols-[minmax(0,1.3fr)_repeat(2,minmax(0,1fr))]'))}>
-            <OrderCustomerCard
+            <OrderCustomerField tenantId={tenantId} canAdd={hasPermission('customers.create')} autoFocus={!initialCustomerId} onChange={pickCustomer}
               customer={selectedCustomer ? { id: selectedCustomer.id, name: selectedCustomer.name, phone: selectedCustomer.phone, companyName: (selectedCustomer as any).company_name ?? selectedCustomer.companyName } : null}
-              loading={isLoading || customerLookup}
+              pending={!!watchCustomerId && !selectedCustomer && (isLoading || customerLookup)}
               error={errors.customerId ? String(errors.customerId.message) : undefined}
-              onChange={onChangeCustomer}
             />
             {wide && when}
             {occasionOnStrip && occasion(true)}
@@ -738,7 +737,7 @@ function TailoringOrderFormBody({
                       labourOnly={!isLegacyVertical && item.fabric === EXTERNAL_FABRIC}
                       measure={offersLinePage ? {
                         forward: isRtl ? 'left' : 'right',
-                        onOpen: () => onMeasureLine?.(index),
+                        onOpen: () => (watchCustomerId ? onMeasureLine?.(index) : pickFirst()),
                         state: lineMeasureState({
                           takesMeasurements: hasBodyMeasurements,
                           hasAny: measurementRows(activeMeasurements, false, measurementSet).length > 0,

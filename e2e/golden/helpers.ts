@@ -41,14 +41,18 @@ export async function dismissTour(page: Page): Promise<void> {
 }
 
 /**
- * «طلب جديد» starts with the customer (seen-order-flow-customer-first-task.md):
- * finds them on the pick page by name and chooses them. Gives back the order page.
+ * «طلب جديد» opens the order, its customer chosen in the strip's field
+ * (seen-order-one-page-customer-task.md): types the name in the combobox «العميل» and
+ * chooses them from its list. Gives back the order page, the customer on it.
  */
 export async function chooseOrderCustomer(page: Page, name: string): Promise<Locator> {
-  const pick = page.getByRole('region', { name: 'طلب جديد', exact: true });
-  await pick.getByRole('searchbox').fill(name);
-  await pick.getByRole('button', { name: `اختيار ${name}`, exact: true }).first().click();
-  return page.getByRole('region', { name: 'إنشاء طلب جديد' });
+  const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
+  await form.getByRole('combobox', { name: 'العميل' }).fill(name);
+  // The customer's row (its name alone), not «أضف "…" كعميل جديد», which has the name too.
+  await page.getByRole('listbox', { name: 'العميل' }).getByRole('option')
+    .filter({ has: page.getByText(name, { exact: true }) }).first().click();
+  await expect(form.getByRole('group', { name: 'العميل' })).toContainText(name, { timeout: 20_000 });
+  return form;
 }
 
 /**

@@ -38,12 +38,13 @@ const ORDER_PAGE: Screen = {
   open: (p) => p.getByRole('button', { name: 'تفصيل جديد' }).first().click(),
   checks: orderPage,
 };
-// seen-order-flow-customer-first-task.md: the customer first (the pick page), the short
-// «عميل جديد» window with the organisation's fields open, and a piece's own page.
-const ORDER_PICK: Screen = { name: 'orders-new-pick', url: '/orders/new?from=orders' };
+// seen-order-one-page-customer-task.md: «طلب جديد» with no customer is the order itself, its
+// customer field's list open over it -- and the page still does not scroll; the short
+// «عميل جديد» window (from that list) with the organisation's fields open; a piece's own page.
+const ORDER_PICK: Screen = { name: 'orders-new-empty', url: '/orders/new?from=orders', checks: orderPage };
 const QUICK_CUSTOMER: Screen = {
   name: 'modal-quick-customer', url: '/orders/new?from=orders',
-  open: async (p) => { await p.getByRole('button', { name: 'عميل جديد', exact: true }).first().click(); await p.getByRole('checkbox', { name: /العميل مؤسسة أو شركة/ }).check(); },
+  open: async (p) => { await p.getByRole('combobox', { name: 'العميل' }).click(); await p.getByRole('option', { name: 'عميل جديد', exact: true }).click(); await p.getByRole('checkbox', { name: /العميل مؤسسة أو شركة/ }).check(); },
 };
 const ORDER_PIECE: Screen = {
   name: 'orders-new-piece', url: ORDER_URL,

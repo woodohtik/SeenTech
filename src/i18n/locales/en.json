@@ -2930,23 +2930,16 @@
       "finished": "Done, the alteration is closed"
     },
     "back_to_home": "Back to home",
-    "back_to_pick": "Back to choosing the customer",
     "back_to_order": "Back to the order",
     "add_tailoring": "New piece",
     "pick": {
-      "title": "New order",
-      "subtitle": "Choose the customer, or add a new one",
-      "search": "Search by name or mobile number",
       "new_customer": "New customer",
       "offline": "Offline: this is the customer list saved on this device",
       "last_order": "Last order: {{date}}",
       "no_orders": "No orders yet",
-      "choose": "Choose",
-      "choose_named": "Choose {{name}}",
       "not_found": "No customer with this name or number",
       "empty": "No customers yet. Add the first one.",
-      "failed": "The customers could not be loaded. Check the connection and try again.",
-      "add_typed": "Add as a new customer"
+      "failed": "The customers could not be loaded. Check the connection and try again."
     },
     "quick_customer": {
       "title": "New customer",
@@ -2961,11 +2954,6 @@
       "notes": "Notes",
       "save_to_order": "Save and continue to the order",
       "save": "Save customer"
-    },
-    "customer_card": {
-      "change": "Change customer",
-      "choose": "Choose a customer",
-      "none": "This order has no customer"
     },
     "line_measure": {
       "button": "Measurements and preferences",
@@ -3073,7 +3061,13 @@
       "untaxed_note": "Your shop hasn't turned on VAT, so its invoices come out without tax. If your shop is registered for VAT, turn it on in",
       "untaxed_note_link": "Tax settings"
     },
-    "mine_title": "My orders"
+    "mine_title": "My orders",
+    "customer_field": {
+      "placeholder": "Search for the customer by name or mobile",
+      "add_typed": "Add \"{{name}}\" as a new customer",
+      "clear": "Change customer",
+      "pick_first": "Choose the customer first"
+    }
   },
   "permissions": {
     "access_denied_desc": "Not specified",
