@@ -1006,7 +1006,19 @@
       "notes_written": "نوٹس لکھے ہوئے ہیں"
     },
     "customer_data": "گاہک کی تفصیلات",
-    "settle_all_debt": "تمام بقایا ادا کریں"
+    "settle_all_debt": "تمام بقایا ادا کریں",
+    "fit": {
+      "tab_data": "تفصیل",
+      "tab_details": "مزید",
+      "org_button": "ادارے کی تفصیل",
+      "org_optional": "اختیاری",
+      "org_title": "ادارے کی تفصیل (اختیاری)",
+      "prefs_title": "سلائی کی ترجیحات ({{count}})",
+      "clear": "صاف کریں",
+      "notes_title": "نوٹس",
+      "addresses": "ڈیلیوری کے پتے ({{count}})",
+      "add_address": "＋ پتہ"
+    }
   },
   "dashboard": {
     "above_avg": "اوسط سے زیادہ",

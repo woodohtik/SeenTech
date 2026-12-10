@@ -29,7 +29,7 @@ import { MeasureViewTabs } from './MeasureViewTabs';
  */
 
 /** A page's parts under 900px. */
-export type MeasureTab = 'data' | 'measures' | 'figure' | 'extras';
+export type MeasureTab = 'data' | 'measures' | 'figure' | 'extras' | 'details';
 
 export function useMeasureViews({ dress, showMeasurements }: { dress: boolean; showMeasurements: boolean }) {
   const { template, settings } = useMeasurementTemplate(dress ? 'womens' : 'thobe');

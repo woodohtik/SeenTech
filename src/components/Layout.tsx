@@ -28,7 +28,7 @@ const OfflineStatusIndicator = React.lazy(() => import('./OfflineStatusIndicator
 import UpdateAvailableBanner from './UpdateAvailableBanner';
 import { supabase } from '../lib/supabase/client';
 import { readTenantRow, setTestTools, setVatOff } from '../lib/tenantRow';
-import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isOrderFocusPage } from '../lib/formPages'; import { QuickStartLink } from './start/QuickStartLink';
+import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isFocusPage } from '../lib/formPages'; import { QuickStartLink } from './start/QuickStartLink';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLocation } from 'react-router-dom';
@@ -106,8 +106,8 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
     // The person's choice is kept per shop and employee, once both are known.
     owner: tenantId && currentStaff?.id ? `${tenantId}_${currentStaff.id}` : null,
   });
-  // The new order folds the sidebar while it is open; the saved choice is not touched (isOrderFocusPage).
-  const orderFocus = isOrderFocusPage(location.pathname);
+  // The new order and the customer's page fold the sidebar while open; the saved choice is not touched (isFocusPage).
+  const orderFocus = isFocusPage(location.pathname);
   const isCollapsed = shell.sidebar === 'collapsed' || orderFocus;
   const setIsCollapsed = (collapsed: boolean) => setSidebar(collapsed ? 'collapsed' : 'open');
   const mainRef = useMeasuredSteps<HTMLElement>();

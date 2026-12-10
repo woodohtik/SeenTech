@@ -208,7 +208,7 @@ export function OrderLineMeasurePage({
   }, []);
 
   const tabName: Record<MeasureTab, string> = {
-    data: '',
+    data: '', details: '',
     measures: t('orders.fit.tab_measures'),
     figure: t(zones ? 'orders.fit.tab_prefs' : 'orders.fit.tab_drawing'),
     extras: t('orders.fit.tab_extras'),

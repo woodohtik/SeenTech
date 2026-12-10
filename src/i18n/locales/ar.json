@@ -994,7 +994,19 @@
       "notes_written": "فيه ملاحظات مكتوبة"
     },
     "customer_data": "بيانات العميل",
-    "settle_all_debt": "تسديد كل المديونية"
+    "settle_all_debt": "تسديد كل المديونية",
+    "fit": {
+      "tab_data": "البيانات",
+      "tab_details": "التفاصيل",
+      "org_button": "بيانات المنشأة",
+      "org_optional": "اختياري",
+      "org_title": "بيانات المنشأة (اختياري)",
+      "prefs_title": "تفضيلات التفصيل ({{count}})",
+      "clear": "مسح",
+      "notes_title": "الملاحظات",
+      "addresses": "عناوين التسليم ({{count}})",
+      "add_address": "＋ عنوان"
+    }
   },
   "dashboard": {
     "above_avg": "فوق المتوسط",

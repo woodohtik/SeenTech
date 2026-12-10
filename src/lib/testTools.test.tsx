@@ -47,7 +47,7 @@ describe('the test-data tools', () => {
       return src.slice(Math.max(0, i - 700), i + 200).includes('data-test-tool');
     };
     expect(marked('src/components/orders/form/OrderExtras.tsx', 'id="order-is-test"')).toBe(true);
-    expect(marked('src/components/customers/CustomerForm.tsx', 'id="isTest"')).toBe(true);
+    expect(marked('src/components/customers/CustomerPageParts.tsx', 'id="isTest"')).toBe(true); // the customer page's notes window (seen-customer-page-no-scroll-task.md)
     expect(marked('src/components/orders/form/QuickAddCustomerModal.tsx', 'id="quick-customer-test"')).toBe(true);
     expect(marked('src/components/home/owner/DeleteTestDataButton.tsx', "{t('dashboard.delete_test_data')}\n      </button>")).toBe(true);
   });

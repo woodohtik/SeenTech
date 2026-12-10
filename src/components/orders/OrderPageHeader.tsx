@@ -71,7 +71,12 @@ export function OrderStepHeader({ title, subtitle, backLabel, onBack }: { title:
  * its height. Under 900px the way back is its arrow alone (named for a screen reader). `sub`: who or
  * what the page is about, beside the name where there is room. `children`: what sits at the line's end.
  */
-export function OrderFitHeader({ title, sub, backLabel, onBack, children }: { title: string; sub?: string; backLabel: string; onBack: () => void; children?: React.ReactNode }) {
+export function OrderFitHeader({ title, sub, backLabel, onBack, stack, children }: {
+  title: string; sub?: string; backLabel: string; onBack: () => void;
+  /** The line under the title instead of beside it (the customer's page: their name under «إضافة عميل جديد» on a phone). */
+  stack?: boolean;
+  children?: React.ReactNode;
+}) {
   const { i18n } = useTranslation();
   const Back = i18n.language === 'en' ? ArrowLeft : ArrowRight;
   const back = useRef<HTMLButtonElement>(null);
@@ -83,8 +88,17 @@ export function OrderFitHeader({ title, sub, backLabel, onBack, children }: { ti
         <Back size={18} aria-hidden="true" />
         <span className="max-[899px]:hidden">{backLabel}</span>
       </button>
-      <h2 className={sub ? 'm-0 min-w-0 truncate text-xl font-black text-content max-[899px]:flex-1' : 'm-0 min-w-0 flex-1 truncate text-xl font-black text-content'}>{title}</h2>
-      {sub && <p className="m-0 min-w-0 flex-1 truncate text-base font-medium text-content-muted max-[899px]:hidden" data-order-top-sub="">{sub}</p>}
+      {stack ? (
+        <div className="min-w-0 flex-1 leading-tight">
+          <h2 className="m-0 truncate text-xl font-black text-content max-[899px]:text-lg">{title}</h2>
+          {sub && <p className="m-0 truncate text-sm font-bold text-content-muted" data-order-top-sub="">{sub}</p>}
+        </div>
+      ) : (
+        <>
+          <h2 className={sub ? 'm-0 min-w-0 truncate text-xl font-black text-content max-[899px]:flex-1' : 'm-0 min-w-0 flex-1 truncate text-xl font-black text-content'}>{title}</h2>
+          {sub && <p className="m-0 min-w-0 flex-1 truncate text-base font-medium text-content-muted max-[899px]:hidden" data-order-top-sub="">{sub}</p>}
+        </>
+      )}
       {children}
     </header>
   );

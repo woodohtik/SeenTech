@@ -1006,7 +1006,19 @@
       "notes_written": "Notes written"
     },
     "customer_data": "Customer details",
-    "settle_all_debt": "Settle all debt"
+    "settle_all_debt": "Settle all debt",
+    "fit": {
+      "tab_data": "Details",
+      "tab_details": "More",
+      "org_button": "Organisation",
+      "org_optional": "optional",
+      "org_title": "Organisation details (optional)",
+      "prefs_title": "Tailoring preferences ({{count}})",
+      "clear": "Clear",
+      "notes_title": "Notes",
+      "addresses": "Delivery addresses ({{count}})",
+      "add_address": "＋ Address"
+    }
   },
   "dashboard": {
     "above_avg": "Above Average",
