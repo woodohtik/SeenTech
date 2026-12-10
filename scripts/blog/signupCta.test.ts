@@ -4,7 +4,8 @@ import { loadArticles } from './frontmatter';
 import { parseArticleSections } from './parseArticleSections';
 import { renderArticlePage } from './templates/articlePage';
 import { renderCategoryPage, renderIndexPage } from './templates/indexPage';
-import { renderSideCta, renderSiteHeader, renderStickyMobileCta } from './templates/shared';
+import { renderSideCta, renderStickyMobileCta } from './templates/shared';
+import { renderSiteHeader } from '../../src/site/siteChrome';
 import { CATEGORIES } from './categories';
 import { SIGNUP_URL } from './siteOrigin';
 
@@ -22,7 +23,10 @@ describe('the blog buttons open the sign-up screen', () => {
   });
 
   test('header, mobile bar and side box', () => {
-    for (const html of [renderSiteHeader(), renderStickyMobileCta(), renderSideCta()]) {
+    // seen-site-chrome-unify-task.md, decision 2: the site's one header has no «ابدأ الآن»; the page's buttons stay.
+    expect(ctas(renderSiteHeader({ current: 'blog' }))).toEqual([]);
+    expect(renderSiteHeader({ current: 'blog' })).not.toContain('ابدأ الآن');
+    for (const html of [renderStickyMobileCta(), renderSideCta()]) {
       const found = ctas(html);
       expect(found.length).toBeGreaterThan(0);
       for (const c of found) expect(c.href).toBe(SIGNUP_URL);
@@ -43,7 +47,8 @@ describe('the blog buttons open the sign-up screen', () => {
         tracks.add(c.track);
       }
     }
-    expect([...tracks]).toEqual(expect.arrayContaining(['cta_header', 'cta_sticky', 'cta_blog_index']));
+    expect([...tracks]).toEqual(expect.arrayContaining(['cta_sticky', 'cta_blog_index']));
+    expect(tracks.has('cta_header')).toBe(false);
     if (articles.some((a) => a.rawBody.includes('وين تدخل منصة سين'))) expect(tracks.has('cta_inline')).toBe(true);
   });
 });

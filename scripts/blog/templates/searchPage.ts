@@ -1,4 +1,5 @@
-import { STYLE_BLOCK, FONTS_PRECONNECT, renderSiteHeader, renderSiteFooter, renderStickyMobileCta, BLOG_CLIENT_SCRIPT_TAG, getSiteUrl, ICON_LINKS } from './shared';
+import { renderSiteFooter, renderSiteHeader } from '../../../src/site/siteChrome';
+import { STYLE_BLOCK, renderStickyMobileCta, BLOG_CLIENT_SCRIPT_TAG, getSiteUrl, ICON_LINKS } from './shared';
 
 // Static shell; the client-side filter (re-implementing filterSearchIndex's
 // same lowercase-substring rule from scripts/blog/search.ts against the
@@ -15,11 +16,10 @@ export function renderSearchPage(): string {
 ${ICON_LINKS}
 <title>البحث | مدونة سين</title>
 <meta name="robots" content="noindex">
-${FONTS_PRECONNECT}
 <style>${STYLE_BLOCK}</style>
 </head>
 <body>
-${renderSiteHeader()}
+${renderSiteHeader({ current: 'blog' })}
 <main>
 <section class="b-hero"><div class="wrap">
   <span class="eyebrow">مدونة سين</span>

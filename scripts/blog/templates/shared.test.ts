@@ -1,10 +1,11 @@
 import { test, expect, afterEach } from 'vitest';
 import { blogConfig } from '../../../content/blog.config';
 import {
-  STYLE_BLOCK, FONTS_PRECONNECT, renderSiteHeader, renderSiteFooter, renderStickyMobileCta, renderSideCta,
+  STYLE_BLOCK, renderStickyMobileCta, renderSideCta,
   BLOG_CLIENT_SCRIPT_TAG, renderAnalyticsLoaderTags, renderAnalyticsConfigScriptTag, escapeHtml,
   isProductionBuild, renderRobotsMetaTag, getSiteUrl,
 } from './shared';
+import { FONT_FACES, renderSiteFooter, renderSiteHeader } from '../../../src/site/siteChrome';
 
 const originalConfig = { ...blogConfig };
 const originalVercelEnv = process.env.VERCEL_ENV;
@@ -59,26 +60,35 @@ test('side cta aria-label and button both say "ابدأ الآن"', () => {
 });
 
 test('site header marks the "المدونة" nav link as current, on every page type', () => {
-  expect(renderSiteHeader()).toContain('aria-current="page"');
+  // seen-site-chrome-unify-task.md: the site's one header (src/site/siteChrome.ts), «المدونة» marked on the blog.
+  expect(renderSiteHeader({ current: 'blog' })).toContain('<a href="/blog/" aria-current="page">المدونة</a>');
 });
 
 test('site header logo and nav links follow BLOG_SITE_URL, not a hardcoded production domain', () => {
+  // The one header's links start at the site's root, so they stay on the host the page is on (staging or production).
   process.env.VERCEL_ENV = 'preview';
   process.env.BLOG_SITE_URL = 'https://staging.seentech.io';
-  const html = renderSiteHeader();
-  expect(html).toContain('href="https://staging.seentech.io/"');
-  expect(html).toContain('href="https://staging.seentech.io/blog/"');
-  expect(html).not.toContain('href="https://www.seentech.io/"');
+  const html = renderSiteHeader({ current: 'blog' });
+  expect(html).toContain('class="sc-logo" href="/"');
+  expect(html).toContain('href="/blog/"');
+  expect(html).toContain('href="/#solution"');
+  expect(html).not.toContain('www.seentech.io');
 });
 
 test('footer renders without throwing', () => {
   expect(renderSiteFooter().length).toBeGreaterThan(0);
+  // seen-site-chrome-unify-task.md: the blog's own line left the footer; it stays at the top of the blog's page.
+  expect(renderSiteFooter()).not.toContain('مدونة سين: لصاحب محل التفصيل');
 });
 
 test('fonts preconnect block references Tajawal and IBM Plex Sans Arabic', () => {
-  expect(FONTS_PRECONNECT).toContain('fonts.googleapis.com');
-  expect(FONTS_PRECONNECT).toContain('Tajawal');
-  expect(FONTS_PRECONNECT).toContain('IBM+Plex+Sans+Arabic');
+  // seen-site-chrome-unify-task.md, decision 5: the two fonts from the site's own files, nothing from Google Fonts.
+  expect(STYLE_BLOCK).toContain(FONT_FACES);
+  expect(FONT_FACES).toContain('font-family:"Tajawal";src:url("/fonts/Tajawal-ExtraBold.woff2")');
+  expect(FONT_FACES).toContain('font-family:"IBM Plex Sans Arabic";src:url("/fonts/IBMPlexSansArabic-Regular.woff2")');
+  expect(STYLE_BLOCK).not.toContain('googleapis');
+  expect(STYLE_BLOCK).toContain("--h:'Tajawal'");
+  expect(STYLE_BLOCK).toContain("--b:'IBM Plex Sans Arabic'");
 });
 
 test('escapeHtml escapes quotes, ampersands and angle brackets', () => {

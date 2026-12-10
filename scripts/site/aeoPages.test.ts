@@ -86,7 +86,8 @@ describe('the two pages are linked from every page', () => {
 
   it("the blog's footer", () => {
     const blog = renderIndexPage([]);
-    const footer = blog.slice(blog.indexOf('<footer>'));
+    const footer = blog.slice(blog.indexOf('<footer class="sc-foot"'));
+    expect(footer.length).toBeLessThan(blog.length);
     for (const link of links) expect(footer, link).toContain(link);
   });
 });

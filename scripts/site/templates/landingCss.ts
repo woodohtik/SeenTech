@@ -38,20 +38,6 @@ export const LANDING_CSS = `.seen-landing{
 .seen-landing .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .seen-landing .btn-ghost.on-dark{color:#fff;border-color:rgba(255,255,255,.45)}
 .seen-landing .btn-ghost.on-dark:hover{border-color:#fff;background:rgba(255,255,255,.10)}
-.seen-landing .btn-login{background:#fff;color:var(--ink);border:1px solid var(--line);padding:9px 18px;font-size:.95rem;border-radius:999px;display:inline-flex;gap:7px;align-items:center;font-family:'Tajawal';font-weight:700;cursor:pointer}
-.seen-landing .btn-login:hover{border-color:var(--brand);color:var(--brand-d)}
-.seen-landing .btn-login{min-height:44px}
-.seen-landing .btn-partner{width:44px;height:44px;padding:0;justify-content:center}
-.seen-landing > header{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.seen-landing .nav{display:flex;align-items:center;justify-content:space-between;height:74px}
-.seen-landing .logo{display:inline-flex;align-items:center;line-height:1}
-.seen-landing .logo .lmark{display:flex;align-items:center}
-.seen-landing .logo .lmark img{height:56px;width:auto;display:block}
-.seen-landing .nav-links{display:flex;gap:24px;align-items:center}
-.seen-landing .nav-links a{color:var(--ink);font-weight:500;font-size:.97rem;opacity:.85;display:inline-flex;align-items:center;min-height:44px}.seen-landing .nav-links a:hover{opacity:1;color:var(--brand-d)}
-.seen-landing .nav-cta{display:flex;align-items:center;gap:12px}
-.seen-landing .burger{display:none;background:none;border:0;cursor:pointer;width:44px;height:44px;padding:0}
-.seen-landing .burger span{display:block;width:22px;height:2px;background:var(--ink);margin:5px auto}
 .seen-landing .hero{position:relative;min-height:640px;background:var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;color:#fff}
 .seen-landing .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .seen-landing .hero .ov1{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(8,20,34,.66) 0%,rgba(8,20,34,.48) 42%,rgba(8,20,34,.86) 100%)}
@@ -123,11 +109,6 @@ export const LANDING_CSS = `.seen-landing{
 .seen-landing .lead-trap{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none}.seen-landing .lead-error{color:#b42318;font-size:.9rem;margin:0 0 10px;text-align:center}
 .seen-landing .success{display:none;text-align:center;padding:30px 10px}.seen-landing .success.show{display:block}
 .seen-landing .success .ok{width:64px;height:64px;border-radius:50%;background:var(--sky-soft);color:var(--cta);display:grid;place-items:center;font-size:2rem;margin:0 auto 14px}
-.seen-landing > footer{background:#08202f;color:#9fc2da;padding:46px 0 30px}
-.seen-landing .foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
-.seen-landing .foot a{opacity:.85}.seen-landing .foot a:hover{opacity:1;color:#fff}
-.seen-landing .foot-links{display:flex;gap:10px 22px;flex-wrap:wrap}
-.seen-landing .copy{margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);font-size:.84rem;text-align:center;color:#6f93ac}
 .seen-landing .mobile-cta{display:none;position:fixed;inset-inline:0;bottom:0;z-index:70;padding:12px 16px;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
 .seen-landing .mobile-cta .btn-cta{width:100%}
 .seen-landing .icard .iph img{transition:transform .6s var(--ease)}
@@ -179,17 +160,6 @@ export const LANDING_CSS = `.seen-landing{
 .seen-landing .price-lead{max-width:680px;margin:0 auto 26px;text-align:center;color:var(--gray)}
 .seen-landing .dash-shell{margin-bottom:40px;scroll-margin-top:118px}
 .seen-landing .dash-cap{text-align:center;font-size:12.5px;color:var(--gray);margin:-26px 0 34px}
-.seen-landing .foot-pages{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;padding:18px 0;border-top:1px solid rgba(255,255,255,.1);margin-top:18px}
-.seen-landing .foot-pages a{color:#9fc2da;font-size:.88rem}.seen-landing .foot-pages a:hover{color:#fff}
-.seen-landing .biz{border-top:1px solid rgba(255,255,255,.1);margin-top:18px;padding-top:18px;font-size:.84rem;line-height:1.9;text-align:center;color:#9fc2da}
-.seen-landing .biz p{margin:0}.seen-landing .biz-name{font-weight:800;color:#fff}
-.seen-landing .biz ul{list-style:none;margin:6px 0 0;padding:0}
-.seen-landing .biz a{color:#fff}.seen-landing .biz ul a{display:inline-flex;align-items:center;min-height:44px}
-.seen-landing .biz-social{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
-.seen-landing .biz-social a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;border-radius:12px;color:#fff;text-decoration:none;font-weight:800}
-.seen-landing .biz-social a:hover,.seen-landing .biz-social a:focus-visible{background:rgba(255,255,255,.12)}
-.seen-landing .biz-links{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;margin-top:8px}
-.seen-landing .biz-links a,.seen-landing .biz-links button{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#fff;text-decoration:underline;background:none;border:0;font:inherit;cursor:pointer}
 .seen-landing .midcta-title{font-family:'Tajawal','IBM Plex Sans Arabic',sans-serif;font-weight:800;line-height:1.2;font-size:var(--fs-h2);margin-bottom:20px;color:var(--ink)}
 .seen-landing .dm{position:relative;background:#fff;border:1px solid #E7EFF5;border-radius:24px;padding:14px;box-shadow:0 40px 90px -45px rgba(16,52,82,.4);font-size:12px;line-height:1.5}
 .seen-landing .dm-top{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 14px}
@@ -229,8 +199,6 @@ export const LANDING_CSS = `.seen-landing{
 .seen-landing .hero-video-btn.paused svg:last-child{display:block}
 @media(max-width:980px){
   .seen-landing .grid-3{grid-template-columns:repeat(2,1fr)}
-  .seen-landing .nav-links{display:none}.seen-landing .burger{display:block}
-  .seen-landing .nav.open .nav-links{display:flex;position:absolute;inset-inline:0;top:74px;flex-direction:column;align-items:stretch;background:#fff;padding:10px 22px 14px;border-bottom:1px solid var(--line);gap:0}
 }
 @media(max-width:640px){
   .seen-landing .grid-3{grid-template-columns:1fr}
@@ -241,7 +209,6 @@ export const LANDING_CSS = `.seen-landing{
   .seen-landing .dm-body{padding:12px}.seen-landing .dm-kpis{gap:8px}
   .seen-landing .dm-kpi{padding:10px 8px}.seen-landing .dm-kpi b{font-size:16px}
   .seen-landing .problem-item{gap:14px}.seen-landing .problem-item .pnum{width:46px;font-size:1.7rem}
-  .seen-landing .foot{justify-content:center}.seen-landing .foot-links{justify-content:center}
 }
 @media(prefers-reduced-motion:no-preference){
   .seen-landing.reveal-on .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s var(--ease),transform .6s var(--ease)}

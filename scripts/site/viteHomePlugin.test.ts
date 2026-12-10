@@ -89,12 +89,13 @@ describe('index.html with the home page written into it', () => {
     expect(text('#security .badge b')).toEqual(h.security.badges.map((b) => b.title));
     expect(text('#security .badge span')).toEqual(h.security.badges.map((b) => b.text));
     expect(text('#faq .sec-head p')).toEqual([h.leads.faq]);
-    expect(text('footer .copy')).toEqual(['© 2026 سين']);
+    // The site's one header and footer (src/site/siteChrome.ts, seen-site-chrome-unify-task.md).
+    expect(text('footer .sc-copy')).toEqual(['© 2026 سين']);
     // Who is behind Seen: written from businessInfo.ts (seen-trust-compliance-task.md, phase 1).
     expect(text('footer .biz-name')).toEqual(['شركة سين تكنولوجي']);
     expect(text('footer .biz-links a')).toEqual(['سياسة الخصوصية', 'شروط الاستخدام', 'سياسة الاسترجاع', 'سياسة الكوكيز']);
     expect(text('footer .biz-links button[data-cookie-settings]')).toEqual(['إعدادات الكوكيز']);
-    expect(text('.nav-links a')).toEqual(['المشكلة', 'الحل', 'لمن سين', 'كيف نبدأ', 'السعر', 'أسئلة', 'المدونة']);
+    expect(text('.sc-links a')).toEqual(['المشكلة', 'الحل', 'لمن سين', 'كيف نبدأ', 'السعر', 'أسئلة', 'المدونة']);
     // Every link inside the page lands on something.
     for (const a of landing.querySelectorAll('a[href^="#"]')) expect(landing.querySelector(a.getAttribute('href')!), a.getAttribute('href')!).not.toBeNull();
   });
@@ -171,9 +172,9 @@ describe('index.html with the home page written into it', () => {
     for (const n of landing.querySelectorAll('.pnum')) expect(n.getAttribute('aria-hidden')).toBe('true');
     // The top bar's targets are 44px.
     const css = landing.querySelector('style')!.textContent!;
-    expect(css).toContain('.seen-landing .burger{display:none;background:none;border:0;cursor:pointer;width:44px;height:44px');
-    expect(css).toMatch(/\.nav-links a\{[^}]*min-height:44px/);
-    expect(css).toContain('.seen-landing .btn-login{min-height:44px}');
+    expect(css).toContain('.sc-burger{display:none;background:none;border:0;cursor:pointer;width:44px;height:44px');
+    expect(css).toMatch(/\.sc-links a\{[^}]*min-height:44px/);
+    expect(css).toMatch(/\.sc-btn\{[^}]*min-height:44px/);
     // A phone: the first kind of work across, the other four in two columns; the shop's screen in one.
     expect(css).toMatch(/@media\(max-width:640px\)\{[^@]*\.seen-landing \.ind\{grid-template-columns:1fr 1fr;gap:12px\}\.seen-landing \.ind \.icard:first-child\{grid-column:1\/-1\}[^@]*\.seen-landing \.dm-grid\{grid-template-columns:1fr\}/);
   });
@@ -216,19 +217,19 @@ describe('index.html with the home page written into it', () => {
   // seen-landing-restore-design-task.md, phase 1: the gift alone, beside sign-in.
   test("the partners' programme: a gift with no text beside sign-in at every width, no link in the menu, one in the footer", () => {
     const landing = doc.getElementById('seen-landing')!;
-    const partner = landing.querySelectorAll('.nav-cta a[href="/partner/login"]');
+    const partner = landing.querySelectorAll('.sc-cta a[href="/partner/login"]');
     expect(partner).toHaveLength(1);
     expect(partner[0].textContent!.trim()).toBe('');
     expect(partner[0].getAttribute('aria-label')).toBe('برنامج الشركاء');
     expect(partner[0].getAttribute('title')).toBe('برنامج الشركاء');
     expect(partner[0].querySelector('svg[aria-hidden="true"]')).not.toBeNull();
     expect(partner[0].nextElementSibling!.getAttribute('href')).toBe('/login');
-    expect(landing.querySelector('.nav-links a[href="/partner/login"]')).toBeNull();
+    expect(landing.querySelector('.sc-links a[href="/partner/login"]')).toBeNull();
     const inFooter = [...landing.querySelectorAll('footer a[href="/partner/login"]')];
     expect(inFooter.map((a) => a.textContent)).toEqual(['برنامج الشركاء']);
     // One size, 44 by 44, stated once: no width has its own.
     const css = landing.querySelector('style')!.textContent!;
-    expect(css.match(/\.btn-partner\{[^}]*\}/g)).toEqual(['.btn-partner{width:44px;height:44px;padding:0;justify-content:center}']);
+    expect(css.match(/\.sc-partner\{[^}]*\}/g)).toEqual(['.sc-partner{width:44px;height:44px;padding:0;justify-content:center}']);
     expect(css).not.toContain('partner-label');
   });
 
@@ -287,8 +288,8 @@ describe('index.html with the home page written into it', () => {
       ["the shop's screen: the new order", colour('.seen-landing .dm-toast'), 'var(--brand)'],
       ['the price card: its small line', colour('.seen-landing .price-card .fine'), '#ffffff'],
       ['the price card: its badge', colour('.seen-landing .price-card .first'), 'var(--sky-soft)'],
-      ["the footer's pages", colour('.seen-landing .foot-pages a'), '#08202f'],
-      ["the footer's last line", colour('.seen-landing .copy'), '#08202f'],
+      ["the footer's pages", colour('.sc-foot-pages a'), '#08202f'],
+      ["the footer's last line", colour('.sc-copy'), '#08202f'],
     ];
     for (const [what, text, background] of pairs) expect(ratio(text, background), `${what}: ${text} on ${background}`).toBeGreaterThanOrEqual(4.5);
   });
@@ -305,11 +306,14 @@ describe('index.html with the home page written into it', () => {
     expect(landing.querySelector('script')).toBeNull();
   });
 
+  // The site's header and footer bring their own rules, each under its own names (.sc-, and the static
+  // pages' storage notice .seen-consent), which the app does not use either.
   test('its CSS is all under .seen-landing, so the app is not touched', () => {
     const css = doc.querySelector('#seen-landing > style')!.textContent!;
     const selectors = css.replace(/@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '').replace(/@media[^{]+\{/g, '').split('}').map((r) => r.split('{')[0].trim()).filter(Boolean);
     expect(selectors.length).toBeGreaterThan(100);
-    for (const group of selectors) for (const sel of group.split(',')) expect(sel.trim(), group).toMatch(/^\.seen-landing\b/);
+    for (const group of selectors) for (const sel of group.split(',')) expect(sel.trim(), group).toMatch(/^(\.seen-landing\b|\.sc-|\.seen-consent\b)/);
+    expect(selectors.filter((g) => g.startsWith('.seen-landing')).length).toBeGreaterThan(100);
   });
 
   test('the gate: the page shows unless <html data-app>, and then the splash does', () => {

@@ -124,7 +124,8 @@ test('chips nav and search form follow BLOG_SITE_URL, not a hardcoded production
   process.env.VERCEL_ENV = 'preview';
   process.env.BLOG_SITE_URL = 'https://staging.seentech.io';
   const html = renderIndexPage([article]);
-  expect(html).toContain('href="https://staging.seentech.io/"');
+  // The site's header (src/site/siteChrome.ts) links from the root, so it stays on the page's own host.
+  expect(html).toContain('class="sc-logo" href="/"');
   expect(html).toContain('href="https://staging.seentech.io/blog/category/orders"');
   expect(html).toContain('action="https://staging.seentech.io/blog/search"');
   expect(html).not.toContain('href="https://www.seentech.io/blog/category/orders"');

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { blogConfig } from '../../content/blog.config';
 import { BUSINESS_INFO } from '../../src/constants/businessInfo';
 import { CONSENT_KEY, CONSENT_VERSION, OPTIONAL_TOOLS } from '../../src/lib/consent';
-import { renderSiteFooter } from '../blog/templates/shared';
+import { renderSiteFooter } from '../../src/site/siteChrome';
 import { CONSENT_NOTICE_TEXT, renderBusinessBlock, renderConsentNotice } from './templates/businessBlock';
 
 // seen-trust-compliance-task.md, phases 1 and 3; decision 17 of 7 December 2026.
@@ -32,10 +32,15 @@ describe('who is behind Seen, under the static pages', () => {
   it('is in the footer the blog, the site pages and the 404 page share, and in the landing page', () => {
     expect(renderSiteFooter()).toContain(renderBusinessBlock());
     expect(renderSiteFooter()).toContain(renderConsentNotice());
+    // seen-site-chrome-unify-task.md: the site's one footer (src/site/siteChrome.ts) carries it on every page, the home page's too.
     const home = readFileSync(path.join(root, 'scripts/site/templates/homePage.ts'), 'utf8');
-    expect(home).toContain('${renderBusinessBlock()}');
+    expect(home).toContain('${renderSiteFooter({ onHome: true })}');
+    expect(readFileSync(path.join(root, 'src/site/siteChrome.ts'), 'utf8')).toContain('${renderBusinessBlock(undefined, lang)}');
+    // The home page draws the app's own notice (ConsentBanner), not the static one.
+    expect(renderSiteFooter({ onHome: true })).toContain(renderBusinessBlock());
+    expect(renderSiteFooter({ onHome: true })).not.toContain('data-consent-banner');
     // No template writes the business's details by hand.
-    for (const file of ['scripts/site/templates/homePage.ts', 'scripts/blog/templates/shared.ts', 'scripts/site/templates/pageShell.ts', 'scripts/site/templates/notFoundPage.ts']) {
+    for (const file of ['src/site/siteChrome.ts', 'scripts/site/templates/homePage.ts', 'scripts/blog/templates/shared.ts', 'scripts/site/templates/pageShell.ts', 'scripts/site/templates/notFoundPage.ts']) {
       const source = readFileSync(path.join(root, file), 'utf8');
       expect(source, file).not.toContain(BUSINESS_INFO.unifiedNumber);
       expect(source, file).not.toMatch(/سين تكنولوجي|الرياض، المملكة/);

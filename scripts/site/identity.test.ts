@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BUSINESS_INFO } from '../../src/constants/businessInfo';
 import { identityLine, identitySentence, postalAddress, socialProfileUrls } from '../../src/constants/businessIdentity';
 import { loadArticles } from '../blog/frontmatter';
-import { renderSiteFooter } from '../blog/templates/shared';
+import { renderSiteFooter } from '../../src/site/siteChrome';
 import { renderSitePages } from './buildPages';
 import { SITE_PAGES } from './clusterLinks';
 import { buildHomeJsonLd, buildOrganizationJsonLd } from './jsonLd';
@@ -110,9 +110,9 @@ describe('the official accounts under every page', () => {
     for (const html of [renderHomeLanding(built.home), ...built.pages.map((p) => p.html), renderSiteFooter()]) {
       expect(meLinks(html)).toEqual(socialProfileUrls());
     }
-    // The home page carries its own copy of the footer's styles: without this rule the row sat at the page's edge.
-    expect(renderHomeLanding(built.home)).toContain('.seen-landing .biz-social{display:flex;flex-wrap:wrap;gap:8px;justify-content:center');
-    expect(built.pages[0].html).toContain('.biz-social{display:flex;flex-wrap:wrap;gap:8px;justify-content:center');
+    // The footer's styles come with it on every page (src/site/siteChrome.ts): without this rule the row sat at the page's edge.
+    expect(renderHomeLanding(built.home)).toContain('.sc-foot .biz-social{display:flex;flex-wrap:wrap;gap:8px;justify-content:center');
+    expect(built.pages[0].html).toContain('.sc-foot .biz-social{display:flex;flex-wrap:wrap;gap:8px;justify-content:center');
   });
 });
 

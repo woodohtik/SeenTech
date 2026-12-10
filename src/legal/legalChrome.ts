@@ -5,6 +5,10 @@ import type { LegalKind, LegalLang } from './legalDocuments';
 
 export const LEGAL_CHROME: Record<LegalLang, {
   draft: string; updated: string; version: string; contents: string; print: string;
+  /** The page's path (seen-site-chrome-unify-task.md, phase 3): «الرئيسية / …», and the language's buttons. */
+  home: string; trail: string; language: string;
+  /** «12 قسم · قراءة 8 دقائق»: the sections, and the minutes at 200 words a minute. */
+  length: (sections: number, minutes: number) => string;
   /** On a translated page: the Arabic is the text that counts (decision 24). */
   translation: string; arabicLink: string;
   description: Record<LegalKind, string>;
@@ -12,6 +16,8 @@ export const LEGAL_CHROME: Record<LegalLang, {
   ar: {
     draft: 'مسودة — هذه النصوص معروضة للمراجعة ولم تُنشر بعد.',
     updated: 'آخر تحديث', version: 'النسخة', contents: 'في هذه الصفحة', print: 'طباعة',
+    home: 'الرئيسية', trail: 'مسار الصفحة', language: 'اللغة',
+    length: (n, m) => `${n} قسم · قراءة ${m} دقائق`,
     translation: '', arabicLink: '',
     description: {
       privacy: 'ما البيانات التي تجمعها سِين، ولماذا، ومن يعالجها وأين، وكم تبقى، وحقوقك فيها.',
@@ -23,6 +29,8 @@ export const LEGAL_CHROME: Record<LegalLang, {
   en: {
     draft: 'Draft — these texts are shown for review and have not been published yet.',
     updated: 'Last updated', version: 'Version', contents: 'On this page', print: 'Print',
+    home: 'Home', trail: 'Breadcrumb', language: 'Language',
+    length: (n, m) => `${n} sections · ${m} min read`,
     translation: 'This is a translation. The Arabic version is the authoritative one where the two differ.',
     arabicLink: 'Read the Arabic version',
     description: {
@@ -35,6 +43,8 @@ export const LEGAL_CHROME: Record<LegalLang, {
   ur: {
     draft: 'مسودہ — یہ متن جائزے کے لیے دکھائے گئے ہیں اور ابھی شائع نہیں ہوئے۔',
     updated: 'آخری تازہ کاری', version: 'ورژن', contents: 'اس صفحے میں', print: 'پرنٹ کریں',
+    home: 'مرکزی صفحہ', trail: 'صفحے کا راستہ', language: 'زبان',
+    length: (n, m) => `${n} حصے · ${m} منٹ کا مطالعہ`,
     translation: 'یہ ترجمہ ہے۔ دونوں میں اختلاف کی صورت میں عربی ورژن معتبر ہے۔',
     arabicLink: 'عربی ورژن پڑھیں',
     description: {
