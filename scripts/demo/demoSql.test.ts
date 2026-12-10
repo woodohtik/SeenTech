@@ -73,9 +73,10 @@ describe('what the seed never writes', () => {
     for (const t of RESET_TABLES) expect(t).not.toMatch(/^(staff|tenants|branches|roles|zatca_|tenant_(measurement|style|whatsapp|print))/);
   });
   test('every delete is of this shop only', () => {
-    const deletes = sql.match(/DELETE FROM public\.[a-z_]+ WHERE [^;]+;/g) ?? [];
+    // Each one guarded (a table the database lacks is skipped), the shop's id passed as $1 = v_t.
+    const deletes = sql.match(/'DELETE FROM public\.[a-z_]+ WHERE [^']+' USING v_t;/g) ?? [];
     expect(deletes).toHaveLength(RESET_TABLES.length);
-    for (const d of deletes) expect(d).toMatch(/tenant_id = v_t(::text)?;|tenant_id = v_t\)/);
+    for (const d of deletes) expect(d).toMatch(/tenant_id = \$1(::text)?' USING|tenant_id = \$1\)' USING/);
   });
   test('it raises before writing anything if the shop is not a test shop', () => {
     const check = sql.indexOf("RAISE EXCEPTION 'demo: not a test shop");
@@ -102,4 +103,12 @@ test('the arguments', () => {
 
 test('the database test is the seed of today (npx tsx scripts/demo/gen-demo-test.ts)', () => {
   expect(fs.readFileSync(TEST_FILE, 'utf8')).toBe(demoTestSql());
+});
+
+// CI's database is built from the migrations, and a table made elsewhere (marketplace_orders) is
+// not in it: --reset died there on «relation does not exist». A table this database lacks is skipped.
+test('--reset skips a table the database does not have', () => {
+  const sql = seedSql('00000000-0000-4000-8000-000000000001', { reset: true });
+  expect(sql).toContain("IF to_regclass('public.marketplace_orders') IS NOT NULL THEN EXECUTE 'DELETE FROM public.marketplace_orders WHERE tenant_id = $1' USING v_t; END IF;");
+  expect(sql).not.toMatch(/^\s*DELETE FROM public\.marketplace_orders/m);
 });

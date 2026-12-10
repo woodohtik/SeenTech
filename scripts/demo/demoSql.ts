@@ -139,9 +139,10 @@ function resetSql(): string {
   return `
   -- --reset: the shop's data only, children first. Triggers set aside for this
   -- transaction only (an invoice or a paid order refuses a delete by design).
+  -- A table this database lacks is skipped (CI's is built from the migrations only).
   RESET ROLE;
   SET LOCAL session_replication_role = replica;
-${RESET_TABLES.map((t) => `  DELETE FROM public.${t} WHERE ${OWNED_THROUGH[t] ?? 'tenant_id = v_t'};`).join('\n')}
+${RESET_TABLES.map((t) => `  IF to_regclass('public.${t}') IS NOT NULL THEN EXECUTE 'DELETE FROM public.${t} WHERE ${(OWNED_THROUGH[t] ?? 'tenant_id = v_t').replace(/v_t/g, '$1')}' USING v_t; END IF;`).join('\n')}
   SET LOCAL session_replication_role = origin;`;
 }
 
