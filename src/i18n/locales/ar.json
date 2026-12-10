@@ -7164,7 +7164,7 @@
     "date": "التاريخ",
     "unit": "وحدة القياس",
     "notes": "ملاحظات",
-    "options": "خيارات التفصيل",
+    "options": "التفضيلات",
     "extra": "مقاسات إضافية",
     "file_prefix": "مقاسات",
     "button": "ورقة المقاسات",
@@ -7172,7 +7172,16 @@
     "print": "طباعة",
     "blank_button": "ورقة مقاسات فاضية",
     "preparing": "جاري تجهيز الورقة…",
-    "failed": "تعذّر تجهيز ورقة المقاسات. حاول مرة أخرى."
+    "failed": "تعذّر تجهيز ورقة المقاسات. حاول مرة أخرى.",
+    "measurements": "المقاسات",
+    "selected_options": "التفضيلات المختارة",
+    "extras": "إضافات",
+    "continued": "تابع: {{section}} ({{n}} من {{total}})",
+    "piece": "القطعة {{n}} من {{total}}: {{name}}",
+    "pieces": "القطع {{list}}: {{name}}",
+    "pieces_join": " و",
+    "pdf": "PDF",
+    "no_measurements": "ما فيه مقاسات لهذا الطلب"
   },
   "referral_dashboard": {
     "wallet_balance": "رصيد محفظتك",

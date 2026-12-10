@@ -39,7 +39,7 @@
 import i18n from 'i18next';
 import { shownPrintMessage, type PrintErrorCode } from './printError';
 import { getInvoiceLayout, paperSizeFromLayout } from '../lib/invoiceLayout';
-import { getPaperGeometry, layoutPxFor } from './printing/paperGeometry';
+import { getPaperGeometry, layoutPxFor, pageGeometry, type PrintPageOptions } from './printing/paperGeometry';
 import { attemptSilentPrint } from './printing/silentPrint';
 
 // seen-split-large-files-task.md, wave D: three parts live in printing/ now;
@@ -73,7 +73,7 @@ export function escapeHtml(value: unknown): string {
 
 export type PrintPaperSize = '80mm' | '58mm' | 'A4' | 'A5';
 
-export interface PrintOptions {
+export interface PrintOptions extends PrintPageOptions {
   paperSize?: PrintPaperSize;
   title?: string;
   autoCloseDelay?: number;
@@ -283,8 +283,8 @@ const buildPrintableClone = (element: HTMLElement): HTMLElement => {
  * `rasterizeElement` للطباعة الصامتة — بدونها كانت نسخة الطباعة الصامتة
  * تُطبع بنفس حشو/هوامش المعاينة الشاشية الكبيرة بدل حشو الطباعة المضبوط.
  */
-const buildPrintCss = (paperSize: PrintPaperSize): string => {
-  const geo = getPaperGeometry(paperSize);
+const buildPrintCss = (paperSize: PrintPaperSize, pageMarginMm?: number): string => {
+  const geo = pageGeometry(paperSize, pageMarginMm);
   const contentWidth = `${geo.contentMm}mm`;
 
   return `
@@ -500,7 +500,7 @@ ${css}
 </style>
 <style>
 /* ===== تجاوزات خاصة بمستند الطباعة (تأتي بعد تنسيقات التطبيق) ===== */
-${buildPrintCss(paperSize)}
+${buildPrintCss(paperSize, options.pageMarginMm)}
 </style>
 </head>
 <body>
@@ -871,7 +871,7 @@ export const printHtmlContentDetailed = async (
   htmlContent: string,
   options: PrintOptions = {}
 ): Promise<PrintResult> => {
-  const geo = getPaperGeometry(options.paperSize || '80mm');
+  const geo = pageGeometry(options.paperSize || '80mm', options.pageMarginMm);
   const layoutPx = layoutPxFor(geo);
   const doc = buildPrintDocument(htmlContent, options);
 

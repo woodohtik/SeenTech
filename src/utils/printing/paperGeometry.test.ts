@@ -36,3 +36,18 @@ describe('paper geometry', () => {
     expect(DOT_WIDTH).toEqual({ '58mm': 384, '80mm': 576, A4: 1240, A5: 874 });
   });
 });
+
+// seen-order-sheet-untaxed-invoice-task.md, phase 1 item 4: the measurement
+// sheet's pictures carry their own margin, so its print asks for none.
+describe('a page with its own margin', () => {
+  it('A4 with no print margin: the whole width, no padding', async () => {
+    const { pageGeometry } = await import('./paperGeometry');
+    expect(pageGeometry('A4', 0)).toEqual({ pageSize: 'A4', marginMm: 0, contentMm: 210, rootPadding: '0', thermal: false });
+    expect(pageGeometry('A5', 2)).toMatchObject({ marginMm: 2, contentMm: 144, rootPadding: '0' });
+  });
+  it('no margin given, or a receipt roll: the paper as it was', async () => {
+    const { pageGeometry } = await import('./paperGeometry');
+    expect(pageGeometry('A4')).toEqual(getPaperGeometry('A4'));
+    expect(pageGeometry('80mm', 0)).toEqual(getPaperGeometry('80mm'));
+  });
+});

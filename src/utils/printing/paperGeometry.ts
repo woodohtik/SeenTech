@@ -53,3 +53,19 @@ export const getPaperGeometry = (size: PrintPaperSize): PaperGeometry => {
 
 /** عرض منطقة الطباعة بالبكسل — يُستخدم لعرض الـ iframe حتى يتطابق التخطيط. */
 export const layoutPxFor = (geo: PaperGeometry): number => Math.round(geo.contentMm * MM_TO_PX);
+
+/**
+ * A page that carries its own margin in what it prints (the measurement
+ * sheet's pictures, seen-order-sheet-untaxed-invoice-task.md): the print
+ * document's own @page margin and padding set aside. Receipt rolls as they are.
+ */
+export interface PrintPageOptions {
+  /** The @page margin in mm instead of the paper's own; the content gets the width it frees, and no padding. */
+  pageMarginMm?: number;
+}
+
+export const pageGeometry = (size: PrintPaperSize, pageMarginMm?: number): PaperGeometry => {
+  const geo = getPaperGeometry(size);
+  if (pageMarginMm == null || geo.thermal) return geo;
+  return { ...geo, marginMm: pageMarginMm, contentMm: geo.contentMm + 2 * (geo.marginMm - pageMarginMm), rootPadding: '0' };
+};

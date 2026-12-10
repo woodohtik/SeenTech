@@ -7066,7 +7066,16 @@
     "print": "پرنٹ کریں",
     "blank_button": "خالی ناپ کی شیٹ",
     "preparing": "شیٹ تیار ہو رہی ہے…",
-    "failed": "ناپ کی شیٹ تیار نہیں ہو سکی۔ دوبارہ کوشش کریں۔"
+    "failed": "ناپ کی شیٹ تیار نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
+    "measurements": "ناپ",
+    "selected_options": "منتخب اختیارات",
+    "extras": "اضافے",
+    "continued": "جاری: {{section}} ({{n}} از {{total}})",
+    "piece": "ٹکڑا {{n}} از {{total}}: {{name}}",
+    "pieces": "ٹکڑے {{list}}: {{name}}",
+    "pieces_join": " اور ",
+    "pdf": "PDF",
+    "no_measurements": "اس آرڈر کے ناپ نہیں ہیں"
   },
   "referral_dashboard": {
     "wallet_balance": "آپ کے والٹ کا بیلنس",
