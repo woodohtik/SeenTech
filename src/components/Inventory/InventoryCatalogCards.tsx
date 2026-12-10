@@ -154,7 +154,7 @@ export default function InventoryCatalogCards({ pagedItems, getTotalStock, expan
                 </div>
               </div>
               <div className="flex items-center justify-end gap-2 shrink-0 pt-2 main-640:pt-0 border-t border-border/30 main-640:border-none">
-                <button aria-label={t('common.edit')}
+                {hasPermission("inventory.edit") && <button aria-label={t('common.edit')}
                   onClick={(e) => {
                     e.stopPropagation();
                     setEditingItem(item);
@@ -163,7 +163,7 @@ export default function InventoryCatalogCards({ pagedItems, getTotalStock, expan
                   className="p-2 main-640:p-3 bg-brand/10 text-brand rounded-xl active:scale-95 transition-all"
                 >
                   <Edit2 size={16} className="main-640:size-5" />
-                </button>
+                </button>}
                 <Menu
                   as="div"
                   className="relative inline-block text-left"
@@ -247,7 +247,7 @@ export default function InventoryCatalogCards({ pagedItems, getTotalStock, expan
                             )}
                           </Menu.Item>
                         )}
-                        {isLengthItem(item) && hasPermission("inventory.create") && (
+                        {isLengthItem(item) && hasPermission("inventory.edit") && (
                           <Menu.Item>
                             {({ active }) => (
                               <button

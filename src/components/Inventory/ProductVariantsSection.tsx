@@ -35,6 +35,8 @@ interface ProductVariantsSectionProps {
   baseSku?: string;
   /** The product's selling price: what a variant without its own price sells at. */
   basePrice?: number;
+  /** inventory.create / edit / delete, as the database asks: a refused button is not shown (seen-permissions-audit-2026-12-10-task.md). */
+  can: { create: boolean; edit: boolean; delete: boolean };
 }
 
 interface OptionRow {
@@ -69,7 +71,7 @@ function optionsToRecord(rows: OptionRow[]): Record<string, string> {
   return record;
 }
 
-export default function ProductVariantsSection({ tenantId, itemId, branches, baseSku, basePrice = 0 }: ProductVariantsSectionProps) {
+export default function ProductVariantsSection({ tenantId, itemId, branches, baseSku, basePrice = 0, can }: ProductVariantsSectionProps) {
   const { t } = useTranslation();
   const { success: toastSuccess, handleError } = useToast();
   const { confirm } = useConfirm();
@@ -238,22 +240,22 @@ export default function ProductVariantsSection({ tenantId, itemId, branches, bas
                 </div>
               </div>
               <div className="flex items-center gap-1 shrink-0 self-end main-640:self-auto">
-                <button
+                {can.edit && <button
                   type="button"
                   onClick={() => startEdit(variant)}
                   className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-content-muted hover:text-content hover:bg-surface-muted"
                   aria-label={t("common.edit", "تعديل")}
                 >
                   <Pencil size={16} />
-                </button>
-                <button
+                </button>}
+                {can.delete && <button
                   type="button"
                   onClick={() => handleDelete(variant)}
                   className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-danger hover:bg-danger/10"
                   aria-label={t("common.delete", "حذف")}
                 >
                   <Trash2 size={16} />
-                </button>
+                </button>}
               </div>
             </div>
           ))}
@@ -378,7 +380,7 @@ export default function ProductVariantsSection({ tenantId, itemId, branches, bas
           onSaveAll={persistRows}
           onSaved={() => setIsBuilding(false)}
         />
-      ) : (
+      ) : can.create && (
         <button
           type="button"
           onClick={() => setIsBuilding(true)}

@@ -97,6 +97,7 @@ import { useOrderReceipt } from './orders/useOrderReceipt';
 import { untaxedInvoiceView } from './printing/untaxedInvoiceData';
 import { OrdersDesk } from './home/OrdersDesk';
 import { OrderAlterations } from './orders/OrderAlterations';
+import { orderActionPermissions } from './orders/orderActionPermissions';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -700,7 +701,6 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     if (!queuedOffline) router.refresh();
   }
 
-
   const { updateStatus, performStatusUpdate, continueWithShortage, confirmDelivery, fabricShortage, setFabricShortage, shortageReason, setShortageReason, shortageBusy, canReconcileStock } = useOrderStatusUpdate({
     tenantId,
     orders,
@@ -1232,7 +1232,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             {/* Specialty: the design approval link (seen-open-verticals-task.md, wave 3). */}
             {vertical === 'specialty_clothing' && (
               <DesignApproval order={order as any} shopName={tenant?.name || ''} customerPhone={orderPhone(order)}
-                canEdit={canEdit || canCreate} canOverride={canEdit && ['owner', 'admin', 'manager'].includes(String(currentStaff?.role || ''))} />
+                canEdit={canEdit || canCreate} canOverride={orderActionPermissions(hasPermission).designOverride} />
             )}
             {/* «كرر الطلب»: the same lines for the same customer (seen-open-verticals-task.md, wave 3). */}
             {!isLegacyVertical && canCreate && repeatOrderLines((order as any).items || []).length > 0 && (
@@ -1244,7 +1244,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             )}
             {/* Specialty: what the order needs before cutting (seen-open-verticals-task.md, wave 3). */}
             {vertical === 'specialty_clothing' && !['delivered', 'cancelled', 'ready'].includes(String((order as any).status)) && (
-              <MaterialsNeed order={order as any} tenantId={tenantId} canBuy={hasPermission('suppliers.manage') || hasPermission('inventory.edit')} />
+              <MaterialsNeed order={order as any} tenantId={tenantId} canBuy={orderActionPermissions(hasPermission).buyMaterials} />
             )}
             {/* Specialty: the order's people (seen-open-verticals-task.md, wave 3). */}
             {vertical === 'specialty_clothing' && (

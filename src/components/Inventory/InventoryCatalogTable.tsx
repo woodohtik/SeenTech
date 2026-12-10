@@ -213,7 +213,7 @@ export default function InventoryCatalogTable({ t, filteredItems, selectedItemId
                     )}
                   </td>
                   <td className="px-8 py-6 text-right flex items-center justify-end gap-2">
-                    <button
+                    {hasPermission("inventory.edit") && <button
                       onClick={(e) => {
                         e.stopPropagation();
                         setEditingItem(item);
@@ -223,7 +223,7 @@ export default function InventoryCatalogTable({ t, filteredItems, selectedItemId
                       title={t("common.edit")}
                     >
                       <Edit2 size={20} />
-                    </button>
+                    </button>}
                     <Menu
                       as="div"
                       className="relative inline-block text-left"
@@ -310,7 +310,7 @@ export default function InventoryCatalogTable({ t, filteredItems, selectedItemId
                                 )}
                               </Menu.Item>
                             )}
-                            {isLengthItem(item) && hasPermission("inventory.create") && (
+                            {isLengthItem(item) && hasPermission("inventory.edit") && (
                               <Menu.Item>
                                 {({ active }) => (
                                   <button

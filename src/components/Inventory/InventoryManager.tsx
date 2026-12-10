@@ -185,15 +185,15 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
     try {
       if (isBulkDeleteConfirm) {
         // Phase 5 of seen-offline-coverage-and-performance-task.md: these
-        // three child-table cleanups are independent of each other (none
+        // two child-table cleanups are independent of each other (none
         // reads another's result) -- only the final inventory_items delete
         // below genuinely has to wait, since it removes the parent row
         // these reference. Each result's error is checked (code review
         // finding): if any child cleanup fails, abort before deleting the
         // parent row instead of silently leaving an orphaned child row
-        // pointing at an item_id/id that no longer exists.
+        // pointing at an item_id/id that no longer exists. Not the stock ledger:
+        // it is append-only (seen-permissions-audit-2026-12-10-task.md).
         const childDeleteResults = await Promise.all([
-          supabase.from("stock_ledger").delete().in("item_id", selectedItemIds).eq("tenant_id", tenantId),
           supabase.from("stock_transfer_items").delete().in("item_id", selectedItemIds).eq("tenant_id", tenantId),
           supabase.from("inventory_reconciliations").delete().in("item_id", selectedItemIds).eq("tenant_id", tenantId),
         ]);
@@ -213,7 +213,6 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
         // Same independent-child-table cleanup as the bulk-delete branch
         // above, same error-checking before touching the parent row.
         const childDeleteResults = await Promise.all([
-          supabase.from("stock_ledger").delete().eq("item_id", deleteConfirmId).eq("tenant_id", tenantId),
           supabase.from("stock_transfer_items").delete().eq("item_id", deleteConfirmId).eq("tenant_id", tenantId),
           supabase.from("inventory_reconciliations").delete().eq("item_id", deleteConfirmId).eq("tenant_id", tenantId),
         ]);
@@ -649,6 +648,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
             tenantId={tenantId}
             item={editingItem}
             branches={branches}
+            variantCan={{ create: hasPermission("inventory.create"), edit: hasPermission("inventory.edit"), delete: hasPermission("inventory.delete") }}
           />
         )}
         {showProductImportModal && (
