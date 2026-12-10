@@ -67,6 +67,6 @@
   "src/components/Inventory/InventoryCatalogTable.tsx": 399,
   "src/components/Inventory/InventoryCatalogCards.tsx": 406,
   "src/components/customers/CustomersList.tsx": 629,
-  "src/components/orders/OrdersList.tsx": 518,
+  "src/components/orders/OrdersList.tsx": 517,
   "src/components/pos/PosPaymentSheet.tsx": 415
 }

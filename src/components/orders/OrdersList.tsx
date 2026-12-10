@@ -13,6 +13,9 @@ import type { TFunction, i18n } from 'i18next';
 import type { WorkflowStage } from '../../types/expansion';
 import type { JSX } from 'react';
 import { orderPaymentLabel } from '../../utils/paymentStatus';
+import OrderSheetButton from './OrderSheetButton';
+import { orderSheetPieces } from './orderMeasurementSheet';
+import type { MeasurementUnit } from '../../utils/measurementUnits';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Orders.tsx. */
 interface OrdersListProps {
@@ -38,9 +41,12 @@ interface OrdersListProps {
   canViewDetails: boolean;
   canDelete: boolean;
   handleDelete: (id: string, orderNumber: string) => Promise<void>;
+  /** The measurements an order shows; absent for whoever may not see them (no «ورقة المقاسات» ruler). */
+  orderMeasurements?: (order: Order) => object | null | undefined;
+  measurementUnit?: MeasurementUnit;
 }
 
-export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, unpaidOrdersByCustomer, workflowStages, selectedOrder, openDetails, customers, setDueDetailsCustomer, money, setOpenStatusDropdownId, openStatusDropdownId, canUpdateStatus, i18n, statusOptions, updateStatus, canViewInvoice, openInvoiceView, handlePrintOrder, canViewDetails, canDelete, handleDelete }: OrdersListProps) {
+export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, unpaidOrdersByCustomer, workflowStages, selectedOrder, openDetails, customers, setDueDetailsCustomer, money, setOpenStatusDropdownId, openStatusDropdownId, canUpdateStatus, i18n, statusOptions, updateStatus, canViewInvoice, openInvoiceView, handlePrintOrder, canViewDetails, canDelete, handleDelete, orderMeasurements, measurementUnit = 'cm' }: OrdersListProps) {
   return (
     <div className="grid grid-cols-1 gap-4">
       {filteredOrders.length === 0 ? (
@@ -62,7 +68,6 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
           const totalUnpaid = customerTotalDue(customerUnpaid);
           const orderDue = orderBadgeDue(order);
           const statusDisplay = getOrderStatusDisplay(order.status, workflowStages);
-    
           return (
             <motion.div
               layout
@@ -89,7 +94,6 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
                   className="absolute start-0 inset-y-4 w-1 rounded-e-full bg-brand"
                 />
               )}
-    
               {/* MOBILE & TABLET LAYOUT (< lg) */}
               <div className="flex main-900:hidden flex-col gap-3">
                 {/* Top Bar: Customer Name & Status / Main Actions */}
@@ -102,7 +106,6 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
                     )}>
                       {React.createElement(statusDisplay.icon, { size: 20 })}
                     </div>
-    
                     <div className="min-w-0 flex flex-col justify-center cursor-pointer" onClick={() => openDetails(order)}>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <h3 className="text-sm font-black text-content truncate hover:text-brand transition-colors">
@@ -113,7 +116,6 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
                           #{order.orderNumber || order.id.slice(-6).toUpperCase()}
                         </span>
                       </div>
-                      
                       <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                         {orderDue > 0 && (
                           <button
@@ -143,7 +145,6 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
                       </div>
                     </div>
                   </div>
-    
                   {/* Status badge trigger on mobile header */}
                   <div className="relative shrink-0">
                     <button 
@@ -163,7 +164,6 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
                       <span>{t(statusDisplay.labelKey)}</span>
                       {order.status !== 'delivered' && canUpdateStatus && <ChevronDown size={12} className="opacity-60" />}
                     </button>
-    
                     {order.status !== 'delivered' && canUpdateStatus && openStatusDropdownId === order.id && (
                       <div role="menu" aria-label={t('orders.update_status')} className={cn(
                         "absolute top-full mt-2 w-48 bg-surface rounded-2xl shadow-2xl border border-border py-2 z-50 backdrop-blur-xl",
@@ -197,7 +197,6 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
                     )}
                   </div>
                 </div>
-    
                 {/* On a phone one line -- the total, what is left, the date -- instead of four
                     boxes on two rows: three orders on the screen, not one and a half
                     (seen-ui-responsive-alignment-audit-task.md, question 4). */}
@@ -208,7 +207,6 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
                   )}
                   <DateTimeDisplay date={order.orderDate} showTime={true} inline size="xs" />
                 </div>
-    
                 {/* Info Grid for Tablet and wider */}
                 <div className="hidden main-640:grid grid-cols-2 main-640:grid-cols-4 gap-2 text-sm">
                   {/* Box 1: Order Date */}
@@ -291,7 +289,8 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
                       <Printer size={16} />
                     </button>
                     </>)}
-    
+                    {/* seen-order-sheet-untaxed-invoice-task.md, question 6. */}
+                    {orderMeasurements && <OrderSheetButton order={order} pieces={orderSheetPieces(order, orderMeasurements(order))} unit={measurementUnit} variant="mobile" />}
                     {canViewDetails && (
                     <button
                       type="button"
@@ -413,7 +412,7 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
                       <Printer size={18} />
                     </button>
                     </>)}
-    
+                    {orderMeasurements && <OrderSheetButton order={order} pieces={orderSheetPieces(order, orderMeasurements(order))} unit={measurementUnit} />}
                     {canViewDetails && (
                     <button 
                       onClick={() => openDetails(order)}

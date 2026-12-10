@@ -1870,8 +1870,8 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         updateStatus={updateStatus}
         canViewInvoice={canViewInvoice}
         openInvoiceView={openInvoiceView} onCreate={canCreate ? () => openNewOrder() : undefined}
-        handlePrintOrder={handlePrintOrder}
-        canViewDetails={canViewDetails}
+        handlePrintOrder={handlePrintOrder} measurementUnit={measurementUnit}
+        canViewDetails={canViewDetails} orderMeasurements={canViewDetails && measurementSetFor(capabilities.body_measurements).length > 0 && canSeeMeasurements(capabilities.body_measurements, hasPermission) ? orderMeasurements : undefined}
         canDelete={canDelete}
         handleDelete={handleDelete}
       />
