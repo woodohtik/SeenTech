@@ -7287,6 +7287,29 @@
       "receive_goods": "مال کی وصولی",
       "order_for_customer": "{{name}} شامل ہو گیا۔ اس کے لیے آرڈر بنائیں؟",
       "not_now": "ابھی نہیں"
+    },
+    "owner": {
+      "net_today": "آج کی خالص فروخت",
+      "vs_last_week": "پچھلے ہفتے کا یہی دن، اسی گھنٹے تک",
+      "no_comparison": "پچھلے ہفتے کے اسی دن موازنے کے لیے کوئی فروخت نہیں",
+      "up": "زیادہ",
+      "down": "کم",
+      "collected_today": "آج کی وصولی، طریقے کے لحاظ سے",
+      "late_title": "تاخیر",
+      "late_count": "{{count}} آرڈر",
+      "late_remaining": "ان پر باقی",
+      "ready_count": "{{count}} آرڈر",
+      "profit_title": "اس مہینے کا تخمینی منافع مارجن",
+      "profit_note": "تخمینی: ٹیکس کے بغیر خالص فروخت پر خالص منافع، لاگت خریداری کی اوسط قیمت سے، جیسے «نفع و نقصان» میں۔",
+      "net_profit": "خالص منافع",
+      "net_sales_ex_vat": "ٹیکس کے بغیر خالص فروخت",
+      "no_sales_month": "اس مہینے ابھی کوئی فروخت نہیں",
+      "branches_title": "اس مہینے کی برانچیں",
+      "branch": "برانچ",
+      "branch_sales": "خالص فروخت",
+      "branch_late": "تاخیر",
+      "branch_on_time": "وقت پر",
+      "revenue_title": "فروخت اور آرڈر"
     }
   },
   "my_shift": {

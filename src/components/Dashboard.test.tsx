@@ -6,7 +6,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 // seen-reports-by-role-study.md, phase 3 (ف12): «الرئيسية» by job.
 let role: string | undefined = 'owner';
 vi.mock('../contexts/StaffContext', () => ({ useStaff: () => ({ currentStaff: role ? { id: 's', role } : null }) }));
-vi.mock('./DashboardOwner', () => ({ default: () => <div>owner-page</div> }));
+vi.mock('./home/OwnerHome', () => ({ OwnerHome: () => <div>owner-page</div> }));
 vi.mock('./home/ManagerHome', () => ({ ManagerHome: () => <div>manager-page</div> }));
 vi.mock('./home/AccountantHome', () => ({ AccountantHome: () => <div>accountant-page</div> }));
 vi.mock('./home/WarehouseHome', () => ({ WarehouseHome: () => <div>warehouse-page</div> }));
@@ -27,6 +27,12 @@ test('the manager and the branch manager open today\'s operations', async () => 
     expect(await screen.findByText('manager-page')).toBeTruthy();
     cleanup();
   }
+});
+
+test("the admin opens the owner's page too (seen-role-readings-gaps-task.md, Q1)", async () => {
+  role = 'admin';
+  render(<Dashboard tenantId="T" />);
+  expect(await screen.findByText('owner-page')).toBeTruthy();
 });
 
 test('with no staff row (the shop\'s owner account) the shop\'s page', async () => {

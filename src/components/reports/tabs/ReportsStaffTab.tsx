@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 import type { TFunction } from 'i18next';
 import type { Order, UserRole } from '../../../types';
 import type { DrillDownData } from '../drillDown';
+import { CustomerTotals } from '../CustomerTotals';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Reports.tsx. */
 interface ReportsStaffTabProps {
@@ -13,7 +14,7 @@ interface ReportsStaffTabProps {
   staffWithPerformance: { roleName: string; totalHandled: number; completed: number; active: number; rate: number; ordersToCount: Order[]; id: string; name: string; email: string; phone: string; role: UserRole; roleId?: string | null | undefined; status: "active" | "inactive"; pin?: string | undefined; mustChangePin?: boolean | undefined; tenantId: string; branchId?: string | undefined; isTest?: boolean | undefined; commission_type?: "percentage" | "fixed_amount" | undefined; commission_value?: number | undefined; has_seen_onboarding?: boolean | undefined; createdAt: string; }[];
   setDrillDown: React.Dispatch<React.SetStateAction<DrillDownData | null>>;
   staffStats: { performance: { name: string; sales: number; completed: number; role: UserRole; }[]; };
-  customerStats: { topCustomers: { id: string; name: string; phone: string; totalSpent: number; orderCount: number; }[]; retentionChartData: { name: string; value: number; }[]; totalActiveCustomers: number; };
+  customerStats: { topCustomers: { id: string; name: string; phone: string; totalSpent: number; orderCount: number; }[]; retentionChartData: { name: string; value: number; }[]; totalActiveCustomers: number; totalCustomers: number; retentionRate: number; };
 }
 
 export default function ReportsStaffTab({ t, staffWithPerformance, setDrillDown, staffStats, customerStats }: ReportsStaffTabProps) {
@@ -223,6 +224,7 @@ export default function ReportsStaffTab({ t, staffWithPerformance, setDrillDown,
       </div>
     
       {/* Customer Insights Section */}
+      <CustomerTotals t={t} total={customerStats.totalCustomers} active={customerStats.totalActiveCustomers} retentionRate={customerStats.retentionRate} />
       <div className="grid grid-cols-1 main-900:grid-cols-2 gap-4 main-640:gap-8">
         {/* Top Customers */}
         <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">

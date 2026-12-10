@@ -49,9 +49,14 @@ export function toMoney(raw: RawMoneyReadings): PeriodMoney {
   };
 }
 
-/** The money readings over Riyadh days [from, to]. */
-export async function loadMoneyReadings(from: string, to: string, branchId?: string | null): Promise<RawMoneyReadings> {
-  const args = branchId ? { p_from: from, p_to: to, p_branch_id: branchId } : { p_from: from, p_to: to };
+/**
+ * The money readings over Riyadh days [from, to] -- up to `until` when given
+ * (the owner's today against the same day last week, to the same hour).
+ */
+export async function loadMoneyReadings(from: string, to: string, branchId?: string | null, until?: Date): Promise<RawMoneyReadings> {
+  const args: Record<string, string> = { p_from: from, p_to: to };
+  if (branchId) args.p_branch_id = branchId;
+  if (until) args.p_until = until.toISOString();
   const { data, error } = await supabase.rpc('report_money_readings' as never, args as never);
   if (error) throw error;
   return data as unknown as RawMoneyReadings;

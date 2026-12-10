@@ -5,6 +5,8 @@ import type { TFunction } from 'i18next';
 import type { Order } from '../../../types';
 import type { WorkflowStage } from '../../../types/expansion';
 import type { DrillDownData } from '../drillDown';
+import { RecentOrders } from '../RecentOrders';
+import i18n from '../../../i18n/config';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Reports.tsx. */
 interface ReportsOrdersTabProps {
@@ -88,6 +90,9 @@ export default function ReportsOrdersTab({ t, orderStats, setDrillDown, filtered
           </div>
           <p className="text-sm text-content-muted font-bold mt-2">{t('reports.over_seven_working_days')}</p>
         </div>
+      </div>
+      <div className="main-900:col-span-3">
+        <RecentOrders t={t} orders={filteredOrders} stages={workflowStages} lang={i18n.language} />
       </div>
     </div>
   );

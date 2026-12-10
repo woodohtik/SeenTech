@@ -2,6 +2,7 @@ import { XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieC
 import type { TooltipValueType } from 'recharts';
 import { PriceDisplay } from '../../PriceDisplay';
 import { COLORS } from '../reportColors';
+import { OverdueOrdersCard } from '../../dashboard/OverdueOrdersCard';
 import type { TFunction } from 'i18next';
 import type { Order } from '../../../types';
 
@@ -14,6 +15,9 @@ interface ReportsFinancialTabProps {
 
 export default function ReportsFinancialTab({ t, financialStats, nonCancelledOrders }: ReportsFinancialTabProps) {
   return (
+    <div className="space-y-4 main-640:space-y-8">
+    {/* The orders past their payment date, moved here from the owner's «الرئيسية» (seen-role-readings-gaps-task.md, Q2). */}
+    <OverdueOrdersCard />
     <div className="grid grid-cols-1 main-900:grid-cols-2 gap-4 main-640:gap-8">
       {/* Revenue vs Sales Trend */}
       <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
@@ -128,6 +132,7 @@ export default function ReportsFinancialTab({ t, financialStats, nonCancelledOrd
           <p className="text-sm text-content-muted mt-0.5 main-640:mt-1 font-bold">{t('common.status_cancelled')}</p>
         </div>
       </div>
+    </div>
     </div>
   );
 }

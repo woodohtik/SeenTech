@@ -12,9 +12,11 @@ import type { HomeOrder } from '../../../utils/homeReadings';
  * button to remind the customer -- WhatsApp opens with the shop's «ready»
  * message, the employee sends it (nothing is sent on its own).
  */
-export function ReadyNotCollectedCard({ list }: { list: { orders: HomeOrder[]; remaining: number; days: number } }) {
+export function ReadyNotCollectedCard({ list, withCount }: { list: { orders: HomeOrder[]; remaining: number; days: number }; withCount?: boolean }) {
   const { t } = useTranslation();
-  return <ReadyOrdersList list={list} testId="home-ready-not-collected" title={t('home.ready_not_collected', { days: list.days })} empty={t('home.nothing_waiting')} />;
+  // The owner reads how many too (seen-role-readings-gaps-task.md, Q1 card 5).
+  const title = t('home.ready_not_collected', { days: list.days }) + (withCount && list.orders.length ? ` · ${t('home.owner.ready_count', { count: list.orders.length })}` : '');
+  return <ReadyOrdersList list={list} testId="home-ready-not-collected" title={title} empty={t('home.nothing_waiting')} />;
 }
 
 /** A list of ready orders with what each still owes and «ذكّر العميل» -- the home page's and the orders desk's. */

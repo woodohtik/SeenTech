@@ -55,7 +55,7 @@ SET LOCAL request.jwt.claims = '{"sub":"d8000000-0000-4000-8000-0000000000a4"}';
 SELECT throws_ok($$SELECT public.report_money_readings('2026-12-01', '2026-12-06')$$, '42501', NULL, 'not the tailor');
 
 RESET ROLE;
-SELECT ok(NOT has_function_privilege('anon', 'public.report_money_readings(date, date, uuid, timestamptz)', 'EXECUTE'), 'not anonymous');
+SELECT ok(NOT has_function_privilege('anon', 'public.report_money_readings(date, date, uuid, timestamptz, timestamptz)', 'EXECUTE'), 'not anonymous');
 
 SELECT * FROM finish();
 ROLLBACK;

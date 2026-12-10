@@ -8,7 +8,7 @@ import { useWeekly } from './weeklySummary';
 /**
  * The owner's readings on the shop's «الرئيسية» (seen-reports-by-role-study.md,
  * phase 6): «يحتاج انتباهك اليوم» (6a, 6c) and «ملخص الأسبوع» (6b), for the
- * branch picked. Shown to whoever may see the money (DashboardOwner).
+ * branch picked. Off «الرئيسية» (seen-role-readings-gaps-task.md, Q3).
  */
 export function OwnerAttention({ tenantId, branchId }: { tenantId: string | undefined; branchId: string }) {
   const { t } = useTranslation();

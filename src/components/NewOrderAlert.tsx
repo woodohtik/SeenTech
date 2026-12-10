@@ -49,7 +49,7 @@ export default function NewOrderAlert({
   }, []);
 
   // Same title/message copy as the existing notifications-bell system
-  // (DashboardOwner.tsx, fed by inserts in Orders.tsx/CartSidebar.tsx) for
+  // (home/owner/NotificationsBell.tsx, fed by inserts in Orders.tsx/CartSidebar.tsx) for
   // consistency -- this component listens to the orders table directly
   // rather than the notifications table so it also covers order creation
   // paths that don't (yet) write a notifications row.

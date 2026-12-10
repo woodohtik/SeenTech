@@ -49,6 +49,6 @@ describe('the test-data tools', () => {
     expect(marked('src/components/orders/form/OrderExtras.tsx', 'id="order-is-test"')).toBe(true);
     expect(marked('src/components/customers/CustomerForm.tsx', 'id="isTest"')).toBe(true);
     expect(marked('src/components/orders/form/QuickAddCustomerModal.tsx', 'id="quick-customer-test"')).toBe(true);
-    expect(marked('src/components/DashboardOwner.tsx', "t('dashboard.delete_test_data')}\n            </button>")).toBe(true);
+    expect(marked('src/components/home/owner/DeleteTestDataButton.tsx', "{t('dashboard.delete_test_data')}\n      </button>")).toBe(true);
   });
 });

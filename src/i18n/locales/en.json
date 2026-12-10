@@ -7287,6 +7287,29 @@
       "receive_goods": "Receive goods",
       "order_for_customer": "{{name}} was added. Create an order for them?",
       "not_now": "Not now"
+    },
+    "owner": {
+      "net_today": "Net sales today",
+      "vs_last_week": "Same day last week, up to this hour",
+      "no_comparison": "No sales on the same day last week to compare with",
+      "up": "Up",
+      "down": "Down",
+      "collected_today": "Money in today, by method",
+      "late_title": "Late",
+      "late_count": "{{count}} orders",
+      "late_remaining": "Still owed on them",
+      "ready_count": "{{count}} orders",
+      "profit_title": "Estimated profit margin this month",
+      "profit_note": "Estimated: net profit over net sales before VAT, cost from the average purchase price, as in «Profit and loss».",
+      "net_profit": "Net profit",
+      "net_sales_ex_vat": "Net sales before VAT",
+      "no_sales_month": "No sales this month yet",
+      "branches_title": "Branches this month",
+      "branch": "Branch",
+      "branch_sales": "Net sales",
+      "branch_late": "Late",
+      "branch_on_time": "On time",
+      "revenue_title": "Sales and orders"
     }
   },
   "my_shift": {
