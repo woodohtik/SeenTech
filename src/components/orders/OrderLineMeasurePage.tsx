@@ -6,18 +6,16 @@ import { Check, History, Mic } from 'lucide-react';
 import { supabase } from '../../lib/supabase/client';
 import { isRtlLang } from '../../lib/direction';
 import { cn } from '../../lib/utils';
-import { useMediaQuery } from '../../lib/useMediaQuery';
 import { useToast } from '../../contexts/ToastContext';
 import { useConfirm } from '../../contexts/ConfirmContext';
-import { useMeasurementTemplate } from '../../hooks/useMeasurementTemplate';
 import { useVerticalConfig } from '../../hooks/useVerticalConfig';
 import { isSpeechRecognitionSupported } from '../../hooks/useSpeechRecognition';
-import { missingRequired, TEMPLATE_VIEWS, type TemplateView } from '../../constants/measurementTemplate';
+import { missingRequired } from '../../constants/measurementTemplate';
 import type { Measurements } from '../../types';
 import type { MeasurementUnit } from '../../utils/measurementUnits';
 import { estimateFabricMeters, fabricInputFromMeasurements, metersToYards, type FabricEstimateSettings } from '../../utils/fabricEstimate';
-import { CompactMeasurements } from '../measurements/compact/CompactMeasurements';
-import { MeasureViewTabs, VIEW_LABEL_KEY } from '../measurements/compact/MeasureViewTabs';
+import { MeasureTabs, MeasureWorkspace, useMeasureViews, type MeasureTab } from '../measurements/compact/MeasureWorkspace';
+import { VIEW_LABEL_KEY } from '../measurements/compact/MeasureViewTabs';
 import { MakeDefaultView } from '../measurements/MakeDefaultView';
 import { useRequiredMeasurements } from '../measurements/useRequiredMeasurements';
 import { RetiredMeasurements, retiredWithValue } from '../measurements/RetiredMeasurements';
@@ -26,13 +24,10 @@ import { useStylePart } from '../measurements/useStylePart';
 import StylePartDialog from '../measurements/StylePartDialog';
 import VisualMeasurements from '../VisualMeasurements';
 import VoiceMeasurementWizard from '../VoiceMeasurementWizard';
-import { FIT_GAP, ORDER_FIT_BAR, ORDER_FIT_CARD, OrderFitHeader } from './OrderPageHeader';
+import { FIT_GAP, ORDER_FIT_BAR, OrderFitHeader } from './OrderPageHeader';
 import { OrderWindow } from './form/OrderWindow';
 import { inputClass, stripLabelClass } from './form/formClasses';
-import { PrefsStage } from './measure/PrefsStage';
 
-/** The piece page's parts under 900px: one tab each. */
-type MeasureTab = 'measures' | 'figure' | 'extras';
 
 export interface LineMeasureResult {
   /** What changed on the piece: its tailoring preferences, additions and embroidery. */
@@ -71,7 +66,8 @@ export interface LineMeasureResult {
  *    measurement left empty stops «موافق» and is marked.
  *  - Women's tailoring: the same page, its views with the dress, and no parts.
  *
- * The customer's page keeps its own views untouched (MeasurementSelector).
+ * seen-customer-page-no-scroll-task.md, phase 1: the boxes, the tabs and the views' switch are
+ * MeasureWorkspace's, which the customer's page has too.
  */
 export function OrderLineMeasurePage({
   title, piece, customer, line, set, showMeasurements, showStyles, measurementUnit, fabricEstimateSettings, fabricWidthCm, onDone, onCancel,
@@ -113,40 +109,27 @@ export function OrderLineMeasurePage({
   const setStyle = (key: string, value: string) => setDraft((d) => ({ ...d, [key]: value }));
 
   const dress = set === 'womens';
-  const { template, settings } = useMeasurementTemplate(dress ? 'womens' : 'thobe');
+  const { template, settings, wide, low, view, switchOnTop, viewSwitch } = useMeasureViews({ dress, showMeasurements });
   const styleState = useStyleParts(draft);
   const stylePart = useStylePart();
   const zones: FigureStyleZones | undefined = showStyles && styleState.parts.length > 0
     ? { ...styleState, values: draft, active: stylePart.active, panelId, onPick: stylePart.open, markRef: stylePart.markRef }
     : undefined;
 
-  // The window: two columns from 900px, a tab each under it.
-  const wide = useMediaQuery('(min-width: 900px)');
-  const low = useMediaQuery('(max-height: 700px)', false);
+  // Two columns from 900px, a tab each under it.
   const tabs: MeasureTab[] = [
     ...(showMeasurements ? ['measures' as const] : []),
     ...(zones ? ['figure' as const] : []),
     ...(showStyles ? ['extras' as const] : []),
   ];
   const [tab, setTab] = useState<MeasureTab>(tabs[0] ?? 'figure');
-  const open = (name: MeasureTab) => wide || tab === name;
 
-  // The view the measurements are shown in: the shop's default until another is picked here (it lasts until the page closes).
   const { tenantId } = useVerticalConfig();
-  const offered = settings.enabledViews.filter((v) => TEMPLATE_VIEWS.includes(v));
-  const [chosen, setChosen] = useState<TemplateView | null>(null);
-  const view: TemplateView = chosen && offered.includes(chosen) ? chosen : offered.includes(settings.defaultView) ? settings.defaultView : offered[0] ?? 'data_drawing';
   // «رسومي» on a computer: the preferences are around the measurements' own thobe, and the side column is not there.
   const around = wide && view === 'figure' && showMeasurements && showStyles;
   const voice = showMeasurements && !dress && isSpeechRecognitionSupported();
   // Under 900px the voice icon sits at the end of the tabs' line; with no such line, on the switch's.
   const tabsLine = !wide && tabs.length > 1;
-  // A short phone has no line to spare for the views (a line less is a measurement's row less, and
-  // ten measurements would then be shown in two goes): the switch shares the top line with the piece's name.
-  const switchOnTop = wide || low;
-  const viewSwitch = showMeasurements && offered.length > 1 && (
-    <MeasureViewTabs views={offered} view={view} defaultView={settings.defaultView} onView={setChosen} narrow={!wide} tight={!wide && switchOnTop} className={switchOnTop ? 'shrink-0' : 'flex-1'} />
-  );
   const voiceButton = voice && (
     <button type="button" onClick={() => setWindow('voice')} aria-label={t('measurements.voice_fill_button')} title={t('measurements.voice_fill_button')} data-measure-voice=""
       className="grid size-12 shrink-0 place-items-center rounded-xl border border-brand/30 bg-brand/5 text-brand hover:bg-brand/10">
@@ -225,6 +208,7 @@ export function OrderLineMeasurePage({
   }, []);
 
   const tabName: Record<MeasureTab, string> = {
+    data: '',
     measures: t('orders.fit.tab_measures'),
     figure: t(zones ? 'orders.fit.tab_prefs' : 'orders.fit.tab_drawing'),
     extras: t('orders.fit.tab_extras'),
@@ -271,44 +255,12 @@ export function OrderLineMeasurePage({
       )}
 
       {tabsLine && (
-        <div className="flex shrink-0 items-center gap-2">
-          <div role="group" aria-label={t('orders.fit.measure_tabs_label')} data-measure-tabs=""
-            className={cn(ORDER_FIT_CARD, 'grid min-w-0 flex-1 overflow-hidden')} style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
-            {tabs.map((name) => (
-              <button key={name} type="button" data-tab={name} aria-pressed={tab === name} onClick={() => setTab(name)}
-                className={cn('h-12 truncate rounded-none! px-2 text-sm font-extrabold', tab === name ? 'bg-brand/10 text-brand' : 'text-content-muted hover:text-content')}>
-                {tabName[name]}
-              </button>
-            ))}
-          </div>
-          {voiceButton}
-        </div>
+        <MeasureTabs tabs={tabs.map((key) => ({ key, name: tabName[key] }))} tab={tab} onTab={setTab} label={t('orders.fit.measure_tabs_label')} end={voiceButton} />
       )}
 
-      <div className={cn('grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]', FIT_GAP, wide && showStyles && showMeasurements && !around && 'grid-cols-[minmax(0,1fr)_clamp(380px,32vw,480px)]')}>
-        {showMeasurements && (
-          <section aria-label={t('measurements.title')} data-measure-fields="" data-layout-column="" hidden={!open('measures')}
-            className={cn(ORDER_FIT_CARD, 'min-h-0 min-w-0 overflow-hidden p-2 min-[900px]:p-3')}>
-            <CompactMeasurements dress={dress} template={template} view={view} values={measurements} onChange={setMeasurements}
-              measurementUnit={measurementUnit} invalid={missing}
-              // The parts' own buttons are the side column's; with no side column they are the thobe's here.
-              styleZones={zones ? (around ? zones : { ...zones, markRef: undefined }) : undefined}
-              around={around ? { onAll: () => setWindow('all'), extras, extrasFilled: !!(String(draft.additions ?? '').trim() || String(draft.embroidery ?? '').trim()) } : undefined} />
-          </section>
-        )}
-
-        {showStyles && !around && (
-          <div data-measure-panel="" data-layout-column="" hidden={!wide && tab === 'measures'}
-            className={cn(ORDER_FIT_CARD, 'flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden p-2.5 min-[900px]:p-3')}>
-            {zones && (
-              <div data-measure-prefs="" hidden={!open('figure')} className="flex min-h-0 flex-1 flex-col gap-1.5">
-                <PrefsStage zones={zones} onAll={() => setWindow('all')} />
-              </div>
-            )}
-            <div data-order-line-styles="" hidden={!open('extras')} className="grid shrink-0 gap-2 min-[900px]:grid-cols-2">{extras}</div>
-          </div>
-        )}
-      </div>
+      <MeasureWorkspace wide={wide} tab={tab} zones={zones} onAll={() => setWindow('all')} panel={showStyles} extras={extras}
+        measures={showMeasurements ? { dress, template, view, values: measurements, onChange: setMeasurements, measurementUnit, invalid: missing } : undefined}
+        around={around ? { extras, extrasFilled: !!(String(draft.additions ?? '').trim() || String(draft.embroidery ?? '').trim()) } : undefined} />
 
       <div data-order-actions className={ORDER_FIT_BAR}>
         <p role="status" data-measure-fabric="" className="m-0 min-w-0 flex-1 truncate text-sm font-bold text-content-muted"
