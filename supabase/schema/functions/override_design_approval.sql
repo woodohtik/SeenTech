@@ -14,9 +14,9 @@ DECLARE
   v_reason text := btrim(COALESCE(p_reason, ''));
   v_status order_status;
 BEGIN
-  IF v_tenant IS NULL OR NOT public.app_has_permission('orders.edit')
-     OR COALESCE(public.app_current_role(), '') NOT IN ('owner', 'admin', 'manager') THEN
-    RAISE EXCEPTION 'تجاوز اعتماد التصميم للمدير فقط' USING ERRCODE = '42501';
+  -- orders.edit alone (Q4): the branch manager and a custom role holding it too.
+  IF v_tenant IS NULL OR NOT coalesce(public.app_has_permission('orders.edit'), false) THEN
+    RAISE EXCEPTION 'لا تملك صلاحية تجاوز اعتماد التصميم' USING ERRCODE = '42501';
   END IF;
   IF length(v_reason) < 3 OR length(v_reason) > 300 THEN
     RAISE EXCEPTION 'اكتب سبب التجاوز' USING ERRCODE = '22023';

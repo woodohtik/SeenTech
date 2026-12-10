@@ -33,7 +33,8 @@ BEGIN
   v_tenant := public.app_current_tenant_id();
   IF v_tenant IS NULL THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501'; END IF;
 
-  IF COALESCE(public.app_current_role(), '') NOT IN ('owner','admin','manager','branch_manager','warehouse_manager','super_admin') THEN
+  -- The key, not a list of roles: a custom role with inventory.edit converts too.
+  IF NOT coalesce(public.app_has_permission('inventory.edit'), false) THEN
     RAISE EXCEPTION 'ليس لديك صلاحية تنفيذ عمليات تحويل الوحدات' USING ERRCODE = '42501';
   END IF;
 
