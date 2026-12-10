@@ -129,7 +129,7 @@ export function captureServerException(error: unknown, context?: Record<string, 
 }
 
 /** Vercel's waitUntil when running there; elsewhere the promise simply runs on. */
-function keepAliveUntil(promise: Promise<unknown>): void {
+export function keepAliveUntil(promise: Promise<unknown>): void {
   void import('@vercel/functions')
     .then(({ waitUntil }) => waitUntil(promise))
     .catch(() => { /* not on Vercel (local / tests) */ });

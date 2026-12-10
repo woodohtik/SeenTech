@@ -7,6 +7,7 @@ import { fetchAllArticles } from "../blogAdmin.ts";
 import { asyncHandler, internalError } from '../http';
 import { ZatcaSendResult, zatcaSendInvoice, zatcaSendCreditNote } from '../zatcaSend';
 import { blogWritesAllowed } from '../blogWrites.ts';
+import { registerLeadsSyncRoute } from './leadsSync';
 
 // =============================================================================
 // seen-ai-assistant-zatca-cr-task.md, ZATCA #2: مراقبة انتهاء صلاحية شهادات
@@ -62,6 +63,7 @@ async function sweepBlog(force: boolean) {
 }
 
 export function registerCronRoutes(app: express.Express) {
+  registerLeadsSyncRoute(app); // GET /api/cron/leads-sync (seen-leads-sheet-crm-task.md)
   app.get("/api/cron/zatca-cert-expiry-check", asyncHandler(async (req: any, res) => {
     // seen-status-fix-regressions-task.md item 8: constant-time secret
     // comparison, same pattern as /api/cron/blog-rebuild-sweep (SRV-10) --
