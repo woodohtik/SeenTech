@@ -96,6 +96,8 @@ describe('«طباعة إيصال»', () => {
     expect(text).not.toContain('الرقم الضريبي');
     expect(text).not.toContain('300000000000003');
     expect(text).not.toContain('VAT');
+    // Each line too: no «الضريبة» / «قبل الضريبة» under it (seen on the 80mm preview).
+    expect(text).not.toContain('الضريبة');
     expect(container.querySelector('[data-qr]')).toBeNull();
     expect(text).toContain('115.00');
   });

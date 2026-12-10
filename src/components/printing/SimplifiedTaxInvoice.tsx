@@ -315,7 +315,7 @@ export default function SimplifiedTaxInvoice({
             const itemExc = line.taxable;
             const itemVat = line.vat;
             const itemTotalInc = line.total;
-            const showBreakdown = line.vatRate > 0;
+            const showBreakdown = line.vatRate > 0 && isTaxKind(kind); // a receipt: the total only (Q6)
             return (
               <div key={idx} className="py-0.5 border-b border-solid border-slate-100 last:border-0">
                 <div className="flex justify-between items-start text-[9px] text-slate-900 gap-1">
