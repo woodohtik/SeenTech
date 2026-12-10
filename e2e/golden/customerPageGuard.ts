@@ -1,126 +1,130 @@
 /**
- * seen-customer-page-style-prefs-home-tab-task.md, phase 4: the layout
+ * seen-customer-page-no-scroll-task.md, phase 3 (before it
+ * seen-customer-page-style-prefs-home-tab-task.md, phase 4): the layout
  * guard's checks of «إضافة عميل جديد» (/customers/new), run in the page
  * (page.evaluate: nothing from outside the function).
  *
  *  - a page: its h2, no window
- *  - from a content width of 1024 the preferences and notes beside the data
- *    (at its left in Arabic), under it below
- *  - the preferences by their box's width: groups 1/2/3 to a row (34rem,
- *    62rem), options 3/4 (a group of 20rem); no option wider than its card
- *  - the save bar on screen at the top and the middle, flush with the
- *    screen's bottom at the end; no field reached with Tab under it
- *  - from 1024 the panel folds to a 56px strip at the side, the data column
- *    widens, the strip opens it back; below 1024 there is nothing to fold
+ *  - the window's height: the page scrolls neither way, and no box in it
+ *    scrolls -- on every tab under 900px, and with the preferences folded
+ *  - from 900px: the strip (name, mobile, organisation) above, the
+ *    measurements and the preferences beside each other (the preferences at
+ *    the left in Arabic); under 900px: tabs, «البيانات» first
+ *  - the save bar flush with the screen's bottom, its save button on screen;
+ *    no field reached with Tab under it
+ *  - from 900px the preferences fold to a 56px strip, the measurements widen,
+ *    the strip opens them back; under 900px there is nothing to fold
  */
 export async function customerPage() {
   const out: Array<{ level: 'fail' | 'warn'; check: string; detail: string }> = [];
-  const steps = (document.documentElement.dataset.main || '').split(/\s+/);
-  const wide = steps.includes('1024');
+  const wide = window.innerWidth >= 900;
   const form = document.querySelector('[data-customer-form]') as HTMLElement | null;
   if (!form) return [{ level: 'fail' as const, check: 'customer-page', detail: 'no form' }];
-  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-  const firstRow = (els: Element[]) => { const t = els[0]?.getBoundingClientRect().top; return els.filter((e) => Math.abs(e.getBoundingClientRect().top - t) < 2).length; };
   const shown = (e: Element | null) => !!e && (e as HTMLElement).offsetParent !== null && e.getBoundingClientRect().width > 0;
+  const rtl = getComputedStyle(form).direction === 'rtl';
 
   const title = form.querySelector('h2')?.textContent?.trim();
   if (title !== 'إضافة عميل جديد') out.push({ level: 'fail', check: 'customer-page-frame', detail: `h2 «${title ?? ''}»` });
   if (document.querySelector('[role=dialog]')) out.push({ level: 'fail', check: 'customer-page-frame', detail: 'a window is shown' });
 
-  const cols = [...(form.querySelector('[data-cols]')?.children ?? [])].filter((e) => e.hasAttribute('data-layout-column')) as HTMLElement[];
-  const [data, side] = cols;
-  if (!data || !side) out.push({ level: 'fail', check: 'customer-columns', detail: `${cols.length} columns` });
-  else {
-    const d = data.getBoundingClientRect(), s = side.getBoundingClientRect();
-    const rtl = getComputedStyle(form).direction === 'rtl';
-    const beside = rtl ? s.right <= d.left + 1 : s.left >= d.right - 1;
-    if (wide && !beside) out.push({ level: 'fail', check: 'customer-columns', detail: `the side panel is not beside the data (main ${steps.join(' ')})` });
-    if (!wide && s.top < d.bottom - 1) out.push({ level: 'fail', check: 'customer-columns', detail: `two columns under 1024 (main ${steps.join(' ')})` });
-  }
-
-  // The preferences (the screen's open() unfolded them).
-  for (const part of [...form.querySelectorAll('section[aria-labelledby^="style-part-"]')]) {
-    const groups = [...part.querySelectorAll('[role=group]')];
-    const box = part.parentElement as HTMLElement;
-    const w = box.clientWidth;
-    const want = Math.min(groups.length, w >= 992 ? 3 : w >= 544 ? 2 : 1);
-    if (firstRow(groups) !== want) out.push({ level: 'fail', check: 'customer-style-groups', detail: `${part.getAttribute('aria-labelledby')}: ${firstRow(groups)} to a row, want ${want} (box ${w}px)` });
-    for (const g of groups as HTMLElement[]) {
-      const options = [...(g.lastElementChild?.children ?? [])] as HTMLElement[];
-      const wantOpt = Math.min(options.length, g.clientWidth >= 320 ? 4 : 3);
-      if (firstRow(options) !== wantOpt) out.push({ level: 'fail', check: 'customer-style-options', detail: `${g.getAttribute('aria-labelledby')}: ${firstRow(options)} to a row, want ${wantOpt} (group ${g.clientWidth}px)` });
-      for (const o of options) {
-        const pic = o.querySelector('svg, img');
-        if (o.scrollWidth > o.clientWidth + 1 || (pic && pic.getBoundingClientRect().width > o.getBoundingClientRect().width + 1)) {
-          out.push({ level: 'fail', check: 'customer-style-option-fit', detail: `${o.getAttribute('aria-label')} ${o.scrollWidth}/${o.clientWidth}` });
-        }
+  // Nothing scrolls: not the page, not a box in it (a textarea with its own text aside).
+  const fits = (at: string) => {
+    const de = document.documentElement;
+    if (de.scrollHeight > window.innerHeight + 1) out.push({ level: 'fail', check: 'customer-page-fit', detail: `${at}: the page is ${de.scrollHeight} of ${window.innerHeight}` });
+    if (de.scrollWidth > window.innerWidth + 1) out.push({ level: 'fail', check: 'customer-page-fit', detail: `${at}: the page is ${de.scrollWidth} wide of ${window.innerWidth}` });
+    for (const el of [...form.querySelectorAll('*')] as HTMLElement[]) {
+      if (el.tagName === 'TEXTAREA' || !shown(el)) continue;
+      const s = getComputedStyle(el);
+      if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) {
+        const tag = `${el.tagName.toLowerCase()}${[...el.attributes].filter((a) => a.name.startsWith('data-')).map((a) => `[${a.name}]`).join('')}`;
+        out.push({ level: 'fail', check: 'customer-box-scroll', detail: `${at}: ${tag} ${el.scrollHeight} of ${el.clientHeight}` });
       }
     }
-  }
+  };
 
-  // What scrolls: from lg up, Layout's content box, not the document.
-  let doc = document.scrollingElement as HTMLElement;
-  for (let p = form.parentElement; p; p = p.parentElement) {
-    if (/(auto|scroll)/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight) { doc = p; break; }
-  }
   const bar = form.querySelector('[data-customer-actions]') as HTMLElement | null;
   const save = bar?.querySelector('button[type=submit]') as HTMLElement | null;
   if (!bar || !save) return [...out, { level: 'fail' as const, check: 'customer-actions', detail: 'no save bar' }];
-  for (const at of ['top', 'middle'] as const) {
-    doc.scrollTop = at === 'top' ? 0 : Math.round((doc.scrollHeight - doc.clientHeight) / 2);
-    await frames();
+  const barOk = (at: string) => {
     const r = save.getBoundingClientRect();
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (r.top < 0 || r.bottom > window.innerHeight + 0.5 || !hit || !save.contains(hit)) {
       out.push({ level: 'fail', check: 'customer-actions', detail: `${at}: the save button at ${Math.round(r.top)}-${Math.round(r.bottom)} of ${window.innerHeight}` });
     }
-  }
-  doc.scrollTop = doc.scrollHeight;
-  await frames();
-  const gap = window.innerHeight - bar.getBoundingClientRect().bottom;
-  if (Math.abs(gap) > 1) out.push({ level: 'fail', check: 'customer-save-bar', detail: `${Math.round(gap)}px under the bar at the end` });
-
-  doc.scrollTop = 0;
-  await frames();
-  const fields = [...form.querySelectorAll('button, input, textarea, select')]
-    .filter((e) => !(e as HTMLButtonElement).disabled && (e as HTMLElement).offsetParent && !bar.contains(e) && (e as HTMLElement).tabIndex >= 0 && !e.closest('[aria-hidden="true"]')) as HTMLElement[];
-  const under: string[] = [];
-  for (const e of fields) {
-    e.focus();
-    const r = e.getBoundingClientRect(), b = bar.getBoundingClientRect();
-    if (r.bottom > b.top + 2) under.push(`${(e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 20)} ${Math.round(r.top)}-${Math.round(r.bottom)}/bar ${Math.round(b.top)}`);
-  }
-  (document.activeElement as HTMLElement | null)?.blur();
-  if (under.length) out.push({ level: 'fail', check: 'customer-focus-under-bar', detail: `${under.length} of ${fields.length}: ${under.slice(0, 4).join(' | ')}` });
-  doc.scrollTop = 0;
-  await frames();
-
-  // Folding the side panel.
-  const fold = form.querySelector('button[aria-label="طي لليسار"]') as HTMLElement | null;
-  const measurements = form.querySelector('section[aria-label="المقاسات"]') as HTMLElement | null;
-  if (!wide) {
-    if (shown(fold)) out.push({ level: 'fail', check: 'customer-fold', detail: 'a fold button under 1024' });
-  } else if (!fold || !shown(fold)) {
-    out.push({ level: 'fail', check: 'customer-fold', detail: 'no fold button from 1024' });
-  } else {
-    const before = measurements?.getBoundingClientRect().width ?? 0;
-    fold.click();
-    await wait(400);
-    const strip = form.querySelector('button[aria-label="فتح التفضيلات والملاحظات"]') as HTMLElement | null;
-    const after = measurements?.getBoundingClientRect().width ?? 0;
-    if (!strip || !shown(strip)) out.push({ level: 'fail', check: 'customer-fold', detail: 'no strip after folding' });
-    else {
-      const s = strip.getBoundingClientRect(), d = data!.getBoundingClientRect();
-      const rtl = getComputedStyle(form).direction === 'rtl';
-      if (Math.abs(s.width - 56) > 1) out.push({ level: 'fail', check: 'customer-fold', detail: `strip ${Math.round(s.width)}px wide` });
-      if (rtl ? s.right > d.left + 1 : s.left < d.right - 1) out.push({ level: 'fail', check: 'customer-fold', detail: 'the strip is not at the side' });
-      if (after <= before + 100) out.push({ level: 'fail', check: 'customer-fold', detail: `the measurements stay ${Math.round(before)}→${Math.round(after)}px` });
-      if (shown(side!)) out.push({ level: 'fail', check: 'customer-fold', detail: 'the panel still shows' });
-      strip.click();
-      await wait(400);
-      if (!shown(side!)) out.push({ level: 'fail', check: 'customer-fold', detail: 'the strip does not open the panel back' });
+    const gap = window.innerHeight - bar.getBoundingClientRect().bottom;
+    if (Math.abs(gap) > 1) out.push({ level: 'fail', check: 'customer-save-bar', detail: `${at}: ${Math.round(gap)}px under the bar` });
+  };
+  const underBar = (at: string) => {
+    const fields = [...form.querySelectorAll('button, input, textarea, select')]
+      .filter((e) => !(e as HTMLButtonElement).disabled && (e as HTMLElement).offsetParent && !bar.contains(e) && (e as HTMLElement).tabIndex >= 0 && !e.closest('[aria-hidden="true"]')) as HTMLElement[];
+    const under: string[] = [];
+    for (const e of fields) {
+      e.focus();
+      const r = e.getBoundingClientRect(), b = bar.getBoundingClientRect();
+      if (r.bottom > b.top + 2) under.push(`${(e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 20)} ${Math.round(r.top)}-${Math.round(r.bottom)}/bar ${Math.round(b.top)}`);
     }
+    (document.activeElement as HTMLElement | null)?.blur();
+    if (under.length) out.push({ level: 'fail', check: 'customer-focus-under-bar', detail: `${at}: ${under.length} of ${fields.length}: ${under.slice(0, 4).join(' | ')}` });
+  };
+
+  const strip = form.querySelector('[data-customer-strip]');
+  const fields = form.querySelector('[data-measure-fields]') as HTMLElement | null;
+  const panel = () => form.querySelector('[data-measure-panel]') as HTMLElement | null;
+  const tabs = [...form.querySelectorAll('[data-measure-tabs] [data-tab]')] as HTMLElement[];
+
+  if (wide) {
+    if (tabs.length) out.push({ level: 'fail', check: 'customer-tabs', detail: `${tabs.length} tabs from 900px` });
+    if (!shown(strip)) out.push({ level: 'fail', check: 'customer-strip', detail: 'no strip' });
+    const p = panel();
+    if (!shown(fields) || !shown(p)) out.push({ level: 'fail', check: 'customer-columns', detail: `measurements ${shown(fields)}, preferences ${shown(p)}` });
+    else {
+      const f = fields!.getBoundingClientRect(), s = p!.getBoundingClientRect(), t = strip!.getBoundingClientRect();
+      if (rtl ? s.right > f.left + 1 : s.left < f.right - 1) out.push({ level: 'fail', check: 'customer-columns', detail: 'the preferences are not beside the measurements' });
+      if (Math.min(f.top, s.top) < t.bottom - 1) out.push({ level: 'fail', check: 'customer-strip', detail: 'the strip is not above the measurements' });
+    }
+    fits('open');
+    barOk('open');
+    underBar('open');
+
+    // Folding the preferences.
+    const fold = form.querySelector('[data-side-fold]') as HTMLElement | null;
+    if (!fold || !shown(fold)) out.push({ level: 'fail', check: 'customer-fold', detail: 'no fold button from 900px' });
+    else {
+      const before = fields?.getBoundingClientRect().width ?? 0;
+      fold.click();
+      await wait(400);
+      const side = form.querySelector('[data-side-strip]') as HTMLElement | null;
+      const after = fields?.getBoundingClientRect().width ?? 0;
+      if (!side || !shown(side)) out.push({ level: 'fail', check: 'customer-fold', detail: 'no strip after folding' });
+      else {
+        const s = side.getBoundingClientRect(), f = fields!.getBoundingClientRect();
+        if (Math.abs(s.width - 56) > 1) out.push({ level: 'fail', check: 'customer-fold', detail: `strip ${Math.round(s.width)}px wide` });
+        if (rtl ? s.right > f.left + 1 : s.left < f.right - 1) out.push({ level: 'fail', check: 'customer-fold', detail: 'the strip is not at the side' });
+        if (after <= before + 100) out.push({ level: 'fail', check: 'customer-fold', detail: `the measurements stay ${Math.round(before)}→${Math.round(after)}px` });
+        if (shown(panel())) out.push({ level: 'fail', check: 'customer-fold', detail: 'the preferences still show' });
+        fits('folded');
+        barOk('folded');
+        side.click();
+        await wait(400);
+        if (!shown(panel())) out.push({ level: 'fail', check: 'customer-fold', detail: 'the strip does not open the preferences back' });
+      }
+    }
+  } else {
+    const keys = tabs.map((b) => b.getAttribute('data-tab'));
+    if (keys.join(' ') !== 'data measures figure') out.push({ level: 'fail', check: 'customer-tabs', detail: `tabs «${keys.join(' ')}» under 900px` });
+    if (shown(form.querySelector('[data-side-fold]'))) out.push({ level: 'fail', check: 'customer-fold', detail: 'a fold button under 900px' });
+    if (!shown(strip)) out.push({ level: 'fail', check: 'customer-strip', detail: '«البيانات» does not show the name and the mobile' });
+    for (const b of tabs) {
+      b.click();
+      await wait(300);
+      const at = `tab ${b.getAttribute('data-tab')}`;
+      fits(at);
+      barOk(at);
+      underBar(at);
+    }
+    tabs[0]?.click();
+    await wait(200);
   }
   return out;
 }

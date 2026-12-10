@@ -51,11 +51,13 @@ const ORDER_PIECE: Screen = {
   open: (p) => p.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click(),
 };
 
-// seen-customer-page-style-prefs-home-tab-task.md: «إضافة عميل» is a page; its preferences opened.
-const CUSTOMER_PAGE: Screen = {
-  name: 'customers-new', url: '/customers/new',
-  open: (p) => p.getByRole('button', { name: /^تفضيلات التفصيل/ }).first().click(),
-  checks: customerPage,
+// seen-customer-page-no-scroll-task.md: «إضافة عميل» is a page the window's height -- the
+// measurements and the preferences beside each other, tabs under 900px; nothing scrolls.
+const CUSTOMER_PAGE: Screen = { name: 'customers-new', url: '/customers/new', checks: customerPage };
+/** Under 900px the customer page's parts are tabs: open one (nothing to do from 900px). */
+const customerTab = async (p: Page, key: 'measures' | 'figure') => {
+  const tab = p.locator(`[data-customer-form] [data-measure-tabs] [data-tab="${key}"]`);
+  if (await tab.count()) await tab.click();
 };
 
 // seen-thobe-tap-style-prefs-task.md, phase 6 (7 December): the thobe's neck pressed -- its window open, on the order line and on
@@ -73,12 +75,17 @@ const ORDER_PART: Screen = {
 };
 const CUSTOMER_PART: Screen = {
   name: 'customers-new-neck', url: '/customers/new',
-  open: (p) => p.locator('[data-zone="neck"]').first().dispatchEvent('click'),
+  open: async (p) => {
+    await customerTab(p, 'figure');
+    await p.locator('[data-zone="neck"]').first().dispatchEvent('click');
+  },
 };
 const CUSTOMER_CHOSEN: Screen = {
   name: 'customers-new-chosen', url: '/customers/new',
   open: async (p) => {
+    await customerTab(p, 'measures');
     await p.getByRole('tab', { name: 'رسومي' }).first().click();
+    await customerTab(p, 'figure');
     await p.locator('[data-zone="neck"]').first().dispatchEvent('click');
     const win = p.getByRole('dialog', { name: 'تفضيلات الرقبة' });
     await win.getByRole('button', { name: 'قلاب', exact: true }).click();
@@ -119,7 +126,7 @@ const SCREENS: Screen[] = [
   // shop owner signed in still sees it) and the transfer request (it opens at
   // a balance of the minimum: set here, the guard runs last).
   // seen-figure-template-thobe-redesign-task.md, phase 6: the figure view (the boxes on the thobe).
-  { name: 'modal-customer-figure', url: '/customers/new', open: (p) => p.getByRole('tab', { name: 'رسومي' }).first().click() },
+  { name: 'modal-customer-figure', url: '/customers/new', open: async (p) => { await customerTab(p, 'measures'); await p.getByRole('tab', { name: 'رسومي' }).first().click(); } },
   { name: 'partner-login', url: '/partner/login', open: (p) => p.getByRole('button', { name: 'إنشاء حساب جديد' }).click() },
   { name: 'modal-withdraw', url: '/referral', open: async (p) => {
     await db().from('referral_wallets').upsert({ tenant_id: SHOP.tenantId, balance: 1000, total_earned: 1000 });
@@ -402,7 +409,18 @@ for (const [width, height] of [[1366, 657], [1920, 969]] as const) {
     page.setDefaultTimeout(8_000);
     await signIn(page, 'owner');
     await measureScreen(page, width, ORDER_PAGE);
-    await measureScreen(page, width, CUSTOMER_PAGE); // and the customer page's (its task's 1366 and 1920)
+  });
+}
+
+// seen-customer-page-no-scroll-task.md, phase 3: the customer page at its task's seven sizes
+// (1280x800, 390x844 and 360x740 are in the main table above), its screens and its checks.
+for (const [width, height] of [[1366, 768], [1440, 900], [1920, 1080], [768, 1024]] as const) {
+  test(`customer page at ${width}x${height}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height });
+    page.setDefaultTimeout(8_000);
+    await signIn(page, 'owner');
+    for (const s of [CUSTOMER_PAGE, CUSTOMER_PART, CUSTOMER_CHOSEN]) await measureScreen(page, width, s);
   });
 }
 
