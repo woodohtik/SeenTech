@@ -37,8 +37,22 @@
  */
 
 import i18n from 'i18next';
-import { PrintError, printCodeForTransport, shownPrintMessage, type PrintErrorCode } from './printError';
+import { shownPrintMessage, type PrintErrorCode } from './printError';
 import { getInvoiceLayout, paperSizeFromLayout } from '../lib/invoiceLayout';
+import { getPaperGeometry, layoutPxFor } from './printing/paperGeometry';
+import { attemptSilentPrint } from './printing/silentPrint';
+
+// seen-split-large-files-task.md, wave D: three parts live in printing/ now;
+// everything they export is exported from here as before.
+export { DOT_WIDTH, isThermal, MM_TO_PX, getPaperGeometry, layoutPxFor, type PaperGeometry } from './printing/paperGeometry';
+export {
+  SILENT_TIMEOUT_MS, SILENT_MAX_CONSECUTIVE_FAILURES, type SilentPrintToken, isSilentPrintEnabled, setSilentPrintEnabled,
+  resetSilentPrintCircuit, isSilentPrintCircuitOpen, withTimeout, attemptSilentPrint,
+} from './printing/silentPrint';
+export {
+  type ActivePrinterConfig, RAW_TRANSPORTS, getActivePrinterConfig, getRelayPrinterName, buildTransportChain,
+  printElementViaRawDevice, openCashDrawer,
+} from './printing/transports';
 
 // مراجعة-الفريق-التقني-الكامل-2026-10-19.md (نتيجة أمنية حرجة): أي نص يُحقَن
 // مباشرة في قالب HTML خام يُمرَّر لـ printHtmlContent/printHtmlContentDetailed
@@ -102,59 +116,12 @@ export interface PrintResult {
 }
 
 /** A failed print, as the screens show it: our text and a code. */
-const failed = (code: PrintErrorCode) => ({ ok: false as const, code, friendly: true as const, userErrorKind: 'printer' as const });
+export const failed = (code: PrintErrorCode) => ({ ok: false as const, code, friendly: true as const, userErrorKind: 'printer' as const });
 
 /* ================================================================
    1) أدوات مساعدة عامة
    ================================================================ */
 
-export const DOT_WIDTH: Record<string, number> = {
-  '58mm': 384, // 203dpi
-  '80mm': 576,
-  A4: 1240,
-  A5: 874,
-};
-
-export const isThermal = (size: string) => size === '58mm' || size === '80mm';
-
-/** 1mm = 96/25.4 بكسل CSS — نسبة ثابتة في كل المتصفحات والأنظمة. */
-export const MM_TO_PX = 96 / 25.4;
-
-/**
- * هندسة الورق: عرض الورقة، هامش الصفحة، والحشو الداخلي.
- *
- * هذه الأرقام هي **المرجع الوحيد** لشكل الفاتورة على كل الأجهزة. القيم
- * الحرارية مطابقة تماماً لما كان يُطبع على الويندوز (المرجع الذي طلبه
- * المستخدم)، والورق العادي بهامش صغير 8mm بدل هوامش المتصفح الافتراضية.
- */
-export interface PaperGeometry {
-  /** ما يُمرَّر إلى @page size */
-  pageSize: string;
-  /** هامش @page بالمليمتر */
-  marginMm: number;
-  /** عرض منطقة المحتوى بالمليمتر (عرض الورقة ناقص الهوامش) */
-  contentMm: number;
-  /** حشو داخلي للجذر */
-  rootPadding: string;
-  thermal: boolean;
-}
-
-export const getPaperGeometry = (size: PrintPaperSize): PaperGeometry => {
-  switch (size) {
-    case '58mm':
-      return { pageSize: '58mm auto', marginMm: 0.5, contentMm: 57, rootPadding: '0.5mm 0.6mm', thermal: true };
-    case 'A5':
-      return { pageSize: 'A5', marginMm: 5, contentMm: 138, rootPadding: '3mm 5mm', thermal: false };
-    case 'A4':
-      return { pageSize: 'A4', marginMm: 6, contentMm: 198, rootPadding: '4mm 6mm', thermal: false };
-    case '80mm':
-    default:
-      return { pageSize: '80mm auto', marginMm: 0.5, contentMm: 79, rootPadding: '0.5mm 0.8mm', thermal: true };
-  }
-};
-
-/** عرض منطقة الطباعة بالبكسل — يُستخدم لعرض الـ iframe حتى يتطابق التخطيط. */
-export const layoutPxFor = (geo: PaperGeometry): number => Math.round(geo.contentMm * MM_TO_PX);
 
 /** انتظار ظهور العنصر في DOM (قد يتأخر بسبب دورة رسم React). */
 export const waitForElement = async (elementId: string, timeoutMs = 1500): Promise<HTMLElement | null> => {
@@ -611,166 +578,6 @@ const triggerPrintAndWait = async (win: Window): Promise<void> => {
   });
 };
 
-/* ================================================================
-   2) الطباعة المباشرة (ESC/POS) على جهاز مربوط
-   ================================================================ */
-
-export interface ActivePrinterConfig {
-  id: string;
-  transport:
-    | 'usb'
-    | 'serial'
-    | 'bluetooth'
-    | 'network'
-    | 'agent'
-    | 'relay'
-    | 'system';
-  size: PrintPaperSize;
-  ipAddress?: string;
-  port?: string;
-  baudRate?: number;
-  /** اسم الطابعة في نظام التشغيل — لنوع النقل 'agent' و 'relay' */
-  printerName?: string;
-}
-
-/** أنواع النقل التي تدعم الإرسال المباشر بأوامر ESC/POS (طباعة صامتة). */
-export const RAW_TRANSPORTS = ['usb', 'serial', 'bluetooth', 'network', 'agent', 'relay'];
-
-/* ----------------------------------------------------------------
-   تفضيل الطباعة الصامتة + قاطع الدائرة (Circuit Breaker)
-   ----------------------------------------------------------------
-   الطباعة الصامتة كانت مُلغاة سابقاً لسببين مذكورين في ترويسة الملف:
-   بطء انتظار فشل المحاولات، واختلاف شكل الفاتورة. نعيدها الآن مع
-   ثلاث ضمانات تعالج السببين:
-
-     1) لا تُجرَّب إطلاقاً إن لم تكن هناك طابعة مربوطة فعلياً
-        (النوع 'system' = طابعة النظام → مربع الحوار مباشرةً بلا تأخير).
-     2) مهلة قصوى صريحة، فلا تتعلّق شاشة الكاشير أبداً.
-     3) قاطع دائرة: بعد فشلين متتاليين نتوقف عن المحاولة لبقية الجلسة
-        ونذهب لمربع الحوار فوراً — فلا يدفع الكاشير ثمن الانتظار
-        في كل فاتورة عندما تكون الطابعة غير متاحة.
-*/
-
-const SILENT_PREF_KEY = 'pos_silent_print';
-/*
- * 14 ثانية: مسار الوسيط المقترن ينتظر تأكيداً حقيقياً من جهاز الكاشير عبر
- * long-poll، وقد يستغرق عدة ثوانٍ على شبكة بطيئة. مهلة قصيرة (6 ثوانٍ) كانت
- * تنقضي قبل وصول التأكيد فتبدو الطباعة فاشلة وهي ناجحة.
- */
-export const SILENT_TIMEOUT_MS = 14000;
-export const SILENT_MAX_CONSECUTIVE_FAILURES = 2;
-
-let silentFailureStreak = 0;
-
-/**
- * رمز إلغاء لمهمة الطباعة الصامتة.
- *
- * التمييز بين الحقلين حرج، وأي خلط بينهما يُنتج أحد عيبين خطيرين:
- *
- *  • `dispatched` = البايتات **قد تكون** وصلت الطابعة فعلاً: إما نجح الإرسال،
- *    أو فشل بعد تسليم المهمة للوسيط. في هذه الحالة فقط يُمنع فتح مربع حوار
- *    الطباعة، لأن فتحه يعني إيصالاً مكرراً.
- *    ⚠️ لا يُرفع قبل الإرسال: فشل فوري (جهاز غير موصول، عنوان خاطئ، RawBT
- *    على غير أندرويد) لم يُخرج ورقاً، ويجب أن يفتح مربع الحوار وإلا فُقدت
- *    الفاتورة تماماً.
- *
- *  • `inFlight` = عدد نداءات الإرسال التي لم تُحسم بعد. عند انقضاء المهلة
- *    ووجود نداء معلّق، نُعامله كـ dispatched: قد ينجح بعد لحظات.
- */
-export interface SilentPrintToken {
-  aborted: boolean;
-  dispatched: boolean;
-  inFlight: number;
-}
-
-/**
- * هل الطباعة الصامتة مفعّلة؟
- * نقوم بفحص ما إذا كان المستخدم قد قام بربط طابعة نشطة (غير طابعة النظام)
- * ونفعلها افتراضياً طالما هناك طابعة حقيقية مرتبطة، إلا إذا عُطّلت صراحة.
- */
-export const isSilentPrintEnabled = (): boolean => {
-  try {
-    const val = localStorage.getItem(SILENT_PREF_KEY);
-    if (val === 'false') return false;
-    
-    // إذا كانت القيمة لم تُحدد بعد، أو حُددت true، نفعّلها افتراضياً طالما هناك طابعة نشطة حقيقية
-    const cfg = getActivePrinterConfig();
-    return !!cfg && RAW_TRANSPORTS.includes(cfg.transport);
-  } catch {
-    return false;
-  }
-};
-
-/** تفعيل/تعطيل الطباعة الصامتة (من صفحة إعدادات الطابعة). */
-export const setSilentPrintEnabled = (enabled: boolean): void => {
-  try {
-    localStorage.setItem(SILENT_PREF_KEY, enabled ? 'true' : 'false');
-  } catch {
-    /* تجاهل */
-  }
-  resetSilentPrintCircuit();
-};
-
-/**
- * إعادة تفعيل المحاولات الصامتة بعد أن أوقفها قاطع الدائرة.
- * تُستدعى عند تغيير الطابعة أو إقران الوسيط أو نجاح اختبار الطباعة.
- */
-export const resetSilentPrintCircuit = (): void => {
-  silentFailureStreak = 0;
-};
-
-/** هل أوقف قاطع الدائرة الطباعة الصامتة في هذه الجلسة؟ */
-export const isSilentPrintCircuitOpen = (): boolean =>
-  silentFailureStreak >= SILENT_MAX_CONSECUTIVE_FAILURES;
-
-/** تنفيذ وعد بمهلة قصوى — يمنع تعليق شاشة الكاشير على مسار بطيء. */
-export const withTimeout = <T,>(promise: Promise<T>, ms: number, label: string): Promise<T> =>
-  new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(i18n.t('printing.errors.timeout_exceeded', { label, ms }))), ms);
-    promise.then(
-      (v) => {
-        clearTimeout(timer);
-        resolve(v);
-      },
-      (e) => {
-        clearTimeout(timer);
-        reject(e);
-      }
-    );
-  });
-
-/** قراءة الطابعة النشطة من التخزين المحلي. */
-export const getActivePrinterConfig = (): ActivePrinterConfig | null => {
-  try {
-    const id = localStorage.getItem('active_printer_id');
-    const transport = localStorage.getItem('active_printer_type') as ActivePrinterConfig['transport'] | null;
-    if (!id || !transport) return null;
-
-    const size = (localStorage.getItem('active_printer_size') as PrintPaperSize) || '80mm';
-    let ipAddress: string | undefined;
-    let port: string | undefined;
-    let baudRate: number | undefined;
-    let printerName: string | undefined;
-
-    try {
-      const list = JSON.parse(localStorage.getItem('linked_printers') || '[]');
-      const found = Array.isArray(list) ? list.find((p: any) => p.id === id) : null;
-      if (found) {
-        ipAddress = found.ipAddress;
-        port = found.port;
-        baudRate = found.baudRate;
-        printerName = found.printerName || found.name;
-      }
-    } catch {
-      /* تجاهل */
-    }
-
-    return { id, transport, size, ipAddress, port, baudRate, printerName };
-  } catch {
-    return null;
-  }
-};
-
 /** حجم الورق المضبوط للطابعة الافتراضية (يُستخدم كقيمة افتراضية في كل مكان). */
 /**
  * The paper for a receipt (not a B2B invoice, which callers keep on A4):
@@ -888,224 +695,6 @@ export const rasterizeElement = async (
   } finally {
     holder.remove();
   }
-};
-
-/**
- * بناء ترتيب المحاولات للطباعة الصامتة.
- *
- * الطابعة المختارة أولاً دائماً، ثم مسارات احتياطية **متوافقة مع الجهاز
- * الحالي** فقط. الفكرة أن نظام سين يُستخدم من ويندوز ومن أندرويد على نفس
- * الحساب، ولا يصح أن تتوقف الطباعة لمجرد أن الطابعة المحفوظة تخص الجهاز
- * الآخر.
- *
- * مثال: كاشير حفظ طابعة USB من جهاز ويندوز، ثم فتح النظام من تابلت أندرويد.
- * بدون هذا الترتيب ستفشل الطباعة نهائياً. مع الترتيب: يُجرَّب الوسيط
- * المقترن، فتُطبع الفاتورة على طابعة المتجر نفسها.
- */
-/**
- * اسم طابعة نظام التشغيل الصالح للاستخدام مع الوسيط.
- *
- * ⚠️ نقطة دقيقة: لا يصح استخدام `cfg.printerName` لهذا الغرض، لأن
- * `getActivePrinterConfig` تحسبه بـ `found.printerName || found.name`. طابعات
- * USB/بلوتوث/تسلسلي ليس لها `printerName`، فيصبح الاسم هو عنوان الجهاز في
- * المتصفح — مثل "طابعة USB 0416:5011" — وهذا اسم لا وجود له في سبولر
- * ويندوز، فتفشل المهمة. نقرأ الاسم من سجل طابعة نوعها 'relay' فقط، لأن
- * اسمها مأخوذ أصلاً من قائمة طابعات نظام التشغيل.
- */
-export const getRelayPrinterName = (cfg: ActivePrinterConfig): string | null => {
-  if (cfg.transport === 'relay' && cfg.printerName) return cfg.printerName;
-
-  try {
-    const list = JSON.parse(localStorage.getItem('linked_printers') || '[]');
-    if (!Array.isArray(list)) return null;
-    const entry = list.find((p: any) => p?.type === 'relay' && (p.printerName || p.name));
-    return entry ? String(entry.printerName || entry.name) : null;
-  } catch {
-    return null;
-  }
-};
-
-export const buildTransportChain = async (
-  cfg: ActivePrinterConfig
-): Promise<{ chain: ActivePrinterConfig['transport'][]; relayPrinterName: string | null }> => {
-  const chain: ActivePrinterConfig['transport'][] = [];
-  const push = (t: ActivePrinterConfig['transport']) => {
-    if (!chain.includes(t) && RAW_TRANSPORTS.includes(t)) chain.push(t);
-  };
-
-  // 1) ما اختاره المستخدم
-  push(cfg.transport);
-
-  const platform = await import('./printAndroid');
-  const relay = await import('./printRelayClient');
-
-  // 2) الوسيط المقترن — يعمل من أي جهاز، وهو الأكثر موثوقية.
-  //    نشترط وجود اسم طابعة حقيقي في نظام التشغيل، لا مجرد عنوان جهاز.
-  const relayPrinterName = getRelayPrinterName(cfg);
-  if (relay.isRelayPaired() && relayPrinterName) push('relay');
-
-  // 3) طابعة شبكة إن كان عنوانها محفوظاً
-  if (cfg.ipAddress) push('network');
-
-  /*
-   * لا نضيف 'agent' (الوسيط المحلي على 127.0.0.1) تلقائياً. الوسيط الحالي
-   * لم يعد يفتح خادماً محلياً إطلاقاً، فمحاولته تعني انتظار مهلة 2.5 ثانية
-   * ثم الفشل — تأخير محسوس في كل فاتورة بلا أي فائدة. يبقى متاحاً فقط إن
-   * اختاره المستخدم صراحةً (يدخل عبر push(cfg.transport) أعلاه).
-   */
-
-  return { chain, relayPrinterName };
-};
-
-/**
- * الطباعة الصامتة: إرسال الفاتورة كصورة نقطية ESC/POS مباشرةً إلى الطابعة
- * بلا أي مربع حوار.
- *
- * تُرجع `null` عندما لا ينطبق المسار الصامت (لا طابعة مربوطة، أو نوع نقل
- * لا يدعم ESC/POS، أو ورق عادي A4/A5) — وعندها يتولّى المتصل فتح مربع
- * حوار الطباعة. تُرجع `{ ok: false }` عندما ينطبق المسار لكنه فشل.
- *
- * لا تُستدعَ مباشرةً من المكوّنات: استخدم `printElementDetailed` فهو يجرّب
- * هذا المسار أولاً ثم يرجع لمربع الحوار تلقائياً.
- */
-export const printElementViaRawDevice = async (
-  elementId: string,
-  options: PrintOptions = {},
-  token?: SilentPrintToken
-): Promise<PrintResult | null> => {
-  const cfg = getActivePrinterConfig();
-  if (!cfg) return null;
-  if (!RAW_TRANSPORTS.includes(cfg.transport)) return null;
-
-  const element = await waitForElement(elementId);
-  if (!element) return null;
-
-  const paperSize = options.paperSize || cfg.size || '80mm';
-
-  // أوامر ESC/POS مخصّصة للطابعات الحرارية فقط.
-  // الورق العادي (A4/A5) يجب أن يمر عبر مربع حوار الطباعة / تعريف النظام.
-  if (!isThermal(paperSize)) return null;
-
-  const pixelWidth = DOT_WIDTH[paperSize] || 576;
-  const copies = Math.max(1, options.copies || 1);
-
-  // الرسم النقطي مرة واحدة فقط — هو أثقل خطوة، ونُعيد استخدامه في كل المحاولات
-  let bytes: Uint8Array;
-  let discovery: typeof import('./printerDiscovery');
-
-  try {
-    discovery = await import('./printerDiscovery');
-    const canvas = await rasterizeElement(element, pixelWidth, paperSize);
-    bytes = discovery.canvasToEscPosRaster(canvas);
-  } catch (e: any) {
-    console.warn('[printManager] فشل تحويل الفاتورة إلى صورة للطباعة:', e);
-    return {
-      ...failed('PRN-04'),
-      method: 'none',
-      message: shownPrintMessage(e, i18n.t('printing.errors.prepare_direct_failed')),
-      error: String(e?.message || e),
-    };
-  }
-
-  const { chain, relayPrinterName } = await buildTransportChain(cfg);
-  const failures: string[] = [];
-  // The first failure, as the person sees it (the path they chose comes first).
-  let firstShown: { message: string; code: PrintErrorCode } | null = null;
-
-  for (const transport of chain) {
-    // انقضت مهلة المتصل → لا نبدأ مساراً جديداً (يمنع إيصالاً مكرراً)
-    if (token?.aborted) {
-      return {
-        ...failed('PRN-05'),
-        method: 'none',
-        message: i18n.t('printing.errors.silent_cancelled_timeout'),
-        error: failures.join(' | ') || 'aborted',
-      };
-    }
-
-    // كل هذه المسارات تتولى تكرار النسخ داخلياً في نداء واحد
-    const handlesCopies = transport === 'relay' || transport === 'network';
-
-    const conn = {
-      ipAddress: cfg.ipAddress,
-      port: cfg.port,
-      baudRate: cfg.baudRate,
-      // مسار الوسيط يحتاج اسم طابعة حقيقياً في نظام التشغيل
-      printerName: transport === 'relay' ? relayPrinterName || cfg.printerName : cfg.printerName,
-      copies: handlesCopies ? copies : 1,
-      docName: options.title || 'SEEN POS Receipt',
-    };
-
-    /*
-     * كل إرسال يمر من هنا حتى نعرف بدقة هل خرج ورق أم لا:
-     *   • نجاح            → dispatched = true
-     *   • فشل بعد التسليم  → الخطأ يحمل e.dispatched (مسار الوسيط) → true
-     *   • فشل فوري        → لا يُلمس dispatched، فيبقى مربع الحوار متاحاً
-     */
-    const send = async (payload: Uint8Array) => {
-      if (token) token.inFlight += 1;
-      try {
-        await discovery.sendRawToPrinter(cfg.id, transport, payload, conn);
-        if (token) token.dispatched = true;
-      } catch (e: any) {
-        if (token && e?.dispatched) token.dispatched = true;
-        throw e;
-      } finally {
-        if (token) token.inFlight -= 1;
-      }
-    };
-
-    try {
-      if (handlesCopies) {
-        await send(bytes);
-      } else {
-        for (let i = 0; i < copies; i++) {
-          if (token?.aborted) break;
-          await send(bytes);
-        }
-      }
-
-      if (options.openCashDrawer) {
-        try {
-          await discovery.sendRawToPrinter(cfg.id, transport, discovery.openCashDrawerCommand(), {
-            ...conn,
-            copies: 1,
-          });
-        } catch {
-          /* درج النقود اختياري — لا نُفشل الطباعة بسببه */
-        }
-      }
-
-      if (failures.length) {
-        console.info(`[printManager] نجحت الطباعة عبر "${transport}" بعد فشل: ${failures.join(' | ')}`);
-      }
-
-      return {
-        ok: true,
-        method: `raw-${transport}` as PrintMethod,
-        message:
-          transport === 'relay'
-            ? i18n.t('printing.sent_via_relay')
-            : i18n.t('printing.sent_direct'),
-      };
-    } catch (e: any) {
-      const msg = e?.message || String(e);
-      failures.push(`${transport}: ${msg}`);
-      firstShown ??= {
-        message: shownPrintMessage(e, i18n.t('printing.errors.direct_failed_opening_dialog')),
-        code: e instanceof PrintError && e.code !== 'PRN-00' ? e.code : printCodeForTransport(transport),
-      };
-      console.warn(`[printManager] فشل المسار "${transport}":`, msg);
-    }
-  }
-
-  // فشلت كل المسارات الصامتة → نُرجع أوضح رسالة (الأولى = مسار المستخدم المختار)
-  return {
-    ...failed(firstShown?.code ?? printCodeForTransport(cfg.transport)),
-    method: `raw-${cfg.transport}` as PrintMethod,
-    message: firstShown?.message ?? i18n.t('printing.errors.direct_failed_opening_dialog'),
-    error: failures.join(' | '),
-  };
 };
 
 /* ================================================================
@@ -1311,101 +900,6 @@ export const printHtmlContentDetailed = async (
    ================================================================ */
 
 /**
- * محاولة الطباعة الصامتة قبل اللجوء لمربع الحوار.
- *
- * قيمة الإرجاع تعني:
- *   • `null`        → المسار الصامت لا ينطبق أو فشل قبل تسليم أي بايت.
- *                     آمن أن يفتح المتصل مربع حوار الطباعة.
- *   • `PrintResult` → المهمة تُعتبر مُنجَزة (نجاحاً أو فشلاً)، ولا يجوز
- *                     فتح مربع الحوار بعدها لأن ذلك قد يطبع إيصالاً مكرراً.
- *
- * كل الحالات التي قد تُبطئ الكاشير مقطوعة في الأعلى قبل أي عمل فعلي.
- */
-export const attemptSilentPrint = async (
-  elementId: string,
-  options: PrintOptions
-): Promise<PrintResult | null> => {
-  // المتصل طلب صراحةً مربع الحوار (اختبار الطباعة في الإعدادات مثلاً)
-  if (options.skipRawDevice) return null;
-  if (!isSilentPrintEnabled()) return null;
-
-  // فشل مرتين متتاليتين في هذه الجلسة → لا نُضيّع وقت الكاشير مرة أخرى
-  if (isSilentPrintCircuitOpen()) return null;
-
-  const cfg = getActivePrinterConfig();
-  if (!cfg || !RAW_TRANSPORTS.includes(cfg.transport)) return null;
-
-  // ESC/POS للطابعات الحرارية فقط. الورق العادي يحتاج وضع kiosk أو مربع الحوار.
-  const paperSize = options.paperSize || cfg.size || '80mm';
-  if (!isThermal(paperSize)) return null;
-
-  const token: SilentPrintToken = { aborted: false, dispatched: false, inFlight: 0 };
-
-  try {
-    const res = await withTimeout(
-      printElementViaRawDevice(elementId, { ...options, paperSize }, token),
-      SILENT_TIMEOUT_MS,
-      i18n.t('printing.silent_printing')
-    );
-
-    if (res?.ok) {
-      silentFailureStreak = 0;
-      return res;
-    }
-
-    /*
-     * `null` = المسار الصامت غير منطبق أصلاً (لا عنصر، أو ورق عادي) وليس فشلاً.
-     * احتسابه كفشل كان يفتح قاطع الدائرة بعد حالتين فيُعطّل الطباعة الصامتة
-     * لبقية الجلسة بلا أي عطل حقيقي.
-     */
-    if (!res) return null;
-
-    silentFailureStreak += 1;
-    console.warn(
-      `[printManager] فشلت الطباعة الصامتة (${silentFailureStreak}/${SILENT_MAX_CONSECUTIVE_FAILURES}): ${
-        res.message || 'سبب غير معروف'
-      }`
-    );
-
-    /*
-     * فشل بعد تسليم البايتات فعلاً: قد تكون الفاتورة خرجت. لا نفتح مربع
-     * الحوار — نُبلّغ المستخدم ليتحقق بنفسه بدل طباعة إيصال ثانٍ.
-     */
-    if (token.dispatched) {
-      return {
-        ...failed('PRN-05'),
-        method: res.method || 'none',
-        message: i18n.t('printing.errors.sent_without_confirmation'),
-        error: res.error,
-      };
-    }
-
-    return null;
-  } catch (e: any) {
-    // انقضت المهلة — نُلغي المسار الصامت حتى لا يُرسل بعد فتح مربع الحوار
-    token.aborted = true;
-    silentFailureStreak += 1;
-
-    console.warn(
-      `[printManager] تعذرت الطباعة الصامتة (${silentFailureStreak}/${SILENT_MAX_CONSECUTIVE_FAILURES}):`,
-      e?.message || e
-    );
-
-    // نداء إرسال ما زال معلّقاً → قد ينجح بعد لحظات، فلا نطبع نسخة ثانية
-    if (token.dispatched || token.inFlight > 0) {
-      return {
-        ...failed('PRN-05'),
-        method: 'none',
-        message: i18n.t('printing.errors.timed_out_without_confirmation'),
-        error: String(e?.message || e),
-      };
-    }
-
-    return null;
-  }
-};
-
-/**
  * الطباعة الكاملة لعنصر — نقطة الدخول الوحيدة لكل الفواتير.
  *
  * التدفق:
@@ -1459,35 +953,4 @@ export const printElementDirectly = async (
 ): Promise<boolean> => {
   const res = await printElementDetailed(elementId, options);
   return res.ok;
-};
-
-/**
- * فتح درج النقود على الطابعة النشطة (إن كانت مربوطة مباشرة).
- * نجرّب نفس سلسلة المسارات المستخدمة في الطباعة حتى يعمل الدرج من
- * الأندرويد أيضاً عبر الوسيط المقترن.
- */
-export const openCashDrawer = async (): Promise<boolean> => {
-  const cfg = getActivePrinterConfig();
-  if (!cfg || !RAW_TRANSPORTS.includes(cfg.transport)) return false;
-
-  const discovery = await import('./printerDiscovery');
-  const command = discovery.openCashDrawerCommand();
-  const { chain, relayPrinterName } = await buildTransportChain(cfg);
-
-  for (const transport of chain) {
-    try {
-      await discovery.sendRawToPrinter(cfg.id, transport, command, {
-        ipAddress: cfg.ipAddress,
-        port: cfg.port,
-        baudRate: cfg.baudRate,
-        printerName: transport === 'relay' ? relayPrinterName || cfg.printerName : cfg.printerName,
-        copies: 1,
-        docName: 'SEEN POS Cash Drawer',
-      });
-      return true;
-    } catch (e) {
-      console.warn(`[printManager] تعذر فتح درج النقود عبر "${transport}":`, e);
-    }
-  }
-  return false;
 };
