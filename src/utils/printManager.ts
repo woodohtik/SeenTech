@@ -108,17 +108,17 @@ const failed = (code: PrintErrorCode) => ({ ok: false as const, code, friendly: 
    1) أدوات مساعدة عامة
    ================================================================ */
 
-const DOT_WIDTH: Record<string, number> = {
+export const DOT_WIDTH: Record<string, number> = {
   '58mm': 384, // 203dpi
   '80mm': 576,
   A4: 1240,
   A5: 874,
 };
 
-const isThermal = (size: string) => size === '58mm' || size === '80mm';
+export const isThermal = (size: string) => size === '58mm' || size === '80mm';
 
 /** 1mm = 96/25.4 بكسل CSS — نسبة ثابتة في كل المتصفحات والأنظمة. */
-const MM_TO_PX = 96 / 25.4;
+export const MM_TO_PX = 96 / 25.4;
 
 /**
  * هندسة الورق: عرض الورقة، هامش الصفحة، والحشو الداخلي.
@@ -127,7 +127,7 @@ const MM_TO_PX = 96 / 25.4;
  * الحرارية مطابقة تماماً لما كان يُطبع على الويندوز (المرجع الذي طلبه
  * المستخدم)، والورق العادي بهامش صغير 8mm بدل هوامش المتصفح الافتراضية.
  */
-interface PaperGeometry {
+export interface PaperGeometry {
   /** ما يُمرَّر إلى @page size */
   pageSize: string;
   /** هامش @page بالمليمتر */
@@ -139,7 +139,7 @@ interface PaperGeometry {
   thermal: boolean;
 }
 
-const getPaperGeometry = (size: PrintPaperSize): PaperGeometry => {
+export const getPaperGeometry = (size: PrintPaperSize): PaperGeometry => {
   switch (size) {
     case '58mm':
       return { pageSize: '58mm auto', marginMm: 0.5, contentMm: 57, rootPadding: '0.5mm 0.6mm', thermal: true };
@@ -154,10 +154,10 @@ const getPaperGeometry = (size: PrintPaperSize): PaperGeometry => {
 };
 
 /** عرض منطقة الطباعة بالبكسل — يُستخدم لعرض الـ iframe حتى يتطابق التخطيط. */
-const layoutPxFor = (geo: PaperGeometry): number => Math.round(geo.contentMm * MM_TO_PX);
+export const layoutPxFor = (geo: PaperGeometry): number => Math.round(geo.contentMm * MM_TO_PX);
 
 /** انتظار ظهور العنصر في DOM (قد يتأخر بسبب دورة رسم React). */
-const waitForElement = async (elementId: string, timeoutMs = 1500): Promise<HTMLElement | null> => {
+export const waitForElement = async (elementId: string, timeoutMs = 1500): Promise<HTMLElement | null> => {
   const started = Date.now();
   let el = document.getElementById(elementId);
   while (!el && Date.now() - started < timeoutMs) {
@@ -634,7 +634,7 @@ export interface ActivePrinterConfig {
 }
 
 /** أنواع النقل التي تدعم الإرسال المباشر بأوامر ESC/POS (طباعة صامتة). */
-const RAW_TRANSPORTS = ['usb', 'serial', 'bluetooth', 'network', 'agent', 'relay'];
+export const RAW_TRANSPORTS = ['usb', 'serial', 'bluetooth', 'network', 'agent', 'relay'];
 
 /* ----------------------------------------------------------------
    تفضيل الطباعة الصامتة + قاطع الدائرة (Circuit Breaker)
@@ -657,8 +657,8 @@ const SILENT_PREF_KEY = 'pos_silent_print';
  * long-poll، وقد يستغرق عدة ثوانٍ على شبكة بطيئة. مهلة قصيرة (6 ثوانٍ) كانت
  * تنقضي قبل وصول التأكيد فتبدو الطباعة فاشلة وهي ناجحة.
  */
-const SILENT_TIMEOUT_MS = 14000;
-const SILENT_MAX_CONSECUTIVE_FAILURES = 2;
+export const SILENT_TIMEOUT_MS = 14000;
+export const SILENT_MAX_CONSECUTIVE_FAILURES = 2;
 
 let silentFailureStreak = 0;
 
@@ -724,7 +724,7 @@ export const isSilentPrintCircuitOpen = (): boolean =>
   silentFailureStreak >= SILENT_MAX_CONSECUTIVE_FAILURES;
 
 /** تنفيذ وعد بمهلة قصوى — يمنع تعليق شاشة الكاشير على مسار بطيء. */
-const withTimeout = <T,>(promise: Promise<T>, ms: number, label: string): Promise<T> =>
+export const withTimeout = <T,>(promise: Promise<T>, ms: number, label: string): Promise<T> =>
   new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(i18n.t('printing.errors.timeout_exceeded', { label, ms }))), ms);
     promise.then(
@@ -912,7 +912,7 @@ export const rasterizeElement = async (
  * ويندوز، فتفشل المهمة. نقرأ الاسم من سجل طابعة نوعها 'relay' فقط، لأن
  * اسمها مأخوذ أصلاً من قائمة طابعات نظام التشغيل.
  */
-const getRelayPrinterName = (cfg: ActivePrinterConfig): string | null => {
+export const getRelayPrinterName = (cfg: ActivePrinterConfig): string | null => {
   if (cfg.transport === 'relay' && cfg.printerName) return cfg.printerName;
 
   try {
@@ -925,7 +925,7 @@ const getRelayPrinterName = (cfg: ActivePrinterConfig): string | null => {
   }
 };
 
-const buildTransportChain = async (
+export const buildTransportChain = async (
   cfg: ActivePrinterConfig
 ): Promise<{ chain: ActivePrinterConfig['transport'][]; relayPrinterName: string | null }> => {
   const chain: ActivePrinterConfig['transport'][] = [];
@@ -1321,7 +1321,7 @@ export const printHtmlContentDetailed = async (
  *
  * كل الحالات التي قد تُبطئ الكاشير مقطوعة في الأعلى قبل أي عمل فعلي.
  */
-const attemptSilentPrint = async (
+export const attemptSilentPrint = async (
   elementId: string,
   options: PrintOptions
 ): Promise<PrintResult | null> => {
