@@ -84,7 +84,7 @@ describe('OrderSheetButton', () => {
     await waitFor(() => expect(toastError).toHaveBeenCalledWith('measurement_sheet.failed'));
   });
 
-  it('closes with a press anywhere outside it, with Escape, or when the page scrolls -- with no layer over the page', () => {
+  it('closes with a press anywhere outside it or with Escape, with no layer over the page; a scroll moves it with the ruler', () => {
     render(<div><p data-testid="elsewhere">x</p><OrderSheetButton order={order} pieces={pieces} unit="cm" /></div>);
     const button = screen.getByRole('button', { name: 'measurement_sheet.button' });
     fireEvent.click(button);
@@ -97,7 +97,9 @@ describe('OrderSheetButton', () => {
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
     expect(screen.queryByRole('menu')).toBeNull();
     fireEvent.click(button);
+    // The scroll that brings the ruler into view can come just after the press: the menu stays, at the ruler.
     fireEvent.scroll(window);
-    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.getByRole('menu')).toBeTruthy();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
   });
 });

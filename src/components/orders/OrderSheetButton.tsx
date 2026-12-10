@@ -15,8 +15,9 @@ import { useMeasurementSheetExport } from '../measurements/useMeasurementSheetEx
  * An order with no measurements: dimmed, «ما فيه مقاسات لهذا الطلب», and nothing happens.
  * `variant`: the phone's 40px bordered button or the computer's. The menu
  * sits on the page (a portal), so the next order's card never covers it. It
- * closes with a press outside it, Escape, or a scroll (its place is fixed),
- * with no layer over the page (scripts/modalRatchet.test.ts).
+ * closes with a press outside it or Escape, with no layer over the page
+ * (scripts/modalRatchet.test.ts). A scroll or resize moves it with the ruler:
+ * the scroll that brings the ruler into view can come just after the press.
  */
 const MENU_WIDTH = 160;
 const MENU_HEIGHT = 104;
@@ -41,22 +42,23 @@ export default function OrderSheetButton({ order, pieces, unit, variant = 'deskt
   const [open, setOpen] = useState<React.CSSProperties | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const isOpen = !!open;
   useEffect(() => {
-    if (!open) return;
-    const close = () => setOpen(null);
+    if (!isOpen) return;
     const outside = (e: Event) => {
       const at = e.target as Node;
-      if (!menuRef.current?.contains(at) && !buttonRef.current?.contains(at)) close();
+      if (!menuRef.current?.contains(at) && !buttonRef.current?.contains(at)) setOpen(null);
     };
+    const follow = () => setOpen((v) => (v && buttonRef.current ? menuPlace(buttonRef.current) : v));
     document.addEventListener('pointerdown', outside, true);
-    window.addEventListener('scroll', close, true);
-    window.addEventListener('resize', close);
+    window.addEventListener('scroll', follow, true);
+    window.addEventListener('resize', follow);
     return () => {
       document.removeEventListener('pointerdown', outside, true);
-      window.removeEventListener('scroll', close, true);
-      window.removeEventListener('resize', close);
+      window.removeEventListener('scroll', follow, true);
+      window.removeEventListener('resize', follow);
     };
-  }, [open]);
+  }, [isOpen]);
   const empty = pieces.length === 0;
   const label = t(empty ? 'measurement_sheet.no_measurements' : 'measurement_sheet.button');
 
