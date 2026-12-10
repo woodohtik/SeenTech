@@ -126,11 +126,11 @@ export function MeasureWorkspace({ wide, tab, measures, zones, around, onAll, pa
       {showPanel && folded && sideFold!.strip}
       {showPanel && !folded && (
         <div data-measure-panel="" data-layout-column="" id={sideFold?.panelId} hidden={!wide && (tab === 'measures' || tab === 'data')}
-          className={cn(ORDER_FIT_CARD, 'flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden p-2.5 min-[900px]:p-3', sideFold && wide && 'relative ps-6 min-[900px]:ps-7')}>
+          className={cn(ORDER_FIT_CARD, 'flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden p-2.5 min-[900px]:p-3', sideFold && wide && 'relative ps-7 min-[900px]:ps-8')}>
           {sideFold && wide && (
             <button type="button" onClick={() => sideFold.onFold(true)} data-side-fold=""
               aria-expanded="true" aria-controls={sideFold.panelId} aria-label={t('customers.style_prefs.fold_side')} title={t('customers.style_prefs.fold_side')}
-              className="absolute inset-y-0 start-0 my-auto grid h-14 w-5 place-items-center rounded-e-[10px]! rounded-s-none! border border-s-0 border-border bg-surface text-content-muted hover:text-brand">
+              className="absolute inset-y-0 start-0 my-auto grid h-14 w-6 place-items-center rounded-e-[10px]! rounded-s-none! border border-s-0 border-border bg-surface text-content-muted hover:text-brand">
               <Fold size={14} aria-hidden="true" />
             </button>
           )}
