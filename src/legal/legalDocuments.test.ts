@@ -63,8 +63,17 @@ describe('the four legal texts', () => {
   });
 
   test('the versions are the day of the final texts, with no «draft» in them', () => {
-    for (const v of [PRIVACY_VERSION, TERMS_VERSION, REFUND_VERSION, COOKIES_VERSION]) expect(v).toBe('2026-12-07');
-    for (const kind of LEGAL_KINDS) expect(LEGAL_DOCUMENTS[kind].ar.version).toBe('2026-12-07');
+    for (const v of [TERMS_VERSION, REFUND_VERSION, COOKIES_VERSION]) expect(v).toBe('2026-12-07');
+    // seen-leads-sheet-crm-task.md (Q5): the privacy policy alone moved, for Google (Sheets).
+    expect(PRIVACY_VERSION).toBe('2026-12-10');
+    for (const kind of LEGAL_KINDS) expect(LEGAL_DOCUMENTS[kind].ar.version).toBe(kind === 'privacy' ? '2026-12-10' : '2026-12-07');
+  });
+
+  test.each(['ar', 'en', 'ur'] as const)('the privacy policy in %s names Google (Sheets) among the processors, outside the Kingdom', (lang) => {
+    const rows = allText(LEGAL_DOCUMENTS.privacy[lang].sections);
+    const at = rows.findIndex((l) => /^Google \((جداول البيانات|Sheets|اسپریڈشیٹ)\)$/.test(l));
+    expect(at, 'its row').toBeGreaterThan(-1);
+    expect(rows[at + 3]).toMatch(/Google/);
   });
 
   test('the texts are on production (pull request 37, 9 December 2026 in Riyadh): no «مسودة» line, and the day they went out', () => {

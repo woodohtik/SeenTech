@@ -34,7 +34,7 @@ describe('the legal pages', () => {
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(doc.title);
       expect(document.querySelector('[data-legal-draft]')).toBeNull();
       expect(pageText()).not.toContain(LEGAL_CHROME[l].draft);
-      expect(pageText()).toContain('2026-12-07');
+      expect(pageText()).toContain(doc.version);
       expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(doc.sections.map((s) => s.heading));
       expect(pageText()).not.toMatch(/معتمد من|approved by ZATCA|\*\*|\[|\]/);
       expect(document.title).toContain(doc.title);
@@ -73,7 +73,7 @@ describe('the legal pages', () => {
     }
     const providers = within(tables[2]).getAllByRole('row');
     expect(providers[0].textContent).toBe(['المزوّد', 'الوظيفة', 'ما يصله', 'مكان المعالجة'].join(''));
-    expect(providers).toHaveLength(10);
+    expect(providers).toHaveLength(11); // with Google (Sheets), seen-leads-sheet-crm-task.md (Q5)
     cleanup();
     render(<LegalPage kind="cookies" />);
     expect(screen.getAllByRole('table')).toHaveLength(1);

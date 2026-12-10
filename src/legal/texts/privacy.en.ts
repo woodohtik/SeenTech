@@ -60,6 +60,7 @@ We use providers of technical services, each within its own function:
 | Vercel | Hosting the application and running the server | The requests passing through and the IP address | South Korea (Seoul) for the server, and a worldwide delivery network for the site's static files |
 | Google (Firebase Cloud Messaging) | Push notifications, for those who turn them on | The device identifier and the text of the notification | Google's servers in the United States and other countries |
 | Google (sign-in) | Signing in with a Google account, for those who choose it | Name and email address | Google's servers in the United States and other countries |
+| Google (Sheets) | Our team's follow-up of "Book a demo" and "Register your interest" requests | Name, mobile number, city, type of business and interest | Google's servers in the United States and other countries |
 | Sentry | Error monitoring | The technical details of the fault, and the user's and the shop's numbers as identifiers. No names, mobile numbers, measurements or IP address | Germany |
 | Upstash | Limiting repeated requests to protect the platform | The IP address, for minutes | Japan (Tokyo) |
 | The active artificial intelligence provider: OpenAI, Anthropic, Google or Groq | The smart assistant, only if the shop owner turned it on and when it is used | Your question and what is needed of your shop's data to answer it | The United States |
