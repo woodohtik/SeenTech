@@ -1,6 +1,6 @@
 {
   "src/components/Inventory/InventoryManager.tsx": 769,
-  "src/components/POS.tsx": 1819,
+  "src/components/POS.tsx": 1815,
   "server.ts": 336,
   "src/components/Orders.tsx": 1931,
   "src/components/Customers.tsx": 626,
@@ -41,7 +41,7 @@
   "src/components/SalesReturns.tsx": 589,
   "src/components/CashOperationsModal.tsx": 588,
   "src/components/InvoiceLayoutSettings.tsx": 576,
-  "src/components/printing/TaxInvoice.tsx": 557,
+  "src/components/printing/TaxInvoice.tsx": 390,
   "src/components/printing/SimplifiedTaxInvoice.tsx": 508,
   "src/server/assistantTools.ts": 522,
   "src/components/SubscriptionRequestsAdminManager.tsx": 534,

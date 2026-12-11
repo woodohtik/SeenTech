@@ -68,27 +68,28 @@ describe('the options print', () => {
     cleanup();
     expect(thermal(layoutWith({ columns: { showUnitPrice: false } })).textContent).not.toContain('السعر');
     cleanup();
-    expect(a4(layoutWith()).textContent).toContain('سعر الوحدة خاضع');
-    cleanup();
-    expect(a4(layoutWith({ columns: { showUnitPrice: false } })).textContent).not.toContain('سعر الوحدة خاضع');
+    // seen-b2b-tax-invoice-official-task.md: the tax invoice for a business always has its unit price (a fixed table).
+    expect(a4(layoutWith({ columns: { showUnitPrice: false } })).textContent).toContain('سعر الوحدة');
   });
 
-  it('barcode: the invoice number as a barcode, only when on', () => {
+  it('barcode: the invoice number as a barcode, only when on (and never on A4)', () => {
     expect(thermal(layoutWith()).querySelector('[data-testid="invoice-barcode"] svg')).not.toBeNull();
     cleanup();
     expect(thermal(layoutWith({ columns: { showBarcode: false } })).querySelector('[data-testid="invoice-barcode"]')).toBeNull();
     cleanup();
-    expect(a4(layoutWith({ columns: { showBarcode: false } })).querySelector('[data-testid="invoice-barcode"]')).toBeNull();
+    // seen-b2b-tax-invoice-official-task.md, Q3: never on the tax invoice for a business.
+    expect(a4(layoutWith()).querySelector('[data-testid="invoice-barcode"]')).toBeNull();
   });
 
-  it('thanks and return policy: the shop own text, on both papers; the default thanks when empty', () => {
+  it('thanks and return policy: the shop own text (the thanks on the receipt only); the default thanks when empty', () => {
     const custom = layoutWith({ footer: { thankYouMessage: 'نسعد بخدمتك دائماً', returnPolicy: 'الاستبدال خلال 7 أيام مع الفاتورة' } });
     const t = thermal(custom);
     expect(t.textContent).toContain('نسعد بخدمتك دائماً');
     expect(t.querySelector('[data-testid="invoice-return-policy"]')!.textContent).toContain('الاستبدال خلال 7 أيام');
     cleanup();
+    // seen-b2b-tax-invoice-official-task.md, Q3: the A4 invoice for a business has no thanks; the return policy stays.
     const a = a4(custom);
-    expect(a.textContent).toContain('نسعد بخدمتك دائماً');
+    expect(a.textContent).not.toContain('نسعد بخدمتك دائماً');
     expect(a.textContent).toContain('الاستبدال خلال 7 أيام');
     cleanup();
     const none = thermal(layoutWith({ footer: { thankYouMessage: '', returnPolicy: '' } }));

@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase/client';
+import type { InvoiceBuyerExtras } from '../components/printing/standardInvoiceParties';
 import { shopForInvoice } from './invoiceShop';
 import { Tenant, TaxInvoice } from '../types';
 import { decodeInvoiceExtendedNotes } from '../utils/b2bHelper';
@@ -109,6 +110,12 @@ export async function fetchTaxInvoiceForOrder(
     ? await supabase.from('order_items').select('name, garment_type, quantity, price, offer_discount').eq('tenant_id', tenantId).eq('order_id', orderId)
     : { data: [] };
   const orderOwnItems = attachOfferShares(attachLineAttributes(baseItems, lineRows || []), offerLines || []);
+  // seen-b2b-tax-invoice-official-task.md: the business buyer's CR and national address as kept
+  // with the invoice; an invoice from before then reads the customer's as they are now.
+  const isB2BInvoice = extNotes.is_b2b !== undefined ? extNotes.is_b2b : (invoiceRow.is_b2b || invoiceRow.invoice_type === 'standard_b2b' || !!invoiceRow.vat_number);
+  const { data: buyerRow } = isB2BInvoice && !extNotes.b2b_address && invoiceRow.customer_id
+    ? await supabase.from('customers').select('cr_number, national_address').eq('tenant_id', tenantId).eq('id', invoiceRow.customer_id).maybeSingle()
+    : { data: null };
 
   const invoice = {
     id: invoiceRow.id,
@@ -122,9 +129,11 @@ export async function fetchTaxInvoiceForOrder(
     taxRate: invoiceRow.tax_rate,
     taxAmount: invoiceRow.tax_amount,
     totalAmount: invoiceRow.total_amount,
-    isB2B: extNotes.is_b2b !== undefined ? extNotes.is_b2b : (invoiceRow.is_b2b || invoiceRow.invoice_type === 'standard_b2b' || !!invoiceRow.vat_number),
+    isB2B: isB2BInvoice,
     b2bCompanyName: extNotes.b2b_company_name || invoiceRow.customer_name,
     b2bTRN: invoiceRow.vat_number,
+    b2bCr: extNotes.b2b_cr || buyerRow?.cr_number || undefined,
+    b2bAddress: extNotes.b2b_address || buyerRow?.national_address || undefined,
     qrCodeBase64: invoiceRow.zatca_qr || invoiceRow.qr_payload, // P2.5: the Phase 2 QR once signed (ZATCA's own for a cleared invoice)
     issuedAt: invoiceRow.issued_at,
     createdBy: extNotes.created_by || creatorName || invoiceRow.created_by || '',
@@ -134,7 +143,7 @@ export async function fetchTaxInvoiceForOrder(
     branchName,
     trackingToken: orderRow?.tracking_token || undefined,
     offers,
-  } as TaxInvoice;
+  } as TaxInvoice & InvoiceBuyerExtras;
 
   return { invoice, tenant };
 }

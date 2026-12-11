@@ -69,3 +69,13 @@ export const pageGeometry = (size: PrintPaperSize, pageMarginMm?: number): Paper
   if (pageMarginMm == null || geo.thermal) return geo;
   return { ...geo, marginMm: pageMarginMm, contentMm: geo.contentMm + 2 * (geo.marginMm - pageMarginMm), rootPadding: '0' };
 };
+
+/**
+ * seen-b2b-tax-invoice-official-task.md: a document on its own A4 pages
+ * (printing/a4/A4Pages.tsx) is laid out for a 12mm margin, so it breaks where
+ * its PDF does; the paper's own 6mm would leave each page 12mm short.
+ */
+export function withA4PageMargin<T extends PrintPageOptions & { paperSize?: PrintPaperSize }>(element: Element, options: T): T {
+  if (options.paperSize !== 'A4' || options.pageMarginMm != null || !element.querySelector('[data-a4-page]')) return options;
+  return { ...options, pageMarginMm: 12 };
+}

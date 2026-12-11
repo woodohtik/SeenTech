@@ -10,7 +10,7 @@ import { motion } from 'motion/react';
 import { PriceDisplay } from '../PriceDisplay';
 import type { Customer, TaxInvoice, Tenant } from '../../types';
 import type { TFunction } from 'i18next';
-import type { InvoiceData } from '../printing/InvoiceReceipt'; import type { CartOffers } from '../../lib/offers/offersCart';
+import type { InvoiceData } from '../printing/InvoiceReceipt'; import type { B2BData } from './b2bBuyer'; import type { CartOffers } from '../../lib/offers/offersCart';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/POS.tsx. */
 interface PosPaymentSheetProps {
@@ -30,9 +30,9 @@ interface PosPaymentSheetProps {
   customerUnpaidBalance: number;
   isB2B: boolean;
   setIsB2B: React.Dispatch<React.SetStateAction<boolean>>;
-  setB2bData: React.Dispatch<React.SetStateAction<{ companyName: string; trn: string; }>>;
+  setB2bData: React.Dispatch<React.SetStateAction<B2BData>>;
   setIsB2bModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  b2bData: { companyName: string; trn: string; };
+  b2bData: B2BData;
   discountType: "percent" | "fixed";
   setDiscountType: React.Dispatch<React.SetStateAction<"percent" | "fixed">>;
   discountValue: number;

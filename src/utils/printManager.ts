@@ -39,7 +39,7 @@
 import i18n from 'i18next';
 import { shownPrintMessage, type PrintErrorCode } from './printError';
 import { getInvoiceLayout, paperSizeFromLayout } from '../lib/invoiceLayout';
-import { getPaperGeometry, layoutPxFor, pageGeometry, type PrintPageOptions } from './printing/paperGeometry';
+import { getPaperGeometry, layoutPxFor, pageGeometry, withA4PageMargin, type PrintPageOptions } from './printing/paperGeometry';
 import { attemptSilentPrint } from './printing/silentPrint';
 
 // seen-split-large-files-task.md, wave D: three parts live in printing/ now;
@@ -943,7 +943,7 @@ export const printElementDetailed = async (
 
   // 2) مربع حوار الطباعة (الاحتياط الدائم)
   const clone = buildPrintableClone(element);
-  return printHtmlContentDetailed(clone.outerHTML, options);
+  return printHtmlContentDetailed(clone.outerHTML, withA4PageMargin(element, options));
 };
 
 /** التوقيع القديم — متوافق مع كل الاستدعاءات الحالية. */

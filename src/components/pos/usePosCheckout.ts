@@ -1,4 +1,5 @@
 import React from 'react';
+import { b2bSaleProblem, EMPTY_B2B, type B2BData } from './b2bBuyer';
 import { flushSync } from 'react-dom';
 import type { Customer, OrderItem, OrderStatus, PaymentMethod } from '../../types';
 import { supabase } from '../../lib/supabase/client';
@@ -63,8 +64,10 @@ export interface PosCheckoutDeps {
   branchStock: Record<string, number>;
   isB2B: boolean;
   setIsB2B: (v: boolean) => void;
-  b2bData: { companyName: string; trn: string };
-  setB2bData: (v: { companyName: string; trn: string }) => void;
+  b2bData: B2BData;
+  setB2bData: (v: B2BData) => void;
+  /** «أكمل بيانات المنشأة» (seen-b2b-tax-invoice-official-task.md, Q2). */
+  setIsB2bModalOpen: (v: boolean) => void;
   taxSettingsUnavailable: boolean;
   isTaxEnabled: boolean;
   taxSettings: any;
@@ -112,6 +115,7 @@ export function usePosCheckout({
   setIsB2B,
   b2bData,
   setB2bData,
+  setIsB2bModalOpen,
   taxSettingsUnavailable,
   isTaxEnabled,
   taxSettings,
@@ -182,8 +186,10 @@ export function usePosCheckout({
       const b2bTRN = isB2B ? b2bData.trn : '';
       
       if (isB2B) {
-         if (!b2bCompanyName || !b2bTRN) {
-             toastError(t('common.missing_data'), t('pos.b2b_requires_company_and_trn'));
+         // seen-b2b-tax-invoice-official-task.md, Q2 and Q5: a missing or wrong piece opens
+         // «أكمل بيانات المنشأة» (with «أصدر فاتورة مبسطة بدلها») instead of sending the sale.
+         if (b2bSaleProblem(taxSettings?.trn, b2bData)) {
+             setIsB2bModalOpen(true);
              setLoading(false);
              return;
          }
@@ -276,7 +282,7 @@ export function usePosCheckout({
         cart,
         { customerId, customerName },
         { paymentMethod, paidAmount, discountType, discountValue },
-        { operationId, shiftId, orderStatus, timestamp, isB2B, b2bCompanyName, b2bTRN, invoiceType, excludedOffers: posOffers.excluded, createdBy: currentStaff?.name },
+        { operationId, shiftId, orderStatus, timestamp, isB2B, b2bCompanyName, b2bTRN, b2bCr: b2bData.crNumber, b2bAddress: b2bData.address, invoiceType, excludedOffers: posOffers.excluded, createdBy: currentStaff?.name },
       );
 
       let queuedOffline = false;
@@ -396,7 +402,7 @@ export function usePosCheckout({
       setCart([]);
       setSelectedCustomer(null);
       setIsB2B(false);
-      setB2bData({ companyName: '', trn: '' });
+      setB2bData(EMPTY_B2B);
       setPaidAmount(0);
       setCompletedOrder({
          id: newOrder.id,
@@ -416,6 +422,7 @@ export function usePosCheckout({
          customerName,
          customerPhone: selectedCustomer?.phone,
          customerVat: b2bTRN,
+         customerCr: isB2B ? b2bData.crNumber : undefined, customerAddress: isB2B ? b2bData.address : undefined,
          items: posOffers.pricedCart.map(item => ({
            name: item.name || item.garmentType || 'منتج مخصص',
            quantity: item.quantity, offerDiscount: item.offerDiscount,

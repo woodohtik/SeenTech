@@ -52,7 +52,12 @@ export interface InvoiceLayout {
  * The layout plus the shop's VAT rate (a fraction), for the per-line VAT, and
  * whether the shop is registered for VAT (left out: registered, as before).
  */
-export type InvoiceLayoutState = InvoiceLayout & { shopVatRate: number; shopTaxEnabled?: boolean };
+export type InvoiceLayoutState = InvoiceLayout & {
+  shopVatRate: number;
+  shopTaxEnabled?: boolean;
+  /** The shop's row, for the seller's CR, national address and bank on a tax invoice for a business (seen-b2b-tax-invoice-official-task.md). */
+  shopRow?: Record<string, any> | null;
+};
 
 export const RETURN_POLICY_MAX = 200;
 export const THANK_YOU_MAX = 60;
@@ -162,7 +167,7 @@ export async function refreshInvoiceLayout(): Promise<void> {
     if (error || !data) return;
     const layout = normalizeInvoiceLayout(data.invoice_settings);
     writeCache(layout);
-    setState({ ...layout, shopVatRate: vatRateOf(data), shopTaxEnabled: data.is_tax_enabled !== false });
+    setState({ ...layout, shopVatRate: vatRateOf(data), shopTaxEnabled: data.is_tax_enabled !== false, shopRow: data });
   } catch { /* offline: the cached copy stays */ }
 }
 
@@ -178,7 +183,7 @@ export function setInvoiceLayoutTenant(id: string | null | undefined): void {
 export function applySavedInvoiceLayout(layout: InvoiceLayout): void {
   const normalized = normalizeInvoiceLayout(layout);
   writeCache(normalized);
-  setState({ ...normalized, shopVatRate: state.shopVatRate, shopTaxEnabled: state.shopTaxEnabled });
+  setState({ ...normalized, shopVatRate: state.shopVatRate, shopTaxEnabled: state.shopTaxEnabled, shopRow: state.shopRow });
 }
 
 if (typeof document !== 'undefined') {

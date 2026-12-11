@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidSaudiVat } from '../shared/vat';
 import { isCustomValueKey } from '../constants/measurementLibrary';
 import { MEASUREMENT_FIELDS, LEGACY_MEASUREMENT_FIELDS, WOMENS_MEASUREMENT_FIELDS, WOMENS_ONLY_MEASUREMENT_KEYS, FIELD_NOTE_MAX, validateFieldNotes, type MeasurementKey, type LegacyMeasurementKey, type WomensOnlyMeasurementKey } from '../constants/measurementFields';
 import i18n from '../i18n/config';
@@ -51,9 +52,12 @@ export const customerSchema = z.object({
   // generic, misleading "enter name and phone correctly" message.
   email: z.string().email(t('validation.invalid_email')).optional().or(z.literal('')).nullable(),
   companyName: z.string().optional().nullable(),
-  trn: z.string().refine((val) => !val || /^\d{15}$/.test(val), {
+  // seen-b2b-tax-invoice-official-task.md: 15 digits, starting and ending with 3.
+  trn: z.string().refine((val) => !val || isValidSaudiVat(val), {
     message: t('validation.tax_number_format')
   }).optional().or(z.literal('')).nullable(),
+  crNumber: z.string().max(30).optional().nullable(), // seen-b2b-tax-invoice-official-task.md
+  nationalAddress: z.record(z.string(), z.string().nullable().optional()).optional().nullable(),
   isB2B: z.boolean().optional().default(false),
   // A fabric store's price level and credit limit (seen-open-verticals-task.md, wave 1).
   priceLevel: z.enum(['retail', 'wholesale']).optional().default('retail'),
@@ -319,7 +323,7 @@ export const settingsSchema = z.object({
   // seen-simplified-invoice-no-trn-task.md: tax may be on without a VAT number
   // (the founder, 10 December, cancelling M1); a number written is 15 digits.
   if (data.taxSettings?.trn) {
-    return /^\d{15}$/.test(data.taxSettings.trn);
+    return isValidSaudiVat(data.taxSettings.trn); // seen-b2b-tax-invoice-official-task.md
   }
   return true;
 }, {

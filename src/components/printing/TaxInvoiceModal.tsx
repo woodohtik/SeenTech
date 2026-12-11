@@ -9,6 +9,7 @@ import { Download, X, Printer, Share2, Paperclip } from 'lucide-react';
 import { generateZatcaQR } from '../../services/zatcaService';
 import { useTranslation } from 'react-i18next';
 import StandardTaxInvoice from './TaxInvoice';
+import { buyerParty, lineDescription, sellerParty, type InvoiceBuyerExtras } from './standardInvoiceParties';
 import SimplifiedTaxInvoice from './SimplifiedTaxInvoice';
 import UntaxedInvoice from './UntaxedInvoice';
 import { ReceiptPrintArea, printReceiptArea, PrintReceiptButton } from './ReceiptPrintArea';
@@ -198,13 +199,14 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
   // (15 رقماً) يبدو حقيقياً، فيُنتج QR يمر كفاتورة ضريبية سليمة ظاهرياً رغم
   // عدم وجود رقم ضريبي حقيقي خلفه. الآن: لا رقم حقيقي = لا QR إطلاقاً، فشل
   // ظاهر (الفاتورة تُطبَع بلا الرمز) بدل بيانات وهمية صامتة.
-  const sellerName = order.sellerName || tenant.name || 'المنشأة';
+  const sellerName = order.sellerName || tenant.name || '';
   const vatNumber = order.sellerTRN || tenant.taxSettings?.trn || tenant.vatNumber || '';
   const qrCodeBase64 = order.qrCodeBase64 || generateZatcaQR(sellerName, vatNumber, invoiceDate.toISOString(), totalIncVat.toFixed(2), vatAmount.toFixed(2));
 
   // Build items list
   const formattedItems = order.items.map((item: any) => ({
-    name: item.type === 'custom' ? item.garmentType || t('orders.custom_thobe') : item.name || t('orders.ready_made'),
+    // The piece and its fabric, «تفصيل ثوب» for a tailored piece with no name (seen-b2b-tax-invoice-official-task.md).
+    name: lineDescription(item, t),
     quantity: Number(item.quantity || 0),
     unitPrice: Number(item.price || item.unitPrice || 0),
     taxType: item.taxType,
@@ -217,26 +219,15 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
     offerDiscount: Number(item.offerDiscount) || undefined,
   }));
 
-  const sellerInfo = {
-    name: sellerName,
-    nameEn: (tenant as any).name_en || 'Seen System Brand',
-    logoUrl: tenant.logoUrl,
-    vatNumber: vatNumber,
-    address: tenant.address || 'المملكة العربية السعودية',
-    addressEn: (tenant as any).address_en || 'Saudi Arabia',
-    crNumber: tenant.commercialRegister,
-    phone: tenant.phone || '',
-    email: (tenant as any).email || ''
-  };
+  // No made-up value (seen-b2b-tax-invoice-official-task.md): an empty field is left out of the print.
+  // A tax invoice for a business: the national address, CR and bank (sellerParty, buyerParty).
+  const sellerInfo = isB2B
+    ? sellerParty(tenant as unknown as Record<string, unknown>, sellerName, vatNumber)
+    : { name: sellerName, logoUrl: tenant.logoUrl, vatNumber, address: tenant.address || '', crNumber: tenant.commercialRegister, phone: tenant.phone || '' };
 
-  const buyerInfo = {
-    name: order.b2bCompanyName || order.customerName || t('tax_invoices.walk_in_customer'),
-    nameEn: (order as any).customer_name_en || 'Guest Client',
-    vatNumber: order.b2bTRN,
-    address: (order as any).customer_address || '',
-    addressEn: (order as any).customer_address_en || '',
-    phone: (order as any).customer_phone || ''
-  };
+  const buyerInfo = isB2B
+    ? buyerParty(order as TaxInvoice & InvoiceBuyerExtras)
+    : { name: order.b2bCompanyName || order.customerName || t('tax_invoices.walk_in_customer'), vatNumber: order.b2bTRN };
 
   // Was absent entirely -- the printed B2B tax invoice for a partially-paid
   // order showed no outstanding balance (TaxInvoice.tsx had no UI for it
@@ -387,7 +378,8 @@ export default function TaxInvoiceModal(props: TaxInvoiceModalProps) {
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={props.onClose} />
       <div className={cn(
         "relative z-10 max-h-[90vh] w-full transition-all duration-200",
-        isB2B ? "max-w-3xl" : "max-w-[92mm] sm:max-w-[100mm]"
+        // A4 is 794px wide: the page at its own size, shrunk whole on a narrower screen.
+        isB2B ? "max-w-[860px]" : "max-w-[92mm] sm:max-w-[100mm]"
       )}>
         <TaxInvoiceDocument {...props} />
       </div>

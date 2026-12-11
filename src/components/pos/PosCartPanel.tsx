@@ -1,4 +1,5 @@
 import React from 'react';
+import { b2bDataFromCustomer, type B2BData } from './b2bBuyer';
 import { ShoppingCart, Trash2, CreditCard, User, Scissors, Package, X, Image as ImageIcon, Camera, UserPlus } from 'lucide-react';
 import { Combobox, Transition } from '@headlessui/react';
 import { Customer } from '../../types';
@@ -22,7 +23,7 @@ interface PosCartPanelProps {
   selectedCustomer: Customer | null;
   setSelectedCustomer: React.Dispatch<React.SetStateAction<Customer | null>>;
   setIsB2B: React.Dispatch<React.SetStateAction<boolean>>;
-  setB2bData: React.Dispatch<React.SetStateAction<{ companyName: string; trn: string; }>>;
+  setB2bData: React.Dispatch<React.SetStateAction<B2BData>>;
   setCustomerQuery: React.Dispatch<React.SetStateAction<string>>;
   customers: Customer[];
   customerQuery: string;
@@ -80,11 +81,9 @@ export default function PosCartPanel({ isMobilePanel, t, cart, setShowCartOnMobi
           <Combobox value={selectedCustomer} onChange={(customer: Customer | null) => {
             setSelectedCustomer(customer);
             if (customer) {
-               setIsB2B(customer.isB2B || !!customer.companyName || !!customer.trn);
-               setB2bData({
-                  companyName: customer.companyName || '',
-                  trn: customer.trn || ''
-               });
+               setIsB2B(customer.isB2B || !!customer.companyName || !!customer.trn || !!(customer as { vat_number?: string }).vat_number);
+               // The business buyer with its CR and national address (seen-b2b-tax-invoice-official-task.md).
+               setB2bData(b2bDataFromCustomer(customer));
             } else {
                setIsB2B(false);
                setB2bData({ companyName: '', trn: '' });

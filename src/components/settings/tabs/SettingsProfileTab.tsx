@@ -4,6 +4,7 @@ import { CurtainHemsSetting } from '../CurtainHemsSetting';
 import { GarmentFabricDefaultsSetting } from '../GarmentFabricDefaultsSetting';
 import { PosLengthStepSetting } from '../PosLengthStepSetting';
 import { PosModuleSetting } from '../PosModuleSetting';
+import ShopNationalAddressCard from '../ShopNationalAddressCard';
 import { useVerticalConfig } from '../../../hooks/useVerticalConfig';
 import { isPosOn } from '../../sales/salesSections';
 import { FormGrid } from '../../ui/FormGrid';
@@ -43,6 +44,7 @@ interface SettingsProfileTabProps {
 export default function SettingsProfileTab({ handleSubmit, onSave, logoPreview, handleLogoChange, setLogoPreview, setValue, t, isRtl, register, errors, userEmail, setIsLocationPickerOpen, hasBodyMeasurements, verticalCapabilities, tenantId, verticalKey, estimatesFabric, saveSuccess, canEdit, isSubmitting }: SettingsProfileTabProps) {
   const posOn = isPosOn(useVerticalConfig().modules);
   return (
+    <div className="space-y-6 w-full">
     <form onSubmit={handleSubmit(onSave)} className="bg-surface p-4 main-640:p-6 main-900:p-8 rounded-2xl main-900:rounded-3xl border border-border shadow-xl shadow-brand/5 space-y-6 main-900:space-y-8 w-full">
       <div className="flex flex-col main-640:flex-row items-center main-640:items-start gap-5 main-900:gap-8 border-b border-border pb-6">
         <div className="relative group shrink-0">
@@ -315,5 +317,8 @@ export default function SettingsProfileTab({ handleSubmit, onSave, logoPreview, 
         )}
       </div>
     </form>
+    {/* seen-b2b-tax-invoice-official-task.md, phase 1: the national address and the bank, with their own save. */}
+    <ShopNationalAddressCard tenantId={tenantId} canEdit={canEdit} />
+    </div>
   );
 }

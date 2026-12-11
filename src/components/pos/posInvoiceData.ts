@@ -1,4 +1,5 @@
 import type { InvoiceData } from '../printing/InvoiceReceipt';
+import { formatNationalAddress } from '../../shared/nationalAddress';
 
 /**
  * The printed receipt of a POS sale (moved out of POS.tsx).
@@ -41,6 +42,8 @@ export function buildPosInvoiceData(completedOrder: any, ctx: PosInvoiceContext)
     customer: {
       name: completedOrder.customerName || 'عميل نقدي',
       vatNumber: completedOrder.customerVat || undefined,
+      crNumber: completedOrder.customerCr || undefined,
+      address: formatNationalAddress(completedOrder.customerAddress) || undefined,
     },
     items: (completedOrder.items || []).map((item: any, index: number) => ({
       id: index,

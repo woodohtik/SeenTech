@@ -56,7 +56,7 @@ import { useTenantCategoryPicker } from '../hooks/useTenantCategoryPicker';
 import { LEGACY_INVENTORY_CATEGORY_SEED } from '../services/categoryService';
 import { ownMessageOr } from '../lib/userFacingError';
 import ShortcutsHelpModal from './pos/ShortcutsHelpModal';
-import B2BDataModal from './pos/B2BDataModal';
+import B2BDataModal from './pos/B2BDataModal'; import { EMPTY_B2B, type B2BData } from './pos/b2bBuyer';
 import CashDrawerDetails from './pos/CashDrawerDetails';
 import SettledOrdersSummary from './pos/SettledOrdersSummary';
 import { FallbackPaymentReceipt } from './pos/fallbackPaymentReceipt';
@@ -151,7 +151,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
   const [loading, setLoading] = useState(false);
   const [focusedItemId, setFocusedItemId] = useState<string | null>(null);
   const [isB2B, setIsB2B] = useState(false);
-  const [b2bData, setB2bData] = useState({ companyName: '', trn: '' });
+  const [b2bData, setB2bData] = useState<B2BData>(EMPTY_B2B); // seen-b2b-tax-invoice-official-task.md
   const [isB2bModalOpen, setIsB2bModalOpen] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<any>(null);
   const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
@@ -1193,10 +1193,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
     isServiceItem,
     variantStock,
     branchStock,
-    isB2B,
-    setIsB2B,
-    b2bData,
-    setB2bData,
+    isB2B, setIsB2B, b2bData, setB2bData, setIsB2bModalOpen,
     taxSettingsUnavailable,
     isTaxEnabled,
     taxSettings,
@@ -1783,7 +1780,7 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
           id="pos-invoice-print-area"
           data-paper={invoiceData.invoiceType === 'standard_b2b' ? 'A4' : '80mm'}
           className={`fixed top-0 left-0 opacity-0 pointer-events-none ${
-            invoiceData.invoiceType === 'standard_b2b' ? 'w-[194mm]' : 'w-[80mm]'
+            invoiceData.invoiceType === 'standard_b2b' ? 'w-[210mm]' : 'w-[80mm]'
           } print:opacity-100 print:pointer-events-auto print:static print:w-full print:block print:max-w-none print:m-0 print:p-0 bg-surface z-[99999]`}
           dir="rtl"
         >
@@ -1801,9 +1798,8 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
         setIsB2bModalOpen={setIsB2bModalOpen}
         isRtl={isRtl}
         t={t}
-        b2bData={b2bData}
-        setB2bData={setB2bData}
-        setIsB2B={setIsB2B}
+        b2bData={b2bData} setB2bData={setB2bData} setIsB2B={setIsB2B}
+        customerId={selectedCustomer?.id ?? null} tenantId={tenantId} sellerTrn={taxSettings?.trn}
       />
 
       {/* Keyboard Shortcuts Help Modal */}

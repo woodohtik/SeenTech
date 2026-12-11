@@ -1017,7 +1017,8 @@
       "notes_title": "Notes",
       "addresses": "Delivery addresses ({{count}})",
       "add_address": "＋ Address"
-    }
+    },
+    "cr_number": "CR No."
   },
   "dashboard": {
     "above_avg": "Above Average",
@@ -2512,7 +2513,7 @@
     "confirm_payment": "Confirm Payment",
     "confirm_payment_and_delivery": "Confirm Payment & Pickup",
     "create_new_order": "Create New Order",
-    "custom_thobe": "Custom Item",
+    "custom_thobe": "Tailored thobe",
     "customer_add_failed": "Failed to add customer. Check the data and try again",
     "customer_added_success": "Customer added successfully",
     "customer_has_dues": "This customer has outstanding dues. Tap to view details",
@@ -3678,7 +3679,12 @@
     "variants": {
       "add_to_cart": "Add to cart"
     },
-    "quantity_label": "Quantity"
+    "quantity_label": "Quantity",
+    "b2b_complete_title": "Complete the business details",
+    "b2b_complete_note": "A tax invoice for a business needs its name, VAT number and national address. They are saved on the customer for next time.",
+    "b2b_seller_vat_required": "An invoice for a business needs your VAT number. Add it in the settings, or issue a simplified invoice",
+    "b2b_save_continue": "Save and continue the sale",
+    "b2b_simplified_instead": "Issue a simplified invoice instead"
   },
   "printing": {
     "agent": {
@@ -6396,6 +6402,18 @@
       "confirm_off": "The selling screen will be hidden from the shop. Your past sales, invoices and reports stay as they are, and you can turn it on again from here.",
       "saved_on": "The POS is on",
       "saved_off": "The POS is off"
+    },
+    "b2b": {
+      "title": "Tax invoice for businesses",
+      "subtitle": "Your national address goes in the «Seller» box; the bank is a transfer line at the end of the invoice",
+      "vat_invalid": "Your saved VAT number ({{vat}}) is not valid: it must be 15 digits starting and ending with 3. Fix it in the settings before issuing an invoice to a business.",
+      "bank_name": "Bank name (optional)",
+      "iban": "IBAN (optional)",
+      "iban_invalid": "A Saudi IBAN: SA followed by 22 digits",
+      "iban_hint": "Once saved, the invoice shows a «Bank transfer» line. Without it, nothing shows.",
+      "saved": "Saved",
+      "save_failed": "Not saved, try again",
+      "save": "Save address and bank"
     }
   },
   "shift_closing": {
@@ -6947,7 +6965,7 @@
     "phone_format": "Invalid phone format",
     "pin_four_digits": "Must be 4 digits.",
     "required": "This field is required",
-    "tax_number_format": "Tax number must be 15 digits",
+    "tax_number_format": "The VAT number is 15 digits, starting and ending with 3",
     "commercial_register_format": "Commercial register number must be 10 digits",
     "vat_rate_positive": "The tax rate must be above zero. To charge no tax, choose \"Tax exempt\"."
   },
@@ -7664,5 +7682,16 @@
     "save_without_deposit": "Save without the deposit",
     "shift_open": "Shift open",
     "no_shift": "No shift"
+  },
+  "national_address": {
+    "title": "National address",
+    "hint": "As registered with Saudi Post (SPL): printed on the tax invoice for businesses",
+    "street": "Street",
+    "district": "District",
+    "city": "City",
+    "building_number": "Building No.",
+    "postal_code": "Postal code",
+    "additional_number": "Additional No.",
+    "required": "Required for the tax invoice for businesses"
   }
 }

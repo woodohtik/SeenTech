@@ -13,6 +13,8 @@ import { useTranslation } from 'react-i18next';
 import { Building2, Link2Off, PanelLeftOpen, PanelRightOpen, Ruler, Scissors, StickyNote, Zap } from 'lucide-react';
 import type { UseFormReturn } from 'react-hook-form';
 import { IconInput } from '../ui/IconInput';
+import { NationalAddressFields } from './NationalAddressFields';
+import { nationalAddressFrom, type NationalAddressForm } from '../../shared/nationalAddress';
 import { VoiceMicButton } from '../ui/VoiceMicButton';
 import { OrderWindow } from '../orders/form/OrderWindow';
 import { inputClass, stripLabelClass } from '../orders/form/formClasses';
@@ -66,10 +68,15 @@ export function CustomerStrip({ form, wide, voice, onOrg }: { form: Form; wide: 
   );
 }
 
-/** «بيانات المنشأة»: the organisation's name and VAT number, both optional, checked as before. */
+/**
+ * «بيانات المنشأة»: the organisation's name, VAT number, CR and national address
+ * (seen-b2b-tax-invoice-official-task.md, phase 1 item 4), all optional here; a tax
+ * invoice for a business asks for the missing ones at the sale.
+ */
 export function CustomerOrgWindow({ form, open, onClose }: { form: Form; open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
-  const { register, setValue, formState: { errors } } = form;
+  const { register, setValue, watch, formState: { errors } } = form;
+  const address = (watch('nationalAddress') as NationalAddressForm | undefined) ?? nationalAddressFrom(null);
   return (
     <OrderWindow open={open} onClose={onClose} title={t('customers.fit.org_title')} keepMounted name="org">
       <div className="space-y-2">
@@ -83,6 +90,14 @@ export function CustomerOrgWindow({ form, open, onClose }: { form: Form; open: b
           onChange={(e) => setValue('trn', e.target.value.replace(/\D/g, '').slice(0, 15), { shouldValidate: true })}
           dir="ltr" placeholder={t('common.trn_placeholder')} error={errors.trn?.message as string | undefined} />
       </div>
+      <div className="space-y-2">
+        <label htmlFor="customer-cr" className="text-sm font-bold text-content-muted">{t('customers.cr_number')} <span className="text-sm opacity-70">({t('common.optional')})</span></label>
+        <IconInput id="customer-cr" type="text" inputMode="numeric" maxLength={10} {...register('crNumber')} dir="ltr"
+          onChange={(e) => setValue('crNumber', e.target.value.replace(/\D/g, '').slice(0, 10), { shouldDirty: true })} />
+      </div>
+      {/* Optional here: the sale asks for a missing part (B2BDataModal), so nothing is marked red on this page. */}
+      <NationalAddressFields value={address} idPrefix="customer-address"
+        onChange={(next) => setValue('nationalAddress', next, { shouldDirty: true })} />
     </OrderWindow>
   );
 }

@@ -32,6 +32,9 @@ export interface InvoiceData {
   customer: {
     name: string;
     vatNumber?: string;
+    /** A business buyer's CR and national address in full (seen-b2b-tax-invoice-official-task.md). */
+    crNumber?: string;
+    address?: string;
   };
   items: Array<{
     id: string | number;
@@ -224,10 +227,10 @@ export const StandardInvoice = ({
   // P6 (ZATCA-16): the shop's official details first -- see sellerForInvoice.
   const officialSeller = sellerForInvoice(data.seller, settings.header);
   const sellerInfo = {
-    name: officialSeller.name || 'المنشأة',
+    name: officialSeller.name || '', // no made-up value (seen-b2b-tax-invoice-official-task.md)
     // seen-simplified-invoice-no-trn-task.md: no VAT number prints «الرقم الضريبي:» empty -- never 15 zeros.
     vatNumber: officialSeller.vatNumber || '',
-    address: officialSeller.address || 'المملكة العربية السعودية',
+    address: officialSeller.address || '',
     phone: officialSeller.phone || '',
     logoUrl: settings.header.logoUrl || '',
   };
@@ -273,7 +276,9 @@ export const StandardInvoice = ({
       paymentMethodEn={data.paymentMethodEn || payLabels.en}
       seller={sellerInfo}
       buyer={{
-        name: data.customer?.name || 'عميل نقدي / Guest Customer',
+        name: data.customer?.name || '',
+        crNumber: data.customer?.crNumber || '',
+        address: data.customer?.address || '',
         vatNumber: data.customer?.vatNumber || '',
       }}
       items={formattedItems}

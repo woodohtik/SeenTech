@@ -1,3 +1,4 @@
+import type { NationalAddress } from '../shared/nationalAddress';
 export interface B2BMetadata {
   isB2B?: boolean;
   b2bCompanyName?: string;
@@ -9,6 +10,9 @@ export interface TaxInvoiceExtendedNotes {
   invoice_type?: string;
   is_b2b?: boolean;
   b2b_company_name?: string;
+  /** The buyer's CR and national address at the sale (seen-b2b-tax-invoice-official-task.md). */
+  b2b_cr?: string;
+  b2b_address?: NationalAddress;
   items?: any[];
   created_by?: string;
   original_notes?: string;
@@ -50,6 +54,8 @@ export function encodeInvoiceExtendedNotes(params: {
   invoiceType?: string;
   isB2B?: boolean;
   b2bCompanyName?: string;
+  b2bCr?: string;
+  b2bAddress?: NationalAddress;
   items?: any[];
   createdBy?: string;
   originalNotes?: string;
@@ -58,6 +64,8 @@ export function encodeInvoiceExtendedNotes(params: {
     invoice_type: params.invoiceType,
     is_b2b: params.isB2B,
     b2b_company_name: params.b2bCompanyName,
+    b2b_cr: params.b2bCr || undefined,
+    b2b_address: params.b2bAddress,
     items: params.items,
     created_by: params.createdBy,
     original_notes: params.originalNotes || ''
