@@ -235,6 +235,13 @@ BEGIN
       USING ERRCODE = '22023';
   END IF;
 
+  -- (b2b) seen-b2b-tax-invoice-official-task.md, Q2 and Q5: a tax invoice for a
+  -- business needs the shop's valid VAT number, and the buyer's valid VAT number
+  -- and national address, as the invoice's own notes carry them.
+  IF v_buyer_trn IS NOT NULL THEN
+    PERFORM public.app_check_b2b_invoice(v_seller_trn, v_buyer_trn, public.app_invoice_notes_meta(p_invoice->>'notes')->'b2b_address');
+  END IF;
+
   v_max_discount_pct := public.app_max_discount_percent();
   v_discount_type := COALESCE(p_invoice->>'discount_type', 'percent');
   v_discount_value := GREATEST(COALESCE((p_invoice->>'discount_value')::numeric, 0), 0);

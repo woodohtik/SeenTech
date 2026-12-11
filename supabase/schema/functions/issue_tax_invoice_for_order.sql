@@ -22,6 +22,9 @@ DECLARE
   v_seller_name         text;
   v_seller_trn          text;
   v_buyer_trn           text;
+  v_buyer_company       text;  -- (b2b)
+  v_buyer_cr            text;  -- (b2b)
+  v_buyer_address       jsonb; -- (b2b)
   v_tax_enabled         boolean;
 
   v_subtotal            numeric;
@@ -101,12 +104,22 @@ BEGIN
   IF v_order.customer_id IS NOT NULL THEN
     SELECT vat_number INTO v_buyer_trn FROM public.customers WHERE id = v_order.customer_id;
   END IF;
+  -- (b2b) the business buyer's name, CR and national address (seen-b2b-tax-invoice-official-task.md).
+  IF v_order.customer_id IS NOT NULL THEN
+    SELECT company_name, cr_number, national_address INTO v_buyer_company, v_buyer_cr, v_buyer_address
+      FROM public.customers WHERE id = v_order.customer_id AND tenant_id = v_tenant;
+  END IF;
 
   -- Same wall create_pos_sale already enforces: never issue a tax invoice
   -- under a blank/unconfigured seller identity.
   IF v_tax_enabled AND COALESCE(v_seller_name, '') = '' THEN
     RAISE EXCEPTION 'أكمل الاسم التجاري في الإعدادات قبل إصدار أي فاتورة'
       USING ERRCODE = '22023';
+  END IF;
+
+  -- (b2b) Q2 and Q5: the same checks as the POS sale.
+  IF NULLIF(v_buyer_trn, '') IS NOT NULL THEN
+    PERFORM public.app_check_b2b_invoice(v_seller_trn, v_buyer_trn, v_buyer_address);
   END IF;
 
   -- orders.total_amount/tax_amount are already the authoritative, final
@@ -133,6 +146,11 @@ BEGIN
     'items', COALESCE(v_items_json, '[]'::jsonb),
     'created_by', COALESCE((SELECT name FROM public.staff WHERE id = v_staff), 'Staff')
   )::text;
+  -- (b2b) the buyer as it is now, kept with the invoice so a reprint never changes.
+  IF NULLIF(v_buyer_trn, '') IS NOT NULL THEN
+    v_notes := '__INVOICE_EXT_METADATA__:' || (public.app_invoice_notes_meta(v_notes) || jsonb_strip_nulls(jsonb_build_object(
+      'b2b_company_name', NULLIF(v_buyer_company, ''), 'b2b_cr', NULLIF(v_buyer_cr, ''), 'b2b_address', v_buyer_address)))::text;
+  END IF;
 
   v_invoice_number := public.allocate_tenant_invoice_number(v_tenant);
   v_invoice_number_str := 'INV-' || v_invoice_number::text;
