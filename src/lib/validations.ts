@@ -248,7 +248,7 @@ export const onboardingSchema = z.object({
   // Dynamic — sourced from the `verticals` table (verticalService.listVerticals()),
   // not a fixed enum, so a newly-added vertical never needs a code change here.
   vertical: z.string().min(1, t('validation.required')),
-  taxNumber: z.string().regex(/^\d{15}$/, t('validation.tax_number_format')).optional().or(z.literal('')),
+  taxNumber: z.string().refine((val) => !val || isValidSaudiVat(val), t('validation.tax_number_format')).optional(),
   taxStatus: z.enum(['registered', 'unregistered']).optional(),
   invoiceDefaults: z.string().optional(),
   address: z.string().min(5, t('validation.min_length', { count: 5 })),

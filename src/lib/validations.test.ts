@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { customerSchema } from './validations';
+import { customerSchema, onboardingSchema } from './validations';
 
 describe('customerSchema measurements', () => {
   const baseCustomer = {
@@ -190,5 +190,18 @@ describe("a supplier's phone", () => {
   it('a bare number that is neither', () => {
     expect(ok('2345670501')).toBe(false);
     expect(ok('0501')).toBe(false);
+  });
+});
+
+// seen-b2b-tax-invoice-official-task.md Q5: one rule for a VAT number everywhere, the one its message says.
+describe('onboardingSchema VAT number', () => {
+  const vat = (taxNumber: string) => onboardingSchema.shape.taxNumber.safeParse(taxNumber).success;
+  it('15 digits starting and ending with 3, or empty', () => {
+    expect(vat('310000000000013')).toBe(true);
+    expect(vat('')).toBe(true);
+  });
+  it('15 digits that do not start and end with 3', () => {
+    expect(vat('123456789012345')).toBe(false);
+    expect(vat('310000000000012')).toBe(false);
   });
 });

@@ -52,7 +52,7 @@ async function finishSetup(page: Page, shopName: string, vatNumber: string, city
   if (opts.tryWithoutVat) {
     // M1: registered (the default) and no number -- the step does not move on.
     await next.click();
-    await expect(page.getByText('رقم الضريبة يجب أن يكون 15 رقم')).toBeVisible();
+    await expect(page.getByText('الرقم الضريبي 15 رقماً يبدأ وينتهي بـ 3')).toBeVisible();
     await expect(page.locator('#onboarding-address')).toHaveCount(0);
   }
   await page.locator('#onboarding-taxNumber').fill(vatNumber);
