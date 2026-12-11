@@ -372,8 +372,8 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
             <div className="p-3 bg-brand text-white rounded-2xl shadow-lg shadow-brand/20">
               <Shield size={28} />
             </div>
-            <div>
-              <h2 className="text-2xl font-black text-content flex items-center gap-2">
+            <div className="min-w-0">
+              <h2 className="text-xl main-640:text-2xl font-black text-content flex flex-wrap items-center gap-2">
                 {isSuperAdmin ? t('permissions.title_super_admin') : t('permissions.title_tenant')}
                 <span className="text-sm bg-[var(--seen-success-bg)] text-success px-3 py-1 rounded-full border border-success/20 font-bold flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-success animate-ping"></span>
@@ -523,7 +523,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                           <div className="absolute right-0 top-0 bottom-0 w-1.5 bg-brand rounded-r-full" />
                         )}
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex min-w-0 flex-1 items-center gap-3">
                           <div className={cn(
                             "w-10 h-10 rounded-xl flex items-center justify-center font-black transition-colors shrink-0",
                             isOwner ? "bg-[var(--seen-warning-bg)] text-warning" :
@@ -536,7 +536,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                             {isOwner ? <Lock size={18} /> : <Shield size={18} />}
                           </div>
 
-                          <div className="text-right overflow-hidden">
+                          <div className="min-w-0 flex-1 text-right overflow-hidden">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="text-sm font-black text-content truncate">{roleDisplayName(role, t)}</span>
                               {isOwner && (

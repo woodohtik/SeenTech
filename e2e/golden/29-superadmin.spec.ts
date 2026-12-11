@@ -18,7 +18,7 @@ async function settled(page: Page): Promise<void> {
   await expect.poll(() => page.locator('#saas-main .animate-spin').count(), { timeout: 15_000 }).toBe(0);
 }
 
-/** The page, and every box in it that scrolls sideways (wider than itself, with overflow-x auto or scroll). */
+/** The page, every box in it that scrolls sideways (wider than itself, with overflow-x auto or scroll), and every button that cuts its content. */
 function sideways(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const out: string[] = [];
@@ -28,6 +28,10 @@ function sideways(page: Page): Promise<string[]> {
       if ((x === 'auto' || x === 'scroll') && el.scrollWidth > el.clientWidth + 1) {
         out.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)} ${el.scrollWidth} > ${el.clientWidth}`);
       }
+    }
+    // A button that cuts what it holds (the role cards on /admin/roles were 723 inside 305, their tags cut off).
+    for (const b of document.querySelectorAll<HTMLElement>('#saas-main button')) {
+      if (b.clientWidth && b.scrollWidth > b.clientWidth + 1) out.push(`button «${b.innerText.replace(/\s+/g, ' ').slice(0, 30)}» ${b.scrollWidth} > ${b.clientWidth}`);
     }
     return out;
   });
