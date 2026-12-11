@@ -71,9 +71,8 @@ app.use((req: any, res, next) => {
 // never from the browser) so it deliberately has no browser CSP entry yet --
 // add one if a client-side Moyasar widget is ever introduced.
 //
-// script-src has no 'unsafe-inline': confirmed both index.html and the built
-// dist/index.html only ever load external <script src="..."> tags, never an
-// inline block. style-src keeps 'unsafe-inline' -- auditing every React
+// script-src has no 'unsafe-inline': index.html's one inline script (the
+// theme splash) is allowed by its hash only. style-src keeps 'unsafe-inline' -- auditing every React
 // inline style={} usage across the whole app to remove it isn't proportional
 // here, and inline *style* injection is a far lower-severity CSP gap than
 // inline *script* injection (which this policy does fully close).
@@ -109,7 +108,8 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", 'https://accounts.google.com', 'https://www.gstatic.com'],
+      // The theme splash in index.html, by its hash, as in vercel.json (src/securityHeaders.test.ts).
+      scriptSrc: ["'self'", 'https://accounts.google.com', 'https://www.gstatic.com', "'sha256-iUNYfz+RBaTo9ROp/qGYRpsX4VTVjB2p+0yOlYscBT4='"],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://accounts.google.com'],
       fontSrc: ["'self'", 'https://fonts.gstatic.com'],
       imgSrc: [

@@ -39,6 +39,15 @@ describe('security headers', () => {
     }
   });
 
+  // The server's own copy (server.ts, helmet) is what CI's golden paths are served with; without the
+  // hash there, every page logged a blocked inline script (29-superadmin, run 48680459435).
+  it('the server allows the same inline scripts as vercel.json', () => {
+    const scriptSrc = /scriptSrc:\s*\[([^\]]*)\]/.exec(readFileSync('server.ts', 'utf8'))?.[1] ?? '';
+    const hashes = directive(app, 'script-src').filter((s) => s.startsWith("'sha256-"));
+    expect(hashes.length).toBeGreaterThan(0);
+    for (const hash of hashes) expect(scriptSrc, `add "${hash}" to scriptSrc in server.ts`).toContain(`"${hash}"`);
+  });
+
   it('the app policy keeps its hard limits', () => {
     expect(directive(app, 'object-src')).toEqual(["'none'"]);
     expect(directive(app, 'script-src')).not.toContain("'unsafe-inline'");
