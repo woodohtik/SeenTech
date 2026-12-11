@@ -10,6 +10,7 @@ import { SmartSelect } from './ui/SmartSelect';
 import { Modal } from './ui/Modal';
 import { downloadFile, toCsv } from '../services/tenantExportService';
 import { mapLegacyAuditRow, mapSecurityRow, type LogKind, type SecurityRow } from '../lib/adminLogs';
+import { logDetailsText } from '../lib/adminLogDetails';
 
 /**
  * «سجل التدقيق» (/admin/audit-logs). seen-superadmin-audit-2026-12-10-task.md,
@@ -68,14 +69,15 @@ export default function SaaSAuditLogs() {
   }, [handleError, t]);
 
   const actionText = (log: SecurityRow) => t(`saas.console.log_actions.${log.actionKey}`);
+  const detailsText = (log: SecurityRow) => logDetailsText(log.action, log.details, t);
   const q = search.trim().toLowerCase();
   const shown = logs.filter((log) =>
     (kind === 'all' || log.kind === kind) &&
-    (!q || log.byEmail.toLowerCase().includes(q) || log.details.toLowerCase().includes(q) || actionText(log).toLowerCase().includes(q) || log.action.toLowerCase().includes(q)),
+    (!q || log.byEmail.toLowerCase().includes(q) || detailsText(log).toLowerCase().includes(q) || log.details.toLowerCase().includes(q) || actionText(log).toLowerCase().includes(q) || log.action.toLowerCase().includes(q)),
   );
 
   const exportShown = () => {
-    const rows = shown.map((l) => ({ time: l.occurredAt, action: actionText(l), kind: t(`saas.console.log_kind.${l.kind}`), by: l.byEmail, details: l.details }));
+    const rows = shown.map((l) => ({ time: l.occurredAt, action: actionText(l), kind: t(`saas.console.log_kind.${l.kind}`), by: l.byEmail, details: detailsText(l) }));
     downloadFile(`seen-audit-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(rows, ['time', 'action', 'kind', 'by', 'details']), 'text/csv;charset=utf-8');
   };
 
@@ -119,7 +121,7 @@ export default function SaaSAuditLogs() {
                 </div>
                 <button type="button" onClick={() => setOpened(log)} data-log-details=""
                   className="min-w-0 text-start text-sm text-content-muted font-medium break-words rounded-lg hover:text-content focus-visible:outline-2">
-                  <span className="line-clamp-2">{log.details}</span>
+                  <span className="line-clamp-2">{detailsText(log)}</span>
                   {log.byEmail && <bdi dir="ltr" className="block text-content font-bold mt-1 break-all">{log.byEmail}</bdi>}
                 </button>
                 <div className="text-sm font-bold text-content-muted main-900:text-end whitespace-nowrap">{dateTimeText(log.occurredAt, i18n.language)}</div>
@@ -135,7 +137,7 @@ export default function SaaSAuditLogs() {
             <div><dt className="font-black text-content-muted">{t('saas.console.log_kind.' + opened.kind)}</dt>
               <dd className="font-bold text-content">{dateTimeText(opened.occurredAt, i18n.language)}</dd></div>
             {opened.byEmail && <dd><bdi dir="ltr" className="font-bold text-content break-all">{opened.byEmail}</bdi></dd>}
-            <dd className="whitespace-pre-wrap break-words text-content">{opened.details}</dd>
+            <dd className="whitespace-pre-wrap break-words text-content">{detailsText(opened)}</dd>
           </dl>
         )}
       </Modal>

@@ -5144,6 +5144,11 @@
         "mfa_required_note": "Turn it on to continue to the platform pages, then reload the page.",
         "reload": "Reload the page",
         "menu_leads": "Visitor requests"
+      },
+      "log_details": {
+        "activate_plan": "{{shop}}: plan {{plan}} activated, {{amount}} SAR, until {{until}}. Reason: {{reason}}",
+        "extend_trial": "{{shop}}: trial extended by {{days}} days, ends {{until}}. Reason: {{reason}}",
+        "change_tenant_vertical": "{{shop}}: business type changed from {{from}} to {{to}}"
       }
     }
   },

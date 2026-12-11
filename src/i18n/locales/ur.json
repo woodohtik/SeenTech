@@ -5133,6 +5133,11 @@
         "mfa_required_note": "پلیٹ فارم کے صفحات تک جانے کے لیے اسے فعال کریں، پھر صفحہ دوبارہ لوڈ کریں۔",
         "reload": "صفحہ دوبارہ لوڈ کریں",
         "menu_leads": "وزیٹر کی درخواستیں"
+      },
+      "log_details": {
+        "activate_plan": "{{shop}}: پلان {{plan}} فعال، رقم {{amount}} ریال، {{until}} تک۔ وجہ: {{reason}}",
+        "extend_trial": "{{shop}}: ٹرائل میں {{days}} دن کی توسیع، {{until}} کو ختم۔ وجہ: {{reason}}",
+        "change_tenant_vertical": "{{shop}}: کاروبار {{from}} سے {{to}} میں تبدیل"
       }
     }
   },

@@ -5276,6 +5276,11 @@
         "mfa_required_note": "فعّله عشان تكمل لصفحات المنصة. بعد التفعيل حدّث الصفحة.",
         "reload": "تحديث الصفحة",
         "menu_leads": "طلبات الزوار"
+      },
+      "log_details": {
+        "activate_plan": "{{shop}}: تفعيل باقة {{plan}} بمبلغ {{amount}} ريال، حتى {{until}}. السبب: {{reason}}",
+        "extend_trial": "{{shop}}: تمديد التجربة {{days}} يوماً، تنتهي {{until}}. السبب: {{reason}}",
+        "change_tenant_vertical": "{{shop}}: تغيير النشاط من {{from}} إلى {{to}}"
       }
     }
   },
