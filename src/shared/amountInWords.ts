@@ -5,7 +5,8 @@
  * The counted noun follows the number's last two digits: 3 to 10 take the
  * plural (ريالات، آلاف)، 11 to 99 the accusative singular (ريالاً، ألفاً)،
  * and a round hundred the genitive singular (ريال، ألف). A thousands or
- * millions group right before «ريال» stays «ألف»/«مليون» (اثنا عشر ألف ريال).
+ * millions group right before «ريال» stays «ألف»/«مليون» (اثنا عشر ألف ريال),
+ * and a dual right before its noun drops its nun (مائتا ريال، ألفا ريال).
  */
 type Gender = 'm' | 'f';
 
@@ -31,12 +32,14 @@ function belowHundred(n: number, g: Gender): string {
 }
 
 function belowThousand(n: number, g: Gender): string {
+  // A round 200 is always followed by its noun here (ريال، ألف، مليون): the dual drops its nun.
+  if (n === 200) return 'مائتا';
   return [HUNDREDS[Math.floor(n / 100)], belowHundred(n % 100, g)].filter(Boolean).join(' و');
 }
 
 function group(count: number, one: string, two: string, plural: string, accusative: string, followed: boolean): string {
   if (count === 1) return one;
-  if (count === 2) return two;
+  if (count === 2) return followed ? two : two.slice(0, -1); // ألفا ريال، but ألفان وخمسمائة
   const last = count % 100;
   const noun = last >= 3 && last <= 10 ? plural : last >= 11 && followed ? accusative : one;
   return `${belowThousand(count, 'm')} ${noun}`;

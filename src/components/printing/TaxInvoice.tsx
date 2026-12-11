@@ -358,9 +358,9 @@ const INVOICE_CSS = `
 .inv-party dl{margin:0;padding:6px 10px;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
 .inv-party dt{color:var(--muted);font-weight:600;font-size:10.5px}
 .inv-party dd{margin:0;font-weight:600}
-.inv-root .a4-table th{background:var(--head);border:1px solid var(--line);padding:6px;font-size:10.5px;font-weight:700;text-align:center;vertical-align:bottom}
+/* not index.css's screen table sizes */.inv-root .a4-table th{background:var(--head);border:1px solid var(--line);padding:6px!important;height:auto!important;font-size:10.5px!important;line-height:1.35;font-weight:700;text-align:center;vertical-align:bottom}
 .inv-root .a4-table th .inv-en{display:block;font-size:8.5px}
-.inv-root .a4-table td{border:1px solid var(--line);padding:6px;text-align:center;vertical-align:top}
+.inv-root .a4-table td{border:1px solid var(--line);padding:6px!important;font-size:11.5px!important;line-height:1.45;text-align:center;vertical-align:top}
 .inv-root .a4-table .inv-desc{text-align:right}
 .inv-item{display:block;font-weight:600}
 .inv-sub{display:block;font-size:10px;color:var(--muted)}
