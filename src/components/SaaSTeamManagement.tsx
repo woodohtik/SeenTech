@@ -322,7 +322,7 @@ export default function SaaSTeamManagement() {
         </div>
 
         <div className="flex items-center gap-3 w-full main-720:w-auto">
-          <div className="flex-1 main-720:w-64">
+          <div className="flex-1 min-w-0 main-720:w-64">
             <IconInput
               startIcon={Search}
               placeholder={t('saas.search_members_placeholder', 'ابحث بالاسم أو البريد...')}
@@ -332,7 +332,7 @@ export default function SaaSTeamManagement() {
           </div>
           <button
             onClick={() => handleOpenModal()}
-            className="bg-brand text-white px-6 py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-brand/90 transition-all shadow-lg shadow-brand/20 whitespace-nowrap cursor-pointer"
+            className="shrink-0 bg-brand text-white px-6 py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-brand/90 transition-all shadow-lg shadow-brand/20 whitespace-nowrap cursor-pointer"
           >
             <Plus size={20} />
             <span>{t('saas.add_member_btn', 'إضافة موظف')}</span>

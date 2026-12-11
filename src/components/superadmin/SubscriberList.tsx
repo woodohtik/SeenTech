@@ -98,7 +98,9 @@ export default function SubscriberList({ rows, planName, verticalName, deletingI
 
   return (
     <div className="bg-surface rounded-2xl border border-border shadow-sm" data-subscriber-list>
+      {/* Six columns need about 1225px: cards until the column has 1280 (golden 29 at 1366px). */}
       <ResponsiveTable
+        breakpoint="2xl"
         label={t('saas.tenants.approved_shops')}
         table={
           <table className="w-full text-start">
