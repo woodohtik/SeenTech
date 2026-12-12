@@ -54,7 +54,8 @@ test('«ترقيم الفواتير»: a low number is refused, a higher one is 
   await field.fill(String(start));
   await expect(card).toContainText(`INV-${start}`);
   await card.getByRole('button', { name: 'حفظ' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'حفظ' }).click();
+  // useConfirm's window is an alertdialog (as in 26-mens-shop-without-pos).
+  await page.getByRole('alertdialog').getByRole('button', { name: 'حفظ' }).click();
   await expect(card).toContainText('انحفظ');
   await expect(card.locator('dd', { hasText: `INV-${start}` })).toBeVisible();
 
