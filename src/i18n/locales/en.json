@@ -3685,7 +3685,23 @@
     "b2b_complete_note": "A tax invoice for a business needs its name, VAT number and national address. They are saved on the customer for next time.",
     "b2b_seller_vat_required": "An invoice for a business needs your VAT number. Add it in the settings, or issue a simplified invoice",
     "b2b_save_continue": "Save and continue the sale",
-    "b2b_simplified_instead": "Issue a simplified invoice instead"
+    "b2b_simplified_instead": "Issue a simplified invoice instead",
+    "stock_in": "{{qty}} in stock",
+    "stock_low": "{{qty}} left",
+    "stock_out": "Sold out",
+    "tile_label": "{{name}}, {{price}} SAR, {{state}}",
+    "sort": {
+      "label": "Sort",
+      "top": "Best selling",
+      "name": "Name",
+      "newest": "Newest",
+      "price": "Price (low first)"
+    },
+    "tile_size": {
+      "label": "Tile size",
+      "small": "Small",
+      "normal": "Normal"
+    }
   },
   "printing": {
     "agent": {

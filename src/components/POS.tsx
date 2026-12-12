@@ -5,7 +5,7 @@ import { useUnsavedWork } from '../lib/unsavedWork';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { formatSaudiPhone } from '../utils/phoneUtils';
 import { fuzzyIncludes } from '../utils/fuzzySearch';
-import { Search, ShoppingCart, Package, Barcode, X, Ruler, Zap, LayoutGrid, List, Keyboard } from 'lucide-react';
+import { Search, ShoppingCart, Package, Barcode, X, Ruler, Zap, Keyboard } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { resolveTaxSettings } from '../utils/taxSettings';
 import { cachedOpenShift, cachedTaxSettings, rememberTaxSettings } from '../lib/offline/posOfflineState';
@@ -67,6 +67,10 @@ import { loadDebtOrders, payDebtOrder } from './pos/debtSettle';
 import PosPaymentSheet from './pos/PosPaymentSheet';
 import PosProductList from './pos/PosProductList';
 import PosProductGrid from './pos/PosProductGrid';
+import PosGridToolbar from './pos/PosGridToolbar';
+import { usePosGridPrefs } from './pos/posGridPrefs';
+import { sortPosProducts } from './pos/posProductSort';
+import { usePosTopSellers } from './pos/usePosTopSellers';
 import PosCartPanel from './pos/PosCartPanel';
 import { usePosOffers } from './pos/usePosOffers';
 import { usePosCheckout } from './pos/usePosCheckout';
@@ -93,7 +97,6 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
   // straight to the resting state for every drawer/sheet below.
   const shouldReduceMotion = useReducedMotion();
   const [searchQuery, setSearchQuery] = useState('');
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   // What the cashier had in progress before «طلب تفصيل جديد» (its own page now) comes back (seen-order-page-no-scroll-task.md).
   const resumeRef = React.useRef<PosResume<OrderItem, Customer> | null | undefined>(undefined);
   if (resumeRef.current === undefined) resumeRef.current = readPosResume<OrderItem, Customer>(tenantId);
@@ -157,6 +160,10 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
   const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
   const [showCartOnMobile, setShowCartOnMobile] = useState(false);
   const { currentStaff } = useStaff();
+  // Grid or list, «الترتيب» and the tile size, each employee's own on this device (seen-pos-product-grid-task.md).
+  const [gridPrefs, setGridPrefs] = usePosGridPrefs(tenantId, currentStaff?.id);
+  const viewMode = gridPrefs.view;
+  const topSold = usePosTopSellers(tenantId, currentStaff?.branchId);
   const { user: currentAuthUser } = useAuth();
   const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
   const searchInputRef = React.useRef<HTMLInputElement>(null);
@@ -938,13 +945,13 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
        item.barcode?.includes(searchQuery) ||
        item.sku?.includes(searchQuery))
     );
-    if (exact.length > 0 || !searchQuery.trim()) return exact;
+    if (exact.length > 0 || !searchQuery.trim()) return sortPosProducts(exact, gridPrefs.sort, topSold);
 
     // Exact match found nothing -- voice search may have mis-transcribed a
     // letter in the item name. Barcode/SKU aren't fuzzy-matched: they're
     // scanned or typed exactly, never spoken.
-    return inventory.filter(item => matchesNonSearch(item) && fuzzyIncludes(item.name, searchQuery));
-  }, [inventory, selectedCategory, searchQuery]);
+    return sortPosProducts(inventory.filter(item => matchesNonSearch(item) && fuzzyIncludes(item.name, searchQuery)), gridPrefs.sort, topSold);
+  }, [inventory, selectedCategory, searchQuery, gridPrefs.sort, topSold]);
 
   const handleScan = (decodedText: string) => {
     const item = inventory.find(i => i.barcode === decodedText || i.sku === decodedText);
@@ -1414,32 +1421,7 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
             })}
           </div>
 
-          <div className="flex items-center self-end main-640:self-center bg-surface border border-border rounded-xl p-1 shadow-sm shrink-0">
-            <button
-              onClick={() => setViewMode('grid')}
-              className={cn(
-                "p-2 rounded-lg transition-all duration-200 cursor-pointer flex items-center justify-center",
-                viewMode === 'grid'
-                  ? "bg-brand text-white shadow-sm"
-                  : "text-content-muted hover:bg-surface-muted"
-              )}
-              title={t('pos.grid_view')}
-            >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              onClick={() => setViewMode('list')}
-              className={cn(
-                "p-2 rounded-lg transition-all duration-200 cursor-pointer flex items-center justify-center",
-                viewMode === 'list'
-                  ? "bg-brand text-white shadow-sm"
-                  : "text-content-muted hover:bg-surface-muted"
-              )}
-              title={t('pos.list_view')}
-            >
-              <List size={16} />
-            </button>
-          </div>
+          <PosGridToolbar prefs={gridPrefs} onChange={setGridPrefs} />
         </div>
 
         {/* Products Grid / List View */}
@@ -1458,22 +1440,22 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
               no matches) -- it used to live only inside the non-empty
               branch below and vanished along with the product grid. */}
           {viewMode === 'grid' ? (
-              // Tiles of at least 128px, as many as the PRODUCT panel holds: it
-              // shares the content with the cart, so the content's width said
-              // five columns where the panel had room for three, and names
-              // went one word a line (seen-responsive-layout-task.md Phase 3).
-              // 88px and a smaller gap: three cards to a phone row (the panel is
-              // ~300px there), not two of ~300px tall (seen-merchant-trial-test-2026-11-26.md, phase 4).
+              // As many tiles as the PRODUCT panel holds (it shares the content with
+              // the cart: seen-responsive-layout-task.md Phase 3). 164px at least
+              // («صغير» 128px), 3 to 4 a row beside the cart and 2 on a phone, a 4:3
+              // picture with the stock on it: the 88px tiles of
+              // seen-merchant-trial-test-2026-11-26.md were too cramped to read
+              // (seen-pos-product-grid-task.md). Still no shadow, the hover is the
+              // border, rounded-xl (Seen v5.1 §4/§5/§10, above).
               <PosProductGrid
                 ordersModuleOn={ordersModuleOn}
                 onNewOrder={openNewOrder}
                 tv={tv}
                 filteredInventory={filteredInventory}
                 handleProductTileClick={handleProductTileClick}
-                i18n={i18n}
                 itemVariants={itemVariants}
-                t={t}
                 getItemDisplayStock={getItemDisplayStock}
+                size={gridPrefs.size}
               />
             ) : (
               <PosProductList

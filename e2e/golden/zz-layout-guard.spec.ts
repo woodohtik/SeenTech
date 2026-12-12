@@ -404,6 +404,37 @@ async function salesAssistant() {
 }
 const SALES_ASSISTANT: Screen = { name: 'sales-assistant', url: '/sales', checks: salesAssistant };
 
+/**
+ * seen-pos-product-grid-task.md, phase 3: the POS product tiles. Every tile in a row as tall as
+ * the rest («تفصيل جديد» too), nothing inside a tile spilling out of it or over its picture's
+ * neighbour, a tile at least 120px wide. The page's own sideways scroll is measure()'s.
+ */
+async function posGrid() {
+  const out: Array<{ level: 'fail' | 'warn'; check: string; detail: string }> = [];
+  const tiles = [...document.querySelectorAll<HTMLElement>('[data-new-order], [data-pos-tile]')].filter((t) => t.offsetParent);
+  const rows = new Map<number, DOMRect[]>();
+  for (const t of tiles) {
+    const r = t.getBoundingClientRect();
+    if (r.width < 120) out.push({ level: 'fail', check: 'pos-grid', detail: `a tile ${Math.round(r.width)}px wide` });
+    const row = rows.get(Math.round(r.top)) || [];
+    row.push(r);
+    rows.set(Math.round(r.top), row);
+    for (const c of t.querySelectorAll<HTMLElement>('*')) {
+      const k = c.getBoundingClientRect();
+      if (k.width && (k.bottom > r.bottom + 1 || k.right > r.right + 1 || k.left < r.left - 1)) {
+        out.push({ level: 'fail', check: 'pos-grid', detail: `«${(t.textContent || '').trim().slice(0, 30)}»: its content spills out of the tile` });
+        break;
+      }
+    }
+  }
+  for (const [top, row] of rows) {
+    const hs = row.map((r) => Math.round(r.height));
+    if (Math.max(...hs) - Math.min(...hs) > 1) out.push({ level: 'fail', check: 'pos-grid', detail: `the row at ${top}px has tiles of ${[...new Set(hs)].join(' / ')}px` });
+  }
+  return out;
+}
+const POS_GRID: Screen = { name: 'pos-grid', url: '/sales', checks: posGrid };
+
 async function measureScreen(page: Page, width: number, s: Screen) {
   try {
     await page.goto(s.url, { waitUntil: 'domcontentloaded' });
@@ -450,6 +481,17 @@ for (const [width, height] of [[1366, 768], [1920, 1080]] as const) {
     page.setDefaultTimeout(8_000);
     await signIn(page, 'owner');
     await measureScreen(page, width, SALES_ASSISTANT);
+  });
+}
+
+// seen-pos-product-grid-task.md, phase 3: the POS grid at the task's four sizes.
+for (const [width, height] of [[1366, 768], [1920, 1080], [768, 1024], [390, 844]] as const) {
+  test(`the POS grid at ${width}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height });
+    page.setDefaultTimeout(8_000);
+    await signIn(page, 'owner');
+    await measureScreen(page, width, POS_GRID);
   });
 }
 

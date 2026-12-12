@@ -1,10 +1,9 @@
-import { Scissors, Package } from 'lucide-react';
+import type { CSSProperties } from 'react';
+import { Scissors } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { PriceDisplay } from '../PriceDisplay';
 import type { InventoryItem, ProductVariant } from '../../types';
-import type { TFunction, i18n } from 'i18next';
+import PosProductTile, { type PosTileSize } from './PosProductTile';
 
-/** seen-split-large-files-task.md, wave C: moved as it was from src/components/POS.tsx. */
 interface PosProductGridProps {
   ordersModuleOn: boolean;
   /** «طلب تفصيل جديد»: the order page (seen-order-page-no-scroll-task.md). */
@@ -12,73 +11,47 @@ interface PosProductGridProps {
   tv: (key: string, defaultValue?: string | undefined) => string;
   filteredInventory: InventoryItem[];
   handleProductTileClick: (item: InventoryItem) => void;
-  i18n: i18n;
   itemVariants: Record<string, ProductVariant[]>;
-  t: TFunction<"translation", undefined>;
   getItemDisplayStock: (item: InventoryItem) => number;
+  /** Q3: «عادي» 164px tiles, «صغير» 128px. */
+  size?: PosTileSize;
 }
 
-export default function PosProductGrid({ ordersModuleOn, onNewOrder, tv, filteredInventory, handleProductTileClick, i18n, itemVariants, t, getItemDisplayStock }: PosProductGridProps) {
+/**
+ * The POS products as tiles (seen-pos-product-grid-task.md): at least 164px
+ * (128px «صغير»), as many as the product panel holds, 12px apart; two
+ * full-width columns below a main width of 480 (round 3, T3). «تفصيل جديد»
+ * first, set apart by a dashed border. auto-rows-fr: every row as tall as the
+ * tallest, so every tile in the grid is as tall (PosProductTile fills its cell).
+ */
+export default function PosProductGrid({ ordersModuleOn, onNewOrder, tv, filteredInventory, handleProductTileClick, itemVariants, getItemDisplayStock, size = 'normal' }: PosProductGridProps) {
   return (
-    // Two full-width columns on a phone; from 480 as many 88px columns as fit (round 3, T3).
-    <div className="w-full grid gap-2 grid-cols-2 main-480:[grid-template-columns:repeat(auto-fill,minmax(88px,1fr))]">
+    <div
+      style={{ '--tile': size === 'small' ? '128px' : '164px' } as CSSProperties}
+      className="w-full grid auto-rows-fr gap-3 grid-cols-2 main-480:[grid-template-columns:repeat(auto-fill,minmax(var(--tile),1fr))]"
+    >
       {ordersModuleOn && (
-      <button
-        onClick={onNewOrder}
-        className="flex flex-col items-center p-2.5 main-640:p-3.5 bg-brand/5 border border-brand/40 hover:border-brand rounded-xl transition-all duration-200 group active:scale-95 cursor-pointer text-center w-full"
-      >
-        <div className="w-full aspect-square bg-brand/10 rounded-xl flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform overflow-hidden border border-brand/20">
-          <Scissors size={26} className="text-brand" />
-        </div>
-        <span className="text-sm font-bold text-brand text-center line-clamp-2 min-h-[2.25rem] mb-1 w-full flex items-center justify-center">
-          {tv('pos.custom_tailor')}
-        </span>
-      </button>
-      )}
-      {filteredInventory.map(item => (
         <button
-          key={item.id}
-          onClick={() => handleProductTileClick(item)}
-          className="flex flex-col items-center p-2.5 main-640:p-3.5 bg-surface border border-border/70 hover:border-brand/50 rounded-xl transition-all duration-200 group active:scale-95 cursor-pointer text-center w-full"
+          type="button"
+          data-new-order=""
+          onClick={onNewOrder}
+          className="flex h-full w-full flex-col overflow-hidden rounded-xl border-2 border-dashed border-brand/40 bg-brand/5 text-brand transition-colors hover:border-brand cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
         >
-          <div className="w-full aspect-square bg-surface-muted/60 rounded-xl flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform overflow-hidden border border-border/40">
-            {item.mainImage ? (
-              <img
-                src={item.mainImage}
-                alt={item.name}
-                className="w-full h-full object-cover rounded-xl"
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              <div className="p-3 bg-surface rounded-full shadow-inner">
-                <Package size={26} className="text-content-muted group-hover:text-brand transition-colors" />
-              </div>
-            )}
-          </div>
-          <span className="text-sm font-bold text-content text-center line-clamp-2 min-h-[2.25rem] mb-1 w-full">
-            {i18n.language === 'en' && item.nameEn ? item.nameEn : item.name}
-            {(itemVariants[item.id]?.length ?? 0) > 0 && (
-              <span className="block text-sm font-bold text-brand mt-0.5">
-                {itemVariants[item.id].length} {t('inventory.variants.badge_suffix', 'سمات')}
-              </span>
-            )}
+          <span className={cn('flex w-full items-center justify-center', size === 'small' ? 'aspect-[16/10]' : 'aspect-[4/3]')}>
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand/10"><Scissors size={24} aria-hidden="true" /></span>
           </span>
-          <div className="flex flex-col items-center justify-center gap-0.5 mb-1 w-full">
-            <span className="text-brand font-black text-sm main-640:text-base"><PriceDisplay amount={item.pricePerUnit} /></span>
-            {(item as any).is_service ? (
-              <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-brand/10 text-brand">{t('inventory.service_badge')}</span>
-            ) : (
-            <span className={cn(
-              "text-sm font-bold px-2 py-0.5 rounded-full",
-              getItemDisplayStock(item) <= 0
-                ? "bg-[var(--seen-danger-bg)] text-danger"
-                : "bg-[var(--seen-success-bg)] text-success"
-            )}>
-              {t('inventory.available')}: {getItemDisplayStock(item)}
-            </span>
-            )}
-          </div>
+          <span className="flex flex-1 items-center justify-center p-2.5 text-center text-sm font-black main-640:p-3">{tv('pos.custom_tailor')}</span>
         </button>
+      )}
+      {filteredInventory.map((item) => (
+        <PosProductTile
+          key={item.id}
+          item={item}
+          stock={getItemDisplayStock(item)}
+          variantsCount={itemVariants[item.id]?.length ?? 0}
+          onClick={() => handleProductTileClick(item)}
+          size={size}
+        />
       ))}
     </div>
   );
