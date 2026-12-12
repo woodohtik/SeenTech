@@ -33,7 +33,7 @@
   "src/services/permissionService.ts": 739,
   "src/components/SaaSTeamManagement.tsx": 705,
   "src/components/SalesRecord.tsx": 697,
-  "src/components/Layout.tsx": 699,
+  "src/components/Layout.tsx": 698,
   "src/components/SaaSAssistantSettings.tsx": 702,
   "src/types/index.ts": 643,
   "src/components/PinLogin.tsx": 658,

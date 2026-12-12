@@ -27,13 +27,15 @@ interface SeenAIFabProps {
   tenantId?: string | null;
   /** The app's permission check, so suggestions match what this person may ask. */
   can?: (permission: string) => boolean;
+  /** Told whether the launcher shows, for «المساعد» in «المبيعات»' tab bar (seen-assistant-button-sales-side-task.md). */
+  onAvailableChange?: (available: boolean) => void;
 }
 
 /**
  * The assistant: a launcher in the corner and the panel it opens. The pieces
  * live in ./assistant; this file only holds what is open and wires them.
  */
-export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, onToggleExpanded, userName, userRole, tenantId, can }: SeenAIFabProps) {
+export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, onToggleExpanded, userName, userRole, tenantId, can, onAvailableChange }: SeenAIFabProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const status = useAssistantStatus(tenantId);
@@ -74,7 +76,9 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
 
   // Locked until the shop's owner turns it on (decision 15): the owner sees the
   // button and, behind it, the notice; the shop's people see it once it is on.
-  if (!showsAssistantLauncher(status)) return null;
+  const available = showsAssistantLauncher(status);
+  useEffect(() => { onAvailableChange?.(available); }, [available, onAvailableChange]);
+  if (!available) return null;
 
   return (
     <>

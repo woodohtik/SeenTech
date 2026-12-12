@@ -3,6 +3,7 @@ import { Clock, FileText, Monitor, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils';
 import { salesSubTabs, type SalesSubTab, type SalesTopTab } from './salesSections';
+import SalesAssistantButton from './SalesAssistantButton';
 
 const TOP: Record<SalesTopTab, { icon: typeof Monitor; label: string }> = {
   pos: { icon: Monitor, label: 'sales.pos' },
@@ -74,6 +75,9 @@ export default function SalesTabBar({ tabs, tab, subTab, onTab, onSubTab }: {
           </button>
         ))}
       </div>
+
+      {/* «المساعد», last, while the cashier's cart is on screen (seen-assistant-button-sales-side-task.md). */}
+      <SalesAssistantButton />
     </div>
   );
 }

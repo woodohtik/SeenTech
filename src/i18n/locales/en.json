@@ -1,5 +1,6 @@
 {
   "ai": {
+    "short_name": "Assistant",
     "assistant_title": "SeenAI Assistant",
     "assistant_subtitle": "AI-powered • here to help with the system",
     "coming_soon_desc": "This feature is still in development. Soon the AI assistant will help you manage your shop, analyze sales, and answer your questions.",

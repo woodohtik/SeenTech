@@ -13,6 +13,7 @@ import type { OrderItem } from '../../types';
 import { PhoneText } from '../ui/PhoneText';
 import OffersSummary from '../offers/OffersSummary';
 import type { CartOffers } from '../../lib/offers/offersCart';
+import { useReportPosCartOnScreen } from '../../lib/posCartOnScreen';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/POS.tsx. */
 interface PosCartPanelProps {
@@ -52,8 +53,11 @@ interface PosCartPanelProps {
 }
 
 export default function PosCartPanel({ isMobilePanel, t, cart, setShowCartOnMobile, selectedCustomer, setSelectedCustomer, setIsB2B, setB2bData, setCustomerQuery, customers, customerQuery, setIsAddCustomerModalOpen, customerUnpaidBalance, setIsDebtModalOpen, focusedItemId, setFocusedItemId, handleItemImageUpload, tv, i18n, updateQuantity, setLengthQuantity, removeFromCart, subTotalAmount, calculatedDiscountAmount, offers, onToggleOffer, isTaxEnabled, vatRate, taxAmount, totalAmount, setIsPaymentModalOpen, setPaidAmount }: PosCartPanelProps) {
+  // The side cart (not the phone's drawer) tells the shell it is on screen, so the
+  // assistant's floating button gives way (seen-assistant-button-sales-side-task.md).
+  useReportPosCartOnScreen(!isMobilePanel);
   return (
-    <div className="flex flex-col h-full bg-surface">
+    <div data-pos-cart={isMobilePanel ? 'drawer' : 'side'} className="flex flex-col h-full bg-surface">
       {/* Cart Header */}
       <div className="p-4 main-640:px-6 main-640:py-5 border-b border-border flex items-center justify-between shrink-0 relative">
         <div className="flex items-center gap-2">

@@ -59,6 +59,8 @@ import NewOrderAlert from './NewOrderAlert';
 
 
 import { isRtlLang } from '../lib/direction';
+import { usePosCartOnScreen } from '../lib/posCartOnScreen';
+import { aiFabClassName } from './assistant/aiFabPlacement'; import { AssistantControlContext } from './assistant/AssistantControlContext';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -106,6 +108,8 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
     // The person's choice is kept per shop and employee, once both are known.
     owner: tenantId && currentStaff?.id ? `${tenantId}_${currentStaff.id}` : null,
   });
+  const [assistantAvailable, setAssistantAvailable] = React.useState(false); const posCartOnScreen = usePosCartOnScreen();
+  const assistantControl = React.useMemo(() => ({ open: assistantOpen, setOpen: setAssistantOpen, available: assistantAvailable }), [assistantOpen, setAssistantOpen, assistantAvailable]);
   // The new order and the customer's page fold the sidebar while open; the saved choice is not touched (isFocusPage).
   const orderFocus = isFocusPage(location.pathname);
   const isCollapsed = shell.sidebar === 'collapsed' || orderFocus;
@@ -626,7 +630,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
             </div>
           ) : (
             <div className={cn("flex-1", isFitPage(location.pathname) && "min-h-0 flex flex-col")}>
-              {children}
+              <AssistantControlContext.Provider value={assistantControl}>{children}</AssistantControlContext.Provider>
             </div>
           )}
 
@@ -643,18 +647,12 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           lg -- kept in sync with SeenAIFab.tsx's own internal positioning
           (right-6 below lg regardless of direction, RTL-aware only at lg+)
           so the crash-fallback position here never lands on top of it. */}
-      {/* On the sales page the cart takes the reading-end side at lg+: the
-          button goes to the other side, off the totals and the checkout
-          button (seen-merchant-trial-test-2026-11-26.md, phase 4). */}
-      {/* Hidden while any window is open, and on the order and customer pages: it covered their save buttons
-          (seen-ui-responsive-alignment-audit-task.md, finding 01; seen-order-page-no-scroll-task.md). */}
-      <div data-ai-fab className={cn(
-        "fixed bottom-6 right-6 z-50",
-        (dialogOpen || isFormPage(location.pathname) || isFitPage(location.pathname)) && !assistantOpen && "hidden",
-        location.pathname.startsWith('/sales')
-          ? (isRtl ? (isCollapsed ? "lg:right-[6.5rem]" : "lg:right-[17.5rem]") : cn("lg:right-auto", isCollapsed ? "lg:left-[6.5rem]" : "lg:left-[17.5rem]"))
-          : (isRtl && "lg:left-6 lg:right-auto")
-      )}>
+      {/* Bottom left on every page, «المبيعات» too: it no longer moves beside the sidebar, over the page.
+          While the cashier's cart is on screen it is hidden and «المساعد» sits at the end of the tab bar
+          (seen-assistant-button-sales-side-task.md). Hidden too over a window and on the order and customer
+          pages (seen-ui-responsive-alignment-audit-task.md, finding 01; seen-order-page-no-scroll-task.md). */}
+      <div data-ai-fab className={aiFabClassName({ isRtl, assistantOpen, posCartOnScreen,
+        coversPage: dialogOpen || isFormPage(location.pathname) || isFitPage(location.pathname) })}>
         <ErrorBoundary variant="inline" inlineLabel={t('errors.assistant_unavailable')}>
           <React.Suspense fallback={null}>
           <SeenAIFab
@@ -667,6 +665,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
             userName={currentStaff?.name || dbUser?.display_name || dbUser?.email || ''}
             userRole={effectiveRole ?? undefined}
             can={(permission) => hasPermission(permission as Parameters<typeof hasPermission>[0])}
+            onAvailableChange={setAssistantAvailable}
           />
           </React.Suspense>
         </ErrorBoundary>

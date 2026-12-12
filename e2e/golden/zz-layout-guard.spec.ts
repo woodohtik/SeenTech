@@ -374,6 +374,36 @@ async function orderPage() {
   return out;
 }
 
+/**
+ * «المبيعات» and the assistant (seen-assistant-button-sales-side-task.md): with the cashier's side
+ * cart on screen the floating button is hidden and «المساعد» (when the assistant is on) sits at the
+ * tab bar's end, the left, off the cart; without the cart the floating button is bottom left, as on
+ * every page -- never beside the sidebar on the right. CI's shop has the assistant off: its frame
+ * is still placed, so where it would be is measured all the same.
+ */
+async function salesAssistant() {
+  const out: Array<{ level: 'fail' | 'warn'; check: string; detail: string }> = [];
+  const fab = document.querySelector<HTMLElement>('[data-ai-fab]');
+  if (!fab) return out;
+  const cart = document.querySelector<HTMLElement>('[data-pos-cart="side"]');
+  const c = cart?.getBoundingClientRect();
+  const hidden = getComputedStyle(fab).display === 'none';
+  if (c && c.width > 0 && window.innerWidth >= 1024) {
+    if (!hidden) out.push({ level: 'fail', check: 'sales-assistant', detail: 'the floating button shows with the cashier\'s cart on screen' });
+    const tab = document.querySelector<HTMLElement>('[data-sales-assistant]')?.getBoundingClientRect();
+    if (tab && tab.left > window.innerWidth / 2) out.push({ level: 'fail', check: 'sales-assistant', detail: `«المساعد» is on the right (${Math.round(tab.left)}px)` });
+    if (tab && !(tab.right < c.left || tab.left > c.right || tab.bottom <= c.top || tab.top >= c.bottom)) {
+      out.push({ level: 'fail', check: 'sales-assistant', detail: '«المساعد» is over the cart' });
+    }
+  } else {
+    if (hidden) out.push({ level: 'fail', check: 'sales-assistant', detail: 'the floating button is hidden without the cart on screen' });
+    const f = fab.getBoundingClientRect();
+    if (f.left > window.innerWidth / 2) out.push({ level: 'fail', check: 'sales-assistant', detail: `the floating button is on the right (${Math.round(f.left)}px), not bottom left` });
+  }
+  return out;
+}
+const SALES_ASSISTANT: Screen = { name: 'sales-assistant', url: '/sales', checks: salesAssistant };
+
 async function measureScreen(page: Page, width: number, s: Screen) {
   try {
     await page.goto(s.url, { waitUntil: 'domcontentloaded' });
@@ -409,6 +439,17 @@ for (const [width, height] of [[1366, 657], [1920, 969]] as const) {
     page.setDefaultTimeout(8_000);
     await signIn(page, 'owner');
     await measureScreen(page, width, ORDER_PAGE);
+  });
+}
+
+// seen-assistant-button-sales-side-task.md, phase 3: «المبيعات» at the task's 1366 and 1920.
+for (const [width, height] of [[1366, 768], [1920, 1080]] as const) {
+  test(`sales and the assistant at ${width}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height });
+    page.setDefaultTimeout(8_000);
+    await signIn(page, 'owner');
+    await measureScreen(page, width, SALES_ASSISTANT);
   });
 }
 
