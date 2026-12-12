@@ -30,7 +30,7 @@ import { useFabricEstimateSettings } from '../hooks/useFabricEstimateSettings';
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
 import { isSpeechRecognitionSupported } from '../hooks/useSpeechRecognition';
 import { legacyOrderStatusFor } from '../services/verticalService';
-import { lengthCategoryKeyList } from '../utils/itemUnits';
+import { lengthCategoryKeyList } from '../utils/itemUnits'; import { scrollIntoOwnBox } from '../utils/scrollIntoOwnBox';
 import { useVerticalTerms } from '../hooks/useVerticalTerms';
 import { createTailoringOrder } from '../services/tailoringOrderService';
 import { useCartOffers } from '../hooks/useCartOffers'; import { orderOfferLines } from '../lib/offers/offersCart';
@@ -443,7 +443,7 @@ function TailoringOrderFormBody({
     setTab((now) => orderTabWithError(now, { pieces: !!formErrors.items, pay: !!formErrors.deliveryDate }));
     setTimeout(() => {
       // The first one on screen (the other tab's are not drawn).
-      const bad = [...document.querySelectorAll<HTMLElement>('[data-tailoring-order-form] [aria-invalid="true"]')].find((el) => el.getClientRects().length > 0); bad?.scrollIntoView({ behavior: 'smooth', block: 'center' }); // A6: and the cursor goes there
+      const bad = [...document.querySelectorAll<HTMLElement>('[data-tailoring-order-form] [aria-invalid="true"]')].find((el) => el.getClientRects().length > 0); if (bad) scrollIntoOwnBox(bad); // A6, inside its own list only (22-order-no-scroll)
       (bad?.matches('input,select,textarea,button') ? bad : bad?.querySelector<HTMLElement>('input,select,textarea,button'))?.focus({ preventScroll: true });
     }, 100);
   }, [missingNotice]);
