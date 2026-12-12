@@ -44,9 +44,12 @@ BEGIN
     'flagged', coalesce((SELECT jsonb_agg(jsonb_build_object('shift_id', f.id, 'staff_id', f.staff_id, 'staff_name', f.staff_name, 'day', f.day, 'difference', f.difference)
                                    ORDER BY abs(f.difference) DESC, f.end_time DESC)
                            FROM sh f WHERE abs(f.difference) > c_cash_limit), '[]'::jsonb),
-    'by_cashier', coalesce((SELECT jsonb_agg(jsonb_build_object('staff_id', b.staff_id, 'staff_name', b.staff_name, 'shifts', b.n, 'total', b.total, 'flagged', b.red)
+    'by_cashier', coalesce((SELECT jsonb_agg(jsonb_build_object('staff_id', b.staff_id, 'staff_name', b.staff_name, 'shifts', b.n, 'total', b.total,
+                                                                 'short', b.short, 'over', b.over, 'flagged', b.red)
                                       ORDER BY b.staff_name, b.staff_id)
                               FROM (SELECT x.staff_id, min(x.staff_name) AS staff_name, count(*) AS n, sum(x.difference) AS total,
+                                           coalesce(sum(x.difference) FILTER (WHERE x.difference < 0), 0) AS short,
+                                           coalesce(sum(x.difference) FILTER (WHERE x.difference > 0), 0) AS over,
                                            count(*) FILTER (WHERE abs(x.difference) > c_cash_limit) AS red
                                       FROM sh x GROUP BY x.staff_id) b), '[]'::jsonb))
     INTO v_cash;

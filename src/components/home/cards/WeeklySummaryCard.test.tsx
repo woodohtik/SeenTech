@@ -18,7 +18,7 @@ afterEach(() => { cleanup(); opened.length = 0; vertical = { modules: ['orders']
 
 const week = {
   from: '2026-11-28', to: '2026-12-04', orders: 12, net: 4600, delivered: 10, onTime: 8, onTimePct: 80, late: 2,
-  bestTailor: { name: 'Tailor A', orders: 7 }, cashFlagged: 1, cashTotal: -15,
+  bestTailor: { name: 'Tailor A', orders: 7 }, cashFlagged: 1, cashShort: -15, cashOver: 5,
 };
 
 // seen-reports-by-role-study.md, phase 6b: «ملخص الأسبوع» for the owner.
@@ -26,7 +26,7 @@ describe('«ملخص الأسبوع»', () => {
   it("shows the week's readings", () => {
     render(<WeeklySummaryCard week={week} />);
     const card = screen.getByTestId('home-weekly');
-    for (const part of ['SAR 4600', '80%', 'Tailor A', 'SAR -15']) expect(card.textContent).toContain(part);
+    for (const part of ['SAR 4600', '80%', 'Tailor A', 'SAR 15', 'SAR 5']) expect(card.textContent).toContain(part);
   });
 
   it('«أرسله بالواتساب» opens WhatsApp with the text, to no one chosen in advance', () => {

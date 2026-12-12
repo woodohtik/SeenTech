@@ -726,6 +726,8 @@
               "staff_name": "Cashier A",
               "shifts": 2,
               "total": -10,
+              "short": -15,
+              "over": 5,
               "flagged": 1
             },
             {
@@ -733,6 +735,8 @@
               "staff_name": "Cashier B",
               "shifts": 1,
               "total": 10,
+              "short": 0,
+              "over": 10,
               "flagged": 0
             }
           ]

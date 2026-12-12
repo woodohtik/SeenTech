@@ -2,6 +2,12 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { Package, CheckCircle2, AlertTriangle } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import type { InventoryItem } from '../../../types';
+import { ReadingCard } from '../../readings/ReadingCard';
+import { ReadingRows } from '../../readings/ReadingRows';
+import { ReadingBadge } from '../../readings/ReadingBadge';
+import { ReadingEmpty } from '../../readings/ReadingEmpty';
+import { ReadingGrid } from '../../readings/ReadingGrid';
+import { ReadingNumber } from '../../readings/ReadingNumber';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Reports.tsx. */
 interface ReportsInventoryTabProps {
@@ -10,50 +16,24 @@ interface ReportsInventoryTabProps {
 }
 
 export default function ReportsInventoryTab({ t, inventoryStats }: ReportsInventoryTabProps) {
+  // seen-readings-design-task.md, phase 2: the low stock as rows with a red badge, the chart in a card.
   return (
-    <div className="grid grid-cols-1 main-900:grid-cols-2 gap-4 main-640:gap-8">
-      {/* Low Stock Alerts */}
-      <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-        <div className="flex items-center justify-between mb-6 main-640:mb-8">
-          <h3 className="text-sm main-640:text-lg font-black text-content flex items-center gap-1.5 main-640:gap-2">
-            <AlertTriangle className="text-danger shrink-0 main-640:w-5 main-640:h-5" size={18} />
-            {t('reports.low_stock_alerts')}
-          </h3>
-          <span className="px-2.5 py-0.5 main-640:px-3 main-640:py-1 bg-[var(--seen-danger-bg)] text-danger rounded-full text-sm font-black">
-            {t('reports.items_count', { n: inventoryStats.lowStockItems.length })}
-          </span>
-        </div>
-        <div className="space-y-3 main-640:space-y-4 max-h-[320px] overflow-y-auto pr-1">
-          {inventoryStats.lowStockItems.length > 0 ? (
-            inventoryStats.lowStockItems.map(item => (
-              <div key={item.id} className="flex items-center justify-between p-3 main-640:p-4 bg-surface-muted rounded-xl main-640:rounded-2xl">
-                <div className="flex items-center gap-2 main-640:gap-3">
-                  <div className="w-8 h-8 main-640:w-10 main-640:h-10 bg-surface rounded-lg main-640:rounded-xl flex items-center justify-center text-danger shadow-sm shrink-0">
-                    <Package size={16} className="main-640:w-5 main-640:h-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-black text-content truncate max-w-[120px] main-640:max-w-none">{item.name}</p>
-                    <p className="text-sm text-content-muted font-bold">{t('reports.min_threshold_value', { value: item.minThreshold, unit: item.unit })}</p>
-                  </div>
-                </div>
-                <div className="text-left">
-                  <p className="text-sm font-black text-danger">{item.quantity} {item.unit}</p>
-                  <p className="text-sm text-content-muted font-bold">{t('reports.current_quantity')}</p>
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="text-center py-12">
-              <CheckCircle2 size={40} className="text-success/20 mx-auto mb-3 main-640:w-12 main-640:h-12" />
-              <p className="text-content-muted font-bold text-sm">{t('reports.stock_healthy')}</p>
-            </div>
-          )}
-        </div>
-      </div>
-    
-      {/* Top Consumed Items */}
-      <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-        <h3 className="text-sm main-640:text-lg font-black text-content mb-6 main-640:mb-8">{t('reports.most_available_items')}</h3>
+    <ReadingGrid kind="cards">
+      <ReadingCard title={t('reports.low_stock_alerts')} icon={<AlertTriangle aria-hidden="true" />} tone="danger"
+        total={<ReadingBadge tone={inventoryStats.lowStockItems.length ? 'danger' : 'success'}>{t('reports.items_count', { n: inventoryStats.lowStockItems.length })}</ReadingBadge>}>
+        {inventoryStats.lowStockItems.length === 0 ? <ReadingEmpty icon={<CheckCircle2 size={18} className="text-success" />}>{t('reports.stock_healthy')}</ReadingEmpty> : (
+          <div className="max-h-[320px] overflow-y-auto pe-1">
+            <ReadingRows rows={inventoryStats.lowStockItems.map((item) => ({
+              key: item.id,
+              label: item.name,
+              meta: t('reports.min_threshold_value', { value: item.minThreshold, unit: item.unit }),
+              value: <ReadingBadge tone="danger"><ReadingNumber>{`${item.quantity} ${item.unit}`}</ReadingNumber></ReadingBadge>,
+            }))} />
+          </div>
+        )}
+      </ReadingCard>
+
+      <ReadingCard title={t('reports.most_available_items')} icon={<Package aria-hidden="true" />}>
         <div className="h-64 main-640:h-80">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={inventoryStats.topItems} layout="vertical" margin={{ left: 10, right: 10 }}>
@@ -68,7 +48,7 @@ export default function ReportsInventoryTab({ t, inventoryStats }: ReportsInvent
             </BarChart>
           </ResponsiveContainer>
         </div>
-      </div>
-    </div>
+      </ReadingCard>
+    </ReadingGrid>
   );
 }

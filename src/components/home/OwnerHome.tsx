@@ -17,7 +17,9 @@ import { lateList, useBranchComparison, useTodayVsLastWeek } from './owner/owner
 import { BranchComparisonCard, CollectedTodayCard, LateOrdersCard, ProfitMarginCard, TodayVsLastWeekCard } from './owner/OwnerCards';
 import { DebtAgingCard } from './cards/DebtAgingCard';
 import { ReadyNotCollectedCard } from './cards/ReadyNotCollectedCard';
-import { HomeEmpty } from './cards/HomeSection';
+import { HomeFailed } from './cards/HomeSection';
+import { ReadingGrid } from '../readings/ReadingGrid';
+import { ReadingSkeleton } from '../readings/ReadingSkeleton';
 import { ReferralButton } from './ReferralButton';
 import { NotificationsBell } from './owner/NotificationsBell';
 import { DeleteTestDataButton } from './owner/DeleteTestDataButton';
@@ -60,8 +62,11 @@ export function OwnerHome({ tenantId }: { tenantId: string }) {
     return profitForRange(reports.data, { start: from, end: to });
   }, [reports.data]);
 
-  const failed = <HomeEmpty>{t('home.load_failed')}</HomeEmpty>;
-  const loading = <HomeEmpty>{t('home.loading')}</HomeEmpty>;
+  const kpi = <ReadingSkeleton kind="kpi" />;
+  const list = <ReadingSkeleton />;
+  // Numbers first, then the lists (seen-readings-design-task.md, Q2), each
+  // group in the order it had. A part that fails says so once, where its
+  // first card goes; the others of its source stay out.
   return (
     <div className="space-y-6" dir={dir} data-testid="owner-home">
       <Header tenantId={tenantId} title={t('dashboard.title')} subtitle={t('dashboard.subtitle', { name: (tenant.data as any)?.name || t('common.tailor_system') })}>
@@ -73,24 +78,24 @@ export function OwnerHome({ tenantId }: { tenantId: string }) {
       </Header>
       {!isAdmin && <SubscriptionNotice tenantId={tenantId} />}
 
-      {cards.revenue && (today.isError ? failed : !today.data ? loading : (
-        <div className="grid grid-cols-1 main-640:grid-cols-2 main-1024:grid-cols-3 gap-4">
-          <TodayVsLastWeekCard reading={today.data} />
-          <CollectedTodayCard collected={today.data.today.collected} />
-          <DebtAgingCard aging={today.data.today.aging} />
-        </div>
-      ))}
+      {(cards.revenue || cards.orders) && (
+        <ReadingGrid kind="kpis">
+          {cards.revenue && (today.isError ? <HomeFailed /> : !today.data ? <>{kpi}{kpi}</> : (
+            <>
+              <TodayVsLastWeekCard reading={today.data} />
+              <CollectedTodayCard collected={today.data.today.collected} />
+            </>
+          ))}
+          {cards.orders && (open.isError ? <HomeFailed /> : !late ? kpi : <LateOrdersCard late={late} />)}
+          {cards.revenue && (reports.isError ? <HomeFailed /> : !profit ? kpi : <ProfitMarginCard pl={profit} />)}
+        </ReadingGrid>
+      )}
 
-      {cards.orders && (open.isError ? failed : !r || !late ? loading : (
-        <div className="grid grid-cols-1 main-1024:grid-cols-2 gap-4">
-          <LateOrdersCard late={late} />
-          <ReadyNotCollectedCard list={r.waiting} withCount />
-        </div>
-      ))}
-
-      {cards.revenue && (reports.isError ? failed : !profit ? loading : <ProfitMarginCard pl={profit} />)}
-
-      {(branches.data?.length ?? 0) > 1 && <BranchComparisonCard rows={branches.data!} money={cards.revenue} orders={cards.orders} />}
+      <ReadingGrid kind="cards">
+        {cards.revenue && !today.isError && (today.data ? <DebtAgingCard aging={today.data.today.aging} /> : list)}
+        {cards.orders && !open.isError && (r ? <ReadyNotCollectedCard list={r.waiting} withCount /> : list)}
+        {(branches.data?.length ?? 0) > 1 && <BranchComparisonCard rows={branches.data!} money={cards.revenue} orders={cards.orders} />}
+      </ReadingGrid>
 
       {cards.revenue && <OwnerRevenueSection tenantId={tenantId} />}
     </div>

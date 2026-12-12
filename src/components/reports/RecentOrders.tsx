@@ -6,6 +6,10 @@ import { dateText } from '../../lib/dateText';
 import { getStageLabel } from '../../utils/orderStage';
 import type { Order } from '../../types';
 import type { WorkflowStage } from '../../types/expansion';
+import { ShoppingBag } from 'lucide-react';
+import { ReadingCard } from '../readings/ReadingCard';
+import { ReadingRows } from '../readings/ReadingRows';
+import { ReadingEmpty } from '../readings/ReadingEmpty';
 
 /** The period's latest orders, newest first. */
 export function latestOrders(orders: Order[], n = 5): Order[] {
@@ -19,27 +23,19 @@ export function latestOrders(orders: Order[], n = 5): Order[] {
  */
 export function RecentOrders({ t, orders, stages, lang }: { t: TFunction; orders: Order[]; stages: WorkflowStage[]; lang: string }) {
   const rows = latestOrders(orders);
+  // A ReadingCard with rows (seen-readings-design-task.md), each opening its order.
   return (
-    <section data-testid="report-recent-orders" className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm main-640:text-lg font-black text-content">{t('dashboard.recent_orders')}</h3>
-        <Link to="/orders" className="min-h-11 inline-flex items-center text-sm font-bold text-brand hover:underline">{t('dashboard.view_all')}</Link>
-      </div>
-      {rows.length === 0 ? <p className="text-sm font-bold text-content-muted">{t('common.no_data')}</p> : (
-        <ul className="space-y-1.5">
-          {rows.map((o) => (
-            <li key={o.id}>
-              <Link to={`/orders?id=${o.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-11 px-4 py-2 rounded-xl border border-border hover:bg-surface-muted">
-                <span className="font-black text-content tabular-nums">#{o.orderNumber}</span>
-                <span className="font-bold text-content">{o.customerName}</span>
-                <span className="text-sm text-content-muted">{dateText(o.orderDate)}</span>
-                <span className="text-sm font-bold text-content-muted">{getStageLabel(o.status, stages, lang)}</span>
-                <span className="ms-auto font-black text-content"><PriceDisplay amount={Number(o.totalAmount) || 0} /></span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+    <ReadingCard testId="report-recent-orders" title={t('dashboard.recent_orders')} icon={<ShoppingBag aria-hidden="true" />}
+      action={<Link to="/orders" className="inline-flex min-h-11 items-center text-sm font-bold text-brand hover:underline">{t('dashboard.view_all')}</Link>}>
+      {rows.length === 0 ? <ReadingEmpty>{t('common.no_data')}</ReadingEmpty> : (
+        <ReadingRows rows={rows.map((o) => ({
+          key: o.id,
+          to: `/orders?id=${o.id}`,
+          label: <><span className="tabular-nums">#{o.orderNumber}</span> {o.customerName}</>,
+          meta: <>{dateText(o.orderDate)} · {getStageLabel(o.status, stages, lang)}</>,
+          value: <PriceDisplay amount={Number(o.totalAmount) || 0} />,
+        }))} />
       )}
-    </section>
+    </ReadingCard>
   );
 }

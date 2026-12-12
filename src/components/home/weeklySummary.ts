@@ -14,7 +14,8 @@ export interface Weekly {
   from: string; to: string; orders: number; net: number;
   delivered: number; onTime: number; onTimePct: number | null; late: number;
   bestTailor: { name: string; orders: number } | null;
-  cashFlagged: number; cashTotal: number;
+  /** The week's shortages (negative) and overages apart: one never cancels the other (seen-readings-design-task.md, Q1). */
+  cashFlagged: number; cashShort: number; cashOver: number;
 }
 
 const FRIDAY = 5;
@@ -38,7 +39,8 @@ export function toWeekly(week: { from: string; to: string }, money: RawMoneyRead
     delivered, onTime, onTimePct: delivered > 0 ? Math.round((onTime / delivered) * 100) : null, late: delivered - onTime,
     bestTailor: best ? { name: best.tailor_name ?? '—', orders: Number(best.orders) } : null,
     cashFlagged: attention.cash.flagged.length,
-    cashTotal: attention.cash.by_cashier.reduce((s, c) => s + Number(c.total), 0),
+    cashShort: attention.cash.by_cashier.reduce((s, c) => s + (Number(c.short) || 0), 0),
+    cashOver: attention.cash.by_cashier.reduce((s, c) => s + (Number(c.over) || 0), 0),
   };
 }
 
@@ -61,7 +63,7 @@ export function weeklyText(t: TFunction, w: Weekly, money: (n: number) => string
       t('home.weekly.late', { count: w.late }),
       w.bestTailor ? t(k('home.weekly.best_tailor'), { name: w.bestTailor.name, count: w.bestTailor.orders }) : t(k('home.weekly.no_tailor')),
     ] : []),
-    t('home.weekly.cash', { count: w.cashFlagged, amount: money(w.cashTotal) }),
+    t('home.weekly.cash', { count: w.cashFlagged, short: money(Math.abs(w.cashShort)), over: money(w.cashOver) }),
   ].join('\n');
 }
 

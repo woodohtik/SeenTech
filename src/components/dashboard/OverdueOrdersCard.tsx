@@ -4,6 +4,9 @@ import { AlarmClock } from 'lucide-react';
 import { supabase } from '../../lib/supabase/client';
 import { PriceDisplay } from '../PriceDisplay';
 import { dateText } from '../../lib/dateText';
+import { ReadingCard } from '../readings/ReadingCard';
+import { ReadingRows } from '../readings/ReadingRows';
+import { ReadingBadge } from '../readings/ReadingBadge';
 
 interface Overdue { order_id: string; order_number: number; customer_name: string; remaining: number; due_date: string; days_late: number }
 
@@ -22,22 +25,16 @@ export function OverdueOrdersCard() {
   }, []);
   if (!rows.length) return null;
   const total = rows.reduce((s: number, r) => s + Number(r.remaining), 0);
+  // A ReadingCard with rows (seen-readings-design-task.md): late is a red badge, not a red frame.
   return (
-    <section className="p-6 rounded-3xl border-2 border-danger/30 bg-surface space-y-3" data-testid="overdue-orders">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-black text-content flex items-center gap-2"><AlarmClock size={18} className="text-danger" aria-hidden="true" />{t('dashboard.overdue.title')}</h3>
-        <span className="text-sm font-black text-danger">{t('dashboard.overdue.total', { count: rows.length })} · <PriceDisplay amount={total} /></span>
-      </div>
-      <ul className="space-y-1.5">
-        {rows.slice(0, 8).map((r) => (
-          <li key={r.order_id} className="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-11 px-4 py-2 rounded-xl border border-border">
-            <span className="font-black text-content tabular-nums">#{r.order_number}</span>
-            <span className="font-bold text-content">{r.customer_name}</span>
-            <span className="text-sm text-content-muted">{t('dashboard.overdue.late', { count: r.days_late, date: dateText(r.due_date) })}</span>
-            <span className="ms-auto font-black text-content"><PriceDisplay amount={Number(r.remaining)} /></span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <ReadingCard testId="overdue-orders" title={t('dashboard.overdue.title')} icon={<AlarmClock aria-hidden="true" />} tone="danger"
+      total={<ReadingBadge tone="danger">{t('dashboard.overdue.total', { count: rows.length })} · <PriceDisplay amount={total} /></ReadingBadge>}>
+      <ReadingRows rows={rows.map((r) => ({
+        key: r.order_id,
+        label: <><span className="tabular-nums">#{r.order_number}</span> {r.customer_name}</>,
+        meta: <span className="text-danger">{t('dashboard.overdue.late', { count: r.days_late, date: dateText(r.due_date) })}</span>,
+        value: <PriceDisplay amount={Number(r.remaining)} />,
+      }))} />
+    </ReadingCard>
   );
 }

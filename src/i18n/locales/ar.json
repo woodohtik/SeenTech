@@ -4284,7 +4284,7 @@
     "current_order_statuses": "حالات الطلبات الحالية",
     "current_quantity": "الكمية الحالية",
     "customer_orders_count": "{{n}} طلبات",
-    "customer_retention": "ولاء العملاء (جدد مقابل متكررين)",
+    "customer_retention": "ولاء العملاء",
     "days_value": "{{n}} يوم",
     "delayed_orders": "الطلبات المتأخرة",
     "delayed_orders_title": "الطلبات المتأخرة عن موعد التسليم",
@@ -4334,7 +4334,7 @@
     "staff_orders_title": "طلبات الموظف: {{name}}",
     "staff_performance_desc": "متابعة وإنجاز المهام والطلبات المسندة لكل موظف في فريق العمل",
     "staff_performance_title": "تقرير أداء الموظفين التفصيلي",
-    "staff_productivity": "إنتاجية الموظفين (الطلبات المكتملة)",
+    "staff_productivity": "إنتاجية الموظفين",
     "status_in_workshop": "في المشغل",
     "stock_healthy": "المخزون في حالة ممتازة",
     "subtitle": "تحليلات دقيقة لأداء متجرك المالي والتشغيلي",
@@ -4389,7 +4389,7 @@
     },
     "by_staff": {
       "title": "حسب الموظف",
-      "cash_title": "فروقات الكاش حسب الكاشير (الأحمر فوق {{limit}} ريال)",
+      "cash_title": "فروقات الكاش حسب الكاشير",
       "no_closings": "ما فيه إقفالات في الفترة.",
       "cashier": "الكاشير",
       "closings": "الإقفالات",
@@ -4403,8 +4403,18 @@
       "offers": "العروض",
       "share": "اليدوي من مبيعاته",
       "unknown": "بدون موظف",
-      "load_failed": "ما قدرنا نجيب الأرقام حسب الموظف. حدّث الصفحة."
-    }
+      "load_failed": "ما قدرنا نجيب الأرقام حسب الموظف. حدّث الصفحة.",
+      "cash_hint": "{{period}} · الفرق فوق {{limit}} ريال يتعلّم",
+      "closings_count": "إقفالات: {{count}}"
+    },
+    "customer_retention_hint": "جدد مقابل متكررين",
+    "staff_productivity_hint": "الطلبات المكتملة",
+    "top_customers_title": "أفضل العملاء",
+    "top_customers_hint": "حسب المبيعات",
+    "vat_output_title": "ضريبة المخرجات",
+    "vat_input_title": "ضريبة المدخلات",
+    "pl_net_sales_title": "صافي المبيعات",
+    "pl_ex_vat": "بدون ضريبة"
   },
   "saas": {
     "account_health_score": "صحة الحساب (Health Score)",
@@ -7625,10 +7635,10 @@
     "today": "اليوم",
     "this_month": "هذا الشهر",
     "network_total": "مجموع الشبكة، لمطابقة كشف البنك",
-    "shift_differences": "فروقات الورديات: آخر 7 إقفالات",
+    "shift_differences": "فروقات الورديات",
     "no_closed_shifts": "ما فيه وردية مقفلة",
     "difference": "الفرق",
-    "vat_due": "الضريبة المستحقة (تقديري)",
+    "vat_due": "الضريبة المستحقة",
     "vat_period": "الربع {{quarter}} من {{year}}، آخر موعد للإقرار {{date}} (باقي {{count}} يوم)",
     "vat_off": "الضريبة مقفلة في إعدادات المحل",
     "debt_aging": "أعمار الديون على العملاء",
@@ -7692,8 +7702,8 @@
       "tailor_orders": "{{name}} ({{count}} طلب جاهز)",
       "best_tailor": "أفضل خياط: {{name}} ({{count}} طلب جاهز)",
       "no_tailor": "أفضل خياط: ما فيه",
-      "cash_label": "فروقات الكاش ({{count}} فوق الحد)",
-      "cash": "فروقات الكاش: {{amount}} ({{count}} فوق الحد)",
+      "cash_label": "فروقات الكاش",
+      "cash": "فروقات الكاش: عجز {{short}} · زيادة {{over}} · {{count}} فوق الحد",
       "best_tailor_label__technician": "أفضل فني",
       "best_tailor__technician": "أفضل فني: {{name}} ({{count}} طلب جاهز)",
       "no_tailor__technician": "أفضل فني: ما فيه"
@@ -7731,7 +7741,10 @@
       "branch_late": "المتأخر",
       "branch_on_time": "في الموعد",
       "revenue_title": "المبيعات والطلبات"
-    }
+    },
+    "item": "البند",
+    "shift_differences_hint": "آخر 7 إقفالات · الفرق فوق {{limit}} ريال يتعلّم",
+    "vat_due_hint": "تقديري"
   },
   "my_shift": {
     "title": "ورديتي",
@@ -7875,5 +7888,13 @@
     "postal_code": "الرمز البريدي",
     "additional_number": "الرقم الإضافي",
     "required": "مطلوب للفاتورة الضريبية للمنشآت"
+  },
+  "readings": {
+    "up": "ارتفاع",
+    "down": "انخفاض",
+    "short": "عجز",
+    "over": "زيادة",
+    "sound": "سليم",
+    "flagged": "{{count}} فوق الحد"
   }
 }

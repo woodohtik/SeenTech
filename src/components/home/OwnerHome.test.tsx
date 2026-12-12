@@ -70,9 +70,9 @@ test('the cards in Q1\'s order, the chart last, nothing else', () => {
   render(<OwnerHome tenantId="T" />);
   expect(order()).toEqual([
     'home-subscription-notice',
-    'owner-today-vs-last-week', 'owner-collected-today', 'home-debt-aging',
-    'owner-late', 'home-ready-not-collected',
-    'owner-profit-margin',
+    // seen-readings-design-task.md, Q2: the numbers first, then the lists, each in Q1's order.
+    'owner-today-vs-last-week', 'owner-collected-today', 'owner-late', 'owner-profit-margin',
+    'home-debt-aging', 'home-ready-not-collected',
     'owner-revenue-chart',
   ]);
   // «يحتاج انتباهك» and «ملخص الأسبوع» stay off (Q3); the old page's numbers are in the reports (Q2).

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabase/client';
 import { OrderItem, Staff } from '../types';
-import { Scissors, Search, FileSpreadsheet, Loader2, DollarSign } from 'lucide-react';
+import { BarChart3, DollarSign, Scissors, TrendingUp } from 'lucide-react';
 import { useToast } from '../contexts/ToastContext';
 import { useTranslation } from 'react-i18next';
 import { useDirection } from '../lib/direction';
@@ -22,6 +22,13 @@ import type { TooltipValueType } from 'recharts';
 import { localeOf } from '../lib/direction';
 import i18n from '../i18n/config';
 import { dateTimeText } from '../lib/dateText';
+import { ReadingCard } from './readings/ReadingCard';
+import { ReadingGrid } from './readings/ReadingGrid';
+import { ReadingKpi } from './readings/ReadingKpi';
+import { ReadingTable } from './readings/ReadingTable';
+import { ReadingEmpty } from './readings/ReadingEmpty';
+import { ReadingSkeleton } from './readings/ReadingSkeleton';
+import { ReadingNumber } from './readings/ReadingNumber';
 
 interface TailorStatementReportProps {
   tenantId: string;
@@ -165,36 +172,14 @@ export default function TailorStatementReport({ tenantId }: TailorStatementRepor
         </div>
       </div>
 
-      <div className="grid grid-cols-1 main-720:grid-cols-3 gap-6">
-        <div className="bg-brand/5 p-6 rounded-2xl border border-brand/10 flex items-center gap-4">
-          <div className="w-12 h-12 bg-brand/10 text-brand rounded-xl flex items-center justify-center">
-            <DollarSign size={24} />
-          </div>
-          <div>
-            <p className="text-sm font-medium text-brand/80 mb-1">{t('tailors.statement.total_commissions')}</p>
-            <div className="text-2xl font-black text-brand">
-              <PriceDisplay amount={totalCommission} />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-success/5 p-6 rounded-2xl border border-success/10 flex items-center gap-4">
-          <div className="w-12 h-12 bg-[var(--seen-success-bg)] text-success rounded-xl flex items-center justify-center">
-            <Scissors size={24} />
-          </div>
-          <div>
-            <p className="text-sm font-medium text-success/80 mb-1">{t('tailors.statement.completed_orders_count')}</p>
-            <div className="text-2xl font-black text-success">
-              {commissions.length}
-            </div>
-          </div>
-        </div>
-      </div>
+      <ReadingGrid kind="kpis">
+        <ReadingKpi title={t('tailors.statement.total_commissions')} icon={<DollarSign aria-hidden="true" />} value={<PriceDisplay amount={totalCommission} />} />
+        <ReadingKpi title={t('tailors.statement.completed_orders_count')} icon={<Scissors aria-hidden="true" />} tone="success" value={<ReadingNumber>{commissions.length}</ReadingNumber>} />
+      </ReadingGrid>
 
       {!loading && commissions.length > 0 && (
-        <div className={`grid grid-cols-1 ${selectedTailor === 'all' && tailorChartData.length > 0 ? 'main-900:grid-cols-2' : ''} gap-6`}>
-          <div className="bg-surface p-6 rounded-2xl border border-border shadow-sm">
-            <h3 className="text-lg font-bold text-content mb-6">{t('tailors.statement.monthly_trend')}</h3>
+        <ReadingGrid kind="cards">
+          <ReadingCard title={t('tailors.statement.monthly_trend')} icon={<TrendingUp aria-hidden="true" />} className={selectedTailor === 'all' && tailorChartData.length > 0 ? undefined : 'main-900:col-span-2'}>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={monthlyChartData}>
@@ -215,11 +200,10 @@ export default function TailorStatementReport({ tenantId }: TailorStatementRepor
                 </AreaChart>
               </ResponsiveContainer>
             </div>
-          </div>
+          </ReadingCard>
 
           {selectedTailor === 'all' && tailorChartData.length > 0 && (
-            <div className="bg-surface p-6 rounded-2xl border border-border shadow-sm">
-              <h3 className="text-lg font-bold text-content mb-6">{t('tailors.statement.distribution_by_tailor')}</h3>
+            <ReadingCard title={t('tailors.statement.distribution_by_tailor')} icon={<BarChart3 aria-hidden="true" />}>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={tailorChartData} layout="vertical" margin={{ top: 0, right: 0, left: 40, bottom: 0 }}>
@@ -235,62 +219,34 @@ export default function TailorStatementReport({ tenantId }: TailorStatementRepor
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-            </div>
+            </ReadingCard>
           )}
-        </div>
+        </ReadingGrid>
       )}
 
-      <div className="bg-surface rounded-2xl border border-border shadow-sm overflow-hidden">
-        {loading ? (
-          <div className="p-12 flex justify-center">
-            <Loader2 className="w-8 h-8 text-brand animate-spin" />
-          </div>
-        ) : commissions.length === 0 ? (
-          <div className="p-12 text-center text-content-muted">
-            {t('tailors.statement.no_records')}
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-right min-w-max">
-              <thead className="bg-surface-muted/50">
-                <tr>
-                  <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('dashboard.cashier.col_order_number')}</th>
-                  <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('tailors.statement.col_customer')}</th>
-                  <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('tailors.statement.col_tailor')}</th>
-                  <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('tailors.statement.col_completion_date')}</th>
-                  <th className="px-6 py-4 text-sm font-black text-content-muted uppercase">{t('tailors.statement.col_earned_commission')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {commissions.map((item) => {
-                  const tailor = tailors.find(t => t.id === item.assigned_tailor_id);
-                  return (
-                    <tr key={item.id} className="hover:bg-surface-muted/50 transition-colors">
-                      <td className="px-6 py-4 font-bold text-content">
-                        #{item.order_number}
-                      </td>
-                      <td className="px-6 py-4 text-content font-medium">
-                        {item.customer_name}
-                      </td>
-                      <td className="px-6 py-4 text-content font-medium">
-                        {tailor?.name || t('sales.unknown')}
-                      </td>
-                      <td className="px-6 py-4 text-content-muted" dir="ltr">
-                        {dateTimeText(item.commission_at || item.updated_at)}
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="inline-flex items-center px-3 py-1 bg-[var(--seen-success-bg)] text-success font-bold rounded-lg text-sm">
-                          <PriceDisplay amount={item.calculated_commission} />
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+      <ReadingCard title={t('tailors.statement.commissions')} icon={<Scissors aria-hidden="true" />}
+        total={!loading && commissions.length > 0 ? <PriceDisplay amount={totalCommission} /> : undefined}>
+        {loading ? <ReadingSkeleton className="border-0 p-0" /> : commissions.length === 0 ? <ReadingEmpty>{t('tailors.statement.no_records')}</ReadingEmpty> : (
+          <ReadingTable caption={t('tailors.statement.commissions')}
+            columns={[
+              { key: 'order', label: t('dashboard.cashier.col_order_number') },
+              { key: 'customer', label: t('tailors.statement.col_customer') },
+              { key: 'tailor', label: t('tailors.statement.col_tailor') },
+              { key: 'date', label: t('tailors.statement.col_completion_date') },
+              { key: 'amount', label: t('tailors.statement.col_earned_commission'), numeric: true },
+            ]}
+            rows={commissions.map((item) => ({
+              key: item.id,
+              cells: {
+                order: <span className="tabular-nums">#{item.order_number}</span>,
+                customer: item.customer_name,
+                tailor: tailors.find(x => x.id === item.assigned_tailor_id)?.name || t('sales.unknown'),
+                date: <ReadingNumber>{dateTimeText(item.commission_at || item.updated_at)}</ReadingNumber>,
+                amount: <PriceDisplay amount={item.calculated_commission} />,
+              },
+            }))} />
         )}
-      </div>
+      </ReadingCard>
     </div>
   );
 }

@@ -1,8 +1,9 @@
 import React from 'react';
 import type { TFunction } from 'i18next';
 import { Repeat, UserCheck, Users } from 'lucide-react';
-import { StatCard } from '../ui/StatCard';
-import { AutoGrid } from '../ui/AutoGrid';
+import { ReadingGrid } from '../readings/ReadingGrid';
+import { ReadingKpi } from '../readings/ReadingKpi';
+import { ReadingNumber } from '../readings/ReadingNumber';
 
 /**
  * The shop's customers in figures (seen-role-readings-gaps-task.md, Q2): moved
@@ -11,11 +12,14 @@ import { AutoGrid } from '../ui/AutoGrid';
  * customers with more than one order over customers with one or more).
  */
 export function CustomerTotals({ t, total, active, retentionRate }: { t: TFunction; total: number; active: number; retentionRate: number }) {
+  // Number cards (seen-readings-design-task.md, phase 2).
   return (
-    <AutoGrid min={200} maxColumns={3} data-testid="report-customer-totals">
-      <StatCard id="report-customers-total" label={t('dashboard.total_customers')} value={total.toLocaleString()} icon={<Users size={20} aria-hidden="true" />} />
-      <StatCard id="report-customers-active" label={t('dashboard.active_customers')} value={active.toLocaleString()} icon={<UserCheck size={20} aria-hidden="true" />} />
-      <StatCard id="report-customers-retention" label={t('dashboard.customer_retention')} value={`${retentionRate.toFixed(1)}%`} icon={<Repeat size={20} aria-hidden="true" />} />
-    </AutoGrid>
+    <div data-testid="report-customer-totals">
+      <ReadingGrid kind="kpis" className="main-1024:grid-cols-3">
+        <ReadingKpi id="report-customers-total" title={t('dashboard.total_customers')} value={<ReadingNumber>{total.toLocaleString()}</ReadingNumber>} icon={<Users aria-hidden="true" />} />
+        <ReadingKpi id="report-customers-active" title={t('dashboard.active_customers')} value={<ReadingNumber>{active.toLocaleString()}</ReadingNumber>} icon={<UserCheck aria-hidden="true" />} />
+        <ReadingKpi id="report-customers-retention" title={t('dashboard.customer_retention')} value={<ReadingNumber>{`${retentionRate.toFixed(1)}%`}</ReadingNumber>} icon={<Repeat aria-hidden="true" />} />
+      </ReadingGrid>
+    </div>
   );
 }

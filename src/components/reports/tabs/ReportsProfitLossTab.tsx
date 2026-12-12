@@ -1,8 +1,10 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import type { TooltipValueType } from 'recharts';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, BarChart3, Coins, Package, Receipt, TrendingUp, Wallet } from 'lucide-react';
 import { PriceDisplay } from '../../PriceDisplay';
-import { cn } from '../../../lib/utils';
+import { ReadingCard } from '../../readings/ReadingCard';
+import { ReadingGrid } from '../../readings/ReadingGrid';
+import { ReadingKpi } from '../../readings/ReadingKpi';
 import { COLORS } from '../reportColors';
 import type { TFunction } from 'i18next';
 
@@ -20,24 +22,17 @@ export default function ReportsProfitLossTab({ t, profitLossStats }: ReportsProf
         <span>{t('reports.pl_estimate_disclaimer')}</span>
       </div>
     
-      <div className="grid grid-cols-2 main-900:grid-cols-5 gap-3 main-640:gap-6">
-        {[
-          { label: t('reports.pl_net_sales'), value: profitLossStats.netSalesExclVat, color: 'text-brand', bg: 'bg-brand/10' },
-          { label: t('reports.pl_cogs'), value: profitLossStats.cogs, color: 'text-warning', bg: 'bg-warning/10' },
-          { label: t('reports.pl_gross_profit'), value: profitLossStats.grossProfit, color: 'text-success', bg: 'bg-success/10', sub: t('reports.pl_margin', { n: profitLossStats.grossMargin.toFixed(1) }) },
-          { label: t('reports.pl_expenses'), value: profitLossStats.operatingExpenses, color: 'text-danger', bg: 'bg-danger/10' },
-          { label: t('reports.pl_net_profit'), value: profitLossStats.netProfit, color: profitLossStats.netProfit >= 0 ? 'text-success' : 'text-danger', bg: profitLossStats.netProfit >= 0 ? 'bg-success/10' : 'bg-danger/10', sub: t('reports.pl_margin', { n: profitLossStats.netMargin.toFixed(1) }) },
-        ].map((card, i) => (
-          <div key={i} className="bg-surface p-3 main-640:p-6 rounded-2xl border border-border shadow-sm">
-            <p className="text-sm font-black text-content-muted uppercase truncate">{card.label}</p>
-            <h3 className={cn("text-sm main-640:text-xl font-black mt-1 main-640:mt-2 truncate", card.color)}><PriceDisplay amount={card.value} /></h3>
-            {card.sub && <p className="text-sm text-content-muted mt-0.5 main-640:mt-1 font-bold">{card.sub}</p>}
-          </div>
-        ))}
-      </div>
-    
-      <div className="bg-surface p-4 main-640:p-8 rounded-2xl border border-border shadow-sm">
-        <h3 className="text-sm main-640:text-lg font-black text-content mb-6 main-640:mb-8">{t('reports.pl_breakdown_title')}</h3>
+      <ReadingGrid kind="kpis" className="main-1280:grid-cols-5">
+        <ReadingKpi title={t('reports.pl_net_sales_title')} icon={<TrendingUp aria-hidden="true" />} value={<PriceDisplay amount={profitLossStats.netSalesExclVat} />} detail={t('reports.pl_ex_vat')} />
+        <ReadingKpi title={t('reports.pl_cogs')} icon={<Package aria-hidden="true" />} tone="warning" value={<PriceDisplay amount={profitLossStats.cogs} />} />
+        <ReadingKpi title={t('reports.pl_gross_profit')} icon={<Coins aria-hidden="true" />} tone="success" value={<PriceDisplay amount={profitLossStats.grossProfit} />}
+          detail={t('reports.pl_margin', { n: profitLossStats.grossMargin.toFixed(1) })} />
+        <ReadingKpi title={t('reports.pl_expenses')} icon={<Receipt aria-hidden="true" />} tone="danger" value={<PriceDisplay amount={profitLossStats.operatingExpenses} />} />
+        <ReadingKpi title={t('reports.pl_net_profit')} icon={<Wallet aria-hidden="true" />} tone={profitLossStats.netProfit >= 0 ? 'success' : 'danger'}
+          value={<PriceDisplay amount={profitLossStats.netProfit} />} detail={t('reports.pl_margin', { n: profitLossStats.netMargin.toFixed(1) })} />
+      </ReadingGrid>
+
+      <ReadingCard title={t('reports.pl_breakdown_title')} icon={<BarChart3 aria-hidden="true" />}>
         <div className="h-64 main-640:h-80">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={profitLossStats.chartData}>
@@ -57,7 +52,7 @@ export default function ReportsProfitLossTab({ t, profitLossStats }: ReportsProf
             </BarChart>
           </ResponsiveContainer>
         </div>
-      </div>
+      </ReadingCard>
     </div>
   );
 }

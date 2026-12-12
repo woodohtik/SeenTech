@@ -435,6 +435,51 @@ async function posGrid() {
 }
 const POS_GRID: Screen = { name: 'pos-grid', url: '/sales', checks: posGrid };
 
+/**
+ * seen-readings-design-task.md, phase 4: the readings on «الرئيسية» and «التقارير». The cards in
+ * a row of a ReadingGrid as tall as each other, no reading wider than itself (a table or a line
+ * pushing out sideways), no text cut off at a reading's edge.
+ */
+async function readings() {
+  const out: Array<{ level: 'fail' | 'warn'; check: string; detail: string }> = [];
+  for (const grid of document.querySelectorAll<HTMLElement>('[data-reading-grid]')) {
+    const rows = new Map<number, number[]>();
+    for (const c of [...grid.children] as HTMLElement[]) {
+      if (!c.offsetParent) continue;
+      const r = c.getBoundingClientRect();
+      const row = rows.get(Math.round(r.top)) || [];
+      row.push(Math.round(r.height));
+      rows.set(Math.round(r.top), row);
+    }
+    for (const [top, hs] of rows) {
+      if (Math.max(...hs) - Math.min(...hs) > 1) out.push({ level: 'fail', check: 'reading-row-heights', detail: `a ${grid.dataset.readingGrid} row at ${top}px: ${[...new Set(hs)].join(' / ')}px` });
+    }
+  }
+  for (const card of document.querySelectorAll<HTMLElement>('[data-reading]')) {
+    if (!card.offsetParent) continue;
+    const name = (card.querySelector('h3')?.textContent || card.textContent || '').trim().slice(0, 30);
+    if (card.scrollWidth > card.clientWidth + 1) out.push({ level: 'fail', check: 'reading-overflow', detail: `«${name}»: ${card.scrollWidth}px in ${card.clientWidth}px` });
+    const box = card.getBoundingClientRect();
+    for (const t of card.querySelectorAll<HTMLElement>('h3, span, p, td, th, a, button')) {
+      const k = t.getBoundingClientRect();
+      if (k.width && (k.right > box.right + 1 || k.left < box.left - 1)) {
+        out.push({ level: 'fail', check: 'reading-clipped', detail: `«${name}»: «${(t.textContent || '').trim().slice(0, 30)}» past the card's edge` });
+        break;
+      }
+    }
+  }
+  return out;
+}
+const REPORT_TABS = ['general', 'financial', 'profit_loss', 'orders', 'inventory', 'staff', 'suppliers_purchases', 'vat', 'zreports'] as const;
+const reportTab = (id: string): Screen => ({
+  name: `reports-${id}`, url: '/reports', checks: readings,
+  open: async (p) => { await p.locator(`#tab-btn-${id}`).click(); },
+});
+const ROLE_HOMES: Array<{ who: 'owner' | 'manager' | 'accountant' | 'warehouse' | 'cashier'; url: string }> = [
+  { who: 'owner', url: '/dashboard' }, { who: 'manager', url: '/dashboard' }, { who: 'accountant', url: '/dashboard' },
+  { who: 'warehouse', url: '/dashboard' }, { who: 'cashier', url: '/orders' },
+];
+
 async function measureScreen(page: Page, width: number, s: Screen) {
   try {
     await page.goto(s.url, { waitUntil: 'domcontentloaded' });
@@ -504,6 +549,26 @@ for (const [width, height] of [[1366, 768], [1440, 900], [1920, 1080], [768, 102
     page.setDefaultTimeout(8_000);
     await signIn(page, 'owner');
     for (const s of [CUSTOMER_PAGE, CUSTOMER_PART, CUSTOMER_CHOSEN]) await measureScreen(page, width, s);
+  });
+}
+
+// seen-readings-design-task.md, phase 4: each job's «الرئيسية» and every reports tab, at the task's four sizes.
+for (const [width, height] of [[1366, 768], [1920, 1080], [768, 1024], [390, 844]] as const) {
+  for (const home of ROLE_HOMES) {
+    test(`the ${home.who}'s readings at ${width}`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.setViewportSize({ width, height });
+      page.setDefaultTimeout(8_000);
+      await signIn(page, home.who);
+      await measureScreen(page, width, { name: `home-${home.who}`, url: home.url, checks: readings });
+    });
+  }
+  test(`the reports tabs at ${width}`, async ({ page }) => {
+    test.setTimeout(300_000);
+    await page.setViewportSize({ width, height });
+    page.setDefaultTimeout(8_000);
+    await signIn(page, 'owner');
+    for (const id of REPORT_TABS) await measureScreen(page, width, reportTab(id));
   });
 }
 

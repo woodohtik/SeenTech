@@ -1,7 +1,11 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { BellRing } from 'lucide-react';
-import { HomeEmpty, HomeSection } from './HomeSection';
+import { ReadingCard } from '../../readings/ReadingCard';
+import { ReadingRows } from '../../readings/ReadingRows';
+import { ReadingBadge } from '../../readings/ReadingBadge';
+import { ReadingEmpty } from '../../readings/ReadingEmpty';
 import { PriceDisplay } from '../../PriceDisplay';
 import { dateText } from '../../../lib/dateText';
 import type { AttentionItem } from '../attentionReadings';
@@ -14,33 +18,27 @@ import type { AttentionItem } from '../attentionReadings';
 export function AttentionCard({ items }: { items: AttentionItem[] }) {
   const { t } = useTranslation();
   return (
-    <HomeSection testId="home-attention" title={t('home.attention.title')} icon={<BellRing size={18} className={items.length ? 'text-danger' : 'text-brand'} aria-hidden="true" />}>
-      {items.length === 0 ? <HomeEmpty>{t('home.attention.none')}</HomeEmpty> : (
-        <ul className="space-y-1.5">
-          {items.map((i) => (
-            <li key={i.key} data-kind={i.kind} className="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-11 px-4 py-2 rounded-xl border border-danger/30 bg-danger/5">
-              <Item item={i} />
-            </li>
-          ))}
-        </ul>
+    <ReadingCard testId="home-attention" title={t('home.attention.title')} icon={<BellRing aria-hidden="true" />} tone={items.length ? 'danger' : 'brand'}>
+      {items.length === 0 ? <ReadingEmpty>{t('home.attention.none')}</ReadingEmpty> : (
+        <ReadingRows rows={items.map((i) => ({ key: i.key, ...row(i, t), data: { 'data-kind': i.kind } }))} />
       )}
-    </HomeSection>
+    </ReadingCard>
   );
 }
 
-function Item({ item: i }: { item: AttentionItem }) {
-  const { t } = useTranslation();
-  const amount = (n: number) => <span className="ms-auto font-black tabular-nums text-danger"><PriceDisplay amount={n} /></span>;
+/** An item as a row: what it is, and its amount as a red badge (no red box, seen-readings-design-task.md). */
+function row(i: AttentionItem, t: TFunction): { label: React.ReactNode; value?: React.ReactNode } {
+  const amount = (n: number) => <ReadingBadge tone="danger"><PriceDisplay amount={n} /></ReadingBadge>;
   switch (i.kind) {
     case 'vat':
-      return <span className="font-bold text-content">{t('home.attention.vat', { quarter: i.due.quarter, year: i.due.year, date: dateText(i.due.deadline), count: i.due.daysLeft })}</span>;
+      return { label: t('home.attention.vat', { quarter: i.due.quarter, year: i.due.year, date: dateText(i.due.deadline), count: i.due.daysLeft }) };
     case 'cash':
-      return <><span className="font-bold text-content">{t('home.attention.cash', { name: i.staffName })}</span>{amount(i.difference)}</>;
+      return { label: t('home.attention.cash', { name: i.staffName }), value: amount(i.difference) };
     case 'discount':
-      return <><span className="font-bold text-content">{t('home.attention.discount', { number: i.orderNumber, pct: i.pct, name: i.staffName ?? t('home.attention.someone') })}</span>{amount(i.discount)}</>;
+      return { label: t('home.attention.discount', { number: i.orderNumber, pct: i.pct, name: i.staffName ?? t('home.attention.someone') }), value: amount(i.discount) };
     case 'returns':
-      return <><span className="font-bold text-content">{t('home.attention.returns', { count: i.count })}</span>{amount(i.total)}</>;
+      return { label: t('home.attention.returns', { count: i.count }), value: amount(i.total) };
     case 'alteration':
-      return <span className="font-bold text-content">{t('home.attention.alteration', { number: i.orderNumber, name: i.tailorName ?? '—' })}{i.reason ? `: ${i.reason}` : ''}</span>;
+      return { label: `${t('home.attention.alteration', { number: i.orderNumber, name: i.tailorName ?? '—' })}${i.reason ? `: ${i.reason}` : ''}` };
   }
 }

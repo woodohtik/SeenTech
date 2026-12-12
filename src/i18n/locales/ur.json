@@ -4263,7 +4263,7 @@
     "current_order_statuses": "موجودہ آرڈر اسٹیٹس",
     "current_quantity": "موجودہ مقدار",
     "customer_orders_count": "{{n}} آرڈرز",
-    "customer_retention": "کسٹمر وفاداری (نئے بمقابلہ بار بار آنے والے)",
+    "customer_retention": "کسٹمر وفاداری",
     "days_value": "{{n}} دن",
     "delayed_orders": "تاخیر شدہ آرڈرز",
     "delayed_orders_title": "ڈیلیوری کی تاریخ سے تاخیر شدہ آرڈرز",
@@ -4313,7 +4313,7 @@
     "staff_orders_title": "ملازم کے آرڈرز: {{name}}",
     "staff_performance_desc": "اپنی ٹیم کے ہر رکن کو تفویض کردہ ٹاسکس اور آرڈرز پر نظر رکھیں",
     "staff_performance_title": "تفصیلی اسٹاف کارکردگی رپورٹ",
-    "staff_productivity": "اسٹاف کی پیداواریت (مکمل آرڈرز)",
+    "staff_productivity": "اسٹاف کی پیداواریت",
     "status_in_workshop": "ورکشاپ میں",
     "stock_healthy": "انوینٹری بہترین حالت میں ہے",
     "subtitle": "آپ کے اسٹور کی مالی اور آپریشنل کارکردگی کا درست تجزیہ",
@@ -4368,7 +4368,7 @@
     },
     "by_staff": {
       "title": "ملازم کے لحاظ سے",
-      "cash_title": "کیشیئر کے لحاظ سے نقد کے فرق (سرخ {{limit}} ریال سے زیادہ)",
+      "cash_title": "کیشیئر کے لحاظ سے نقد کے فرق",
       "no_closings": "اس مدت میں کوئی شفٹ بند نہیں ہوئی۔",
       "cashier": "کیشیئر",
       "closings": "بندشیں",
@@ -4382,8 +4382,18 @@
       "offers": "آفرز",
       "share": "دستی، اس کی فروخت میں سے",
       "unknown": "بغیر ملازم",
-      "load_failed": "ملازم کے لحاظ سے اعداد لوڈ نہیں ہو سکے۔ صفحہ دوبارہ کھولیں۔"
-    }
+      "load_failed": "ملازم کے لحاظ سے اعداد لوڈ نہیں ہو سکے۔ صفحہ دوبارہ کھولیں۔",
+      "cash_hint": "{{period}} · {{limit}} ریال سے زیادہ فرق نشان زد ہوتا ہے",
+      "closings_count": "بندشیں: {{count}}"
+    },
+    "customer_retention_hint": "نئے بمقابلہ بار بار آنے والے",
+    "staff_productivity_hint": "مکمل آرڈرز",
+    "top_customers_title": "بہترین کسٹمرز",
+    "top_customers_hint": "فروخت کے لحاظ سے",
+    "vat_output_title": "آؤٹ پٹ VAT",
+    "vat_input_title": "ان پٹ VAT",
+    "pl_net_sales_title": "خالص فروخت",
+    "pl_ex_vat": "ٹیکس کے بغیر"
   },
   "saas": {
     "account_health_score": "اکاؤنٹ کی صحت (Health Score)",
@@ -7489,10 +7499,10 @@
     "today": "آج",
     "this_month": "اس مہینے",
     "network_total": "کارڈ کا مجموعہ، بینک اسٹیٹمنٹ سے ملانے کے لیے",
-    "shift_differences": "شفٹ کا فرق: آخری 7 بندشیں",
+    "shift_differences": "شفٹ کا فرق",
     "no_closed_shifts": "کوئی بند شفٹ نہیں",
     "difference": "فرق",
-    "vat_due": "واجب ٹیکس (اندازہ)",
+    "vat_due": "واجب ٹیکس",
     "vat_period": "سہ ماہی {{quarter}}، {{year}}، ریٹرن کی آخری تاریخ {{date}} ({{count}} دن باقی)",
     "vat_off": "دکان کی ترتیبات میں ٹیکس بند ہے",
     "debt_aging": "گاہکوں پر واجبات، مدت کے لحاظ سے",
@@ -7556,8 +7566,8 @@
       "tailor_orders": "{{name}} ({{count}} آرڈر تیار)",
       "best_tailor": "بہترین درزی: {{name}} ({{count}} آرڈر تیار)",
       "no_tailor": "بہترین درزی: کوئی نہیں",
-      "cash_label": "نقد کے فرق ({{count}} حد سے زیادہ)",
-      "cash": "نقد کے فرق: {{amount}} ({{count}} حد سے زیادہ)",
+      "cash_label": "نقد کے فرق",
+      "cash": "نقد کے فرق: کمی {{short}} · زیادتی {{over}} · {{count}} حد سے زیادہ",
       "best_tailor_label__technician": "بہترین ٹیکنیشن",
       "best_tailor__technician": "بہترین ٹیکنیشن: {{name}} ({{count}} آرڈر تیار)",
       "no_tailor__technician": "بہترین ٹیکنیشن: کوئی نہیں"
@@ -7595,7 +7605,10 @@
       "branch_late": "تاخیر",
       "branch_on_time": "وقت پر",
       "revenue_title": "فروخت اور آرڈر"
-    }
+    },
+    "item": "مد",
+    "shift_differences_hint": "آخری 7 بندشیں · {{limit}} ریال سے زیادہ فرق نشان زد ہوتا ہے",
+    "vat_due_hint": "اندازہ"
   },
   "my_shift": {
     "title": "میری شفٹ",
@@ -7739,5 +7752,13 @@
     "postal_code": "پوسٹل کوڈ",
     "additional_number": "اضافی نمبر",
     "required": "کاروباری ٹیکس انوائس کے لیے ضروری"
+  },
+  "readings": {
+    "up": "اضافہ",
+    "down": "کمی",
+    "short": "کمی",
+    "over": "زیادتی",
+    "sound": "درست",
+    "flagged": "{{count}} حد سے زیادہ"
   }
 }

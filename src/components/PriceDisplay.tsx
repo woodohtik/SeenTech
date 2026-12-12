@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { formatCurrency, cn } from '../lib/utils';
 import { CurrencySymbol } from './CurrencySymbol';
 
-import { isRtlLang } from '../lib/direction';
+import { isRtlLang } from '../lib/rtlLang';
 
 interface PriceDisplayProps {
   amount: number;

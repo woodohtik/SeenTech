@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarClock } from 'lucide-react';
-import { StatCard } from '../../ui/StatCard';
+import { ReadingKpi } from '../../readings/ReadingKpi';
 import { UpcomingAppointments, useTodayAppointments } from '../../dashboard/UpcomingAppointments';
 
-/** «مواعيد اليوم»: fittings and measurement visits booked for today; it opens the coming ones. */
+/** «مواعيد اليوم»: fittings and measurement visits booked for today; it opens the coming ones (a number card). */
 export function TodayAppointmentsCard({ tenantId }: { tenantId: string }) {
   const { t } = useTranslation();
   const count = useTodayAppointments(tenantId);
   const [open, setOpen] = useState(false);
   return (
     <>
-      <StatCard id="home-today-appointments" label={t('home.today_appointments')} value={String(count)}
-        icon={<CalendarClock size={20} aria-hidden="true" />} footer={t('home.show_appointments')} onClick={() => setOpen(true)} />
+      <ReadingKpi id="home-today-appointments" title={t('home.today_appointments')} value={String(count)}
+        icon={<CalendarClock aria-hidden="true" />} detail={t('home.show_appointments')} onClick={() => setOpen(true)} />
       {open && <UpcomingAppointments tenantId={tenantId} onClose={() => setOpen(false)} />}
     </>
   );

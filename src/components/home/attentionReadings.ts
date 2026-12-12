@@ -15,7 +15,8 @@ export interface RawAttention {
   cash: {
     limit: number;
     flagged: Array<{ shift_id: string; staff_id: string; staff_name: string; day: string; difference: number }>;
-    by_cashier: Array<{ staff_id: string; staff_name: string; shifts: number; total: number; flagged: number }>;
+    // short/over: the shortages' and overages' sums apart (seen-readings-design-task.md, Q1); total cancels them, kept for old callers.
+    by_cashier: Array<{ staff_id: string; staff_name: string; shifts: number; total: number; short: number; over: number; flagged: number }>;
   };
   discounts: {
     limit_pct: number;
