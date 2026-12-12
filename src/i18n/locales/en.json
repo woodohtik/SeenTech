@@ -6275,7 +6275,8 @@
       "error_reserved": "This number is reserved for a device selling offline (up to {{to}})",
       "error_empty": "Enter a number",
       "error_digits": "Digits only",
-      "error_range": "From 1 to 999999999"
+      "error_range": "From 1 to 999999999",
+      "offline_note": "Each cashier device reserves {{size}} numbers for offline sales when the cashier screen opens, so the first invoice can come after them."
     },
     "groups": {
       "business": "Business",

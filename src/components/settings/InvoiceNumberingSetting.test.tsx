@@ -27,6 +27,17 @@ const field = () => screen.getByLabelText('settings_page.invoice_numbering.start
 const save = () => screen.getByRole('button', { name: 'settings_page.invoice_numbering.save' });
 
 describe('InvoiceNumberingSetting', () => {
+  // Founder's ruling (12 Dec): each cashier device reserves 20 numbers for offline sales when the
+  // POS opens, from the same counter, so the first online invoice can come after them -- said on the card.
+  it('says a cashier device reserves numbers for offline sales, to whoever sees the card', async () => {
+    render(<InvoiceNumberingSetting />);
+    expect(await screen.findByText('settings_page.invoice_numbering.offline_note:{"size":20}')).toBeTruthy();
+    cleanup();
+    info = { ...info, can_change: false };
+    render(<InvoiceNumberingSetting />);
+    expect(await screen.findByText('settings_page.invoice_numbering.offline_note:{"size":20}')).toBeTruthy();
+  });
+
   it('the last invoice, the next one and the lowest start allowed', async () => {
     render(<InvoiceNumberingSetting />);
     expect(await screen.findByText('INV-144')).toBeTruthy();

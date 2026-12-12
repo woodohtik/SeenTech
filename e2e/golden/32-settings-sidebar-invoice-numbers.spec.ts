@@ -71,6 +71,17 @@ test('«ترقيم الفواتير»: a low number is refused, a higher one is 
   await page.keyboard.press('F8');
   await page.keyboard.press('Control+1');
   await page.keyboard.press('F9');
-  const issued = () => db().from('tax_invoices').select('id').eq('tenant_id', SHOP.tenantId).eq('invoice_number', `INV-${start}`).maybeSingle();
-  await expect.poll(async () => Boolean((await issued()).data), { message: `the sale is INV-${start}`, timeout: 20_000 }).toBe(true);
+  // Founder's ruling (12 Dec): the cashier screen reserves numbers for offline sales as it opens
+  // (topUpOfflineNumbers), from the same counter, so the sale is INV-<start> or the number right
+  // after the block this device took from <start> -- never a number skipped for nothing.
+  const firstSale = async () => {
+    const { data: blocks } = await db().from('offline_number_blocks').select('invoice_from, size')
+      .eq('tenant_id', SHOP.tenantId).gte('invoice_from', start).order('invoice_from');
+    let n = start;
+    for (const b of blocks ?? []) if (Number(b.invoice_from) === n) n += Number(b.size);
+    const { data } = await db().from('tax_invoices').select('id').eq('tenant_id', SHOP.tenantId).eq('invoice_number', `INV-${n}`).maybeSingle();
+    return data ? n : null;
+  };
+  await expect.poll(firstSale, { message: `the sale is INV-${start}, or right after the device's offline numbers`, timeout: 20_000 }).not.toBeNull();
+  await expect(page.locator('[role="dialog"]').getByText(`INV-${await firstSale()}`).first()).toBeVisible();
 });

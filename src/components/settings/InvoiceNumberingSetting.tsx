@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase/client';
 import { useConfirm } from '../../contexts/ConfirmContext';
 import { cn } from '../../lib/utils';
 import { startProblem, type InvoiceNumbering, type StartProblem } from './invoiceNumbering';
+import { OFFLINE_BLOCK_SIZE } from '../../lib/offline/offlineNumbers';
 
 /**
  * «ترقيم الفواتير», at the top of «تخطيط الفاتورة»
@@ -74,6 +75,9 @@ export default function InvoiceNumberingSetting() {
           </div>
         ))}
       </dl>
+      {/* Founder's ruling (12 Dec): a cashier device reserves numbers for offline sales when the POS
+          opens, from the same counter, so the first online invoice can come after them. */}
+      <p className="text-sm text-content-muted">{t('settings_page.invoice_numbering.offline_note', { size: OFFLINE_BLOCK_SIZE })}</p>
 
       {info.can_change && (
         <div className="mt-4">
