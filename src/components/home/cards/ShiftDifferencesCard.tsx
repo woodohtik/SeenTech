@@ -10,8 +10,9 @@ import { CashDifferenceBadge } from '../../readings/CashDifferenceBadge';
 
 /**
  * «فروقات الورديات»: the last 7 closings (question 6), each a row -- the
- * cashier, the date under, the difference a badge: a shortage («عجز»), an
- * overage («زيادة»), red past the limit (seen-readings-design-task.md, Q3).
+ * cashier, the date under, the difference a badge: a shortage («عجز») red,
+ * an overage («زيادة») green, a deeper red past the limit, «سليم» at 0
+ * (seen-readings-design-task.md, Q3).
  */
 export function ShiftDifferencesCard({ shifts }: { shifts: ReturnType<typeof flagShiftDifferences> }) {
   const { t } = useTranslation();
@@ -23,7 +24,7 @@ export function ShiftDifferencesCard({ shifts }: { shifts: ReturnType<typeof fla
           key: s.id,
           label: s.staffName,
           meta: s.endTime ? dateText(s.endTime) : undefined,
-          value: <CashDifferenceBadge amount={s.difference} flagged={s.flagged} />,
+          value: <CashDifferenceBadge amount={s.difference} flagged={s.flagged} zero={t('readings.sound')} />,
           data: { 'data-flagged': s.flagged ? 'true' : undefined },
         }))} />
       )}

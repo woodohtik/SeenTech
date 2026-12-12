@@ -10,9 +10,11 @@ import { ReadingEmpty } from './ReadingEmpty';
 import { ReadingSkeleton } from './ReadingSkeleton';
 import { ReadingGrid } from './ReadingGrid';
 import { ReadingNumber } from './ReadingNumber';
+import { CashDifferenceBadge, CashSplitBadges } from './CashDifferenceBadge';
 
 // seen-readings-design-task.md, phase 1: one set of parts for every reading on «الرئيسية» and «التقارير».
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: { count?: number }) => (o?.count !== undefined ? `${k}:${o.count}` : k) }) }));
+vi.mock('../PriceDisplay', () => ({ PriceDisplay: ({ amount }: { amount: number }) => <span>{`SAR ${amount}`}</span> }));
 afterEach(cleanup);
 
 describe('ReadingCard', () => {
@@ -137,5 +139,40 @@ describe('ReadingBadge, ReadingEmpty, ReadingSkeleton, ReadingGrid, ReadingNumbe
     const n = screen.getByText('92%');
     expect(n.getAttribute('dir')).toBe('ltr');
     expect(n.className).toContain('tabular-nums');
+  });
+});
+
+// Q1/Q3: a shortage and an overage, never one sum that cancels them.
+describe('the cash differences', () => {
+  it('a shortage is red «عجز», an overage green «زيادة», without the sign; past the limit a ring', () => {
+    const short = render(<CashDifferenceBadge amount={-60} flagged={false} />).container.firstElementChild!;
+    expect(short.className).toContain('text-danger');
+    expect(short.textContent).toContain('readings.short');
+    expect(short.textContent).toContain('SAR 60');
+    expect(short.className).not.toContain('ring-1');
+    cleanup();
+    const over = render(<CashDifferenceBadge amount={60} flagged />).container.firstElementChild!;
+    expect(over.className).toContain('text-danger');
+    expect(over.className).toContain('ring-1');
+    expect(over.textContent).toContain('readings.over');
+    cleanup();
+    const small = render(<CashDifferenceBadge amount={4} flagged={false} />).container.firstElementChild!;
+    expect(small.className).toContain('text-success');
+    cleanup();
+    expect(render(<CashDifferenceBadge amount={0} flagged={false} />).container.firstElementChild).toBeNull();
+    cleanup();
+    expect(render(<CashDifferenceBadge amount={0} flagged={false} zero="سليم" />).container.textContent).toBe('سليم');
+  });
+  it('a cashier: short and over apart, then «N فوق الحد» or «سليم»', () => {
+    const { container } = render(<CashSplitBadges short={-60} over={60} flagged={2} />);
+    expect(container.textContent).toContain('readings.short');
+    expect(container.textContent).toContain('readings.over');
+    expect(container.textContent).toContain('readings.flagged:2');
+    expect(container.textContent).not.toContain('SAR 0');
+    cleanup();
+    const ok = render(<CashSplitBadges short={-4.5} over={0} flagged={0} />).container;
+    expect(ok.textContent).toContain('SAR 4.5');
+    expect(ok.textContent).not.toContain('readings.over');
+    expect(ok.textContent).toContain('readings.sound');
   });
 });

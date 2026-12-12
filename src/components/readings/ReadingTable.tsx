@@ -45,7 +45,7 @@ export function ReadingTable({ caption, columns, rows, total, totalData, testId 
     </tr>
   );
   return (
-    <table data-testid={testId} className="block w-full border-collapse text-sm main-640:table">
+    <table data-testid={testId} data-reading-table="" className="block w-full border-collapse text-sm main-640:table">
       <caption className="sr-only">{caption}</caption>
       <thead className="sr-only main-640:not-sr-only main-640:table-header-group">
         <tr>

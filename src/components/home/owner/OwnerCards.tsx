@@ -70,9 +70,9 @@ export function ProfitMarginCard({ pl }: { pl: ProfitAndLoss }) {
       value={none ? '—' : <ReadingNumber>{`${pl.netMargin.toFixed(1)}%`}</ReadingNumber>}
       detail={none ? t('home.owner.no_sales_month') : (
         <>
-          <span className="whitespace-nowrap">{t('home.owner.net_profit')} <PriceDisplay amount={pl.netProfit} /></span>
-          <span className="whitespace-nowrap">{t('home.owner.net_sales_ex_vat')} <PriceDisplay amount={pl.netSalesExclVat} /></span>
-          <span>{t('home.owner.profit_note')}</span>
+          <span className="block">{t('home.owner.net_profit')} <PriceDisplay amount={pl.netProfit} /></span>
+          <span className="block">{t('home.owner.net_sales_ex_vat')} <PriceDisplay amount={pl.netSalesExclVat} /></span>
+          <span className="block">{t('home.owner.profit_note')}</span>
         </>
       )} />
   );
