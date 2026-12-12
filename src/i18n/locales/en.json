@@ -6230,6 +6230,26 @@
       "refresh_status": "Refresh the status"
     },
     "section_label": "Section",
+    "invoice_numbering": {
+      "title": "Invoice numbering",
+      "subtitle": "Start your invoice numbers from any number, for example to carry on from your old system.",
+      "last_issued": "Last invoice issued",
+      "next": "Next invoice",
+      "min_allowed": "Lowest number allowed",
+      "none": "None",
+      "start_label": "Start numbering from",
+      "save": "Save",
+      "saved": "Saved",
+      "preview": "The next invoice will be {{first}}, then {{second}}…",
+      "ok": "Higher than the last number",
+      "hint": "You can't go back below the last invoice issued, so no number is used twice.",
+      "confirm": "From now on invoices start at {{start}}. You can't go back to a lower number.",
+      "error_below": "Must be higher than the last invoice issued ({{last}})",
+      "error_reserved": "This number is reserved for a device selling offline (up to {{to}})",
+      "error_empty": "Enter a number",
+      "error_digits": "Digits only",
+      "error_range": "From 1 to 999999999"
+    },
     "groups": {
       "business": "Business",
       "system": "System",

@@ -24,13 +24,13 @@ export function SettingsSidebarSections({ onNavigate }: { onNavigate: () => void
     <div data-settings-sections="" className="pb-1">
       {groupSettingsSections(t, sections).map(({ group, label, sections: inGroup }) => (
         <div key={group} role="group" aria-labelledby={`settings-group-${group}`}>
-          <h3 id={`settings-group-${group}`} className="px-4 pt-2.5 pb-1 text-[11px] font-bold text-content-muted/80">{label}</h3>
+          <h3 id={`settings-group-${group}`} className="px-4 pt-2.5 pb-1 text-sm font-bold text-content-muted/80">{label}</h3>
           {inGroup.map((s) => {
             const isOpen = s.id === open;
             return (
               <Link key={s.id} ref={isOpen ? openRef : undefined} to={`/settings?tab=${s.id}`} aria-current={isOpen ? 'page' : undefined} onClick={onNavigate}
                 className={cn(
-                  'ms-6 block border-s-2 px-3 py-2 text-[13px] leading-snug rounded-e-lg transition-colors',
+                  'ms-6 block border-s-2 px-3 py-2 text-sm leading-snug rounded-e-lg transition-colors',
                   isOpen ? 'border-brand bg-brand/5 font-bold text-brand' : 'border-border text-content-muted hover:bg-surface-muted hover:text-content',
                 )}>
                 {s.label}

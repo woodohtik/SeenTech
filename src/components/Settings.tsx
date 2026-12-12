@@ -49,7 +49,7 @@ import SettingsAppearanceTab from './settings/tabs/SettingsAppearanceTab';
 import SettingsProfileTab from './settings/tabs/SettingsProfileTab';
 import SettingsDataTab from './settings/tabs/SettingsDataTab';
 import { TabType } from './settings/settingsTabType';
-import { useSettingsSections } from './settings/settingsSections';
+import { useSettingsSections } from './settings/settingsSections'; import InvoiceNumberingSetting from './settings/InvoiceNumberingSetting';
 import MeasurementTemplatesSetting from './settings/MeasurementTemplatesSetting'; import StyleOptionsSetting from './settings/StyleOptionsSetting'; import OffersSetting from './settings/OffersSetting';
 // P6 (SECURITY-11): the owner sees every support session in the shop.
 const TenantSupportHistory = React.lazy(() => import('./TenantSupportHistory'));
@@ -601,7 +601,7 @@ export default function Settings({ tenantId }: SettingsProps) {
               )}
 
               {activeTab === 'invoice' && (
-                <InvoiceLayoutSettings tenantId={tenantId} canEdit={hasPermission('settings.edit')} />
+                <><InvoiceNumberingSetting /><InvoiceLayoutSettings tenantId={tenantId} canEdit={hasPermission('settings.edit')} /></>
               )}
 
               {activeTab === 'tax' && hasPermission('settings.tax') && (
