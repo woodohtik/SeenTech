@@ -3122,7 +3122,7 @@
     "default_roles_protected": "المهن الافتراضية محمية بالنظام ولا يمكن للتاجر تعديلها. يرجى إنشاء مهنة مخصصة بدلاً من ذلك.",
     "discard_changes": "إلغاء التغييرات",
     "edit_permissions_for": "تعديل صلاحيات:",
-    "enabled_permissions_label": "صلاحيات ترفيهية",
+    "enabled_permissions_label": "صلاحيات مفعّلة",
     "error_403_forbidden": "خطأ 403 - محظور الوصول",
     "filter_all_roles": "الجميع",
     "filter_merchants": "المتاجر",

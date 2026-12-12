@@ -390,10 +390,10 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
           </div>
         </div>
 
-        <div className="flex items-center gap-3 w-full main-720:w-auto justify-end">
+        <div data-roles-actions className="flex w-full flex-wrap items-center justify-end gap-3 main-720:w-auto main-720:shrink-0">
           <button
             onClick={() => setShowCreateRoleModal(true)}
-            className="px-5 py-3 bg-surface hover:bg-surface-muted text-content font-bold text-sm rounded-2xl border border-border flex items-center gap-2 transition-all shadow-sm"
+            className="px-5 py-3 bg-surface hover:bg-surface-muted text-content font-bold text-sm rounded-2xl border border-border flex items-center gap-2 whitespace-nowrap transition-all shadow-sm"
           >
             <Plus size={16} className="text-brand" />
             <span>{t('settings_page.staff.add_custom_role')}</span>
@@ -403,7 +403,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
             onClick={handleSaveChanges}
             disabled={saving || !hasChanges || selectedRole?.roleKey === 'owner'}
             className={cn(
-              "px-6 py-3 rounded-2xl text-sm font-black transition-all flex items-center gap-2 shadow-lg",
+              "px-6 py-3 rounded-2xl text-sm font-black transition-all flex items-center gap-2 whitespace-nowrap shadow-lg",
               hasChanges 
                 ? "bg-brand text-white shadow-brand/20 hover:bg-brand/90 scale-105" 
                 : "bg-surface-muted text-content-muted border border-border opacity-60 cursor-not-allowed"
@@ -513,7 +513,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                         key={role.id}
                         onClick={() => handleSelectRole(role)}
                         className={cn(
-                          "w-full p-4 rounded-2xl text-right transition-all flex items-center justify-between border relative overflow-hidden group cursor-pointer",
+                          "w-full p-4 rounded-2xl text-right transition-all flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border relative overflow-hidden group cursor-pointer",
                           isSelected
                             ? "bg-brand/10 border-brand shadow-md shadow-brand/5 font-black"
                             : "bg-surface hover:bg-surface-muted/60 border-border"
@@ -523,7 +523,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                           <div className="absolute right-0 top-0 bottom-0 w-1.5 bg-brand rounded-r-full" />
                         )}
 
-                        <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">
                           <div className={cn(
                             "w-10 h-10 rounded-xl flex items-center justify-center font-black transition-colors shrink-0",
                             isOwner ? "bg-[var(--seen-warning-bg)] text-warning" :
@@ -538,7 +538,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
 
                           <div className="min-w-0 flex-1 text-right overflow-hidden">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-sm font-black text-content truncate">{roleDisplayName(role, t)}</span>
+                              <span data-role-name className="max-w-full shrink-0 truncate text-sm font-black text-content">{roleDisplayName(role, t)}</span>
                               {isOwner && (
                                 <span className="text-sm bg-[var(--seen-warning-bg)] text-warning px-2 py-0.5 rounded-full font-bold">
                                   {t('permissions.badge_full_access')}
@@ -571,7 +571,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                           </div>
                         </div>
 
-                        <div className="text-left shrink-0">
+                        <div className="ms-auto shrink-0 text-left">
                           <div className="text-sm font-black text-brand">
                             {enabledCount} / {totalCount}
                           </div>

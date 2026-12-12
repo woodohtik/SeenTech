@@ -37,6 +37,23 @@ function sideways(page: Page): Promise<string[]> {
   });
 }
 
+/** /admin/roles: each role's name is whole (its tags wrap under it), and each header button is one line. */
+function rolesLayout(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    for (const n of document.querySelectorAll<HTMLElement>('[data-role-name]')) {
+      if (n.scrollWidth > n.clientWidth + 1) out.push(`name «${n.innerText}» ${n.scrollWidth} > ${n.clientWidth}`);
+    }
+    for (const b of document.querySelectorAll<HTMLElement>('[data-roles-actions] button')) {
+      const lineHeight = parseFloat(getComputedStyle(b).lineHeight) || 20;
+      const lines = Math.round((b.querySelector('span')?.getBoundingClientRect().height ?? 0) / lineHeight);
+      if (lines > 1) out.push(`button «${b.innerText.replace(/\s+/g, ' ')}» on ${lines} lines`);
+    }
+    if (!document.querySelector('[data-role-name]')) out.push('no role names');
+    return out;
+  });
+}
+
 for (const [width, height] of [[1366, 768], [390, 844]] as const) {
   test(`the platform's pages at ${width}px: no console error, nothing made up, nothing sideways`, async ({ page }) => {
     test.setTimeout(240_000);
@@ -56,6 +73,7 @@ for (const [width, height] of [[1366, 768], [390, 844]] as const) {
       const text = await page.locator('body').innerText();
       for (const word of MADE_UP) expect(text, `${path}: «${word}»`).not.toContain(word);
       expect(await sideways(page), `${path} at ${width}`).toEqual([]);
+      if (path === '/admin/roles') expect(await rolesLayout(page), `/admin/roles at ${width}`).toEqual([]);
     }
     expect(errors).toEqual([]);
   });
