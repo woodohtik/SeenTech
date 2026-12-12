@@ -4,7 +4,7 @@ import { CreditCard, X, CheckCircle2, Banknote, Landmark, Wallet, AlertTriangle,
 import { PaymentMethod } from '../../types';
 import { TaxInvoiceDocument } from '../printing/TaxInvoiceModal';
 import { ReceiptPrintArea } from '../printing/ReceiptPrintArea';
-import { PosIssuedActions } from './PosIssuedActions';
+import { PosIssuedActions } from './PosIssuedActions'; import { PosIssuedPreview } from './PosIssuedPreview';
 import { cn } from '../../lib/utils';
 import { motion } from 'motion/react';
 import { PriceDisplay } from '../PriceDisplay';
@@ -98,9 +98,7 @@ export default function PosPaymentSheet({ completedOrder, viewingInvoice, setVie
               <h2 className="text-2xl font-black text-content mb-1">{t('pos.invoice_issued')}</h2>
               <p className="text-content-muted">{completedOrder.invoiceNumber}</p>
             </div>
-            <div className="w-full max-h-[50vh] overflow-y-auto bg-surface-muted rounded-xl border border-border p-4 flex justify-center custom-scrollbar">
-              {invoiceData && <ThermalInvoice data={invoiceData} size="80mm" />}
-            </div>
+            {invoiceData && <PosIssuedPreview data={invoiceData} />}
             {/* «طباعة إيصال» (seen-simplified-invoice-no-trn-task.md, phase 4): the same sale, the total only. */}
             {invoiceData && <ReceiptPrintArea id="pos-receipt-print-area"><ThermalInvoice data={invoiceData} size="80mm" asReceipt /></ReceiptPrintArea>}
             <PosIssuedActions t={t} invoiceData={invoiceData} invoiceNumber={completedOrder.invoiceNumber} toastError={toastError} handleShareWhatsApp={handleShareWhatsApp} />

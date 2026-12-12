@@ -1,5 +1,5 @@
 import React from 'react';
-import { b2bSaleProblem, EMPTY_B2B, type B2BData } from './b2bBuyer';
+import { b2bSaleProblem, EMPTY_B2B, saleBuyerName, type B2BData } from './b2bBuyer';
 import { flushSync } from 'react-dom';
 import type { Customer, OrderItem, OrderStatus, PaymentMethod } from '../../types';
 import { supabase } from '../../lib/supabase/client';
@@ -252,7 +252,7 @@ export function usePosCheckout({
         val ? /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val) : false;
 
       const customerId = (selectedCustomer?.id && isUuid(selectedCustomer.id)) ? selectedCustomer.id : null;
-      const customerName = selectedCustomer?.name || 'عميل نقدي';
+      const customerName = saleBuyerName(selectedCustomer?.name, isB2B, b2bData.companyName); // a business sale is to the company (INV-165 read «عميل نقدي»)
       let invoiceNumber = `INV-${orderNumber}`;
 
       /* --------------------------------------------------------------------
