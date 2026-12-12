@@ -4,7 +4,7 @@
 -- each change written in the shop's activity log; the next sale takes it.
 --   Here:  npx tsx scripts/db/pgtap-linked.ts supabase/tests/invoice_number_start_test.sql
 BEGIN;
-SELECT plan(17);
+SELECT plan(18);
 
 SET session_replication_role = replica;
 INSERT INTO public.tenants (id, name, owner_email, phone, status, is_test, vertical) VALUES
@@ -36,7 +36,7 @@ SELECT is((public.get_invoice_numbering()->>'last_issued')::bigint, 144::bigint,
 SELECT is((public.get_invoice_numbering()->>'can_change')::boolean, false, 'the manager has no settings.tax: reads, cannot change');
 SELECT throws_ok($$ SELECT public.set_invoice_number_start(1000) $$, '42501', NULL, 'the manager''s change is refused');
 
--- 5-12: the owner.
+-- 5-13: the owner.
 SET LOCAL request.jwt.claims = '{"sub":"d1a70000-0000-4000-8000-000000000001"}';
 SELECT is((public.get_invoice_numbering()->>'min_allowed')::bigint, 145::bigint, 'the lowest start allowed is 145');
 SELECT throws_like($$ SELECT public.set_invoice_number_start(5) $$, '%أكبر من آخر فاتورة صدرت (144)%', '5, below the last invoice, is refused');
@@ -55,13 +55,13 @@ SELECT is((SELECT details FROM public.employee_activity_logs WHERE tenant_id = '
 SELECT is((SELECT staff_name FROM public.employee_activity_logs WHERE tenant_id = 'a1a70000-0000-4000-8000-000000000001' AND action = 'set_invoice_number_start'),
   'صاحب المحل', 'with who made it');
 
--- 13-15: a device reserves numbers for selling offline: they are taken.
+-- 14-16: a device reserves numbers for selling offline: they are taken.
 SELECT is((public.reserve_offline_numbers('device-numbering-1', 20)->>'invoice_from')::bigint, 1002::bigint, 'a device reserves INV-1002 to INV-1021');
 SELECT throws_like($$ SELECT public.set_invoice_number_start(1010) $$, '%محجوزة لجهاز يبيع بدون إنترنت (حتى 1021)%',
   '1010, inside the device''s block, is refused');
 SELECT lives_ok($$ SELECT public.set_invoice_number_start(1022) $$, '1022, past the block, is accepted');
 
--- 16-17: a new shop with no invoice may start anywhere from 1.
+-- 17-18: a new shop with no invoice may start anywhere from 1.
 SET LOCAL request.jwt.claims = '{"sub":"d1a70000-0000-4000-8000-000000000003"}';
 SELECT is(public.get_invoice_numbering() - 'can_change', '{"last_issued": null, "reserved_to": null, "next": 1, "min_allowed": 1}'::jsonb,
   'a new shop: nothing issued, the next is 1');
