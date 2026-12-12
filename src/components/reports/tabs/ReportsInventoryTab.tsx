@@ -16,6 +16,8 @@ interface ReportsInventoryTabProps {
 }
 
 export default function ReportsInventoryTab({ t, inventoryStats }: ReportsInventoryTabProps) {
+  // The unit is stored as a key (meter, roll); say it in the shop's language.
+  const unit = (u: string) => t(`inventory.units.${u}`, u);
   // seen-readings-design-task.md, phase 2: the low stock as rows with a red badge, the chart in a card.
   return (
     <ReadingGrid kind="cards">
@@ -26,8 +28,8 @@ export default function ReportsInventoryTab({ t, inventoryStats }: ReportsInvent
             <ReadingRows rows={inventoryStats.lowStockItems.map((item) => ({
               key: item.id,
               label: item.name,
-              meta: t('reports.min_threshold_value', { value: item.minThreshold, unit: item.unit }),
-              value: <ReadingBadge tone="danger"><ReadingNumber>{`${item.quantity} ${item.unit}`}</ReadingNumber></ReadingBadge>,
+              meta: t('reports.min_threshold_value', { value: item.minThreshold, unit: unit(item.unit) }),
+              value: <ReadingBadge tone="danger"><ReadingNumber>{`${item.quantity} ${unit(item.unit)}`}</ReadingNumber></ReadingBadge>,
             }))} />
           </div>
         )}

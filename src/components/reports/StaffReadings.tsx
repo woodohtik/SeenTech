@@ -37,7 +37,11 @@ export function StaffReadings({ dateRange }: { dateRange: { start: string; end: 
   const r = q.data as RawAttention | undefined;
   if (!r) return null;
   const name = (n: string | null) => n ?? t('reports.by_staff.unknown');
-  const period = `${dateText(from)} – ${dateText(to)}`;
+  // No start date chosen: the period runs from the shop's first day (periodOf
+  // caps it ten years back), so say «من البداية» rather than that cap's date.
+  const period = dateRange.start
+    ? `${dateText(from)} – ${dateText(to)}`
+    : t('reports.by_staff.from_start', { to: dateText(to) });
   return (
     <section aria-labelledby="by-staff-title" className="space-y-4">
       <h2 id="by-staff-title" className="text-lg font-black text-content">{t('reports.by_staff.title')}</h2>

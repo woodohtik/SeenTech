@@ -52,6 +52,14 @@ describe('«حسب الموظف» on the reports page', () => {
     expect(disc[1].textContent).toContain('reports.by_staff.unknown');
   });
 
+  it('says «من البداية» when no start date is chosen, not a date ten years back', () => {
+    state = { data: raw };
+    const { container } = render(<StaffReadings dateRange={{ start: '', end: '2026-12-13' }} />);
+    expect(container.textContent).toContain('reports.by_staff.from_start');
+    expect(container.textContent).toContain('13/12/2026');
+    expect(container.textContent).not.toContain(' – ');
+  });
+
   it('says so when there is nothing in the period', () => {
     state = { data: { ...raw, cash: { ...raw.cash, by_cashier: [] }, discounts: { ...raw.discounts, by_staff: [] } } };
     render(<StaffReadings dateRange={{ start: '2026-12-01', end: '2026-12-06' }} />);

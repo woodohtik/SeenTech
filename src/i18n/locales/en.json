@@ -4394,6 +4394,7 @@
       "share": "Manual of their sales",
       "unknown": "No employee",
       "load_failed": "Could not load the numbers by employee. Refresh the page.",
+      "from_start": "From the start to {{to}}",
       "cash_hint": "{{period}} · a difference over {{limit}} SAR is marked",
       "closings_count": "Closings: {{count}}"
     },

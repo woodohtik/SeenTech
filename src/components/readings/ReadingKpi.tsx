@@ -38,7 +38,7 @@ export function ReadingKpi({ title, icon, tone = 'brand', value, delta, deltaTes
     <>
       <span className="flex min-w-0 items-center gap-2 text-sm font-bold text-content-muted">
         {icon && <ReadingIcon tone={tone}>{icon}</ReadingIcon>}
-        <span className="min-w-0 line-clamp-2">{title}</span>
+        <span className="min-w-0 break-words">{title}</span>
       </span>
       <span className="block min-w-0 whitespace-nowrap text-xl font-black leading-tight text-content tabular-nums main-640:text-2xl">{value}</span>
       {(delta !== undefined && delta !== null) || detail ? (

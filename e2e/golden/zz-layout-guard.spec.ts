@@ -468,6 +468,18 @@ async function readings() {
       }
       return false;
     };
+    // Cut at the bottom, not the side: a line clamp hides the rest of a title in
+    // its own box, so the edge check below never sees it (the staging trial,
+    // 13 Dec: «إجمالي المرتجعات…» at 390).
+    for (const t of card.querySelectorAll<HTMLElement>('*')) {
+      const s = getComputedStyle(t);
+      const clamp = s.getPropertyValue('-webkit-line-clamp');
+      const cut = (clamp && clamp !== 'none') || s.textOverflow === 'ellipsis';
+      if (cut && !unseen(t) && (t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1)) {
+        out.push({ level: 'fail', check: 'reading-cut', detail: `«${name}»: «${(t.textContent || '').trim().slice(0, 30)}» ends in «…»` });
+        break;
+      }
+    }
     for (const t of card.querySelectorAll<HTMLElement>('h3, span, p, td, th, a, button')) {
       if (unseen(t)) continue;
       const k = t.getBoundingClientRect();

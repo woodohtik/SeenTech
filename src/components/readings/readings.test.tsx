@@ -63,6 +63,12 @@ describe('ReadingKpi', () => {
     fireEvent.click(kpi);
     expect(onClick).toHaveBeenCalled();
   });
+  // The staging trial (13 Dec): at 390 «إجمالي المرتجعات للموردين» ended in «…».
+  it('never cuts its title: it wraps whole, no clamp and no ellipsis', () => {
+    render(<ReadingKpi title="إجمالي المرتجعات للموردين" value="50.00" />);
+    const title = screen.getByText('إجمالي المرتجعات للموردين');
+    expect(title.className).not.toMatch(/line-clamp|truncate|text-ellipsis/);
+  });
 });
 
 describe('ReadingRows', () => {
