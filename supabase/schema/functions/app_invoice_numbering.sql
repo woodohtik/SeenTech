@@ -10,8 +10,12 @@ CREATE OR REPLACE FUNCTION public.app_invoice_numbering(p_tenant uuid)
 AS $function$
   WITH issued AS (
     -- Every invoice number is «INV-<n>» (create_pos_sale, issue_tax_invoice_for_order).
-    SELECT max(substring(invoice_number FROM '^INV-([0-9]{1,18})$')::bigint) AS n
-      FROM public.tax_invoices WHERE tenant_id = p_tenant
+    -- Only the counter's range counts (1 to 999999999, as a start): an old
+    -- timestamp number past it (INV-1794168970520320) is never met again.
+    SELECT max(x.n) AS n
+      FROM (SELECT substring(invoice_number FROM '^INV-([0-9]{1,18})$')::bigint AS n
+              FROM public.tax_invoices WHERE tenant_id = p_tenant) x
+     WHERE x.n <= 999999999
   ), reserved AS (
     SELECT max(invoice_from + size - 1) AS n
       FROM public.offline_number_blocks WHERE tenant_id = p_tenant

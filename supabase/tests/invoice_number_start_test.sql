@@ -4,7 +4,7 @@
 -- each change written in the shop's activity log; the next sale takes it.
 --   Here:  npx tsx scripts/db/pgtap-linked.ts supabase/tests/invoice_number_start_test.sql
 BEGIN;
-SELECT plan(18);
+SELECT plan(19);
 
 SET session_replication_role = replica;
 INSERT INTO public.tenants (id, name, owner_email, phone, status, is_test, vertical) VALUES
@@ -16,10 +16,15 @@ INSERT INTO public.staff (id, tenant_id, uid, name, email, role, status) VALUES
   ('c1a70000-0000-4000-8000-000000000004', 'a1a70000-0000-4000-8000-000000000001', 'd1a70000-0000-4000-8000-000000000004', 'الكاشير', 'num-cash@example.invalid', 'cashier', 'active'),
   ('c1a70000-0000-4000-8000-000000000003', 'a1a70000-0000-4000-8000-000000000002', 'd1a70000-0000-4000-8000-000000000003', 'صاحب المحل الجديد', 'num-own2@example.invalid', 'owner', 'active');
 -- Shop 1 has issued up to INV-144 (and one number that is not «INV-<n>», ignored); its counter is at 145.
+-- It also has two numbers from the old offline fallback, a timestamp past the counter's range
+-- (the staging trial, 13 Dec: «noman Store» had INV-1794168970520320 and INV-8403100313):
+-- the counter never reaches them and no start past 999999999 is allowed, so they do not count.
 INSERT INTO public.tax_invoices (tenant_id, invoice_number, subtotal, total_amount) VALUES
   ('a1a70000-0000-4000-8000-000000000001', 'INV-143', 100, 115),
   ('a1a70000-0000-4000-8000-000000000001', 'INV-144', 100, 115),
-  ('a1a70000-0000-4000-8000-000000000001', 'OLD-99999', 100, 115);
+  ('a1a70000-0000-4000-8000-000000000001', 'OLD-99999', 100, 115),
+  ('a1a70000-0000-4000-8000-000000000001', 'INV-1794168970520320', 100, 115),
+  ('a1a70000-0000-4000-8000-000000000001', 'INV-8403100313', 100, 115);
 INSERT INTO public.tenant_order_counters (tenant_id, next_order_number, next_invoice_number) VALUES
   ('a1a70000-0000-4000-8000-000000000001', 60, 145);
 SET session_replication_role = DEFAULT;
@@ -30,13 +35,15 @@ SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claims = '{"sub":"d1a70000-0000-4000-8000-000000000004"}';
 SELECT throws_ok($$ SELECT public.get_invoice_numbering() $$, '42501', NULL, 'the cashier (no settings.view) does not read it');
 
--- 2-4: the manager sees the numbering but may not change it.
+-- 2-5: the manager sees the numbering but may not change it.
 SET LOCAL request.jwt.claims = '{"sub":"d1a70000-0000-4000-8000-000000000002"}';
 SELECT is((public.get_invoice_numbering()->>'last_issued')::bigint, 144::bigint, 'the last invoice issued is INV-144 (OLD-99999 is not one of the series)');
+SELECT ok((public.get_invoice_numbering()->>'min_allowed')::bigint <= 999999999,
+  'an old timestamp number (INV-1794168970520320) does not push the lowest start past what may be set');
 SELECT is((public.get_invoice_numbering()->>'can_change')::boolean, false, 'the manager has no settings.tax: reads, cannot change');
 SELECT throws_ok($$ SELECT public.set_invoice_number_start(1000) $$, '42501', NULL, 'the manager''s change is refused');
 
--- 5-13: the owner.
+-- 6-14: the owner.
 SET LOCAL request.jwt.claims = '{"sub":"d1a70000-0000-4000-8000-000000000001"}';
 SELECT is((public.get_invoice_numbering()->>'min_allowed')::bigint, 145::bigint, 'the lowest start allowed is 145');
 SELECT throws_like($$ SELECT public.set_invoice_number_start(5) $$, '%أكبر من آخر فاتورة صدرت (144)%', '5, below the last invoice, is refused');
@@ -55,13 +62,13 @@ SELECT is((SELECT details FROM public.employee_activity_logs WHERE tenant_id = '
 SELECT is((SELECT staff_name FROM public.employee_activity_logs WHERE tenant_id = 'a1a70000-0000-4000-8000-000000000001' AND action = 'set_invoice_number_start'),
   'صاحب المحل', 'with who made it');
 
--- 14-16: a device reserves numbers for selling offline: they are taken.
+-- 15-17: a device reserves numbers for selling offline: they are taken.
 SELECT is((public.reserve_offline_numbers('device-numbering-1', 20)->>'invoice_from')::bigint, 1002::bigint, 'a device reserves INV-1002 to INV-1021');
 SELECT throws_like($$ SELECT public.set_invoice_number_start(1010) $$, '%محجوزة لجهاز يبيع بدون إنترنت (حتى 1021)%',
   '1010, inside the device''s block, is refused');
 SELECT lives_ok($$ SELECT public.set_invoice_number_start(1022) $$, '1022, past the block, is accepted');
 
--- 17-18: a new shop with no invoice may start anywhere from 1.
+-- 18-19: a new shop with no invoice may start anywhere from 1.
 SET LOCAL request.jwt.claims = '{"sub":"d1a70000-0000-4000-8000-000000000003"}';
 SELECT is(public.get_invoice_numbering() - 'can_change', '{"last_issued": null, "reserved_to": null, "next": 1, "min_allowed": 1}'::jsonb,
   'a new shop: nothing issued, the next is 1');
