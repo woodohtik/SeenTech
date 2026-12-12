@@ -208,8 +208,6 @@ export default function QuickStart({ tenantId }: { tenantId: string }) {
         })}
       </nav>
 
-      <p className="hidden text-center text-sm text-content-muted min-[900px]:main-640:block">{t('start.tip')}</p>
-
       {addingCustomer && (
         <QuickAddCustomerModal
           tenantId={tenantId}

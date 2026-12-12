@@ -7645,7 +7645,6 @@
     "search_label": "Search by order number or customer's mobile",
     "search_placeholder": "Search by order number or customer's mobile",
     "go": "Start",
-    "tip": "Come back to this screen from any section with «Quick start» or the logo. On a computer, the digits 1 to 5 open a tool directly.",
     "live": {
       "ready": "Ready now: {{count}}",
       "late": "Late: {{count}}"

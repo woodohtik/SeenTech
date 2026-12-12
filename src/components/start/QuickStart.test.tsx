@@ -249,6 +249,14 @@ describe('the digits 1 to 5', () => {
     expect(where()).toBe('/start');
   });
 
+  // seen-quickstart-settings-invoice-numbers-task.md, phase 1: the line under the tools that told how to come
+  // back and about these digits is gone; the digits still work (above).
+  it('no tip line under the tools', () => {
+    perms = COUNTER; config = mens;
+    show();
+    expect(document.body.textContent).not.toContain('start.tip');
+  });
+
   it('only on this screen: off it, a digit is a digit', () => {
     perms = COUNTER; config = mens;
     show();
