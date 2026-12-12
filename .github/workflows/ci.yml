@@ -127,7 +127,11 @@ jobs:
     # 60 of 60 in runs 48543467491 and 48575065148: 172 golden paths, the
     # probe and the 48 design-table screens passed, then the layout guard was
     # cancelled in its sixth width (every width so far passing).
-    timeout-minutes: 80
+    # 80 of 80 in run 49019559105: 178 golden paths (33 min), the screens with
+    # the readings' 30 (seen-readings-design-task.md, 24 min), then the layout
+    # guard with each job's home and the reports tabs at four widths (19 min)
+    # finished its last test as the job was cancelled.
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
 

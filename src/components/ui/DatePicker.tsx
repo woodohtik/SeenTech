@@ -327,7 +327,7 @@ export function DatePicker({ value, onChange, id, className, placeholder, trigge
               }}
               title={t('common.date_picker.clear')}
               aria-label={t('common.date_picker.clear')}
-              className="p-1 text-content-muted hover:text-danger hover:bg-danger/10 rounded-full transition-all cursor-pointer"
+              className="inline-flex size-6 shrink-0 items-center justify-center text-content-muted hover:text-danger hover:bg-danger/10 rounded-full transition-all cursor-pointer"
             >
               <X size={14} />
             </span>

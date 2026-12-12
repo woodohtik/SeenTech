@@ -460,7 +460,16 @@ async function readings() {
     const name = (card.querySelector('h3')?.textContent || card.textContent || '').trim().slice(0, 30);
     if (card.scrollWidth > card.clientWidth + 1) out.push({ level: 'fail', check: 'reading-overflow', detail: `«${name}»: ${card.scrollWidth}px in ${card.clientWidth}px` });
     const box = card.getBoundingClientRect();
+    // Text no one sees is not clipped: a table's head is sr-only under 640 (1px, overflow hidden).
+    const unseen = (el: HTMLElement) => {
+      for (let a: HTMLElement | null = el; a && a !== card; a = a.parentElement) {
+        const r = a.getBoundingClientRect();
+        if ((r.width <= 1 || r.height <= 1) && getComputedStyle(a).overflow === 'hidden') return true;
+      }
+      return false;
+    };
     for (const t of card.querySelectorAll<HTMLElement>('h3, span, p, td, th, a, button')) {
+      if (unseen(t)) continue;
       const k = t.getBoundingClientRect();
       if (k.width && (k.right > box.right + 1 || k.left < box.left - 1)) {
         out.push({ level: 'fail', check: 'reading-clipped', detail: `«${name}»: «${(t.textContent || '').trim().slice(0, 30)}» past the card's edge` });

@@ -123,3 +123,12 @@ test('without fit the calendar stays by its field, room or not', () => {
   expect(container.contains(screen.getByRole('dialog'))).toBe(true);
   spy.mockRestore();
 });
+
+// seen-readings-design-task.md, phase 4: the layout guard found «مسح التاريخ» 22x22 in «تقارير Z»
+// (4px around a 14px icon); a target is 24px at least, on every screen with a DatePicker.
+test('«مسح التاريخ» is a 24px target', () => {
+  render(<DatePicker value="2026-12-01" onChange={() => {}} />);
+  const clear = screen.getByLabelText('common.date_picker.clear');
+  expect(clear.className).toMatch(/\bsize-6\b/);
+  expect(clear.className).not.toMatch(/\bp-1\b/);
+});
