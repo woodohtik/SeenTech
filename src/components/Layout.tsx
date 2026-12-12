@@ -8,7 +8,7 @@ import { setShopWhatsAppSettings } from '../utils/whatsapp';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   LogOut,
-  ChevronLeft,
+  ChevronLeft, ChevronDown,
   Lock,
   Building2,
   ArrowRightLeft,
@@ -28,7 +28,7 @@ const OfflineStatusIndicator = React.lazy(() => import('./OfflineStatusIndicator
 import UpdateAvailableBanner from './UpdateAvailableBanner';
 import { supabase } from '../lib/supabase/client';
 import { readTenantRow, setTestTools, setVatOff } from '../lib/tenantRow';
-import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isFocusPage } from '../lib/formPages'; import { QuickStartLink } from './start/QuickStartLink';
+import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isFocusPage } from '../lib/formPages'; import { QuickStartLink } from './start/QuickStartLink'; import { SettingsSidebarSections } from './settings/SettingsSidebarSections';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLocation } from 'react-router-dom';
@@ -101,7 +101,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
   // assistant's place are one decision (lib/shellLayout.ts), by the window's
   // width; the content measures itself (data-main on <html>).
   const dialogOpen = useDialogOpen();
-  const { shell, setSidebar, endSidebarForNow, assistantOpen, setAssistantOpen, toggleExpanded } = useShellLayout({
+  const { shell, setSidebar, openSidebarForNow, endSidebarForNow, assistantOpen, setAssistantOpen, toggleExpanded } = useShellLayout({
     hasSidebar: layoutMode === 'sidebar',
     // The person's choice is kept per shop and employee, once both are known.
     owner: tenantId && currentStaff?.id ? `${tenantId}_${currentStaff.id}` : null,
@@ -112,10 +112,9 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
   const setIsCollapsed = (collapsed: boolean) => setSidebar(collapsed ? 'collapsed' : 'open');
   const mainRef = useMeasuredSteps<HTMLElement>();
 
-  React.useEffect(() => {
-    // Leaving Settings: a sidebar opened only to show its menu folds back.
-    if (!location.pathname.startsWith('/settings')) endSidebarForNow();
-  }, [location.pathname, isCollapsed, endSidebarForNow]);
+  // Settings lists its sections under «الإعدادات» (seen-quickstart-settings-invoice-numbers-task.md, Q2): a folded sidebar opens for now, and folds back on leaving; the saved choice is not touched.
+  const onSettings = location.pathname.startsWith('/settings');
+  React.useEffect(() => { if (onSettings) openSidebarForNow(); else endSidebarForNow(); }, [onSettings, openSidebarForNow, endSidebarForNow]);
 
   React.useEffect(() => {
     const fetchTenant = async () => {
@@ -403,11 +402,8 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
                     id={tourId}
                     data-tour={tourId ? tourId.replace('tour-', '') : undefined}
                     aria-label={isCollapsed && !isMobileMenuOpen ? item.label : undefined}
-                    onClick={() => {
-                      // Settings has one navigation, its own tabs: the sidebar no longer
-                      // lists its sections a second time (seen-merchant-trial-test-2026-11-26.md, phase 4).
-                      setIsMobileMenuOpen(false);
-                    }}
+                    // On /settings its sections open under it (SettingsSidebarSections); this undoes the 26 November «its own tabs only».
+                    onClick={() => setIsMobileMenuOpen(false)}
                     className={({ isActive }) => cn(
                       "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group relative",
                       (isActive || (item.to === '/dashboard' && location.pathname === '/') || (item.to === '/orders' && location.pathname === '/my-work'))
@@ -420,7 +416,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
                       <>
                         <Icon name={item.icon} className={cn("shrink-0", !isActive && "group-hover:scale-110 transition-transform")} />
                         {(!isCollapsed || isMobileMenuOpen) && <span data-nav-label className={cn("flex-grow min-w-0 line-clamp-2 break-words leading-snug", isRtl ? "text-right" : "text-left")}>{item.label}</span>}
-                        
+                        {item.to === '/settings' && onSettings && (!isCollapsed || isMobileMenuOpen) && <ChevronDown size={16} aria-hidden="true" className="shrink-0" />}
                         {/* Tooltip for collapsed state */}
                         {isCollapsed && (
                           <div aria-hidden="true" className="hidden lg:block absolute start-full ms-2 px-2 py-1 bg-brand text-white text-sm rounded-[6px] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50 shadow-lg">
@@ -430,7 +426,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
                       </>
                     )}
                   </NavLink>
-
+                  {item.to === '/settings' && onSettings && (!isCollapsed || isMobileMenuOpen) && <SettingsSidebarSections onNavigate={() => setIsMobileMenuOpen(false)} />}
                 </React.Fragment>
               );
             })

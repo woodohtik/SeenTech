@@ -6230,6 +6230,11 @@
       "refresh_status": "Refresh the status"
     },
     "section_label": "Section",
+    "groups": {
+      "business": "Business",
+      "system": "System",
+      "admin": "Administration"
+    },
     "pos_length_step": {
       "title": "Length step at the POS",
       "desc": "How much one \"+\" press adds at the POS for items sold by the metre.",
