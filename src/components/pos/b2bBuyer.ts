@@ -35,3 +35,10 @@ export function b2bDataFromCustomer(c: Record<string, any> | null | undefined): 
     address: nationalAddressFrom(c?.nationalAddress || c?.national_address, { address: c?.styles?.address, city: c?.styles?.city }),
   };
 }
+
+/** Who the sale is to: for a business invoice the company itself (its tax invoice names the buyer), else the customer or a walk-in. */
+export function saleBuyerName(customerName: string | null | undefined, isB2B: boolean, companyName: string | null | undefined): string {
+  const company = (companyName ?? '').trim();
+  if (isB2B && company) return company;
+  return (customerName ?? '').trim() || 'عميل نقدي';
+}

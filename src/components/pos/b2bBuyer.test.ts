@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { b2bDataFromCustomer, b2bSaleProblem } from './b2bBuyer';
+import { b2bDataFromCustomer, b2bSaleProblem, saleBuyerName } from './b2bBuyer';
 
 // seen-b2b-tax-invoice-official-task.md, Q2 and Q5: what stops a tax invoice for a business at the till.
 const address = { building_number: '3311', street: 'العليا', district: 'الورود', city: 'الرياض', postal_code: '12252', additional_number: '', country: 'SA' };
@@ -30,5 +30,19 @@ describe('the buyer from a customer', () => {
   });
   it('no customer: empty', () => {
     expect(b2bDataFromCustomer(null)).toEqual({ companyName: '', trn: '', crNumber: '', address: expect.objectContaining({ street: '', country: 'SA' }) });
+  });
+});
+
+// Staging trial, 12 December (INV-165): a walk-in business sale printed «عميل نقدي» in the buyer's box and
+// stored it as the invoice's customer_name; the company typed in «أكمل بيانات المنشأة» was only in the notes.
+describe('saleBuyerName', () => {
+  it('a business sale is to the company, with or without a customer picked', () => {
+    expect(saleBuyerName(undefined, true, ' مؤسسة الاختبار التجارية ')).toBe('مؤسسة الاختبار التجارية');
+    expect(saleBuyerName('محمد', true, 'مؤسسة الاختبار التجارية')).toBe('مؤسسة الاختبار التجارية');
+  });
+  it('otherwise the customer, or a walk-in', () => {
+    expect(saleBuyerName('محمد', false, 'مؤسسة الاختبار التجارية')).toBe('محمد');
+    expect(saleBuyerName(undefined, false, '')).toBe('عميل نقدي');
+    expect(saleBuyerName(undefined, true, '  ')).toBe('عميل نقدي');
   });
 });

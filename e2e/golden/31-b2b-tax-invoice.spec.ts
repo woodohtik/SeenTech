@@ -44,10 +44,15 @@ test('a business sale missing its address: the window asks, then the invoice is 
   await page.keyboard.press('Control+1');
   await page.keyboard.press('F9');
 
-  // The database: the business invoice, with the buyer's CR and national address kept in it.
-  const issued = () => db().from('tax_invoices').select('notes').eq('tenant_id', SHOP.tenantId).eq('vat_number', BUYER.vat).maybeSingle();
+  // The window after the sale shows the A4 business invoice, not the till receipt (staging trial, INV-165).
+  await expect(page.locator('[data-issued-preview="A4"]')).toBeVisible();
+  await expect(page.locator('[data-issued-preview="A4"]')).toContainText(BUYER.company);
+
+  // The database: the business invoice, to the company, with the buyer's CR and national address kept in it.
+  const issued = () => db().from('tax_invoices').select('notes, customer_name').eq('tenant_id', SHOP.tenantId).eq('vat_number', BUYER.vat).maybeSingle();
   await expect.poll(async () => Boolean((await issued()).data), { message: 'the tax invoice for the business is issued', timeout: 20_000 }).toBe(true);
   const { data: invoice } = await issued();
+  expect(invoice!.customer_name, 'the invoice is to the company, not «عميل نقدي»').toBe(BUYER.company);
   const meta = JSON.parse(String(invoice!.notes).slice('__INVOICE_EXT_METADATA__:'.length));
   expect(meta.b2b_cr).toBe(BUYER.cr);
   expect(meta.b2b_address).toMatchObject({ ...ADDRESS, country: 'SA' });
