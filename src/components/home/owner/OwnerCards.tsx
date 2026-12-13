@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { AlarmClock, Building2, Percent, TrendingUp, Wallet } from 'lucide-react';
 import { OrdersListDialog } from '../cards/OrdersListDialog';
 import { PriceDisplay } from '../../PriceDisplay';
@@ -9,7 +10,7 @@ import { ReadingTable } from '../../readings/ReadingTable';
 import { ReadingBadge } from '../../readings/ReadingBadge';
 import { ReadingNumber } from '../../readings/ReadingNumber';
 import type { HomeOrder } from '../../../utils/homeReadings';
-import type { ProfitAndLoss } from '../../reports/profitLoss';
+import { marginReading, type ProfitAndLoss } from '../../reports/profitLoss';
 import { onTimeRate, type BranchRow, type TodayVsLastWeek } from './ownerReadings';
 
 /**
@@ -24,7 +25,8 @@ export function TodayVsLastWeekCard({ reading }: { reading: TodayVsLastWeek }) {
   return (
     <ReadingKpi testId="owner-today-vs-last-week" title={t('home.owner.net_today')} icon={<TrendingUp aria-hidden="true" />}
       value={<PriceDisplay amount={reading.today.netSales} />} delta={reading.change} deltaTestId="owner-change"
-      detail={<>{reading.change === null && <>{t('home.owner.no_comparison')} · </>}{t('home.owner.vs_last_week')} <PriceDisplay amount={reading.lastWeek.netSales} /></>} />
+      // One line (seen-full-live-test-2026-12-13-task.md, ت18): the week before up to this hour, or «ما فيه مقارنة».
+      detail={reading.change === null ? t('home.owner.no_comparison') : <>{t('home.owner.vs_last_week')} <PriceDisplay amount={reading.lastWeek.netSales} /></>} />
   );
 }
 
@@ -64,15 +66,22 @@ export function LateOrdersCard({ late }: { late: { count: number; remaining: num
 /** 6. The month's estimated margin: the reports' «الأرباح والخسائر» for the month so far. */
 export function ProfitMarginCard({ pl }: { pl: ProfitAndLoss }) {
   const { t } = useTranslation();
-  const none = pl.netSalesExclVat <= 0;
+  // seen-full-live-test-2026-12-13-task.md, م2: no cost recorded, no figure (it read 100%); a cost for part of the sales, how much.
+  const reading = marginReading(pl);
+  const figure = reading !== 'none' && reading !== 'no_cost';
   return (
     <ReadingKpi testId="owner-profit-margin" title={t('home.owner.profit_title')} icon={<Percent aria-hidden="true" />}
-      value={none ? '—' : <ReadingNumber>{`${pl.netMargin.toFixed(1)}%`}</ReadingNumber>}
-      detail={none ? t('home.owner.no_sales_month') : (
+      value={figure ? <ReadingNumber>{`${pl.netMargin.toFixed(1)}%`}</ReadingNumber> : '—'}
+      detail={reading === 'none' ? t('home.owner.no_sales_month') : reading === 'no_cost' ? (
+        <>
+          <span className="block">{t('home.owner.profit_no_cost')}</span>
+          <Link to="/suppliers" className="inline-flex min-h-6 items-center font-bold text-primary underline">{t('home.owner.profit_add_costs')}</Link>
+        </>
+      ) : (
         <>
           <span className="block">{t('home.owner.net_profit')} <PriceDisplay amount={pl.netProfit} /></span>
           <span className="block">{t('home.owner.net_sales_ex_vat')} <PriceDisplay amount={pl.netSalesExclVat} /></span>
-          <span className="block">{t('home.owner.profit_note')}</span>
+          <span className="block">{reading === 'partial' ? t('home.owner.profit_partial_cost', { n: Math.round(pl.costCoverage ?? 0) }) : t('home.owner.profit_note')}</span>
         </>
       )} />
   );

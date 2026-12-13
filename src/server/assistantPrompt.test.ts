@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { buildAssistantInstructions, replyTokenLimit, NORMAL_REPLY_TOKENS } from './assistantPrompt';
+
+// seen-assistant-speed-task.md, phase 4:
+// 1. the fixed part of the instructions (persona, the platform's own text,
+//    the tool rules) comes first, word for word the same on every question,
+//    so providers can reuse it; who is asking, the date, the page and the
+//    shop's activity come after it. Claude marks the fixed part for caching.
+// 3. a normal reply is held to about 800 tokens; a long one stays possible
+//    when the person asks for it.
+
+const base = { persona: 'PERSONA', platformText: 'PLATFORM', userName: 'سالم', role: 'cashier', page: 'orders', verticalContext: 'نشاط: خياطة رجالية' };
+
+describe('the assistant\'s instructions', () => {
+  it('the fixed part is the same for every person, page and day', () => {
+    const a = buildAssistantInstructions(base, new Date('2026-12-13T09:00:00Z'));
+    const b = buildAssistantInstructions({ ...base, userName: 'نورة', role: 'owner', page: 'home', verticalContext: '' }, new Date('2026-12-20T09:00:00Z'));
+    expect(a[0].content).toBe(b[0].content);
+    expect(a[0].content.startsWith('PERSONA\n\nPLATFORM')).toBe(true);
+    expect(a[0].content).toContain('لديك أدوات وصول لبيانات حقيقية');
+    expect(a[0].content).not.toContain('سالم');
+    expect(a[0].content).not.toContain('2026-12-13');
+  });
+
+  it('who is asking, the day, the page and the activity come after it', () => {
+    const [, moment] = buildAssistantInstructions(base, new Date('2026-12-13T09:00:00Z'));
+    expect(moment.content).toContain('يتحدث معك الآن: سالم (كاشير).');
+    expect(moment.content).toContain('2026-12-13');
+    expect(moment.content).toContain('نشاط: خياطة رجالية');
+    expect(buildAssistantInstructions({ ...base, role: 'unknown' })[1].content).toContain('(مستخدم)');
+  });
+
+  it('only the fixed part is marked for Claude\'s cache', () => {
+    const [fixed, moment] = buildAssistantInstructions(base);
+    expect(fixed.providerOptions).toEqual({ anthropic: { cacheControl: { type: 'ephemeral' } } });
+    expect(moment.providerOptions).toBeUndefined();
+    expect(fixed.role).toBe('system');
+    expect(moment.role).toBe('system');
+  });
+});
+
+describe('how long a reply may be', () => {
+  it('a normal question: about 800, never above the platform\'s own limit', () => {
+    expect(NORMAL_REPLY_TOKENS).toBe(800);
+    expect(replyTokenLimit(2000, 'كم مبيعات اليوم؟')).toBe(800);
+    expect(replyTokenLimit(500, 'كم مبيعات اليوم؟')).toBe(500);
+  });
+
+  it('asked for detail: the platform\'s full limit', () => {
+    expect(replyTokenLimit(2000, 'اشرح لي بالتفصيل كيف أقفل الوردية')).toBe(2000);
+    expect(replyTokenLimit(2000, 'أبي تقرير مفصل عن الشهر')).toBe(2000);
+    expect(replyTokenLimit(2000, 'Explain in detail')).toBe(2000);
+  });
+
+  it('no limit set: the normal one', () => {
+    expect(replyTokenLimit(0, 'سؤال')).toBe(800);
+    expect(replyTokenLimit(undefined, 'سؤال')).toBe(800);
+  });
+});

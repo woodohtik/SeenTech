@@ -115,7 +115,8 @@ function QuickAddCustomerModal({
         </button>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="flex-1 min-h-0 flex flex-col" noValidate>
+      {/* Inside the order's <form>: its save is its own, or the order's «يرجى إكمال الحقول…» comes up too. */}
+      <form onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onSubmit, onInvalid)(e); }} className="flex-1 min-h-0 flex flex-col" noValidate>
         <div className="flex-1 min-h-0 overflow-y-auto p-4 main-640:p-6 space-y-4">
           <div className="space-y-1">
             <label htmlFor="quick-customer-name" className={LABEL}>{t('orders.quick_customer.name')} <span aria-hidden="true" className="text-danger">*</span></label>

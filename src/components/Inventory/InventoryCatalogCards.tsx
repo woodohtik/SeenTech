@@ -29,7 +29,7 @@ interface InventoryCatalogCardsProps {
   setShowAdjustmentModal: React.Dispatch<React.SetStateAction<boolean>>;
   setRollsItem: React.Dispatch<any>;
   setLabelsItem: React.Dispatch<any>;
-  vertical: string;
+  vertical: string; posOn?: boolean; /** «الظهور في POS» shows only with the selling screen on (seen-full-live-test-2026-12-13-task.md, ت13). */
   setRemnantItem: React.Dispatch<any>;
   setSelectedItemForConversion: React.Dispatch<React.SetStateAction<{ item: InventoryItem; branch?: Branch | undefined; } | null>>;
   setShowConversionModal: React.Dispatch<React.SetStateAction<boolean>>;
@@ -38,7 +38,7 @@ interface InventoryCatalogCardsProps {
   getStockForBranch: (itemId: string, branchId: string) => number;
 }
 
-export default function InventoryCatalogCards({ pagedItems, getTotalStock, expandedItem, setExpandedItem, t, selectedItemIds, setSelectedItemIds, tenantVariantsByItem, setEditingItem, setShowEditModal, hasPermission, setSelectedItemForAdjustment, setShowAdjustmentModal, setRollsItem, setLabelsItem, vertical, setRemnantItem, setSelectedItemForConversion, setShowConversionModal, handleDeleteItem, branches, getStockForBranch }: InventoryCatalogCardsProps) {
+export default function InventoryCatalogCards({ pagedItems, getTotalStock, expandedItem, setExpandedItem, t, selectedItemIds, setSelectedItemIds, tenantVariantsByItem, setEditingItem, setShowEditModal, hasPermission, setSelectedItemForAdjustment, setShowAdjustmentModal, setRollsItem, setLabelsItem, vertical, posOn = true, setRemnantItem, setSelectedItemForConversion, setShowConversionModal, handleDeleteItem, branches, getStockForBranch }: InventoryCatalogCardsProps) {
   return (
     <div className="main-900:hidden divide-y divide-border">
       {pagedItems.map((item) => {
@@ -141,7 +141,7 @@ export default function InventoryCatalogCards({ pagedItems, getTotalStock, expan
                     <PriceDisplay amount={Number(item.pricePerUnit) || 0} />
                   </p>
                 </div>
-                <div className="flex flex-col gap-0.5 border-l border-border/50 pl-2 main-640:pl-4 rtl:pr-2 rtl:pl-0 main-640:rtl:pr-4 rtl:border-l-0 rtl:border-r">
+                {posOn && <div className="flex flex-col gap-0.5 border-l border-border/50 pl-2 main-640:pl-4 rtl:pr-2 rtl:pl-0 main-640:rtl:pr-4 rtl:border-l-0 rtl:border-r">
                   <span className="text-sm font-black text-content-muted uppercase">
                     {t("inventory.visible_in_pos")}
                   </span>
@@ -151,7 +151,7 @@ export default function InventoryCatalogCards({ pagedItems, getTotalStock, expan
                   )}>
                     {item.showInPos ? t("inventory.status_visible") : t("inventory.status_hidden")}
                   </span>
-                </div>
+                </div>}
               </div>
               <div className="flex items-center justify-end gap-2 shrink-0 pt-2 main-640:pt-0 border-t border-border/30 main-640:border-none">
                 {hasPermission("inventory.edit") && <button aria-label={t('common.edit')}

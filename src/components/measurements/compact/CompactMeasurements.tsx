@@ -10,7 +10,7 @@ import { GuardStatus, useGuard } from '../guard/MeasureGuard';
 import type { FigureStyleZones } from '../ThobeStyleZones';
 import { useCalloutEntries } from '../StyleCallouts';
 import { STYLE_ANCHORS, type StylePartKey } from '../figureStyleZones';
-import { FIT, drawingPlans, gridPlans, pageSizes, pagesOf, type DrawingPlan, type GridPlan } from './compactFit';
+import { FIT, drawingPlans, gridPlans, gridRow, pageSizes, pagesOf, type DrawingPlan, type GridPlan } from './compactFit';
 import { useFittingPlan } from './useFittingPlan';
 import { CompactLine } from './CompactLine';
 import { CompactDrawing, drawnRatio } from './CompactDrawing';
@@ -138,8 +138,8 @@ export function CompactMeasurements({ dress, template, view, values, onChange, m
     requestAnimationFrame(() => { if (back.isConnected) back.focus(); else inputs.inputs.current[note.key]?.focus(); });
   };
 
-  const line = (f: TemplateField, tall: boolean) => (
-    <CompactLine key={f.key} field={f} inputs={inputs} measurementUnit={measurementUnit} tall={tall} invalid={!!invalid?.has(f.key)} onNote={openNote} />
+  const line = (f: TemplateField, tall: boolean, roomy = false) => (
+    <CompactLine key={f.key} field={f} inputs={inputs} measurementUnit={measurementUnit} tall={tall} roomy={roomy} invalid={!!invalid?.has(f.key)} onNote={openNote} />
   );
   const drawing = () => (
     <CompactDrawing dress={dress} fields={shown} active={inputs.active} zones={zones}
@@ -173,7 +173,13 @@ export function CompactMeasurements({ dress, template, view, values, onChange, m
     );
   } else {
     const grid = arrangement.grid ?? { cols: 1, tall: false };
-    body = <div data-fit-layout="grid" className="grid content-start" style={gridStyle(grid.cols)}>{shown.map((f) => line(f, grid.tall))}</div>;
+    // ت4: the rows fill the box's height, spread over it, the fields bigger.
+    const row = gridRow(h, shown.length, grid.cols, grid.tall);
+    body = (
+      <div data-fit-layout="grid" className={cn('grid', row ? 'h-full' : 'content-start')} style={{ ...gridStyle(grid.cols), ...(row ? { gridAutoRows: `${row}px`, alignContent: 'space-evenly' } : {}) }}>
+        {shown.map((f) => line(f, grid.tall, !!row && row >= 72))}
+      </div>
+    );
   }
 
   const noted = note ? inputs.fieldOf[note.key] : null;

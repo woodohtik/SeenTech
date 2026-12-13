@@ -518,6 +518,7 @@ export interface OrderHistory {
 }
 
 export interface Order {
+  payments?: { method?: string | null; amount?: number | string | null }[]; // its payments, when read (the list's chip)
   id: string;
   customerId: string;
   customerName: string;
@@ -555,7 +556,6 @@ export interface Order {
   /** Random public token for the customer-facing /track/:token page. Never guessable from orderNumber/id. */
   trackingToken?: string;
 }
-
 export interface TaxInvoice {
   id: string;
   invoiceNumber: string;

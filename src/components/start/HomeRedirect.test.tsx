@@ -99,8 +99,6 @@ describe('the way back', () => {
     expect(link.textContent).toBe('start.title');
     expect(link.className).toContain('bg-brand text-white');
     expect(link.className).toContain('min-h-12');
-    // And the sections' caption under it.
-    expect(screen.getByText('start.sections')).toBeTruthy();
   });
 
   it('the icon alone when the sidebar is folded, and in the phone\'s bar: named still', () => {

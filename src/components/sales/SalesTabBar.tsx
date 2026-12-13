@@ -18,7 +18,7 @@ const SUB: Record<SalesSubTab, string> = {
   credit_notes: 'sales.credit_notes',
   returns_main: 'sales.returns',
   returns_record: 'sales.returns_record',
-  shifts_main: 'sales.shifts',
+  shifts_main: 'sales.current_shift', // not the tab's own word again (ت9)
   shifts_record: 'sales.shifts_record',
 };
 
@@ -59,8 +59,8 @@ export default function SalesTabBar({ tabs, tab, subTab, onTab, onSubTab }: {
         })}
       </div>
 
-      {/* Sub Tabs */}
-      <div id="tour-pos-subtabs" data-tour="pos-subtabs" className="flex px-4 main-640:px-6 gap-2 main-640:gap-2.5 py-2.5 bg-surface-muted/40 main-720:bg-transparent overflow-x-auto scrollbar-hide scroll-smooth w-full main-720:w-auto main-720:min-w-0 main-720:flex-1 main-720:justify-end border-b main-720:border-b-0 border-border/50">
+      {/* Sub Tabs: none for a tab with one section (seen-full-live-test-2026-12-13-task.md, ت9) */}
+      {salesSubTabs(tab).length > 1 && <div id="tour-pos-subtabs" data-tour="pos-subtabs" className="flex px-4 main-640:px-6 gap-2 main-640:gap-2.5 py-2.5 bg-surface-muted/40 main-720:bg-transparent overflow-x-auto scrollbar-hide scroll-smooth w-full main-720:w-auto main-720:min-w-0 main-720:flex-1 main-720:justify-end border-b main-720:border-b-0 border-border/50">
         {salesSubTabs(tab).map((key) => (
           <button
             key={key}
@@ -74,7 +74,7 @@ export default function SalesTabBar({ tabs, tab, subTab, onTab, onSubTab }: {
             {t(tab === 'invoices' && key === 'sales_record' ? 'sales.invoices' : SUB[key])}
           </button>
         ))}
-      </div>
+      </div>}
 
       {/* «المساعد», last, while the cashier's cart is on screen (seen-assistant-button-sales-side-task.md). */}
       <SalesAssistantButton />

@@ -8,7 +8,7 @@ import { knownPage } from './assistantContext.ts';
 export const KNOWN_TOOL_NAMES = new Set([
   'getSalesSummary', 'searchInvoices', 'getInventoryStatus', 'getLowStockAlerts', 'getTopSellingItems',
   'getCustomerHistory', 'getPendingOrders', 'getRevenueReport', 'getDailyClosingReport',
-  'getSupplierBalance', 'comparePeriods', 'getCustomerStats', 'guidedTour',
+  'getSupplierBalance', 'comparePeriods', 'getCustomerStats', 'guidedTour', 'getTodaySummary',
 ]);
 
 export interface FeedbackInput {

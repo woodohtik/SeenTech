@@ -55,3 +55,26 @@ describe('profitLoss (seen-role-readings-gaps-task.md, phase 1)', () => {
     expect(src).toContain('inDateRange(order.orderDate, dateRange)');
   });
 });
+
+// seen-full-live-test-2026-12-13-task.md, م2: «هامش الربح 100%» with no cost recorded (the fabric «خارجي») misleads.
+describe('how much of the sales has a cost', () => {
+  const avg = new Map([['cloth', 10]]);
+  it('no line with a cost: 0; every line: 100; half the sales: 50', async () => {
+    const { costCoverage, marginReading } = await import('./profitLoss');
+    const outside = order({ totalAmount: 150, items: [{ type: 'custom', price: 150, quantity: 1 }] });
+    const costed = order({ totalAmount: 150, items: [{ type: 'custom', fabricId: 'cloth', price: 150, quantity: 1 }] });
+    expect(costCoverage([outside], avg)).toBe(0);
+    expect(costCoverage([costed], avg)).toBe(100);
+    expect(costCoverage([outside, costed], avg)).toBe(50);
+    expect(costCoverage([], avg)).toBeNull();
+    expect(costCoverage([order({ items: [{ type: 'ready_made', itemId: 'button', price: 5, quantity: 2 }] })], avg)).toBe(0);
+    expect(marginReading({ netSalesExclVat: 0, costCoverage: null } as any)).toBe('none');
+    expect(marginReading({ netSalesExclVat: 130, costCoverage: 0 } as any)).toBe('no_cost');
+    expect(marginReading({ netSalesExclVat: 130, costCoverage: 50 } as any)).toBe('partial');
+    expect(marginReading({ netSalesExclVat: 130, costCoverage: 100 } as any)).toBe('full');
+  });
+  it('the month on «الرئيسية» carries it', () => {
+    const pl = profitForRange({ orders: [order({ orderDate: '2026-12-05', totalAmount: 150, taxAmount: 19.57, items: [{ type: 'custom', price: 150, quantity: 1 }] })], purchaseOrders: [], shiftPayouts: [] }, { start: '2026-12-01', end: '2026-12-31' });
+    expect(pl.costCoverage).toBe(0);
+  });
+});

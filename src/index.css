@@ -1015,3 +1015,8 @@ html:not(.seen-vat-off) [data-vat-off-only] {
 @container (min-width: 1000px) {
   .order-row .order-row-next { display: block; }
 }
+
+/* seen-full-live-test-2026-12-13-task.md, ت1: no number arrows over an amount (every amount field is inputMode="decimal"). */
+input[type='number'][inputmode='decimal'] { appearance: textfield; -moz-appearance: textfield; }
+input[type='number'][inputmode='decimal']::-webkit-inner-spin-button,
+input[type='number'][inputmode='decimal']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }

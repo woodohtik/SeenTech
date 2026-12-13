@@ -137,6 +137,7 @@
       "getInventoryStatus": "Checking the item's stock…",
       "getCustomerHistory": "Checking the customer's history…",
       "getPendingOrders": "Gathering the orders in progress…",
+      "getTodaySummary": "Gathering today's summary…",
       "getSupplierBalance": "Checking the supplier's balance…",
       "comparePeriods": "Adding up both periods…",
       "getCustomerStats": "Counting the customers…",
@@ -152,6 +153,7 @@
       "inventory_status": "Stock on hand",
       "customer_history": "Customer history",
       "pending_orders": "Orders in progress",
+      "today_summary": "Today's summary",
       "supplier_balance": "Supplier balance",
       "period_comparison": "Period comparison",
       "customer_stats": "Customers",
@@ -3022,6 +3024,7 @@
       "paid_now": "Paid now",
       "tabs_label": "Parts of the order",
       "has_notes": "Has notes",
+      "before_tax": "Before tax",
       "vat_short": "VAT",
       "tab_measures": "Measurements",
       "tab_prefs": "Preferences",
@@ -3080,6 +3083,16 @@
       "add_typed": "Add \"{{name}}\" as a new customer",
       "clear": "Change customer",
       "pick_first": "Choose the customer first"
+    },
+    "empty": {
+      "active_title": "No active orders",
+      "active_desc": "Finished orders are in the «Completed» tab.",
+      "new_order": "New order",
+      "completed_title": "No completed orders yet",
+      "completed_desc": "An order comes here once it is delivered or cancelled.",
+      "no_match_title": "No orders match the search",
+      "no_match_desc": "Change the search or the filters.",
+      "none_desc": "The first order you add shows here."
     }
   },
   "permissions": {
@@ -5218,6 +5231,11 @@
     "unknown": "Unknown",
     "cash_drawer_balance_failed": "The cash drawer balance could not be worked out",
     "new_sale": "New sale",
+    "stale_shift_banner": "{{name}}'s shift has been open since {{since}}. Close it so the shift report and cash difference are right.",
+    "stale_shift_go": "Go to the cash box",
+    "stale_shift_later": "Later",
+    "stale_shift_dialog_title": "Close yesterday's shift before you start",
+    "stale_shift_dialog_body": "{{name}}'s shift has been open since {{since}}. Selling carries on as usual, but close it from the cash box so each day's figures stand on their own.",
     "shift_open_since_earlier_day": "Open since an earlier day",
     "title_cash_invoices": "Cash & invoices",
     "invoices": "Invoices",
@@ -5236,6 +5254,8 @@
     "whatsapp_share_text": "Invoice #{{invoiceNumber}} — Total: {{total}} SR",
     "attach_invoice_pdf": "Attach a PDF too",
     "order_ref": "Order",
+    "issue_invoice": "Issue invoice",
+    "invoice_issued": "Invoice issued",
     "type_order": "Order, no invoice",
     "status_returned": "Returned",
     "status_partly_returned": "Partly returned"
@@ -6152,7 +6172,9 @@
       "trn": "Tax Registration Number (TRN - 15 digits)",
       "vat_rate": "Standard VAT Rate",
       "vat_rate_hint": "The rate cannot be zero. To charge no tax on tailoring, choose \"Tax exempt\" below.",
-      "trn_optional_hint": "Optional. Without it, the invoice shows the VAT number line empty"
+      "trn_optional_hint": "Optional. Without it, the invoice shows the VAT number line empty",
+      "state_on": "On",
+      "state_off": "Off"
     },
     "title": "Settings",
     "whatsapp": {
@@ -7587,8 +7609,8 @@
     },
     "owner": {
       "net_today": "Net sales today",
-      "vs_last_week": "Same day last week, up to this hour",
-      "no_comparison": "No sales on the same day last week to compare with",
+      "vs_last_week": "Last week, up to this hour:",
+      "no_comparison": "Nothing to compare with",
       "up": "Up",
       "down": "Down",
       "collected_today": "Money in today, by method",
@@ -7597,6 +7619,9 @@
       "late_remaining": "Still owed on them",
       "ready_count": "{{count}} orders",
       "profit_title": "Estimated profit margin this month",
+      "profit_no_cost": "Not worked out: no cost recorded",
+      "profit_add_costs": "Add purchase prices",
+      "profit_partial_cost": "Estimated: {{n}}% of sales have a cost",
       "profit_note": "Estimated: net profit over net sales before VAT, cost from the average purchase price, as in «Profit and loss».",
       "net_profit": "Net profit",
       "net_sales_ex_vat": "Net sales before VAT",
@@ -7762,5 +7787,14 @@
     "over": "Over",
     "sound": "Sound",
     "flagged": "{{count}} over the limit"
+  },
+  "page_titles": {
+    "new_order": "New order",
+    "new_customer": "New customer",
+    "edit_customer": "Edit customer",
+    "my_work": "My work",
+    "quotes": "Quotes",
+    "referral": "Referral",
+    "forbidden": "No access"
   }
 }

@@ -137,6 +137,7 @@
       "getInventoryStatus": "أراجع رصيد الصنف…",
       "getCustomerHistory": "أراجع سجل العميل…",
       "getPendingOrders": "أجمع الطلبات الجارية…",
+      "getTodaySummary": "أجمع ملخص اليوم…",
       "getSupplierBalance": "أراجع رصيد المورد…",
       "comparePeriods": "أجمع مبيعات الفترتين…",
       "getCustomerStats": "أعدّ العملاء…",
@@ -152,6 +153,7 @@
       "inventory_status": "رصيد المخزون",
       "customer_history": "سجل العميل",
       "pending_orders": "الطلبات الجارية",
+      "today_summary": "ملخص اليوم",
       "supplier_balance": "رصيد المورد",
       "period_comparison": "مقارنة الفترتين",
       "customer_stats": "العملاء",
@@ -1137,7 +1139,13 @@
       "measurements_desc_two": "موعدين اليوم",
       "measurements_desc_few": "{{count}} مواعيد اليوم",
       "measurements_desc_many": "{{count}} موعداً اليوم",
-      "measurements_desc_other": "{{count}} موعد اليوم"
+      "measurements_desc_other": "{{count}} موعد اليوم",
+      "tailoring_desc_zero": "{{count}} طلب قيد التنفيذ",
+      "tailoring_desc_one": "طلب واحد قيد التنفيذ",
+      "tailoring_desc_two": "طلبين قيد التنفيذ",
+      "tailoring_desc_few": "{{count}} طلبات قيد التنفيذ",
+      "tailoring_desc_many": "{{count}} طلب قيد التنفيذ",
+      "tailoring_desc_other": "{{count}} طلب قيد التنفيذ"
     },
     "growth_rate": "معدل النمو",
     "in_progress": "قيد التنفيذ",
@@ -1203,7 +1211,13 @@
     "overdue": {
       "title": "المتأخرات",
       "total": "{{count}} طلب",
-      "late": "متأخر {{count}} يوم (استحق {{date}})"
+      "late": "متأخر {{count}} يوم (استحق {{date}})",
+      "total_zero": "{{count}} طلب",
+      "total_one": "طلب واحد",
+      "total_two": "طلبين",
+      "total_few": "{{count}} طلبات",
+      "total_many": "{{count}} طلب",
+      "total_other": "{{count}} طلب"
     },
     "trend_new": "جديد"
   },
@@ -3029,6 +3043,7 @@
       "paid_now": "المدفوع الآن",
       "tabs_label": "أقسام الطلب",
       "has_notes": "فيه ملاحظات",
+      "before_tax": "قبل الضريبة",
       "vat_short": "الضريبة",
       "tab_measures": "المقاسات",
       "tab_prefs": "التفضيلات",
@@ -3087,6 +3102,16 @@
       "add_typed": "أضف \"{{name}}\" كعميل جديد",
       "clear": "تغيير العميل",
       "pick_first": "اختر العميل أول"
+    },
+    "empty": {
+      "active_title": "ما فيه طلبات جارية",
+      "active_desc": "الطلبات المنتهية في تبويب «المنتهية».",
+      "new_order": "طلب جديد",
+      "completed_title": "ما فيه طلبات منتهية بعد",
+      "completed_desc": "الطلب يوصل هنا لما ينسلّم أو ينلغي.",
+      "no_match_title": "ما فيه طلبات تطابق البحث",
+      "no_match_desc": "غيّر كلمة البحث أو الفلاتر.",
+      "none_desc": "أول طلب تسجله يظهر هنا."
     }
   },
   "permissions": {
@@ -4385,7 +4410,19 @@
       "returning": "العملاء الراجعين",
       "returning_of": "من {{n}} عميل في الفترة",
       "filters_note": "هذي الأرقام للفترة والفرع كاملة. فلتر الموظف وحالة الدفع والبحث يطبّق على القوائم تحت.",
-      "load_failed": "ما قدرنا نجيب قراءات الفترة. حدّث الصفحة."
+      "load_failed": "ما قدرنا نجيب قراءات الفترة. حدّث الصفحة.",
+      "on_time_of_zero": "{{on}} من {{n}} طلب انسلّم في موعده",
+      "on_time_of_one": "{{on}} من طلب واحد انسلّم في موعده",
+      "on_time_of_two": "{{on}} من طلبين انسلّم في موعده",
+      "on_time_of_few": "{{on}} من {{n}} طلبات انسلّم في موعده",
+      "on_time_of_many": "{{on}} من {{n}} طلب انسلّم في موعده",
+      "on_time_of_other": "{{on}} من {{n}} طلب انسلّم في موعده",
+      "returning_of_zero": "من {{n}} عميل في الفترة",
+      "returning_of_one": "من عميل واحد في الفترة",
+      "returning_of_two": "من عميلين في الفترة",
+      "returning_of_few": "من {{n}} عملاء في الفترة",
+      "returning_of_many": "من {{n}} عميل في الفترة",
+      "returning_of_other": "من {{n}} عميل في الفترة"
     },
     "by_staff": {
       "title": "حسب الموظف",
@@ -4415,7 +4452,25 @@
     "vat_output_title": "ضريبة المخرجات",
     "vat_input_title": "ضريبة المدخلات",
     "pl_net_sales_title": "صافي المبيعات",
-    "pl_ex_vat": "بدون ضريبة"
+    "pl_ex_vat": "بدون ضريبة",
+    "based_on_orders_zero": "بناءً على {{n}} طلب",
+    "based_on_orders_one": "بناءً على طلب واحد",
+    "based_on_orders_two": "بناءً على طلبين",
+    "based_on_orders_few": "بناءً على {{n}} طلبات",
+    "based_on_orders_many": "بناءً على {{n}} طلب",
+    "based_on_orders_other": "بناءً على {{n}} طلب",
+    "customer_orders_count_zero": "{{n}} طلب",
+    "customer_orders_count_one": "طلب واحد",
+    "customer_orders_count_two": "طلبين",
+    "customer_orders_count_few": "{{n}} طلبات",
+    "customer_orders_count_many": "{{n}} طلب",
+    "customer_orders_count_other": "{{n}} طلب",
+    "active_customers_count_zero": "{{n}} عميل نشط",
+    "active_customers_count_one": "عميل نشط واحد",
+    "active_customers_count_two": "عميلين نشطين",
+    "active_customers_count_few": "{{n}} عملاء نشطين",
+    "active_customers_count_many": "{{n}} عميل نشط",
+    "active_customers_count_other": "{{n}} عميل نشط"
   },
   "saas": {
     "account_health_score": "صحة الحساب (Health Score)",
@@ -5350,6 +5405,11 @@
     "unknown": "غير معروف",
     "cash_drawer_balance_failed": "تعذّر حساب رصيد الدرج النقدي",
     "new_sale": "بيع جديد",
+    "stale_shift_banner": "وردية {{name}} مفتوحة من {{since}}. أغلقها عشان يطلع تقرير الوردية وفرق الكاش صحيح.",
+    "stale_shift_go": "روح للصندوق",
+    "stale_shift_later": "لاحقاً",
+    "stale_shift_dialog_title": "أغلق وردية أمس قبل ما تبدأ",
+    "stale_shift_dialog_body": "وردية {{name}} مفتوحة من {{since}}. البيع يكمل عادي، بس أغلقها من «الصندوق» عشان تطلع أرقام كل يوم لحالها.",
     "shift_open_since_earlier_day": "مفتوحة من يوم سابق",
     "title_cash_invoices": "الصندوق والفواتير",
     "invoices": "الفواتير",
@@ -5368,6 +5428,8 @@
     "whatsapp_share_text": "فاتورة رقم {{invoiceNumber}} — الإجمالي: {{total}} ريال",
     "attach_invoice_pdf": "إرفاق PDF أيضاً",
     "order_ref": "طلب",
+    "issue_invoice": "إصدار فاتورة",
+    "invoice_issued": "انصدرت الفاتورة",
     "type_order": "طلب بدون فاتورة",
     "status_returned": "مرتجع",
     "status_partly_returned": "مرتجع جزئياً"
@@ -6284,7 +6346,9 @@
       "trn": "الرقم الضريبي (TRN - 15 خانة)",
       "vat_rate": "نسبة الضريبة القياسية",
       "vat_rate_hint": "النسبة لا تقبل الصفر. لعدم احتساب ضريبة على التفصيل اختر «معفي من الضريبة» أدناه.",
-      "trn_optional_hint": "اختياري. بدونه تطلع الفاتورة والرقم الضريبي فاضي"
+      "trn_optional_hint": "اختياري. بدونه تطلع الفاتورة والرقم الضريبي فاضي",
+      "state_on": "مفعّلة",
+      "state_off": "موقوفة"
     },
     "title": "الإعدادات",
     "whatsapp": {
@@ -7708,7 +7772,31 @@
       "cash": "فروقات الكاش: عجز {{short}} · زيادة {{over}} · {{count}} فوق الحد",
       "best_tailor_label__technician": "أفضل فني",
       "best_tailor__technician": "أفضل فني: {{name}} ({{count}} طلب جاهز)",
-      "no_tailor__technician": "أفضل فني: ما فيه"
+      "no_tailor__technician": "أفضل فني: ما فيه",
+      "sales_zero": "صافي المبيعات: {{amount}} ({{count}} طلب)",
+      "sales_one": "صافي المبيعات: {{amount}} (طلب واحد)",
+      "sales_two": "صافي المبيعات: {{amount}} (طلبين)",
+      "sales_few": "صافي المبيعات: {{amount}} ({{count}} طلبات)",
+      "sales_many": "صافي المبيعات: {{amount}} ({{count}} طلب)",
+      "sales_other": "صافي المبيعات: {{amount}} ({{count}} طلب)",
+      "tailor_orders_zero": "{{name}} ({{count}} طلب جاهز)",
+      "tailor_orders_one": "{{name}} (طلب واحد جاهز)",
+      "tailor_orders_two": "{{name}} (طلبين جاهزين)",
+      "tailor_orders_few": "{{name}} ({{count}} طلبات جاهزة)",
+      "tailor_orders_many": "{{name}} ({{count}} طلب جاهز)",
+      "tailor_orders_other": "{{name}} ({{count}} طلب جاهز)",
+      "best_tailor_zero": "أفضل خياط: {{name}} ({{count}} طلب جاهز)",
+      "best_tailor_one": "أفضل خياط: {{name}} (طلب واحد جاهز)",
+      "best_tailor_two": "أفضل خياط: {{name}} (طلبين جاهزين)",
+      "best_tailor_few": "أفضل خياط: {{name}} ({{count}} طلبات جاهزة)",
+      "best_tailor_many": "أفضل خياط: {{name}} ({{count}} طلب جاهز)",
+      "best_tailor_other": "أفضل خياط: {{name}} ({{count}} طلب جاهز)",
+      "best_tailor__technician_zero": "أفضل فني: {{name}} ({{count}} طلب جاهز)",
+      "best_tailor__technician_one": "أفضل فني: {{name}} (طلب واحد جاهز)",
+      "best_tailor__technician_two": "أفضل فني: {{name}} (طلبين جاهزين)",
+      "best_tailor__technician_few": "أفضل فني: {{name}} ({{count}} طلبات جاهزة)",
+      "best_tailor__technician_many": "أفضل فني: {{name}} ({{count}} طلب جاهز)",
+      "best_tailor__technician_other": "أفضل فني: {{name}} ({{count}} طلب جاهز)"
     },
     "quick": {
       "title": "أدوات سريعة",
@@ -7723,8 +7811,8 @@
     },
     "owner": {
       "net_today": "صافي المبيعات اليوم",
-      "vs_last_week": "نفس اليوم الأسبوع الماضي حتى هذه الساعة",
-      "no_comparison": "ما فيه مبيعات في نفس اليوم الأسبوع الماضي للمقارنة",
+      "vs_last_week": "الأسبوع الماضي حتى هالساعة:",
+      "no_comparison": "ما فيه مقارنة",
       "up": "أعلى",
       "down": "أقل",
       "collected_today": "التحصيل اليوم حسب الطريقة",
@@ -7733,6 +7821,9 @@
       "late_remaining": "المتبقي فيها",
       "ready_count": "{{count}} طلب",
       "profit_title": "هامش الربح التقديري للشهر",
+      "profit_no_cost": "ما ينحسب: ما فيه تكلفة مسجّلة",
+      "profit_add_costs": "أضف أسعار الشراء",
+      "profit_partial_cost": "تقديري: {{n}}% من المبيعات لها تكلفة",
       "profit_note": "تقديري: صافي الربح من صافي المبيعات بدون الضريبة، والتكلفة من متوسط سعر الشراء، كما في «الأرباح والخسائر».",
       "net_profit": "صافي الربح",
       "net_sales_ex_vat": "صافي المبيعات بدون الضريبة",
@@ -7742,11 +7833,29 @@
       "branch_sales": "صافي المبيعات",
       "branch_late": "المتأخر",
       "branch_on_time": "في الموعد",
-      "revenue_title": "المبيعات والطلبات"
+      "revenue_title": "المبيعات والطلبات",
+      "late_count_zero": "{{count}} طلب",
+      "late_count_one": "طلب واحد",
+      "late_count_two": "طلبين",
+      "late_count_few": "{{count}} طلبات",
+      "late_count_many": "{{count}} طلب",
+      "late_count_other": "{{count}} طلب",
+      "ready_count_zero": "{{count}} طلب",
+      "ready_count_one": "طلب واحد",
+      "ready_count_two": "طلبين",
+      "ready_count_few": "{{count}} طلبات",
+      "ready_count_many": "{{count}} طلب",
+      "ready_count_other": "{{count}} طلب"
     },
     "item": "البند",
     "shift_differences_hint": "آخر 7 إقفالات · الفرق فوق {{limit}} ريال يتعلّم",
-    "vat_due_hint": "تقديري"
+    "vat_due_hint": "تقديري",
+    "fabric_short_line_zero": "ناقص {{short}}، لـ {{count}} طلب، الموجود {{stock}}",
+    "fabric_short_line_one": "ناقص {{short}}، لـ طلب واحد، الموجود {{stock}}",
+    "fabric_short_line_two": "ناقص {{short}}، لـ طلبين، الموجود {{stock}}",
+    "fabric_short_line_few": "ناقص {{short}}، لـ {{count}} طلبات، الموجود {{stock}}",
+    "fabric_short_line_many": "ناقص {{short}}، لـ {{count}} طلب، الموجود {{stock}}",
+    "fabric_short_line_other": "ناقص {{short}}، لـ {{count}} طلب، الموجود {{stock}}"
   },
   "my_shift": {
     "title": "ورديتي",
@@ -7898,5 +8007,14 @@
     "over": "زيادة",
     "sound": "سليم",
     "flagged": "{{count}} فوق الحد"
+  },
+  "page_titles": {
+    "new_order": "طلب جديد",
+    "new_customer": "عميل جديد",
+    "edit_customer": "تعديل بيانات العميل",
+    "my_work": "شغلي",
+    "quotes": "عروض الأسعار",
+    "referral": "الإحالة",
+    "forbidden": "لا تملك صلاحية"
   }
 }

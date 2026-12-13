@@ -1,10 +1,14 @@
 import type express from 'express';
-import { userErrorBody } from '../userErrors';
 import { authenticate, authorize } from "../middleware/authMiddleware.ts";
 import { logger } from "../logger.ts";
 import { internalError } from '../http';
 import { registerAssistantStatusRoute } from './assistantStatus';
-import { extractMaxTokensCeiling, ASSISTANT_PERSONA_AND_KNOWLEDGE, streamAssistantReply } from '../assistantReply';
+import { ASSISTANT_PERSONA_AND_KNOWLEDGE, streamAssistantReply, endTurnWithError } from '../assistantReply';
+import { createTurnTimer } from '../assistantTimings';
+import { loadAssistantSettings, loadProviderCandidates, loadVerticalContext, beginAssistantTurn, clearAssistantTurnCache, loadAi, loadAssistantTools, logProviderFallback } from '../assistantTurn';
+import { flushToolCalls } from '../assistantToolGuard';
+import { buildAssistantInstructions, replyTokenLimit } from '../assistantPrompt';
+import { registerAssistantTestRoute } from './assistantTest';
 
 // seen-ai-assistant-redesign-task.md 2-4: the signed-in person's own past
 // conversations (30 days). Never anyone else's: every query is filtered by
@@ -243,6 +247,7 @@ export function registerAssistantSettingsRoutes(app: express.Express) {
         .maybeSingle();
 
       if (error) return internalError(res, "Error in PUT /api/super-admin/assistant-settings:", error);
+      clearAssistantTurnCache(); // the next turn reads the new settings
 
       await supabaseAdmin.from('saas_security_logs').insert({
         user_id: req.user?.uid,
@@ -302,6 +307,7 @@ export function registerAssistantSettingsRoutes(app: express.Express) {
           updated_by: req.user?.email || req.user?.uid || null,
         });
         if (upsertErr) return internalError(res, "Error in POST /api/super-admin/assistant-settings/providers/:providerKey/test (credential upsert):", upsertErr);
+        clearAssistantTurnCache(); // the next turn uses the new key
         apiKeyToTest = bodyApiKey;
       } else {
         const { data: cred } = await supabaseAdmin
@@ -367,125 +373,52 @@ export function registerAssistantSettingsRoutes(app: express.Express) {
 }
 
 export function registerAssistantChatRoutes(app: express.Express) {
-  app.post("/api/super-admin/assistant-settings/test", authenticate, authorize(['super_admin']), async (req: any, res) => {
+  registerAssistantTestRoute(app);
+  // seen-assistant-speed-task.md, phase 0: the clock starts before sign-in is checked.
+  const startTurnClock = (req: any, _res: any, next: () => void) => { req.assistantTurnStart = performance.now(); next(); };
+  app.post("/api/chat", startTurnClock, authenticate, async (req: any, res) => {
     try {
-      const { aiProvider, modelName, apiKey, systemPrompt, temperature, maxTokens, message } = req.body || {};
-      if (!message || typeof message !== 'string') {
-        return res.status(400).json({ error: "Missing 'message' to test with" });
-      }
-
-      const { isKnownProvider, buildModelForProvider, PROVIDERS } = await import("../aiProviderRegistry.ts");
-      const providerKey = isKnownProvider(aiProvider) ? aiProvider : 'gemini';
-
-      let effectiveApiKey = typeof apiKey === 'string' && apiKey.trim().length > 0 ? apiKey.trim() : '';
-      if (!effectiveApiKey) {
-        const { supabaseAdmin } = await import("../supabase-admin.ts");
-        const { data } = await supabaseAdmin
-          .from("assistant_provider_credentials")
-          .select("api_key_encrypted")
-          .eq("provider_key", providerKey)
-          .maybeSingle();
-        if (data?.api_key_encrypted) {
-          const { decryptApiKey } = await import("../assistantCrypto.ts");
-          effectiveApiKey = decryptApiKey(data.api_key_encrypted);
-        }
-      }
-      if (!effectiveApiKey) {
-        return res.status(400).json({ error: "No API key configured to test with" });
-      }
-
-      const { streamText } = await import('ai');
-      const model = await buildModelForProvider(providerKey, String(modelName || PROVIDERS[providerKey].defaultModels[0]), effectiveApiKey);
-      const effectiveModelName = String(modelName || PROVIDERS[providerKey].defaultModels[0]);
-      const requestedMaxTokens = Math.max(1, parseInt(maxTokens, 10) || 500);
-
-      const result = streamText({
-        model,
-        system: String(systemPrompt || ''),
-        messages: [{ role: 'user', content: message }],
-        temperature: Math.min(1, Math.max(0, Number(temperature) || 0.7)),
-        maxOutputTokens: requestedMaxTokens,
-      });
-
-      // نسخة مخصّصة من streamTextOrError هنا تحديداً (لا الدالة المشتركة):
-      // زر "اختبار" الغرض منه بالذات كشف مشاكل الإعداد قبل الاعتماد عليها
-      // فعلياً، فخطأ سقف max_tokens (شائع مع نماذج Groq الصغيرة/التجريبية،
-      // انظر extractMaxTokensCeiling) يجب أن يظهر للسوبر أدمن بوضوح ليصحّح
-      // الإعداد، لا أن يُخفى أو يُستبدَل صامتاً كما في محادثة الإنتاج.
-      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-      let wroteAny = false;
-      try {
-        for await (const chunk of result.textStream) {
-          wroteAny = true;
-          res.write(chunk);
-        }
-        res.end();
-      } catch (streamErr: any) {
-        logger.error({ err: streamErr }, 'Assistant test stream error');
-        if (wroteAny) {
-          res.write(`\n\n[${streamErr.message || 'حدث خطأ أثناء توليد الرد'}]`);
-          res.end();
-          return;
-        }
-        const ceiling = extractMaxTokensCeiling(streamErr.message);
-        if (ceiling !== null) {
-          return res.status(400).json({
-            error: `النموذج "${effectiveModelName}" يسمح بحد أقصى ${ceiling} توكن للإخراج، لكن "الحد الأقصى للتوكنز" هنا مضبوط على ${requestedMaxTokens}. قلّل القيمة إلى ${ceiling} أو أقل ثم أعد الاختبار.`,
-          });
-        }
-        return res.status(502).json({ error: streamErr.message || 'Assistant model call failed' });
-      }
-    } catch (err: any) {
-      logger.error({ err }, "Error in POST /api/super-admin/assistant-settings/test");
-      if (!res.headersSent) {
-        // Super admin's provider test: the detail is the point of the test, so it goes in `details`.
-        res.status(500).json({ ...userErrorBody(req, 'server'), details: String(err?.message || '') });
-      }
-    }
-  });
-  app.post("/api/chat", authenticate, async (req: any, res) => {
-    try {
+      const timer = createTurnTimer(undefined, req.assistantTurnStart);
+      timer.mark('auth');
       const tenantId = req.user?.tenantId;
       if (!tenantId) return res.status(401).json({ error: 'Unauthorized: No tenant ID found' });
 
       const { supabaseAdmin } = await import("../supabase-admin.ts");
-      const { data: settings, error: settingsErr } = await supabaseAdmin
-        .from("assistant_settings")
-        .select("*")
-        .eq("id", "global")
-        .maybeSingle();
+      // seen-assistant-speed-task.md, phase 2: settings, keys and the activity
+      // come from a 60-second cache (assistantTurn.ts).
+      const settings = await loadAssistantSettings(supabaseAdmin);
+      timer.mark('settings');
 
-      if (settingsErr || !settings) {
+      if (!settings) {
         return res.status(500).json({ error: "Assistant settings unavailable" });
       }
       if (!settings.is_enabled) {
         return res.status(403).json({ error: 'assistant_disabled', message: 'مساعد سين الذكي معطّل حالياً.' });
       }
 
+      // The shop's switch, the owner's consent for this provider, and the day's
+      // count -- one call (assistant_begin_turn), same rules and order as the
+      // three it replaced. The keys and the tools are ready by the time it answers.
+      // Phase 3: the audit rows wait in toolLog and are written once, after the reply.
+      const toolCtx = { tenantId, userId: req.user?.uid, userRole: req.user?.role, staffId: req.user?.staffId, timer, toolLog: [] as any[] };
+      const [turn, candidates, tools] = await Promise.all([
+        beginAssistantTurn(supabaseAdmin, tenantId, settings.active_provider || '', settings.daily_message_limit || 0),
+        loadProviderCandidates(supabaseAdmin, settings),
+        (await loadAssistantTools()).buildAssistantTools(toolCtx),
+      ]).catch((err) => { logger.error({ err }, '[assistant] starting the turn failed'); return [null, null, null] as const; });
+      timer.mark('begin_turn');
+      if (!turn || !candidates || !tools) return res.status(500).json({ error: "Assistant settings unavailable" });
       // تعطيل خاص بهذا المشترك (منفصل عن المفتاح العام أعلاه) -- طبقة حماية
       // ثانية على مستوى الخادم، لا تكتفِ بما يعرضه GET status للواجهة فقط.
-      const { data: tenantRow, error: tenantErr } = await supabaseAdmin
-        .from("tenants")
-        .select("assistant_enabled, vertical")
-        .eq("id", tenantId)
-        .maybeSingle();
-      if (tenantErr) return res.status(500).json({ error: "Assistant settings unavailable" });
-      if (tenantRow?.assistant_enabled === false) {
+      if (turn.assistantEnabled === false) {
         return res.status(403).json({ error: 'assistant_disabled', message: 'مساعد سين الذكي معطّل لحسابكم حالياً.' });
       }
       // Decision 15: nothing goes to a provider before the shop's owner has turned the assistant on.
-      const { readOptIn } = await import("../assistantOptIn.ts");
-      if (!(await readOptIn(supabaseAdmin, tenantId, settings.active_provider))) {
+      if (!turn.optedIn) {
         return res.status(403).json({ error: 'assistant_opt_in_required', message: 'المساعد الذكي مقفل حتى يفعّله صاحب المحل.' });
       }
-
-      if (settings.daily_message_limit > 0) {
-        const { data: newCount, error: usageErr } = await supabaseAdmin.rpc('increment_assistant_usage', { p_tenant_id: tenantId });
-        if (usageErr) {
-          logger.error({ err: usageErr }, 'increment_assistant_usage failed');
-        } else if (typeof newCount === 'number' && newCount > settings.daily_message_limit) {
-          return res.status(429).json({ error: 'daily_limit_reached', message: 'تم الوصول للحد الأقصى من الرسائل اليوم.' });
-        }
+      if (settings.daily_message_limit > 0 && turn.messageCount !== null && turn.messageCount > settings.daily_message_limit) {
+        return res.status(429).json({ error: 'daily_limit_reached', message: 'تم الوصول للحد الأقصى من الرسائل اليوم.' });
       }
 
       const { messages, userName, page, conversationId, replyId } = req.body || {};
@@ -493,63 +426,25 @@ export function registerAssistantChatRoutes(app: express.Express) {
         return res.status(400).json({ error: "Missing 'messages'" });
       }
 
-      const roleLabels: Record<string, string> = {
-        owner: 'صاحب المحل', admin: 'مدير', manager: 'مدير فرع', cashier: 'كاشير',
-        tailor: 'خيّاط', super_admin: 'مسؤول المنصة',
-      };
-      const roleLabel = roleLabels[req.user?.role || ''] || 'مستخدم';
-      const toolsAddendum = `
-
-  لديك أدوات وصول لبيانات حقيقية من نظام المتجر (مبيعات، فواتير، مخزون، عملاء، طلبات). استخدمها دائماً عندما يسأل المستخدم عن أرقام أو بيانات فعلية، بدل التخمين أو الإجابة من معرفة عامة. لخّص نتائج الأدوات بلغة عربية واضحة وودية، لا تكتفِ بإرجاع أرقام جافة فقط. أدواتك قراءة فقط تماماً: إذا طلب المستخدم تعديل أو حذف أي بيانات، وجّهه لاستخدام واجهة النظام العادية بدل محاولة تنفيذ ذلك. بعض الأدوات (التقارير المالية التفصيلية) متاحة فقط لأدوار الإدارة — إذا رفضتها الأداة، أخبر المستخدم بذلك بأدب دون محاولة الإلحاح أو الالتفاف على القيد مهما أعاد صياغة الطلب. إن أخطأت أداة أثناء التنفيذ (لا رفض صلاحية، بل خطأ فعلي)، قل للمستخدم صراحة أن البيانات تعذّر جلبها الآن وأن يحاول مرة أخرى — لا تُخمّن الرقم أو تُقدّره بنفسك مهما بدا قريباً من المعقول.`;
       // seen-ai-assistant-redesign-task.md 2-2: today's date in Riyadh and the
       // page the person has open (matched against a fixed list, never copied).
-      const { buildMomentContext, buildVerticalContext } = await import('../assistantContext.ts');
+      const { buildVerticalContext } = await import('../assistantContext.ts');
       // The shop's activity and its stage names (seen-verticals-readiness-task.md Phase 7.3).
-      const shopVertical = (tenantRow as any)?.vertical || 'mens_tailoring';
-      const [{ data: verticalRow }, { data: stageRows }] = await Promise.all([
-        supabaseAdmin.from('verticals').select('name_ar').eq('key', shopVertical).maybeSingle(),
-        supabaseAdmin.from('vertical_workflow_stages').select('stage_key, label_ar, phase, sort').eq('vertical_key', shopVertical).order('sort'),
-      ]);
-      const verticalContext = buildVerticalContext((verticalRow as any)?.name_ar, (stageRows || []) as any[]);
-      const contextualSystemPrompt = `${ASSISTANT_PERSONA_AND_KNOWLEDGE}\n\n${settings.system_prompt}${toolsAddendum}\n\nيتحدث معك الآن: ${userName || ''} (${roleLabel}).\n${buildMomentContext(page)}${verticalContext ? `\n${verticalContext}` : ''}`;
-
-      // The active provider only (decision 15: one provider at a time).
-      const { PROVIDERS } = await import("../aiProviderRegistry.ts");
-      // The same list the status route uses to decide whether to show the launcher.
-      const { candidateProviderKeys } = await import("../assistantReadiness.ts");
-      const candidateKeys = candidateProviderKeys(settings);
-
-      const { data: credRows } = await supabaseAdmin
-        .from("assistant_provider_credentials")
-        .select("provider_key, api_key_encrypted, is_configured")
-        .in("provider_key", candidateKeys);
-      const credByKey = new Map((credRows || []).map((r: any) => [r.provider_key, r]));
-
-      const { decryptApiKey } = await import("../assistantCrypto.ts");
-      const candidates: Array<{ providerKey: string; modelName: string; apiKey: string }> = [];
-      for (const key of candidateKeys) {
-        const cred = credByKey.get(key);
-        if (!cred || !cred.is_configured || !cred.api_key_encrypted) continue;
-        let decrypted: string;
-        try { decrypted = decryptApiKey(cred.api_key_encrypted); } catch { continue; }
-        const modelName = key === settings.active_provider
-          ? settings.active_model
-          : (PROVIDERS[key]?.defaultModels?.[0] || settings.active_model);
-        candidates.push({ providerKey: key, modelName, apiKey: decrypted });
-      }
+      const shopVertical = turn.vertical || 'mens_tailoring';
+      const vertical = await loadVerticalContext(supabaseAdmin, shopVertical);
+      timer.mark('vertical');
+      const verticalContext = buildVerticalContext(vertical.nameAr, vertical.stages);
+      // Phase 4: the fixed part first, the person and the moment after it (assistantPrompt.ts).
+      const instructions = buildAssistantInstructions({
+        persona: ASSISTANT_PERSONA_AND_KNOWLEDGE, platformText: settings.system_prompt,
+        userName: userName || '', role: req.user?.role, page, verticalContext,
+      });
 
       if (candidates.length === 0) {
         return res.status(503).json({ error: 'assistant_not_configured', message: 'لم يتم إعداد مساعد سين الذكي بعد.' });
       }
 
-      const { streamText, stepCountIs } = await import('ai');
-      const { buildAssistantTools } = await import('../assistantTools.ts');
-      const tools = await buildAssistantTools({
-        tenantId,
-        userId: req.user?.uid,
-        userRole: req.user?.role,
-        staffId: req.user?.staffId,
-      });
+      const { streamText, stepCountIs } = await loadAi();
       // seen-ai-assistant-zatca-cr-task.md #3: حد دفاعي على الخادم نفسه، بصرف
       // النظر عمّا يرسله العميل -- SeenAIFab.tsx يقتطع لآخر MAX_HISTORY_MESSAGES
       // (20) قبل الإرسال أصلاً، لكن هذا يبقى السد الفعلي ضد أي عميل آخر (أو
@@ -564,16 +459,23 @@ export function registerAssistantChatRoutes(app: express.Express) {
       // convenience, the reply is the point.
       const history = await import('../assistantHistory.ts');
       const lastQuestion = [...conversationMessages].reverse().find((m) => m.role === 'user')?.content || '';
-      let historyId: string | null = null;
-      if (history.isConversationId(conversationId) && lastQuestion && req.user?.uid) {
+      // seen-assistant-speed-task.md, phase 2: the question is stored while the
+      // model works; the reply waits for it (storeReply needs its row).
+      const questionStored: Promise<string | null> = (async () => {
+        if (!history.isConversationId(conversationId) || !lastQuestion || !req.user?.uid) return null;
         try {
           const owned = await history.storeQuestion(supabaseAdmin, assistantHistoryOwner(req), conversationId, lastQuestion);
-          if (owned) historyId = conversationId;
-          else logger.warn({ tenantId }, '[assistant-history] conversation id belongs to someone else; not stored');
+          if (!owned) logger.warn({ tenantId }, '[assistant-history] conversation id belongs to someone else; not stored');
+          return owned ? conversationId : null;
         } catch (historyErr) {
           logger.error({ err: historyErr }, '[assistant-history] storing the question failed');
+          return null;
         }
-      }
+      })();
+      res.setHeader('Server-Timing', timer.serverTiming());
+      // The page hears at once that the question was accepted (phase 2 item 6).
+      res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+      res.write(JSON.stringify({ t: 'status', name: 'thinking' }) + '\n');
       // A reply the person stopped is not kept: they never saw the rest of it.
       let clientGone = false;
       res.on('close', () => { if (!res.writableFinished) clientGone = true; });
@@ -582,30 +484,19 @@ export function registerAssistantChatRoutes(app: express.Express) {
         candidates,
         (model, maxOutputTokensOverride) => streamText({
           model,
-          system: contextualSystemPrompt,
+          instructions,
           messages: conversationMessages,
           temperature: settings.temperature,
-          maxOutputTokens: maxOutputTokensOverride ?? settings.max_tokens,
+          maxOutputTokens: maxOutputTokensOverride ?? replyTokenLimit(settings.max_tokens, lastQuestion),
           tools,
           stopWhen: stepCountIs(5),
         }),
         res,
-        async (failedProviderKey, reason, nextProviderKey) => {
-          try {
-            await supabaseAdmin.from('saas_security_logs').insert({
-              user_id: req.user?.uid,
-              user_email: req.user?.email,
-              action: 'assistant_provider_auto_fallback',
-              details: nextProviderKey
-                ? `[tenant=${tenantId}] فشل المزوّد '${failedProviderKey}' (${reason}) -- تم التبديل تلقائياً إلى '${nextProviderKey}'`
-                : `[tenant=${tenantId}] فشل المزوّد '${failedProviderKey}' (${reason}) -- لا يوجد مزوّد احتياطي آخر متاح`,
-            });
-          } catch (logErr) {
-            logger.error({ err: logErr }, '[saas_security_logs] fallback log insert failed');
-          }
-        },
-      );
+        logProviderFallback(supabaseAdmin, req.user, tenantId),
+        timer,
+      ).finally(() => flushToolCalls(toolCtx));
 
+      const historyId = await questionStored;
       if (historyId && reply && !clientGone) {
         try {
           await history.storeReply(supabaseAdmin, historyId, reply, history.isReplyId(replyId) ? replyId : null);
@@ -615,9 +506,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
       }
     } catch (err: any) {
       logger.error({ err }, "Error in POST /api/chat");
-      if (!res.headersSent) {
-        res.status(500).json({ error: 'حدث خطأ أثناء التواصل مع المساعد، حاول مرة أخرى.' });
-      }
+      endTurnWithError(res, 'حدث خطأ أثناء التواصل مع المساعد، حاول مرة أخرى.');
     }
   });
 }

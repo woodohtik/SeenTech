@@ -6,6 +6,7 @@ import { ManagerHome } from './home/ManagerHome';
 import { AccountantHome } from './home/AccountantHome';
 import { WarehouseHome } from './home/WarehouseHome';
 import { OwnerHome } from './home/OwnerHome';
+import { StaleShiftNotice } from './sales/StaleShiftBanner';
 
 interface DashboardProps {
   tenantId: string;
@@ -24,6 +25,8 @@ export default function Dashboard({ tenantId }: DashboardProps) {
   const layout = homeLayoutFor(currentStaff?.role);
   return (
     <React.Suspense fallback={<PageSkeleton />}>
+      {/* A shift left open over a day (seen-full-live-test-2026-12-13-task.md, م3); not for the warehouse keeper. */}
+      {layout !== 'warehouse' && <StaleShiftNotice tenantId={tenantId} />}
       {layout === 'manager' ? <ManagerHome tenantId={tenantId} />
         : layout === 'accountant' ? <AccountantHome tenantId={tenantId} />
         : layout === 'warehouse' ? <WarehouseHome tenantId={tenantId} />

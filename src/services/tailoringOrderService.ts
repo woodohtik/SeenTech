@@ -78,6 +78,14 @@ export type CreateTailoringOrderResult =
       depositSkipped: boolean;
     };
 
+/**
+ * «seen-order:<step>» performance marks (seen-full-live-test-2026-12-13-task.md, س1): the press of «تأكيد وإنشاء الطلب»,
+ * the stock checked, the order created, and «تم حفظ الطلب» with its invoice -- read on staging to time a save.
+ */
+export function markOrderSave(step: 'start' | 'checked' | 'created' | 'invoice_shown'): void {
+  try { performance.mark(`seen-order:${step}`); } catch { /* no performance API: nothing to time */ }
+}
+
 export async function createTailoringOrder(input: CreateTailoringOrderInput): Promise<CreateTailoringOrderResult> {
   const { tenantId, staff, customer } = input;
   const paidAmount = Math.max(0, Number(input.paidAmount) || 0);
@@ -85,19 +93,18 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
 
   // Availability is advisory: it warns and lets the staff member decide. It is
   // itself a network call that reports its own failures as "not found", so a
-  // fresh ping first keeps an offline save from showing a false shortage.
-  if (await checkConnectivityNow()) {
-    const { available, missingItems } = await checkStockAvailability(
-      input.items,
-      staff?.branchId || '',
-      tenantId,
-      input.inventoryStrategy
-    );
-    if (!available && !(await input.confirmShortage(missingItems))) {
+  // fresh ping before the warning keeps an offline save from showing a false shortage.
+  // The ping comes only when something is short (seen-full-live-test-2026-12-13-task.md, س1): before every save,
+  // it held the save on staging for about 2 seconds.
+  const { available, missingItems } = await checkStockAvailability(input.items, staff?.branchId || '', tenantId, input.inventoryStrategy)
+    .catch(() => ({ available: true, missingItems: [] as string[] }));
+  if (!available && await checkConnectivityNow()) {
+    if (!(await input.confirmShortage(missingItems))) {
       return { status: 'cancelled' };
     }
   }
 
+  markOrderSave('checked');
   const payload = {
     p_operation_id: input.orderId,
     p_order: {
@@ -139,6 +146,7 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
     // P3.3 / RELIABILITY-10: 15 seconds, then it is offline (the operation id makes the replay safe).
     const { data, error, status } = await supabase.rpc('create_tailoring_order', payload).abortSignal(AbortSignal.timeout(SALE_TIMEOUT_MS));
     if (error) throw Object.assign(error, { status });
+    markOrderSave('created');
     depositSkipped = Boolean(data?.deposit_skipped);
     // A deposit just landed on the open shift. The till figure in the sales
     // header listens for this; it cannot rely on a realtime event for it.
@@ -181,7 +189,8 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
 
   if (!queuedOffline) {
     void notifyNewOrderForStaff(order.id);
-    try {
+    // Not waited on (س1): the order is saved; the bell's note follows.
+    void (async () => { try {
       await supabase.from('notifications').insert({
         tenant_id: tenantId,
         ...notificationRecord('new_order', { number: order.order_number || '', customer: order.customer_name || '', amount: order.total_amount || 0 }, i18n.t.bind(i18n), { order_id: order.id }),
@@ -191,7 +200,7 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
       });
     } catch (notifErr) {
       console.warn('Failed to insert order notification:', notifErr);
-    }
+    } })();
   }
 
   analytics.track(AnalyticsEvent.ORDER_CREATED, {

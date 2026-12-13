@@ -130,17 +130,11 @@ export default function ProductFormFields({
 
   return (
     <>
-      {/* Image Uploader */}
-      <div className="bg-surface-muted/50 p-4 main-640:p-6 rounded-2xl border border-border">
-        <ProductImageUploader
-          tenantId={tenantId}
-          onUploadComplete={(url: string) => setFormData({ ...formData, mainImage: url })}
-          initialImageUrl={formData.mainImage}
-        />
-      </div>
-
-      <div className="bg-surface-muted/50 p-6 rounded-2xl border border-border">
-        <div className="grid grid-cols-1 main-720:grid-cols-12 gap-6 text-right">
+      {/* Name, category and the image as a small square beside them; then the price (ت11, seen-full-live-test-2026-12-13-task.md). */}
+      <div className="bg-surface-muted/50 p-6 rounded-2xl border border-border flex items-start gap-4">
+        <ProductImageUploader compact className="shrink-0" tenantId={tenantId}
+          onUploadComplete={(url: string) => setFormData({ ...formData, mainImage: url })} initialImageUrl={formData.mainImage} />
+        <div className="grid min-w-0 flex-1 grid-cols-1 main-720:grid-cols-12 gap-6 text-right">
           <div className="space-y-2 col-span-1 main-720:col-span-6 text-right">
             <label htmlFor={`${idPrefix}-name`} className="text-sm font-black text-content-muted uppercase mx-1 block">
               {t("inventory.item_name")}<span className="text-danger">*</span>
@@ -230,6 +224,127 @@ export default function ProductFormFields({
               placeholder={t("inventory.description_placeholder")}
               className="w-full px-5 py-3 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-content resize-none h-16 text-right"
             />
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-surface-muted/50 p-6 rounded-2xl border border-border">
+        <div className="grid grid-cols-1 main-720:grid-cols-12 gap-6 text-right">
+          {/* seen-ui-responsive-alignment-audit-task.md, phase 1: cost and price share rows (subgrid), so they line up
+              even when a label wraps; the tax cards get a row of their own. */}
+          <div className="grid grid-rows-subgrid row-span-2 gap-y-2 col-span-1 main-720:col-span-6 text-right">
+            <label htmlFor={`${idPrefix}-cost-price`} className="text-sm font-black text-content-muted uppercase mx-1 block">
+              {t(isFabric ? "inventory.cost_price_per_meter" : "inventory.cost_price_label")}<span className="text-danger">*</span>
+            </label>
+            <input
+              id={`${idPrefix}-cost-price`}
+              type="number"
+              step="0.01"
+              aria-invalid={fieldErrors.costPrice}
+              value={formData.costPrice || ""}
+              onChange={(e) => {
+                setFormData({ ...formData, costPrice: e.target.value === "" ? 0 : Number(e.target.value) });
+                if (fieldErrors.costPrice) setFieldErrors({ ...fieldErrors, costPrice: false });
+              }}
+              placeholder="0.00"
+              className={cn(
+                "w-full h-12 px-5 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-content text-right",
+                fieldErrors.costPrice && "ring-2 ring-danger border-danger"
+              )}
+            />
+          </div>
+
+          <div className="grid grid-rows-subgrid row-span-2 gap-y-2 col-span-1 main-720:col-span-6 text-right">
+            <label htmlFor={`${idPrefix}-selling-price`} className="text-sm font-black text-content-muted uppercase mx-1 block">
+              {t(isFabric ? "inventory.selling_price_per_meter" : "inventory.selling_price_label")}<span className="text-danger">*</span>
+            </label>
+            <input
+              id={`${idPrefix}-selling-price`}
+              type="number"
+              step="0.01"
+              aria-invalid={fieldErrors.pricePerUnit}
+              value={formData.pricePerUnit || ""}
+              onChange={(e) => {
+                setFormData({ ...formData, pricePerUnit: e.target.value === "" ? 0 : Number(e.target.value) });
+                if (fieldErrors.pricePerUnit) setFieldErrors({ ...fieldErrors, pricePerUnit: false });
+              }}
+              placeholder="0.00"
+              className={cn(
+                "w-full h-12 px-5 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-content text-right",
+                fieldErrors.pricePerUnit && "ring-2 ring-danger border-danger"
+              )}
+            />
+          </div>
+
+          {showRollTracking && !formData.isService && (
+            <label className="col-span-1 main-720:col-span-12 flex items-center gap-3 min-h-12 px-4 rounded-xl border border-border bg-surface cursor-pointer">
+              <input type="checkbox" checked={!!formData.trackRolls} onChange={(e) => setFormData({ ...formData, trackRolls: e.target.checked })} className="w-5 h-5 accent-brand" />
+              <span className="text-sm font-bold text-content">{t("inventory.rolls.track")}</span>
+              <span className="text-sm text-content-muted">{t("inventory.rolls.track_hint")}</span>
+            </label>
+          )}
+          {showServiceToggle && (
+            <label className="col-span-1 main-720:col-span-12 flex items-center gap-3 min-h-12 px-4 rounded-xl border border-border bg-surface cursor-pointer">
+              <input type="checkbox" checked={!!formData.isService} onChange={(e) => setFormData({ ...formData, isService: e.target.checked })} className="w-5 h-5 accent-brand" />
+              <span className="text-sm font-bold text-content">{t("inventory.is_service")}</span>
+              <span className="text-sm text-content-muted">{t("inventory.is_service_hint")}</span>
+            </label>
+          )}
+          {showServiceToggle && formData.isService && (
+            <label className="col-span-1 main-720:col-span-12 flex items-center gap-3 min-h-12 px-4 rounded-xl border border-border bg-surface cursor-pointer">
+              <input type="checkbox" checked={!!formData.addsToUrgent} onChange={(e) => setFormData({ ...formData, addsToUrgent: e.target.checked })} className="w-5 h-5 accent-brand" />
+              <span className="text-sm font-bold text-content">{t("inventory.adds_to_urgent")}</span>
+              <span className="text-sm text-content-muted">{t("inventory.adds_to_urgent_hint")}</span>
+            </label>
+          )}
+
+          {showWholesalePrice && (
+            <div className="grid grid-rows-subgrid row-span-2 gap-y-2 col-span-1 main-720:col-span-6 text-right">
+              <label htmlFor={`${idPrefix}-wholesale-price`} className="text-sm font-black text-content-muted mx-1 block">
+                {t(isFabric ? "inventory.wholesale_price_per_meter" : "inventory.wholesale_price")}
+              </label>
+              <input
+                id={`${idPrefix}-wholesale-price`}
+                type="number"
+                step="0.01"
+                min="0"
+                inputMode="decimal"
+                value={formData.wholesalePrice || ""}
+                onChange={(e) => setFormData({ ...formData, wholesalePrice: e.target.value === "" ? 0 : Number(e.target.value) })}
+                placeholder={t("inventory.wholesale_price_hint")}
+                className="w-full h-12 px-5 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-content text-right"
+              />
+            </div>
+          )}
+
+          <div data-vat-only className="space-y-2 col-span-1 main-720:col-span-12 text-right">
+            <label className="text-sm font-black text-content-muted uppercase mx-1 block">
+              {t("inventory.tax_status_label")}
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                // The hint in the shop's language, and the card grows with it: the
+                // English line ran out of its 52px box (seen-merchant-trial-test-2026-11-26.md, phase 4).
+                { id: "inclusive", label: t("inventory.tax_inclusive"), desc: t("inventory.tax_inclusive_hint") },
+                { id: "exclusive", label: t("inventory.tax_exclusive"), desc: t("inventory.tax_exclusive_hint") },
+                { id: "exempt", label: t("inventory.tax_exempt"), desc: t("inventory.tax_exempt_hint") },
+              ].map((tax) => (
+                <button
+                  key={tax.id}
+                  type="button"
+                  onClick={() => setFormData({ ...formData, taxType: tax.id as any })}
+                  className={cn(
+                    "flex flex-col items-center justify-center gap-0.5 p-2 rounded-xl border-2 transition-all text-center min-h-[52px] min-w-0 break-words",
+                    formData.taxType === tax.id
+                      ? "bg-brand/10 border-brand text-brand"
+                      : "bg-surface border-transparent text-content-muted hover:bg-surface-muted"
+                  )}
+                >
+                  <span className="text-sm font-black leading-tight">{tax.label}</span>
+                  <span className="text-sm font-bold opacity-70 leading-tight">{tax.desc}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -416,127 +531,6 @@ export default function ProductFormFields({
           </div>
         </div>
       )}
-
-      <div className="bg-surface-muted/50 p-6 rounded-2xl border border-border">
-        <div className="grid grid-cols-1 main-720:grid-cols-12 gap-6 text-right">
-          {/* seen-ui-responsive-alignment-audit-task.md, phase 1: cost and price share rows (subgrid), so they line up
-              even when a label wraps; the tax cards get a row of their own. */}
-          <div className="grid grid-rows-subgrid row-span-2 gap-y-2 col-span-1 main-720:col-span-6 text-right">
-            <label htmlFor={`${idPrefix}-cost-price`} className="text-sm font-black text-content-muted uppercase mx-1 block">
-              {t(isFabric ? "inventory.cost_price_per_meter" : "inventory.cost_price_label")}<span className="text-danger">*</span>
-            </label>
-            <input
-              id={`${idPrefix}-cost-price`}
-              type="number"
-              step="0.01"
-              aria-invalid={fieldErrors.costPrice}
-              value={formData.costPrice || ""}
-              onChange={(e) => {
-                setFormData({ ...formData, costPrice: e.target.value === "" ? 0 : Number(e.target.value) });
-                if (fieldErrors.costPrice) setFieldErrors({ ...fieldErrors, costPrice: false });
-              }}
-              placeholder="0.00"
-              className={cn(
-                "w-full h-12 px-5 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-content text-right",
-                fieldErrors.costPrice && "ring-2 ring-danger border-danger"
-              )}
-            />
-          </div>
-
-          <div className="grid grid-rows-subgrid row-span-2 gap-y-2 col-span-1 main-720:col-span-6 text-right">
-            <label htmlFor={`${idPrefix}-selling-price`} className="text-sm font-black text-content-muted uppercase mx-1 block">
-              {t(isFabric ? "inventory.selling_price_per_meter" : "inventory.selling_price_label")}<span className="text-danger">*</span>
-            </label>
-            <input
-              id={`${idPrefix}-selling-price`}
-              type="number"
-              step="0.01"
-              aria-invalid={fieldErrors.pricePerUnit}
-              value={formData.pricePerUnit || ""}
-              onChange={(e) => {
-                setFormData({ ...formData, pricePerUnit: e.target.value === "" ? 0 : Number(e.target.value) });
-                if (fieldErrors.pricePerUnit) setFieldErrors({ ...fieldErrors, pricePerUnit: false });
-              }}
-              placeholder="0.00"
-              className={cn(
-                "w-full h-12 px-5 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-content text-right",
-                fieldErrors.pricePerUnit && "ring-2 ring-danger border-danger"
-              )}
-            />
-          </div>
-
-          {showRollTracking && !formData.isService && (
-            <label className="col-span-1 main-720:col-span-12 flex items-center gap-3 min-h-12 px-4 rounded-xl border border-border bg-surface cursor-pointer">
-              <input type="checkbox" checked={!!formData.trackRolls} onChange={(e) => setFormData({ ...formData, trackRolls: e.target.checked })} className="w-5 h-5 accent-brand" />
-              <span className="text-sm font-bold text-content">{t("inventory.rolls.track")}</span>
-              <span className="text-sm text-content-muted">{t("inventory.rolls.track_hint")}</span>
-            </label>
-          )}
-          {showServiceToggle && (
-            <label className="col-span-1 main-720:col-span-12 flex items-center gap-3 min-h-12 px-4 rounded-xl border border-border bg-surface cursor-pointer">
-              <input type="checkbox" checked={!!formData.isService} onChange={(e) => setFormData({ ...formData, isService: e.target.checked })} className="w-5 h-5 accent-brand" />
-              <span className="text-sm font-bold text-content">{t("inventory.is_service")}</span>
-              <span className="text-sm text-content-muted">{t("inventory.is_service_hint")}</span>
-            </label>
-          )}
-          {showServiceToggle && formData.isService && (
-            <label className="col-span-1 main-720:col-span-12 flex items-center gap-3 min-h-12 px-4 rounded-xl border border-border bg-surface cursor-pointer">
-              <input type="checkbox" checked={!!formData.addsToUrgent} onChange={(e) => setFormData({ ...formData, addsToUrgent: e.target.checked })} className="w-5 h-5 accent-brand" />
-              <span className="text-sm font-bold text-content">{t("inventory.adds_to_urgent")}</span>
-              <span className="text-sm text-content-muted">{t("inventory.adds_to_urgent_hint")}</span>
-            </label>
-          )}
-
-          {showWholesalePrice && (
-            <div className="grid grid-rows-subgrid row-span-2 gap-y-2 col-span-1 main-720:col-span-6 text-right">
-              <label htmlFor={`${idPrefix}-wholesale-price`} className="text-sm font-black text-content-muted mx-1 block">
-                {t(isFabric ? "inventory.wholesale_price_per_meter" : "inventory.wholesale_price")}
-              </label>
-              <input
-                id={`${idPrefix}-wholesale-price`}
-                type="number"
-                step="0.01"
-                min="0"
-                inputMode="decimal"
-                value={formData.wholesalePrice || ""}
-                onChange={(e) => setFormData({ ...formData, wholesalePrice: e.target.value === "" ? 0 : Number(e.target.value) })}
-                placeholder={t("inventory.wholesale_price_hint")}
-                className="w-full h-12 px-5 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-content text-right"
-              />
-            </div>
-          )}
-
-          <div data-vat-only className="space-y-2 col-span-1 main-720:col-span-12 text-right">
-            <label className="text-sm font-black text-content-muted uppercase mx-1 block">
-              {t("inventory.tax_status_label")}
-            </label>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                // The hint in the shop's language, and the card grows with it: the
-                // English line ran out of its 52px box (seen-merchant-trial-test-2026-11-26.md, phase 4).
-                { id: "inclusive", label: t("inventory.tax_inclusive"), desc: t("inventory.tax_inclusive_hint") },
-                { id: "exclusive", label: t("inventory.tax_exclusive"), desc: t("inventory.tax_exclusive_hint") },
-                { id: "exempt", label: t("inventory.tax_exempt"), desc: t("inventory.tax_exempt_hint") },
-              ].map((tax) => (
-                <button
-                  key={tax.id}
-                  type="button"
-                  onClick={() => setFormData({ ...formData, taxType: tax.id as any })}
-                  className={cn(
-                    "flex flex-col items-center justify-center gap-0.5 p-2 rounded-xl border-2 transition-all text-center min-h-[52px] min-w-0 break-words",
-                    formData.taxType === tax.id
-                      ? "bg-brand/10 border-brand text-brand"
-                      : "bg-surface border-transparent text-content-muted hover:bg-surface-muted"
-                  )}
-                >
-                  <span className="text-sm font-black leading-tight">{tax.label}</span>
-                  <span className="text-sm font-bold opacity-70 leading-tight">{tax.desc}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
 
       <div className="bg-brand/5 p-6 rounded-2xl border border-brand/10 text-right">
         <div className="grid grid-cols-1 main-720:grid-cols-12 gap-6 text-right">

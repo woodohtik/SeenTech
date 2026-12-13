@@ -113,12 +113,12 @@ export default function ReportsStaffTab({ t, staffWithPerformance, setDrillDown,
       <CustomerTotals t={t} total={customerStats.totalCustomers} active={customerStats.totalActiveCustomers} retentionRate={customerStats.retentionRate} />
       <ReadingGrid kind="cards">
         <ReadingCard title={t('reports.top_customers_title')} hint={t('reports.top_customers_hint')} icon={<Crown aria-hidden="true" />}
-          total={<ReadingBadge>{t('reports.active_customers_count', { n: customerStats.totalActiveCustomers })}</ReadingBadge>}>
+          total={<ReadingBadge>{t('reports.active_customers_count', { n: customerStats.totalActiveCustomers, count: customerStats.totalActiveCustomers })}</ReadingBadge>}>
           {customerStats.topCustomers.length === 0 ? <ReadingEmpty>{t('reports.no_customer_data')}</ReadingEmpty> : (
             <ReadingRows rows={customerStats.topCustomers.map((customer, index) => ({
               key: customer.id,
               label: <><ReadingNumber className="text-content-muted">{index + 1}</ReadingNumber> {customer.name}</>,
-              meta: t('reports.customer_orders_count', { n: customer.orderCount }),
+              meta: t('reports.customer_orders_count', { n: customer.orderCount, count: customer.orderCount }),
               value: <PriceDisplay amount={customer.totalSpent} />,
             }))} />
           )}

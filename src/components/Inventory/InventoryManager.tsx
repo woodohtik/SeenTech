@@ -40,7 +40,7 @@ import { useRouter, useRefreshCounter } from "../../hooks/useRouter";
 import StockTransferWorkflow from "./StockTransferWorkflow";
 import { InventoryAdjustment } from "./InventoryAdjustment";
 import { getUnitLabel } from "../../utils/fabricUomConverter";
-import { useVerticalConfig } from "../../hooks/useVerticalConfig";
+import { useVerticalConfig } from "../../hooks/useVerticalConfig"; import { isPosOn } from '../sales/salesSections';
 import { useTenantCategoryPicker, ADD_NEW_CATEGORY_VALUE } from "../../hooks/useTenantCategoryPicker";
 import { LEGACY_INVENTORY_CATEGORY_SEED } from "../../services/categoryService";
 // Length items (fabric by the old category, or any length category of the shop's
@@ -73,7 +73,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
   const { currentStaff } = useStaff();
   const { hasPermission } = usePermissions(currentStaff);
   const { error: toastError, success: toastSuccess, warning: toastWarning, handleError } = useToast();
-  const { inventoryCategories, isLegacyVertical, vertical } = useVerticalConfig();
+  const { inventoryCategories, isLegacyVertical, vertical, modules } = useVerticalConfig(); const posOn = isPosOn(modules); // ت13
   const inventoryCategorySeed = useMemo(
     () =>
       isLegacyVertical
@@ -539,7 +539,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
               setShowAdjustmentModal={setShowAdjustmentModal}
               setRollsItem={setRollsItem}
               setLabelsItem={setLabelsItem}
-              vertical={vertical}
+              vertical={vertical} posOn={posOn}
               setRemnantItem={setRemnantItem}
               setSelectedItemForConversion={setSelectedItemForConversion}
               setShowConversionModal={setShowConversionModal}
@@ -567,7 +567,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
               setShowAdjustmentModal={setShowAdjustmentModal}
               setRollsItem={setRollsItem}
               setLabelsItem={setLabelsItem}
-              vertical={vertical}
+              vertical={vertical} posOn={posOn}
               setRemnantItem={setRemnantItem}
               setSelectedItemForConversion={setSelectedItemForConversion}
               setShowConversionModal={setShowConversionModal}

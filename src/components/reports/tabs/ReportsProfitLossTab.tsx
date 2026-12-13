@@ -7,29 +7,34 @@ import { ReadingGrid } from '../../readings/ReadingGrid';
 import { ReadingKpi } from '../../readings/ReadingKpi';
 import { COLORS } from '../reportColors';
 import type { TFunction } from 'i18next';
+import { marginReading } from '../profitLoss';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Reports.tsx. */
 interface ReportsProfitLossTabProps {
   t: TFunction<"translation", undefined>;
-  profitLossStats: { netSalesExclVat: number; cogs: number; grossProfit: number; grossMargin: number; operatingExpenses: number; netProfit: number; netMargin: number; chartData: { name: string; value: number; }[]; };
+  profitLossStats: { netSalesExclVat: number; cogs: number; grossProfit: number; grossMargin: number; operatingExpenses: number; netProfit: number; netMargin: number; costCoverage?: number | null; chartData: { name: string; value: number; }[]; };
 }
 
 export default function ReportsProfitLossTab({ t, profitLossStats }: ReportsProfitLossTabProps) {
+  // seen-full-live-test-2026-12-13-task.md, م2: no cost recorded, no margin (it read 100%); a cost for part of the sales, how much.
+  const reading = marginReading(profitLossStats);
+  const margin = (n: number) => reading === 'no_cost' ? t('home.owner.profit_no_cost') : t('reports.pl_margin', { n: n.toFixed(1) });
   return (
     <div className="space-y-4 main-640:space-y-8">
       <div className="bg-[var(--seen-warning-bg)] border border-warning/15 text-warning rounded-2xl p-4 text-sm font-bold flex items-start gap-3">
         <AlertTriangle size={18} className="shrink-0 mt-0.5" />
         <span>{t('reports.pl_estimate_disclaimer')}</span>
+        {reading === 'partial' && <span className="ms-auto shrink-0">{t('home.owner.profit_partial_cost', { n: Math.round(profitLossStats.costCoverage ?? 0) })}</span>}
       </div>
-    
+
       <ReadingGrid kind="kpis" className="main-1280:grid-cols-5">
         <ReadingKpi title={t('reports.pl_net_sales_title')} icon={<TrendingUp aria-hidden="true" />} value={<PriceDisplay amount={profitLossStats.netSalesExclVat} />} detail={t('reports.pl_ex_vat')} />
         <ReadingKpi title={t('reports.pl_cogs')} icon={<Package aria-hidden="true" />} tone="warning" value={<PriceDisplay amount={profitLossStats.cogs} />} />
         <ReadingKpi title={t('reports.pl_gross_profit')} icon={<Coins aria-hidden="true" />} tone="success" value={<PriceDisplay amount={profitLossStats.grossProfit} />}
-          detail={t('reports.pl_margin', { n: profitLossStats.grossMargin.toFixed(1) })} />
+          detail={margin(profitLossStats.grossMargin)} />
         <ReadingKpi title={t('reports.pl_expenses')} icon={<Receipt aria-hidden="true" />} tone="danger" value={<PriceDisplay amount={profitLossStats.operatingExpenses} />} />
         <ReadingKpi title={t('reports.pl_net_profit')} icon={<Wallet aria-hidden="true" />} tone={profitLossStats.netProfit >= 0 ? 'success' : 'danger'}
-          value={<PriceDisplay amount={profitLossStats.netProfit} />} detail={t('reports.pl_margin', { n: profitLossStats.netMargin.toFixed(1) })} />
+          value={<PriceDisplay amount={profitLossStats.netProfit} />} detail={margin(profitLossStats.netMargin)} />
       </ReadingGrid>
 
       <ReadingCard title={t('reports.pl_breakdown_title')} icon={<BarChart3 aria-hidden="true" />}>

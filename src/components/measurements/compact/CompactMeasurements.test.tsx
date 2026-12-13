@@ -86,7 +86,20 @@ describe('«بيانات»', () => {
     expect(line.querySelector('span')!.textContent).toBe('1');
     expect(line.querySelector('[data-fit-small]')).toBeNull();
     expect(line.querySelector('[data-note-button]')).toBeTruthy();
-    expect(line.querySelector('input')!.className).toContain('h-12');
+    // 48px at the least; bigger in a taller row (ت4).
+    expect(line.querySelector('input')!.className).toMatch(/\bh-1[24]\b/);
+  });
+
+  // seen-full-live-test-2026-12-13-task.md, ت4: the nine took the top third and the rest of the box was empty.
+  it('the rows fill the box\'s height, spread over it, the fields bigger', () => {
+    render(<Harness view="data" w={1000} h={494} />);
+    const grid = document.querySelector<HTMLElement>('[data-fit-layout="grid"]')!;
+    // Two columns of five: five rows and their gaps take the whole box.
+    const row = parseFloat(grid.style.gridAutoRows);
+    expect(5 * row + 4 * FIT.gap).toBeGreaterThan(494 - 5);
+    expect(grid.style.alignContent).toBe('space-evenly');
+    expect(grid.className).toContain('h-full');
+    expect(input('length').className).toContain('h-14');
   });
 
   it('a wide screen: three columns', () => {
@@ -340,6 +353,18 @@ describe('«رسومي» on a computer: the piece\'s preferences around the meas
     fireEvent.focus(input('length'));
     fireEvent.change(input('length'), { target: { value: '150' } });
     expect(zones.onPick).not.toHaveBeenCalled();
+  });
+
+  // seen-full-live-test-2026-12-13-task.md, ت3: the boxes in two columns beside the thobe, the cards outside them.
+  it('the boxes are in two columns beside the thobe (none on it), and the arrows are drawn before them (never across one)', () => {
+    render(<Harness view="figure" w={1309} h={422} zones={zonesOf(SIX)} around={{ onAll: vi.fn() }} />);
+    const art = document.querySelector<HTMLElement>('[data-fit-figure] > svg:not([aria-hidden]), [data-fit-figure] > [style*="left"]')!;
+    const thobe = rect(art);
+    const xs = new Set(chips().map((c) => px(c, 'left')));
+    expect(xs.size).toBe(2);
+    for (const c of chips()) expect(overlap(rect(c), thobe)).toBe(false);
+    const arrows = document.querySelector('[data-prefs-arrows]')!;
+    expect(arrows.compareDocumentPosition(chips()[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('the box\'s top line holds «التفضيلات (العدد)», «عرض كل الخيارات» and «إضافات وتطريز»', () => {

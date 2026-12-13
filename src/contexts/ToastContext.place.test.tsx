@@ -20,9 +20,13 @@ function Grab() { api = useToast(); return null; }
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-test('the messages sit at the top of the screen, never over the save buttons at the bottom', () => {
-  expect(TOAST_STACK_CLASS).toMatch(/\btop-/);
-  expect(TOAST_STACK_CLASS).not.toMatch(/\bbottom-/);
+// seen-full-live-test-2026-12-13-task.md, ت6: at the top, the message then covered «تصدير Excel» and the other
+// header buttons. Now at the bottom, in the middle, lifted over the forms' save bars (about 61px tall).
+test('the messages sit at the bottom, in the middle, above the save bars -- not over the header buttons', () => {
+  expect(TOAST_STACK_CLASS).not.toMatch(/\btop-/);
+  expect(TOAST_STACK_CLASS).toMatch(/\bbottom-20\b/);
+  expect(TOAST_STACK_CLASS).toMatch(/\binset-x-0\b/);
+  expect(TOAST_STACK_CLASS).toMatch(/\bitems-center\b/);
 });
 
 test('an error stays until it is closed by hand; a success goes by itself', async () => {

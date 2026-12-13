@@ -23,8 +23,8 @@ vi.mock('../../services/verticalService', async (original) => ({
   getInventoryCategories: async () => [],
 }));
 vi.mock('../../lib/offline/lastKnownCache', () => ({ getLastKnown: () => null, saveLastKnown: () => undefined }));
-vi.mock('../../lib/measurementTemplateLoad', () => ({ loadMeasurementTemplate: async () => ({ rows: [] }), publishActiveTemplate: () => undefined }));
-vi.mock('../../lib/styleOptionsLoad', () => ({ loadStyleOptions: async () => [] }));
+vi.mock('../../lib/measurementTemplateLoad', () => ({ loadMeasurementTemplate: async () => ({ rows: [] }), publishActiveTemplate: () => undefined, measurementTemplateQueryKey: (t: string, s: string) => ['measurement-template', t, s] }));
+vi.mock('../../lib/styleOptionsLoad', () => ({ loadStyleOptions: async () => [], styleOptionsQueryKey: (t: string) => ['style-options', t] }));
 
 import { HomeRedirect, HomeRedirectOutside } from './HomeRedirect';
 

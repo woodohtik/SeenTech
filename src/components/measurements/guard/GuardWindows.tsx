@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { TriangleAlert } from 'lucide-react';
 import { DialogFrame } from '../../ui/DialogFrame';
 import { isRtlLang } from '../../../lib/direction';
+import { withFigures } from './Figures';
 import { displayUnitToCm, formatMeasurement, unitLabelKey } from '../../../utils/measurementUnits';
 import type { GuardWarning } from '../../../utils/measurementGuard';
 import type { MeasureGuard } from './useMeasureGuard';
@@ -32,7 +33,7 @@ export function FixButtons({ guard, k, list, keep, after }: { guard: MeasureGuar
       {offered.map((w) => (
         <button key={w.kind} type="button" data-guard-fix={k} onClick={() => { guard.fix(k, w.fix!); after?.(); }}
           className="min-h-10 rounded-[10px] border-[1.5px] border-brand bg-surface px-3 text-sm font-bold text-brand hover:bg-brand/5">
-          {label(w)}
+          {withFigures(label(w))}
         </button>
       ))}
       {keep && (
@@ -52,9 +53,9 @@ export function Reasons({ guard, k, list }: { guard: MeasureGuard; k: string; li
   return (
     <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm text-content">
       {typed !== undefined && field && (
-        <li>{t('measurements.guard.typed', { value: figure(formatMeasurement(typed, guard.unit)), max: figure(formatMeasurement(field.maxCm, guard.unit)) })}</li>
+        <li>{withFigures(t('measurements.guard.typed', { value: figure(formatMeasurement(typed, guard.unit)), max: figure(formatMeasurement(field.maxCm, guard.unit)) }))}</li>
       )}
-      {list.map((w, i) => <li key={i}>{w.message}</li>)}
+      {list.map((w, i) => <li key={i}>{withFigures(w.message)}</li>)}
     </ul>
   );
 }

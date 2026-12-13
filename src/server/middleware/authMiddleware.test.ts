@@ -40,7 +40,7 @@ vi.mock('../firebase-admin.ts', () => ({
 process.env.VITE_SUPABASE_URL = 'https://example.supabase.co';
 process.env.SUPABASE_JWT_SECRET = JWT_SECRET;
 
-const { authenticate, authorize } = await import('./authMiddleware.ts');
+const { authenticate, authorize, clearAuthCache, AUTH_CACHE_MS } = await import('./authMiddleware.ts');
 import type { AuthRequest } from './authMiddleware.ts';
 
 function makeReq(authHeader?: string): AuthRequest {
@@ -56,6 +56,7 @@ function makeRes(): Response {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  clearAuthCache();
   adminAuthMock = { verifyIdToken: verifyIdTokenMock };
   maybeSingleMock.mockResolvedValue({ data: null, error: null });
 });
@@ -364,5 +365,101 @@ describe('authorize', () => {
     expect(res.json).toHaveBeenCalledWith({ error: 'Forbidden: Insufficient permissions' });
     expect(next).not.toHaveBeenCalled();
     expect(insertMock).toHaveBeenCalledWith(expect.objectContaining({ type: 'insufficient_permissions', role: 'tailor' }));
+  });
+});
+
+// seen-assistant-speed-task.md, phase 2 item 4 (founder question 2, default:
+// 30 seconds): who the person is -- the saas_users row, the staff row, the
+// shop's row -- is read once and kept for 30 seconds per token, and the two
+// first reads go out together. The checks themselves still run every request.
+describe('authenticate: the 30-second memory', () => {
+  const tables = () => (supabaseAdminMock.from.mock.calls as unknown[][]).map((c) => c[0]);
+
+  it('reads saas_users and staff together, not one after the other', async () => {
+    jwtVerifyMock.mockResolvedValue({ payload: { sub: 'uid-p', exp: 2000000000 } });
+    let releaseSaas: (v: unknown) => void = () => {};
+    maybeSingleMock
+      .mockImplementationOnce(() => new Promise((r) => { releaseSaas = r; })) // saas_users, held
+      .mockResolvedValueOnce({ data: { id: 'staff-p', role: 'cashier', tenant_id: 'tenant-p' }, error: null }) // staff
+      .mockResolvedValueOnce({ data: { status: 'active', subscription_status: 'active' }, error: null }); // tenants
+    const next = vi.fn();
+    const done = authenticate(makeReq('Bearer t'), makeRes(), next);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(tables()).toEqual(['saas_users', 'staff']); // staff asked before saas_users answered
+    releaseSaas({ data: null, error: null });
+    await done;
+    expect(next).toHaveBeenCalledOnce();
+  });
+
+  it('a second request with the same token within 30 seconds reads nothing again', async () => {
+    jwtVerifyMock.mockResolvedValue({ payload: { sub: 'uid-c', exp: 2000000000 } });
+    maybeSingleMock
+      .mockResolvedValueOnce({ data: null, error: null })
+      .mockResolvedValueOnce({ data: { id: 'staff-c', role: 'cashier', tenant_id: 'tenant-c', status: 'active' }, error: null })
+      .mockResolvedValueOnce({ data: { status: 'active', subscription_status: 'active' }, error: null });
+    const first = makeReq('Bearer t');
+    await authenticate(first, makeRes(), vi.fn());
+    const reads = supabaseAdminMock.from.mock.calls.length;
+    const second = makeReq('Bearer t');
+    const next = vi.fn();
+    await authenticate(second, makeRes(), next);
+    expect(supabaseAdminMock.from.mock.calls.length).toBe(reads);
+    expect(next).toHaveBeenCalledOnce();
+    expect(second.user).toEqual(expect.objectContaining({ role: 'cashier', tenantId: 'tenant-c', staffId: 'staff-c' }));
+  });
+
+  it('after 30 seconds it reads again, so a deactivated employee is refused', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-13T12:00:00Z'));
+      jwtVerifyMock.mockResolvedValue({ payload: { sub: 'uid-d', exp: 2000000000 } });
+      maybeSingleMock
+        .mockResolvedValueOnce({ data: null, error: null })
+        .mockResolvedValueOnce({ data: { id: 'staff-d', role: 'cashier', tenant_id: 'tenant-d', status: 'active' }, error: null })
+        .mockResolvedValueOnce({ data: { status: 'active', subscription_status: 'active' }, error: null });
+      await authenticate(makeReq('Bearer t'), makeRes(), vi.fn());
+
+      vi.setSystemTime(new Date(Date.now() + AUTH_CACHE_MS + 1));
+      maybeSingleMock
+        .mockResolvedValueOnce({ data: null, error: null })
+        .mockResolvedValueOnce({ data: { id: 'staff-d', role: 'cashier', tenant_id: 'tenant-d', status: 'inactive' }, error: null });
+      const res = makeRes();
+      const next = vi.fn();
+      await authenticate(makeReq('Bearer t'), res, next);
+      expect(next).not.toHaveBeenCalled();
+      expect(res.status).toHaveBeenCalledWith(403);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps nothing that failed to read', async () => {
+    jwtVerifyMock.mockResolvedValue({ payload: { sub: 'uid-e', exp: 2000000000 } });
+    maybeSingleMock
+      .mockResolvedValueOnce({ data: null, error: null })
+      .mockResolvedValueOnce({ data: { id: 'staff-e', role: 'cashier', tenant_id: 'tenant-e' }, error: null })
+      .mockResolvedValueOnce({ data: null, error: { message: 'boom' } }); // tenants: 503
+    const res1 = makeRes();
+    await authenticate(makeReq('Bearer t'), res1, vi.fn());
+    expect(res1.status).toHaveBeenCalledWith(503);
+    const reads = supabaseAdminMock.from.mock.calls.length;
+    maybeSingleMock.mockResolvedValueOnce({ data: { status: 'active', subscription_status: 'active' }, error: null });
+    const next = vi.fn();
+    await authenticate(makeReq('Bearer t'), makeRes(), next);
+    expect(tables().slice(reads)).toEqual(['tenants']); // who the person is was kept; the failed shop read was not
+    expect(next).toHaveBeenCalledOnce();
+  });
+
+  it('another token (a new sign-in) reads again', async () => {
+    jwtVerifyMock.mockResolvedValueOnce({ payload: { sub: 'uid-f', exp: 2000000000 } });
+    maybeSingleMock.mockResolvedValueOnce({ data: { role: 'super_admin', is_active: true }, error: null });
+    await authenticate(makeReq('Bearer a'), makeRes(), vi.fn());
+    const reads = supabaseAdminMock.from.mock.calls.length;
+    jwtVerifyMock.mockResolvedValueOnce({ payload: { sub: 'uid-f', exp: 2000000999 } });
+    maybeSingleMock.mockResolvedValueOnce({ data: { role: 'super_admin', is_active: false }, error: null });
+    const res = makeRes();
+    await authenticate(makeReq('Bearer b'), res, vi.fn());
+    expect(supabaseAdminMock.from.mock.calls.length).toBeGreaterThan(reads);
+    expect(res.status).toHaveBeenCalledWith(403);
   });
 });

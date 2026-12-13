@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, History, MapPin, Maximize2, Minimize2, SquarePen, X } from 'lucide-react';
@@ -163,7 +163,7 @@ export function AssistantPanel(props: AssistantPanelProps) {
   }, [isModal, onClose]);
 
   // Following a link while the assistant covers the page: close it, so the page shows. Docked, it stays.
-  const handleNavigate = () => { if (isModal) onClose(); };
+  const handleNavigate = useCallback(() => { if (isModal) onClose(); }, [isModal, onClose]); // stable: the reply list is memoized
   const handleAsk = (text: string) => { onSend(text); inputRef.current?.focus(); };
 
   const transition = reduceMotion ? { duration: 0 } : { duration: 0.3, ease: [0.2, 0.8, 0.2, 1] as const };

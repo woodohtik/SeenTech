@@ -53,7 +53,7 @@ export function PeriodReadings({ dateRange, filtered }: { dateRange: { start: st
         )}
         <ReadingKpi id="period-on-time" title={t('reports.period.on_time')} icon={<CalendarCheck aria-hidden="true" />} tone="success"
           value={<ReadingNumber>{pct === null ? '—' : `${pct}%`}</ReadingNumber>}
-          detail={t('reports.period.on_time_of', { on: r.on_time.on_time, n: r.on_time.delivered })} />
+          detail={t('reports.period.on_time_of', { on: r.on_time.on_time, n: r.on_time.delivered, count: r.on_time.delivered })} />
         <ReadingKpi id="period-turnaround" title={t('reports.period.turnaround')} icon={<Clock aria-hidden="true" />}
           value={r.turnaround_days === null ? '—' : t('reports.days_value', { n: r.turnaround_days })} />
         {r.discounts && (
@@ -63,7 +63,7 @@ export function PeriodReadings({ dateRange, filtered }: { dateRange: { start: st
         )}
         <ReadingKpi id="period-returning" title={t('reports.period.returning')} icon={<Repeat aria-hidden="true" />}
           value={<ReadingNumber>{String(r.customers.returning)}</ReadingNumber>}
-          detail={t('reports.period.returning_of', { n: r.customers.total })} />
+          detail={t('reports.period.returning_of', { n: r.customers.total, count: r.customers.total })} />
       </ReadingGrid>
     </section>
   );

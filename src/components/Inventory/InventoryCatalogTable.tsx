@@ -32,7 +32,7 @@ interface InventoryCatalogTableProps {
   setShowAdjustmentModal: React.Dispatch<React.SetStateAction<boolean>>;
   setRollsItem: React.Dispatch<any>;
   setLabelsItem: React.Dispatch<any>;
-  vertical: string;
+  vertical: string; posOn?: boolean; /** «الظهور في POS» shows only with the selling screen on (seen-full-live-test-2026-12-13-task.md, ت13). */
   setRemnantItem: React.Dispatch<any>;
   setSelectedItemForConversion: React.Dispatch<React.SetStateAction<{ item: InventoryItem; branch?: Branch | undefined; } | null>>;
   setShowConversionModal: React.Dispatch<React.SetStateAction<boolean>>;
@@ -41,7 +41,7 @@ interface InventoryCatalogTableProps {
   getStockForBranch: (itemId: string, branchId: string) => number;
 }
 
-export default function InventoryCatalogTable({ t, filteredItems, selectedItemIds, setSelectedItemIds, pagedItems, getTotalStock, expandedItem, setExpandedItem, tenantVariantsByItem, categoryLabels, setEditingItem, setShowEditModal, hasPermission, setSelectedItemForAdjustment, setShowAdjustmentModal, setRollsItem, setLabelsItem, vertical, setRemnantItem, setSelectedItemForConversion, setShowConversionModal, handleDeleteItem, branches, getStockForBranch }: InventoryCatalogTableProps) {
+export default function InventoryCatalogTable({ t, filteredItems, selectedItemIds, setSelectedItemIds, pagedItems, getTotalStock, expandedItem, setExpandedItem, tenantVariantsByItem, categoryLabels, setEditingItem, setShowEditModal, hasPermission, setSelectedItemForAdjustment, setShowAdjustmentModal, setRollsItem, setLabelsItem, vertical, posOn = true, setRemnantItem, setSelectedItemForConversion, setShowConversionModal, handleDeleteItem, branches, getStockForBranch }: InventoryCatalogTableProps) {
   return (
     <div className="hidden main-900:block overflow-x-auto whitespace-nowrap">
       <table className="w-full text-left border-collapse min-w-max">
@@ -75,9 +75,9 @@ export default function InventoryCatalogTable({ t, filteredItems, selectedItemId
             <th className="px-8 py-6 text-sm font-black text-content-muted uppercase">
               {t("inventory.price_per_unit")}
             </th>
-            <th className="px-8 py-6 text-sm font-black text-content-muted uppercase">
+            {posOn && <th className="px-8 py-6 text-sm font-black text-content-muted uppercase">
               {t("inventory.visible_in_pos")}
-            </th>
+            </th>}
             <th className="px-8 py-6 text-sm font-black text-content-muted uppercase">
               {t("inventory.status")}
             </th>
@@ -182,7 +182,7 @@ export default function InventoryCatalogTable({ t, filteredItems, selectedItemId
                     {/* T5 (round 2): the riyal symbol, as on every other screen -- not «SAR». */}
                     <PriceDisplay amount={item.pricePerUnit} className="font-black text-content text-lg" />
                   </td>
-                  <td className="px-8 py-6">
+                  {posOn && <td className="px-8 py-6">
                     {item.showInPos ? (
                       <div className="flex items-center gap-1.5 text-success bg-[var(--seen-success-bg)] px-3 py-1 rounded-full w-fit">
                         <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>
@@ -194,7 +194,7 @@ export default function InventoryCatalogTable({ t, filteredItems, selectedItemId
                         <span className="text-sm font-black">{t("inventory.status_hidden")}</span>
                       </div>
                     )}
-                  </td>
+                  </td>}
                   <td className="px-8 py-6">
                     {isLow ? (
                       <div className="flex items-center gap-2 text-danger bg-[var(--seen-danger-bg)] px-4 py-1.5 rounded-full w-fit">

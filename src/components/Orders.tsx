@@ -98,6 +98,7 @@ import { untaxedInvoiceView } from './printing/untaxedInvoiceData';
 import { OrdersDesk } from './home/OrdersDesk';
 import { OrderAlterations } from './orders/OrderAlterations';
 import { orderActionPermissions } from './orders/orderActionPermissions';
+import { SettlePaymentMethods } from './orders/SettlePaymentMethods'; import { readTenantRow } from '../lib/tenantRow'; import { ordersEmpty } from './orders/ordersEmpty';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -328,10 +329,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     queryKey: ordersQueryKey,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('orders')
-        .select('*')
+        .from('orders').select('*, payments(method, amount)')
         .eq('tenant_id', tenantId)
-        .order('order_date', { ascending: false });
+        .order('order_date', { ascending: false }).order('received_at', { referencedTable: 'payments' });
       if (error) throw error;
 
       // Bug report (2026-11-17): "في قسم الطلبات المكتمله تظهر سجلات ليست
@@ -409,6 +409,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           items,
           history: linesInTables ? (historyByOrder.get(o.id) || mapped.history) : mapped.history,
           isPosSale: ordersWithItemRows.has(o.id) && !lines && !isTailoringKind,
+          payments: o.payments, // every way it was paid, for the list's chip
         } as Order;
       });
       refreshOrdersCache(tenantId, allOrders).catch(() => {});
@@ -489,7 +490,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           // pin_hash intentionally excluded — never expose bcrypt PIN hashes
           // in a multi-row listing (see security note in Staff.tsx).
           supabase.from('staff').select('id, tenant_id, uid, name, email, phone, role, role_id, branch_id, status, must_change_pin, is_test, commission_type, commission_value, has_seen_onboarding, created_at, updated_at').eq('tenant_id', tenantId),
-          supabase.from('tenants').select('*').eq('id', tenantId).maybeSingle(),
+          readTenantRow(tenantId), // the app's one shared read (س2, seen-full-live-test-2026-12-13-task.md)
         ]);
 
         const mappedCusts = (custData || []).map(c => ({
@@ -1340,7 +1341,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                     updaterRole = historyUpdaterRole(updater.role, t, tv);
                   } else if (isOwner) {
                     updaterName = tenant.name;
-                    updaterRole = t('common.roles.owner');
+                    updaterRole = t('permissions.roles.owner.name');
                   }
 
                   return (
@@ -1647,7 +1648,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             <div className="space-y-2">
               <label className="text-sm font-bold text-content-muted uppercase">{t('orders.pay_amount_now')}</label>
               <input
-                type="number"
+                type="number" inputMode="decimal"
                 value={amount}
                 onChange={(e) => setAmount(Number(e.target.value))}
                 max={order.remainingAmount}
@@ -1657,21 +1658,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
 
             <div className="space-y-2">
               <label className="text-sm font-bold text-content-muted uppercase">{t('orders.payment_method')}</label>
-              <div className="grid grid-cols-2 gap-2">
-                {PAYMENT_METHODS.filter(m => m.id !== 'partial').map((m) => (
-                  <button
-                    key={m.id}
-                    onClick={() => setMethod(m.id as PaymentMethod)}
-                    className={cn(
-                      "flex items-center gap-2 p-3 rounded-xl border-2 transition-all text-sm font-bold",
-                      method === m.id ? "border-success bg-[var(--seen-success-bg)] text-success" : "border-border bg-surface text-content-muted"
-                    )}
-                  >
-                    <m.icon size={16} />
-                    {t(m.labelKey)}
-                  </button>
-                ))}
-              </div>
+              <SettlePaymentMethods method={method} onMethod={setMethod} />
             </div>
 
             <button 
@@ -1839,7 +1826,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         openInvoiceView={openInvoiceView} onCreate={canCreate ? () => openNewOrder() : undefined}
         handlePrintOrder={handlePrintOrder} measurementUnit={measurementUnit}
         canViewDetails={canViewDetails} orderMeasurements={canViewDetails && measurementSetFor(capabilities.body_measurements).length > 0 && canSeeMeasurements(capabilities.body_measurements, hasPermission) ? orderMeasurements : undefined}
-        canDelete={canDelete}
+        canDelete={canDelete} empty={ordersEmpty(activeTab, !!(statusFilter || startDate || endDate || dueToday || debouncedSearch.trim()), orders.length > 0)}
         handleDelete={handleDelete}
       />
       <Pagination page={ordersPage} pageSize={ORDERS_PAGE_SIZE} total={filteredOrders.length} onPageChange={setOrdersPage} />

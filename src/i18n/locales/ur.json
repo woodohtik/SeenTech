@@ -137,6 +137,7 @@
       "getInventoryStatus": "شے کا اسٹاک دیکھ رہا ہوں…",
       "getCustomerHistory": "گاہک کا ریکارڈ دیکھ رہا ہوں…",
       "getPendingOrders": "جاری آرڈر جمع کر رہا ہوں…",
+      "getTodaySummary": "آج کا خلاصہ جمع کر رہا ہوں…",
       "getSupplierBalance": "سپلائر کا بقایا دیکھ رہا ہوں…",
       "comparePeriods": "دونوں مدتوں کی فروخت جمع کر رہا ہوں…",
       "getCustomerStats": "گاہک گن رہا ہوں…",
@@ -152,6 +153,7 @@
       "inventory_status": "موجودہ اسٹاک",
       "customer_history": "گاہک کا ریکارڈ",
       "pending_orders": "جاری آرڈر",
+      "today_summary": "آج کا خلاصہ",
       "supplier_balance": "سپلائر کا بقایا",
       "period_comparison": "دو مدتوں کا موازنہ",
       "customer_stats": "گاہک",
@@ -3022,6 +3024,7 @@
       "paid_now": "ابھی ادا شدہ",
       "tabs_label": "آرڈر کے حصے",
       "has_notes": "نوٹس موجود ہیں",
+      "before_tax": "ٹیکس سے پہلے",
       "vat_short": "ٹیکس",
       "tab_measures": "ناپ",
       "tab_prefs": "ترجیحات",
@@ -3080,6 +3083,16 @@
       "add_typed": "\"{{name}}\" کو نئے گاہک کے طور پر شامل کریں",
       "clear": "گاہک تبدیل کریں",
       "pick_first": "پہلے گاہک منتخب کریں"
+    },
+    "empty": {
+      "active_title": "کوئی جاری آرڈر نہیں",
+      "active_desc": "مکمل آرڈر «مکمل» ٹیب میں ہیں۔",
+      "new_order": "نیا آرڈر",
+      "completed_title": "ابھی کوئی مکمل آرڈر نہیں",
+      "completed_desc": "آرڈر ڈیلیور یا منسوخ ہونے پر یہاں آتا ہے۔",
+      "no_match_title": "تلاش سے کوئی آرڈر نہیں ملا",
+      "no_match_desc": "تلاش یا فلٹر تبدیل کریں۔",
+      "none_desc": "آپ کا پہلا آرڈر یہاں نظر آئے گا۔"
     }
   },
   "permissions": {
@@ -5207,6 +5220,11 @@
     "unknown": "نامعلوم",
     "cash_drawer_balance_failed": "کیش دراز کا بیلنس معلوم نہیں ہو سکا",
     "new_sale": "نئی فروخت",
+    "stale_shift_banner": "{{name}} کی شفٹ {{since}} سے کھلی ہے۔ اسے بند کریں تاکہ شفٹ رپورٹ اور نقدی کا فرق درست ہو۔",
+    "stale_shift_go": "کیش باکس پر جائیں",
+    "stale_shift_later": "بعد میں",
+    "stale_shift_dialog_title": "شروع کرنے سے پہلے کل کی شفٹ بند کریں",
+    "stale_shift_dialog_body": "{{name}} کی شفٹ {{since}} سے کھلی ہے۔ فروخت معمول کے مطابق جاری رہے گی، لیکن اسے کیش باکس سے بند کریں تاکہ ہر دن کے اعداد الگ رہیں۔",
     "shift_open_since_earlier_day": "پچھلے دن سے کھلی ہے",
     "title_cash_invoices": "کیش اور انوائسز",
     "invoices": "انوائسز",
@@ -5225,6 +5243,8 @@
     "whatsapp_share_text": "انوائس نمبر {{invoiceNumber}} — کل: {{total}} ریال",
     "attach_invoice_pdf": "PDF بھی منسلک کریں",
     "order_ref": "آرڈر",
+    "issue_invoice": "انوائس جاری کریں",
+    "invoice_issued": "انوائس جاری ہو گئی",
     "type_order": "آرڈر، انوائس کے بغیر",
     "status_returned": "واپس",
     "status_partly_returned": "جزوی واپس"
@@ -6141,7 +6161,9 @@
       "trn": "ٹیکس رجسٹریشن نمبر (TRN - 15 ہندسے)",
       "vat_rate": "معیاری VAT کی شرح",
       "vat_rate_hint": "شرح صفر نہیں ہو سکتی۔ سلائی پر ٹیکس نہ لگانے کے لیے نیچے «ٹیکس سے مستثنیٰ» منتخب کریں۔",
-      "trn_optional_hint": "اختیاری۔ اس کے بغیر انوائس میں ٹیکس نمبر کی جگہ خالی رہتی ہے"
+      "trn_optional_hint": "اختیاری۔ اس کے بغیر انوائس میں ٹیکس نمبر کی جگہ خالی رہتی ہے",
+      "state_on": "فعال",
+      "state_off": "بند"
     },
     "title": "ترتیبات",
     "whatsapp": {
@@ -7587,8 +7609,8 @@
     },
     "owner": {
       "net_today": "آج کی خالص فروخت",
-      "vs_last_week": "پچھلے ہفتے کا یہی دن، اسی گھنٹے تک",
-      "no_comparison": "پچھلے ہفتے کے اسی دن موازنے کے لیے کوئی فروخت نہیں",
+      "vs_last_week": "پچھلا ہفتہ، اسی گھنٹے تک:",
+      "no_comparison": "موازنہ نہیں",
       "up": "زیادہ",
       "down": "کم",
       "collected_today": "آج کی وصولی، طریقے کے لحاظ سے",
@@ -7597,6 +7619,9 @@
       "late_remaining": "ان پر باقی",
       "ready_count": "{{count}} آرڈر",
       "profit_title": "اس مہینے کا تخمینی منافع مارجن",
+      "profit_no_cost": "حساب نہیں ہو سکتا: کوئی لاگت درج نہیں",
+      "profit_add_costs": "خریداری کی قیمتیں شامل کریں",
+      "profit_partial_cost": "تخمینی: {{n}}% فروخت کی لاگت درج ہے",
       "profit_note": "تخمینی: ٹیکس کے بغیر خالص فروخت پر خالص منافع، لاگت خریداری کی اوسط قیمت سے، جیسے «نفع و نقصان» میں۔",
       "net_profit": "خالص منافع",
       "net_sales_ex_vat": "ٹیکس کے بغیر خالص فروخت",
@@ -7762,5 +7787,14 @@
     "over": "زیادتی",
     "sound": "درست",
     "flagged": "{{count}} حد سے زیادہ"
+  },
+  "page_titles": {
+    "new_order": "نیا آرڈر",
+    "new_customer": "نیا گاہک",
+    "edit_customer": "گاہک میں ترمیم",
+    "my_work": "میرا کام",
+    "quotes": "کوٹیشنز",
+    "referral": "ریفرل",
+    "forbidden": "رسائی نہیں"
   }
 }

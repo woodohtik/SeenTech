@@ -37,11 +37,13 @@ const FIELD = 'h-12 rounded-[10px] border bg-surface text-center font-heading te
  * with the note's icon at its end. A required measurement left empty after a
  * refused save is marked as on the customer's page.
  */
-export function CompactLine({ field, inputs, measurementUnit, tall = false, invalid = false, onNote }: {
+export function CompactLine({ field, inputs, measurementUnit, tall = false, roomy = false, invalid = false, onNote }: {
   field: TemplateField;
   inputs: ReturnType<typeof useMeasurementInputs>;
   measurementUnit: MeasurementUnit;
   tall?: boolean;
+  /** A taller row («بيانات» over the box's height, ت4): the field is bigger. */
+  roomy?: boolean;
   invalid?: boolean;
   onNote: (key: string, anchor: HTMLElement) => void;
 }) {
@@ -73,8 +75,8 @@ export function CompactLine({ field, inputs, measurementUnit, tall = false, inva
       className={cn('flex min-h-[52px] min-w-0 items-center gap-1.5 rounded-xl border bg-surface px-2', active ? 'border-brand' : 'border-border')}>
       <span aria-hidden="true" className={cn('grid size-[22px] shrink-0 place-items-center rounded-full font-heading text-sm font-bold tabular-nums', active ? 'bg-brand text-white' : 'bg-[#EBEDEF] text-content')}>{field.slot}</span>
       <label htmlFor={fitId(field.key)} data-fit-beside="" className="min-w-0 flex-1 text-sm font-semibold leading-tight text-content [overflow-wrap:anywhere]">{label}{star}</label>
-      <span className="relative w-24 shrink-0">
-        <input {...fitInputProps(inputs, field, invalid, guard)} className={cn(FIELD, border, 'w-full px-1', guard.inputClass)} />
+      <span className={cn('relative shrink-0', roomy ? 'w-28' : 'w-24')}>
+        <input {...fitInputProps(inputs, field, invalid, guard)} className={cn(FIELD, border, 'w-full px-1', roomy && 'h-14 text-xl', guard.inputClass)} />
         {guard.mark}
       </span>
       <span className="w-7 shrink-0 text-sm text-content-muted">{t(unitLabelKey(measurementUnit))}</span>

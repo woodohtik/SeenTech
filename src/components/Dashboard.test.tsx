@@ -10,6 +10,7 @@ vi.mock('./home/OwnerHome', () => ({ OwnerHome: () => <div>owner-page</div> }));
 vi.mock('./home/ManagerHome', () => ({ ManagerHome: () => <div>manager-page</div> }));
 vi.mock('./home/AccountantHome', () => ({ AccountantHome: () => <div>accountant-page</div> }));
 vi.mock('./home/WarehouseHome', () => ({ WarehouseHome: () => <div>warehouse-page</div> }));
+vi.mock('./sales/StaleShiftBanner', () => ({ StaleShiftNotice: () => <div>stale-shift-notice</div> })); // its own test: sales/StaleShiftBanner.test.tsx
 
 import Dashboard from './Dashboard';
 afterEach(() => cleanup());
@@ -51,4 +52,18 @@ test('the warehouse keeper opens the stock', async () => {
   role = 'warehouse_manager';
   render(<Dashboard tenantId="T" />);
   expect(await screen.findByText('warehouse-page')).toBeTruthy();
+});
+
+// seen-full-live-test-2026-12-13-task.md, م3: a shift left open is said on «الرئيسية», not to the warehouse keeper.
+test('the open-shift notice: on every home but the warehouse keeper\'s', async () => {
+  for (const r of ['owner', 'manager', 'accountant']) {
+    role = r;
+    render(<Dashboard tenantId="T" />);
+    expect(await screen.findByText('stale-shift-notice')).toBeTruthy();
+    cleanup();
+  }
+  role = 'warehouse_manager';
+  render(<Dashboard tenantId="T" />);
+  await screen.findByText('warehouse-page');
+  expect(screen.queryByText('stale-shift-notice')).toBeNull();
 });

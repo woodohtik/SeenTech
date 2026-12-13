@@ -83,7 +83,7 @@ const CustomerStatementModal = ({
         await logEmployeeAction(
           tenantId,
           currentStaff?.id || '',
-          currentStaff?.name || t('common.roles.owner'),
+          currentStaff?.name || t('permissions.roles.owner.name'),
           'update_order_payment',
           t('customers.audit_pay_remaining', { amount: payAmount, invoice: order.orderNumber || order.id.slice(-6).toUpperCase() })
         );

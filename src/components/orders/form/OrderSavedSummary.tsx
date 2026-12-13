@@ -7,6 +7,7 @@ import SavedOrderDocument from './SavedOrderDocument';
 import { cn } from '../../../lib/utils';
 import type { TaxInvoiceActions } from '../../printing/TaxInvoiceModal';
 import { fetchTaxInvoiceForOrder } from '../../../services/taxInvoiceService';
+import { markOrderSave } from '../../../services/tailoringOrderService';
 import { fetchShopForInvoice } from '../../../services/invoiceShop';
 import { savedOrderForInvoice, untaxedInvoiceView } from '../../printing/untaxedInvoiceData';
 import UntaxedInvoiceNote from './UntaxedInvoiceNote';
@@ -80,7 +81,7 @@ export default function OrderSavedSummary({ saved, title, fallbackItems, isRtl, 
     setInvoice(null);
     if (!taxOn || !tenantId || saved.queuedOffline || !order.id || !(paid > 0)) return;
     let live = true;
-    fetchTaxInvoiceForOrder(tenantId, order.id).then((r) => { if (live) setInvoice(r); }).catch(() => undefined);
+    fetchTaxInvoiceForOrder(tenantId, order.id).then((r) => { if (live) { setInvoice(r); markOrderSave('invoice_shown'); } }).catch(() => undefined);
     return () => { live = false; };
   }, [taxOn, tenantId, saved.queuedOffline, order.id, paid]);
 

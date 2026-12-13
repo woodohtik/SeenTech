@@ -80,6 +80,12 @@ describe('one provider at a time', () => {
     const refusal = chat.indexOf("'assistant_opt_in_required'");
     expect(refusal).toBeGreaterThan(0);
     expect(refusal).toBeLessThan(chat.indexOf('req.body'));
-    expect(refusal).toBeLessThan(chat.indexOf('increment_assistant_usage'));
+    // seen-assistant-speed-task.md, phase 2: the day's count is now raised
+    // inside assistant_begin_turn, only for a shop turned on for this
+    // provider (supabase/tests/assistant_begin_turn_test.sql); the route no
+    // longer counts on its own.
+    expect(chat.indexOf('beginAssistantTurn(')).toBeGreaterThan(0);
+    expect(chat.indexOf('beginAssistantTurn(')).toBeLessThan(refusal);
+    expect(chat.indexOf('increment_assistant_usage')).toBe(-1);
   });
 });

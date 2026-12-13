@@ -32,6 +32,8 @@ interface SuppliersRegistryProps {
   onOpenPayout: (supplier: Supplier) => void;
   onEdit: (supplier: Supplier) => void;
   onDelete: (id: string) => void;
+  /** Shown in this card, under its title, when there are no suppliers (seen-full-live-test-2026-12-13-task.md, ت19). */
+  empty?: React.ReactNode;
 }
 
 export default function SuppliersRegistry({
@@ -42,6 +44,7 @@ export default function SuppliersRegistry({
   onOpenPayout,
   onEdit,
   onDelete,
+  empty,
 }: SuppliersRegistryProps) {
   const { t } = useTranslation();
   const { handleError } = useToast();
@@ -105,7 +108,11 @@ export default function SuppliersRegistry({
         </div>
       </div>
 
+      {/* No suppliers: the empty state here, with no table header (ت19). */}
+      {suppliers.length === 0 && empty}
+
       {/* Main Datatable & Mobile Cards */}
+      {suppliers.length > 0 && <>
       <div className="hidden main-900:block overflow-x-auto">
         {/* Column titles may wrap and are short; the long names stay as tooltips.
             The table ran past its box at 1280 and cut the "statement" button
@@ -353,7 +360,7 @@ export default function SuppliersRegistry({
         })}
 
       </div>
-
+      </>}
     </div>
   );
 }

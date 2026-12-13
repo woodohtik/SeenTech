@@ -178,6 +178,11 @@ export const TOOLS: Record<string, ToolMeta> = {
     route: { path: '/orders', page: 'orders', permission: 'orders.view' },
     followUps: ['sales_today', 'low_stock', 'how_new_order'],
   },
+  // seen-assistant-speed-task.md, phase 3: «ملخص اليوم» shows as the three cards above.
+  getTodaySummary: {
+    titleKey: 'ai.card.today_summary', icon: 'report', progressKey: 'ai.progress.getTodaySummary',
+    followUps: ['top_selling_today', 'daily_closing', 'compare_yesterday'],
+  },
   getSupplierBalance: {
     titleKey: 'ai.card.supplier_balance', icon: 'suppliers', progressKey: 'ai.progress.getSupplierBalance',
     route: { path: '/suppliers', page: 'suppliers', permission: 'suppliers.manage' },

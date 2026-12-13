@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpLeft, Compass, Lock, Minus, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowUpLeft, Minus, TrendingDown, TrendingUp } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { isRtlLang, localeOf } from '../../lib/direction';
 import { getUnitLabel } from '../../utils/fabricUomConverter';
@@ -9,6 +9,7 @@ import { CurrencySymbol } from '../CurrencySymbol';
 import { CatalogIcon } from './parts';
 import { TOOLS, openRouteFor, type AssistantAccess, type IconKey, type PageKey } from './catalog';
 import { rangeScope, relativeDay, type RelativeDay } from './formatters';
+import { DeniedCard, GuidedTourCard } from './NoticeCards';
 
 // ---- small building blocks -------------------------------------------------
 
@@ -242,59 +243,6 @@ function OrderStageChip({ status }: { status: string }) {
 
 // ---- the tour and refusal cards ---------------------------------------------
 
-// بطاقة "جولة تعليمية مخصّصة" — تظهر بعد شرح المساعد لأي "كيف أضيف/أنشئ..."
-// (guidedTour tool, action="offer") بزر توجيه فعلي للمستخدم، أو كإشعار عابر
-// عندما يوافق المستخدم نصياً على عرض سابق (action="start").
-function GuidedTourCard({ topic, action, onStartTour }: { topic: string; action: string; onStartTour: (topic: string) => void }) {
-  const { t } = useTranslation();
-  const [choice, setChoice] = useState<'pending' | 'accepted' | 'dismissed'>('pending');
-
-  if (action === 'start' || choice === 'accepted') {
-    return (
-      <div role="status" className="border border-border rounded-[12px] px-4 py-3.5 flex items-center gap-3 text-[15px] font-semibold text-content">
-        <Compass size={22} className="shrink-0 text-brand" aria-hidden="true" />
-        <span>{t('ai.guided_tour_starting')}</span>
-      </div>
-    );
-  }
-  if (choice === 'dismissed') return null;
-
-  return (
-    <section className="border border-border rounded-[12px] p-4 flex flex-col gap-3 text-[15px] text-content">
-      <h4 className="m-0 flex items-center gap-2 font-sans text-[15px] font-semibold">
-        <Compass size={22} className="shrink-0 text-brand" aria-hidden="true" />
-        <span>{t('ai.tour_question')}</span>
-      </h4>
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => { setChoice('accepted'); onStartTour(topic); }}
-          className="min-h-12 px-5 rounded-[12px] bg-brand text-white text-[15px] font-semibold hover:bg-brand/90"
-        >
-          {t('ai.guided_tour_yes')}
-        </button>
-        <button
-          type="button"
-          onClick={() => setChoice('dismissed')}
-          className="min-h-12 px-4 rounded-[12px] text-[15px] font-semibold text-brand hover:bg-surface-muted"
-        >
-          {t('ai.guided_tour_no')}
-        </button>
-      </div>
-    </section>
-  );
-}
-
-function DeniedCard({ message }: { message?: string }) {
-  const { t } = useTranslation();
-  return (
-    <div className="border border-border rounded-[12px] px-4 py-3.5 flex gap-3 text-[15px] text-content">
-      <Lock size={22} className="shrink-0 mt-1 text-content-muted" aria-hidden="true" />
-      <span>{message || t('ai.denied_default')}</span>
-    </div>
-  );
-}
-
 // ---- one card per tool -------------------------------------------------------
 
 export interface ToolResultCardProps {
@@ -316,6 +264,12 @@ export function ToolResultCard({ name, result, access, onNavigate, onStartTour }
   const dayText = useDayText();
   const locale = localeOf(i18n.language);
   if (!result) return null;
+  // seen-assistant-speed-task.md, phase 3: «ملخص اليوم» is the cards of its parts.
+  if (name === 'getTodaySummary') {
+    return <>{(result.parts || []).map((p: any, i: number) => (
+      <ToolResultCard key={`${p.name}-${i}`} name={p.name} result={p.result} access={access} onNavigate={onNavigate} onStartTour={onStartTour} />
+    ))}</>;
+  }
   if (result.denied) return <DeniedCard message={result.message} />;
   if (name === 'guidedTour') return <GuidedTourCard topic={result.topic} action={result.action} onStartTour={onStartTour} />;
 

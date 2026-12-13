@@ -36,10 +36,20 @@ export function QuickStartLink({ variant, collapsed = false, onNavigate }: { var
         <Zap size={20} aria-hidden="true" className="shrink-0" />
         {!iconOnly && <span className="min-w-0 break-words">{label}</span>}
       </NavLink>
-      {/* The sections start under it: the button is not one of them. */}
-      {variant === 'sidebar' && !collapsed && <p className="px-1 pt-4 text-sm font-bold text-content-muted">{t('start.sections')}</p>}
     </div>
   );
+}
+
+/**
+ * «الأقسام» under the button: the sections start there, the button is not one of them. The first line of the
+ * sidebar's scrolling list, so it scrolls away with the items (seen-full-live-test-2026-12-13-task.md, ت12); it
+ * used to stand still above the list, and in «الإعدادات» the items slid under it.
+ */
+export function QuickStartSectionsLabel({ collapsed = false }: { collapsed?: boolean }) {
+  const { t } = useTranslation();
+  const { opensOnStart } = useQuickTools();
+  if (!opensOnStart || collapsed) return null;
+  return <p className="px-3 pb-1 text-sm font-bold text-content-muted">{t('start.sections')}</p>;
 }
 
 export default QuickStartLink;

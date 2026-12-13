@@ -1,3 +1,4 @@
+import { createTtlCache } from '../ttlCache.ts';
 import type { Request, Response, NextFunction } from 'express';
 import express from 'express';
 import jwt from 'jsonwebtoken';
@@ -56,6 +57,21 @@ async function logSecurityEvent(entry: Record<string, unknown>): Promise<void> {
  * SUPABASE_JWT_SECRET, mirroring what GoTrue itself does) are the primary
  * path. Firebase ID tokens are no longer accepted (P6, SECURITY-16).
  */
+// seen-assistant-speed-task.md, phase 2 item 4 (founder question 2, default
+// 30 seconds): who the person is (their saas_users and staff rows, per token)
+// and their shop's row are read once and kept 30 seconds in this copy of the
+// server. Every check below still runs on every request, on those rows; so a
+// deactivated employee or a locked shop is refused within 30 seconds. A
+// failed read is never kept. A PIN switch (acting session) is never kept.
+export const AUTH_CACHE_MS = 30_000;
+type IdentityRows = { saasUser: any; saasError: unknown; staffRow: any; staffError: unknown };
+const identityCache = createTtlCache<IdentityRows>(AUTH_CACHE_MS);
+const tenantCache = createTtlCache<{ data: any; error: unknown }>(AUTH_CACHE_MS);
+export function clearAuthCache(): void {
+  identityCache.clear();
+  tenantCache.clear();
+}
+
 export const authenticate = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -65,12 +81,12 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
   const idToken = authHeader.split('Bearer ')[1];
 
   try {
-    let decodedToken: { uid: string; email?: string; aal?: string } | null = null;
+    let decodedToken: { uid: string; email?: string; aal?: string; exp?: number } | null = null;
 
     if (supabaseJwks) {
       try {
         const { payload } = await jwtVerify(idToken, supabaseJwks, { audience: 'authenticated' });
-        decodedToken = { uid: payload.sub as string, email: payload.email as string | undefined, aal: payload.aal as string | undefined };
+        decodedToken = { uid: payload.sub as string, email: payload.email as string | undefined, aal: payload.aal as string | undefined, exp: payload.exp as number | undefined };
       } catch {
         // Not a valid Supabase-issued token (or one signed before the
         // project's asymmetric-key migration); fall through.
@@ -86,8 +102,8 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
         const payload = jwt.verify(idToken, supabaseJwtSecret, {
           algorithms: ['HS256'],
           audience: 'authenticated',
-        }) as { sub: string; email?: string; aal?: string };
-        decodedToken = { uid: payload.sub, email: payload.email, aal: payload.aal };
+        }) as { sub: string; email?: string; aal?: string; exp?: number };
+        decodedToken = { uid: payload.sub, email: payload.email, aal: payload.aal, exp: payload.exp };
       } catch {
         // Not a valid legacy token either.
       }
@@ -109,13 +125,18 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
       email: decodedToken.email,
     };
 
-    // Fetch user role and tenantId from Supabase
-    // 1. Check saas_users (Super Admins)
-    const { data: saasUser, error: saasError } = await supabaseAdmin
-      .from('saas_users')
-      .select('role, is_active, mfa_enabled')
-      .eq('uid', decodedToken.uid)
-      .maybeSingle();
+    // Fetch user role and tenantId from Supabase: saas_users (Super Admins)
+    // and staff, asked together, kept 30 seconds per token (above).
+    const uid = decodedToken.uid;
+    const identity = await identityCache.get(`${uid}:${decodedToken.exp ?? ''}`, async () => {
+      const [saasRes, staffRes] = await Promise.all([
+        supabaseAdmin.from('saas_users').select('role, is_active, mfa_enabled').eq('uid', uid).maybeSingle(),
+        supabaseAdmin.from('staff').select('id, role, tenant_id, status').eq('uid', uid).maybeSingle(),
+      ]);
+      return { saasUser: saasRes.data, saasError: saasRes.error, staffRow: staffRes.data, staffError: staffRes.error };
+    }, (rows) => !rows.saasError && !rows.staffError);
+    // 1. saas_users first: a platform admin is never treated as shop staff.
+    const { saasUser, saasError } = identity;
     if (saasError) {
       logger.error({ err: saasError }, '[authMiddleware] saas_users lookup failed');
     }
@@ -171,11 +192,7 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
     }
 
     // 2. Check staff table
-    const { data: staffRow, error: staffError } = await supabaseAdmin
-      .from('staff')
-      .select('id, role, tenant_id, status')
-      .eq('uid', decodedToken.uid)
-      .maybeSingle();
+    const { staffRow, staffError } = identity;
     if (staffError) {
       logger.error({ err: staffError }, '[authMiddleware] staff lookup failed');
     }
@@ -204,11 +221,14 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
       // open so a locked device can still sign its employee out.
       const reqPath = String(req.originalUrl || req.url || '').split('?')[0];
       if (reqPath !== '/api/staff/acting-session/end') {
-        const { data: tenantRow, error: tenantError } = await supabaseAdmin
-          .from('tenants')
-          .select('status, trashed_at, subscription_status, subscription_end_date, trial_ends_at')
-          .eq('id', staffRow.tenant_id)
-          .maybeSingle();
+        const { data: tenantRow, error: tenantError } = await tenantCache.get(String(staffRow.tenant_id), async () => {
+          const { data, error } = await supabaseAdmin
+            .from('tenants')
+            .select('status, trashed_at, subscription_status, subscription_end_date, trial_ends_at')
+            .eq('id', staffRow.tenant_id)
+            .maybeSingle();
+          return { data, error };
+        }, (row) => !row.error);
         if (tenantError) {
           logger.error({ err: tenantError }, '[authMiddleware] tenant lookup failed');
           return res.status(503).json({ error: 'Service unavailable', code: 'tenant_lookup_failed' });

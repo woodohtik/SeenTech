@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ChatMessage, ChatNotice, ChatProgress, ToolResult } from './types';
-import { ownMessageOr } from '../../lib/userFacingError';
+import type { ChatMessage, ChatNotice, ChatProgress, ConversationSummary, ToolResult } from './types';
+import { refusalNotice } from './chatRefusal';
 import { getAuthHeader } from './useAssistantStatus';
+import { newReplyId, newConversationId, chatStorageKey } from './chatIds';
+import { startTurnMarks } from './turnMarks';
+import { createFrameBatch } from './frameBatch';
 
 // seen-ai-assistant-zatca-cr-task.md #1: مهلة زمنية قصوى لطلب الدردشة --
 // بدونها، أي تعلّق في الخادم (مزوّد لا يرجع خطأ صريح) يُبقي الواجهة في وضع
@@ -14,37 +17,9 @@ const REQUEST_TIMEOUT_MS = 40_000;
 // المعروض محلياً للمستخدم يبقى كاملاً، هذا يحد فقط ما يُرسَل فعلياً للخادم.
 const MAX_HISTORY_MESSAGES = 20;
 
-/** A random id for a reply; the server accepts 8-64 letters, digits, - and _. */
-export function newReplyId(): string {
-  try {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-  } catch {
-    // randomUUID needs a secure context; fall through
-  }
-  return `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
-}
+export { newReplyId, newConversationId } from './chatIds';
 
-/** A version-4 UUID for a new conversation (the server only accepts UUIDs). */
-export function newConversationId(): string {
-  try {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-  } catch {
-    // randomUUID needs a secure context; fall through
-  }
-  const hex = (n: number) => Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');
-  const variant = '89ab'[Math.floor(Math.random() * 4)];
-  return `${hex(8)}-${hex(4)}-4${hex(3)}-${variant}${hex(3)}-${hex(12)}`;
-}
-
-export interface ConversationSummary {
-  id: string;
-  title: string;
-  updatedAt: string;
-}
-
-function chatStorageKey(tenantId: string): string {
-  return `seen_ai_chat_${tenantId}`;
-}
+export type { ConversationSummary } from './types';
 
 /** Below this many messages left, the box says how many remain. */
 export const REMAINING_WARNING_AT = 5;
@@ -122,6 +97,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
   // استُخرجت من sendMessage لتُستدعى أيضاً من زر "إعادة المحاولة" (#7) بنفس
   // requestMessages الفاشلة تماماً دون إضافة رسالة مستخدم مكررة.
   const performRequest = useCallback(async (requestMessages: ChatMessage[]) => {
+    const marks = startTurnMarks(); // seen-assistant-speed-task.md, phase 0
     setIsSending(true);
     setProgress({ tool: null });
     setNotice(null);
@@ -156,6 +132,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
         return copy;
       });
     };
+    const frame = createFrameBatch(() => writeReply()); // phase 5: one screen update per frame
 
     try {
       const authHeader = await getAuthHeader();
@@ -176,23 +153,8 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
         signal: controller.signal,
       });
 
-      if (res.status === 403) {
-        const data = await res.json().catch(() => ({}));
-        // Stays on screen until the user closes the panel: it used to close
-        // itself after 2.5s, before the reason could be read.
-        setNotice({ kind: 'disabled', message: ownMessageOr(data.message, t('ai.assistant_disabled_message'), { silent: true }), canRetry: false });
-        return;
-      }
-      if (res.status === 429) {
-        const data = await res.json().catch(() => ({}));
-        setNotice({ kind: 'limit', message: ownMessageOr(data.message, t('ai.daily_limit_reached'), { silent: true }), canRetry: false });
-        return;
-      }
-      if (res.status === 503) {
-        const data = await res.json().catch(() => ({}));
-        setNotice({ kind: 'not_configured', message: ownMessageOr(data.message, t('ai.not_configured_message'), { silent: true }), canRetry: false });
-        return;
-      }
+      const refusal = await refusalNotice(res, t);
+      if (refusal) { setNotice(refusal); return; }
       if (!res.ok || !res.body) throw new Error('request_failed');
 
       setMessages((prev) => [...prev, { role: 'assistant', id: replyId, content: '', toolResults: [] }]);
@@ -200,6 +162,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let lineBuffer = '';
+      let serverTimings: unknown;
       pendingTourTopicRef.current = null;
 
       while (true) {
@@ -213,6 +176,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
           try {
             const part = JSON.parse(line);
             if (part.t === 'text') {
+              marks.firstText();
               // The words themselves now show the work; the progress line goes.
               setProgress(null);
               // Text written after a tool call is a new paragraph, not a
@@ -221,8 +185,12 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
               afterTool = false;
               textAcc += part.v;
             } else if (part.t === 'status') {
-              setProgress({ tool: typeof part.name === 'string' ? part.name : null });
+              // «thinking»: the server accepted the question (phase 2); no tool yet.
+              setProgress({ tool: typeof part.name === 'string' && part.name !== 'thinking' ? part.name : null });
+            } else if (part.t === 'error') {
+              // every provider failed after the stream began: an empty reply, shown as error below
             } else if (part.t === 'tool') {
+              marks.firstCard();
               afterTool = true;
               toolResultsAcc.push({ name: part.name, result: part.result });
               if (part.name === 'guidedTour' && part.result?.action === 'start' && part.result?.topic) {
@@ -231,15 +199,21 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
             } else if (part.t === 'tool-error') {
               afterTool = true;
               toolErrorsAcc.push(typeof part.name === 'string' ? part.name : '');
+            } else if (part.t === 'timings') {
+              serverTimings = part.v;
             }
           } catch {
             // سطر NDJSON غير صالح (نادر) — تجاهله بدل كسر المحادثة كاملة
           }
         }
-        writeReply();
+        frame.request();
       }
+      frame.cancel();
 
+      // An error line, or a reply that ended with nothing in it: error and retry.
+      if (!textAcc && !toolResultsAcc.length && !toolErrorsAcc.length) throw new Error('request_failed');
       writeReply({ at: Date.now() });
+      marks.done(serverTimings);
       setAnnouncement(textAcc);
       try {
         navigator.vibrate?.(40);
@@ -256,6 +230,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
       }
     } catch (err: any) {
       // What already arrived is kept and marked finished, so it can be read and copied.
+      frame.cancel();
       if (startedReply && (textAcc || toolResultsAcc.length)) writeReply({ at: Date.now() });
       else if (startedReply) setMessages((prev) => prev.slice(0, -1));
 

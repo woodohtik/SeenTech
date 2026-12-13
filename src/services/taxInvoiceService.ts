@@ -64,22 +64,30 @@ export async function fetchTaxInvoiceForOrder(
 
   if (!invoiceRow) return null;
 
-  let branchName: string | undefined;
-  if (orderRow?.branch_id) {
-    const { data: branch } = await supabase.from('branches').select('name').eq('id', orderRow.branch_id).maybeSingle();
-    branchName = branch?.name;
-  }
-
-  let creatorName: string | undefined;
-  if (invoiceRow.created_by) {
-    const { data: staffRow } = await supabase.from('staff').select('name').eq('id', invoiceRow.created_by).maybeSingle();
-    creatorName = staffRow?.name;
-  }
+  // Everything else the print needs, read together (seen-full-live-test-2026-12-13-task.md, س1: «تم حفظ الطلب»
+  // waited on five reads one after another): the branch, the maker, the lines' specs, the offers' lines, the buyer.
+  const extNotes = decodeInvoiceExtendedNotes(invoiceRow.notes);
+  const offers = offersFromSnapshot(orderRow?.applied_offers);
+  const isB2BInvoice = extNotes.is_b2b !== undefined ? extNotes.is_b2b : (invoiceRow.is_b2b || invoiceRow.invoice_type === 'standard_b2b' || !!invoiceRow.vat_number);
+  const none = Promise.resolve({ data: null as any });
+  const [{ data: branch }, { data: staffRow }, { data: lineRows }, { data: offerLines }, { data: buyerRow }] = await Promise.all([
+    orderRow?.branch_id ? supabase.from('branches').select('name').eq('id', orderRow.branch_id).maybeSingle() : none,
+    invoiceRow.created_by ? supabase.from('staff').select('name').eq('id', invoiceRow.created_by).maybeSingle() : none,
+    // The order lines' specs (the vertical's own fields), for the prints (seen-verticals-readiness-task.md Phase 3).
+    supabase.from('order_items').select('attributes').eq('tenant_id', tenantId).eq('order_id', orderId).eq('type', 'custom').order('created_at'),
+    // seen-promotional-offers-task.md: each line's offer share, from the order's own lines.
+    offers.length ? supabase.from('order_items').select('name, garment_type, quantity, price, offer_discount').eq('tenant_id', tenantId).eq('order_id', orderId) : none,
+    // seen-b2b-tax-invoice-official-task.md: the business buyer's CR and national address as kept
+    // with the invoice; an invoice from before then reads the customer's as they are now.
+    isB2BInvoice && !extNotes.b2b_address && invoiceRow.customer_id
+      ? supabase.from('customers').select('cr_number, national_address').eq('tenant_id', tenantId).eq('id', invoiceRow.customer_id).maybeSingle() : none,
+  ]);
+  const branchName: string | undefined = branch?.name;
+  const creatorName: string | undefined = staffRow?.name;
 
   // The shop as its invoices print it (services/invoiceShop.ts, moved from here as it was).
   const tenant = shopForInvoice(tenantData);
 
-  const extNotes = decodeInvoiceExtendedNotes(invoiceRow.notes);
   const paidAmount = invoiceRow.paid_amount !== undefined && invoiceRow.paid_amount !== null
     ? Number(invoiceRow.paid_amount)
     : Number(invoiceRow.total_amount);
@@ -99,23 +107,7 @@ export async function fetchTaxInvoiceForOrder(
   const baseItems = Array.isArray(invoiceItems) && invoiceItems.length > 0
     ? invoiceItems
     : (decodeOrderRow(orderRow)?.items || []).map((item: any) => ({ type: item.type || 'custom', ...item }));
-  // The order lines' specs (the vertical's own fields), for the prints
-  // (seen-verticals-readiness-task.md Phase 3).
-  const { data: lineRows } = await supabase
-    .from('order_items').select('attributes').eq('tenant_id', tenantId).eq('order_id', orderId).eq('type', 'custom')
-    .order('created_at');
-  // seen-promotional-offers-task.md: each line's offer share, from the order's own lines.
-  const offers = offersFromSnapshot(orderRow?.applied_offers);
-  const { data: offerLines } = offers.length
-    ? await supabase.from('order_items').select('name, garment_type, quantity, price, offer_discount').eq('tenant_id', tenantId).eq('order_id', orderId)
-    : { data: [] };
   const orderOwnItems = attachOfferShares(attachLineAttributes(baseItems, lineRows || []), offerLines || []);
-  // seen-b2b-tax-invoice-official-task.md: the business buyer's CR and national address as kept
-  // with the invoice; an invoice from before then reads the customer's as they are now.
-  const isB2BInvoice = extNotes.is_b2b !== undefined ? extNotes.is_b2b : (invoiceRow.is_b2b || invoiceRow.invoice_type === 'standard_b2b' || !!invoiceRow.vat_number);
-  const { data: buyerRow } = isB2BInvoice && !extNotes.b2b_address && invoiceRow.customer_id
-    ? await supabase.from('customers').select('cr_number, national_address').eq('tenant_id', tenantId).eq('id', invoiceRow.customer_id).maybeSingle()
-    : { data: null };
 
   const invoice = {
     id: invoiceRow.id,

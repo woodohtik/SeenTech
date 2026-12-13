@@ -91,11 +91,11 @@ describe('the catalog itself', () => {
     }
   });
 
-  it('covers the twelve data tools and the tour', () => {
+  it('covers the thirteen data tools and the tour', () => {
     expect(Object.keys(TOOLS).sort()).toEqual([
       'comparePeriods', 'getCustomerHistory', 'getCustomerStats', 'getDailyClosingReport', 'getInventoryStatus',
       'getLowStockAlerts', 'getPendingOrders', 'getRevenueReport', 'getSalesSummary', 'getSupplierBalance',
-      'getTopSellingItems', 'guidedTour', 'searchInvoices',
+      'getTodaySummary', 'getTopSellingItems', 'guidedTour', 'searchInvoices',
     ]);
   });
 

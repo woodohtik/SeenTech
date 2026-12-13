@@ -28,7 +28,7 @@ export default function ReportsFinancialTab({ t, financialStats, nonCancelledOrd
         <ReadingKpi title={t('reports.net_profit')} icon={<Wallet aria-hidden="true" />} tone="success" value={<PriceDisplay amount={financialStats.netProfit} />} detail={t('reports.after_tax_deduction')} />
         <ReadingKpi title={t('reports.avg_order_value')} icon={<ShoppingBag aria-hidden="true" />}
           value={<PriceDisplay amount={nonCancelledOrders.length > 0 ? financialStats.totalSales / nonCancelledOrders.length : 0} />}
-          detail={t('reports.based_on_orders', { n: nonCancelledOrders.length })} />
+          detail={t('reports.based_on_orders', { n: nonCancelledOrders.length, count: nonCancelledOrders.length })} />
         <ReadingKpi title={t('reports.total_returns_value')} icon={<Undo2 aria-hidden="true" />} tone="danger" value={<PriceDisplay amount={financialStats.totalReturnsValue} />} detail={t('common.status_cancelled')} />
       </ReadingGrid>
       <ReadingGrid kind="cards">

@@ -12,13 +12,16 @@ interface ProductImageUploaderProps {
   onUploadComplete: (url: string) => void;
   initialImageUrl?: string;
   className?: string;
+  /** A small square beside the name (seen-full-live-test-2026-12-13-task.md, ت11): no drag-and-drop hint, no formats line. */
+  compact?: boolean;
 }
 
 export default function ProductImageUploader({
   tenantId,
   onUploadComplete,
   initialImageUrl,
-  className
+  className,
+  compact = false,
 }: ProductImageUploaderProps) {
   const { t } = useTranslation();
   const [isUploading, setIsUploading] = useState(false);
@@ -119,10 +122,12 @@ export default function ProductImageUploader({
       <label className="block text-sm font-bold text-content mb-1">{t('inventory.product_image')}</label>
       
       <div
+        data-image-drop=""
         onDragOver={(e) => e.preventDefault()}
         onDrop={onDrop}
         className={cn(
-          "relative group cursor-pointer border-2 border-dashed rounded-2xl transition-all duration-300 flex flex-col items-center justify-center min-h-[160px] p-4 bg-surface-muted",
+          "relative group cursor-pointer border-2 border-dashed rounded-2xl transition-all duration-300 flex flex-col items-center justify-center bg-surface-muted",
+          compact ? "size-28 p-2" : "min-h-[160px] p-4",
           previewUrl ? "border-brand/30" : "border-border hover:border-brand/50 hover:bg-brand/5"
         )}
         onClick={() => document.getElementById('image-upload-input')?.click()}
@@ -141,7 +146,7 @@ export default function ProductImageUploader({
             <img
               src={previewUrl}
               alt="Product Preview"
-              className="max-h-[140px] rounded-xl object-contain shadow-sm"
+              className={cn("rounded-xl object-contain shadow-sm", compact ? "max-h-24" : "max-h-[140px]")}
             />
             {!isUploading && (
               <button aria-label={t('common.delete')}
@@ -164,6 +169,10 @@ export default function ProductImageUploader({
               </div>
             )}
           </div>
+        ) : compact ? (
+          <div className="text-center text-content-muted">
+            {isUploading ? <Loader2 className="mx-auto animate-spin text-brand" /> : <Upload size={22} className="mx-auto" />}
+          </div>
         ) : (
           <div className="text-center">
             <div className="w-12 h-12 bg-surface rounded-2xl shadow-sm flex items-center justify-center mx-auto mb-3 text-content-muted">
@@ -179,10 +188,12 @@ export default function ProductImageUploader({
         )}
       </div>
 
-      <p className="text-sm text-content-muted flex items-center gap-1">
-        <ImageIcon size={10} />
-        {t('inventory.supported_formats')}
-      </p>
+      {!compact && (
+        <p className="text-sm text-content-muted flex items-center gap-1">
+          <ImageIcon size={10} />
+          {t('inventory.supported_formats')}
+        </p>
+      )}
     </div>
   );
 }

@@ -17,7 +17,8 @@ import { downloadInvoicePDF, shareOrDownloadInvoicePDF } from '../utils/pdfGener
 import { openWhatsApp, whatsappMessage } from '../utils/whatsapp';
 import SimplifiedTaxInvoice from './printing/SimplifiedTaxInvoice';
 import { ReceiptPrintArea, printReceiptArea, PrintReceiptButton } from './printing/ReceiptPrintArea';
-import { saleStatusBadge, saleVatRate, SaleNumber, SaleTypeLabel } from './salesRecordLabels';
+import { saleStatusBadge, saleVatRate, SaleNumber } from './salesRecordLabels';
+import { SaleTypeCell, useCanIssueInvoices } from './sales/SaleTypeCell';
 import TaxInvoice from './printing/TaxInvoice';
 import DateTimeDisplay from './DateTimeDisplay';
 import { generateZatcaQR } from '../services/zatcaService';
@@ -47,6 +48,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const canIssue = useCanIssueInvoices(); // «إصدار فاتورة» on a paid order with none (seen-full-live-test-2026-12-13-task.md, م4)
 
   useEffect(() => {
     if (!selectedOrder) return;
@@ -404,14 +406,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                 <tr key={order.id} className="hover:bg-surface-muted/50 transition-colors">
                   <td className="p-4 font-medium text-content"><SaleNumber order={order} t={t} /></td>
                   <td className="p-4 text-content-muted">{customerDisplayName(order.customerName, t)}</td>
-                  <td className="p-4">
-                    <span className={cn(
-                      "px-2 py-1 rounded-lg text-sm font-black whitespace-nowrap",
-                      order.isB2B ? "bg-brand/10 text-brand" : "bg-surface-muted text-content-muted"
-                    )}>
-                      <SaleTypeLabel order={order} t={t} />
-                    </span>
-                  </td>
+                  <td className="p-4"><SaleTypeCell order={order} t={t} canIssue={canIssue} onIssued={fetchOrders} /></td>
                   <td className="p-4 text-content-muted">
                     <DateTimeDisplay date={order.orderDate} showTime={true} />
                   </td>
@@ -459,12 +454,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                   )}>
                     {saleStatusBadge(order, t).label}
                   </span>
-                  <span className={cn(
-                    "px-2 py-0.5 rounded text-sm font-black whitespace-nowrap",
-                    order.isB2B ? "bg-brand/10 text-brand" : "bg-surface-muted text-content-muted"
-                  )}>
-                    <SaleTypeLabel order={order} t={t} />
-                  </span>
+                  <SaleTypeCell order={order} t={t} canIssue={canIssue} onIssued={fetchOrders} compact />
                 </div>
                 <DateTimeDisplay date={order.orderDate} showTime={true} size="xs" />
               </div>

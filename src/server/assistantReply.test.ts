@@ -1,0 +1,132 @@
+import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('./aiProviderRegistry.ts', () => ({ buildModelForProvider: vi.fn(async () => ({})) }));
+vi.mock('./logger.ts', () => ({ logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() } }));
+
+import { streamAssistantReply, endTurnWithError } from './assistantReply';
+import { createTurnTimer } from './assistantTimings';
+import { logger } from './logger.ts';
+
+// seen-assistant-speed-task.md, phase 0: the reply says how long the model
+// took to its first output, how long each tool took and how many model
+// steps there were -- the same stream, plus one closing "timings" line.
+
+function fakeRes() {
+  const lines: string[] = [];
+  return {
+    lines,
+    headersSent: false,
+    setHeader: vi.fn(),
+    write: (s: string) => { lines.push(s.trim()); return true; },
+    end: vi.fn(),
+    status: vi.fn().mockReturnThis(),
+    json: vi.fn(),
+  };
+}
+
+function scripted(clock: { advance: (ms: number) => void }) {
+  return async function* () {
+    yield { type: 'start-step' };
+    clock.advance(400);
+    yield { type: 'tool-call', toolCallId: 'a', toolName: 'getSalesSummary', input: {} };
+    clock.advance(120);
+    yield { type: 'tool-result', toolCallId: 'a', toolName: 'getSalesSummary', output: { total: 10 } };
+    yield { type: 'finish-step' };
+    yield { type: 'start-step' };
+    clock.advance(300);
+    yield { type: 'text-delta', text: 'المبيعات 10' };
+    clock.advance(80);
+    yield { type: 'finish-step' };
+  };
+}
+
+function fakeClock(start = 0) {
+  let now = start;
+  return { clock: () => now, advance: (ms: number) => { now += ms; } };
+}
+
+const candidate = [{ providerKey: 'gemini', modelName: 'm', apiKey: 'k' }];
+
+describe('streamAssistantReply timings', () => {
+  it('ends the stream with one timings line: first output, each tool, the steps', async () => {
+    const c = fakeClock();
+    const timer = createTurnTimer(c.clock);
+    timer.mark('pre_model');
+    const res = fakeRes();
+    const gen = scripted(c);
+    await streamAssistantReply(candidate, () => ({ fullStream: gen() }), res, async () => {}, timer);
+
+    const parsed = res.lines.map((l) => JSON.parse(l));
+    expect(parsed.map((p) => p.t)).toEqual(['status', 'tool', 'text', 'timings']);
+    const t = parsed[3].v;
+    expect(t.phases.model_first_output).toBe(400);
+    expect(t.phases['tool.getSalesSummary']).toBe(120);
+    expect(t.counts['tool.getSalesSummary']).toBe(1);
+    expect(t.phases.model_rest).toBe(500);
+    expect(t.steps).toBe(2);
+    expect(t.total).toBe(900);
+    expect(logger.info).toHaveBeenCalledWith(expect.objectContaining({ timings: t }), '[assistant-timings]');
+  });
+
+  it('sends no timings line when no timer is given (the old stream, unchanged)', async () => {
+    const c = fakeClock();
+    const res = fakeRes();
+    const gen = scripted(c);
+    await streamAssistantReply(candidate, () => ({ fullStream: gen() }), res, async () => {});
+    expect(res.lines.map((l) => JSON.parse(l).t)).toEqual(['status', 'tool', 'text']);
+  });
+
+  it('times a tool that failed too', async () => {
+    const c = fakeClock();
+    const timer = createTurnTimer(c.clock);
+    const res = fakeRes();
+    async function* gen() {
+      yield { type: 'tool-call', toolCallId: 'b', toolName: 'getInventoryStatus', input: {} };
+      c.advance(50);
+      yield { type: 'tool-error', toolCallId: 'b', toolName: 'getInventoryStatus', error: new Error('x') };
+    }
+    await streamAssistantReply(candidate, () => ({ fullStream: gen() }), res, async () => {}, timer);
+    const last = JSON.parse(res.lines[res.lines.length - 1]);
+    expect(last.t).toBe('timings');
+    expect(last.v.phases['tool.getInventoryStatus']).toBe(50);
+  });
+});
+
+describe('streamAssistantReply after the «thinking» line', () => {
+  it('does not set headers again, and says the failure in the stream instead of a 502', async () => {
+    const res = fakeRes();
+    res.headersSent = true;
+    res.setHeader.mockImplementation(() => { throw new Error('ERR_HTTP_HEADERS_SENT'); });
+    async function* gen() { yield { type: 'error', error: new Error('provider down') }; }
+    const out = await streamAssistantReply(candidate, () => ({ fullStream: gen() }), res, async () => {});
+    expect(out).toBeNull();
+    expect(res.status).not.toHaveBeenCalled();
+    expect(res.lines.map((l) => JSON.parse(l))).toEqual([{ t: 'error' }]);
+    expect(res.end).toHaveBeenCalled();
+  });
+});
+
+// Seen on staging (13 Dec): after the «thinking» line an unexpected error in
+// the chat route left the reply open with nothing in it.
+describe('endTurnWithError', () => {
+  it('before anything was sent: a 500 with the message', () => {
+    const res = fakeRes();
+    endTurnWithError(res as any, 'خطأ');
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({ error: 'خطأ' });
+  });
+
+  it('after the «thinking» line: an error line, and the reply is closed', () => {
+    const res = { ...fakeRes(), headersSent: true, writableEnded: false };
+    endTurnWithError(res as any, 'خطأ');
+    expect(res.lines).toEqual(['{"t":"error"}']);
+    expect(res.end).toHaveBeenCalledOnce();
+  });
+
+  it('a reply already closed is left alone', () => {
+    const res = { ...fakeRes(), headersSent: true, writableEnded: true };
+    endTurnWithError(res as any, 'خطأ');
+    expect(res.lines).toEqual([]);
+    expect(res.end).not.toHaveBeenCalled();
+  });
+});
