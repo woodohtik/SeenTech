@@ -6172,7 +6172,9 @@
       "trn": "Tax Registration Number (TRN - 15 digits)",
       "vat_rate": "Standard VAT Rate",
       "vat_rate_hint": "The rate cannot be zero. To charge no tax on tailoring, choose \"Tax exempt\" below.",
-      "trn_optional_hint": "Optional. Without it, the invoice shows the VAT number line empty"
+      "trn_optional_hint": "Optional. Without it, the invoice shows the VAT number line empty",
+      "state_on": "On",
+      "state_off": "Off"
     },
     "title": "Settings",
     "whatsapp": {

@@ -51,17 +51,15 @@ export default function SettingsTaxTab({ handleSubmit, onSave, isRtl, t, taxEnab
             </h4>
             <p className="text-sm text-content-muted mt-1.5 font-medium leading-relaxed">{t('settings_page.tax.enabled_desc', 'تنحسب على كل بيع وتطلع في الفاتورة')}</p>
           </div>
-          <div className="relative flex justify-end main-640:justify-start shrink-0">
+          {/* As every switch of the system, with its state in words (seen-full-live-test-2026-12-13-task.md, ت20): it looked off while on. */}
+          <div className="flex items-center justify-end main-640:justify-start gap-2 shrink-0">
             <input type="checkbox" {...register('taxSettings.enabled')} className="sr-only" />
-            <div className={cn(
-              "w-14 h-7.5 rounded-full transition-all relative overflow-hidden",
-              taxEnabled ? "bg-brand" : "bg-surface-muted"
-            )}>
-              <div className={cn(
-                "absolute top-1 w-5.5 h-5.5 rounded-full bg-white transition-all shadow-md",
-                taxEnabled ? "left-1" : "right-1 text-content-muted flex items-center justify-center text-sm"
-              )} />
-            </div>
+            <span data-vat-state="" className={cn('text-sm font-black', taxEnabled ? 'text-brand' : 'text-content-muted')}>
+              {taxEnabled ? t('settings_page.tax.state_on', 'مفعّلة') : t('settings_page.tax.state_off', 'موقوفة')}
+            </span>
+            <span data-vat-switch="" aria-hidden="true" className={cn('flex h-7 w-14 items-center rounded-full px-1 transition-colors', taxEnabled ? 'justify-end bg-brand' : 'justify-start bg-border')}>
+              <span className="h-5 w-5 rounded-full bg-white shadow-sm" />
+            </span>
           </div>
         </label>
     
