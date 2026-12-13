@@ -27,7 +27,11 @@ export async function checkStockAvailability(
   strategy: 'centralized' | 'decentralized'
 ): Promise<{ available: boolean; missingItems: string[] }> {
   const missingItems: string[] = [];
-  
+  // Lines on the customer's own cloth take nothing from stock; with none from stock, nothing is read
+  // (seen-full-live-test-2026-12-13-task.md, س1: one round trip less on such a save).
+  const stockLines = items.filter(item => item.fabric && item.fabric !== 'custom' && item.fabricId !== 'custom');
+  if (stockLines.length === 0) return { available: true, missingItems };
+
   // If centralized, we look for the main warehouse
   let targetBranchId = branchId;
   if (strategy === 'centralized') {
@@ -43,9 +47,6 @@ export async function checkStockAvailability(
     }
     targetBranchId = branches.id;
   }
-
-  // Lines on the customer's own cloth take nothing from stock.
-  const stockLines = items.filter(item => item.fabric && item.fabric !== 'custom' && item.fabricId !== 'custom');
 
   // Two queries for the whole order: resolve the fabrics (by id when the line
   // carries one, by name for older callers), then read their branch stock.

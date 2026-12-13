@@ -32,7 +32,7 @@ import { isSpeechRecognitionSupported } from '../hooks/useSpeechRecognition';
 import { legacyOrderStatusFor } from '../services/verticalService';
 import { lengthCategoryKeyList } from '../utils/itemUnits'; import { scrollIntoOwnBox } from '../utils/scrollIntoOwnBox';
 import { useVerticalTerms } from '../hooks/useVerticalTerms';
-import { createTailoringOrder } from '../services/tailoringOrderService';
+import { createTailoringOrder, markOrderSave } from '../services/tailoringOrderService';
 import { useCartOffers } from '../hooks/useCartOffers'; import { orderOfferLines } from '../lib/offers/offersCart';
 import { formatItemStock, type ContentUnit } from '../utils/fabricUomConverter';
 import { measurementRows, measurementSetFor } from '../constants/measurementFields';
@@ -448,7 +448,7 @@ function TailoringOrderFormBody({
     }, 100);
   }, [missingNotice]);
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: any) => { markOrderSave('start'); // seen-full-live-test-2026-12-13-task.md, س1
     if (!tenantId) {
       toastError(t('orders.error_store_code_not_found'));
       return;

@@ -189,3 +189,11 @@ test("the customer's own cloth and a line with no fabric figure are never report
 
   expect(result).toEqual({ available: true, missingItems: [] });
 });
+
+// seen-full-live-test-2026-12-13-task.md, س1: an order on the customer's own cloth ("خارجي") reads nothing from stock,
+// not even the main branch -- one round trip less on every such save.
+test('no line takes fabric from stock: available, with no read at all', async () => {
+  const res = await checkStockAvailability([{ fabric: 'custom', fabricId: 'custom' }, { fabric: '' }], 'b1', 't1', 'centralized');
+  expect(res).toEqual({ available: true, missingItems: [] });
+  expect(fromMock).not.toHaveBeenCalled();
+});
