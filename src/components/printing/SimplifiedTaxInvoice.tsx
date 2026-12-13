@@ -426,7 +426,7 @@ export default function SimplifiedTaxInvoice({
           {/* Payment Method */}
           <div className="flex justify-between items-center gap-2 text-slate-800 font-bold">
             <span className="whitespace-nowrap">طريقة الدفع / Payment:</span>
-            <span className="font-bold text-left min-w-0"><bdi dir="rtl" data-pay-ar="">{paymentMethod}</bdi> / <bdi dir="ltr" data-pay-en="">{paymentMethodEn}</bdi></span>
+            <span className="font-bold text-left min-w-0"><bdi dir="rtl" data-pay-ar="" className="whitespace-nowrap">{paymentMethod}</bdi> / <bdi dir="ltr" data-pay-en="" className="whitespace-nowrap">{paymentMethodEn}</bdi></span>
           </div>
         </div>
 

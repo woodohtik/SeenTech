@@ -80,4 +80,7 @@ it('the payment line: the Arabic and the English each in its own direction', () 
   const en = container.querySelector('bdi[dir="ltr"][data-pay-en]')!;
   expect(ar.textContent).toBe('نقدي 50.00 + شبكة 100.00');
   expect(en.textContent).toBe('Cash 50.00 + Card 100.00');
+  // On staging the 80mm column broke «Cash 50.00 + Card» from its «100.00»: a line breaks only at « / ».
+  expect(ar.className).toMatch(/\bwhitespace-nowrap\b/);
+  expect(en.className).toMatch(/\bwhitespace-nowrap\b/);
 });

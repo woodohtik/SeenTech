@@ -157,7 +157,7 @@ export default function UntaxedInvoice({ orderNumber, issueDate, paymentMethod, 
           <div className="flex justify-between items-center gap-2"><span className="whitespace-nowrap">المدفوع / Paid Amount:</span><Money amount={paidAmount} /></div>
           <div className="flex justify-between items-center gap-2"><span className="whitespace-nowrap">المتبقي / Remaining:</span><Money amount={remainingAmount} /></div>
           <div className="flex justify-between items-center gap-2"><span className="whitespace-nowrap">عدد القطع / Total Pieces:</span><span className="font-mono shrink-0">{totalPieces}</span></div>
-          <div className="flex justify-between items-center gap-2"><span className="whitespace-nowrap">طريقة الدفع / Payment:</span><span className="text-left min-w-0"><bdi dir="rtl" data-pay-ar="">{paymentMethod}</bdi> / <bdi dir="ltr" data-pay-en="">{paymentMethodEn}</bdi></span></div>
+          <div className="flex justify-between items-center gap-2"><span className="whitespace-nowrap">طريقة الدفع / Payment:</span><span className="text-left min-w-0"><bdi dir="rtl" data-pay-ar="" className="whitespace-nowrap">{paymentMethod}</bdi> / <bdi dir="ltr" data-pay-en="" className="whitespace-nowrap">{paymentMethodEn}</bdi></span></div>
         </div>
 
         {layout.columns.showBarcode && orderNumber && (
