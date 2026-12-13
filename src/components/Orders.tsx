@@ -98,7 +98,7 @@ import { untaxedInvoiceView } from './printing/untaxedInvoiceData';
 import { OrdersDesk } from './home/OrdersDesk';
 import { OrderAlterations } from './orders/OrderAlterations';
 import { orderActionPermissions } from './orders/orderActionPermissions';
-import { SettlePaymentMethods } from './orders/SettlePaymentMethods';
+import { SettlePaymentMethods } from './orders/SettlePaymentMethods'; import { readTenantRow } from '../lib/tenantRow';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -490,7 +490,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           // pin_hash intentionally excluded — never expose bcrypt PIN hashes
           // in a multi-row listing (see security note in Staff.tsx).
           supabase.from('staff').select('id, tenant_id, uid, name, email, phone, role, role_id, branch_id, status, must_change_pin, is_test, commission_type, commission_value, has_seen_onboarding, created_at, updated_at').eq('tenant_id', tenantId),
-          supabase.from('tenants').select('*').eq('id', tenantId).maybeSingle(),
+          readTenantRow(tenantId), // the app's one shared read (س2, seen-full-live-test-2026-12-13-task.md)
         ]);
 
         const mappedCusts = (custData || []).map(c => ({

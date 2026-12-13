@@ -19,8 +19,8 @@ vi.mock('../services/verticalService', async () => {
 });
 vi.mock('../lib/supabase/client', () => ({ supabase: {} }));
 vi.mock('../lib/offline/lastKnownCache', () => ({ getLastKnown: () => null, saveLastKnown: () => {} }));
-vi.mock('../lib/measurementTemplateLoad', () => ({ loadMeasurementTemplate: async () => ({ rows: [] }), publishActiveTemplate: () => {} }));
-vi.mock('../lib/styleOptionsLoad', () => ({ loadStyleOptions: async () => [] }));
+vi.mock('../lib/measurementTemplateLoad', () => ({ loadMeasurementTemplate: async () => ({ rows: [] }), publishActiveTemplate: () => {}, measurementTemplateQueryKey: (t: string, s: string) => ['measurement-template', t, s] }));
+vi.mock('../lib/styleOptionsLoad', () => ({ loadStyleOptions: async () => [], styleOptionsQueryKey: (t: string) => ['style-options', t] }));
 
 import { VerticalConfigProvider, announceVerticalConfigChanged, useVerticalConfig } from './useVerticalConfig';
 

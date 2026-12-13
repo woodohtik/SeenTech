@@ -22,6 +22,7 @@
  */
 
 import React, { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { QueryClientContext } from '@tanstack/react-query';
 import {
   getTenantVertical, getVertical, getWorkflowStages, getFieldSchemas, getInventoryCategories,
   DEFAULT_VERTICAL, DEFAULT_MODULES, MENS_CAPABILITIES, effectiveModules,
@@ -31,9 +32,9 @@ import { setLengthCategories } from '../utils/itemUnits';
 import type {
   VerticalKey, ModuleKey, WorkflowStage, FieldSchema, InventoryCategoryConfig, VerticalCapabilities, Vertical,
 } from '../types/expansion';
-import { loadMeasurementTemplate, publishActiveTemplate } from '../lib/measurementTemplateLoad';
+import { loadMeasurementTemplate, measurementTemplateQueryKey, publishActiveTemplate } from '../lib/measurementTemplateLoad';
 import { clearActiveMeasurementTemplates } from '../constants/activeMeasurementTemplate';
-import { loadStyleOptions } from '../lib/styleOptionsLoad';
+import { loadStyleOptions, styleOptionsQueryKey } from '../lib/styleOptionsLoad';
 import { setActiveStyleOptions } from '../constants/styleOptions';
 
 export interface VerticalConfigValue {
@@ -143,6 +144,7 @@ export function VerticalConfigProvider({
 }) {
   const [state, setState] = useState<VerticalConfigValue>(EMPTY_STATE);
   const [changes, setChanges] = useState(0);
+  const queryClient = useContext(QueryClientContext);
   useEffect(() => {
     const onChanged = () => setChanges((n) => n + 1);
     window.addEventListener(VERTICAL_CONFIG_CHANGED_EVENT, onChanged);
@@ -204,13 +206,17 @@ export function VerticalConfigProvider({
     if (!tenantId || tenantId === 'saas' || !bodyMeasurements) return;
     const set = bodyMeasurements === 'womens' ? 'womens' : 'thobe';
     let live = true;
-    loadMeasurementTemplate(tenantId, set)
+    // Into the same cache as the screens' hooks, under their keys (seen-full-live-test-2026-12-13-task.md, س2): one read
+    // for both, not two on every open of «الطلبات». With no query client (a test, a bare tree), read as before.
+    const shared = <T,>(queryKey: unknown[], queryFn: () => Promise<T>) =>
+      queryClient ? queryClient.fetchQuery({ queryKey, queryFn, staleTime: 60_000 }) : queryFn();
+    shared(measurementTemplateQueryKey(tenantId, set), () => loadMeasurementTemplate(tenantId, set))
       .then((r) => { if (live) publishActiveTemplate(set, r.rows); })
       .catch(() => { /* today's rows */ });
     // ...and its tailoring options (phase 5), for the same displays.
-    loadStyleOptions(tenantId).catch(() => { /* the built-in options */ });
+    shared(styleOptionsQueryKey(tenantId), () => loadStyleOptions(tenantId)).catch(() => { /* the built-in options */ });
     return () => { live = false; };
-  }, [tenantId, bodyMeasurements]);
+  }, [tenantId, bodyMeasurements, queryClient]);
 
   const value = useMemo(() => ({ ...state, tenantId: tenantId && tenantId !== 'saas' ? tenantId : null }), [state, tenantId]);
 
