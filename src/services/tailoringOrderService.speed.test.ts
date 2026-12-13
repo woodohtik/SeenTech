@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const order: string[] = [];
 let releasePing: (v: boolean) => void = () => {};
 vi.mock('../lib/offline/connectivity', () => ({ checkConnectivityNow: () => { order.push('ping'); return new Promise<boolean>((r) => { releasePing = r; }); } }));
-vi.mock('./inventoryService', () => ({ checkStockAvailability: async () => { order.push('stock'); return { available: true, missingItems: [] }; } }));
+const stock = vi.hoisted(() => ({ available: true }));
+vi.mock('./inventoryService', () => ({ checkStockAvailability: async () => { order.push('stock'); return { available: stock.available, missingItems: stock.available ? [] : ['قماش'] }; } }));
 const insert = vi.fn(() => new Promise(() => {})); // a notification that never answers
 vi.mock('../lib/supabase/client', () => ({
   supabase: {
@@ -31,16 +32,22 @@ const input = {
 } as any;
 
 describe('saving an order', () => {
-  it('the stock check starts with the connection check, not after it', async () => {
-    const saving = createTailoringOrder(input);
-    await Promise.resolve(); await Promise.resolve();
-    expect([...order].sort()).toEqual(['ping', 'stock']); // both asked before the connection answers
-    releasePing(true);
+  it('nothing short in stock: no connection check on the way (it held a save on staging for 2.1 s)', async () => {
+    await createTailoringOrder(input);
+    expect(order).toEqual(['stock', 'create']);
+  });
+  it('something short: the connection is checked before asking, so an offline save shows no false shortage', async () => {
+    stock.available = false;
+    const confirmShortage = vi.fn(async () => true);
+    const saving = createTailoringOrder({ ...input, confirmShortage });
+    await vi.waitFor(() => expect(order).toEqual(['stock', 'ping']));
+    releasePing(false);
     await saving;
+    expect(confirmShortage).not.toHaveBeenCalled();
+    stock.available = true;
   });
   it('the new-order notification is not waited on', async () => {
     const saving = createTailoringOrder(input);
-    releasePing(true);
     const result = await Promise.race([saving, new Promise((r) => setTimeout(() => r('waited'), 200))]);
     expect(result).not.toBe('waited');
     expect(insert).toHaveBeenCalled();
@@ -50,9 +57,7 @@ describe('saving an order', () => {
 describe('timing a save on staging', () => {
   it('«seen-order:checked» and «seen-order:created» are marked', async () => {
     performance.clearMarks();
-    const saving = createTailoringOrder(input);
-    releasePing(true);
-    await saving;
+    await createTailoringOrder(input);
     const names = performance.getEntriesByType('mark').map((m) => m.name);
     expect(names).toEqual(expect.arrayContaining(['seen-order:checked', 'seen-order:created']));
   });

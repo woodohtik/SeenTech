@@ -93,13 +93,13 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
 
   // Availability is advisory: it warns and lets the staff member decide. It is
   // itself a network call that reports its own failures as "not found", so a
-  // fresh ping first keeps an offline save from showing a false shortage.
-  // The two start together (seen-full-live-test-2026-12-13-task.md, س1); offline, the stock answer is not used.
-  const stockCheck = checkStockAvailability(input.items, staff?.branchId || '', tenantId, input.inventoryStrategy)
+  // fresh ping before the warning keeps an offline save from showing a false shortage.
+  // The ping comes only when something is short (seen-full-live-test-2026-12-13-task.md, س1): before every save,
+  // it held the save on staging for about 2 seconds.
+  const { available, missingItems } = await checkStockAvailability(input.items, staff?.branchId || '', tenantId, input.inventoryStrategy)
     .catch(() => ({ available: true, missingItems: [] as string[] }));
-  if (await checkConnectivityNow()) {
-    const { available, missingItems } = await stockCheck;
-    if (!available && !(await input.confirmShortage(missingItems))) {
+  if (!available && await checkConnectivityNow()) {
+    if (!(await input.confirmShortage(missingItems))) {
       return { status: 'cancelled' };
     }
   }
