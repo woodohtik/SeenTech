@@ -13,6 +13,8 @@ DECLARE
   v_monthly jsonb;
   v_mrr numeric;
   v_paying int;
+  v_mrr_prev numeric;  -- (audit)
+  v_unpaid jsonb;      -- (audit)
 BEGIN
   IF NOT app_is_super_admin() THEN
     RAISE EXCEPTION 'Forbidden: super admin only';
@@ -32,11 +34,30 @@ BEGIN
       AND sp.created_at >= (date_trunc('month', now() AT TIME ZONE 'Asia/Riyadh') - interval '11 months') AT TIME ZONE 'Asia/Riyadh'
     GROUP BY date_trunc('month', sp.created_at AT TIME ZONE 'Asia/Riyadh')
   ) m;
-  SELECT COALESCE(SUM(CASE WHEN COALESCE(p.billing_period, 'year') = 'month' THEN p.price ELSE p.price / 12.0 END), 0), count(*)
+  -- (audit) Q3: a shop pays when a payment covers the day -- its amount over its
+  -- period's months (a year's 999 is 83.25 a month), not today's plan price.
+  SELECT COALESCE(SUM(sp.amount / GREATEST(1, round(extract(epoch FROM (sp.period_end - sp.period_start)) / 2629800.0))), 0),
+         count(DISTINCT sp.tenant_id)
     INTO v_mrr, v_paying
+    FROM saas_subscription_payments sp JOIN tenants t ON t.id = sp.tenant_id
+   WHERE sp.period_start <= now() AND sp.period_end > now()
+     AND NOT COALESCE(t.is_test, false) AND t.trashed_at IS NULL;
+  -- (audit) The same a month ago, for the growth figure.
+  SELECT COALESCE(SUM(sp.amount / GREATEST(1, round(extract(epoch FROM (sp.period_end - sp.period_start)) / 2629800.0))), 0)
+    INTO v_mrr_prev
+    FROM saas_subscription_payments sp JOIN tenants t ON t.id = sp.tenant_id
+   WHERE sp.period_start <= now() - interval '1 month' AND sp.period_end > now() - interval '1 month'
+     AND NOT COALESCE(t.is_test, false) AND t.trashed_at IS NULL;
+  -- (audit) A shop on a paid plan, active, with no payment covering the day: shown, not counted.
+  SELECT COALESCE(jsonb_agg(t.id ORDER BY t.name), '[]'::jsonb) INTO v_unpaid
     FROM tenants t JOIN plans p ON p.id = t.plan_id
-   WHERE t.subscription_status = 'active' AND NOT COALESCE(t.is_trial, false) AND NOT COALESCE(t.is_test, false)
-     AND t.trashed_at IS NULL AND COALESCE(p.price, 0) > 0
-     AND (t.subscription_end_date IS NULL OR t.subscription_end_date > now());
-  RETURN jsonb_build_object('total_revenue', v_total_revenue, 'monthly', v_monthly, 'mrr', round(v_mrr, 2), 'paying_shops', v_paying);
+   WHERE COALESCE(p.price, 0) > 0 AND t.subscription_status = 'active' AND NOT COALESCE(t.is_trial, false)
+     AND NOT COALESCE(t.is_test, false) AND t.trashed_at IS NULL
+     AND NOT EXISTS (SELECT 1 FROM saas_subscription_payments sp
+                      WHERE sp.tenant_id = t.id AND sp.period_start <= now() AND sp.period_end > now());
+  RETURN jsonb_build_object('total_revenue', v_total_revenue, 'monthly', v_monthly, 'mrr', round(v_mrr, 2), 'paying_shops', v_paying,
+    -- (audit)
+    'mrr_prev', round(v_mrr_prev, 2), 'arr', round(v_mrr * 12, 2),
+    'arpu', CASE WHEN v_paying > 0 THEN round(v_mrr / v_paying, 2) ELSE 0 END,
+    'unpaid_paid_plan', v_unpaid);
 END; $function$;

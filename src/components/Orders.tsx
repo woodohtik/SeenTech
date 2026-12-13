@@ -27,7 +27,7 @@ import { deleteOrderImageFolder } from '../lib/orderImages';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useRealtimeSync } from '../hooks/useRealtimeSync';
-import { decodeOrderRow } from '../utils/orderHistoryHelper';
+import { mapOrderRow } from './orders/mapOrderRow'; import { onlyOwnOrders, ownOrdersOf } from './orders/myOrders';
 import { getOpenShiftId } from '../utils/shiftHelper';
 import { useShiftGate } from './shift/useShiftGate'; import ShiftIndicator from './shift/ShiftIndicator';
 import { useRouter, useRefreshCounter } from '../hooks/useRouter';
@@ -97,6 +97,7 @@ import { useOrderReceipt } from './orders/useOrderReceipt';
 import { untaxedInvoiceView } from './printing/untaxedInvoiceData';
 import { OrdersDesk } from './home/OrdersDesk';
 import { OrderAlterations } from './orders/OrderAlterations';
+import { orderActionPermissions } from './orders/orderActionPermissions';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -295,43 +296,11 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isConfirmDeliveryOpen, isPaymentModalOpen, isInvoiceOpen, isDetailsOpen, dueDetailsCustomer]);
 
-  const mapOrderData = useCallback((o: any): Order => {
-    if (!o) return o;
-    const decoded = decodeOrderRow(o);
-    return {
-      ...decoded,
-      // status_key (نص حر، يعكس المرحلة الفعلية لأي نشاط) يتقدّم على status
-      // (enum order_status القديم، مقيّد بتسميات الخياطة الرجالية فقط) متى
-      // كان موجوداً. الطلبات القديمة السابقة لهذه الهجرة لا تملك status_key
-      // بعد (NULL) فترجع لـstatus كما كانت دائماً — صفر تغيير لها.
-      status: decoded.status_key || decoded.status,
-      customerId: decoded.customer_id ?? decoded.customerId,
-      customerName: decoded.customer_name ?? decoded.customerName,
-      tenantId: decoded.tenant_id ?? decoded.tenantId,
-      branchId: decoded.branch_id ?? decoded.branchId,
-      shiftId: decoded.shift_id ?? decoded.shiftId,
-      totalAmount: decoded.total_amount ?? decoded.totalAmount,
-      paidAmount: decoded.paid_amount ?? decoded.paidAmount,
-      remainingAmount: decoded.remaining_amount ?? decoded.remainingAmount,
-      taxAmount: decoded.tax_amount ?? decoded.taxAmount,
-      taxRate: decoded.tax_rate ?? decoded.taxRate,
-      orderDate: decoded.order_date ?? decoded.orderDate,
-      deliveryDate: decoded.delivery_date ?? decoded.deliveryDate,
-      createdBy: decoded.created_by ?? decoded.createdBy,
-      subTotalAmount: decoded.subtotal_amount ?? decoded.subTotalAmount,
-      discountAmount: decoded.discount_amount ?? decoded.discountAmount,
-      orderNumber: decoded.order_number ?? decoded.orderNumber,
-      paymentMethod: decoded.payment_method ?? decoded.paymentMethod,
-      trackingToken: decoded.tracking_token ?? decoded.trackingToken,
-      kind: decoded.kind,
-      fabricDeductedAt: decoded.fabric_deducted_at ?? decoded.fabricDeductedAt,
-      componentsTakenAt: decoded.components_taken_at ?? decoded.componentsTakenAt,
-      items: Array.isArray(decoded.items) ? decoded.items : [],
-      history: Array.isArray(decoded.history) ? decoded.history : []
-    } as Order;
-  }, []);
+  const mapOrderData = mapOrderRow; // orders/mapOrderRow.ts
 
-  const applyOrders = useCallback((allOrders: Order[]) => {
+  const ownOnly = ownOrdersOf(currentStaff); // the tailor: «طلباتي» only (orders/myOrders.ts)
+  const applyOrders = useCallback((everyOrder: Order[]) => {
+    const allOrders = onlyOwnOrders(everyOrder as Array<Order & { assigned_tailor_id?: string | null }>, ownOnly);
     const trackingOrders = allOrders.filter(order =>
       !(order as any).isPosSale &&
       (!order.items || order.items.length === 0 || order.items.some((item: any) => !item.type || item.type === 'custom'))
@@ -340,7 +309,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
 
     const unpaid = allOrders.filter(o => o.remainingAmount > 0 && o.status !== 'cancelled');
     setUnpaidOrders(unpaid);
-  }, []);
+  }, [ownOnly]);
 
   // Phase 3 of seen-offline-coverage-and-performance-task.md. Orders.tsx
   // keeps a deliberately lighter touch than the other six tabs: `orders`/
@@ -463,8 +432,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
 
   useEffect(() => {
     if (ordersQuery.data) applyOrders(ordersQuery.data);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ordersQuery.data]);
+  }, [ordersQuery.data, applyOrders]);
 
   useEffect(() => {
     if (!tenantId || queryClient.getQueryData(ordersQueryKey)) return;
@@ -699,7 +667,6 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     }
     if (!queuedOffline) router.refresh();
   }
-
 
   const { updateStatus, performStatusUpdate, continueWithShortage, confirmDelivery, fabricShortage, setFabricShortage, shortageReason, setShortageReason, shortageBusy, canReconcileStock } = useOrderStatusUpdate({
     tenantId,
@@ -1232,7 +1199,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             {/* Specialty: the design approval link (seen-open-verticals-task.md, wave 3). */}
             {vertical === 'specialty_clothing' && (
               <DesignApproval order={order as any} shopName={tenant?.name || ''} customerPhone={orderPhone(order)}
-                canEdit={canEdit || canCreate} canOverride={canEdit && ['owner', 'admin', 'manager'].includes(String(currentStaff?.role || ''))} />
+                canEdit={canEdit || canCreate} canOverride={orderActionPermissions(hasPermission).designOverride} />
             )}
             {/* «كرر الطلب»: the same lines for the same customer (seen-open-verticals-task.md, wave 3). */}
             {!isLegacyVertical && canCreate && repeatOrderLines((order as any).items || []).length > 0 && (
@@ -1244,7 +1211,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             )}
             {/* Specialty: what the order needs before cutting (seen-open-verticals-task.md, wave 3). */}
             {vertical === 'specialty_clothing' && !['delivered', 'cancelled', 'ready'].includes(String((order as any).status)) && (
-              <MaterialsNeed order={order as any} tenantId={tenantId} canBuy={hasPermission('suppliers.manage') || hasPermission('inventory.edit')} />
+              <MaterialsNeed order={order as any} tenantId={tenantId} canBuy={orderActionPermissions(hasPermission).buyMaterials} />
             )}
             {/* Specialty: the order's people (seen-open-verticals-task.md, wave 3). */}
             {vertical === 'specialty_clothing' && (
@@ -1784,7 +1751,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             : t('printing.whatsapp_modal_desc', 'أدخل رقم جوال العميل لفتح واتساب مع تفاصيل الفاتورة جاهزة للإرسال.')}
         />
       )}
-      <Header tenantId={tenantId} title={t('common.orders')} subtitle={t('orders.subtitle')}>
+      <Header tenantId={tenantId} title={ownOnly ? t('orders.mine_title') : t('common.orders')} subtitle={t('orders.subtitle')}>
         <div className="flex flex-wrap items-center gap-3">
           <button 
             onClick={() => {

@@ -5,7 +5,9 @@ import { useStaff } from '../../contexts/StaffContext';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useDirection } from '../../lib/direction';
 import { useWarehouseData } from './useWarehouseData';
-import { HomeEmpty } from './cards/HomeSection';
+import { HomeFailed } from './cards/HomeSection';
+import { ReadingGrid } from '../readings/ReadingGrid';
+import { ReadingSkeleton } from '../readings/ReadingSkeleton';
 import { AwaitingReceiptCard, FabricNeedCard, LastStockTakeCard, LowStockCard, PendingTransfersCard, RemnantsCard } from './cards/WarehouseCards';
 
 /**
@@ -26,15 +28,15 @@ export function WarehouseHome({ tenantId }: { tenantId: string }) {
   return (
     <div className="space-y-6" dir={dir} data-testid="warehouse-home">
       <Header tenantId={tenantId} title={t('home.warehouse_title')} subtitle={t('home.warehouse_subtitle')} />
-      {q.isError ? <HomeEmpty>{t('home.load_failed')}</HomeEmpty> : !d ? <HomeEmpty>{t('home.loading')}</HomeEmpty> : (
-        <div className="grid grid-cols-1 main-1024:grid-cols-2 gap-4">
+      {q.isError ? <HomeFailed /> : !d ? <ReadingGrid kind="cards"><ReadingSkeleton /><ReadingSkeleton /></ReadingGrid> : (
+        <ReadingGrid kind="cards">
           {can.stock && <LowStockCard low={d.low} />}
           {can.stock && <FabricNeedCard fabric={d.fabric} />}
           {can.buy && <AwaitingReceiptCard awaiting={d.awaiting} />}
           {can.stock && <LastStockTakeCard stockTake={d.stockTake} />}
           {can.move && <PendingTransfersCard transfers={d.transfers} />}
           {can.stock && <RemnantsCard remnants={d.remnants} />}
-        </div>
+        </ReadingGrid>
       )}
     </div>
   );

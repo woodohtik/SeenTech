@@ -59,8 +59,9 @@ test('sitemap gives the index and the article a lastmod from the article\'s publ
   }
   expect(sitemapXml).toContain('<url><loc>https://www.seentech.io/blog/category/orders</loc><lastmod>2026-11-03</lastmod></url>');
   // seen-legal-final-decisions-2026-12-07.md, phase 1: the four policies, dated by their version.
-  for (const page of ['privacy', 'terms', 'refund', 'cookies']) {
-    expect(sitemapXml).toContain(`<url><loc>https://www.seentech.io/${page}</loc><lastmod>2026-12-07</lastmod></url>`);
+  // seen-leads-sheet-crm-task.md (Q5): the privacy policy moved alone, on 10 December.
+  for (const [page, day] of [['privacy', '2026-12-10'], ['terms', '2026-12-07'], ['refund', '2026-12-07'], ['cookies', '2026-12-07']]) {
+    expect(sitemapXml).toContain(`<url><loc>https://www.seentech.io/${page}</loc><lastmod>${day}</lastmod></url>`);
   }
 });
 

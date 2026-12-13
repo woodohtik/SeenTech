@@ -12,6 +12,9 @@ SET session_replication_role = replica;
 INSERT INTO public.tenants (id, name, owner_email, phone, status, is_test, vertical) VALUES
   ('a5000000-0000-4000-8000-000000000001', 'Svc Order Shop', 'svo-shop@example.invalid', '0500000501', 'active', true, 'womens_tailoring'),
   ('a5000000-0000-4000-8000-000000000002', 'Other Shop', 'svo-other@example.invalid', '0500000502', 'active', true, 'womens_tailoring');
+-- seen-simplified-invoice-no-trn-task.md: a shop's VAT is now on by default; this test's
+-- sums are without tax, as they were written, so its shops say tax off.
+UPDATE public.tenants SET is_tax_enabled = false WHERE id IN ('a5000000-0000-4000-8000-000000000001', 'a5000000-0000-4000-8000-000000000002');
 INSERT INTO public.branches (id, tenant_id, name, location, is_main) VALUES
   ('b5000000-0000-4000-8000-000000000001', 'a5000000-0000-4000-8000-000000000001', 'Main', 'x', true),
   ('b5000000-0000-4000-8000-000000000002', 'a5000000-0000-4000-8000-000000000002', 'Main', 'x', true);

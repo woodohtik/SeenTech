@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { downloadInvoicePDF, shareOrDownloadInvoicePDF } from '../utils/pdfGenerator';
 import { openWhatsApp, whatsappMessage } from '../utils/whatsapp';
 import SimplifiedTaxInvoice from './printing/SimplifiedTaxInvoice';
+import { ReceiptPrintArea, printReceiptArea, PrintReceiptButton } from './printing/ReceiptPrintArea';
 import { saleStatusBadge, saleVatRate, SaleNumber, SaleTypeLabel } from './salesRecordLabels';
 import TaxInvoice from './printing/TaxInvoice';
 import DateTimeDisplay from './DateTimeDisplay';
@@ -107,6 +108,12 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
       console.error('[SalesRecord] خطأ الطباعة:', e);
       window.print();
     }
+  };
+  // «طباعة إيصال» (seen-simplified-invoice-no-trn-task.md, phase 4).
+  const handlePrintReceipt = async () => {
+    if (!selectedOrder) return;
+    const res = await printReceiptArea('sales-record-receipt-area', t('printing.invoice_document_title', { number: selectedOrder.orderNumber || selectedOrder.id.slice(-6).toUpperCase() }));
+    if (!res.ok) toastError(res as any);
   };
 
   // The user's own customizable template (WhatsAppSettings), not a fixed
@@ -510,7 +517,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
             {(() => {
               const sellerInfo = {
                 name: (selectedOrder as any).sellerName || tenantInfo?.name || 'المنشأة',
-                vatNumber: (selectedOrder as any).sellerTRN || tenantInfo?.vat_number || '000000000000000',
+                vatNumber: (selectedOrder as any).sellerTRN || tenantInfo?.vat_number || '', // never 15 zeros: «الرقم الضريبي:» empty
                 address: tenantInfo?.address || 'المملكة العربية السعودية',
                 phone: tenantInfo?.phone || '',
                 logoUrl: '',
@@ -565,20 +572,19 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
               );
 
               const invNumber = selectedOrder.invoiceNumber || String(selectedOrder.orderNumber || selectedOrder.id.slice(0, 8));
+              const payLabel = (selectedOrder.paymentMethod as any) === 'network' || (selectedOrder.paymentMethod as any) === 'card' ? 'شبكة / بطاقة' : selectedOrder.paymentMethod === 'bank_transfer' ? 'تحويل بنكي' : selectedOrder.paymentMethod === 'partial' ? 'آجل / دفع جزئي' : selectedOrder.paymentMethod === 'cash_on_delivery' ? 'الدفع عند الاستلام' : 'نقدي';
+              const simplifiedProps = { invoiceNumber: invNumber, issueDate: selectedOrder.orderDate, paymentMethod: payLabel, seller: sellerInfo,
+                customerName: selectedOrder.customerName || t('tax_invoices.walk_in_customer', 'عميل نقدي / Guest Customer'), items: formattedItems, offers: (selectedOrder as any).offers,
+                totals, qrCodeBase64, hidePrintButton: true, sellerName: selectedOrder.createdBy || t('common.system'), vatRate: vatRateFraction };
 
-              return (
+              return (<>
                 <div className="flex-1 overflow-auto p-4 main-640:p-8 flex justify-center bg-surface-muted print:bg-white print:p-2 print:px-3 print:overflow-visible print:max-h-none" id="sales-record-print-area">
                   {selectedOrder.isB2B ? (
                     <TaxInvoice
                       invoiceNumber={invNumber}
                       issueDate={selectedOrder.orderDate}
                       supplyDate={selectedOrder.orderDate}
-                      paymentMethod={
-                        (selectedOrder.paymentMethod as any) === 'network' || (selectedOrder.paymentMethod as any) === 'card' ? 'شبكة / بطاقة' :
-                        selectedOrder.paymentMethod === 'bank_transfer' ? 'تحويل بنكي' :
-                        selectedOrder.paymentMethod === 'partial' ? 'آجل / دفع جزئي' :
-                        selectedOrder.paymentMethod === 'cash_on_delivery' ? 'الدفع عند الاستلام' : 'نقدي'
-                      }
+                      paymentMethod={payLabel}
                       seller={sellerInfo}
                       buyer={{
                         name: selectedOrder.b2bCompanyName || selectedOrder.customerName,
@@ -591,27 +597,11 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                       vatRate={vatRateFraction}
                     />
                   ) : (
-                    <SimplifiedTaxInvoice
-                      invoiceNumber={invNumber}
-                      issueDate={selectedOrder.orderDate}
-                      paymentMethod={
-                        (selectedOrder.paymentMethod as any) === 'network' || (selectedOrder.paymentMethod as any) === 'card' ? 'شبكة / بطاقة' :
-                        selectedOrder.paymentMethod === 'bank_transfer' ? 'تحويل بنكي' :
-                        selectedOrder.paymentMethod === 'partial' ? 'آجل / دفع جزئي' :
-                        selectedOrder.paymentMethod === 'cash_on_delivery' ? 'الدفع عند الاستلام' : 'نقدي'
-                      }
-                      seller={sellerInfo}
-                      customerName={selectedOrder.customerName || t('tax_invoices.walk_in_customer', 'عميل نقدي / Guest Customer')}
-                      items={formattedItems} offers={(selectedOrder as any).offers}
-                      totals={totals}
-                      qrCodeBase64={qrCodeBase64}
-                      hidePrintButton={true}
-                      sellerName={selectedOrder.createdBy || t('common.system')}
-                      vatRate={vatRateFraction}
-                    />
+                    <SimplifiedTaxInvoice {...simplifiedProps} />
                   )}
                 </div>
-              );
+                <ReceiptPrintArea id="sales-record-receipt-area"><SimplifiedTaxInvoice {...simplifiedProps} asReceipt /></ReceiptPrintArea>
+              </>);
             })()}
 
             <div className="p-4 bg-surface-muted border-t border-border flex flex-wrap gap-2.5 shrink-0 mt-auto print:hidden">
@@ -643,6 +633,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                 <Printer size={16} />
                 {t('tax_invoices.print', 'طباعة')}
               </button>
+              <PrintReceiptButton onClick={() => void handlePrintReceipt()} />
               <button 
                 onClick={() => setSelectedOrder(null)}
                 className="px-4 bg-surface text-content-muted border border-border py-2.5 rounded-xl font-bold hover:bg-surface-muted transition-all text-sm cursor-pointer"

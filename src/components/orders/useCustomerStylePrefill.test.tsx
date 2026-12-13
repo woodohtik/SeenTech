@@ -72,3 +72,18 @@ it('the order form opens a piece only when its customer is settled', async () =>
   expect(measuring).toContain('stylePrefill.settled');
   expect(source.indexOf('const stylePrefill = useCustomerStylePrefill(')).toBeLessThan(source.indexOf('const measuring ='));
 });
+
+// seen-order-one-page-customer-task.md, Q2: the customer may be chosen after the pieces --
+// their preferences fill the empty slots only; what the staff member chose stays.
+it("fills only the empty slots: a choice already on the piece stays", () => {
+  const setLineValue = vi.fn();
+  const line: Record<string, string> = { pocketType: 'hidden' };
+  renderHook(() => useCustomerStylePrefill({
+    customer: { id: 'c1', name: 'فيصل', measurements: { pocketType: 'visible', cuffType: 'french' } },
+    lineCount: 1,
+    setLineValue,
+    getLineValue: (_index, key) => line[key],
+  }));
+  expect(setLineValue).not.toHaveBeenCalledWith(0, 'pocketType', expect.anything());
+  expect(setLineValue).toHaveBeenCalledWith(0, 'cuffType', 'french');
+});

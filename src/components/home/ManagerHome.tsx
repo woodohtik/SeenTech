@@ -16,7 +16,9 @@ import { ReadyNotCollectedCard } from './cards/ReadyNotCollectedCard';
 import { WorkshopLoadCard } from './cards/WorkshopLoadCard';
 import { TodaySalesCard } from './cards/TodaySalesCard';
 import { TodayShiftsCard } from './cards/TodayShiftsCard';
-import { HomeEmpty } from './cards/HomeSection';
+import { HomeFailed } from './cards/HomeSection';
+import { ReadingGrid } from '../readings/ReadingGrid';
+import { ReadingSkeleton } from '../readings/ReadingSkeleton';
 import { ReferralButton } from './ReferralButton';
 
 /**
@@ -42,32 +44,25 @@ export function ManagerHome({ tenantId }: { tenantId: string }) {
   const r = useMemo(() => (open.data ? fromReadings(open.data.raw, open.data.orders, workflowStages) : null), [open.data, workflowStages]);
   const names = open.data?.tailorNames ?? new Map<string, string>();
 
+  // Numbers first, then the lists (seen-readings-design-task.md, Q2), each group in its old order.
   return (
     <div className="space-y-6" dir={dir} data-testid="manager-home">
       <Header tenantId={tenantId} title={t('home.manager_title')} subtitle={t('home.manager_subtitle')}><ReferralButton /></Header>
-      {cards.orders && (
-        <>
-          <div className="grid grid-cols-1 main-640:grid-cols-2 main-1024:grid-cols-4 gap-4">
-            <DueTodayCard due={r?.due ?? { orders: [], ready: 0 }} />
-            <TodayAppointmentsCard tenantId={tenantId} />
-          </div>
-          {open.isError ? <HomeEmpty>{t('home.load_failed')}</HomeEmpty> : !r ? <HomeEmpty>{t('home.loading')}</HomeEmpty> : (
-            <>
-              <div className="grid grid-cols-1 main-1024:grid-cols-2 gap-4">
-                <LateByTailorCard rows={r.late} names={names} />
-                <ReadyNotCollectedCard list={r.waiting} />
-              </div>
-              <WorkshopLoadCard load={r.load} names={names} stages={workflowStages} />
-            </>
-          )}
-        </>
-      )}
-      {cards.revenue && (
-        <div className="grid grid-cols-1 main-1024:grid-cols-2 gap-4">
-          {money.data && <TodaySalesCard money={money.data} />}
-          {shifts.data && <TodayShiftsCard shifts={shifts.data} />}
-        </div>
-      )}
+      <ReadingGrid kind="kpis">
+        {cards.orders && <DueTodayCard due={r?.due ?? { orders: [], ready: 0 }} />}
+        {cards.orders && <TodayAppointmentsCard tenantId={tenantId} />}
+        {cards.revenue && (money.isError ? null : money.data ? <TodaySalesCard money={money.data} /> : <ReadingSkeleton kind="kpi" />)}
+      </ReadingGrid>
+      <ReadingGrid kind="cards">
+        {cards.orders && (open.isError ? <HomeFailed /> : !r ? <ReadingSkeleton /> : (
+          <>
+            <LateByTailorCard rows={r.late} names={names} />
+            <ReadyNotCollectedCard list={r.waiting} />
+            <WorkshopLoadCard load={r.load} names={names} stages={workflowStages} />
+          </>
+        ))}
+        {cards.revenue && shifts.data && <TodayShiftsCard shifts={shifts.data} />}
+      </ReadingGrid>
     </div>
   );
 }

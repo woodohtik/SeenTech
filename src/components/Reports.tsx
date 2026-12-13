@@ -45,6 +45,7 @@ import ReportsVatTab from './reports/tabs/ReportsVatTab';
 import ReportsZReportsTab from './reports/tabs/ReportsZReportsTab';
 import { DrillDownData } from './reports/drillDown';
 import { buildTabExport } from './reports/buildTabExport';
+import { averageCostByItem, costsOf, inDateRange, profitAndLoss } from './reports/profitLoss';
 import { ReportTab } from './reports/reportTab';
 import { localDateISO } from '../utils/localDate';
 import { customerDisplayName } from '../utils/fixedNames';
@@ -116,8 +117,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
   const filteredOrders = useMemo(() => {
     return orders.filter(order => {
       const isTestMatch = !excludeTestData || !(order.isTest || (order as any).is_test);
-      const dateMatch = (!dateRange.start || order.orderDate >= dateRange.start) && 
-                        (!dateRange.end || order.orderDate <= dateRange.end);
+      const dateMatch = inDateRange(order.orderDate, dateRange);
       const staffMatch = selectedStaff === 'all' || order.createdBy === selectedStaff;
       const paymentMatch = paymentStatus === 'all' || 
                           (paymentStatus === 'paid' && order.remainingAmount === 0) ||
@@ -151,35 +151,11 @@ export default function Reports({ tenantId }: { tenantId: string }) {
     [filteredOrders]
   );
 
-  // Weighted-average cost per inventory item, built from every received
-  // purchase (all-time, not date-filtered -- a stable baseline cost rather
-  // than one that swings with whatever happened to be purchased in the
-  // selected range). This is the only real cost data the system has, so
-  // COGS below is a weighted-average estimate, not a FIFO/lot-tracked one.
-  // Moved above financialStats (it used to sit after it) so financialStats
-  // itself can use the real net-profit formula instead of a second,
-  // divergent "revenue minus tax only" one -- see costsStats below.
-  const avgCostByItemId = useMemo(() => {
-    const totals = new Map<string, { cost: number; qty: number }>();
-    purchaseOrders.forEach(po => {
-      const poType = po.orderType || (po as any).order_type || 'purchase';
-      if (poType !== 'purchase' || (po.status || 'draft') !== 'received') return;
-      (po.items || []).forEach(item => {
-        if (!item.itemId) return;
-        const entry = totals.get(item.itemId) || { cost: 0, qty: 0 };
-        entry.cost += Number(item.total || 0);
-        entry.qty += Number(item.baseQuantity || item.quantity || 0);
-        totals.set(item.itemId, entry);
-      });
-    });
-    const map = new Map<string, number>();
-    totals.forEach((v, itemId) => { if (v.qty > 0) map.set(itemId, v.cost / v.qty); });
-    return map;
-  }, [purchaseOrders]);
+  // The weighted-average cost per item, all-time (reports/profitLoss.ts). Above
+  // financialStats, which uses the real net-profit formula -- see costsStats below.
+  const avgCostByItemId = useMemo(() => averageCostByItem(purchaseOrders), [purchaseOrders]);
 
-  // Operating expenses: cash payouts logged against shifts (deliveries,
-  // small purchases, etc.) -- the only tenant-wide expense ledger this
-  // system tracks outside of supplier purchases.
+  // Operating expenses: the period's cash payouts from the shifts (reports/profitLoss.ts).
   const filteredShiftPayouts = useMemo(() => {
     return shiftPayouts.filter(e => {
       const d = e.occurred_at?.split('T')[0];
@@ -198,20 +174,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
   // not profit), so it's now computed once here and both stats objects
   // below read from it -- same real item data (fixed in the previous
   // commit to actually exist) feeds whichever report tab is open.
-  const costsStats = useMemo(() => {
-    let cogs = 0;
-    nonCancelledOrders.forEach(o => {
-      (o.items || []).forEach((item: any) => {
-        if (item.type === 'ready_made' && item.itemId) {
-          cogs += (avgCostByItemId.get(item.itemId) || 0) * Number(item.quantity || 0);
-        } else if (item.type === 'custom' && item.fabricId) {
-          cogs += (avgCostByItemId.get(item.fabricId) || 0) * Number(item.consumedMeters || item.quantity || 0);
-        }
-      });
-    });
-    const operatingExpenses = filteredShiftPayouts.reduce((sum, e) => sum + Number(e.amount || 0), 0);
-    return { cogs, operatingExpenses };
-  }, [nonCancelledOrders, avgCostByItemId, filteredShiftPayouts]);
+  const costsStats = useMemo(() => costsOf(nonCancelledOrders, avgCostByItemId, filteredShiftPayouts), [nonCancelledOrders, avgCostByItemId, filteredShiftPayouts]);
 
   // Financial Calculations
   const financialStats = useMemo(() => {
@@ -272,22 +235,10 @@ export default function Reports({ tenantId }: { tenantId: string }) {
     });
   }, [salesReturns, dateRange]);
 
-  // Profit & Loss: unlike the "simplified" netProfit above (revenue minus
-  // tax only), this estimates real cost of goods sold from the weighted
-  // average purchase cost of what was actually sold -- ready-made items by
-  // itemId/quantity, custom garments by fabricId/consumedMeters -- then
-  // subtracts logged cash-drawer expenses too.
+  // Profit & Loss: the estimated cost of what was sold and the drawer's
+  // expenses -- one calculation with the owner's «الرئيسية» (reports/profitLoss.ts).
   const profitLossStats = useMemo(() => {
-    const { cogs, operatingExpenses } = costsStats;
-    const netSalesExclVat = financialStats.totalSales - financialStats.totalTax;
-    const grossProfit = netSalesExclVat - cogs;
-    const grossMargin = netSalesExclVat > 0 ? (grossProfit / netSalesExclVat) * 100 : 0;
-
-    // Same figure as financialStats.netProfit -- kept as its own field
-    // here (rather than imported) so this tab's chartData can list it
-    // alongside netSalesExclVat/cogs/operatingExpenses as one breakdown.
-    const netProfit = financialStats.netProfit;
-    const netMargin = netSalesExclVat > 0 ? (netProfit / netSalesExclVat) * 100 : 0;
+    const { netSalesExclVat, cogs, grossProfit, grossMargin, operatingExpenses, netProfit, netMargin } = profitAndLoss(nonCancelledOrders, costsStats);
 
     const chartData = [
       { name: t('reports.pl_net_sales'), value: netSalesExclVat },
@@ -297,7 +248,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
     ];
 
     return { netSalesExclVat, cogs, grossProfit, grossMargin, operatingExpenses, netProfit, netMargin, chartData };
-  }, [costsStats, financialStats, t]);
+  }, [costsStats, nonCancelledOrders, t]);
 
   // Suppliers & Purchases
   const supplierStats = useMemo(() => {
@@ -495,7 +446,9 @@ export default function Reports({ tenantId }: { tenantId: string }) {
       { name: t('reports.returning_customers'), value: returningCustomers }
     ];
 
-    return { topCustomers, retentionChartData, totalActiveCustomers: customerPurchases.length };
+    // From the owner's «الرئيسية» (seen-role-readings-gaps-task.md, Q2): every customer, and the retention rate.
+    const retentionRate = customerPurchases.length > 0 ? (returningCustomers / customerPurchases.length) * 100 : 0;
+    return { topCustomers, retentionChartData, totalActiveCustomers: customerPurchases.length, totalCustomers: filteredCustomers.length, retentionRate };
   }, [customers, nonCancelledOrders, excludeTestData, t]);
 
   const fetchDailyZReport = async (date: string) => {

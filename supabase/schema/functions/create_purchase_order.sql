@@ -27,6 +27,10 @@ BEGIN
   IF v_tenant IS NULL THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
   END IF;
+  -- A purchase order is the supplier's: the same key as confirm_purchase_order.
+  IF NOT coalesce(public.app_has_permission('suppliers.manage'), false) THEN
+    RAISE EXCEPTION 'لا تملك صلاحية اعتماد سندات الشراء' USING ERRCODE = '42501';
+  END IF;
 
   v_op_key := 'create_po:' || p_operation_id::text;
 

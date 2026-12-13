@@ -17,15 +17,16 @@ export interface ResponsiveTableProps {
    * table needs it, so a tablet upright and a page beside the assistant get
    * cards).
    */
-  breakpoint?: 'sm' | 'md' | 'lg';
+  /** 2xl: a wide table (the platform's shops) stays in cards on a laptop's 1020px column. */
+  breakpoint?: 'sm' | 'md' | 'lg' | '2xl';
   /** The name read out for the scrolling region (scroll mode). */
   label?: string;
   className?: string;
 }
 
 // Written out in full: Tailwind reads class names from the source as text.
-const CARDS = { sm: 'main-640:hidden', md: 'main-720:hidden', lg: 'main-900:hidden' } as const;
-const TABLE = { sm: 'hidden main-640:block', md: 'hidden main-720:block', lg: 'hidden main-900:block' } as const;
+const CARDS = { sm: 'main-640:hidden', md: 'main-720:hidden', lg: 'main-900:hidden', '2xl': 'main-1280:hidden' } as const;
+const TABLE = { sm: 'hidden main-640:block', md: 'hidden main-720:block', lg: 'hidden main-900:block', '2xl': 'hidden main-1280:block' } as const;
 
 /**
  * seen-responsive-layout-task.md Phase 2 (and seen-tablet-mobile-ux-review.md

@@ -1,15 +1,16 @@
 import { ThermalInvoice } from "../printing/InvoiceReceipt";
 import { contentReached } from '../../lib/shellLayout';
-import { CreditCard, X, CheckCircle2, Banknote, Landmark, Wallet, Printer, Download, Share2, AlertTriangle, Paperclip } from 'lucide-react';
+import { CreditCard, X, CheckCircle2, Banknote, Landmark, Wallet, AlertTriangle, Paperclip } from 'lucide-react';
 import { PaymentMethod } from '../../types';
 import { TaxInvoiceDocument } from '../printing/TaxInvoiceModal';
+import { ReceiptPrintArea } from '../printing/ReceiptPrintArea';
+import { PosIssuedActions } from './PosIssuedActions'; import { PosIssuedPreview } from './PosIssuedPreview';
 import { cn } from '../../lib/utils';
 import { motion } from 'motion/react';
 import { PriceDisplay } from '../PriceDisplay';
-import { downloadInvoicePDF } from '../../utils/pdfGenerator';
 import type { Customer, TaxInvoice, Tenant } from '../../types';
 import type { TFunction } from 'i18next';
-import type { InvoiceData } from '../printing/InvoiceReceipt'; import type { CartOffers } from '../../lib/offers/offersCart';
+import type { InvoiceData } from '../printing/InvoiceReceipt'; import type { B2BData } from './b2bBuyer'; import type { CartOffers } from '../../lib/offers/offersCart';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/POS.tsx. */
 interface PosPaymentSheetProps {
@@ -29,9 +30,9 @@ interface PosPaymentSheetProps {
   customerUnpaidBalance: number;
   isB2B: boolean;
   setIsB2B: React.Dispatch<React.SetStateAction<boolean>>;
-  setB2bData: React.Dispatch<React.SetStateAction<{ companyName: string; trn: string; }>>;
+  setB2bData: React.Dispatch<React.SetStateAction<B2BData>>;
   setIsB2bModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  b2bData: { companyName: string; trn: string; };
+  b2bData: B2BData;
   discountType: "percent" | "fixed";
   setDiscountType: React.Dispatch<React.SetStateAction<"percent" | "fixed">>;
   discountValue: number;
@@ -97,56 +98,10 @@ export default function PosPaymentSheet({ completedOrder, viewingInvoice, setVie
               <h2 className="text-2xl font-black text-content mb-1">{t('pos.invoice_issued')}</h2>
               <p className="text-content-muted">{completedOrder.invoiceNumber}</p>
             </div>
-            <div className="w-full max-h-[50vh] overflow-y-auto bg-surface-muted rounded-xl border border-border p-4 flex justify-center custom-scrollbar">
-              {invoiceData && <ThermalInvoice data={invoiceData} size="80mm" />}
-            </div>
-            <div className="grid grid-cols-2 gap-3 w-full pt-4 print:hidden">
-              <button 
-                onClick={async () => {
-                  try {
-                    const { printElementDetailed, getConfiguredPaperSize } = await import(
-                      '../../utils/printManager'
-                    );
-                    const res = await printElementDetailed('pos-invoice-print-area', {
-                      paperSize:
-                        invoiceData?.invoiceType === 'standard_b2b'
-                          ? 'A4'
-                          : getConfiguredPaperSize('80mm'),
-                      title: t('pos.receipt_print_title'),
-                    });
-                    if (!res.ok) toastError(res);
-                  } catch (e) {
-                    console.error('[POS] خطأ الطباعة:', e);
-                    window.print();
-                  }
-                }}
-                className="flex flex-col items-center justify-center p-4 rounded-2xl border border-border hover:border-brand hover:bg-brand/5 transition-all text-content group cursor-pointer"
-              >
-                <Printer size={24} className="mb-2 group-hover:scale-110 transition-transform" />
-                <span className="text-sm font-bold">{t('pos.receipt_print')}</span>
-              </button>
-              <button 
-                onClick={async () => {
-                  try {
-                    await downloadInvoicePDF('pos-invoice-print-area', `Invoice-${completedOrder.invoiceNumber}.pdf`);
-                  } catch (e) {
-                    console.error(e);
-                    toastError(t('pos.invoice_download_failed'));
-                  }
-                }}
-                className="flex flex-col items-center justify-center p-4 rounded-2xl border border-border hover:border-brand hover:bg-brand/5 transition-all text-content group"
-              >
-                <Download size={24} className="mb-2 group-hover:scale-110 transition-transform" />
-                <span className="text-sm font-bold">{t('pos.download_pdf')}</span>
-              </button>
-              <button
-                 className="col-span-2 flex flex-col items-center justify-center p-4 rounded-2xl border border-success/20 hover:border-success hover:bg-success/5 transition-all text-success group"
-                 onClick={handleShareWhatsApp}
-              >
-                <Share2 size={24} className="mb-2 group-hover:scale-110 transition-transform" />
-                <span className="text-sm font-bold">{t('pos.share_whatsapp')}</span>
-              </button>
-            </div>
+            {invoiceData && <PosIssuedPreview data={invoiceData} />}
+            {/* «طباعة إيصال» (seen-simplified-invoice-no-trn-task.md, phase 4): the same sale, the total only. */}
+            {invoiceData && <ReceiptPrintArea id="pos-receipt-print-area"><ThermalInvoice data={invoiceData} size="80mm" asReceipt /></ReceiptPrintArea>}
+            <PosIssuedActions t={t} invoiceData={invoiceData} invoiceNumber={completedOrder.invoiceNumber} toastError={toastError} handleShareWhatsApp={handleShareWhatsApp} />
             <button
               onClick={() => void handleAttachInvoicePdf()}
               className="w-full flex items-center justify-center gap-2 text-content-muted hover:text-content text-sm font-bold py-2 transition-colors"

@@ -27,7 +27,10 @@ BEGIN
      AND d.allowed IS DISTINCT FROM public.app_default_permission(d.role_key, d.permission_key);
   IF v_mismatch IS NOT NULL THEN RAISE EXCEPTION 'FAIL defaults differ from app_default_permission: %', v_mismatch; END IF;
   checks := checks + 1;
-  IF (SELECT count(*) FROM public.role_default_permissions) <> 400 THEN RAISE EXCEPTION 'FAIL expected 8 x 50 rows'; END IF;
+  -- 8 roles x every key (counted, not written down: a new key must not break the check).
+  IF (SELECT count(*) FROM public.role_default_permissions)
+     <> 8 * (SELECT count(DISTINCT permission_key) FROM public.role_default_permissions) THEN
+    RAISE EXCEPTION 'FAIL expected 8 rows per key'; END IF;
   checks := checks + 1;
 
   -- Fixtures: shop A (with an edited "cashier" role, a custom role, an override) and shop B.
@@ -77,10 +80,10 @@ BEGIN
   END IF;
   checks := checks + 1;
 
-  -- 5. get_my_permissions: the caller's map (50 keys); the owner gets every key.
+  -- 5. get_my_permissions: the caller's map (every key); the owner gets every key.
   SET LOCAL ROLE authenticated;
   v := public.get_my_permissions();
-  IF (SELECT count(*) FROM jsonb_object_keys(v->'permissions')) <> 50 OR (v->'permissions'->>'payments.collect')::boolean IS NOT TRUE THEN
+  IF (SELECT count(*) FROM jsonb_object_keys(v->'permissions')) <> (SELECT count(DISTINCT permission_key) FROM public.role_default_permissions) OR (v->'permissions'->>'payments.collect')::boolean IS NOT TRUE THEN
     RAISE EXCEPTION 'FAIL get_my_permissions for the override tailor: %', v;
   END IF;
   PERFORM set_config('request.jwt.claims', json_build_object('sub', own, 'role', 'authenticated')::text, true);

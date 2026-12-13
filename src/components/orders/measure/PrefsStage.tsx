@@ -25,9 +25,12 @@ import { PartButtons, PrefArrows, PrefCards } from '../../measurements/compact/P
  * the parts' buttons: the keyboard and a screen reader get each part as a
  * button of its own, seen when it has the focus.
  */
-export function PrefsStage({ zones, onAll, box: fixed }: {
+export function PrefsStage({ zones, onAll, title, actions, box: fixed }: {
   zones: FigureStyleZones;
   onAll: () => void;
+  /** The heading in place of «تفضيلات هذي القطعة (العدد)» (the customer's page), and buttons before «عرض كل الخيارات». */
+  title?: string;
+  actions?: React.ReactNode;
   /** A given room instead of the stage's own (tests). */
   box?: ElementSize;
 }) {
@@ -43,7 +46,8 @@ export function PrefsStage({ zones, onAll, box: fixed }: {
   return (
     <>
       <div className="@container flex shrink-0 items-center gap-2">
-        <h3 className="m-0 min-w-0 flex-1 truncate text-base font-extrabold text-content" data-prefs-count={entries.length}>{t('orders.line_page.prefs_count', { count: entries.length })}</h3>
+        <h3 className="m-0 min-w-0 flex-1 truncate text-base font-extrabold text-content" data-prefs-count={entries.length}>{title ?? t('orders.line_page.prefs_count', { count: entries.length })}</h3>
+        {actions}
         <button type="button" onClick={onAll} aria-haspopup="dialog" data-prefs-all=""
           className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 text-sm font-bold text-content hover:border-brand">
           <LayoutGrid size={18} aria-hidden="true" />

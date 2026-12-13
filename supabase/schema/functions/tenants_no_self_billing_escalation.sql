@@ -25,6 +25,10 @@ BEGIN
   v_allowed_new.postal_code         := NEW.postal_code;
   v_allowed_new.vat_number          := NEW.vat_number;
   v_allowed_new.commercial_register := NEW.commercial_register;
+  -- (b2b) seen-b2b-tax-invoice-official-task.md, phase 1: the national address and the bank.
+  v_allowed_new.national_address    := NEW.national_address;
+  v_allowed_new.iban                := NEW.iban;
+  v_allowed_new.bank_name           := NEW.bank_name;
   v_allowed_new.logo_url            := NEW.logo_url;
   v_allowed_new.default_layout      := NEW.default_layout;
   v_allowed_new.inventory_strategy  := NEW.inventory_strategy;

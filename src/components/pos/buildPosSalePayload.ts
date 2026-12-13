@@ -1,5 +1,6 @@
 import type { OrderItem, OrderStatus, PaymentMethod } from '../../types';
 import { encodeOrderB2BNotes, encodeInvoiceExtendedNotes } from '../../utils/b2bHelper';
+import { cleanNationalAddress, type NationalAddress } from '../../shared/nationalAddress';
 
 /**
  * seen-split-large-files-task.md, wave D: what the till sends to
@@ -29,6 +30,9 @@ export interface PosSaleSettings {
   isB2B: boolean;
   b2bCompanyName: string;
   b2bTRN: string;
+  /** The buyer's CR and national address, kept with the invoice (seen-b2b-tax-invoice-official-task.md). */
+  b2bCr?: string;
+  b2bAddress?: NationalAddress;
   invoiceType: string;
   excludedOffers: unknown;
   createdBy: string | undefined;
@@ -38,7 +42,7 @@ export function buildPosSalePayload(
   cart: OrderItem[],
   { customerId, customerName }: PosSaleCustomer,
   { paymentMethod, paidAmount, discountType, discountValue }: PosSalePayment,
-  { operationId, shiftId, orderStatus, timestamp, isB2B, b2bCompanyName, b2bTRN, invoiceType, excludedOffers, createdBy }: PosSaleSettings,
+  { operationId, shiftId, orderStatus, timestamp, isB2B, b2bCompanyName, b2bTRN, b2bCr, b2bAddress, invoiceType, excludedOffers, createdBy }: PosSaleSettings,
 ) {
   return {
         p_operation_id: operationId,
@@ -108,6 +112,8 @@ export function buildPosSalePayload(
             invoiceType: invoiceType,
             isB2B: invoiceType === 'standard_b2b',
             b2bCompanyName: isB2B ? b2bCompanyName : undefined,
+            b2bCr: isB2B ? b2bCr : undefined,
+            b2bAddress: isB2B && b2bAddress ? cleanNationalAddress(b2bAddress) : undefined,
             items: cart.map(item => ({
               name: item.name || item.garmentType || 'منتج مخصص',
               quantity: Number(item.quantity) > 0 ? Number(item.quantity) : 1,

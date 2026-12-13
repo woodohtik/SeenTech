@@ -1,9 +1,12 @@
 import type express from 'express';
 import { authenticate } from "../middleware/authMiddleware.ts";
+import { requirePermission } from '../middleware/requirePermission.ts';
 import { internalError } from '../http';
 
+// Read with the service role, so the route asks for the stock screen's key
+// (seen-permissions-audit-2026-12-10-task.md): a tailor gets 403.
 export function registerInventoryAdjustmentRoutes(app: express.Express) {
-  app.get("/api/inventory-adjustments", authenticate, async (req: any, res) => {
+  app.get("/api/inventory-adjustments", authenticate, requirePermission('inventory.view'), async (req: any, res) => {
     try {
       const tenantId = req.user?.tenantId;
       if (!tenantId) {
@@ -26,7 +29,7 @@ export function registerInventoryAdjustmentRoutes(app: express.Express) {
       internalError(res, "Error in GET /api/inventory-adjustments:", err);
     }
   });
-  app.get("/api/inventory-adjustments/:id/items", authenticate, async (req: any, res) => {
+  app.get("/api/inventory-adjustments/:id/items", authenticate, requirePermission('inventory.view'), async (req: any, res) => {
     try {
       const tenantId = req.user?.tenantId;
       const { id } = req.params;

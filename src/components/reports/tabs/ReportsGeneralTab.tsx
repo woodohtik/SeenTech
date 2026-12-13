@@ -1,5 +1,6 @@
-import { StatGrid } from '../../ui/StatGrid';
-import { StatCard } from '../../ui/StatCard';
+import { ReadingGrid } from '../../readings/ReadingGrid';
+import { ReadingKpi } from '../../readings/ReadingKpi';
+import { ReadingNumber } from '../../readings/ReadingNumber';
 import { AlertTriangle } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import type { Order } from '../../../types';
@@ -27,13 +28,10 @@ export default function ReportsGeneralTab({ t, dateRange, filtered, orderStats, 
     <div className="space-y-6">
       <PeriodReadings dateRange={dateRange} filtered={filtered} />
       <StaffReadings dateRange={dateRange} />
-      <StatGrid id="reports-general-grid">
-        <StatCard
-          label={t('reports.delayed_orders')}
-          icon={<span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-[12px] bg-danger/10 text-danger"><AlertTriangle size={24} /></span>}
-          value={orderStats.delayedCount.toLocaleString(locale)}
-        />
-      </StatGrid>
+      <ReadingGrid kind="kpis" id="reports-general-grid">
+        <ReadingKpi title={t('reports.delayed_orders')} icon={<AlertTriangle aria-hidden="true" />} tone="danger"
+          value={<ReadingNumber>{orderStats.delayedCount.toLocaleString(locale)}</ReadingNumber>} />
+      </ReadingGrid>
     </div>
   );
 }

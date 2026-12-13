@@ -45,3 +45,30 @@ describe('the ZATCA QR', () => {
     expect(fields[4].value).toBe('15.00');
   });
 });
+
+// seen-simplified-invoice-no-trn-task.md: a shop without a VAT number still prints
+// the QR -- the five fields, field 2 (the VAT number) of length 0.
+function fields(b64: string): Array<{ tag: number; value: string }> {
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const out: Array<{ tag: number; value: string }> = [];
+  for (let i = 0; i < bytes.length;) {
+    const tag = bytes[i]; const len = bytes[i + 1];
+    out.push({ tag, value: new TextDecoder().decode(bytes.slice(i + 2, i + 2 + len)) });
+    i += 2 + len;
+  }
+  return out;
+}
+describe('the QR without a VAT number', () => {
+  it('has the five fields, field 2 empty', () => {
+    const f = fields(generateZatcaQR('النعمان للخياطة', '', '2026-12-10T10:00:00Z', '115.00', '15.00'));
+    expect(f.map((x) => x.tag)).toEqual([1, 2, 3, 4, 5]);
+    expect(f[1].value).toBe('');
+    expect(f.map((x) => x.value)).toEqual(['النعمان للخياطة', '', '2026-12-10T10:00:00Z', '115.00', '15.00']);
+  });
+  it('a missing number (null or undefined) is the same empty field, never the word «null»', () => {
+    for (const trn of [null, undefined]) {
+      const f = fields(generateZatcaQR('محل', trn as any, '2026-12-10T10:00:00Z', '115.00', '15.00'));
+      expect(f[1]).toEqual({ tag: 2, value: '' });
+    }
+  });
+});

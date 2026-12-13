@@ -1,4 +1,3 @@
-import { loadFounderDutyAlerts, type DutyAlert } from './admin/founderDutyAlerts';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { endActingSession } from '../lib/actingSession';
 import { SkipLink } from './ui/SkipLink';
@@ -17,22 +16,12 @@ import {
   Bell, 
   User,
   LayoutDashboard,
-  Database,
-  Zap,
-  Globe,
-  AlertCircle,
   DollarSign,
-  X,
-  ExternalLink,
   Clock,
-  CheckCircle2,
-  Lock,
-  Eye,
-  EyeOff,
-  Loader2,
   CreditCard,
   Crown,
-  Newspaper
+  Newspaper,
+  Inbox
 } from 'lucide-react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { cn } from '../lib/utils';
@@ -40,11 +29,14 @@ import { logSaaSSecurityEvent } from '../services/saasSecurityService';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase/client';
 import { useTranslation } from 'react-i18next';
-import { getFriendlyErrorMessage } from '../lib/appErrors';
 import UserPreferencesMenu from './UserPreferencesMenu';
 import ImpersonationBanner, { IMPERSONATION_BANNER_HEIGHT } from './ImpersonationBanner';
 import { endImpersonation } from '../services/impersonationService';
 import TwoFactorChallenge from './TwoFactorChallenge';
+import TempPasswordModal from './superadmin/TempPasswordModal';
+import { MfaBanner, MfaRequired } from './superadmin/MfaGate';
+import { mfaGateState, useOwnPlatformSettings } from './superadmin/platformSettings';
+import { useSaaSAlerts } from './superadmin/saasAlerts';
 
 import { IconInput } from './ui/IconInput';
 
@@ -56,23 +48,14 @@ interface SaaSLayoutProps {
   userRole: string | null;
 }
 
-interface SaaSNotification {
-  id: string;
-  type: 'new_tenant' | 'trial_expiring' | DutyAlert['type'];
-  title: string;
-  message: string;
-  date: string;
-  read: boolean;
-  tenantId: string;
-}
-
 const SAAS_MENU_ITEMS = [
   { id: 'overview', labelKey: 'saas.menu_overview', icon: LayoutDashboard, path: '/admin/dashboard', roles: ['super_admin', 'support_tech', 'billing_admin', 'sales'] },
   { id: 'tenants', labelKey: 'saas.menu_tenants', icon: Users, path: '/admin/tailors', roles: ['super_admin', 'support_tech', 'billing_admin', 'sales'] },
   { id: 'licenses', labelKey: 'saas.menu_licenses', icon: Crown, path: '/admin/licenses', roles: ['super_admin', 'support_tech', 'billing_admin', 'sales'] },
   { id: 'roles', labelKey: 'saas.menu_roles', icon: ShieldCheck, path: '/admin/roles', roles: ['super_admin'] },
   { id: 'reports', labelKey: 'saas.menu_reports', icon: BarChart3, path: '/admin/reports', roles: ['super_admin', 'billing_admin', 'sales'] },
-  { id: 'subscriptions', labelKey: 'saas.menu_subscriptions', icon: CreditCard, path: '/admin/subscriptions', roles: ['super_admin'] },
+  { id: 'subscriptions', labelKey: 'saas.menu_subscriptions', icon: CreditCard, path: '/admin/subscriptions', roles: ['super_admin', 'billing_admin'] },
+  { id: 'leads', labelKey: 'saas.console.layout.menu_leads', icon: Inbox, path: '/admin/leads', roles: ['super_admin'] },
   { id: 'withdrawals', labelKey: 'saas.menu_withdrawals', icon: DollarSign, path: '/admin/withdrawals', roles: ['super_admin', 'billing_admin'] },
   { id: 'audit', labelKey: 'saas.menu_audit', icon: Shield, path: '/admin/audit', roles: ['super_admin'] },
   { id: 'blog', labelKey: 'saas.menu_blog', icon: Newspaper, path: '/admin/blog', roles: ['super_admin'] },
@@ -112,115 +95,15 @@ export default function SaaSLayout({ children, userRole }: SaaSLayoutProps) {
     navigate('/admin/tailors', { state: { search: q } });
   }, [quickSearchValue, navigate]);
 
-  const [notifications, setNotifications] = useState<SaaSNotification[]>([]);
   const [showNotifications, setShowNotifications] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const { alerts: notifications, unreadCount, pendingRequests, markAllAsRead, markAsRead } = useSaaSAlerts(userRole, t, i18n.language);
   const notificationsRef = useRef<HTMLDivElement>(null);
 
-  const [mustChangePassword, setMustChangePassword] = useState(false);
-  const [checkingTempPassword, setCheckingTempPassword] = useState(true);
-
-  useEffect(() => {
-    const checkTempPasswordStatus = async () => {
-      if (!currentAuthUser) return;
-      try {
-        const { data } = await supabase
-          .from('saas_settings')
-          .select('*')
-          .eq('key', 'temp_passwords')
-          .maybeSingle();
-
-        if (data && data.value && typeof data.value === 'object') {
-          const tempPasswords = data.value as Record<string, boolean>;
-          if (tempPasswords[currentAuthUser.id]) {
-            setMustChangePassword(true);
-          }
-        }
-      } catch (err) {
-        console.error('Error checking temp password status:', err);
-      } finally {
-        setCheckingTempPassword(false);
-      }
-    };
-    checkTempPasswordStatus();
-  }, [dbUser, currentAuthUser]);
-
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [passError, setPassError] = useState<string | null>(null);
-  const [passSubmitting, setPassSubmitting] = useState(false);
-  const [showCurrentPass, setShowCurrentPass] = useState(false);
-  const [showPass1, setShowPass1] = useState(false);
-  const [showPass2, setShowPass2] = useState(false);
-
-  const handleUpdatePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setPassError(null);
-
-    if (!currentPassword) {
-      setPassError(t('saas.current_password_required'));
-      return;
-    }
-
-    if (newPassword.length < 6) {
-      setPassError(t('saas.password_too_short'));
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      setPassError(t('saas.passwords_do_not_match'));
-      return;
-    }
-
-    setPassSubmitting(true);
-    try {
-      if (!currentAuthUser?.email) throw new Error("No user logged in");
-
-      // Re-verify the current password. Supabase has no dedicated
-      // reauthenticate-without-replacing-the-session primitive (unlike
-      // Firebase's reauthenticateWithCredential) — signing in again with the
-      // current password is the practical equivalent here, and it's fine to
-      // let it replace the session since it's the same user.
-      const { data: reauthData, error: reauthErr } = await supabase.auth.signInWithPassword({
-        email: currentAuthUser.email,
-        password: currentPassword
-      });
-      if (reauthErr) throw reauthErr;
-
-      const token = reauthData.session?.access_token;
-
-      // Call server endpoint to remove from saas_settings temp_passwords list
-      const response = await fetch('/api/saas/complete-temp-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (!response.ok) {
-        const errData = await response.json();
-        throw new Error(errData.error || 'Failed to complete password setup');
-      }
-
-      const { error: updateErr } = await supabase.auth.updateUser({ password: newPassword });
-      if (updateErr) throw updateErr;
-
-      setMustChangePassword(false);
-      // Log security event
-      await logSaaSSecurityEvent('saas_password_changed', 'User successfully replaced temporary password');
-    } catch (err: any) {
-      console.error(err);
-      let errorMsg = getFriendlyErrorMessage(err);
-      if (err.message === 'Invalid login credentials') {
-        errorMsg = t('saas.wrong_current_password');
-      }
-      setPassError(errorMsg);
-    } finally {
-      setPassSubmitting(false);
-    }
-  };
+  // One read of saas_settings for this account: the temporary password and the 2FA date
+  // (superadmin/platformSettings.ts; it was read twice).
+  const { data: ownSettings } = useOwnPlatformSettings(currentAuthUser?.id);
+  const [passwordDone, setPasswordDone] = useState(false);
+  const mustChangePassword = !!ownSettings?.mustChangePassword && !passwordDone;
 
   // 1. Session Timeout Logic (Idle Timeout)
   const IDLE_TIMEOUT = 15 * 60 * 1000; // 15 minutes
@@ -260,12 +143,14 @@ export default function SaaSLayout({ children, userRole }: SaaSLayoutProps) {
   // حساب بلا تفعيل 2FA يبقى يدخل كالمعتاد (nextLevel = 'aal1').
   const [mfaChecked, setMfaChecked] = useState(false);
   const [needsMfaChallenge, setNeedsMfaChallenge] = useState(false);
+  const [hasMfa, setHasMfa] = useState<boolean | null>(null);
   useEffect(() => {
     (async () => {
       try {
         const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         if (!error && data) {
           setNeedsMfaChallenge(data.nextLevel === 'aal2' && data.currentLevel !== 'aal2');
+          setHasMfa(data.nextLevel === 'aal2');
         }
       } finally {
         setMfaChecked(true);
@@ -286,109 +171,14 @@ export default function SaaSLayout({ children, userRole }: SaaSLayoutProps) {
           if (data) setImpersonatedTenantName(data.name);
         } catch (error) {
           console.error("Error fetching impersonated tenant name:", error);
-          setImpersonatedTenantName('Tenant Profile');
+          setImpersonatedTenantName(t('saas.console.unknown_shop'));
         }
       } else {
         setImpersonatedTenantName(null);
       }
     };
     fetchTenantName();
-  }, [impersonationTenantId]);
-
-  // Notifications Fetching Logic
-  useEffect(() => {
-    const fetchNotifications = async () => {
-      try {
-        // لا حاجة لأي تاجر أقدم من 365 يوماً -- أقصى نافذة تُطلِق تنبيهاً هنا
-        // هي انتهاء خطة سنوية (diffDays <= 365)؛ فلترة هذا + أعمدة محدَّدة
-        // بدل select('*') يقطع الحمل المتكرر كل 5 دقائق على كل شاشة إدارية.
-        const oneYearAgo = new Date(Date.now() - 370 * 24 * 60 * 60 * 1000).toISOString();
-        const { data: tenantsData, error: tenantsError } = await supabase
-          .from('tenants')
-          .select('id, name, created_at, status, plan_id')
-          .gte('created_at', oneYearAgo);
-
-        if (tenantsError) throw tenantsError;
-
-        const { data: plansData } = await supabase
-          .from('plans')
-          .select('id, name, price');
-
-        // Pending requests, a transfer proof waiting more than two business days, and shops
-        // due for deletion (the founder confirms each one): admin/founderDutyAlerts.ts.
-        const now = new Date();
-        const newAlerts: SaaSNotification[] = await loadFounderDutyAlerts(t, now);
-
-        tenantsData?.forEach(tenant => {
-          const createdAt = new Date(tenant.created_at || new Date());
-          const diffDays = Math.floor((now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24));
-          
-          // New Tenant Alert (within last 3 days)
-          if (diffDays <= 3) {
-            newAlerts.push({
-              id: `new-${tenant.id}`,
-              type: 'new_tenant',
-              title: t('saas.notif_new_tenant_title'),
-              message: t('saas.notif_new_tenant_msg', { name: tenant.name }),
-              date: createdAt.toISOString(),
-              read: false,
-              tenantId: tenant.id
-            });
-          }
-
-          // Trial Expiration Alert
-          const plan = plansData?.find(p => p.id === tenant.plan_id);
-          const isTrial = tenant.plan_id === 'free' || 
-                          (!plan && tenant.plan_id !== 'basic') || 
-                          (plan && plan.price === 0) || 
-                          (tenant.plan_id && typeof tenant.plan_id === 'string' && tenant.plan_id.includes('trial'));
-          
-          if (tenant.status === 'active' || tenant.status === 'onboarding') {
-            const durationDays = isTrial ? 14 : 365;
-            const daysLeft = durationDays - diffDays;
-            
-            if (daysLeft >= 0 && daysLeft <= (isTrial ? 3 : 7)) {
-              newAlerts.push({
-                id: `sub-${tenant.id}`,
-                type: 'trial_expiring',
-                title: isTrial ? t('saas.notif_trial_expiring_title') : t('saas.notif_subscription_expiring_title'),
-                message: isTrial
-                  ? t('saas.notif_trial_expiring_msg', { name: tenant.name, days: daysLeft })
-                  : t('saas.notif_subscription_expiring_msg', { plan: plan?.name || t('saas.plan_basic_default'), name: tenant.name, days: daysLeft }),
-                date: new Date(now.getTime() - Math.random() * 86400000).toISOString(),
-                read: false,
-                tenantId: tenant.id
-              });
-            }
-          }
-        });
-
-        // Sort by date DESC
-        newAlerts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-        
-        // Mock checking "read" status from a local storage for simple MVP
-        const readNotifs = JSON.parse(localStorage.getItem('saas_read_notifications') || '[]');
-        const updatedAlerts = newAlerts.map(alert => ({
-          ...alert,
-          read: readNotifs.includes(alert.id)
-        }));
-
-        setNotifications(updatedAlerts);
-        setUnreadCount(updatedAlerts.filter(n => !n.read).length);
-
-      } catch (err) {
-        console.warn('Error fetching notifications:', err);
-      }
-    };
-
-    if (userRole === 'super_admin' || userRole === 'support_tech') {
-      fetchNotifications();
-      // Optionally mock realtime updates
-      // Only while the tab is seen (seen-vercel-usage-print-agent-task.md, phase 4).
-      const interval = setInterval(() => { if (document.visibilityState === 'visible') void fetchNotifications(); }, 5 * 60 * 1000);
-      return () => clearInterval(interval);
-    }
-  }, [userRole, i18n.language]);
+  }, [impersonationTenantId, t]);
 
   // Click outside to close notifications
   useEffect(() => {
@@ -402,23 +192,6 @@ export default function SaaSLayout({ children, userRole }: SaaSLayoutProps) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const markAllAsRead = () => {
-    const allIds = notifications.map(n => n.id);
-    localStorage.setItem('saas_read_notifications', JSON.stringify(allIds));
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
-    setUnreadCount(0);
-  };
-
-  const markAsRead = (id: string) => {
-    const readNotifs = JSON.parse(localStorage.getItem('saas_read_notifications') || '[]');
-    if (!readNotifs.includes(id)) {
-      readNotifs.push(id);
-      localStorage.setItem('saas_read_notifications', JSON.stringify(readNotifs));
-    }
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
-    setUnreadCount(prev => Math.max(0, prev - 1));
-  };
-
   const stopImpersonation = async () => {
     if (impersonationTenantId) await endImpersonation(impersonationTenantId);
     setImpersonationTenantId(null);
@@ -430,13 +203,16 @@ export default function SaaSLayout({ children, userRole }: SaaSLayoutProps) {
       case 'super_admin': return t('saas.role_super_admin', 'المدير العام');
       case 'support_tech': return t('saas.role_support_tech', 'فريق الدعم الفني');
       case 'billing_admin': return t('saas.role_billing_admin', 'فريق المبيعات والمحاسبة');
-      default: return 'SaaS Staff';
+      default: return t('saas.console.roles.staff');
     }
   };
 
   if (mfaChecked && needsMfaChallenge) {
     return <TwoFactorChallenge onVerified={() => setNeedsMfaChallenge(false)} />;
   }
+  // seen-superadmin-audit-2026-12-10-task.md, phase 2 item 9: a banner, then required.
+  const mfaGate = mfaGateState({ hasMfa, requiredFrom: ownSettings?.mfaRequiredFrom ?? null, now: new Date() });
+  if (mfaGate === 'required') return <MfaRequired />;
 
   return (
     <div
@@ -488,8 +264,8 @@ export default function SaaSLayout({ children, userRole }: SaaSLayoutProps) {
           </div>
           {(isSidebarOpen || isMobile) && (
             <div className="overflow-hidden whitespace-nowrap">
-              <h1 className="text-lg font-black text-content">Seen</h1>
-              <p className="text-sm text-content-muted font-black uppercase">SaaS Management</p>
+              <h1 className="text-lg font-black text-content">{t('saas.console.layout.brand')}</h1>
+              <p className="text-sm text-content-muted font-black">{t('saas.console.layout.brand_note')}</p>
             </div>
           )}
         </div>
@@ -516,6 +292,12 @@ export default function SaaSLayout({ children, userRole }: SaaSLayoutProps) {
               >
                 <item.icon size={24} className={cn("shrink-0", isActive ? "text-white" : "group-hover:scale-110 transition-transform")} />
                 {(isSidebarOpen || isMobile) && <span className="font-bold text-sm truncate">{t(item.labelKey)}</span>}
+                {/* The count only (phase 4): the list is on its page. */}
+                {item.id === 'subscriptions' && pendingRequests > 0 && (
+                  <span data-menu-count="" className={cn('min-w-6 h-6 px-1.5 rounded-full text-sm font-black leading-none flex items-center justify-center tabular-nums',
+                    (isSidebarOpen || isMobile) ? 'ms-auto' : 'absolute top-1 end-1',
+                    isActive ? 'bg-white text-brand' : 'bg-danger text-white')}>{pendingRequests}</span>
+                )}
                 {(!isSidebarOpen && !isMobile) && isActive && (
                   <div className="absolute right-0 ltr:right-auto ltr:left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-brand rounded-l-full ltr:rounded-r-full" />
                 )}
@@ -541,24 +323,25 @@ export default function SaaSLayout({ children, userRole }: SaaSLayoutProps) {
 
       {/* Main Content */}
       <main ref={mainRef} id="saas-main" tabIndex={-1} className="flex-1 flex flex-col min-w-0 overflow-hidden outline-none focus-visible:shadow-none">
+        {mfaGate === 'banner' && <MfaBanner requiredFrom={ownSettings?.mfaRequiredFrom ?? null} />}
         {/* Top Header */}
-        <header className="h-20 bg-surface border-b border-border px-8 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-4">
+        <header className="h-20 bg-surface border-b border-border px-4 main-640:px-8 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2 main-640:gap-4 min-w-0">
             <button 
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
               className="p-2 hover:bg-surface-muted rounded-xl transition-all text-content-muted animate-none"
             >
               <ChevronRight size={24} className={cn("transition-transform", (!isSidebarOpen ? isRtl : !isRtl) && "rotate-180")} />
             </button>
-            <div className="h-8 w-px bg-border mx-2" />
-            <div className="flex flex-col">
+            <div className="hidden main-640:block h-8 w-px bg-border mx-2" />
+            <div className="hidden main-640:flex flex-col min-w-0">
               <span className="text-sm font-black text-content">{t('common.welcome_user', { name: dbUser?.display_name || currentAuthUser?.user_metadata?.full_name || t('common.support_engineer') })}</span>
               <span className="text-sm font-bold text-brand">{getRoleLabel(userRole)}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="hidden md:block w-64">
+          <div className="flex items-center gap-2 main-640:gap-4">
+            <div className="hidden main-900:block w-64">
               <IconInput
                 type="text"
                 name="saas-quick-search"
@@ -603,7 +386,7 @@ export default function SaaSLayout({ children, userRole }: SaaSLayoutProps) {
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     transition={{ duration: 0.2 }}
                     className={cn(
-                      "absolute mt-2 w-96 bg-surface border border-border rounded-3xl shadow-2xl z-50 overflow-hidden",
+                      "absolute mt-2 w-[min(24rem,calc(100vw-2rem))] bg-surface border border-border rounded-3xl shadow-2xl z-50 overflow-hidden",
                       isRtl ? "left-0" : "right-0"
                     )}
                   >
@@ -681,14 +464,16 @@ export default function SaaSLayout({ children, userRole }: SaaSLayoutProps) {
                 )}
               </AnimatePresence>
             </div>
-            <div className="w-10 h-10 bg-brand/10 text-brand rounded-2xl flex items-center justify-center font-black shadow-sm">
-              {currentAuthUser?.user_metadata?.full_name?.charAt(0) || 'A'}
+            <div role="img" aria-label={t('saas.console.layout.account', { name: dbUser?.display_name || currentAuthUser?.user_metadata?.full_name || currentAuthUser?.email || '', role: getRoleLabel(userRole) })}
+              title={t('saas.console.layout.account', { name: dbUser?.display_name || currentAuthUser?.user_metadata?.full_name || currentAuthUser?.email || '', role: getRoleLabel(userRole) })}
+              className="w-10 h-10 shrink-0 bg-brand/10 text-brand rounded-2xl flex items-center justify-center font-black shadow-sm">
+              {(dbUser?.display_name || currentAuthUser?.user_metadata?.full_name || currentAuthUser?.email || '؟').charAt(0)}
             </div>
           </div>
         </header>
 
         {/* Page Content */}
-        <div className="flex-1 overflow-y-auto p-8">
+        <div className="flex-1 overflow-y-auto p-4 main-640:p-8">
           <div className="max-w-7xl mx-auto">
             {children}
           </div>
@@ -697,123 +482,7 @@ export default function SaaSLayout({ children, userRole }: SaaSLayoutProps) {
 
       <AnimatePresence>
         {mustChangePassword && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" dir={isRtl ? 'rtl' : 'ltr'}>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className={cn("w-full max-w-md bg-surface rounded-3xl shadow-2xl overflow-hidden border border-border", isRtl ? "text-right" : "text-left")}
-            >
-              <div className="p-8 text-center bg-brand/5 border-b border-brand/10">
-                <div className="w-16 h-16 bg-brand/10 text-brand rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <Lock size={32} />
-                </div>
-                <h2 className="text-2xl font-black text-content">{t('saas.set_new_password_title')}</h2>
-                <p className="text-sm text-content-muted font-medium mt-1 leading-relaxed">
-                  {t('saas.set_new_password_desc')}
-                </p>
-              </div>
-
-              <form onSubmit={handleUpdatePassword} className="p-8 space-y-6">
-                {passError && (
-                  <div className="p-4 bg-danger border border-danger rounded-2xl flex gap-3 text-danger text-sm font-medium">
-                    <AlertCircle className="shrink-0" size={20} />
-                    <span>{passError}</span>
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <label className="text-sm font-black text-content block">{t('saas.current_temp_password')} <span className="text-danger">*</span></label>
-                  <div className="relative">
-                    <input
-                      type={showCurrentPass ? "text" : "password"}
-                      value={currentPassword}
-                      onChange={(e) => setCurrentPassword(e.target.value)}
-                      required
-                      className="w-full h-12 ps-10 pe-10 rounded-2xl border border-border focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition-all font-bold text-content"
-                      placeholder="••••••••"
-                    />
-                    <div className="absolute start-3 top-1/2 -translate-y-1/2 text-content-muted">
-                      <Lock size={18} />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowCurrentPass(!showCurrentPass)}
-                      aria-label={showCurrentPass ? t('saas.hide_password') : t('saas.show_password')}
-                      className="absolute end-3 top-1/2 -translate-y-1/2 text-content-muted hover:text-content"
-                    >
-                      {showCurrentPass ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-black text-content block">{t('saas.new_password')} <span className="text-danger">*</span></label>
-                  <div className="relative">
-                    <input
-                      type={showPass1 ? "text" : "password"}
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      required
-                      className="w-full h-12 ps-10 pe-10 rounded-2xl border border-border focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition-all font-bold text-content"
-                      placeholder="••••••••"
-                    />
-                    <div className="absolute start-3 top-1/2 -translate-y-1/2 text-content-muted">
-                      <Lock size={18} />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowPass1(!showPass1)}
-                      aria-label={showPass1 ? t('saas.hide_password') : t('saas.show_password')}
-                      className="absolute end-3 top-1/2 -translate-y-1/2 text-content-muted hover:text-content"
-                    >
-                      {showPass1 ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-black text-content block">{t('saas.confirm_new_password')} <span className="text-danger">*</span></label>
-                  <div className="relative">
-                    <input
-                      type={showPass2 ? "text" : "password"}
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      required
-                      className="w-full h-12 ps-10 pe-10 rounded-2xl border border-border focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition-all font-bold text-content"
-                      placeholder="••••••••"
-                    />
-                    <div className="absolute start-3 top-1/2 -translate-y-1/2 text-content-muted">
-                      <Lock size={18} />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowPass2(!showPass2)}
-                      aria-label={showPass2 ? t('saas.hide_password') : t('saas.show_password')}
-                      className="absolute end-3 top-1/2 -translate-y-1/2 text-content-muted hover:text-content"
-                    >
-                      {showPass2 ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={passSubmitting}
-                  className="w-full h-12 bg-brand text-white font-bold rounded-2xl hover:bg-brand/95 transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/10 disabled:opacity-50 cursor-pointer"
-                >
-                  {passSubmitting ? (
-                    <>
-                      <Loader2 className="animate-spin" size={20} />
-                      <span>{t('common.saving')}</span>
-                    </>
-                  ) : (
-                    <span>{t('saas.save_password_and_login')}</span>
-                  )}
-                </button>
-              </form>
-            </motion.div>
-          </div>
+          <TempPasswordModal onDone={() => setPasswordDone(true)} />
         )}
       </AnimatePresence>
 

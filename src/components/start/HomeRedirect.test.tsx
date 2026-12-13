@@ -134,7 +134,7 @@ describe('the way back', () => {
   });
 
   it('the tools left «الرئيسية»', () => {
-    for (const file of ['src/components/DashboardOwner.tsx', 'src/components/home/ManagerHome.tsx', 'src/components/home/WarehouseHome.tsx']) {
+    for (const file of ['src/components/home/OwnerHome.tsx', 'src/components/home/ManagerHome.tsx', 'src/components/home/WarehouseHome.tsx']) {
       expect(readFileSync(file, 'utf8'), file).not.toContain('QuickActions');
     }
   });

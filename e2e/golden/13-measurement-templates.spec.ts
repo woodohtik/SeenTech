@@ -84,7 +84,8 @@ test('the shop\'s own measurements: the template, the three views, the order, th
 
   // 1. The template: one from the library, one of the shop's own, moved up, saved.
   await page.goto('/settings');
-  await page.getByRole('button', { name: 'قوالب المقاسات' }).first().click();
+  // Its sections are in the sidebar now (seen-quickstart-settings-invoice-numbers-task.md, phase 2).
+  await page.locator('[data-settings-sections]').getByRole('link', { name: 'قوالب المقاسات' }).click();
   await page.getByRole('button', { name: LIBRARY }).click();
   await page.getByRole('button', { name: 'مقاس جديد', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'مقاس جديد للمحل' });

@@ -5,7 +5,7 @@ import { cn } from '../../lib/utils';
 import { motion } from 'motion/react';
 import { useToast } from '../../contexts/ToastContext';
 import { useTranslation } from 'react-i18next';
-import { validatePlanForm, PlanFormInput, PlanFormField } from '../../utils/planValidation';
+import { validatePlanForm, limitBelowFreePlan, PlanFormInput, PlanFormField } from '../../utils/planValidation';
 
 /**
  * docs/superpowers/plans/2026-10-20-plans-management.md (Task 3) --
@@ -17,11 +17,14 @@ const PlanFormModal = ({
   plan,
   onClose,
   onSaved,
+  freePlan = null,
 }: {
   mode: 'create' | 'edit';
   plan: any | null;
   onClose: () => void;
   onSaved: () => void;
+  /** The free plan's limits: a paid plan below them gets a warning (phase 2 item 11). */
+  freePlan?: { maxStaff: number; maxOrders: number } | null;
 }) => {
   const { t } = useTranslation();
   const { success: toastSuccess, handleError: toastHandleError } = useToast();
@@ -186,6 +189,11 @@ const PlanFormModal = ({
               {errors.maxOrders && <p className="text-sm text-danger font-bold">{fieldErrorText(errors.maxOrders)}</p>}
             </div>
           </div>
+          {limitBelowFreePlan({ price, maxStaff, maxOrders }, freePlan).length > 0 && (
+            <p role="status" data-plan-below-free className="rounded-xl border border-warning/30 bg-[var(--seen-warning-bg)] px-3.5 py-2.5 text-sm font-bold text-warning">
+              {t('saas.console.plans.below_free')}
+            </p>
+          )}
 
           <div className="space-y-1.5">
             <label htmlFor="plan-billing-period" className="text-sm font-black text-content-muted uppercase">{t('saas.plan_field_billing_period')}</label>

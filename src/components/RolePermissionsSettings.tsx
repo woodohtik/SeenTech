@@ -372,8 +372,8 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
             <div className="p-3 bg-brand text-white rounded-2xl shadow-lg shadow-brand/20">
               <Shield size={28} />
             </div>
-            <div>
-              <h2 className="text-2xl font-black text-content flex items-center gap-2">
+            <div className="min-w-0">
+              <h2 className="text-xl main-640:text-2xl font-black text-content flex flex-wrap items-center gap-2">
                 {isSuperAdmin ? t('permissions.title_super_admin') : t('permissions.title_tenant')}
                 <span className="text-sm bg-[var(--seen-success-bg)] text-success px-3 py-1 rounded-full border border-success/20 font-bold flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-success animate-ping"></span>
@@ -390,10 +390,10 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
           </div>
         </div>
 
-        <div className="flex items-center gap-3 w-full main-720:w-auto justify-end">
+        <div data-roles-actions className="flex w-full flex-wrap items-center justify-end gap-3 main-720:w-auto main-720:shrink-0">
           <button
             onClick={() => setShowCreateRoleModal(true)}
-            className="px-5 py-3 bg-surface hover:bg-surface-muted text-content font-bold text-sm rounded-2xl border border-border flex items-center gap-2 transition-all shadow-sm"
+            className="px-5 py-3 bg-surface hover:bg-surface-muted text-content font-bold text-sm rounded-2xl border border-border flex items-center gap-2 whitespace-nowrap transition-all shadow-sm"
           >
             <Plus size={16} className="text-brand" />
             <span>{t('settings_page.staff.add_custom_role')}</span>
@@ -403,7 +403,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
             onClick={handleSaveChanges}
             disabled={saving || !hasChanges || selectedRole?.roleKey === 'owner'}
             className={cn(
-              "px-6 py-3 rounded-2xl text-sm font-black transition-all flex items-center gap-2 shadow-lg",
+              "px-6 py-3 rounded-2xl text-sm font-black transition-all flex items-center gap-2 whitespace-nowrap shadow-lg",
               hasChanges 
                 ? "bg-brand text-white shadow-brand/20 hover:bg-brand/90 scale-105" 
                 : "bg-surface-muted text-content-muted border border-border opacity-60 cursor-not-allowed"
@@ -513,7 +513,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                         key={role.id}
                         onClick={() => handleSelectRole(role)}
                         className={cn(
-                          "w-full p-4 rounded-2xl text-right transition-all flex items-center justify-between border relative overflow-hidden group cursor-pointer",
+                          "w-full p-4 rounded-2xl text-right transition-all flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border relative overflow-hidden group cursor-pointer",
                           isSelected
                             ? "bg-brand/10 border-brand shadow-md shadow-brand/5 font-black"
                             : "bg-surface hover:bg-surface-muted/60 border-border"
@@ -523,7 +523,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                           <div className="absolute right-0 top-0 bottom-0 w-1.5 bg-brand rounded-r-full" />
                         )}
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">
                           <div className={cn(
                             "w-10 h-10 rounded-xl flex items-center justify-center font-black transition-colors shrink-0",
                             isOwner ? "bg-[var(--seen-warning-bg)] text-warning" :
@@ -536,9 +536,9 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                             {isOwner ? <Lock size={18} /> : <Shield size={18} />}
                           </div>
 
-                          <div className="text-right overflow-hidden">
+                          <div className="min-w-0 flex-1 text-right overflow-hidden">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-sm font-black text-content truncate">{roleDisplayName(role, t)}</span>
+                              <span data-role-name className="max-w-full shrink-0 truncate text-sm font-black text-content">{roleDisplayName(role, t)}</span>
                               {isOwner && (
                                 <span className="text-sm bg-[var(--seen-warning-bg)] text-warning px-2 py-0.5 rounded-full font-bold">
                                   {t('permissions.badge_full_access')}
@@ -571,7 +571,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                           </div>
                         </div>
 
-                        <div className="text-left shrink-0">
+                        <div className="ms-auto shrink-0 text-left">
                           <div className="text-sm font-black text-brand">
                             {enabledCount} / {totalCount}
                           </div>
@@ -686,7 +686,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
                   containerClassName="flex-1 w-full"
                 />
 
-                <div className="flex items-center gap-1.5 overflow-x-auto w-full main-720:w-auto pb-2 main-720:pb-0 scrollbar-none">
+                <div className="flex flex-wrap items-center gap-1.5 w-full main-720:w-auto">
                   <button
                     onClick={() => setSelectedCategory('all')}
                     className={cn(

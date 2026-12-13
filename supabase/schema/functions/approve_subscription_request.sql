@@ -14,7 +14,8 @@ DECLARE
   v_start  timestamptz;
   v_end    timestamptz;
 BEGIN
-  IF NOT app_is_super_admin() THEN
+  -- (audit) M11: the billing admin approves and rejects too.
+  IF NOT app_is_platform_billing() THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
   END IF;
 

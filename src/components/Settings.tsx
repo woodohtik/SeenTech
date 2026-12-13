@@ -1,10 +1,10 @@
 import { SmartSelect } from './ui/SmartSelect';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatSaudiPhone } from '../utils/phoneUtils';
-import { Store, MapPin, Globe, Bell, Shield, CreditCard, MessageSquare, CheckCircle2, AlertCircle, AlertTriangle, ChevronRight, ExternalLink, Zap, X as CloseIcon, Database, ShieldCheck, Palette, FileText, Layout, Printer, Hash, Search, Ruler, BadgePercent } from 'lucide-react';
+import { CheckCircle2, AlertCircle, AlertTriangle, X as CloseIcon, Database, FileText, Search } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { resolveTaxSettings } from '../utils/taxSettings';
 import { handleError, OperationType } from '../lib/appErrors';
@@ -49,7 +49,7 @@ import SettingsAppearanceTab from './settings/tabs/SettingsAppearanceTab';
 import SettingsProfileTab from './settings/tabs/SettingsProfileTab';
 import SettingsDataTab from './settings/tabs/SettingsDataTab';
 import { TabType } from './settings/settingsTabType';
-import SettingsTabBar from './settings/SettingsTabBar';
+import { useSettingsSections } from './settings/settingsSections'; import InvoiceNumberingSetting from './settings/InvoiceNumberingSetting';
 import MeasurementTemplatesSetting from './settings/MeasurementTemplatesSetting'; import StyleOptionsSetting from './settings/StyleOptionsSetting'; import OffersSetting from './settings/OffersSetting';
 // P6 (SECURITY-11): the owner sees every support session in the shop.
 const TenantSupportHistory = React.lazy(() => import('./TenantSupportHistory'));
@@ -98,48 +98,8 @@ export default function Settings({ tenantId }: SettingsProps) {
   const [saveSuccess, setSaveSuccess] = useState(false);
   const { currentStaff } = useStaff();
 
-  const tabsContainerRef = useRef<HTMLDivElement>(null);
-  const [highlightActiveTab, setHighlightActiveTab] = useState(false);
-  // The active tab in view inside its own row (opened from a link such as
-  // ?tab=staff it sat off-screen; seen-merchant-trial-test-2026-11-26.md, phase 4).
-  useEffect(() => {
-    const row = tabsContainerRef.current;
-    const tab = row?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!row || !tab) return;
-    const rowBox = row.getBoundingClientRect();
-    const tabBox = tab.getBoundingClientRect();
-    if (tabBox.left < rowBox.left || tabBox.right > rowBox.right) {
-      row.scrollBy({ left: tabBox.left - rowBox.left - (rowBox.width - tabBox.width) / 2, behavior: 'smooth' });
-    }
-  }, [activeTab]);
-
-  useEffect(() => {
-    const handleSidebarSettingsClicked = () => {
-      setHighlightActiveTab(true);
-      
-      setTimeout(() => {
-        tabsContainerRef.current?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
-      }, 100);
-
-      const timer = setTimeout(() => {
-        setHighlightActiveTab(false);
-      }, 2000);
-
-      return () => clearTimeout(timer);
-    };
-
-    window.addEventListener('sidebar_settings_clicked', handleSidebarSettingsClicked);
-    
-    // Smoothly scroll to the tabs when Settings component mounts
-    handleSidebarSettingsClicked();
-
-    return () => {
-      window.removeEventListener('sidebar_settings_clicked', handleSidebarSettingsClicked);
-    };
-  }, []);
+  // The sections, from the list the sidebar shows too (seen-quickstart-settings-invoice-numbers-task.md, phase 2).
+  const { sections } = useSettingsSections();
 
   useEffect(() => {
     const fetchUserEmail = async () => {
@@ -546,32 +506,6 @@ export default function Settings({ tenantId }: SettingsProps) {
     );
   }
 
-  const TABS: { id: TabType; label: string; icon: any; visible: boolean; group: string }[] = [
-    { id: 'profile', label: t('settings_page.tabs.profile', 'الملف الشخصي'), icon: Store, visible: true, group: 'business' },
-    { id: 'tax', label: t('settings_page.tabs.tax', 'الإعدادات الضريبية'), icon: FileText, visible: hasPermission('settings.tax'), group: 'business' },
-    { id: 'zatca', label: t('settings_page.tabs.zatca', 'ربط زاتكا'), icon: ShieldCheck, visible: hasPermission('settings.tax'), group: 'business' },
-    { id: 'categories', label: t('settings_page.tabs.categories', 'فئات المخزون والموردين'), icon: Hash, visible: canEdit, group: 'business' },
-    { id: 'measurements', label: t('settings_page.tabs.measurements', 'قوالب المقاسات'), icon: Ruler, visible: !!verticalCapabilities.body_measurements, group: 'business' },
-    { id: 'offers', label: t('settings_page.tabs.offers', 'العروض الترويجية'), icon: BadgePercent, visible: true, group: 'business' },
-    { id: 'branches', label: t('settings_page.tabs.branches', 'الفروع والمواقع'), icon: MapPin, visible: hasPermission('branches.manage'), group: 'business' },
-    
-    { id: 'appearance', label: t('settings_page.tabs.appearance', 'المظهر والسمات'), icon: Palette, visible: true, group: 'system' },
-    { id: 'invoice', label: t('settings_page.tabs.invoice', 'تخطيط الفاتورة'), icon: FileText, visible: true, group: 'system' },
-    { id: 'printer', label: t('settings_page.tabs.printer', 'إعدادات الطابعة'), icon: Printer, visible: true, group: 'system' },
-    { id: 'notifications', label: t('settings_page.tabs.notifications', 'التنبيهات'), icon: Bell, visible: canViewNotifications, group: 'system' },
-    { id: 'whatsapp', label: t('settings_page.tabs.whatsapp', 'تكامل واتساب'), icon: MessageSquare, visible: canViewWhatsApp, group: 'system' },
-    
-    { id: 'staff', label: t('settings_page.tabs.staff', 'طاقم الموظفين'), icon: Shield, visible: hasPermission('staff.manage'), group: 'admin' },
-    { id: 'billing', label: t('settings_page.tabs.billing', 'الاشتراك والمدفوعات'), icon: CreditCard, visible: canViewBilling, group: 'admin' },
-    { id: 'data', label: t('settings_page.tabs.data', 'إدارة البيانات'), icon: Database, visible: currentStaff?.role === 'owner' || currentStaff?.role === 'super_admin', group: 'admin' },
-  ];
-
-  const groupedTabs = {
-    business: { label: t('common.business_activity', 'النشاط التجاري'), tabs: TABS.filter(t => t.group === 'business' && t.visible) },
-    system: { label: t('common.system_preferences', 'النظام والتفضيلات'), tabs: TABS.filter(t => t.group === 'system' && t.visible) },
-    admin: { label: t('common.admin_subscription', 'الإدارة والاشتراك'), tabs: TABS.filter(t => t.group === 'admin' && t.visible) },
-  };
-
   /*
    * No `overflow-hidden` on the shell below: it silently clipped any panel that
    * was wider than the viewport (instead of letting the panel's own scroller
@@ -599,18 +533,11 @@ export default function Settings({ tenantId }: SettingsProps) {
           id="settings-section"
           value={activeTab}
           onChange={(v) => setActiveTab(v as typeof activeTab)}
-          options={TABS.filter(tab => tab.visible).map(tab => ({ value: tab.id, label: `${t('settings_page.section_label')}: ${tab.label}` }))}
+          options={sections.map(tab => ({ value: tab.id, label: `${t('settings_page.section_label')}: ${tab.label}` }))}
         />
       </div>
 
-      {/* Horizontal Scrollable Tabs Selector */}
-      <SettingsTabBar
-        tabsContainerRef={tabsContainerRef}
-        TABS={TABS}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        highlightActiveTab={highlightActiveTab}
-      />
+      {/* On a computer the sections are in the sidebar, under «الإعدادات» (Q1): no second row of tabs here. */}
 
       <div className="w-full">
         {/* Main Content Area */}
@@ -674,7 +601,7 @@ export default function Settings({ tenantId }: SettingsProps) {
               )}
 
               {activeTab === 'invoice' && (
-                <InvoiceLayoutSettings tenantId={tenantId} canEdit={hasPermission('settings.edit')} />
+                <><InvoiceNumberingSetting /><InvoiceLayoutSettings tenantId={tenantId} canEdit={hasPermission('settings.edit')} /></>
               )}
 
               {activeTab === 'tax' && hasPermission('settings.tax') && (

@@ -53,13 +53,14 @@ describe('saveLead', () => {
 
   it('a new phone: a new row, with the privacy policy agreed to', async () => {
     const { db, calls } = fakeDb();
-    await saveLead(db as never, lead, '2026-11-23-draft', new Date('2026-12-06T12:00:00Z'));
-    expect(calls).toEqual([{ op: 'insert', row: { ...lead, privacy_version: '2026-11-23-draft' } }]);
+    const id = await saveLead(db as never, lead, '2026-11-23-draft', new Date('2026-12-06T12:00:00Z'), () => 'new-id');
+    expect(calls).toEqual([{ op: 'insert', row: { id: 'new-id', ...lead, privacy_version: '2026-11-23-draft' } }]);
+    expect(id).toBe('new-id');
   });
 
   it('the same phone on the same form within 24 hours updates its row', async () => {
     const { db, calls } = fakeDb([{ id: 'l1' }]);
-    await saveLead(db as never, { ...lead, city: 'مكة' }, 'v', new Date('2026-12-06T12:00:00Z'));
+    expect(await saveLead(db as never, { ...lead, city: 'مكة' }, 'v', new Date('2026-12-06T12:00:00Z'))).toBe('l1');
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({ op: 'update', id: 'l1', row: { city: 'مكة', updated_at: '2026-12-06T12:00:00.000Z' } });
   });

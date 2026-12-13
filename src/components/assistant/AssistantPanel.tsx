@@ -194,6 +194,7 @@ export function AssistantPanel(props: AssistantPanelProps) {
 
       <motion.div
         ref={panelRef}
+        id="seen-assistant-panel"
         role="dialog"
         aria-modal={isModal}
         aria-label={t('ai.name')}

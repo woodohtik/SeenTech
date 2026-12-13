@@ -455,6 +455,22 @@ table td {
   font-size: var(--size-text-base) !important;
 }
 
+/* The readings' tables (seen-readings-design-task.md, ReadingTable): their own
+   density over the two rules above -- no forced 48px head, a row a block of
+   tight «column: value» lines under 640px of content, 10px cells from 640. */
+table[data-reading-table] th,
+table[data-reading-table] td {
+  height: auto !important;
+  padding-top: 0.125rem !important;
+  padding-bottom: 0.125rem !important;
+  font-size: var(--size-text-sm) !important;
+}
+[data-main~="640"] table[data-reading-table] tbody th,
+[data-main~="640"] table[data-reading-table] td {
+  padding-top: 0.625rem !important;
+  padding-bottom: 0.625rem !important;
+}
+
 /* Compact Mode Styles & Padding/Spacing Overrides */
 .compact-mode {
   --size-input-height: 36px !important;

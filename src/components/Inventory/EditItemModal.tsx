@@ -17,7 +17,7 @@ import ProductFormFields, { isFabricCategory, needsRollContent, resolveUnitColum
 import ProductVariantsSection from "./ProductVariantsSection";
 import { generateSKU } from './generateSKU';
 
-const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
+const EditItemModal = ({ onClose, tenantId, item, branches, variantCan }: any) => {
   const router = useRouter();
   const { t } = useTranslation();
   const { dir } = useDirection();
@@ -220,7 +220,7 @@ const EditItemModal = ({ onClose, tenantId, item, branches }: any) => {
             showOpeningBalance={false}
           />
 
-          <ProductVariantsSection tenantId={tenantId} itemId={item.id} branches={branches} baseSku={item.sku} basePrice={Number(item.pricePerUnit) || 0} />
+          <ProductVariantsSection tenantId={tenantId} itemId={item.id} branches={branches} baseSku={item.sku} basePrice={Number(item.pricePerUnit) || 0} can={variantCan} />
 
           <div className="sticky bottom-0 bg-surface -mx-4 main-640:-mx-8 -mb-4 main-640:-mb-8 px-4 main-640:px-8 pb-4 main-640:pb-8 flex flex-col main-640:flex-row main-640:justify-end gap-3 main-640:gap-4 pt-6 border-t border-border">
             <button aria-label={t('common.close')}

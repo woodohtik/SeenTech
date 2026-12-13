@@ -25,7 +25,8 @@ BEGIN
   END IF;
 
   SELECT max_staff INTO v_max_staff FROM public.plans WHERE id = v_plan_id;
-  IF v_max_staff IS NULL THEN
+  -- (audit) Q2: 0 (or less) is "no limit", as for max_orders.
+  IF v_max_staff IS NULL OR v_max_staff <= 0 THEN
     RETURN NEW;
   END IF;
 

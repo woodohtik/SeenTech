@@ -11,7 +11,15 @@ afterEach(() => setVatOff(false));
 // seen-full-live-audit-2026-12-02-task.md, M6: a shop not registered for VAT
 // had its sale called «فاتورة ضريبية مبسطة (B2C)» in the sales record, and
 // its product form offered «شامل الضريبة 15%».
-describe('a shop not registered for VAT', () => {
+// seen-simplified-invoice-no-trn-task.md (the founder, 10 December): «not registered»
+// is now «turned tax off itself» -- a shop without a VAT number has tax on.
+describe('a shop that turned tax off', () => {
+  it('the flag follows the shop switch only, never whether it has a VAT number', () => {
+    const layout = readFileSync('src/components/Layout.tsx', 'utf8');
+    expect(layout).toContain('setVatOff(data.is_tax_enabled === false)');
+    expect(layout).not.toMatch(/setVatOff\([^)]*vat_number/);
+  });
+
   const css = readFileSync('src/index.css', 'utf8').replace(/\s+/g, ' ');
 
   it('the page is flagged for it, and unflagged for a registered shop', () => {

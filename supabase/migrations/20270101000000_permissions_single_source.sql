@@ -416,7 +416,7 @@ INSERT INTO public.role_default_permissions (role_key, permission_key, allowed) 
   ('tailor', 'dashboard.view', false),
   ('tailor', 'sales.view', false),
   ('tailor', 'orders.view', true),
-  ('tailor', 'customers.view', true),
+  ('tailor', 'customers.view', false),
   ('tailor', 'inventory.view', false),
   ('tailor', 'suppliers.manage', false),
   ('tailor', 'reports.view', false),

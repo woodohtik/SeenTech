@@ -38,23 +38,26 @@ const ORDER_PAGE: Screen = {
   open: (p) => p.getByRole('button', { name: 'تفصيل جديد' }).first().click(),
   checks: orderPage,
 };
-// seen-order-flow-customer-first-task.md: the customer first (the pick page), the short
-// «عميل جديد» window with the organisation's fields open, and a piece's own page.
-const ORDER_PICK: Screen = { name: 'orders-new-pick', url: '/orders/new?from=orders' };
+// seen-order-one-page-customer-task.md: «طلب جديد» with no customer is the order itself, its
+// customer field's list open over it -- and the page still does not scroll; the short
+// «عميل جديد» window (from that list) with the organisation's fields open; a piece's own page.
+const ORDER_PICK: Screen = { name: 'orders-new-empty', url: '/orders/new?from=orders', checks: orderPage };
 const QUICK_CUSTOMER: Screen = {
   name: 'modal-quick-customer', url: '/orders/new?from=orders',
-  open: async (p) => { await p.getByRole('button', { name: 'عميل جديد', exact: true }).first().click(); await p.getByRole('checkbox', { name: /العميل مؤسسة أو شركة/ }).check(); },
+  open: async (p) => { await p.getByRole('combobox', { name: 'العميل' }).click(); await p.getByRole('option', { name: 'عميل جديد', exact: true }).click(); await p.getByRole('checkbox', { name: /العميل مؤسسة أو شركة/ }).check(); },
 };
 const ORDER_PIECE: Screen = {
   name: 'orders-new-piece', url: ORDER_URL,
   open: (p) => p.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click(),
 };
 
-// seen-customer-page-style-prefs-home-tab-task.md: «إضافة عميل» is a page; its preferences opened.
-const CUSTOMER_PAGE: Screen = {
-  name: 'customers-new', url: '/customers/new',
-  open: (p) => p.getByRole('button', { name: /^تفضيلات التفصيل/ }).first().click(),
-  checks: customerPage,
+// seen-customer-page-no-scroll-task.md: «إضافة عميل» is a page the window's height -- the
+// measurements and the preferences beside each other, tabs under 900px; nothing scrolls.
+const CUSTOMER_PAGE: Screen = { name: 'customers-new', url: '/customers/new', checks: customerPage };
+/** Under 900px the customer page's parts are tabs: open one (nothing to do from 900px). */
+const customerTab = async (p: Page, key: 'measures' | 'figure') => {
+  const tab = p.locator(`[data-customer-form] [data-measure-tabs] [data-tab="${key}"]`);
+  if (await tab.count()) await tab.click();
 };
 
 // seen-thobe-tap-style-prefs-task.md, phase 6 (7 December): the thobe's neck pressed -- its window open, on the order line and on
@@ -72,12 +75,17 @@ const ORDER_PART: Screen = {
 };
 const CUSTOMER_PART: Screen = {
   name: 'customers-new-neck', url: '/customers/new',
-  open: (p) => p.locator('[data-zone="neck"]').first().dispatchEvent('click'),
+  open: async (p) => {
+    await customerTab(p, 'figure');
+    await p.locator('[data-zone="neck"]').first().dispatchEvent('click');
+  },
 };
 const CUSTOMER_CHOSEN: Screen = {
   name: 'customers-new-chosen', url: '/customers/new',
   open: async (p) => {
+    await customerTab(p, 'measures');
     await p.getByRole('tab', { name: 'رسومي' }).first().click();
+    await customerTab(p, 'figure');
     await p.locator('[data-zone="neck"]').first().dispatchEvent('click');
     const win = p.getByRole('dialog', { name: 'تفضيلات الرقبة' });
     await win.getByRole('button', { name: 'قلاب', exact: true }).click();
@@ -118,7 +126,7 @@ const SCREENS: Screen[] = [
   // shop owner signed in still sees it) and the transfer request (it opens at
   // a balance of the minimum: set here, the guard runs last).
   // seen-figure-template-thobe-redesign-task.md, phase 6: the figure view (the boxes on the thobe).
-  { name: 'modal-customer-figure', url: '/customers/new', open: (p) => p.getByRole('tab', { name: 'رسومي' }).first().click() },
+  { name: 'modal-customer-figure', url: '/customers/new', open: async (p) => { await customerTab(p, 'measures'); await p.getByRole('tab', { name: 'رسومي' }).first().click(); } },
   { name: 'partner-login', url: '/partner/login', open: (p) => p.getByRole('button', { name: 'إنشاء حساب جديد' }).click() },
   { name: 'modal-withdraw', url: '/referral', open: async (p) => {
     await db().from('referral_wallets').upsert({ tenant_id: SHOP.tenantId, balance: 1000, total_earned: 1000 });
@@ -366,6 +374,133 @@ async function orderPage() {
   return out;
 }
 
+/**
+ * «المبيعات» and the assistant (seen-assistant-button-sales-side-task.md): with the cashier's side
+ * cart on screen the floating button is hidden and «المساعد» (when the assistant is on) sits at the
+ * tab bar's end, the left, off the cart; without the cart the floating button is bottom left, as on
+ * every page -- never beside the sidebar on the right. CI's shop has the assistant off: its frame
+ * is still placed, so where it would be is measured all the same.
+ */
+async function salesAssistant() {
+  const out: Array<{ level: 'fail' | 'warn'; check: string; detail: string }> = [];
+  const fab = document.querySelector<HTMLElement>('[data-ai-fab]');
+  if (!fab) return out;
+  const cart = document.querySelector<HTMLElement>('[data-pos-cart="side"]');
+  const c = cart?.getBoundingClientRect();
+  const hidden = getComputedStyle(fab).display === 'none';
+  if (c && c.width > 0 && window.innerWidth >= 1024) {
+    if (!hidden) out.push({ level: 'fail', check: 'sales-assistant', detail: 'the floating button shows with the cashier\'s cart on screen' });
+    const tab = document.querySelector<HTMLElement>('[data-sales-assistant]')?.getBoundingClientRect();
+    if (tab && tab.left > window.innerWidth / 2) out.push({ level: 'fail', check: 'sales-assistant', detail: `«المساعد» is on the right (${Math.round(tab.left)}px)` });
+    if (tab && !(tab.right < c.left || tab.left > c.right || tab.bottom <= c.top || tab.top >= c.bottom)) {
+      out.push({ level: 'fail', check: 'sales-assistant', detail: '«المساعد» is over the cart' });
+    }
+  } else {
+    if (hidden) out.push({ level: 'fail', check: 'sales-assistant', detail: 'the floating button is hidden without the cart on screen' });
+    const f = fab.getBoundingClientRect();
+    if (f.left > window.innerWidth / 2) out.push({ level: 'fail', check: 'sales-assistant', detail: `the floating button is on the right (${Math.round(f.left)}px), not bottom left` });
+  }
+  return out;
+}
+const SALES_ASSISTANT: Screen = { name: 'sales-assistant', url: '/sales', checks: salesAssistant };
+
+/**
+ * seen-pos-product-grid-task.md, phase 3: the POS product tiles. Every tile in a row as tall as
+ * the rest («تفصيل جديد» too), nothing inside a tile spilling out of it or over its picture's
+ * neighbour, a tile at least 120px wide. The page's own sideways scroll is measure()'s.
+ */
+async function posGrid() {
+  const out: Array<{ level: 'fail' | 'warn'; check: string; detail: string }> = [];
+  const tiles = [...document.querySelectorAll<HTMLElement>('[data-new-order], [data-pos-tile]')].filter((t) => t.offsetParent);
+  const rows = new Map<number, DOMRect[]>();
+  for (const t of tiles) {
+    const r = t.getBoundingClientRect();
+    if (r.width < 120) out.push({ level: 'fail', check: 'pos-grid', detail: `a tile ${Math.round(r.width)}px wide` });
+    const row = rows.get(Math.round(r.top)) || [];
+    row.push(r);
+    rows.set(Math.round(r.top), row);
+    for (const c of t.querySelectorAll<HTMLElement>('*')) {
+      const k = c.getBoundingClientRect();
+      if (k.width && (k.bottom > r.bottom + 1 || k.right > r.right + 1 || k.left < r.left - 1)) {
+        out.push({ level: 'fail', check: 'pos-grid', detail: `«${(t.textContent || '').trim().slice(0, 30)}»: its content spills out of the tile` });
+        break;
+      }
+    }
+  }
+  for (const [top, row] of rows) {
+    const hs = row.map((r) => Math.round(r.height));
+    if (Math.max(...hs) - Math.min(...hs) > 1) out.push({ level: 'fail', check: 'pos-grid', detail: `the row at ${top}px has tiles of ${[...new Set(hs)].join(' / ')}px` });
+  }
+  return out;
+}
+const POS_GRID: Screen = { name: 'pos-grid', url: '/sales', checks: posGrid };
+
+/**
+ * seen-readings-design-task.md, phase 4: the readings on «الرئيسية» and «التقارير». The cards in
+ * a row of a ReadingGrid as tall as each other, no reading wider than itself (a table or a line
+ * pushing out sideways), no text cut off at a reading's edge.
+ */
+async function readings() {
+  const out: Array<{ level: 'fail' | 'warn'; check: string; detail: string }> = [];
+  for (const grid of document.querySelectorAll<HTMLElement>('[data-reading-grid]')) {
+    const rows = new Map<number, number[]>();
+    for (const c of [...grid.children] as HTMLElement[]) {
+      if (!c.offsetParent) continue;
+      const r = c.getBoundingClientRect();
+      const row = rows.get(Math.round(r.top)) || [];
+      row.push(Math.round(r.height));
+      rows.set(Math.round(r.top), row);
+    }
+    for (const [top, hs] of rows) {
+      if (Math.max(...hs) - Math.min(...hs) > 1) out.push({ level: 'fail', check: 'reading-row-heights', detail: `a ${grid.dataset.readingGrid} row at ${top}px: ${[...new Set(hs)].join(' / ')}px` });
+    }
+  }
+  for (const card of document.querySelectorAll<HTMLElement>('[data-reading]')) {
+    if (!card.offsetParent) continue;
+    const name = (card.querySelector('h3')?.textContent || card.textContent || '').trim().slice(0, 30);
+    if (card.scrollWidth > card.clientWidth + 1) out.push({ level: 'fail', check: 'reading-overflow', detail: `«${name}»: ${card.scrollWidth}px in ${card.clientWidth}px` });
+    const box = card.getBoundingClientRect();
+    // Text no one sees is not clipped: a table's head is sr-only under 640 (1px, overflow hidden).
+    const unseen = (el: HTMLElement) => {
+      for (let a: HTMLElement | null = el; a && a !== card; a = a.parentElement) {
+        const r = a.getBoundingClientRect();
+        if ((r.width <= 1 || r.height <= 1) && getComputedStyle(a).overflow === 'hidden') return true;
+      }
+      return false;
+    };
+    // Cut at the bottom, not the side: a line clamp hides the rest of a title in
+    // its own box, so the edge check below never sees it (the staging trial,
+    // 13 Dec: «إجمالي المرتجعات…» at 390).
+    for (const t of card.querySelectorAll<HTMLElement>('*')) {
+      const s = getComputedStyle(t);
+      const clamp = s.getPropertyValue('-webkit-line-clamp');
+      const cut = (clamp && clamp !== 'none') || s.textOverflow === 'ellipsis';
+      if (cut && !unseen(t) && (t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1)) {
+        out.push({ level: 'fail', check: 'reading-cut', detail: `«${name}»: «${(t.textContent || '').trim().slice(0, 30)}» ends in «…»` });
+        break;
+      }
+    }
+    for (const t of card.querySelectorAll<HTMLElement>('h3, span, p, td, th, a, button')) {
+      if (unseen(t)) continue;
+      const k = t.getBoundingClientRect();
+      if (k.width && (k.right > box.right + 1 || k.left < box.left - 1)) {
+        out.push({ level: 'fail', check: 'reading-clipped', detail: `«${name}»: «${(t.textContent || '').trim().slice(0, 30)}» past the card's edge` });
+        break;
+      }
+    }
+  }
+  return out;
+}
+const REPORT_TABS = ['general', 'financial', 'profit_loss', 'orders', 'inventory', 'staff', 'suppliers_purchases', 'vat', 'zreports'] as const;
+const reportTab = (id: string): Screen => ({
+  name: `reports-${id}`, url: '/reports', checks: readings,
+  open: async (p) => { await p.locator(`#tab-btn-${id}`).click(); },
+});
+const ROLE_HOMES: Array<{ who: 'owner' | 'manager' | 'accountant' | 'warehouse' | 'cashier'; url: string }> = [
+  { who: 'owner', url: '/dashboard' }, { who: 'manager', url: '/dashboard' }, { who: 'accountant', url: '/dashboard' },
+  { who: 'warehouse', url: '/dashboard' }, { who: 'cashier', url: '/orders' },
+];
+
 async function measureScreen(page: Page, width: number, s: Screen) {
   try {
     await page.goto(s.url, { waitUntil: 'domcontentloaded' });
@@ -401,7 +536,60 @@ for (const [width, height] of [[1366, 657], [1920, 969]] as const) {
     page.setDefaultTimeout(8_000);
     await signIn(page, 'owner');
     await measureScreen(page, width, ORDER_PAGE);
-    await measureScreen(page, width, CUSTOMER_PAGE); // and the customer page's (its task's 1366 and 1920)
+  });
+}
+
+// seen-assistant-button-sales-side-task.md, phase 3: «المبيعات» at the task's 1366 and 1920.
+for (const [width, height] of [[1366, 768], [1920, 1080]] as const) {
+  test(`sales and the assistant at ${width}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height });
+    page.setDefaultTimeout(8_000);
+    await signIn(page, 'owner');
+    await measureScreen(page, width, SALES_ASSISTANT);
+  });
+}
+
+// seen-pos-product-grid-task.md, phase 3: the POS grid at the task's four sizes.
+for (const [width, height] of [[1366, 768], [1920, 1080], [768, 1024], [390, 844]] as const) {
+  test(`the POS grid at ${width}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height });
+    page.setDefaultTimeout(8_000);
+    await signIn(page, 'owner');
+    await measureScreen(page, width, POS_GRID);
+  });
+}
+
+// seen-customer-page-no-scroll-task.md, phase 3: the customer page at its task's seven sizes
+// (1280x800, 390x844 and 360x740 are in the main table above), its screens and its checks.
+for (const [width, height] of [[1366, 768], [1440, 900], [1920, 1080], [768, 1024]] as const) {
+  test(`customer page at ${width}x${height}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height });
+    page.setDefaultTimeout(8_000);
+    await signIn(page, 'owner');
+    for (const s of [CUSTOMER_PAGE, CUSTOMER_PART, CUSTOMER_CHOSEN]) await measureScreen(page, width, s);
+  });
+}
+
+// seen-readings-design-task.md, phase 4: each job's «الرئيسية» and every reports tab, at the task's four sizes.
+for (const [width, height] of [[1366, 768], [1920, 1080], [768, 1024], [390, 844]] as const) {
+  for (const home of ROLE_HOMES) {
+    test(`the ${home.who}'s readings at ${width}`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.setViewportSize({ width, height });
+      page.setDefaultTimeout(8_000);
+      await signIn(page, home.who);
+      await measureScreen(page, width, { name: `home-${home.who}`, url: home.url, checks: readings });
+    });
+  }
+  test(`the reports tabs at ${width}`, async ({ page }) => {
+    test.setTimeout(300_000);
+    await page.setViewportSize({ width, height });
+    page.setDefaultTimeout(8_000);
+    await signIn(page, 'owner');
+    for (const id of REPORT_TABS) await measureScreen(page, width, reportTab(id));
   });
 }
 

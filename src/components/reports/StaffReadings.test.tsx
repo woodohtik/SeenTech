@@ -21,8 +21,8 @@ afterEach(() => { cleanup(); asked.length = 0; state = {}; });
 
 const raw = {
   cash: { limit: 10, flagged: [], by_cashier: [
-    { staff_id: 'k1', staff_name: 'Cashier A', shifts: 2, total: -10, flagged: 1 },
-    { staff_id: 'k2', staff_name: 'Cashier B', shifts: 1, total: 10, flagged: 0 },
+    { staff_id: 'k1', staff_name: 'Cashier A', shifts: 2, total: -10, short: -15, over: 5, flagged: 1 },
+    { staff_id: 'k2', staff_name: 'Cashier B', shifts: 1, total: 10, short: 0, over: 10, flagged: 0 },
   ] },
   discounts: { limit_pct: 20, big: [], by_staff: [
     { staff_id: 'k1', staff_name: 'Cashier A', orders: 2, manual: 30, offers: 10, pct: 13 },
@@ -36,16 +36,28 @@ describe('«حسب الموظف» on the reports page', () => {
     state = { data: raw };
     render(<StaffReadings dateRange={{ start: '2026-12-01', end: '2026-12-06' }} />);
     expect(asked[0]).toEqual(['2026-12-01', '2026-12-06']);
-    const cash = screen.getByTestId('by-cashier').querySelectorAll('tbody tr');
+    const cash = screen.getByTestId('by-cashier').querySelectorAll('li');
     expect(cash).toHaveLength(2);
     expect(cash[0].textContent).toContain('Cashier A');
-    expect(cash[0].textContent).toContain('SAR -10');
+    // seen-readings-design-task.md, Q1: the shortage and the overage apart, no sum that cancels them.
+    expect(cash[0].textContent).toContain('SAR 15');
+    expect(cash[0].textContent).toContain('SAR 5');
+    expect(cash[0].textContent).not.toContain('SAR -10');
+    expect(cash[1].textContent).toContain('readings.sound');
     expect(cash[0].getAttribute('data-flagged')).toBe('true');
     expect(cash[1].getAttribute('data-flagged')).toBeNull();
     const disc = screen.getByTestId('discounts-by-staff').querySelectorAll('tbody tr');
     expect(disc[0].textContent).toContain('SAR 30');
     expect(disc[0].textContent).toContain('13%');
     expect(disc[1].textContent).toContain('reports.by_staff.unknown');
+  });
+
+  it('says «من البداية» when no start date is chosen, not a date ten years back', () => {
+    state = { data: raw };
+    const { container } = render(<StaffReadings dateRange={{ start: '', end: '2026-12-13' }} />);
+    expect(container.textContent).toContain('reports.by_staff.from_start');
+    expect(container.textContent).toContain('13/12/2026');
+    expect(container.textContent).not.toContain(' – ');
   });
 
   it('says so when there is nothing in the period', () => {

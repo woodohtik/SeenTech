@@ -31,7 +31,21 @@ function isMissingFunction(error: any): boolean {
   return code === 'PGRST202' || code === '42883' || /get_session_identity/.test(String(error?.message || '')) && /not find|does not exist/i.test(String(error?.message || ''));
 }
 
-export async function fetchSessionIdentity(uid: string): Promise<SessionIdentity> {
+// Two auth events for the same account (the first session and its sign-in)
+// used to ask twice at once (seen-superadmin-audit-2026-12-10-task.md, phase 4):
+// a second call while the first is on its way shares its answer. Only while it
+// is on its way -- the next call after the answer asks again.
+const inflight = new Map<string, Promise<SessionIdentity>>();
+
+export function fetchSessionIdentity(uid: string): Promise<SessionIdentity> {
+  const pending = inflight.get(uid);
+  if (pending) return pending;
+  const request = readSessionIdentity(uid).finally(() => { inflight.delete(uid); });
+  inflight.set(uid, request);
+  return request;
+}
+
+async function readSessionIdentity(uid: string): Promise<SessionIdentity> {
   const { data, error } = await supabase.rpc('get_session_identity' as any);
   if (!error && data && typeof data === 'object' && !Array.isArray(data)) {
     const d = data as any;

@@ -39,8 +39,8 @@ describe("how long a visitor's request is kept", () => {
     expect(line[0]).not.toMatch(/\[/);
   });
 
-  test('the policy is the final text of 7 December 2026', () => {
-    expect(PRIVACY_VERSION).toBe('2026-12-07');
+  test('the policy is the final text of 7 December 2026, with Google (Sheets) of 10 December', () => {
+    expect(PRIVACY_VERSION).toBe('2026-12-10');
     expect(PRIVACY.ar.version).toBe(PRIVACY_VERSION);
   });
 });

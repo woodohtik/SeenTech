@@ -7,34 +7,11 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string, o?: Record<string, unknown>) => (o?.count !== undefined ? `${k}:${o.count}` : o?.name !== undefined ? `${k}:${o.name}` : k) }),
 }));
 
-import { OrderCustomerCard } from './OrderCustomerCard';
 import { OrderLineMeasureButton, lineMeasureState } from './OrderLineMeasureButton';
 
 afterEach(() => cleanup());
 
-// seen-order-flow-customer-first-task.md, phase 3.
-describe('the order\'s customer card', () => {
-  it('shows the name, the mobile and the organisation, and «تغيير العميل»', () => {
-    const onChange = vi.fn();
-    render(<OrderCustomerCard customer={{ id: 'c1', name: 'مؤسسة الأناقة', phone: '+966560001122', companyName: 'الأناقة للزي الموحد' }} onChange={onChange} />);
-    const card = screen.getByRole('group', { name: 'common.customer' });
-    expect(card.textContent).toContain('مؤسسة الأناقة');
-    expect(card.textContent).toContain('+966560001122');
-    expect(card.textContent).toContain('الأناقة للزي الموحد');
-    fireEvent.click(screen.getByRole('button', { name: 'orders.customer_card.change' }));
-    expect(onChange).toHaveBeenCalled();
-  });
-
-  it('while the customer loads it says so; with none, it asks for one and is marked', () => {
-    const { rerender } = render(<OrderCustomerCard customer={null} loading onChange={() => {}} />);
-    expect(screen.getByRole('status').textContent).toBe('common.loading');
-    rerender(<OrderCustomerCard customer={null} error="required" onChange={() => {}} />);
-    expect(screen.getByRole('group', { name: 'common.customer' }).getAttribute('aria-invalid')).toBe('true');
-    expect(screen.getByRole('button', { name: 'orders.customer_card.choose' })).toBeTruthy();
-    expect(screen.getByText('required')).toBeTruthy();
-  });
-});
-
+// The order's customer card is now OrderCustomerField (its own test, seen-order-one-page-customer-task.md).
 describe('a piece\'s «المقاسات والتفضيلات» button', () => {
   it('says the measurements are not filled, or complete with how many preferences', () => {
     expect(lineMeasureState({ takesMeasurements: true, hasAny: false, missing: 0, prefs: 0 })).toEqual({ key: 'orders.line_measure.empty', tone: 'warn' });

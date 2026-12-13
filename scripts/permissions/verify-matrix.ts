@@ -21,7 +21,7 @@ type Outcome = string; // allow | deny | error:...
 type Measured = Record<'a' | 'b', Record<string, Record<string, Outcome>>>;
 
 /** Which permission(s) each measured action needs (all of them). */
-export const ACTION_RULES: Record<string, { label: string; needs: string[] | 'always' | 'never'; anyOf?: boolean }> = {
+export const ACTION_RULES: Record<string, { label: string; needs: string[] | 'always' | 'never'; anyOf?: boolean; exceptRoles?: string[] }> = {
   'orders.create': { label: 'إنشاء طلب', needs: ['orders.create'] },
   'orders.edit': { label: 'تعديل طلب', needs: ['orders.edit'] },
   'orders.update_status': { label: 'تغيير حالة طلب', needs: ['orders.update_status'] },
@@ -53,7 +53,58 @@ export const ACTION_RULES: Record<string, { label: string; needs: string[] | 'al
   'settings.direct_tax': { label: 'تعديل الرقم الضريبي مباشرة', needs: ['settings.edit', 'settings.tax'] },
   'customers.save_measurements': { label: 'حفظ مقاسات من نموذج الطلب', needs: ['customers.edit', 'orders.create'], anyOf: true },
   'isolation.other_shop_customer_edit': { label: 'تعديل عميل محل آخر', needs: 'never' },
+  // seen-permissions-audit-2026-12-10-task.md, phase 4. Direct writes (phase 1, Q1 and Q2):
+  'payments.insert_direct': { label: 'إضافة دفعة مباشرة (الدوال فقط)', needs: 'never' },
+  'variants.insert': { label: 'إضافة متغير', needs: ['inventory.create'] },
+  'variants.update_price': { label: 'تعديل سعر متغير', needs: ['inventory.edit'] },
+  'variants.delete': { label: 'حذف متغير', needs: ['inventory.delete'] },
+  'purchase_returns.insert': { label: 'مرتجع مورد', needs: ['suppliers.manage'] },
+  'purchase_return_items.insert': { label: 'سطر مرتجع مورد', needs: ['suppliers.manage'] },
+  'stock_ledger.insert': { label: 'قيد مخزون', needs: ['inventory.create', 'inventory.edit'], anyOf: true },
+  'inventory_reconciliations.insert': { label: 'سطر جرد', needs: ['inventory.reconcile'] },
+  'order_history.insert': { label: 'سطر في سجل الطلب', needs: ['orders.update_status', 'orders.edit'], anyOf: true },
+  'branch_inventory.delete': { label: 'حذف مخزون فرع', needs: ['inventory.delete'] },
+  // The functions added since 21 November: the key each one checks.
+  'cancel_order': { label: 'إلغاء طلب (بلا مدفوع)', needs: ['orders.update_status'] },
+  'record_partial_delivery': { label: 'تسليم جزئي', needs: ['orders.update_status', 'orders.edit'], anyOf: true },
+  'record_delivery_receipt': { label: 'إيصال تسليم', needs: ['orders.update_status', 'orders.edit'], anyOf: true },
+  // These two still refuse the 'tailor' role by name (found 10 Dec, outside Q1-Q4; reported).
+  'record_order_alteration': { label: 'رجع للتعديل', needs: ['orders.update_status'], exceptRoles: ['tailor'] },
+  'finish_order_alteration': { label: 'إقفال تعديل', needs: ['orders.update_status'], exceptRoles: ['tailor'] },
+  'request_design_approval': { label: 'طلب اعتماد التصميم', needs: ['orders.edit', 'orders.create'], anyOf: true },
+  'override_design_approval': { label: 'تجاوز اعتماد التصميم', needs: ['orders.edit'] },
+  'set_order_images': { label: 'صور الطلب', needs: ['orders.edit', 'orders.create'], anyOf: true },
+  'set_order_image_tags': { label: 'وسوم صور الطلب', needs: ['orders.edit', 'orders.create'], anyOf: true },
+  'issue_measurements_link': { label: 'رابط المقاسات', needs: ['customers.edit'] },
+  'revoke_measurements_link': { label: 'إلغاء رابط المقاسات', needs: ['customers.edit'] },
+  'convert_quote_to_order': { label: 'تحويل عرض لطلب', needs: ['orders.create'] },
+  'update_tailoring_order': { label: 'تعديل طلب تفصيل', needs: ['orders.edit'] },
+  'issue_tax_invoice_for_order': { label: 'إصدار فاتورة ضريبية', needs: ['invoices.view', 'reports.tax'] },
+  'issue_credit_note': { label: 'إشعار دائن', needs: ['action.refund'] },
+  'record_cash_movement': { label: 'إيداع في وردية موظف آخر', needs: ['shifts.manage'] },
+  'create_purchase_order': { label: 'سند شراء', needs: ['suppliers.manage'] },
+  'confirm_purchase_order': { label: 'اعتماد سند شراء', needs: ['suppliers.manage'] },
+  'record_opening_balance': { label: 'رصيد افتتاحي', needs: ['inventory.create'] },
+  'convert_to_remnant': { label: 'تحويل لبواقي', needs: ['inventory.create'] },
+  'add_stock_roll': { label: 'إضافة رول', needs: ['inventory.edit'] },
+  'record_uom_conversion': { label: 'فك وتحويل وحدات', needs: ['inventory.edit'] },
+  'ship_stock_transfer': { label: 'شحن تحويل', needs: ['inventory.transfer'] },
+  'receive_stock_transfer': { label: 'استلام تحويل', needs: ['inventory.transfer'] },
+  'reject_stock_transfer': { label: 'رفض تحويل', needs: ['inventory.transfer'] },
+  'save_whatsapp_settings': { label: 'إعدادات واتساب', needs: ['settings.whatsapp'] },
+  'save_whatsapp_templates': { label: 'قوالب واتساب', needs: ['settings.whatsapp'] },
+  'report_money_readings': { label: 'قراءات الفلوس', needs: ['reports.view', 'dashboard.view'], anyOf: true },
+  'report_open_order_readings': { label: 'قراءات الطلبات المفتوحة', needs: ['dashboard.orders'] },
+  'report_attention': { label: 'تنبيهات اللوحة', needs: ['dashboard.revenue', 'reports.financial'], anyOf: true },
+  'mark_setup.other_shop': { label: '«تم التجهيز» لمحل آخر', needs: 'never' },
 };
+
+/** The staff.role each test employee is saved with (the custom role is saved as 'tailor', as Staff.tsx does). */
+export function roleOf(label: string): string {
+  if (label === 'custom:senior_cashier') return 'tailor';
+  if (label === 'cashier+override') return 'cashier';
+  return label;
+}
 
 // The test's custom role and personal exception (supabase/staging-checks/permissions_matrix.sql).
 const CUSTOM_SENIOR_CASHIER = [
@@ -79,6 +130,7 @@ export function expectedOutcome(label: string, action: string): 'allow' | 'deny'
   if (!rule) throw new Error(`no rule for ${action}`);
   if (rule.needs === 'always') return 'allow';
   if (rule.needs === 'never') return 'deny';
+  if (rule.exceptRoles?.includes(roleOf(label))) return 'deny';
   const perms = permissionsOf(label);
   const ok = rule.anyOf ? rule.needs.some((k) => perms.has(k)) : rule.needs.every((k) => perms.has(k));
   return ok ? 'allow' : 'deny';

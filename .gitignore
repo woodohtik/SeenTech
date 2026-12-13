@@ -62,3 +62,5 @@ docs/founder/
 # The security audit's detail files (findings, ledger) never go to the public repository.
 docs/security/audit-2026-11-22/*
 !docs/security/audit-2026-11-22/README.md
+# The permissions audits' raw outputs (seen-permissions-audit-2026-12-10-task.md).
+docs/permissions/audit-*.md

@@ -22,7 +22,7 @@ const money = {
   on_time: { delivered: 10, on_time: 8 },
 } as never;
 const attention = {
-  cash: { flagged: [{}, {}], by_cashier: [{ total: -15 }, { total: 5 }] },
+  cash: { flagged: [{}, {}], by_cashier: [{ total: -15, short: -20, over: 5 }, { total: 5, short: 0, over: 5 }] },
   tailors_ready: [{ tailor_id: 't1', tailor_name: 'Tailor A', orders: 7 }, { tailor_id: 't2', tailor_name: 'Tailor B', orders: 3 }],
 } as never;
 
@@ -30,7 +30,7 @@ describe("the week's summary", () => {
   it('sales, on time and late, the best tailor, the cash differences', () => {
     expect(toWeekly({ from: '2026-11-28', to: '2026-12-04' }, money, attention)).toEqual({
       from: '2026-11-28', to: '2026-12-04', orders: 12, net: 4600, delivered: 10, onTime: 8, onTimePct: 80, late: 2,
-      bestTailor: { name: 'Tailor A', orders: 7 }, cashFlagged: 2, cashTotal: -10,
+      bestTailor: { name: 'Tailor A', orders: 7 }, cashFlagged: 2, cashShort: -20, cashOver: 10,
     });
   });
 
@@ -44,6 +44,6 @@ describe("the week's summary", () => {
   it('the WhatsApp text has every line', () => {
     const t = (k: string, o?: Record<string, unknown>) => `${k}${o ? JSON.stringify(o) : ''}`;
     const text = weeklyText(t as never, toWeekly({ from: '2026-11-28', to: '2026-12-04' }, money, attention), (n) => `SAR ${n}`);
-    for (const part of ['home.weekly.title', 'SAR 4600', '"pct":80', '"count":2', 'Tailor A', 'SAR -10']) expect(text).toContain(part);
+    for (const part of ['home.weekly.title', 'SAR 4600', '"pct":80', '"count":2', 'Tailor A', 'SAR 20', 'SAR 10']) expect(text).toContain(part);
   });
 });

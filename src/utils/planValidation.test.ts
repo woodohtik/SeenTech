@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validatePlanForm } from './planValidation';
+import { validatePlanForm, limitBelowFreePlan, limitText } from './planValidation';
 
 describe('validatePlanForm', () => {
   it('accepts a fully valid new-plan input', () => {
@@ -81,4 +81,28 @@ describe('validatePlanForm', () => {
     const result = validatePlanForm({ id: 'pro', name: 'Pro', price: '0', maxStaff: '0', maxOrders: '0' }, false);
     expect(result.valid).toBe(true);
   });
+});
+
+// seen-superadmin-audit-2026-12-10-task.md, phase 1 and phase 2 item 11: 0 is
+// «بلا حد» for both limits, and a paid plan below the free plan's limits is flagged.
+describe('limitBelowFreePlan', () => {
+  const free = { maxStaff: 2, maxOrders: 0 };
+  it('a paid plan with fewer staff than the free plan', () => {
+    expect(limitBelowFreePlan({ price: '999', maxStaff: '1', maxOrders: '0' }, free)).toEqual(['maxStaff']);
+  });
+  it('a limited order count is below the free plan\'s unlimited (0) one', () => {
+    expect(limitBelowFreePlan({ price: '999', maxStaff: '5', maxOrders: '100' }, free)).toEqual(['maxOrders']);
+  });
+  it('0 staff on the paid plan is unlimited, so never below', () => {
+    expect(limitBelowFreePlan({ price: '999', maxStaff: '0', maxOrders: '0' }, free)).toEqual([]);
+  });
+  it('a free plan, or no free plan to compare with, is not flagged', () => {
+    expect(limitBelowFreePlan({ price: '0', maxStaff: '1', maxOrders: '5' }, free)).toEqual([]);
+    expect(limitBelowFreePlan({ price: '999', maxStaff: '1', maxOrders: '5' }, null)).toEqual([]);
+  });
+});
+
+it('limitText: 0 reads «بلا حد»', () => {
+  expect(limitText(0, 'بلا حد')).toBe('بلا حد');
+  expect(limitText(5, 'بلا حد')).toBe('5');
 });

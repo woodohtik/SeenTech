@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { z } from 'zod';
 
 /**
@@ -70,8 +71,11 @@ export function parseLead(body: unknown): ParsedLead {
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Writes the lead; the same phone on the same form within 24 hours updates its row instead. */
-export async function saveLead(db: any, lead: LeadRow, privacyVersion: string, now = new Date()): Promise<void> {
+/**
+ * Writes the lead; the same phone on the same form within 24 hours updates its row instead.
+ * Resolves to the row's id (seen-leads-sheet-crm-task.md: it is sent on from there).
+ */
+export async function saveLead(db: any, lead: LeadRow, privacyVersion: string, now = new Date(), newId: () => string = randomUUID): Promise<string> {
   const { data: recent, error } = await db.from('leads').select('id')
     .eq('phone', lead.phone).eq('source', lead.source)
     .gte('created_at', new Date(now.getTime() - DAY).toISOString())
@@ -82,8 +86,10 @@ export async function saveLead(db: any, lead: LeadRow, privacyVersion: string, n
       .update({ name: lead.name, city: lead.city, interest: lead.interest, business_type: lead.business_type, updated_at: now.toISOString() })
       .eq('id', recent[0].id);
     if (e) throw e;
-    return;
+    return recent[0].id;
   }
-  const { error: e } = await db.from('leads').insert({ ...lead, privacy_version: privacyVersion });
+  const id = newId();
+  const { error: e } = await db.from('leads').insert({ id, ...lead, privacy_version: privacyVersion });
   if (e) throw e;
+  return id;
 }

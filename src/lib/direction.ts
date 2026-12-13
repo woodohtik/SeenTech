@@ -9,12 +9,13 @@
 
 import i18n from 'i18next';
 import { useTranslation } from 'react-i18next';
+import { isRtlLang } from './rtlLang';
 
 export const SUPPORTED_LANGS = ['ar', 'en', 'ur'] as const;
 export type AppLang = (typeof SUPPORTED_LANGS)[number];
 
-/** Languages written right-to-left. Arabic AND Urdu. */
-export const RTL_LANGS: readonly string[] = ['ar', 'ur', 'fa', 'he'];
+// RTL_LANGS and isRtlLang live in rtlLang.ts (PriceDisplay reads them there).
+export { RTL_LANGS, isRtlLang } from './rtlLang';
 
 export const DEFAULT_LANG: AppLang = 'ar';
 
@@ -25,14 +26,6 @@ export function normalizeLang(lang?: string | null): AppLang {
   return (SUPPORTED_LANGS as readonly string[]).includes(base)
     ? (base as AppLang)
     : DEFAULT_LANG;
-}
-
-/** True when the given language (defaults to the active one) is right-to-left. */
-export function isRtlLang(lang?: string | null): boolean {
-  const base = String(lang ?? i18n.language ?? DEFAULT_LANG)
-    .toLowerCase()
-    .split(/[-_]/)[0];
-  return RTL_LANGS.includes(base);
 }
 
 /** 'rtl' | 'ltr' for the given language (defaults to the active one). */

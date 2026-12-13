@@ -1,10 +1,15 @@
 import { toPng } from 'html-to-image';
 import { jsPDF } from 'jspdf';
 import i18n from 'i18next';
+import { a4PagesPdf } from './a4Pdf';
 
 export const generateInvoicePDF = async (elementId: string, filename: string): Promise<Blob> => {
   const element = document.getElementById(elementId);
   if (!element) throw new Error("Element not found");
+
+  // A document on its own A4 pages (the tax invoice for a business): one JPEG per page (a4Pdf.ts).
+  const paged = await a4PagesPdf(element);
+  if (paged) return paged;
 
   // To avoid any React structure messing up due to DOM moves, we clone the element
   // or use html-to-image which is very careful about it.

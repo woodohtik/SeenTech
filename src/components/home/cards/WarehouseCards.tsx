@@ -2,130 +2,108 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ArrowLeftRight, ClipboardCheck, PackageOpen, Scissors, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { HomeEmpty, HomeSection } from './HomeSection';
+import { ReadingCard } from '../../readings/ReadingCard';
+import { ReadingRows } from '../../readings/ReadingRows';
+import { ReadingBadge } from '../../readings/ReadingBadge';
+import { ReadingEmpty } from '../../readings/ReadingEmpty';
+import { ReadingNumber } from '../../readings/ReadingNumber';
 import { PriceDisplay } from '../../PriceDisplay';
 import { dateText } from '../../../lib/dateText';
 import type { WarehouseData } from '../useWarehouseData';
 
-/** The warehouse keeper's cards (seen-reports-by-role-study.md, section 3.7), one component each. */
+/**
+ * The warehouse keeper's cards (seen-reports-by-role-study.md, section 3.7),
+ * one component each, on the readings' parts (seen-readings-design-task.md):
+ * rows with a line between them, a status as a badge -- short is red, low amber.
+ */
 
 const SHOWN = 8;
-const row = 'flex flex-wrap items-center gap-x-3 gap-y-1 min-h-11 px-4 py-2 rounded-xl border border-border';
 const fmt = (n: number) => String(Math.round(n * 100) / 100);
+const more = (n: number, to: string, label: string) => (n ? <Link to={to} className="inline-flex min-h-11 items-center text-brand underline">{label} (<ReadingNumber>{n}</ReadingNumber>)</Link> : undefined);
 
 export function LowStockCard({ low }: { low: WarehouseData['low'] }) {
   const { t } = useTranslation();
   return (
-    <HomeSection testId="home-low-stock" title={t('home.low_stock')} icon={<AlertTriangle size={18} className="text-warning" aria-hidden="true" />}
-      action={low.length ? <Link to="/inventory?filter=low_stock" className="text-sm font-bold text-brand underline min-h-11 inline-flex items-center">{t('home.open_inventory')} ({low.length})</Link> : undefined}>
-      {low.length === 0 ? <HomeEmpty>{t('home.nothing_low')}</HomeEmpty> : (
-        <ul className="space-y-1.5">
-          {low.slice(0, SHOWN).map((i) => (
-            <li key={i.id} className={row}>
-              <span className="font-bold text-content">{i.name}</span>
-              <span className="ms-auto text-sm font-bold text-warning">{t('home.in_stock_of', { qty: fmt(i.qty), min: fmt(i.min) })}</span>
-            </li>
-          ))}
-        </ul>
+    <ReadingCard testId="home-low-stock" title={t('home.low_stock')} icon={<AlertTriangle aria-hidden="true" />} tone="warning"
+      footer={more(low.length, '/inventory?filter=low_stock', t('home.open_inventory'))}>
+      {low.length === 0 ? <ReadingEmpty>{t('home.nothing_low')}</ReadingEmpty> : (
+        <ReadingRows rows={low.slice(0, SHOWN).map((i) => ({
+          key: i.id, label: i.name,
+          value: <ReadingBadge tone={i.qty <= 0 ? 'danger' : 'warning'}>{t('home.in_stock_of', { qty: fmt(i.qty), min: fmt(i.min) })}</ReadingBadge>,
+        }))} />
       )}
-    </HomeSection>
+    </ReadingCard>
   );
 }
 
 export function FabricNeedCard({ fabric }: { fabric: WarehouseData['fabric'] }) {
   const { t } = useTranslation();
   return (
-    <HomeSection testId="home-fabric-need" title={t('home.fabric_need')} icon={<Scissors size={18} className="text-danger" aria-hidden="true" />}>
-      {fabric.length === 0 ? <HomeEmpty>{t('home.nothing_short')}</HomeEmpty> : (
-        <ul className="space-y-1.5">
-          {fabric.slice(0, SHOWN).map((f) => (
-            <li key={f.fabricId} className={row}>
-              <span className="font-bold text-content">{f.name}</span>
-              <span className="ms-auto text-sm font-bold text-danger">{t('home.fabric_short_line', { short: fmt(f.short), count: f.orders, stock: fmt(f.inStock) })}</span>
-            </li>
-          ))}
-        </ul>
+    <ReadingCard testId="home-fabric-need" title={t('home.fabric_need')} icon={<Scissors aria-hidden="true" />} tone="danger">
+      {fabric.length === 0 ? <ReadingEmpty>{t('home.nothing_short')}</ReadingEmpty> : (
+        <ReadingRows rows={fabric.slice(0, SHOWN).map((f) => ({
+          key: f.fabricId, label: f.name,
+          meta: t('home.fabric_short_line', { short: fmt(f.short), count: f.orders, stock: fmt(f.inStock) }),
+          value: <ReadingBadge tone="danger"><ReadingNumber>-{fmt(f.short)}</ReadingNumber></ReadingBadge>,
+        }))} />
       )}
-    </HomeSection>
+    </ReadingCard>
   );
 }
 
 export function AwaitingReceiptCard({ awaiting }: { awaiting: WarehouseData['awaiting'] }) {
   const { t } = useTranslation();
   return (
-    <HomeSection testId="home-awaiting-receipt" title={t('home.awaiting_receipt')} icon={<Truck size={18} className="text-brand" aria-hidden="true" />}>
-      {awaiting.length === 0 ? <HomeEmpty>{t('home.nothing_awaiting')}</HomeEmpty> : (
-        <ul className="space-y-1.5">
-          {awaiting.slice(0, SHOWN).map((p) => (
-            <li key={p.id} className={row}>
-              <span className="font-bold text-content">{p.number}</span>
-              <span className="text-content-muted">{p.supplier}</span>
-              {p.expected && <span className="ms-auto text-sm font-bold text-content-muted">{t('home.expected', { date: dateText(p.expected) })}</span>}
-            </li>
-          ))}
-        </ul>
+    <ReadingCard testId="home-awaiting-receipt" title={t('home.awaiting_receipt')} icon={<Truck aria-hidden="true" />}>
+      {awaiting.length === 0 ? <ReadingEmpty>{t('home.nothing_awaiting')}</ReadingEmpty> : (
+        <ReadingRows rows={awaiting.slice(0, SHOWN).map((p) => ({
+          key: p.id, label: p.number, meta: p.supplier,
+          value: p.expected ? <span className="text-sm font-bold text-content-muted">{t('home.expected', { date: dateText(p.expected) })}</span> : undefined,
+        }))} />
       )}
-    </HomeSection>
+    </ReadingCard>
   );
 }
 
 export function LastStockTakeCard({ stockTake }: { stockTake: WarehouseData['stockTake'] }) {
   const { t } = useTranslation();
   return (
-    <HomeSection testId="home-last-stocktake" title={t('home.last_stocktake')} icon={<ClipboardCheck size={18} className="text-brand" aria-hidden="true" />}
-      action={stockTake?.diff.lines.length ? <span className="font-black text-content">{t('home.net_cost')}: <PriceDisplay amount={stockTake.diff.netCost} /></span> : undefined}>
-      {!stockTake ? <HomeEmpty>{t('home.no_stocktake')}</HomeEmpty> : (
-        <>
-          <p className="text-sm font-bold text-content-muted">{stockTake.reference} · {dateText(stockTake.at)}</p>
-          {stockTake.diff.lines.length === 0 ? <HomeEmpty>{t('home.no_differences')}</HomeEmpty> : (
-            <ul className="space-y-1.5">
-              {stockTake.diff.lines.slice(0, SHOWN).map((l, i) => (
-                <li key={`${l.name}-${i}`} className={row}>
-                  <span className="font-bold text-content">{l.name}</span>
-                  <span className={`font-black tabular-nums ${l.qty < 0 ? 'text-danger' : 'text-success'}`} dir="ltr">{l.qty > 0 ? '+' : ''}{fmt(l.qty)}</span>
-                  <span className="ms-auto text-sm font-bold"><PriceDisplay amount={l.cost} /></span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      )}
-    </HomeSection>
+    <ReadingCard testId="home-last-stocktake" title={t('home.last_stocktake')} icon={<ClipboardCheck aria-hidden="true" />}
+      hint={stockTake ? `${stockTake.reference} · ${dateText(stockTake.at)}` : undefined}
+      total={stockTake?.diff.lines.length ? <>{t('home.net_cost')}: <PriceDisplay amount={stockTake.diff.netCost} /></> : undefined}>
+      {!stockTake ? <ReadingEmpty>{t('home.no_stocktake')}</ReadingEmpty>
+        : stockTake.diff.lines.length === 0 ? <ReadingEmpty>{t('home.no_differences')}</ReadingEmpty> : (
+          <ReadingRows rows={stockTake.diff.lines.slice(0, SHOWN).map((l, i) => ({
+            key: `${l.name}-${i}`, label: l.name,
+            meta: <PriceDisplay amount={l.cost} />,
+            value: <ReadingBadge tone={l.qty < 0 ? 'danger' : 'success'}><ReadingNumber>{`${l.qty > 0 ? '+' : ''}${fmt(l.qty)}`}</ReadingNumber></ReadingBadge>,
+          }))} />
+        )}
+    </ReadingCard>
   );
 }
 
 export function PendingTransfersCard({ transfers }: { transfers: WarehouseData['transfers'] }) {
   const { t } = useTranslation();
   return (
-    <HomeSection testId="home-pending-transfers" title={t('home.pending_transfers')} icon={<ArrowLeftRight size={18} className="text-brand" aria-hidden="true" />}>
-      {transfers.length === 0 ? <HomeEmpty>{t('home.nothing_pending')}</HomeEmpty> : (
-        <ul className="space-y-1.5">
-          {transfers.slice(0, SHOWN).map((x) => (
-            <li key={x.id} className={row}>
-              <span className="font-bold text-content">{t('home.transfer_route', { from: x.from, to: x.to })}</span>
-              <span className="ms-auto text-sm font-bold text-content-muted">{t(`home.transfer_status_${x.status}`, x.status)}</span>
-            </li>
-          ))}
-        </ul>
+    <ReadingCard testId="home-pending-transfers" title={t('home.pending_transfers')} icon={<ArrowLeftRight aria-hidden="true" />}>
+      {transfers.length === 0 ? <ReadingEmpty>{t('home.nothing_pending')}</ReadingEmpty> : (
+        <ReadingRows rows={transfers.slice(0, SHOWN).map((x) => ({
+          key: x.id, label: t('home.transfer_route', { from: x.from, to: x.to }),
+          value: <ReadingBadge>{t(`home.transfer_status_${x.status}`, x.status)}</ReadingBadge>,
+        }))} />
       )}
-    </HomeSection>
+    </ReadingCard>
   );
 }
 
 export function RemnantsCard({ remnants }: { remnants: WarehouseData['remnants'] }) {
   const { t } = useTranslation();
   return (
-    <HomeSection testId="home-remnants" title={t('home.remnants')} icon={<PackageOpen size={18} className="text-brand" aria-hidden="true" />}>
-      {remnants.length === 0 ? <HomeEmpty>{t('home.no_remnants')}</HomeEmpty> : (
-        <ul className="space-y-1.5">
-          {remnants.slice(0, SHOWN).map((r) => (
-            <li key={r.id} className={row}>
-              <span className="font-bold text-content">{r.name}</span>
-              <span className="ms-auto font-black tabular-nums text-content">{fmt(r.qty)}</span>
-            </li>
-          ))}
-        </ul>
+    <ReadingCard testId="home-remnants" title={t('home.remnants')} icon={<PackageOpen aria-hidden="true" />}>
+      {remnants.length === 0 ? <ReadingEmpty>{t('home.no_remnants')}</ReadingEmpty> : (
+        <ReadingRows rows={remnants.slice(0, SHOWN).map((r) => ({ key: r.id, label: r.name, value: <ReadingNumber>{fmt(r.qty)}</ReadingNumber> }))} />
       )}
-    </HomeSection>
+    </ReadingCard>
   );
 }

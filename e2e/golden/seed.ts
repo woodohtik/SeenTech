@@ -11,7 +11,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { db } from './db';
-import { CUSTOMER, FABRIC, NOPOS, PRODUCT, SHOP, STAFF, TEST_PASSWORD } from './fixtures';
+import { CUSTOMER, FABRIC, NOPOS, PRODUCT, SHOP, STAFF, SUPER_ADMIN, TEST_PASSWORD } from './fixtures';
 import { NOPOS_PEOPLE, noPosShopSql } from './nopos/seedSql';
 import { VERTICAL_SHOPS } from './verticals/shops';
 import { PRIVACY_VERSION, TERMS_VERSION } from '../../src/legal/legalVersions';
@@ -59,6 +59,10 @@ async function main() {
     noPosUid[person.email] = created.user.id;
   }
 
+  // seen-superadmin-audit-2026-12-10-task.md, phase 5: the platform's admin, for 29-superadmin.
+  const { data: admin, error: adminError } = await sb.auth.admin.createUser({ email: SUPER_ADMIN.email, password: TEST_PASSWORD, email_confirm: true, user_metadata: { full_name: SUPER_ADMIN.name } });
+  if (adminError || !admin.user) throw new Error(`user ${SUPER_ADMIN.email}: ${JSON.stringify(adminError)}`);
+
   // One transaction.
   runSql(`
 DO $seed$
@@ -84,6 +88,11 @@ INSERT INTO public.branch_inventory (tenant_id, branch_id, item_id, quantity) VA
   (${q(SHOP.tenantId)}, ${q(SHOP.branchId)}, ${q(PRODUCT.id)}, ${PRODUCT.stock});
 ${verticalShopsSql(ownerUid)}
 ${noPosShopSql(noPosUid)}
+INSERT INTO public.users (id, email, display_name, terms_version, privacy_version, legal_accepted_at)
+VALUES (${q(admin.user.id)}, ${q(SUPER_ADMIN.email)}, ${q(SUPER_ADMIN.name)}, ${q(TERMS_VERSION)}, ${q(PRIVACY_VERSION)}, now())
+ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, display_name = EXCLUDED.display_name;
+INSERT INTO public.saas_users (uid, name, email, role, is_active) VALUES (${q(admin.user.id)}, ${q(SUPER_ADMIN.name)}, ${q(SUPER_ADMIN.email)}, 'super_admin', true)
+ON CONFLICT (uid) DO UPDATE SET role = 'super_admin', is_active = true;
 END
 $seed$;
 `);
@@ -97,6 +106,8 @@ $seed$;
   const { data: noPosStaff } = await sb.from('staff').select('id').eq('tenant_id', NOPOS.tenantId);
   if (noPosStaff?.length !== NOPOS_PEOPLE.length) throw new Error(`the second men's shop did not take: ${noPosStaff?.length}`);
   console.log(`seeded ${NOPOS.name}: ${NOPOS_PEOPLE.length} staff`);
+  const { data: saas } = await sb.from('saas_users').select('uid').eq('email', SUPER_ADMIN.email);
+  if (saas?.length !== 1) throw new Error(`the platform admin did not take: ${saas?.length}`);
   console.log(`seeded ${SHOP.name}: ${keys.length} staff, 1 customer, ${FABRIC.stock} m of ${FABRIC.name}, ${PRODUCT.stock} × ${PRODUCT.name}`);
 }
 

@@ -18,7 +18,11 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'التعديل غير موجود' USING ERRCODE = 'P0002';
   END IF;
-  IF NOT (v_alt.tailor_id = v_staff OR (public.app_has_permission('orders.update_status') AND public.app_current_role() <> 'tailor')) THEN
+  -- An alteration with no tailor: "tailor_id = me" is NULL, so each side is
+  -- coalesced -- NULL no longer lets the whole check through.
+  IF NOT (coalesce(v_alt.tailor_id = v_staff, false)
+          OR (coalesce(public.app_has_permission('orders.update_status'), false)
+              AND coalesce(public.app_current_role() <> 'tailor', false))) THEN
     RAISE EXCEPTION 'يقفله خياط الطلب أو المدير' USING ERRCODE = '42501';
   END IF;
   IF v_alt.done_at IS NOT NULL THEN

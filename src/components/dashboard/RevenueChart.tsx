@@ -2,9 +2,9 @@
  * The dashboard's revenue / orders chart, in its own chunk: recharts is
  * ~340KB of JavaScript that used to download and run before the dashboard
  * could draw anything (seen-performance-first-open-login-task.md, "charts
- * on demand"). DashboardOwner loads this with React.lazy and keeps the
+ * on demand"). The owner's home (home/owner/OwnerRevenueSection.tsx) loads this with React.lazy and keeps the
  * chart's box (and its empty state) on screen meanwhile.
- * Moved verbatim from DashboardOwner.tsx; the values it read from the page
+ * Moved verbatim from the old DashboardOwner.tsx; the values it read from the page
  * are props now.
  */
 import type { TFunction } from 'i18next';

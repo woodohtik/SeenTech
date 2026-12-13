@@ -5,7 +5,9 @@
 // 2026-12-07: the founder's final texts (seen-legal-final-decisions-2026-12-07.md,
 // decision 1). The four share the date; each keeps its own name so one can move alone.
 export const TERMS_VERSION = '2026-12-07';
-export const PRIVACY_VERSION = '2026-12-07';
+// 2026-12-10: the privacy policy alone -- Google (Sheets) in its table of processors
+// (seen-leads-sheet-crm-task.md, Q5). The rest of its text, and the other three, unchanged.
+export const PRIVACY_VERSION = '2026-12-10';
 export const REFUND_VERSION = '2026-12-07';
 export const COOKIES_VERSION = '2026-12-07';
 

@@ -38,9 +38,9 @@ export interface Tenant {
   subscription_status?: string | null;
   subscription_end_date?: string | null;
   trial_ends_at?: string | null;
+  is_trial?: boolean | null; // with subscription_status: a locked trial vs a locked paid shop
   assistantEnabled?: boolean;
-  /** Set when a super admin has moved this tenant to the trash bin -- null/undefined means active (not trashed). */
-  trashedAt?: string | null;
+  trashedAt?: string | null; // in the super admin's trash bin; null/undefined = not trashed
   trashedBy?: string | null;
 }
 
@@ -598,7 +598,7 @@ export interface CreditNote {
   createdBy: string;
   // seen-ai-assistant-zatca-cr-task.md, ZATCA #1 -- same vocabulary as
   // TaxInvoice's own zatca status, see /api/zatca/submit-credit-note.
-  zatcaStatus?: 'not_applicable' | 'pending' | 'cleared' | 'reported' | 'rejected';
+  zatcaStatus?: 'not_applicable' | 'pending' | 'cleared' | 'reported' | 'rejected' | 'no_trn';
 }
 
 export interface AppNotification {

@@ -139,10 +139,9 @@ test('a new customer from the short window, a new tailor from the list, two piec
   await signIn(page, 'owner');
   await page.goto('/orders');
   await page.getByText('إنشاء طلب جديد').first().click();
-  // The customer first: «عميل جديد» beside the search, filled with the name typed there. No measurements in it.
-  const pick = page.getByRole('region', { name: 'طلب جديد', exact: true });
-  await pick.getByRole('searchbox').fill(NEW_CUSTOMER.name);
-  await pick.getByRole('button', { name: 'عميل جديد', exact: true }).click();
+  // The customer in the order's field: «أضف "…" كعميل جديد» first in its list, filled with the name typed. No measurements in it.
+  await page.getByRole('combobox', { name: 'العميل' }).fill(NEW_CUSTOMER.name);
+  await page.getByRole('option', { name: `أضف "${NEW_CUSTOMER.name}" كعميل جديد` }).click();
   const quick = page.getByRole('dialog', { name: 'عميل جديد' });
   await expect(quick.getByLabel('الاسم')).toHaveValue(NEW_CUSTOMER.name);
   await expect(quick.getByLabel('اسم المنشأة'), 'the organisation\'s fields only when it is ticked').toHaveCount(0);

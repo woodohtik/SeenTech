@@ -32,6 +32,9 @@ export interface InvoiceData {
   customer: {
     name: string;
     vatNumber?: string;
+    /** A business buyer's CR and national address in full (seen-b2b-tax-invoice-official-task.md). */
+    crNumber?: string;
+    address?: string;
   };
   items: Array<{
     id: string | number;
@@ -126,11 +129,14 @@ const MOCK_INVOICE: InvoiceData = {
 export const ThermalInvoice = ({ 
   data, 
   size = '80mm',
-  settings: propSettings
+  settings: propSettings,
+  asReceipt = false,
 }: { 
   data: InvoiceData; 
   size?: '58mm' | '80mm';
   settings?: InvoiceLayoutSettingsType;
+  /** «طباعة إيصال»: the same sale as a receipt (seen-simplified-invoice-no-trn-task.md, phase 4). */
+  asReceipt?: boolean;
 }) => {
   // seen-invoice-layout-settings-task.md: the shop's layout (lib/invoiceLayout.ts),
   // or the preview's unsaved one -- never this browser's storage directly.
@@ -142,7 +148,8 @@ export const ThermalInvoice = ({
   const officialSeller = sellerForInvoice(data.seller, settings.header);
   const sellerInfo = {
     name: officialSeller.name || 'المنشأة',
-    vatNumber: officialSeller.vatNumber || '000000000000000',
+    // seen-simplified-invoice-no-trn-task.md: no VAT number prints «الرقم الضريبي:» empty -- never 15 zeros.
+    vatNumber: officialSeller.vatNumber || '',
     address: officialSeller.address || 'المملكة العربية السعودية',
     phone: officialSeller.phone || '',
     logoUrl: settings.header.logoUrl || '',
@@ -182,6 +189,7 @@ export const ThermalInvoice = ({
     <SimplifiedTaxInvoice
       invoiceNumber={data.invoiceNumber}
       provisional={data.provisional}
+      asReceipt={asReceipt}
       issueDate={data.issueDate}
       paymentMethod={data.paymentMethod ? payLabels.ar : 'نقداً'}
       paymentMethodEn={data.paymentMethodEn || payLabels.en}
@@ -219,9 +227,10 @@ export const StandardInvoice = ({
   // P6 (ZATCA-16): the shop's official details first -- see sellerForInvoice.
   const officialSeller = sellerForInvoice(data.seller, settings.header);
   const sellerInfo = {
-    name: officialSeller.name || 'المنشأة',
-    vatNumber: officialSeller.vatNumber || '000000000000000',
-    address: officialSeller.address || 'المملكة العربية السعودية',
+    name: officialSeller.name || '', // no made-up value (seen-b2b-tax-invoice-official-task.md)
+    // seen-simplified-invoice-no-trn-task.md: no VAT number prints «الرقم الضريبي:» empty -- never 15 zeros.
+    vatNumber: officialSeller.vatNumber || '',
+    address: officialSeller.address || '',
     phone: officialSeller.phone || '',
     logoUrl: settings.header.logoUrl || '',
   };
@@ -267,7 +276,9 @@ export const StandardInvoice = ({
       paymentMethodEn={data.paymentMethodEn || payLabels.en}
       seller={sellerInfo}
       buyer={{
-        name: data.customer?.name || 'عميل نقدي / Guest Customer',
+        name: data.customer?.name || '',
+        crNumber: data.customer?.crNumber || '',
+        address: data.customer?.address || '',
         vatNumber: data.customer?.vatNumber || '',
       }}
       items={formattedItems}

@@ -59,3 +59,28 @@ describe('the customer page form', () => {
     expect(get(ar, 'measurements.style_part.closure')).toBe('الجبزور والإغلاق');
   });
 });
+
+// seen-b2b-tax-invoice-official-task.md, phase 1 item 4: a business customer's CR and national address.
+describe('the CR and national address of a business customer', () => {
+  const address = { building_number: '3311', street: 'العليا', district: 'الورود', city: 'الرياض', postal_code: '12252', additional_number: '', country: 'SA' };
+
+  it('the old address and city start the national address; a saved one wins', () => {
+    expect(customerToFormValues(customer).nationalAddress).toMatchObject({ street: 'حي', city: 'الرياض', country: 'SA' });
+    expect(customerToFormValues({ ...customer, crNumber: '1010', nationalAddress: address }).nationalAddress).toMatchObject({ district: 'الورود' });
+    expect(customerToFormValues({ ...customer, crNumber: '1010' }).crNumber).toBe('1010');
+  });
+
+  it('saved for a business customer', () => {
+    const saved = customerSaveData({ ...customerToFormValues(customer), companyName: 'مؤسسة', trn: '302643542762553', crNumber: ' 1010101010 ', nationalAddress: address }, { tenantId: 't1', isNew: false });
+    expect(saved.cr_number).toBe('1010101010');
+    expect(saved.national_address).toMatchObject({ building_number: '3311', district: 'الورود', country: 'SA' });
+  });
+
+  it('a business customer with an empty address saves none; another customer leaves both as they are', () => {
+    const empty = customerSaveData({ ...customerToFormValues(customer), companyName: 'مؤسسة', nationalAddress: { ...address, building_number: '', street: '', district: '', city: '', postal_code: '' } }, { tenantId: 't1', isNew: false });
+    expect(empty.national_address).toBeNull();
+    const person = customerSaveData({ ...customerToFormValues(customer), crNumber: '1010', nationalAddress: address }, { tenantId: 't1', isNew: false });
+    expect(person).not.toHaveProperty('cr_number');
+    expect(person).not.toHaveProperty('national_address');
+  });
+});

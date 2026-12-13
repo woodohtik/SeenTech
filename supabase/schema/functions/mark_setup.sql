@@ -9,6 +9,10 @@ CREATE OR REPLACE FUNCTION public.mark_setup(p_tenant uuid)
  SET search_path TO 'public'
 AS $function$
 BEGIN
+  -- From the browser (Onboarding.tsx): the caller's own shop only.
+  IF public.app_is_client_call() AND p_tenant IS DISTINCT FROM public.app_current_tenant_id() THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
   INSERT INTO tenant_activation (tenant_id, setup_at)
   VALUES (p_tenant, NOW())
   ON CONFLICT (tenant_id) DO UPDATE

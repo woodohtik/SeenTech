@@ -11,18 +11,19 @@ AS $function$
 DECLARE
   v_settings jsonb;
   v_vat      text;
+  v_on       boolean;
 BEGIN
-  SELECT coalesce(t.tax_settings, public.tax_settings_from_legacy(t.legacy_id)), t.vat_number
-    INTO v_settings, v_vat
+  SELECT coalesce(t.tax_settings, public.tax_settings_from_legacy(t.legacy_id)), t.vat_number, t.is_tax_enabled
+    INTO v_settings, v_vat, v_on
     FROM public.tenants t WHERE t.id = p_tenant_id;
   IF v_settings IS NULL OR jsonb_typeof(v_settings) <> 'object' THEN
-    enabled  := COALESCE(btrim(v_vat), '') <> '';
+    enabled  := COALESCE(v_on, false);
     tax_type := 'exclusive';
     rate_pct := 15;
   ELSE
     enabled := COALESCE(
       (v_settings->>'enabled')::boolean,
-      COALESCE(btrim(v_vat), '') <> '' OR COALESCE(v_settings->>'trn', '') <> ''
+      COALESCE(v_on, false)
     );
     tax_type := COALESCE(NULLIF(v_settings->>'tailoringTaxType', ''), 'exclusive');
     rate_pct := COALESCE(NULLIF(v_settings->>'vatRate', '')::numeric, 15);

@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, X } from 'lucide-react';
+import { MapPin, Plus, X } from 'lucide-react';
+import { OrderWindow } from '../orders/form/OrderWindow';
 
 export interface OrgFields {
   contactName: string;
@@ -15,27 +16,20 @@ export interface OrgFields {
  * school, a hospital, a company -- the person to talk to, where to deliver
  * (up to five), and the payment terms (the deposit, and the days to pay the
  * rest after delivery; past them the order shows as overdue).
+ *
+ * `addressesInWindow` (the customer's page, which never scrolls --
+ * seen-customer-page-no-scroll-task.md, phase 2 item 6): the addresses, a list
+ * that grows, are a short line and a button that opens them in a window.
  */
-export function CustomerOrgFields({ value, onChange }: { value: OrgFields; onChange: (next: Partial<OrgFields>) => void }) {
+export function CustomerOrgFields({ value, onChange, addressesInWindow }: { value: OrgFields; onChange: (next: Partial<OrgFields>) => void; addressesInWindow?: boolean }) {
   const { t } = useTranslation();
+  const [editing, setEditing] = useState(false);
   const input = 'w-full h-12 px-3 rounded-xl border border-border bg-surface text-content';
   const label = 'block text-sm font-bold text-content-muted';
   const addresses = value.deliveryAddresses.length ? value.deliveryAddresses : [''];
   const setAddress = (i: number, v: string) => onChange({ deliveryAddresses: addresses.map((a, j) => (j === i ? v : a)) });
 
-  return (
-    <div className="space-y-4" data-testid="customer-org-fields">
-      <h4 className="text-base font-bold text-content">{t('customers.org.title')}</h4>
-      <div className="grid grid-cols-1 main-640:grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <label htmlFor="org-contact-name" className={label}>{t('customers.org.contact_name')}</label>
-          <input id="org-contact-name" value={value.contactName} maxLength={120} onChange={(e) => onChange({ contactName: e.target.value })} className={input} />
-        </div>
-        <div className="space-y-2">
-          <label htmlFor="org-contact-phone" className={label}>{t('customers.org.contact_phone')}</label>
-          <input id="org-contact-phone" type="tel" dir="ltr" value={value.contactPhone} maxLength={30} onChange={(e) => onChange({ contactPhone: e.target.value })} className={input} />
-        </div>
-      </div>
+  const addressList = () => (
       <div className="space-y-2">
         <span className={label}>{t('customers.org.addresses')}</span>
         {addresses.map((a, i) => (
@@ -52,6 +46,36 @@ export function CustomerOrgFields({ value, onChange }: { value: OrgFields; onCha
             className="min-h-11 inline-flex items-center gap-1 px-3 rounded-xl border border-border text-sm font-bold text-content"><Plus size={14} aria-hidden="true" />{t('customers.org.add_address')}</button>
         )}
       </div>
+  );
+
+  return (
+    <div className="space-y-4" data-testid="customer-org-fields">
+      <h4 className="text-base font-bold text-content">{t('customers.org.title')}</h4>
+      <div className="grid grid-cols-1 main-640:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <label htmlFor="org-contact-name" className={label}>{t('customers.org.contact_name')}</label>
+          <input id="org-contact-name" value={value.contactName} maxLength={120} onChange={(e) => onChange({ contactName: e.target.value })} className={input} />
+        </div>
+        <div className="space-y-2">
+          <label htmlFor="org-contact-phone" className={label}>{t('customers.org.contact_phone')}</label>
+          <input id="org-contact-phone" type="tel" dir="ltr" value={value.contactPhone} maxLength={30} onChange={(e) => onChange({ contactPhone: e.target.value })} className={input} />
+        </div>
+      </div>
+      {addressesInWindow ? (
+        <div className="flex min-w-0 items-center gap-2">
+          <MapPin size={16} aria-hidden="true" className="shrink-0 text-content-muted" />
+          <p className="m-0 min-w-0 flex-1 truncate text-sm font-bold text-content" data-org-addresses="">
+            {value.deliveryAddresses.filter((a) => a.trim()).join(t('common.list_separator')) || t('customers.org.addresses')}
+          </p>
+          <button type="button" onClick={() => setEditing(true)} aria-haspopup="dialog"
+            className="min-h-11 shrink-0 rounded-xl border border-border px-3 text-sm font-bold text-content hover:border-brand">
+            {value.deliveryAddresses.some((a) => a.trim()) ? t('customers.fit.addresses', { count: value.deliveryAddresses.filter((a) => a.trim()).length }) : t('customers.fit.add_address')}
+          </button>
+          <OrderWindow open={editing} onClose={() => setEditing(false)} title={t('customers.org.addresses')} name="org-addresses">
+            {addressList()}
+          </OrderWindow>
+        </div>
+      ) : addressList()}
       <div className="grid grid-cols-1 main-640:grid-cols-2 gap-4">
         <div className="space-y-2">
           <label htmlFor="org-deposit" className={label}>{t('customers.org.deposit_percent')}</label>

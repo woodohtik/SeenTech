@@ -9,6 +9,7 @@ import { formatSaudiPhone } from '../../utils/phoneUtils';
 import { NEW_CUSTOMER_STYLE } from '../../utils/newCustomerDefaults';
 import { withStylePrefsFromForm } from '../../utils/customerStylePrefs';
 import type { Customer } from '../../types';
+import { cleanNationalAddress, nationalAddressFrom } from '../../shared/nationalAddress';
 
 export function customerFormPath(id?: string): string {
   return id ? `/customers/${id}/edit` : '/customers/new';
@@ -29,6 +30,8 @@ export function customerFromRow(c: any): Customer {
     paymentDueDays: c.payment_due_days ? Number(c.payment_due_days) : '',
     companyName: c.company_name,
     trn: c.vat_number,
+    crNumber: c.cr_number || '',
+    nationalAddress: c.national_address || null,
     createdAt: c.created_at,
     tenantId: c.tenant_id,
     measurementsToken: c.measurements_token,
@@ -41,6 +44,8 @@ export const NEW_CUSTOMER_FORM_VALUES = {
   email: '',
   companyName: '',
   trn: '',
+  crNumber: '',
+  nationalAddress: nationalAddressFrom(null),
   notes: '',
   isTest: false,
   isB2B: false,
@@ -81,6 +86,9 @@ export function customerToFormValues(customer: Customer): Record<string, any> {
     longitude: customer.styles?.longitude ? Number(customer.styles.longitude) : undefined,
     companyName: customer.companyName || '',
     trn: customer.trn || '',
+    // seen-b2b-tax-invoice-official-task.md: the CR and the national address (the old address and city as a first draft).
+    crNumber: c.crNumber || '',
+    nationalAddress: nationalAddressFrom(c.nationalAddress, { address: customer.styles?.address, city: customer.styles?.city }),
     isTest: customer.isTest || false,
     priceLevel: (c.priceLevel === 'wholesale' ? 'wholesale' : 'retail') as 'retail' | 'wholesale',
     creditLimit: c.creditLimit ?? '',
@@ -96,7 +104,7 @@ export function customerToFormValues(customer: Customer): Record<string, any> {
 export function customerSaveData(data: Record<string, any>, { tenantId, isNew }: { tenantId: string; isNew: boolean }): Record<string, any> {
   // The fields that are NOT columns of customers.
   const { address, city, latitude, longitude, companyName, trn, isTest, priceLevel, creditLimit, contactName, contactPhone,
-    deliveryAddresses, paymentDepositPercent, paymentDueDays } = data;
+    deliveryAddresses, paymentDepositPercent, paymentDueDays, crNumber, nationalAddress } = data;
 
   const now = new Date().toISOString();
   const customerData: Record<string, any> = {
@@ -122,6 +130,12 @@ export function customerSaveData(data: Record<string, any>, { tenantId, isNew }:
     payment_deposit_percent: Number(paymentDepositPercent) > 0 ? Number(paymentDepositPercent) : 0,
     payment_due_days: Number(paymentDueDays) > 0 ? Math.floor(Number(paymentDueDays)) : 0,
   };
+  // A business customer's CR and national address (seen-b2b-tax-invoice-official-task.md); another customer's stay as they are.
+  if (companyName || trn) {
+    customerData.cr_number = String(crNumber || '').trim() || null;
+    const address = cleanNationalAddress(nationalAddress || {});
+    customerData.national_address = Object.entries(address).some(([k, v]) => k !== 'country' && v) ? address : null;
+  }
   if (isNew) customerData.created_at = now;
   return customerData;
 }

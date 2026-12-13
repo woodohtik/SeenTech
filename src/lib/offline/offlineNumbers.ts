@@ -13,7 +13,9 @@ import { supabase } from '../supabase/client';
 export type OfflineBlock = { block_id: string; order_from: number; invoice_from: number; size: number; next: number };
 export type OfflineNumber = { block_id: string; slot: number; orderNumber: number; invoiceNumber: number };
 
-const BLOCK_SIZE = 20;
+/** How many numbers a device reserves at a time (said on «ترقيم الفواتير»). */
+export const OFFLINE_BLOCK_SIZE = 20;
+const BLOCK_SIZE = OFFLINE_BLOCK_SIZE;
 const TOP_UP_BELOW = 5;
 const key = (tenantId: string) => `seen_offline_numbers:${tenantId}`;
 

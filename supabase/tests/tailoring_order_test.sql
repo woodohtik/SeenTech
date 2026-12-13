@@ -20,6 +20,9 @@ INSERT INTO public.tenants (id, name, owner_email, phone)
 VALUES
   ('a0000000-0000-4000-8000-0000000000a1', 'Tailoring Order Test Tenant', 'owner@tailoring-order.test.invalid', '0500000041'),
   ('a0000000-0000-4000-8000-0000000000a2', 'Other Tenant', 'owner@tailoring-other.test.invalid', '0500000042');
+-- seen-simplified-invoice-no-trn-task.md: a shop's VAT is now on by default; this test's
+-- sums are without tax, as they were written, so its shops say tax off.
+UPDATE public.tenants SET is_tax_enabled = false WHERE id IN ('a0000000-0000-4000-8000-0000000000a1', 'a0000000-0000-4000-8000-0000000000a2');
 
 INSERT INTO public.branches (id, tenant_id, name, location, is_main)
 VALUES ('b0000000-0000-4000-8000-0000000000b1', 'a0000000-0000-4000-8000-0000000000a1', 'Main', 'Test', true);

@@ -5,7 +5,7 @@ import type { OrderPhase } from '../../types/expansion';
  * Phase 4.3).
  *
  * buildDashboardPlan decides every period and chart boundary exactly as
- * DashboardOwner.tsx always has (browser-local time, today's hours, weeks
+ * the owner's page always has (browser-local time, today's hours, weeks
  * counted back from now, UTC day prefixes for the daily bars). The
  * database (public.get_dashboard_stats) sums each boundary; this file
  * turns those sums back into the cards, the chart and the status bars.

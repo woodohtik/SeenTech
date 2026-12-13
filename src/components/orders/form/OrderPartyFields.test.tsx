@@ -20,8 +20,8 @@ afterEach(() => cleanup());
 const tick = () => act(async () => { await new Promise((r) => setTimeout(r, 20)); });
 
 // seen-order-flow-customer-first-task.md: the customer is chosen on the page before
-// the order (OrderCustomerPick, its own tests) and shown here as a card
-// (OrderCustomerCard, in OrderLineParts.test.tsx). The dropdown is gone; its rule stays.
+// the order itself, in the strip's field (OrderCustomerField, its own tests --
+// seen-order-one-page-customer-task.md). The old dropdown is gone; its rule stays.
 describe('the new customer from the search', () => {
   it('what was typed fills the new customer: digits the phone, anything else the name', () => {
     expect(customerQueryPrefill('سلمان العتيبي')).toEqual({ initialName: 'سلمان العتيبي' });

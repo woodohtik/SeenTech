@@ -8,13 +8,18 @@ import { useStyleOptions } from '../../hooks/useStyleOptions';
  * default): choosing a customer fills the order's lines with their saved
  * preferences (new lines too), and says so; after the order, its choices
  * become the customer's preferences.
+ * seen-order-one-page-customer-task.md, Q2: the customer may be chosen after the
+ * pieces -- a preference fills a slot only when it is empty (getLineValue), so
+ * what the staff member chose stays.
  */
 export function useCustomerStylePrefill(opts: {
   customer: { id: string; name: string; measurements?: Record<string, unknown> | null } | undefined;
   lineCount: number;
   setLineValue: (index: number, key: string, value: string) => void;
+  /** What a slot holds now; left out, every slot counts as empty. */
+  getLineValue?: (index: number, key: string) => unknown;
 }) {
-  const { customer, lineCount, setLineValue } = opts;
+  const { customer, lineCount, setLineValue, getLineValue } = opts;
   const prefsRef = useRef<StylePrefs>({});
   // A group the shop hid is not filled in (seen-splash-pickers-style-groups-google-signup-task.md, question 5).
   const { groups } = useStyleOptions();
@@ -29,7 +34,7 @@ export function useCustomerStylePrefill(opts: {
     prefsRef.current = prefs;
     if (!customer || Object.keys(prefs).length === 0) { setFilledFor(null); setSettledFor(customer?.id ?? null); return; }
     for (let i = 0; i < lineCount; i++) {
-      for (const key of STYLE_PREF_KEYS) if (prefs[key]) setLineValue(i, key, prefs[key]!);
+      for (const key of STYLE_PREF_KEYS) if (prefs[key] && !getLineValue?.(i, key)) setLineValue(i, key, prefs[key]!);
     }
     setFilledFor(customer.name);
     setSettledFor(customer.id);

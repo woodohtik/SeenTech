@@ -1,5 +1,7 @@
 import { Plus, Scissors, Package } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import PosStockBadge from './PosStockBadge';
+import { stockState } from './posStockState';
 import { PriceDisplay } from '../PriceDisplay';
 import type { InventoryItem, ProductVariant } from '../../types';
 import type { TFunction, i18n } from 'i18next';
@@ -41,7 +43,10 @@ export default function PosProductList({ ordersModuleOn, onNewOrder, tv, filtere
         <button
           key={item.id}
           onClick={() => handleProductTileClick(item)}
-          className="flex items-center p-3 main-640:p-3.5 bg-surface border border-border/70 hover:border-brand/50 rounded-xl transition-all duration-200 group active:scale-[0.99] cursor-pointer w-full text-start"
+          className={cn(
+            "flex items-center p-3 main-640:p-3.5 bg-surface border border-border hover:border-brand/60 rounded-xl transition-colors group cursor-pointer w-full text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
+            stockState(item, getItemDisplayStock(item)).kind === 'out' && 'opacity-55',
+          )}
         >
           {/* Item Image */}
           <div className="w-14 h-14 main-640:w-16 main-640:h-16 bg-surface-muted/60 rounded-xl flex items-center justify-center shrink-0 overflow-hidden border border-border/40 ms-0 me-3.5">
@@ -68,20 +73,10 @@ export default function PosProductList({ ordersModuleOn, onNewOrder, tv, filtere
                   {getCategoryLabel(item.category_key || item.category)}
                 </span>
               )}
-              {(item as any).is_service ? (
-                <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-brand/10 text-brand">{t('inventory.service_badge')}</span>
-              ) : (
-              <span className={cn(
-                "text-sm font-bold px-2 py-0.5 rounded-full",
-                getItemDisplayStock(item) <= 0
-                  ? "bg-[var(--seen-danger-bg)] text-danger"
-                  : "bg-[var(--seen-success-bg)] text-success"
-              )}>
-                {t('inventory.available')}: {getItemDisplayStock(item)}
-              </span>
-              )}
+              {/* The grid's badge (seen-pos-product-grid-task.md): متوفر / باقي / نفد / خدمة. */}
+              <PosStockBadge item={item} stock={getItemDisplayStock(item)} />
               {(itemVariants[item.id]?.length ?? 0) > 0 && (
-                <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-brand/10 text-brand">
+                <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-surface-muted text-content-muted">
                   {itemVariants[item.id].length} {t('inventory.variants.badge_suffix', 'سمات')}
                 </span>
               )}
@@ -90,7 +85,7 @@ export default function PosProductList({ ordersModuleOn, onNewOrder, tv, filtere
     
           {/* Price and Action button on the End/Right */}
           <div className="flex flex-col items-end justify-center shrink-0 gap-1 ms-3 me-0">
-            <span className="text-brand font-black text-sm main-640:text-base">
+            <span className="text-brand font-black text-[15px]">
               <PriceDisplay amount={item.pricePerUnit} />
             </span>
             <div className="px-2.5 py-1 bg-brand/10 text-brand group-hover:bg-brand group-hover:text-white rounded-lg transition-colors text-sm font-black flex items-center gap-1">

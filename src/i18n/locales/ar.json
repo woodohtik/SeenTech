@@ -1,5 +1,6 @@
 {
   "ai": {
+    "short_name": "المساعد",
     "assistant_title": "المساعد الذكي SeenAI",
     "assistant_subtitle": "مدعوم بالذكاء الاصطناعي • هنا لمساعدتك في النظام",
     "coming_soon_desc": "هذه الميزة قيد التطوير حالياً. قريباً سيتمكن المساعد الذكي من مساعدتك في إدارة متجرك، تحليل المبيعات، والإجابة على استفساراتك.",
@@ -235,7 +236,6 @@
       "live_support": "مباشر 24/7",
       "unlimited": "غير محدود"
     },
-    "compare_col_basic": "الباقة الأساسية (599 ريال)",
     "compare_col_feature": "الخاصية / الميزة",
     "compare_col_free": "الباقة المجانية (14 يوم)",
     "compare_table_subtitle": "مقارنة بين الباقة المجانية التجريبية والباقة الأساسية الشاملة",
@@ -775,7 +775,8 @@
     "zatca_reported": "مُبلَّغة",
     "zatca_pending": "جاري الإرسال",
     "zatca_rejected": "مرفوضة",
-    "zatca_not_applicable": "غير مرتبطة بزاتكا"
+    "zatca_not_applicable": "غير مرتبطة بزاتكا",
+    "zatca_no_trn": "بدون رقم ضريبي"
   },
   "customers": {
     "account_statement": "كشف الحساب",
@@ -993,7 +994,20 @@
       "notes_written": "فيه ملاحظات مكتوبة"
     },
     "customer_data": "بيانات العميل",
-    "settle_all_debt": "تسديد كل المديونية"
+    "settle_all_debt": "تسديد كل المديونية",
+    "fit": {
+      "tab_data": "البيانات",
+      "tab_details": "التفاصيل",
+      "org_button": "بيانات المنشأة",
+      "org_optional": "اختياري",
+      "org_title": "بيانات المنشأة (اختياري)",
+      "prefs_title": "تفضيلات التفصيل ({{count}})",
+      "clear": "مسح",
+      "notes_title": "الملاحظات",
+      "addresses": "عناوين التسليم ({{count}})",
+      "add_address": "＋ عنوان"
+    },
+    "cr_number": "السجل التجاري"
   },
   "dashboard": {
     "above_avg": "فوق المتوسط",
@@ -2498,7 +2512,7 @@
     "confirm_payment": "تأكيد الدفع",
     "confirm_payment_and_delivery": "تأكيد الدفع والاستلام",
     "create_new_order": "إنشاء طلب جديد",
-    "custom_thobe": "صنف مخصص",
+    "custom_thobe": "تفصيل ثوب",
     "customer_add_failed": "فشل إضافة العميل، يرجى التأكد من البيانات والمحاولة مجدداً",
     "customer_added_success": "تمت إضافة العميل بنجاح",
     "customer_has_dues": "العميل لديه مستحقات معلقة. اضغط لعرض التفاصيل",
@@ -2927,23 +2941,16 @@
       "finished": "تم، انقفل التعديل"
     },
     "back_to_home": "رجوع للرئيسية",
-    "back_to_pick": "رجوع لاختيار العميل",
     "back_to_order": "رجوع للطلب",
     "add_tailoring": "تفصيل جديد",
     "pick": {
-      "title": "طلب جديد",
-      "subtitle": "اختر العميل، أو أضف عميل جديد",
-      "search": "ابحث بالاسم أو رقم الجوال",
       "new_customer": "عميل جديد",
       "offline": "بدون إنترنت: هذي قائمة العملاء المحفوظة على الجهاز",
       "last_order": "آخر طلب: {{date}}",
       "no_orders": "بدون طلبات",
-      "choose": "اختيار",
-      "choose_named": "اختيار {{name}}",
       "not_found": "ما لقينا عميل بهذا الاسم أو الرقم",
       "empty": "ما فيه عملاء. أضف أول عميل.",
-      "failed": "ما قدرنا نحمّل العملاء. تأكد من الإنترنت وحاول مرة ثانية.",
-      "add_typed": "أضفه كعميل جديد"
+      "failed": "ما قدرنا نحمّل العملاء. تأكد من الإنترنت وحاول مرة ثانية."
     },
     "quick_customer": {
       "title": "عميل جديد",
@@ -2958,11 +2965,6 @@
       "notes": "ملاحظات",
       "save_to_order": "حفظ والمتابعة للطلب",
       "save": "حفظ العميل"
-    },
-    "customer_card": {
-      "change": "تغيير العميل",
-      "choose": "اختيار عميل",
-      "none": "ما فيه عميل لهذا الطلب"
     },
     "line_measure": {
       "button": "المقاسات والتفضيلات",
@@ -3078,6 +3080,13 @@
       "doc_untaxed": "فاتورة (بدون ضريبة)",
       "untaxed_note": "محلك ما فعّل الضريبة، فتطلع فاتورة بدون ضريبة. لو محلك مسجّل في الضريبة فعّلها من",
       "untaxed_note_link": "الإعدادات الضريبية"
+    },
+    "mine_title": "طلباتي",
+    "customer_field": {
+      "placeholder": "ابحث عن العميل بالاسم أو الجوال",
+      "add_typed": "أضف \"{{name}}\" كعميل جديد",
+      "clear": "تغيير العميل",
+      "pick_first": "اختر العميل أول"
     }
   },
   "permissions": {
@@ -3114,7 +3123,7 @@
     "default_roles_protected": "المهن الافتراضية محمية بالنظام ولا يمكن للتاجر تعديلها. يرجى إنشاء مهنة مخصصة بدلاً من ذلك.",
     "discard_changes": "إلغاء التغييرات",
     "edit_permissions_for": "تعديل صلاحيات:",
-    "enabled_permissions_label": "صلاحيات ترفيهية",
+    "enabled_permissions_label": "صلاحيات مفعّلة",
     "error_403_forbidden": "خطأ 403 - محظور الوصول",
     "filter_all_roles": "الجميع",
     "filter_merchants": "المتاجر",
@@ -3630,7 +3639,7 @@
     "tax_invoice_issued": "تم إصدار الفاتورة الضريبية بنجاح",
     "zatca_clearance_rejected_title": "رفضت زاتكا الفاتورة",
     "zatca_clearance_rejected_desc": "تم تسجيل البيع والمخزون محلياً، لكن زاتكا رفضت اعتماد الفاتورة الضريبية. هذا البيع يحتاج مراجعة يدوية فورية من سجل الفواتير الضريبية -- لا تُسلِّم هذه الفاتورة للعميل كفاتورة ضريبية سارية.",
-    "tax_settings_required_desc": "يجب إدخال الاسم التجاري والرقم الضريبي الحقيقيين في الإعدادات قبل إصدار أي فاتورة.",
+    "tax_settings_required_desc": "يجب إدخال الاسم التجاري في الإعدادات قبل إصدار أي فاتورة.",
     "tax_settings_required_title": "أكمل إعدادات الضريبة أولاً",
     "total": "الإجمالي",
     "total_due": "إجمالي المديونية",
@@ -3678,7 +3687,28 @@
     "variants": {
       "add_to_cart": "إضافة للسلة"
     },
-    "quantity_label": "الكمية"
+    "quantity_label": "الكمية",
+    "b2b_complete_title": "أكمل بيانات المنشأة",
+    "b2b_complete_note": "الفاتورة الضريبية للمنشآت تحتاج اسم المنشأة ورقمها الضريبي وعنوانها الوطني. تنحفظ في ملف العميل للمرة الجاية.",
+    "b2b_seller_vat_required": "فاتورة المنشآت تحتاج رقمك الضريبي. أضفه من الإعدادات، أو أصدر فاتورة مبسطة",
+    "b2b_save_continue": "احفظ وكمّل البيع",
+    "b2b_simplified_instead": "أصدر فاتورة مبسطة بدلها",
+    "stock_in": "متوفر {{qty}}",
+    "stock_low": "باقي {{qty}}",
+    "stock_out": "نفد",
+    "tile_label": "{{name}}، {{price}} ريال، {{state}}",
+    "sort": {
+      "label": "الترتيب",
+      "top": "الأكثر مبيعاً",
+      "name": "الاسم",
+      "newest": "الأحدث",
+      "price": "السعر (من الأقل)"
+    },
+    "tile_size": {
+      "label": "حجم البطاقة",
+      "small": "صغير",
+      "normal": "عادي"
+    }
   },
   "printing": {
     "agent": {
@@ -4254,7 +4284,7 @@
     "current_order_statuses": "حالات الطلبات الحالية",
     "current_quantity": "الكمية الحالية",
     "customer_orders_count": "{{n}} طلبات",
-    "customer_retention": "ولاء العملاء (جدد مقابل متكررين)",
+    "customer_retention": "ولاء العملاء",
     "days_value": "{{n}} يوم",
     "delayed_orders": "الطلبات المتأخرة",
     "delayed_orders_title": "الطلبات المتأخرة عن موعد التسليم",
@@ -4304,7 +4334,7 @@
     "staff_orders_title": "طلبات الموظف: {{name}}",
     "staff_performance_desc": "متابعة وإنجاز المهام والطلبات المسندة لكل موظف في فريق العمل",
     "staff_performance_title": "تقرير أداء الموظفين التفصيلي",
-    "staff_productivity": "إنتاجية الموظفين (الطلبات المكتملة)",
+    "staff_productivity": "إنتاجية الموظفين",
     "status_in_workshop": "في المشغل",
     "stock_healthy": "المخزون في حالة ممتازة",
     "subtitle": "تحليلات دقيقة لأداء متجرك المالي والتشغيلي",
@@ -4359,7 +4389,7 @@
     },
     "by_staff": {
       "title": "حسب الموظف",
-      "cash_title": "فروقات الكاش حسب الكاشير (الأحمر فوق {{limit}} ريال)",
+      "cash_title": "فروقات الكاش حسب الكاشير",
       "no_closings": "ما فيه إقفالات في الفترة.",
       "cashier": "الكاشير",
       "closings": "الإقفالات",
@@ -4373,8 +4403,19 @@
       "offers": "العروض",
       "share": "اليدوي من مبيعاته",
       "unknown": "بدون موظف",
-      "load_failed": "ما قدرنا نجيب الأرقام حسب الموظف. حدّث الصفحة."
-    }
+      "load_failed": "ما قدرنا نجيب الأرقام حسب الموظف. حدّث الصفحة.",
+      "from_start": "من البداية حتى {{to}}",
+      "cash_hint": "{{period}} · الفرق فوق {{limit}} ريال يتعلّم",
+      "closings_count": "إقفالات: {{count}}"
+    },
+    "customer_retention_hint": "جدد مقابل متكررين",
+    "staff_productivity_hint": "الطلبات المكتملة",
+    "top_customers_title": "أفضل العملاء",
+    "top_customers_hint": "حسب المبيعات",
+    "vat_output_title": "ضريبة المخرجات",
+    "vat_input_title": "ضريبة المدخلات",
+    "pl_net_sales_title": "صافي المبيعات",
+    "pl_ex_vat": "بدون ضريبة"
   },
   "saas": {
     "account_health_score": "صحة الحساب (Health Score)",
@@ -4663,7 +4704,7 @@
     "plan_field_max_orders": "الحد الأقصى للطلبات",
     "plan_field_max_orders_hint": "الحد الشهري للطلبات، تفرضه قاعدة البيانات. 0 = بلا حد.",
     "plan_field_max_staff": "الحد الأقصى للموظفين",
-    "plan_field_max_staff_hint": "٠ يعني عدم السماح بأي موظف نشط",
+    "plan_field_max_staff_hint": "0 = بلا حد",
     "plan_field_name": "الاسم",
     "plan_field_price": "السعر (ريال)",
     "plan_modal_title_create": "باقة جديدة",
@@ -4829,7 +4870,6 @@
       "owner_email": "البريد الإلكتروني لمالك المتجر",
       "paid_subscription": "اشتراك مدفوع",
       "payment_paid_active": "مدفوع - نشط",
-      "plan_option_basic": "الأساسية (599/سنة)",
       "plan_option_free": "الباقة المجانية (14 يوم)",
       "plan_update_failed": "فشل تحديث الباقة",
       "plan_updated": "تم تحديث الباقة بنجاح",
@@ -5023,7 +5063,254 @@
     "plan_field_billing_period_hint": "المدة التي يضيفها اعتماد دفعة واحدة لهذه الباقة",
     "system_database": "قاعدة البيانات",
     "sentry_test_button": "إرسال خطأ تجريبي إلى Sentry",
-    "sentry_test_sent": "أُرسل الخطأ التجريبي. المتصفح: {{browser}} — الخادم: {{server}}"
+    "sentry_test_sent": "أُرسل الخطأ التجريبي. المتصفح: {{browser}} — الخادم: {{server}}",
+    "console": {
+      "title": "لوحة التحكم",
+      "subtitle_zero": "ما فيه محلات على المنصة",
+      "subtitle_one": "محل واحد على المنصة",
+      "subtitle_two": "محلان على المنصة",
+      "subtitle_few": "{{count}} محلات على المنصة",
+      "subtitle_many": "{{count}} محلاً على المنصة",
+      "subtitle_other": "{{count}} محل على المنصة",
+      "shops_count_zero": "ولا محل",
+      "shops_count_one": "محل واحد",
+      "shops_count_two": "محلان",
+      "shops_count_few": "{{count}} محلات",
+      "shops_count_many": "{{count}} محلاً",
+      "shops_count_other": "{{count}} محل",
+      "loading": "جاري التحميل…",
+      "no_shops": "ما فيه محلات مطابقة",
+      "unknown_shop": "محل غير معروف",
+      "report_failed": "تعذّر تحميل التقرير المالي، جرّب مرة ثانية",
+      "someone": "موظف",
+      "search_shops": "ابحث باسم المحل أو الإيميل أو الجوال",
+      "unlimited": "بلا حد",
+      "no_payments": "ما فيه دفعات مسجّلة لين الحين",
+      "payments": "الدفعات",
+      "revenue_by_month": "الإيراد حسب الشهر",
+      "revenue_by_month_note": "من الدفعات المسجّلة، آخر 12 شهراً",
+      "plan_distribution_note": "عدد المحلات على كل باقة، بدون محلات الاختبار",
+      "plans_performance_note": "المحلات اللي دفعتها تغطي اليوم، حسب الباقة",
+      "paying_on_plan": "يدفعون الآن",
+      "monthly_share": "شهرياً بسعر الباقة",
+      "requests_subtitle": "طلبات المحلات لتفعيل باقة مدفوعة: راجع الإثبات ثم اقبل أو ارفض",
+      "coupon_delete": "حذف الكوبون {{code}}",
+      "price_free": "مجانية",
+      "price_month": "{{price}} ريال / شهر",
+      "price_year": "{{price}} ريال / سنة ({{monthly}} شهرياً)",
+      "plan_free": "{{name}} (مجانية)",
+      "plan_price_month": "{{name}}: {{price}} ريال / شهر",
+      "plan_price_year": "{{name}}: {{price}} ريال / سنة ({{monthly}} شهرياً)",
+      "state": {
+        "trial_zero": "تجربة (آخر يوم)",
+        "trial_one": "تجربة (باقي يوم)",
+        "trial_two": "تجربة (باقي يومين)",
+        "trial_few": "تجربة (باقي {{count}} أيام)",
+        "trial_many": "تجربة (باقي {{count}} يوماً)",
+        "trial_other": "تجربة (باقي {{count}} يوم)",
+        "trial_ended": "تجربة منتهية، مقفل",
+        "paid_until": "مدفوع (حتى {{date}})",
+        "paid": "مدفوع",
+        "paid_ended": "مدفوع منتهي",
+        "disabled": "معطّل"
+      },
+      "days": {
+        "no_end": "بدون تاريخ نهاية",
+        "left_zero": "ينتهي اليوم",
+        "left_one": "باقي يوم",
+        "left_two": "باقي يومين",
+        "left_few": "باقي {{count}} أيام",
+        "left_many": "باقي {{count}} يوماً",
+        "left_other": "باقي {{count}} يوم",
+        "ended_ago_zero": "انتهى اليوم",
+        "ended_ago_one": "انتهى من يوم",
+        "ended_ago_two": "انتهى من يومين",
+        "ended_ago_few": "انتهى من {{count}} أيام",
+        "ended_ago_many": "انتهى من {{count}} يوماً",
+        "ended_ago_other": "انتهى من {{count}} يوم"
+      },
+      "count": {
+        "paid": "مدفوعين",
+        "trial": "على تجربة",
+        "ending_soon": "تنتهي خلال 3 أيام",
+        "locked": "مقفلة"
+      },
+      "flag": {
+        "test": "تجربة داخلية",
+        "unpaid": "باقة مدفوعة بدون دفعة",
+        "duplicate": "محتمل مكرر"
+      },
+      "filter": {
+        "hide_test": "إخفاء محلات الاختبار"
+      },
+      "aria": {
+        "view_shop": "عرض {{name}}",
+        "edit_shop": "تعديل {{name}}",
+        "disable_shop": "تعطيل {{name}}",
+        "enable_shop": "تفعيل {{name}}",
+        "trash_shop": "نقل {{name}} لسلة المحذوفات"
+      },
+      "kpi": {
+        "shops": "المحلات",
+        "shops_note": "{{paid}} مدفوع، {{trial}} على تجربة",
+        "mrr": "الإيراد الشهري المتكرر",
+        "mrr_note": "من الدفعات اللي تغطي اليوم، والسنوية مقسومة على 12",
+        "arr": "الإيراد السنوي المتكرر",
+        "arr_note": "الإيراد الشهري × 12",
+        "paying": "محلات تدفع الآن",
+        "paying_note": "لها دفعة مسجّلة تغطي اليوم",
+        "arpu": "متوسط الإيراد لكل محل",
+        "arpu_note": "الإيراد الشهري ÷ المحلات اللي تدفع",
+        "ltv": "قيمة المحل المتوقعة",
+        "ltv_note": "تقدير: متوسط الإيراد × {{months}} شهراً",
+        "unpaid_note_zero": "كل المحلات المدفوعة لها دفعة",
+        "unpaid_note_one": "محل واحد على باقة مدفوعة بدون دفعة",
+        "unpaid_note_two": "محلان على باقة مدفوعة بدون دفعة",
+        "unpaid_note_few": "{{count}} محلات على باقة مدفوعة بدون دفعة",
+        "unpaid_note_many": "{{count}} محلاً على باقة مدفوعة بدون دفعة",
+        "unpaid_note_other": "{{count}} محل على باقة مدفوعة بدون دفعة"
+      },
+      "latency": {
+        "title": "زمن الاستجابة من القاعدة",
+        "measure": "قِس الآن",
+        "value": "{{ms}} جزء من الثانية",
+        "good": "سريع",
+        "slow": "بطيء شوي",
+        "bad": "بطيء",
+        "note": "طلب خفيف من متصفحك للقاعدة ورجوعه"
+      },
+      "activity_actions": {
+        "pos_module_change": "تغيير في نقطة البيع",
+        "security": "عملية أمان",
+        "other": "عملية أخرى"
+      },
+      "log_kind": {
+        "billing": "اشتراكات ودفع",
+        "deletion": "حذف",
+        "login": "دخول وخروج",
+        "update": "تعديل"
+      },
+      "log_actions": {
+        "activate_plan": "تفعيل باقة",
+        "extend_trial": "تمديد التجربة",
+        "approve_subscription_request": "قبول طلب اشتراك",
+        "reject_subscription_request": "رفض طلب اشتراك",
+        "trash_tenant": "نقل محل لسلة المحذوفات",
+        "restore_tenant": "استرجاع محل من سلة المحذوفات",
+        "permanently_delete_tenant": "حذف محل نهائياً",
+        "change_tenant_vertical": "تغيير نشاط المحل",
+        "toggle_tenant_status": "تعطيل أو تفعيل محل",
+        "toggle_tenant_assistant": "تشغيل أو إيقاف المساعد لمحل",
+        "tax_invoice_tamper_bypass": "حذف فاتورة ضريبية باستثناء المدير",
+        "saas_logout": "تسجيل خروج",
+        "saas_password_changed": "تغيير كلمة المرور",
+        "update_branding": "تعديل هوية المنصة",
+        "update_platform": "تعديل إعدادات المنصة",
+        "update_referral_program": "تعديل برنامج الإحالة",
+        "update_bank_transfer": "تعديل بيانات التحويل البنكي",
+        "update_plan": "تعديل باقة",
+        "change_saas_user_role": "تغيير دور عضو في فريق المنصة",
+        "create_global_role": "إضافة مهنة افتراضية",
+        "update_global_role": "تعديل مهنة افتراضية",
+        "delete_global_role": "حذف مهنة افتراضية",
+        "assistant_settings_updated": "تعديل إعدادات المساعد",
+        "assistant_provider_auto_fallback": "تحويل المساعد لمزوّد احتياطي",
+        "wipe_tenant_data": "مسح بيانات محل (قديم)",
+        "delete_test_data": "حذف بيانات تجريبية",
+        "other": "عملية أخرى"
+      },
+      "security": {
+        "title": "سجل الأمان",
+        "note": "كل عملية من فريق المنصة: مين سواها ومتى، بالعربي"
+      },
+      "payment_method": {
+        "bank_transfer": "تحويل بنكي",
+        "cash": "نقداً",
+        "card": "بطاقة"
+      },
+      "activate": {
+        "title": "تفعيل أو تجديد باقة: {{name}}",
+        "open": "تفعيل أو تجديد",
+        "submit": "تفعيل",
+        "plan": "الباقة",
+        "amount": "المبلغ المدفوع (ريال)",
+        "amount_help": "يُسجّل كدفعة ويدخل في الإيراد. صفر = تفعيل بدون دفعة",
+        "amount_invalid": "اكتب مبلغاً صفراً أو أكثر",
+        "method": "طريقة الدفع",
+        "reason": "السبب",
+        "reason_placeholder": "مثال: تحويل بنكي رقم ...",
+        "reason_required": "اكتب السبب",
+        "failed": "ما تم التفعيل، جرّب مرة ثانية"
+      },
+      "extend": {
+        "title": "تمديد التجربة: {{name}}",
+        "open": "تمديد التجربة",
+        "submit": "تمديد",
+        "days": "عدد الأيام",
+        "days_help": "من {{min}} إلى {{max}} يوماً، من اليوم أو من نهاية التجربة الحالية",
+        "days_invalid": "اكتب عدداً من {{min}} إلى {{max}}",
+        "reason": "السبب",
+        "reason_placeholder": "مثال: طلب المالك وقت إضافي للتجربة",
+        "reason_required": "اكتب السبب",
+        "failed": "ما تم التمديد، جرّب مرة ثانية"
+      },
+      "due_deletion": {
+        "title": "محلات مستحقة الحذف",
+        "none": "ما فيه محل مستحق الحذف",
+        "open": "عرض",
+        "count_one": "محل واحد مستحق الحذف",
+        "count_two": "محلان مستحقان الحذف",
+        "count_few": "{{count}} محلات مستحقة الحذف",
+        "count_many": "{{count}} محلاً مستحقاً الحذف",
+        "count_other": "{{count}} محل مستحق الحذف",
+        "count_late_one": "محل واحد مستحق الحذف، منها {{late}} تجاوز المهلة",
+        "count_late_two": "محلان مستحقان الحذف، منها {{late}} تجاوز المهلة",
+        "count_late_few": "{{count}} محلات مستحقة الحذف، منها {{late}} تجاوز المهلة",
+        "count_late_many": "{{count}} محلاً مستحقاً الحذف، منها {{late}} تجاوز المهلة",
+        "count_late_other": "{{count}} محل مستحق الحذف، منها {{late}} تجاوز المهلة"
+      },
+      "plans": {
+        "below_free": "تنبيه: حدود هذي الباقة المدفوعة أقل من الباقة المجانية",
+        "confirm_on": "تشغيل الباقة «{{name}}»؟ تظهر للمحلات الجديدة",
+        "confirm_off": "إيقاف الباقة «{{name}}»؟ إيقاف الباقة يخفيها عن المحلات الجديدة",
+        "switch": "الباقة «{{name}}» نشطة",
+        "edit": "تعديل الباقة {{name}}",
+        "delete": "حذف الباقة {{name}}"
+      },
+      "leads": {
+        "title": "طلبات الزوار",
+        "subtitle": "النماذج اللي يرسلها الزوار من صفحة الهبوط"
+      },
+      "system": {
+        "checks_title": "فحص التنبيهات",
+        "checks_note": "يرسل خطأ تجريبي من المتصفح ومن الخادم، عشان تتأكد إن التنبيهات توصل",
+        "roles_note": "المهن الافتراضية وصلاحياتها في مكان واحد"
+      },
+      "roles": {
+        "super_admin": "المدير العام",
+        "billing_admin": "المبيعات والمحاسبة",
+        "support_tech": "الدعم الفني",
+        "sales": "المبيعات",
+        "staff": "فريق المنصة"
+      },
+      "layout": {
+        "brand": "سين",
+        "brand_note": "إدارة المنصة",
+        "account": "الحساب: {{name}}، {{role}}",
+        "mfa_banner": "حسابك بدون تحقق ثنائي. فعّله الآن، ويصير إلزامياً يوم {{date}}.",
+        "mfa_banner_plain": "حسابك بدون تحقق ثنائي، فعّله الآن.",
+        "mfa_banner_action": "فعّل التحقق الثنائي",
+        "mfa_required_title": "التحقق الثنائي مطلوب",
+        "mfa_required_note": "فعّله عشان تكمل لصفحات المنصة. بعد التفعيل حدّث الصفحة.",
+        "reload": "تحديث الصفحة",
+        "menu_leads": "طلبات الزوار"
+      },
+      "log_details": {
+        "activate_plan": "{{shop}}: تفعيل باقة {{plan}} بمبلغ {{amount}} ريال، حتى {{until}}. السبب: {{reason}}",
+        "extend_trial": "{{shop}}: تمديد التجربة {{days}} يوماً، تنتهي {{until}}. السبب: {{reason}}",
+        "change_tenant_vertical": "{{shop}}: تغيير النشاط من {{from}} إلى {{to}}"
+      }
+    }
   },
   "sales": {
     "active_shift": "وردية نشطة",
@@ -5976,8 +6263,8 @@
     },
     "tax": {
       "calculation_method": "طريقة احتساب ضريبة الأصناف المخصصة",
-      "enabled": "وضع الفوترة الإلكترونية المتقدمة",
-      "enabled_desc": "تفعيل الضريبة يضمن توافق متجرك مع متطلبات المرحلة الثانية من الفوترة الإلكترونية، بما في ذلك التوقيع الرقمي ورمز الاستجابة السريع المحمي.",
+      "enabled": "ضريبة القيمة المضافة",
+      "enabled_desc": "تنحسب على كل بيع وتطلع في الفاتورة",
       "exclusive": "غير شامل الضريبة",
       "exclusive_desc": "يتم احتساب الضريبة بشكل إضافي فوق سعر الصنف",
       "exempt": "معفي من الضريبة",
@@ -5996,7 +6283,8 @@
       "title": "الامتثال الضريبي",
       "trn": "الرقم الضريبي (TRN - 15 خانة)",
       "vat_rate": "نسبة الضريبة القياسية",
-      "vat_rate_hint": "النسبة لا تقبل الصفر. لعدم احتساب ضريبة على التفصيل اختر «معفي من الضريبة» أدناه."
+      "vat_rate_hint": "النسبة لا تقبل الصفر. لعدم احتساب ضريبة على التفصيل اختر «معفي من الضريبة» أدناه.",
+      "trn_optional_hint": "اختياري. بدونه تطلع الفاتورة والرقم الضريبي فاضي"
     },
     "title": "الإعدادات",
     "whatsapp": {
@@ -6102,6 +6390,32 @@
       "refresh_status": "تحديث الحالة"
     },
     "section_label": "القسم",
+    "invoice_numbering": {
+      "title": "ترقيم الفواتير",
+      "subtitle": "تقدر تبدأ ترقيم فواتيرك من أي رقم، مثلاً تكمّل من آخر رقم في نظامك القديم.",
+      "last_issued": "آخر فاتورة صدرت",
+      "next": "الفاتورة الجاية",
+      "min_allowed": "أقل رقم مسموح",
+      "none": "ما فيه",
+      "start_label": "ابدأ الترقيم من",
+      "save": "حفظ",
+      "saved": "انحفظ",
+      "preview": "الفاتورة الجاية بتطلع: {{first}}، وبعدها {{second}}…",
+      "ok": "أكبر من آخر رقم",
+      "hint": "ما تقدر ترجع لرقم أصغر من آخر فاتورة صدرت، عشان ما يتكرر رقم.",
+      "confirm": "من الحين الفواتير تبدأ من {{start}}. ما تقدر ترجع لرقم أقل.",
+      "error_below": "لازم يكون أكبر من آخر فاتورة صدرت ({{last}})",
+      "error_reserved": "الرقم داخل أرقام محجوزة لجهاز يبيع بدون إنترنت (حتى {{to}})",
+      "error_empty": "اكتب رقم",
+      "error_digits": "أرقام بس",
+      "error_range": "من 1 إلى 999999999",
+      "offline_note": "كل جهاز كاشير يحجز {{size}} رقم للبيع بدون إنترنت أول ما تنفتح شاشة الكاشير، فممكن تطلع أول فاتورة بعد هالأرقام."
+    },
+    "groups": {
+      "business": "النشاط",
+      "system": "النظام",
+      "admin": "الإدارة"
+    },
     "pos_length_step": {
       "title": "خطوة البيع بالطول",
       "desc": "كم تزيد ضغطة «+» في نقطة البيع للأصناف اللي تنباع بالمتر.",
@@ -6283,6 +6597,18 @@
       "confirm_off": "شاشة البيع بتنخفي من المحل. مبيعاتك وفواتيرك وتقاريرك السابقة تبقى كما هي، وتقدر تفعّلها مرة ثانية من هنا.",
       "saved_on": "تم تفعيل نقطة البيع",
       "saved_off": "تم إيقاف نقطة البيع"
+    },
+    "b2b": {
+      "title": "بيانات الفاتورة الضريبية للمنشآت",
+      "subtitle": "العنوان الوطني يطلع في صندوق «البائع»، والبنك سطر تحويل في آخر الفاتورة",
+      "vat_invalid": "رقمك الضريبي المحفوظ ({{vat}}) غير صحيح: لازم 15 رقماً يبدأ وينتهي بـ 3. صحّحه من الإعدادات قبل إصدار فاتورة للمنشآت.",
+      "bank_name": "اسم البنك (اختياري)",
+      "iban": "الآيبان (اختياري)",
+      "iban_invalid": "الآيبان السعودي: SA وبعده 22 رقماً",
+      "iban_hint": "إذا حفظته، يطلع في الفاتورة سطر «التحويل البنكي». بدونه ما يطلع.",
+      "saved": "انحفظ",
+      "save_failed": "ما انحفظ، جرّب مرة ثانية",
+      "save": "احفظ العنوان والبنك"
     }
   },
   "shift_closing": {
@@ -6661,7 +6987,8 @@
     "view_invoice": "عرض الفاتورة",
     "walk_in_customer": "عميل نقدي",
     "zatca_compliant": "متوافق مع هيئة الزكاة والضريبة والجمارك",
-    "attach_pdf": "إرفاق PDF أيضاً"
+    "attach_pdf": "إرفاق PDF أيضاً",
+    "print_receipt": "طباعة إيصال"
   },
   "themes": {
     "dark": "داكن",
@@ -6833,7 +7160,7 @@
     "phone_format": "رقم الهاتف غير صحيح",
     "pin_four_digits": "يجب أن يكون 4 أرقام",
     "required": "هذا الحقل مطلوب",
-    "tax_number_format": "رقم الضريبة يجب أن يكون 15 رقم",
+    "tax_number_format": "الرقم الضريبي 15 رقماً يبدأ وينتهي بـ 3",
     "commercial_register_format": "رقم السجل التجاري يجب أن يكون 10 أرقام",
     "vat_rate_positive": "نسبة الضريبة يجب أن تكون أكبر من صفر. للإعفاء اختر «معفي من الضريبة»."
   },
@@ -7310,10 +7637,10 @@
     "today": "اليوم",
     "this_month": "هذا الشهر",
     "network_total": "مجموع الشبكة، لمطابقة كشف البنك",
-    "shift_differences": "فروقات الورديات: آخر 7 إقفالات",
+    "shift_differences": "فروقات الورديات",
     "no_closed_shifts": "ما فيه وردية مقفلة",
     "difference": "الفرق",
-    "vat_due": "الضريبة المستحقة (تقديري)",
+    "vat_due": "الضريبة المستحقة",
     "vat_period": "الربع {{quarter}} من {{year}}، آخر موعد للإقرار {{date}} (باقي {{count}} يوم)",
     "vat_off": "الضريبة مقفلة في إعدادات المحل",
     "debt_aging": "أعمار الديون على العملاء",
@@ -7377,8 +7704,8 @@
       "tailor_orders": "{{name}} ({{count}} طلب جاهز)",
       "best_tailor": "أفضل خياط: {{name}} ({{count}} طلب جاهز)",
       "no_tailor": "أفضل خياط: ما فيه",
-      "cash_label": "فروقات الكاش ({{count}} فوق الحد)",
-      "cash": "فروقات الكاش: {{amount}} ({{count}} فوق الحد)",
+      "cash_label": "فروقات الكاش",
+      "cash": "فروقات الكاش: عجز {{short}} · زيادة {{over}} · {{count}} فوق الحد",
       "best_tailor_label__technician": "أفضل فني",
       "best_tailor__technician": "أفضل فني: {{name}} ({{count}} طلب جاهز)",
       "no_tailor__technician": "أفضل فني: ما فيه"
@@ -7393,7 +7720,33 @@
       "receive_goods": "استلام بضاعة",
       "order_for_customer": "انضاف {{name}}. تسوي له طلب؟",
       "not_now": "مو الحين"
-    }
+    },
+    "owner": {
+      "net_today": "صافي المبيعات اليوم",
+      "vs_last_week": "نفس اليوم الأسبوع الماضي حتى هذه الساعة",
+      "no_comparison": "ما فيه مبيعات في نفس اليوم الأسبوع الماضي للمقارنة",
+      "up": "أعلى",
+      "down": "أقل",
+      "collected_today": "التحصيل اليوم حسب الطريقة",
+      "late_title": "المتأخر",
+      "late_count": "{{count}} طلب",
+      "late_remaining": "المتبقي فيها",
+      "ready_count": "{{count}} طلب",
+      "profit_title": "هامش الربح التقديري للشهر",
+      "profit_note": "تقديري: صافي الربح من صافي المبيعات بدون الضريبة، والتكلفة من متوسط سعر الشراء، كما في «الأرباح والخسائر».",
+      "net_profit": "صافي الربح",
+      "net_sales_ex_vat": "صافي المبيعات بدون الضريبة",
+      "no_sales_month": "ما فيه مبيعات هذا الشهر بعد",
+      "branches_title": "الفروع هذا الشهر",
+      "branch": "الفرع",
+      "branch_sales": "صافي المبيعات",
+      "branch_late": "المتأخر",
+      "branch_on_time": "في الموعد",
+      "revenue_title": "المبيعات والطلبات"
+    },
+    "item": "البند",
+    "shift_differences_hint": "آخر 7 إقفالات · الفرق فوق {{limit}} ريال يتعلّم",
+    "vat_due_hint": "تقديري"
   },
   "my_shift": {
     "title": "ورديتي",
@@ -7485,7 +7838,6 @@
     "search_label": "بحث برقم الطلب أو جوال العميل",
     "search_placeholder": "ابحث برقم الطلب أو جوال العميل",
     "go": "ابدأ",
-    "tip": "ترجع لهذي الشاشة من أي قسم بالضغط على «الوصول السريع» أو على الشعار. على الكمبيوتر: الأرقام من 1 إلى 5 تفتح الأداة مباشرة.",
     "live": {
       "ready": "جاهزة الآن: {{count}}",
       "late": "متأخرة: {{count}}"
@@ -7527,5 +7879,24 @@
     "save_without_deposit": "احفظ بدون العربون",
     "shift_open": "الوردية مفتوحة",
     "no_shift": "ما فيه وردية"
+  },
+  "national_address": {
+    "title": "العنوان الوطني",
+    "hint": "كما في «سُبل» (البريد السعودي): يطلع في الفاتورة الضريبية للمنشآت",
+    "street": "الشارع",
+    "district": "الحي",
+    "city": "المدينة",
+    "building_number": "رقم المبنى",
+    "postal_code": "الرمز البريدي",
+    "additional_number": "الرقم الإضافي",
+    "required": "مطلوب للفاتورة الضريبية للمنشآت"
+  },
+  "readings": {
+    "up": "ارتفاع",
+    "down": "انخفاض",
+    "short": "عجز",
+    "over": "زيادة",
+    "sound": "سليم",
+    "flagged": "{{count}} فوق الحد"
   }
 }

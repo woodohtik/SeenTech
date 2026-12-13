@@ -157,21 +157,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import { HomeRedirect, HomeRedirectOutside } from './components/start/HomeRedirect';
 import AccessDenied from './components/AccessDenied';
 
-// Lazy loaded SaaS Super Admin components
-const SuperAdminDashboard = React.lazy(() => import('./components/SuperAdminDashboard'));
-const AdminTailors = React.lazy(() => import('./components/AdminTailors'));
-const AdminTenantLicenses = React.lazy(() => import('./components/AdminTenantLicenses'));
-const SaaSReports = React.lazy(() => import('./components/SaaSReports'));
-const SaaSAuditLogs = React.lazy(() => import('./components/SaaSAuditLogs'));
-const SaaSSystemSettings = React.lazy(() => import('./components/SaaSSystemSettings'));
-const SaaSAssistantSettings = React.lazy(() => import('./components/SaaSAssistantSettings'));
-const SaaSWithdrawals = React.lazy(() => import('./components/SaaSWithdrawals'));
-const SubscriptionRequestsAdminManager = React.lazy(() => import('./components/SubscriptionRequestsAdminManager'));
-const AdminBlogEditor = React.lazy(() => import('./components/admin/BlogAdminScreen'));
-const SaaSTeamManagement = React.lazy(() => import('./components/SaaSTeamManagement'));
-const TenantAnalyticsDashboard = React.lazy(() => import('./components/TenantAnalyticsDashboard'));
-const RolePermissionsSettings = React.lazy(() =>
-  import('./components/RolePermissionsSettings').then((m) => ({ default: m.RolePermissionsSettings })));
+import AdminRoutes from './components/superadmin/AdminRoutes';
 
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 
@@ -700,105 +686,7 @@ function AppContent() {
                 <React.Suspense fallback={<MainSkeleton />}>
                 <SaaSLayout userRole={userRole}>
                   <React.Suspense fallback={<PageSkeleton />}>
-                    <Routes>
-                      <Route path="/dashboard" element={
-                        <RouteBoundary>
-                          <RoleGuard allowedRoles={['super_admin', 'billing_admin', 'sales', 'support_tech']}>
-                            <SuperAdminDashboard />
-                          </RoleGuard>
-                        </RouteBoundary>
-                      } />
-                      <Route path="/tailors" element={
-                        <RouteBoundary>
-                          <RoleGuard allowedRoles={['super_admin', 'billing_admin', 'sales', 'support_tech']}>
-                            <AdminTailors />
-                          </RoleGuard>
-                        </RouteBoundary>
-                      } />
-                      <Route path="/licenses" element={
-                        <RouteBoundary>
-                          <RoleGuard allowedRoles={['super_admin', 'billing_admin', 'sales', 'support_tech']}>
-                            <AdminTenantLicenses />
-                          </RoleGuard>
-                        </RouteBoundary>
-                      } />
-                      <Route path="/roles" element={
-                        <RouteBoundary>
-                          <RoleGuard allowedRoles={['super_admin']}>
-                            <RolePermissionsSettings isSuperAdmin={true} />
-                          </RoleGuard>
-                        </RouteBoundary>
-                      } />
-                      <Route path="/tailors/:tenantId/analytics" element={
-                        <RouteBoundary>
-                          <RoleGuard allowedRoles={['super_admin', 'billing_admin', 'sales']}>
-                            <TenantAnalyticsDashboard />
-                          </RoleGuard>
-                        </RouteBoundary>
-                      } />
-                      <Route path="/reports" element={
-                        <RouteBoundary>
-                          <RoleGuard allowedRoles={['super_admin', 'billing_admin', 'sales']}>
-                            <SaaSReports />
-                          </RoleGuard>
-                        </RouteBoundary>
-                      } />
-                      <Route path="/withdrawals" element={
-                        <RouteBoundary>
-                          <RoleGuard allowedRoles={['super_admin', 'billing_admin']}>
-                            <SaaSWithdrawals />
-                          </RoleGuard>
-                        </RouteBoundary>
-                      } />
-                      <Route path="/subscriptions" element={
-                        <RouteBoundary>
-                          {/* approve_subscription_request/reject_subscription_request are
-                              super_admin-only at the DB level (see
-                              20260908050000_subscription_requests_table.sql) -- billing_admin/
-                              sales could view this page but every approve/reject click would
-                              fail with a permission error, so it's super_admin-only here too. */}
-                          <RoleGuard allowedRoles={['super_admin']}>
-                            <SubscriptionRequestsAdminManager />
-                          </RoleGuard>
-                        </RouteBoundary>
-                      } />
-                      <Route path="/audit" element={
-                        <RouteBoundary>
-                          <RoleGuard allowedRoles={['super_admin']}>
-                            <SaaSAuditLogs />
-                          </RoleGuard>
-                        </RouteBoundary>
-                      } />
-                      <Route path="/blog" element={
-                        <RouteBoundary>
-                          <RoleGuard allowedRoles={['super_admin']}>
-                            <AdminBlogEditor />
-                          </RoleGuard>
-                        </RouteBoundary>
-                      } />
-                      <Route path="/system" element={
-                        <RouteBoundary>
-                          <RoleGuard allowedRoles={['super_admin']}>
-                            <SaaSSystemSettings />
-                          </RoleGuard>
-                        </RouteBoundary>
-                      } />
-                      <Route path="/assistant-settings" element={
-                        <RouteBoundary>
-                          <RoleGuard allowedRoles={['super_admin']}>
-                            <SaaSAssistantSettings />
-                          </RoleGuard>
-                        </RouteBoundary>
-                      } />
-                      <Route path="/team" element={
-                        <RouteBoundary>
-                          <RoleGuard allowedRoles={['super_admin']}>
-                            <SaaSTeamManagement />
-                          </RoleGuard>
-                        </RouteBoundary>
-                      } />
-                      <Route path="*" element={<Navigate to="/admin/dashboard" />} />
-                    </Routes>
+                    <AdminRoutes />
                   </React.Suspense>
                 </SaaSLayout>
                 </React.Suspense>

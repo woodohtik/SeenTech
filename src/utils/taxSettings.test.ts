@@ -41,3 +41,21 @@ describe('resolveTaxSettings', () => {
     expect(resolveTailoringTax(row)).toEqual({ enabled: true, vatRatePercentage: 15, taxType: 'inclusive' });
   });
 });
+
+// seen-simplified-invoice-no-trn-task.md: tax no longer needs a VAT number. With
+// no «enabled» written, it follows the shop's switch (is_tax_enabled), as the
+// database's tenant_tax_rules does -- not whether a number exists.
+describe('tax without a VAT number', () => {
+  test('the switch on, no number, no settings: on', () => {
+    expect(resolveTaxSettings({ is_tax_enabled: true, vat_number: null, tax_settings: null }).enabled).toBe(true);
+  });
+  test('the switch on, no number, settings without «enabled»: on', () => {
+    expect(resolveTaxSettings({ is_tax_enabled: true, vat_number: '', tax_settings: { vatRate: 15 } }).enabled).toBe(true);
+  });
+  test('the switch off with a number: off (the owner turned it off)', () => {
+    expect(resolveTaxSettings({ is_tax_enabled: false, vat_number: '300000000000003', tax_settings: { vatRate: 15 } }).enabled).toBe(false);
+  });
+  test('a written «enabled» wins', () => {
+    expect(resolveTaxSettings({ is_tax_enabled: false, tax_settings: { enabled: true } }).enabled).toBe(true);
+  });
+});

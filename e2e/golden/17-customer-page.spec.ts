@@ -1,14 +1,17 @@
 import { expect, test } from '@playwright/test';
 import { db } from './db';
+import { expectNoPageScroll } from './fitGuard';
 import { SHOP } from './fixtures';
 import { signIn } from './helpers';
 
 // Golden path 17 (seen-customer-page-style-prefs-home-tab-task.md, phases 4
-// and 5): «إضافة عميل» is a page; the owner adds a customer with «قلاب» and
-// «سعودي» as preferences (from the thobe's neck, seen-thobe-tap-style-prefs-task.md);
-// a new order for them comes filled with them, drawn on its line's thobe; the
-// edit page shows them folded and «مسح التفضيلات» takes them away. Checked
-// in the database. The customer is deleted afterwards.
+// and 5; seen-customer-page-no-scroll-task.md, phase 3): «إضافة عميل» is a
+// page the window's height -- it never scrolls; the owner adds a customer with
+// «قلاب» and «سعودي» as preferences (from the thobe's neck and body in the
+// preferences' box, seen-thobe-tap-style-prefs-task.md); a new order for them
+// comes filled with them, drawn on its line's thobe; the edit page counts them
+// and «مسح» takes them away. Checked in the database. The customer is deleted
+// afterwards.
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -37,14 +40,15 @@ test('the customer page: add with preferences, an order filled with them, cleare
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const form = page.locator('form[data-customer-form]');
 
+  await expectNoPageScroll(page, 'a new customer');
+
   await form.getByLabel(/الاسم الكامل/).fill(NEW.name);
   await form.getByLabel(/رقم الهاتف/).fill(NEW.phone);
-  const prefs = form.getByRole('button', { name: /^تفضيلات التفصيل/ });
-  await expect(prefs).toHaveAttribute('aria-expanded', 'false');
-  await expect(form.getByText('ما فيه تفضيلات مختارة')).toBeVisible();
-  // seen-thobe-tap-style-prefs-task.md, phase 3 (7 December): pressing the thobe's neck on the
-  // measurement drawing opens a window with the neck's options only; the side card stays the summary.
-  await form.locator('[data-zone="neck"]').first().dispatchEvent('click');
+  const prefs = form.locator('[data-measure-panel]');
+  await expect(prefs.getByText('تفضيلات التفصيل (0)')).toBeVisible();
+  // seen-thobe-tap-style-prefs-task.md, phase 3 (7 December): pressing the thobe's neck
+  // opens a window with the neck's options only.
+  await prefs.locator('[data-zone="neck"]').first().dispatchEvent('click');
   const neck = page.getByRole('dialog', { name: 'تفضيلات الرقبة' });
   await expect(neck).toBeVisible();
   await expect(neck.getByRole('group', { name: 'نوع الرقبة' })).toBeVisible();
@@ -55,15 +59,15 @@ test('the customer page: add with preferences, an order filled with them, cleare
   await expect(neck.locator('[data-style-preview] [data-collar="classic"]')).toBeAttached();
   await neck.getByRole('button', { name: 'تم', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(prefs).toHaveAttribute('aria-expanded', 'false');
-  // The chosen one in the summary opens its part's window again; Esc closes the window, not the page.
-  await form.locator('[data-style-choice="collarType"]').click();
+  await expect(prefs.getByText('تفضيلات التفصيل (1)')).toBeVisible();
+  // The neck again; Esc closes the window, not the page.
+  await prefs.locator('[data-zone="neck"]').first().dispatchEvent('click');
   await expect(neck).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 2, name: 'إضافة عميل جديد' })).toBeVisible();
   // The cut: the thobe's body.
-  await form.locator('[data-zone="cutting"]').first().dispatchEvent('click');
+  await prefs.locator('[data-zone="cutting"]').first().dispatchEvent('click');
   const cut = page.getByRole('dialog', { name: 'تفضيلات التفصيل' });
   await cut.getByRole('button', { name: 'سعودي', exact: true }).click();
   await cut.getByRole('button', { name: 'تم', exact: true }).click();
@@ -94,13 +98,13 @@ test('the customer page: add with preferences, an order filled with them, cleare
   // The whole list is a window now (seen-quick-start-and-no-scroll-order-task.md, phase 4).
   await expect(page.getByRole('dialog', { name: 'تفضيلات هذي القطعة' }).locator('button[aria-pressed="true"]').filter({ hasText: 'سعودي' }).first()).toBeVisible();
 
-  // The edit page shows them folded; «مسح التفضيلات» and a save take them away.
+  // The edit page counts them, beside the measurements, and still does not scroll; «مسح» and a save take them away.
   await page.goto(`/customers/${added.id}/edit`);
   await expect(page.getByRole('heading', { level: 2, name: 'تعديل بيانات العميل' })).toBeVisible({ timeout: 15_000 });
-  await expect(form.getByText('2 مختارة')).toBeVisible();
-  await expect(form.getByText(/نوع الرقبة:\s*قلاب/)).toBeVisible();
-  await form.getByRole('button', { name: /^تفضيلات التفصيل/ }).click();
-  await form.getByRole('button', { name: 'مسح التفضيلات' }).click();
+  await expect(prefs.getByText('تفضيلات التفصيل (2)')).toBeVisible();
+  await expectNoPageScroll(page, 'the edit page');
+  await prefs.getByRole('button', { name: 'مسح', exact: true }).click();
+  await expect(prefs.getByText('تفضيلات التفصيل (0)')).toBeVisible();
   await form.getByRole('button', { name: 'حفظ', exact: true }).click();
   await expect(page).toHaveURL(/\/customers$/, { timeout: 20_000 });
   const cleared = await savedRow();

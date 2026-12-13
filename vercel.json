@@ -10,6 +10,10 @@
     {
       "path": "/api/cron/zatca-cert-expiry-check",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/leads-sync",
+      "schedule": "0 0 * * *"
     }
   ],
   "redirects": [
