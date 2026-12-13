@@ -45,6 +45,18 @@ export function gridPlans(width: number, height: number, count: number): GridPla
   return plans;
 }
 
+/**
+ * «بيانات» over the box's height (seen-full-live-test-2026-12-13-task.md, ت4): the height of a row of `count`
+ * one-line measurements in `cols` columns that fills `height`, 96px at the most (the field grows with it).
+ * null: no more room than a line's own, or name-over-field lines (a phone).
+ */
+export function gridRow(height: number, count: number, cols: number, tall: boolean): number | null {
+  if (tall) return null;
+  const rows = Math.max(1, Math.ceil(count / cols));
+  const row = Math.min(96, Math.floor((height - (rows - 1) * FIT.gap) / rows));
+  return row > FIT.lineH ? row : null;
+}
+
 export type DrawingPlan =
   /** [a side] [the drawing] [a side]: the drawing `figure` px wide, each side `cols` columns of measurements. */
   | { kind: 'beside'; tall: boolean; cols: number; figure: number }

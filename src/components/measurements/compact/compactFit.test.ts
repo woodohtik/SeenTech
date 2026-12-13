@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARD, FIT, drawingPlans, gridPlans, pageSizes, pagesOf, placeChips, prefShape, prefsPlan, type Rect } from './compactFit';
+import { CARD, FIT, drawingPlans, gridPlans, gridRow, pageSizes, pagesOf, placeChips, prefShape, prefsPlan, type Rect } from './compactFit';
 import { THOBE_GEOMETRY } from '../figureGeometry';
 import { STYLE_ANCHORS } from '../figureStyleZones';
 
@@ -43,6 +43,18 @@ describe('gridPlans («بيانات»)', () => {
   it('no room: no plan (the page shows fewer at a time)', () => {
     expect(gridPlans(320, 340, 16)).toEqual([]);
     expect(gridPlans(90, 600, 3)).toEqual([]);
+  });
+});
+
+// seen-full-live-test-2026-12-13-task.md, ت4: the nine took the box's top third and the rest was empty.
+describe('gridRow («بيانات» over the box\'s height)', () => {
+  it('the rows grow to fill the height, 96px at the most', () => {
+    expect(gridRow(494, 9, 3, false)).toBe(96);
+    expect(gridRow(260, 9, 3, false)).toBe(Math.floor((260 - 2 * FIT.gap) / 3));
+  });
+  it('no taller row when there is no room, nor for the name-over-field lines', () => {
+    expect(gridRow(3 * FIT.lineH + 2 * FIT.gap, 9, 3, false)).toBeNull();
+    expect(gridRow(494, 9, 3, true)).toBeNull();
   });
 });
 

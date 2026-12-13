@@ -12,6 +12,7 @@ import { ZoneMarks, ZoneShapes, type FigureStyleZones } from '../ThobeStyleZones
 import type { CalloutEntry } from '../StyleCallouts';
 import { FIT, pagesOf, pageSizes, placeChips, type ChipPlace, type PrefCard, type PrefPoint, type Pt, type Rect } from './compactFit';
 import { aroundPlan } from './aroundFit';
+import { columnsPlan } from './columnsFit';
 import { PartButtons, PrefArrows, PrefCards } from './PrefCards';
 import { DRAWN, drawnAt } from './CompactDrawing';
 import { fitId, fitInputProps } from './CompactLine';
@@ -53,6 +54,13 @@ export interface FigurePlan {
 export function figurePlan(fields: readonly TemplateField[], dress: boolean, width: number, height: number, parts: readonly StylePartKey[], chosen?: readonly PrefPoint[] | null): FigurePlan | null {
   if (width <= 0 || height <= 0) return null;
   const view = dress ? DRAWN.womens : DRAWN.thobe;
+  // A computer: the measurements in two columns beside the garment, the preferences outside them (ت3).
+  const columns = columnsPlan(width, height, view, fields.map((f) => ({ key: f.key, at: drawnAt(f, dress) })), chosen && !dress ? chosen : null);
+  if (columns) {
+    const px = (p: { x: number; y: number }) => ({ x: columns.art.x + (p.x - view.x) * columns.scale, y: columns.art.y + (p.y - view.y) * columns.scale });
+    const markAt = chosen ? {} : Object.fromEntries(STYLE_ZONES.filter((z) => parts.includes(z.part)).map((z) => [z.part, px(z.mark)])) as FigurePlan['markAt'];
+    return { size: columns.size, marks: !chosen, pages: columns.pages, art: columns.art, scale: columns.scale, markAt, around: columns.around };
+  }
   if (chosen && !dress) {
     const around = aroundPlan(width, height, view, fields.map((f) => ({ key: f.key, at: drawnAt(f, false) })), chosen);
     if (around) return { size: around.size, marks: false, pages: around.pages, art: around.art, scale: around.scale, markAt: {}, around: { card: around.card, cards: around.cards, hidden: around.hidden, more: around.more } };
