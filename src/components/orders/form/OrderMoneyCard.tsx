@@ -24,7 +24,8 @@ import { payState } from '../../../utils/paymentStatus';
  * share one line there, where the four ways to pay were, and take two where the card is too narrow.
  * `dense` (a phone under 700px high): the total and what is left share a line.
  */
-const MONEY_INPUT = 'h-12 min-w-0 rounded-xl border border-surface/25 bg-surface/10 px-3 text-center text-base font-black text-surface outline-none placeholder:text-surface/40 focus:border-surface focus:bg-surface/20';
+// [appearance:textfield]: no number arrows over the figure (seen-full-live-test-2026-12-13-task.md, ت1).
+const MONEY_INPUT = '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none h-12 min-w-0 rounded-xl border border-surface/25 bg-surface/10 px-3 text-center text-base font-black text-surface outline-none placeholder:text-surface/40 focus:border-surface focus:bg-surface/20';
 
 export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount, register, paymentMethod, onPaymentMethod, paidAmount, onPaidAmount, tight, dense, shiftNotice }: {
   totals: TailoringTotals;
@@ -59,7 +60,11 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
   );
   const discount = canDiscount && field('order-discount', t('orders.discount_label'), 'discountAmount');
   const paid = field('order-paid', t('orders.fit.paid_now'), 'paidAmount');
-  const sum = <><span className={name}>{t('orders.fit.subtotal')}</span> <span className="font-bold"><PriceDisplay amount={totals.itemsTotal} /></span></>;
+  // With tax: «قبل الضريبة» + «الضريبة» = «الإجمالي», whether the price has the tax in it or not (seen-full-live-test-2026-12-13-task.md, م5:
+  // «المجموع 150.00، الضريبة 19.57، الإجمالي 150.00» did not add up). Without: «المجموع» as it was.
+  const sum = tax.enabled
+    ? <><span className={name}>{t('orders.fit.before_tax')}</span> <span className="font-bold"><PriceDisplay amount={totals.subtotal} /></span></>
+    : <><span className={name}>{t('orders.fit.subtotal')}</span> <span className="font-bold"><PriceDisplay amount={totals.itemsTotal} /></span></>;
   const vat = tax.enabled && <><span className={name}>{t(tight ? 'orders.fit.vat_short' : 'orders.vat_label')} ({tax.vatRatePercentage}%)</span> <span className="font-bold"><PriceDisplay amount={totals.vat} /></span></>;
   const total = <span className={cn('font-black', dense ? 'text-lg' : tight ? 'text-xl' : 'text-2xl')} data-order-total><PriceDisplay amount={totals.total} /></span>;
   // Red only when something is owed: a zero is not an error (audit finding 14).
@@ -107,7 +112,8 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
         </div>
         <div className={cn('grid gap-2', canDiscount && 'grid-cols-2')}>{discount}{paid}</div>
         {shiftNotice}
-        <div className="flex flex-wrap items-stretch gap-1.5">{states}{withWhat}</div>
+        {/* The state on one line, what it was paid with on the next (ت2): in one line they were crowded. */}
+        <div data-pay-rows="" className="flex flex-col gap-1.5">{states}{withWhat}</div>
         <div className={cn('border-y border-white/20', dense ? 'flex flex-wrap items-center justify-between gap-x-3 py-1' : 'grid grid-cols-2 gap-2 py-1.5')}>
           <div className={cn('min-w-0', dense && 'flex items-center gap-2')}><p className="m-0 text-sm font-black leading-5">{t('orders.fit.total')}</p>{total}</div>
           <div className={cn('min-w-0', dense && 'flex items-center gap-2')}><p className={cn('m-0 text-sm leading-5', name)}>{t('orders.remaining_label')}</p>{left}</div>
@@ -118,8 +124,9 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
   return (
     <div ref={cardRef} data-order-money className="flex flex-col gap-2.5 rounded-2xl bg-brand p-4 text-white">
       <OffersSummary offers={offers} onToggle={onToggleOffer} tone="onBrand" />
-      <div className={line}>{sum}</div>
+      {!tax.enabled && <div className={line}>{sum}</div>}
       {discount}
+      {tax.enabled && <div className={line}>{sum}</div>}
       {vat && <div className={line}>{vat}</div>}
       <div className={cn(line, 'border-y border-white/20 py-2')}><span className="text-base font-black">{t('orders.fit.total')}</span>{total}</div>
       {states}

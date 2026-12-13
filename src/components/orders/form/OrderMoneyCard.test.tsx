@@ -35,7 +35,7 @@ describe('the new order\'s money card', () => {
     it(`the sum, the tax, the total, the discount, the paid amount and what is left (${JSON.stringify(shape)})`, () => {
       render(<Card {...shape} />);
       const card = document.querySelector('[data-order-money]')!;
-      expect(card.textContent).toContain('orders.fit.subtotal 500.00');
+      expect(card.textContent).toContain('orders.fit.before_tax 500.00'); // tax on: «قبل الضريبة» (seen-full-live-test-2026-12-13-task.md, م5)
       expect(card.textContent).toContain('(15%) 75.00');
       expect(document.querySelector('[data-order-total]')!.textContent).toBe('575.00');
       fireEvent.change(screen.getByLabelText('orders.discount_label'), { target: { value: '25' } });
@@ -175,5 +175,50 @@ describe('the shift notice', () => {
     cleanup();
     render(<Card shiftNotice={null} />);
     expect(document.querySelector('[data-order-money]')!.innerHTML).toBe(plain);
+  });
+});
+
+// seen-full-live-test-2026-12-13-task.md, م5: «المجموع 150.00، الضريبة 19.57، الإجمالي 150.00» did not add up (the price includes tax).
+describe('before tax + tax = total', () => {
+  const INCLUSIVE = { itemsTotal: 150, discount: 0, subtotal: 130.43, vat: 19.57, total: 150, taxRate: 15, offerDiscount: 0 };
+  for (const shape of [{}, { tight: true }]) {
+    it(`a price with tax in it: «قبل الضريبة 130.43», «الضريبة (15%) 19.57», «الإجمالي 150.00», and no «المجموع 150» (${JSON.stringify(shape)})`, () => {
+      render(<Card totals={INCLUSIVE} {...shape} />);
+      const card = document.querySelector('[data-order-money]')!;
+      expect(card.textContent).toContain('orders.fit.before_tax 130.43');
+      expect(card.textContent).toContain('(15%) 19.57');
+      expect(card.textContent).not.toContain('orders.fit.subtotal');
+      expect(document.querySelector('[data-order-total]')!.textContent).toBe('150.00');
+    });
+  }
+  it('a price without tax: the same three, the tax added', () => {
+    render(<Card />);
+    expect(document.querySelector('[data-order-money]')!.textContent).toContain('orders.fit.before_tax 500.00');
+    expect(document.querySelector('[data-order-total]')!.textContent).toBe('575.00');
+  });
+  it('a shop with no tax: «المجموع» as before, no tax line', () => {
+    render(<Card totals={{ ...TOTALS, vat: 0, total: 500, taxRate: 0 }} tax={{ enabled: false, vatRatePercentage: 15 }} />);
+    const card = document.querySelector('[data-order-money]')!;
+    expect(card.textContent).toContain('orders.fit.subtotal 500.00');
+    expect(card.textContent).not.toContain('before_tax');
+  });
+});
+
+// seen-full-live-test-2026-12-13-task.md, ت1 and ت2.
+describe('the paid amount and how it is paid', () => {
+  it('ت1: the amount fields have no number arrows over the figure', () => {
+    render(<Card tight />);
+    for (const id of ['order-paid', 'order-discount']) expect(document.getElementById(id)!.className).toContain('[appearance:textfield]');
+  });
+  it('ت2: the state on one line, what it was paid with on the line under it', () => {
+    render(<Card tight />);
+    fireEvent.change(screen.getByLabelText('orders.fit.paid_now'), { target: { value: '50' } });
+    const states = document.querySelector('[data-pay-states]')!;
+    const withWhat = document.querySelector('[data-paid-with]')!;
+    const rows = states.parentElement!;
+    expect(rows.hasAttribute('data-pay-rows')).toBe(true);
+    expect(rows.className).toContain('flex-col');
+    expect(withWhat.parentElement).toBe(rows);
+    expect([...rows.children].indexOf(withWhat)).toBe([...rows.children].indexOf(states) + 1);
   });
 });
