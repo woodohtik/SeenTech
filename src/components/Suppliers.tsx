@@ -625,17 +625,15 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
                     setIsModalOpen(true);
                   }}
                   onDelete={handleDelete}
+                  empty={!suppliersPageQuery.isLoading && (
+                    <div className="p-12 text-center text-content-muted">
+                      <Users className="mx-auto mb-4 opacity-20" size={48} />
+                      <p>{t('procurement.no_suppliers_registered', 'لا يوجد موردين مسجلين حالياً لقيد الحساب')}</p>
+                    </div>
+                  )}
                 />
                 <Pagination page={page} pageSize={SUPPLIERS_PAGE_SIZE} total={suppliersPageTotal} onPageChange={setPage} />
               </div>
-
-              {/* Extra Modal/Popup fallback if user wants supplier contact details */}
-              {filteredSuppliers.length === 0 && !suppliersPageQuery.isLoading && (
-                <div className="p-12 text-center text-content-muted bg-surface rounded-2xl border border-dashed border-border">
-                  <Users className="mx-auto mb-4 opacity-20" size={48} />
-                  <p>{t('procurement.no_suppliers_registered', 'لا يوجد موردين مسجلين حالياً لقيد الحساب')}</p>
-                </div>
-              )}
             </>
           )}
         </>
