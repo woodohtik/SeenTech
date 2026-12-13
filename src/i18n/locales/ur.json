@@ -7785,5 +7785,14 @@
     "over": "زیادتی",
     "sound": "درست",
     "flagged": "{{count}} حد سے زیادہ"
+  },
+  "page_titles": {
+    "new_order": "نیا آرڈر",
+    "new_customer": "نیا گاہک",
+    "edit_customer": "گاہک میں ترمیم",
+    "my_work": "میرا کام",
+    "quotes": "کوٹیشنز",
+    "referral": "ریفرل",
+    "forbidden": "رسائی نہیں"
   }
 }

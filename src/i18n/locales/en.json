@@ -7785,5 +7785,14 @@
     "over": "Over",
     "sound": "Sound",
     "flagged": "{{count}} over the limit"
+  },
+  "page_titles": {
+    "new_order": "New order",
+    "new_customer": "New customer",
+    "edit_customer": "Edit customer",
+    "my_work": "My work",
+    "quotes": "Quotes",
+    "referral": "Referral",
+    "forbidden": "No access"
   }
 }

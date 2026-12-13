@@ -7921,5 +7921,14 @@
     "over": "زيادة",
     "sound": "سليم",
     "flagged": "{{count}} فوق الحد"
+  },
+  "page_titles": {
+    "new_order": "طلب جديد",
+    "new_customer": "عميل جديد",
+    "edit_customer": "تعديل بيانات العميل",
+    "my_work": "شغلي",
+    "quotes": "عروض الأسعار",
+    "referral": "الإحالة",
+    "forbidden": "لا تملك صلاحية"
   }
 }

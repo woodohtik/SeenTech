@@ -28,7 +28,7 @@ const OfflineStatusIndicator = React.lazy(() => import('./OfflineStatusIndicator
 import UpdateAvailableBanner from './UpdateAvailableBanner';
 import { supabase } from '../lib/supabase/client';
 import { readTenantRow, setTestTools, setVatOff } from '../lib/tenantRow';
-import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isFocusPage } from '../lib/formPages'; import { QuickStartLink, QuickStartSectionsLabel } from './start/QuickStartLink'; import { SettingsSidebarSections } from './settings/SettingsSidebarSections';
+import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isFocusPage } from '../lib/formPages'; import { QuickStartLink, QuickStartSectionsLabel } from './start/QuickStartLink'; import { pageTitle, usePageTitle } from '../lib/pageTitle'; import { SettingsSidebarSections } from './settings/SettingsSidebarSections';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLocation } from 'react-router-dom';
@@ -229,7 +229,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
     if (item.permission) return hasPermission(item.permission as PermissionKey);
     return true;
   });
-
+  usePageTitle(pageTitle(location.pathname, navItems, t, i18n.language)); // the tab's title, page by page (seen-full-live-test-2026-12-13-task.md, ت15)
   const canViewBilling = hasPermission('settings.billing');
 
   // Stable identities for the guided tour, so its internal memoization holds
