@@ -37,7 +37,7 @@
   "src/components/SaaSAssistantSettings.tsx": 702,
   "src/types/index.ts": 643,
   "src/components/PinLogin.tsx": 658,
-  "src/components/Inventory/ProductFormFields.tsx": 628,
+  "src/components/Inventory/ProductFormFields.tsx": 622,
   "src/components/SalesReturns.tsx": 589,
   "src/components/CashOperationsModal.tsx": 588,
   "src/components/InvoiceLayoutSettings.tsx": 576,
