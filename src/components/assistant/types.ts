@@ -33,3 +33,10 @@ export interface ChatNotice {
 export interface ChatProgress {
   tool: string | null;
 }
+
+/** Moved unchanged from useAssistantChat.ts (seen-assistant-speed-task.md, phase 5, size cap). */
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  updatedAt: string;
+}

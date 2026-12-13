@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ChatMessage, ChatNotice, ChatProgress, ToolResult } from './types';
+import type { ChatMessage, ChatNotice, ChatProgress, ConversationSummary, ToolResult } from './types';
 import { refusalNotice } from './chatRefusal';
 import { getAuthHeader } from './useAssistantStatus';
-import { newReplyId, newConversationId } from './chatIds';
+import { newReplyId, newConversationId, chatStorageKey } from './chatIds';
 import { startTurnMarks } from './turnMarks';
+import { createFrameBatch } from './frameBatch';
 
 // seen-ai-assistant-zatca-cr-task.md #1: مهلة زمنية قصوى لطلب الدردشة --
 // بدونها، أي تعلّق في الخادم (مزوّد لا يرجع خطأ صريح) يُبقي الواجهة في وضع
@@ -18,15 +19,7 @@ const MAX_HISTORY_MESSAGES = 20;
 
 export { newReplyId, newConversationId } from './chatIds';
 
-export interface ConversationSummary {
-  id: string;
-  title: string;
-  updatedAt: string;
-}
-
-function chatStorageKey(tenantId: string): string {
-  return `seen_ai_chat_${tenantId}`;
-}
+export type { ConversationSummary } from './types';
 
 /** Below this many messages left, the box says how many remain. */
 export const REMAINING_WARNING_AT = 5;
@@ -139,6 +132,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
         return copy;
       });
     };
+    const frame = createFrameBatch(() => writeReply()); // phase 5: one screen update per frame
 
     try {
       const authHeader = await getAuthHeader();
@@ -213,8 +207,9 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
             // سطر NDJSON غير صالح (نادر) — تجاهله بدل كسر المحادثة كاملة
           }
         }
-        writeReply();
+        frame.request();
       }
+      frame.cancel();
 
       if (streamFailed && !textAcc && !toolResultsAcc.length) throw new Error('request_failed');
       writeReply({ at: Date.now() });
@@ -235,6 +230,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
       }
     } catch (err: any) {
       // What already arrived is kept and marked finished, so it can be read and copied.
+      frame.cancel();
       if (startedReply && (textAcc || toolResultsAcc.length)) writeReply({ at: Date.now() });
       else if (startedReply) setMessages((prev) => prev.slice(0, -1));
 

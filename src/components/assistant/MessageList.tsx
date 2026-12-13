@@ -136,7 +136,9 @@ function RatingComment({ message, onRate, onClose }: { message: ChatMessage; onR
   );
 }
 
-function AssistantReply({
+// seen-assistant-speed-task.md, phase 5: a finished reply keeps its object,
+// so while the next one streams it is not drawn again.
+const AssistantReply = React.memo(function AssistantReply({
   message, isStreaming, access, onNavigate, onStartTour, onRate, onCloseRating,
 }: {
   message: ChatMessage;
@@ -194,7 +196,7 @@ function AssistantReply({
       )}
     </div>
   );
-}
+});
 
 export interface MessageListProps {
   messages: ChatMessage[];

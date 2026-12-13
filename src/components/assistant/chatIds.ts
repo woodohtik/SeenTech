@@ -22,3 +22,8 @@ export function newConversationId(): string {
   const variant = '89ab'[Math.floor(Math.random() * 4)];
   return `${hex(8)}-${hex(4)}-4${hex(3)}-${variant}${hex(3)}-${hex(12)}`;
 }
+
+/** Where a shop's open conversation is kept in sessionStorage (moved unchanged from useAssistantChat.ts). */
+export function chatStorageKey(tenantId: string): string {
+  return `seen_ai_chat_${tenantId}`;
+}

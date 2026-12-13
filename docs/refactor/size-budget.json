@@ -53,7 +53,7 @@
   "src/components/Inventory/StockTransferWorkflow.tsx": 465,
   "src/components/ZatcaOnboardingSettings.tsx": 466,
   "src/components/TenantAnalyticsDashboard.tsx": 449,
-  "src/components/assistant/useAssistantChat.ts": 371,
+  "src/components/assistant/useAssistantChat.ts": 367,
   "src/components/WhatsAppSettings.tsx": 439,
   "src/components/CreditNotes.tsx": 416,
   "src/components/ShiftClosingModal.tsx": 411,
