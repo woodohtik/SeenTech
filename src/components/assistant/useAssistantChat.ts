@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import type { ChatMessage, ChatNotice, ChatProgress, ToolResult } from './types';
 import { ownMessageOr } from '../../lib/userFacingError';
 import { getAuthHeader } from './useAssistantStatus';
+import { newReplyId, newConversationId } from './chatIds';
+import { startTurnMarks } from './turnMarks';
 
 // seen-ai-assistant-zatca-cr-task.md #1: مهلة زمنية قصوى لطلب الدردشة --
 // بدونها، أي تعلّق في الخادم (مزوّد لا يرجع خطأ صريح) يُبقي الواجهة في وضع
@@ -14,27 +16,7 @@ const REQUEST_TIMEOUT_MS = 40_000;
 // المعروض محلياً للمستخدم يبقى كاملاً، هذا يحد فقط ما يُرسَل فعلياً للخادم.
 const MAX_HISTORY_MESSAGES = 20;
 
-/** A random id for a reply; the server accepts 8-64 letters, digits, - and _. */
-export function newReplyId(): string {
-  try {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-  } catch {
-    // randomUUID needs a secure context; fall through
-  }
-  return `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
-}
-
-/** A version-4 UUID for a new conversation (the server only accepts UUIDs). */
-export function newConversationId(): string {
-  try {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-  } catch {
-    // randomUUID needs a secure context; fall through
-  }
-  const hex = (n: number) => Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');
-  const variant = '89ab'[Math.floor(Math.random() * 4)];
-  return `${hex(8)}-${hex(4)}-4${hex(3)}-${variant}${hex(3)}-${hex(12)}`;
-}
+export { newReplyId, newConversationId } from './chatIds';
 
 export interface ConversationSummary {
   id: string;
@@ -122,6 +104,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
   // استُخرجت من sendMessage لتُستدعى أيضاً من زر "إعادة المحاولة" (#7) بنفس
   // requestMessages الفاشلة تماماً دون إضافة رسالة مستخدم مكررة.
   const performRequest = useCallback(async (requestMessages: ChatMessage[]) => {
+    const marks = startTurnMarks(); // seen-assistant-speed-task.md, phase 0
     setIsSending(true);
     setProgress({ tool: null });
     setNotice(null);
@@ -200,6 +183,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let lineBuffer = '';
+      let serverTimings: unknown;
       pendingTourTopicRef.current = null;
 
       while (true) {
@@ -213,6 +197,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
           try {
             const part = JSON.parse(line);
             if (part.t === 'text') {
+              marks.firstText();
               // The words themselves now show the work; the progress line goes.
               setProgress(null);
               // Text written after a tool call is a new paragraph, not a
@@ -223,6 +208,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
             } else if (part.t === 'status') {
               setProgress({ tool: typeof part.name === 'string' ? part.name : null });
             } else if (part.t === 'tool') {
+              marks.firstCard();
               afterTool = true;
               toolResultsAcc.push({ name: part.name, result: part.result });
               if (part.name === 'guidedTour' && part.result?.action === 'start' && part.result?.topic) {
@@ -231,6 +217,8 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
             } else if (part.t === 'tool-error') {
               afterTool = true;
               toolErrorsAcc.push(typeof part.name === 'string' ? part.name : '');
+            } else if (part.t === 'timings') {
+              serverTimings = part.v;
             }
           } catch {
             // سطر NDJSON غير صالح (نادر) — تجاهله بدل كسر المحادثة كاملة
@@ -240,6 +228,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
       }
 
       writeReply({ at: Date.now() });
+      marks.done(serverTimings);
       setAnnouncement(textAcc);
       try {
         navigator.vibrate?.(40);
