@@ -5,7 +5,8 @@ import { internalError } from '../http';
 import { registerAssistantStatusRoute } from './assistantStatus';
 import { ASSISTANT_PERSONA_AND_KNOWLEDGE, streamAssistantReply } from '../assistantReply';
 import { createTurnTimer } from '../assistantTimings';
-import { loadAssistantSettings, loadProviderCandidates, loadVerticalContext, beginAssistantTurn, clearAssistantTurnCache, loadAi, loadAssistantTools } from '../assistantTurn';
+import { loadAssistantSettings, loadProviderCandidates, loadVerticalContext, beginAssistantTurn, clearAssistantTurnCache, loadAi, loadAssistantTools, logProviderFallback } from '../assistantTurn';
+import { flushToolCalls } from '../assistantToolGuard';
 import { registerAssistantTestRoute } from './assistantTest';
 
 // seen-ai-assistant-redesign-task.md 2-4: the signed-in person's own past
@@ -397,16 +398,12 @@ export function registerAssistantChatRoutes(app: express.Express) {
       // The shop's switch, the owner's consent for this provider, and the day's
       // count -- one call (assistant_begin_turn), same rules and order as the
       // three it replaced. The keys and the tools are ready by the time it answers.
+      // Phase 3: the audit rows wait in toolLog and are written once, after the reply.
+      const toolCtx = { tenantId, userId: req.user?.uid, userRole: req.user?.role, staffId: req.user?.staffId, timer, toolLog: [] as any[] };
       const [turn, candidates, tools] = await Promise.all([
         beginAssistantTurn(supabaseAdmin, tenantId, settings.active_provider || '', settings.daily_message_limit || 0),
         loadProviderCandidates(supabaseAdmin, settings),
-        (await loadAssistantTools()).buildAssistantTools({
-          tenantId,
-          userId: req.user?.uid,
-          userRole: req.user?.role,
-          staffId: req.user?.staffId,
-          timer,
-        }),
+        (await loadAssistantTools()).buildAssistantTools(toolCtx),
       ]).catch((err) => { logger.error({ err }, '[assistant] starting the turn failed'); return [null, null, null] as const; });
       timer.mark('begin_turn');
       if (!turn || !candidates || !tools) return res.status(500).json({ error: "Assistant settings unavailable" });
@@ -498,22 +495,9 @@ export function registerAssistantChatRoutes(app: express.Express) {
           stopWhen: stepCountIs(5),
         }),
         res,
-        async (failedProviderKey, reason, nextProviderKey) => {
-          try {
-            await supabaseAdmin.from('saas_security_logs').insert({
-              user_id: req.user?.uid,
-              user_email: req.user?.email,
-              action: 'assistant_provider_auto_fallback',
-              details: nextProviderKey
-                ? `[tenant=${tenantId}] فشل المزوّد '${failedProviderKey}' (${reason}) -- تم التبديل تلقائياً إلى '${nextProviderKey}'`
-                : `[tenant=${tenantId}] فشل المزوّد '${failedProviderKey}' (${reason}) -- لا يوجد مزوّد احتياطي آخر متاح`,
-            });
-          } catch (logErr) {
-            logger.error({ err: logErr }, '[saas_security_logs] fallback log insert failed');
-          }
-        },
+        logProviderFallback(supabaseAdmin, req.user, tenantId),
         timer,
-      );
+      ).finally(() => flushToolCalls(toolCtx));
 
       const historyId = await questionStored;
       if (historyId && reply && !clientGone) {

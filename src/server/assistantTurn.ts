@@ -14,6 +14,7 @@ import { decryptApiKey } from './assistantCrypto.ts';
 import { PROVIDERS } from './aiProviderRegistry.ts';
 import { candidateProviderKeys } from './assistantReadiness.ts';
 import { createTtlCache } from './ttlCache.ts';
+import { logger } from './logger.ts';
 
 export const ASSISTANT_CACHE_MS = 60_000;
 
@@ -111,3 +112,25 @@ let aiModule: Promise<typeof import('ai')> | null = null;
 let toolsModule: Promise<typeof import('./assistantTools.ts')> | null = null;
 export const loadAi = () => (aiModule ??= import('ai'));
 export const loadAssistantTools = () => (toolsModule ??= import('./assistantTools.ts'));
+
+/**
+ * Moved unchanged from routes/assistant.ts (phase 3, size cap): when a
+ * provider fails and the reply moves to the next one, the platform admin's
+ * security log says so.
+ */
+export function logProviderFallback(db: Db, user: { uid?: string; email?: string } | undefined, tenantId: string) {
+  return async (failedProviderKey: string, reason: string, nextProviderKey: string | null) => {
+    try {
+      await db.from('saas_security_logs').insert({
+        user_id: user?.uid,
+        user_email: user?.email,
+        action: 'assistant_provider_auto_fallback',
+        details: nextProviderKey
+          ? `[tenant=${tenantId}] فشل المزوّد '${failedProviderKey}' (${reason}) -- تم التبديل تلقائياً إلى '${nextProviderKey}'`
+          : `[tenant=${tenantId}] فشل المزوّد '${failedProviderKey}' (${reason}) -- لا يوجد مزوّد احتياطي آخر متاح`,
+      });
+    } catch (logErr) {
+      logger.error({ err: logErr }, '[saas_security_logs] fallback log insert failed');
+    }
+  };
+}

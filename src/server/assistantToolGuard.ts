@@ -1,6 +1,6 @@
 // The assistant tools' permission check and their audit row
-// (assistant_tool_calls), moved out of assistantTools.ts unchanged
-// (seen-assistant-speed-task.md, phase 0, to keep it under its size cap).
+// (assistant_tool_calls), moved out of assistantTools.ts (seen-assistant-speed-task.md,
+// phase 0). Phase 3: permissions read once per question; rows written after the reply.
 import { supabaseAdmin } from './supabase-admin.ts';
 import { logger } from './logger.ts';
 import type { TurnTimer } from './assistantTimings';
@@ -13,7 +13,17 @@ export interface AssistantToolContext {
   staffId?: string;
   /** seen-assistant-speed-task.md, phase 0: the turn's timer (permission and log time per tool). */
   timer?: Pick<TurnTimer, 'add'>;
+  /** Phase 3: the employee's permissions, read once per question (filled on first use). */
+  permissions?: Promise<Record<string, boolean>>;
+  /** Phase 3 (founder question 4): the audit rows, kept during the reply and written by flushToolCalls. */
+  toolLog?: ToolCallRow[];
 }
+
+export type ToolCallRow = {
+  tenant_id: string; user_id: string; user_role: string; tool_name: string;
+  params: any; denied: boolean; deny_reason: string | null;
+};
+export const newToolCallLog = (): ToolCallRow[] => [];
 
 /** How long fn took, added to the turn's timer under name. */
 async function timed<T>(ctx: AssistantToolContext, name: string, fn: () => Promise<T>): Promise<T> {
@@ -31,16 +41,18 @@ export async function hasOperationalPermission(ctx: AssistantToolContext, permKe
   if (ctx.userRole === 'owner' || ctx.userRole === 'super_admin') return true;
   if (!ctx.staffId) return false;
   const staffId = ctx.staffId;
-  return timed(ctx, 'tool.permission', () => loadPermission(staffId, permKey));
+  // Phase 3: one read per question, shared by every tool (a failed read refuses all).
+  ctx.permissions ??= loadPermissions(staffId);
+  const map = await timed(ctx, 'tool.permission', () => ctx.permissions as Promise<Record<string, boolean>>);
+  return map[permKey] === true;
 }
 
-async function loadPermission(staffId: string, permKey: string): Promise<boolean> {
+async function loadPermissions(staffId: string): Promise<Record<string, boolean>> {
   try {
     const { loadEffectivePermissions } = await import('./middleware/requirePermission.ts');
-    const map = await loadEffectivePermissions(staffId);
-    return map[permKey] === true;
+    return await loadEffectivePermissions(staffId);
   } catch {
-    return false;
+    return {};
   }
 }
 
@@ -51,26 +63,29 @@ export async function logToolCall(
   denied: boolean,
   denyReason?: string
 ) {
-  return timed(ctx, 'tool.log', () => insertToolCall(ctx, toolName, params, denied, denyReason));
+  const row: ToolCallRow = {
+    tenant_id: ctx.tenantId,
+    user_id: ctx.userId,
+    user_role: ctx.userRole,
+    tool_name: toolName,
+    params: params as any,
+    denied,
+    deny_reason: denyReason || null,
+  };
+  if (ctx.toolLog) { ctx.toolLog.push(row); return; }
+  return timed(ctx, 'tool.log', () => insertToolCalls([row]));
 }
 
-async function insertToolCall(
-  ctx: AssistantToolContext,
-  toolName: string,
-  params: unknown,
-  denied: boolean,
-  denyReason?: string
-) {
+/** Phase 3: the rows kept during the reply, in one insert; the log is emptied. */
+export async function flushToolCalls(ctx: AssistantToolContext): Promise<void> {
+  const rows = ctx.toolLog?.splice(0) ?? [];
+  if (rows.length) await insertToolCalls(rows);
+}
+
+async function insertToolCalls(rows: ToolCallRow[]) {
   try {
-    await supabaseAdmin.from('assistant_tool_calls').insert({
-      tenant_id: ctx.tenantId,
-      user_id: ctx.userId,
-      user_role: ctx.userRole,
-      tool_name: toolName,
-      params: params as any,
-      denied,
-      deny_reason: denyReason || null,
-    });
+    const { error } = await supabaseAdmin.from('assistant_tool_calls').insert(rows.length === 1 ? rows[0] : rows);
+    if (error) logger.error({ err: error }, '[assistant_tool_calls] insert failed');
   } catch (err) {
     logger.error({ err }, '[assistant_tool_calls] insert failed');
   }

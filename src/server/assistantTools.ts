@@ -1,8 +1,8 @@
 import { supabaseAdmin } from './supabase-admin.ts';
-import { shopToday } from './assistantContext.ts';
 import { clampDateRange, sanitizeForOrFilter } from './assistantToolInput.ts';
 import { assistantBranchScope, branchMatch } from './assistantBranch.ts';
 import { hasOperationalPermission, logToolCall, type AssistantToolContext } from './assistantToolGuard.ts';
+import { DENIED_ROLE_MESSAGE, TODAY_SUMMARY_DESCRIPTION, lowStockAlerts, pendingOrders, salesSummary, todaySummary } from './assistantTodaySummary.ts';
 
 // ملاحظة بناء: 'ai' و'zod' كلاهما حزمتان ESM-only فقط (package.json: "type":
 // "module"). هذا الملف يُحزَّم ضمن server.ts بصيغة CJS عبر esbuild
@@ -29,17 +29,12 @@ import { hasOperationalPermission, logToolCall, type AssistantToolContext } from
 
 export type { AssistantToolContext };
 
-const DENIED_ROLE_MESSAGE = 'هذه البيانات غير متاحة لدورك الحالي. يرجى التواصل مع صاحب المحل أو المدير للاطلاع عليها.';
-
-// The shop's day, not UTC's: between midnight and 3am in Riyadh the UTC
-// date is still yesterday, and "today's sales" would show the wrong day.
-function todayStr(): string {
-  return shopToday();
-}
-
 export async function buildAssistantTools(ctx: AssistantToolContext) {
   const { z } = await import('zod');
   const { tool } = await import('ai');
+  // seen-assistant-speed-task.md, phase 3: the employee's permissions start
+  // loading now, beside the branch lock, so the first tool rarely waits.
+  if (ctx.staffId && ctx.userRole !== 'owner' && ctx.userRole !== 'super_admin') void hasOperationalPermission(ctx, 'orders.view');
   const branch = await assistantBranchScope(ctx.staffId); // seen-reports-by-role-study.md, phase 2
 
   const getSalesSummary = tool({
@@ -48,24 +43,7 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
       startDate: z.string().describe('تاريخ البداية بصيغة YYYY-MM-DD'),
       endDate: z.string().describe('تاريخ النهاية بصيغة YYYY-MM-DD'),
     }),
-    execute: async ({ startDate, endDate }) => {
-      let start: string; let end: string;
-      if (!(await hasOperationalPermission(ctx, 'reports.financial'))) {
-        // Cashier وأي دور تشغيلي آخر غير إداري: اليوم الحالي فقط بغض النظر
-        // عمّا طُلب — يُطبَّق قبل أي تحقق من صحة النطاق المُدخَل، حتى لا
-        // يفشل الطلب بخطأ "نطاق طويل جداً" بدل أن يُقيَّد بصمت لليوم الحالي.
-        start = todayStr();
-        end = todayStr();
-      } else {
-        ({ start, end } = clampDateRange(startDate, endDate));
-      }
-      await logToolCall(ctx, 'getSalesSummary', { startDate: start, endDate: end }, false);
-      const { data, error } = await supabaseAdmin.rpc('assistant_get_sales_summary', {
-        p_tenant_id: ctx.tenantId, p_start: start, p_end: end, p_branch_id: branch,
-      });
-      if (error) throw new Error(error.message);
-      return { ...data, appliedStartDate: start, appliedEndDate: end };
-    },
+    execute: async ({ startDate, endDate }) => salesSummary(ctx, branch, startDate, endDate),
   });
 
   const searchInvoices = tool({
@@ -157,18 +135,7 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
   const getLowStockAlerts = tool({
     description: 'قائمة الأصناف التي وصلت أو اقتربت من حد النفاد (الكمية الحالية <= الحد الأدنى المحدد للصنف).',
     inputSchema: z.object({}),
-    execute: async () => {
-      if (!(await hasOperationalPermission(ctx, 'inventory.view'))) {
-        await logToolCall(ctx, 'getLowStockAlerts', {}, true, 'insufficient_permission');
-        return { denied: true, message: DENIED_ROLE_MESSAGE };
-      }
-      await logToolCall(ctx, 'getLowStockAlerts', {}, false);
-      const { data, error } = await supabaseAdmin.rpc('assistant_get_low_stock_alerts', {
-        p_tenant_id: ctx.tenantId, p_limit: 50,
-      });
-      if (error) throw new Error(error.message);
-      return { count: (data || []).length, items: data || [] };
-    },
+    execute: async () => lowStockAlerts(ctx),
   });
 
   const getTopSellingItems = tool({
@@ -240,24 +207,14 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
   const getPendingOrders = tool({
     description: 'طلبات التفصيل الجارية غير المكتملة/غير المُسلَّمة (كل الحالات ما عدا "تم التسليم" و"ملغي"). يرجع حتى 50 طلباً.',
     inputSchema: z.object({}),
-    execute: async () => {
-      if (!(await hasOperationalPermission(ctx, 'orders.view'))) {
-        await logToolCall(ctx, 'getPendingOrders', {}, true, 'insufficient_permission');
-        return { denied: true, message: DENIED_ROLE_MESSAGE };
-      }
-      await logToolCall(ctx, 'getPendingOrders', {}, false);
-      const { data, error } = await supabaseAdmin
-        .from('orders')
-        .select('order_number, customer_name, status, delivery_date, total_amount, remaining_amount')
-        .eq('tenant_id', ctx.tenantId)
-        .neq('is_test', true)
-        .match(branchMatch(branch))
-        .not('status', 'in', '(delivered,cancelled)')
-        .order('delivery_date', { ascending: true })
-        .limit(50);
-      if (error) throw new Error(error.message);
-      return { count: data?.length || 0, orders: data || [] };
-    },
+    execute: async () => pendingOrders(ctx, branch),
+  });
+
+  // seen-assistant-speed-task.md, phase 3 item 5: the three above at once.
+  const getTodaySummary = tool({
+    description: TODAY_SUMMARY_DESCRIPTION,
+    inputSchema: z.object({}),
+    execute: async () => todaySummary(ctx, branch),
   });
 
   const getRevenueReport = tool({
@@ -413,30 +370,30 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
       }
       await logToolCall(ctx, 'getCustomerStats', { startDate, endDate }, false);
 
-      const { count: totalCustomers, error: totalErr } = await supabaseAdmin
-        .from('customers')
-        .select('id', { count: 'exact', head: true })
-        .eq('tenant_id', ctx.tenantId)
-        .neq('is_test', true);
-      if (totalErr) throw new Error(totalErr.message);
-
-      let newCustomersInPeriod: number | null = null;
-      let appliedStart: string | null = null;
-      let appliedEnd: string | null = null;
-      if (startDate && endDate) {
-        const { start, end } = clampDateRange(startDate, endDate);
-        appliedStart = start;
-        appliedEnd = end;
-        const { count, error: periodErr } = await supabaseAdmin
+      // Phase 3: the two counts are asked together.
+      const range = startDate && endDate ? clampDateRange(startDate, endDate) : null;
+      const appliedStart: string | null = range?.start ?? null;
+      const appliedEnd: string | null = range?.end ?? null;
+      const [totalRes, periodRes] = await Promise.all([
+        supabaseAdmin
           .from('customers')
           .select('id', { count: 'exact', head: true })
           .eq('tenant_id', ctx.tenantId)
-          .neq('is_test', true)
-          .gte('created_at', start)
-          .lte('created_at', `${end}T23:59:59`);
-        if (periodErr) throw new Error(periodErr.message);
-        newCustomersInPeriod = count ?? 0;
-      }
+          .neq('is_test', true),
+        range
+          ? supabaseAdmin
+            .from('customers')
+            .select('id', { count: 'exact', head: true })
+            .eq('tenant_id', ctx.tenantId)
+            .neq('is_test', true)
+            .gte('created_at', range.start)
+            .lte('created_at', `${range.end}T23:59:59`)
+          : null,
+      ]);
+      if (totalRes.error) throw new Error(totalRes.error.message);
+      if (periodRes?.error) throw new Error(periodRes.error.message);
+      const totalCustomers = totalRes.count;
+      const newCustomersInPeriod: number | null = periodRes ? periodRes.count ?? 0 : null;
 
       return {
         totalCustomers: totalCustomers ?? 0,
@@ -467,6 +424,7 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
     getTopSellingItems,
     getCustomerHistory,
     getPendingOrders,
+    getTodaySummary,
     getRevenueReport,
     getDailyClosingReport,
     getSupplierBalance,
