@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next';
 import { isRtlLang } from '../lib/direction';
 import { cachedOpenShift, rememberOpenShift } from '../lib/offline/posOfflineState';
 import { isNetworkFailure } from '../lib/offline/outbox';
+import { StaleShiftNotice } from './sales/StaleShiftBanner';
 
 export default function Sales({ tenantId }: { tenantId: string }) {
   const { t, i18n } = useTranslation();
@@ -335,7 +336,6 @@ export default function Sales({ tenantId }: { tenantId: string }) {
         <div className="px-4 main-640:px-6 py-3.5 main-640:py-4 flex flex-col gap-3 main-640:gap-4">
           <div className="flex justify-between items-center w-full">
             <h2 className="text-lg main-640:text-2xl font-black text-content">{t(salesTitleKey(posOn))}</h2>
-            
             {/* Quick cash drawer badge for mobile, compact */}
             {activeShift && (
               <button
@@ -397,12 +397,12 @@ export default function Sales({ tenantId }: { tenantId: string }) {
             </div>
           )}
         </div>
-        
         <SalesTabBar tabs={topTabs} tab={activeTopTab} subTab={activeSubTab} onTab={handleTopTabChange} onSubTab={setActiveSubTab} />
       </div>
 
       {/* Content Area */}
       <div className="flex-1 overflow-auto relative">
+        <div className="px-4 main-640:px-6 pt-4 empty:hidden"><StaleShiftNotice tenantId={tenantId} /></div>
         {/* POS Tab Content */}
         {activeTopTab === 'pos' && activeSubTab === 'pos_main' && (
           !activeShift ? (

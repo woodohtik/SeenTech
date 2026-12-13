@@ -37,6 +37,7 @@ vi.mock('./ShiftHistory', () => ({ default: () => <div data-testid="shift-histor
 vi.mock('./ShiftClosingModal', () => ({ default: () => <div data-testid="close-shift-window" /> }));
 vi.mock('./CashOperationsModal', () => ({ default: () => <div data-testid="cash-operations-window" /> }));
 vi.mock('./Branding', () => ({ default: () => null }));
+vi.mock('./sales/StaleShiftBanner', () => ({ StaleShiftNotice: () => null })); // its own test: sales/StaleShiftBanner.test.tsx
 
 import Sales from './Sales';
 
