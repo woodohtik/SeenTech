@@ -5375,6 +5375,8 @@
     "whatsapp_share_text": "فاتورة رقم {{invoiceNumber}} — الإجمالي: {{total}} ريال",
     "attach_invoice_pdf": "إرفاق PDF أيضاً",
     "order_ref": "طلب",
+    "issue_invoice": "إصدار فاتورة",
+    "invoice_issued": "انصدرت الفاتورة",
     "type_order": "طلب بدون فاتورة",
     "status_returned": "مرتجع",
     "status_partly_returned": "مرتجع جزئياً"

@@ -5243,6 +5243,8 @@
     "whatsapp_share_text": "Invoice #{{invoiceNumber}} — Total: {{total}} SR",
     "attach_invoice_pdf": "Attach a PDF too",
     "order_ref": "Order",
+    "issue_invoice": "Issue invoice",
+    "invoice_issued": "Invoice issued",
     "type_order": "Order, no invoice",
     "status_returned": "Returned",
     "status_partly_returned": "Partly returned"

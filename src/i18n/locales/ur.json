@@ -5232,6 +5232,8 @@
     "whatsapp_share_text": "انوائس نمبر {{invoiceNumber}} — کل: {{total}} ریال",
     "attach_invoice_pdf": "PDF بھی منسلک کریں",
     "order_ref": "آرڈر",
+    "issue_invoice": "انوائس جاری کریں",
+    "invoice_issued": "انوائس جاری ہو گئی",
     "type_order": "آرڈر، انوائس کے بغیر",
     "status_returned": "واپس",
     "status_partly_returned": "جزوی واپس"
