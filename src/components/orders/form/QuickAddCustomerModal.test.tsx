@@ -111,3 +111,25 @@ describe('«عميل جديد»: the short window', () => {
     expect(screen.queryByRole('button', { name: 'orders.quick_customer.save_to_order' })).toBeNull();
   });
 });
+
+// seen-full-live-test-2026-12-13-task.md (golden 05, red): the window sits inside the order's <form>. Its save also
+// submitted the order, whose «يرجى إكمال الحقول التالية…» then stayed on screen -- at the bottom since ت6, over the
+// tailor window's «تأكيد الإضافة». The window's save is its own.
+describe('inside the order\'s form', () => {
+  it('saving the new customer does not submit the order', async () => {
+    const order = vi.fn((e: React.FormEvent) => e.preventDefault());
+    const onAdded = vi.fn();
+    render(<form onSubmit={order}><QuickAddCustomerModal tenantId="t1" onAdded={onAdded} onClose={vi.fn()} /></form>);
+    type('orders\\.quick_customer\\.name', 'فهد العتيبي');
+    type('orders\\.quick_customer\\.phone', '0509876543');
+    save();
+    await waitFor(() => expect(onAdded).toHaveBeenCalled());
+    expect(order).not.toHaveBeenCalled();
+  });
+  it('nor does a save refused for a missing name', () => {
+    const order = vi.fn((e: React.FormEvent) => e.preventDefault());
+    render(<form onSubmit={order}><QuickAddCustomerModal tenantId="t1" onAdded={vi.fn()} onClose={vi.fn()} /></form>);
+    save();
+    expect(order).not.toHaveBeenCalled();
+  });
+});
