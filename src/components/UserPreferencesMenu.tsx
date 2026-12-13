@@ -174,7 +174,7 @@ export default function UserPreferencesMenu({
               </span>
               <span className="text-sm font-bold text-brand uppercase mt-0.5">
                 {effectiveRole === 'owner' 
-                  ? t('common.roles.owner') 
+                  ? t('permissions.roles.owner.name') 
                   : effectiveRole === 'cashier' 
                     ? t('common.roles.cashier') 
                     : effectiveRole === 'tailor'

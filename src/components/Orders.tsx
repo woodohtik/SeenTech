@@ -1341,7 +1341,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
                     updaterRole = historyUpdaterRole(updater.role, t, tv);
                   } else if (isOwner) {
                     updaterName = tenant.name;
-                    updaterRole = t('common.roles.owner');
+                    updaterRole = t('permissions.roles.owner.name');
                   }
 
                   return (

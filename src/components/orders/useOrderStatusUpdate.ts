@@ -202,7 +202,7 @@ export function useOrderStatusUpdate({
       const historyEntry: OrderHistory = {
         status,
         updatedAt: new Date().toISOString(),
-        updatedBy: currentStaff?.name || t('common.roles.owner'),
+        updatedBy: currentStaff?.name || t('permissions.roles.owner.name'),
         updatedByUid: currentStaff?.id || currentAuthUser?.id,
         notes: notes || t('orders.status_change_note', { status: t(getOrderStatusDisplay(status, workflowStages).labelKey) })
       };

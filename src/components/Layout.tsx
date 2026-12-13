@@ -494,7 +494,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
                 <span className="text-sm font-black text-content leading-none">{currentStaff?.name || dbUser?.display_name || dbUser?.email || 'User'}</span>
                 <span className="text-sm font-bold text-content-muted uppercase mt-1">
                   {effectiveRole === 'owner'
-                    ? t('common.roles.owner')
+                    ? t('permissions.roles.owner.name')
                     : effectiveRole === 'cashier'
                       ? t('common.roles.cashier')
                       : effectiveRole === 'tailor'
