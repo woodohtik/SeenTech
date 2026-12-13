@@ -1,3 +1,4 @@
+import { ReportTabsNav } from './reports/ReportTabsNav';
 import { countByPhase, isActiveOrder, isCompletedOrder, isDeliveredOrder } from '../utils/reportPhases';
 import { finishedStageKeys } from '../utils/orderStage';
 import { isLateOrder } from '../utils/orderLateness';
@@ -747,30 +748,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
       </div>
 
       {/* Tabs Navigation */}
-      <div className="relative">
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-surface to-transparent z-10" />
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-surface to-transparent z-10" />
-        <div id="reports-tabs-nav-container" className="w-full overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-        <div className="flex items-center gap-1.5 main-640:gap-2 bg-surface p-1.5 main-640:p-2 rounded-2xl border border-border shadow-sm w-max">
-          {reportTabs.map((tab) => (
-            <button
-              id={`tab-btn-${tab.id}`}
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as ReportTab)}
-              className={cn(
-                "flex items-center gap-1.5 main-640:gap-2 px-3 main-640:px-6 py-2 main-640:py-3 rounded-lg main-640:rounded-2xl font-black text-sm transition-all shrink-0",
-                activeTab === tab.id 
-                  ? "bg-brand text-white shadow-lg shadow-brand/10" 
-                  : "text-content-muted hover:bg-surface-muted"
-              )}
-            >
-              <tab.icon size={16} className="main-640:w-[18px] main-640:h-[18px]" />
-              <span>{tab.label}</span>
-            </button>
-          ))}
-        </div>
-        </div>
-      </div>
+      <ReportTabsNav tabs={reportTabs} active={activeTab} onSelect={(id) => setActiveTab(id as ReportTab)} />
 
       {/* Tab Content */}
       <AnimatePresence mode="wait">
