@@ -429,8 +429,7 @@ export default function Sales({ tenantId }: { tenantId: string }) {
         {/* Shifts Tab Content */}
         {activeTopTab === 'shifts' && activeSubTab === 'shifts_main' && canManageShifts && (
           <ShiftTabPanel tenantId={tenantId} shift={activeShift} onShiftOpen={handleShiftOpen}
-            onGoToSelling={topTabs.includes('pos') ? () => { setActiveTopTab('pos'); setActiveSubTab('pos_main'); } : undefined}
-            onCashOperations={() => setIsCashOperationsModalOpen(true)} onCloseShift={handleCloseShift} />
+            onGoToSelling={topTabs.includes('pos') ? () => { setActiveTopTab('pos'); setActiveSubTab('pos_main'); } : undefined} />
         )}
         {activeTopTab === 'shifts' && activeSubTab === 'shifts_record' && canManageShifts && (
           <ShiftHistory 

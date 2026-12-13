@@ -82,7 +82,7 @@ describe('a shop without the selling screen: «الصندوق والفواتير
     await ready();
     expect(screen.getAllByRole('heading', { level: 2 })[0].textContent).toBe('sales.title_cash_invoices');
     expect(topTabs()).toEqual(['sales.shifts', 'sales.invoices', 'sales.returns']);
-    expect(subTabs()).toEqual(['sales.shifts', 'sales.shifts_record']);
+    expect(subTabs()).toEqual(['sales.current_shift', 'sales.shifts_record']);
     expect(screen.queryByTestId('pos-screen')).toBeNull();
     expect(screen.queryByRole('button', { name: 'sales.new_sale' })).toBeNull();
   });
@@ -102,7 +102,7 @@ describe('a shop without the selling screen: «الصندوق والفواتير
     render(<Sales tenantId="t1" />);
     await ready();
     expect(screen.queryByTestId('pos-screen')).toBeNull();
-    expect(screen.getByText('sales.current_shift')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'sales.current_shift' })).toBeTruthy();
   });
 
   it('the invoices tab holds the invoices and the credit notes', async () => {
@@ -140,7 +140,7 @@ describe('a shop without the selling screen: the work of the drawer is in the sh
     state.modules = NO_POS;
     render(<Sales tenantId="t1" />);
     await ready();
-    expect(subTabs()).toEqual(['sales.shifts', 'sales.shifts_record']);
+    expect(subTabs()).toEqual(['sales.current_shift', 'sales.shifts_record']);
     fireEvent.click(screen.getByRole('button', { name: 'sales.shifts_record' }));
     expect(screen.getByTestId('shift-history')).toBeTruthy();
   });
