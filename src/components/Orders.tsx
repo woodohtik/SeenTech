@@ -98,6 +98,7 @@ import { untaxedInvoiceView } from './printing/untaxedInvoiceData';
 import { OrdersDesk } from './home/OrdersDesk';
 import { OrderAlterations } from './orders/OrderAlterations';
 import { orderActionPermissions } from './orders/orderActionPermissions';
+import { SettlePaymentMethods } from './orders/SettlePaymentMethods';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -1647,7 +1648,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
             <div className="space-y-2">
               <label className="text-sm font-bold text-content-muted uppercase">{t('orders.pay_amount_now')}</label>
               <input
-                type="number"
+                type="number" inputMode="decimal"
                 value={amount}
                 onChange={(e) => setAmount(Number(e.target.value))}
                 max={order.remainingAmount}
@@ -1657,21 +1658,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
 
             <div className="space-y-2">
               <label className="text-sm font-bold text-content-muted uppercase">{t('orders.payment_method')}</label>
-              <div className="grid grid-cols-2 gap-2">
-                {PAYMENT_METHODS.filter(m => m.id !== 'partial').map((m) => (
-                  <button
-                    key={m.id}
-                    onClick={() => setMethod(m.id as PaymentMethod)}
-                    className={cn(
-                      "flex items-center gap-2 p-3 rounded-xl border-2 transition-all text-sm font-bold",
-                      method === m.id ? "border-success bg-[var(--seen-success-bg)] text-success" : "border-border bg-surface text-content-muted"
-                    )}
-                  >
-                    <m.icon size={16} />
-                    {t(m.labelKey)}
-                  </button>
-                ))}
-              </div>
+              <SettlePaymentMethods method={method} onMethod={setMethod} />
             </div>
 
             <button 
