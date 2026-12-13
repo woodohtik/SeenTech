@@ -37,7 +37,10 @@ export interface ToastStackProps {
 // message covered the save button of the setup screen and of the order form,
 // and every form keeps its buttons at the bottom. In the middle: the two top
 // corners hold the pages' own buttons (add, export, close).
-export const TOAST_STACK_CLASS = 'fixed top-4 inset-x-0 px-4 z-[9999] flex flex-col items-center gap-3 pointer-events-none';
+// At the bottom again, lifted (seen-full-live-test-2026-12-13-task.md, ت6): at the top, in the middle, it still
+// covered «تصدير Excel» in the header of «الطلبات». 80px up clears the forms' save bars (about 61px), and the
+// middle keeps it off their buttons at the sides.
+export const TOAST_STACK_CLASS = 'fixed bottom-20 inset-x-0 px-4 z-[9999] flex flex-col items-center gap-3 pointer-events-none';
 
 const icons = {
   success: <CheckCircle2 className="text-success" size={20} />,
