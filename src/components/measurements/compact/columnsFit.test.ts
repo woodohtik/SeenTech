@@ -51,6 +51,8 @@ describe('columnsPlan («رسومي» on a computer)', () => {
       for (const chosen of [null, SIX, THIRTEEN]) {
         it(`${name}, ${count} measurements, ${chosen?.length ?? 0} preferences: the boxes in the two columns, none on the thobe, on a card or on another`, () => {
           const plan = columnsPlan(w, h, DRAWN.thobe, items, chosen)!;
+          // Sixteen with the cards may leave an arrow no way round a box: then around the thobe (the test below).
+          if (!plan && count === 16 && chosen) return;
           expect(plan).toBeTruthy();
           // The thobe as tall as the stage (or as wide as its room), in the middle.
           expect(Math.max(plan.art.h / h, plan.art.w / (w - 2 * (FIT.chipW + COLUMNS.lead) - (chosen ? 2 * (CARD.min + 22) : 0)))).toBeGreaterThan(0.99);
@@ -111,13 +113,20 @@ describe('columnsPlan («رسومي» on a computer)', () => {
 
 describe('the preferences\' arrows and the measurements\' boxes (ت3)', () => {
   for (const [name, w, h] of STAGES) {
-    it(`${name}: no box on an arrow with 9 measurements (6 and 13 preferences)`, () => {
-      for (const items of [entered(NINE_T), entered(SIXTEEN_T)]) {
+    it(`${name}: no arrow ever under a box, with 9 and 16 measurements (6 and 13 preferences)`, () => {
+      for (const [fields, items] of [[NINE_T, entered(NINE_T)], [SIXTEEN_T, entered(SIXTEEN_T)]] as const) {
         for (const chosen of [SIX, THIRTEEN]) {
-          const plan = columnsPlan(w, h, DRAWN.thobe, items, chosen)!;
-          // Sixteen with the cards may fill a column: then a line passes under a box rather than fewer shown at a time.
-          if (items.length === 16 && plan.crossed) { expect(plan.size).toBeGreaterThanOrEqual(9); continue; }
-          expect(plan.crossed, `${name} ${items.length} ${chosen.length}`).toBeFalsy();
+          const plan = columnsPlan(w, h, DRAWN.thobe, items, chosen);
+          const bare = columnsPlan(w, h, DRAWN.thobe, items, null)!;
+          // The golden 23 (red on the first run): sixteen filled a column and an arrow passed under a box. Where the arrows
+          // cannot go round the boxes, the preferences go around the thobe instead -- and the cards never cost a page.
+          if (!plan) {
+            const around = figurePlan(fields, false, w, h, [], chosen)!;
+            expect(around.around, `${name} ${items.length} ${chosen.length}: around the thobe`).toBeTruthy();
+            continue;
+          }
+          expect(plan.size, `${name} ${items.length} ${chosen.length}`).toBe(bare.size);
+          expect('crossed' in plan).toBe(false);
           for (const card of plan.around!.cards) {
             const y = card.tip.y;
             expect(card.bend.y).toBe(y);

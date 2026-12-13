@@ -45,8 +45,6 @@ export interface ColumnsPlan {
   columns: { left: number; right: number };
   /** The preferences around it (only when `chosen` is given). */
   around?: { card: number; cards: PrefCard[]; hidden: number; more: Pt | null };
-  /** An arrow passes under a box (the cards fill the column's height). */
-  crossed?: boolean;
 }
 
 /** The widest card the stage has outside a column: CARD.w at the most, CARD.min at the least; null under it. */
@@ -177,18 +175,20 @@ export function columnsPlan(
     }
     return out;
   };
-  const done = (size: number, pages: ChipPlace[][], cards: PrefCard[] | undefined, crossed: boolean): ColumnsPlan => ({
-    size, pages, art, scale, columns: { left, right }, around: around && { ...around, cards: cards ?? around.cards }, crossed,
+  const done = (size: number, pages: ChipPlace[][], cards?: PrefCard[]): ColumnsPlan => ({
+    size, pages, art, scale, columns: { left, right }, around: around && { ...around, cards: cards ?? around.cards },
   });
 
+  // The fewest pages the boxes need. With the preferences, every arrow goes round the boxes at that size, or the
+  // preferences go around the thobe instead (null: aroundPlan) -- never an arrow under a box (golden 23), and the
+  // cards never cost a page.
   for (const size of pageSizes(points.length)) {
-    if (chosen?.length) {
-      const off = pagesOf(points, size).map((page) => place(page, true));
-      const cards = off.every((p) => p) ? routed(off as ChipPlace[][]) : null;
-      if (cards) return done(size, off as ChipPlace[][], cards, false);
-    }
     const placed = pagesOf(points, size).map((page) => place(page, false));
-    if (placed.every((p) => p)) return done(size, placed as ChipPlace[][], undefined, !!chosen?.length);
+    if (!placed.every((p) => p)) continue;
+    if (!chosen?.length) return done(size, placed as ChipPlace[][]);
+    const off = pagesOf(points, size).map((page) => place(page, true));
+    const cards = off.every((p) => p) ? routed(off as ChipPlace[][]) : null;
+    return cards ? done(size, off as ChipPlace[][], cards) : null;
   }
   return null;
 }
