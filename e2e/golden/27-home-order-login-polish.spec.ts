@@ -202,13 +202,15 @@ test('a piece\'s row on the eight windows: room for the quantity and the price; 
     expect(pay[0].title, size).toBe('الدفع عند الاستلام');
     const money = Math.max(...await form.locator('[data-order-money] [role="group"]').evaluateAll((gs: HTMLElement[]) => gs.map((g) => g.scrollWidth - g.clientWidth)));
     expect(money, `${size}: the ways to pay hold more than their width`).toBeLessThanOrEqual(0);
-    // With something paid, «دفع بـ» shows: the column of the money is no taller for it (phase 5, no new scroll).
-    // It shares a line with the state, as the four ways to pay did. What may add height is the notice of no open
-    // shift, which came before the task (useShiftGate) and shows with any amount.
+    // With something paid, «دفع بـ» shows. What may add height: the notice of no open shift, which came before the
+    // task (useShiftGate) and shows with any amount, and «دفع بـ»'s own line -- under the state since
+    // seen-full-live-test-2026-12-13-task.md, ت2 (the founder: «لازم سطرين»; it shared the state's line before).
+    // Nothing else (phase 5, no new scroll).
     const side = await form.locator('[data-order-side]').evaluate((e: HTMLElement) => e.scrollHeight - e.clientHeight);
     const notice = await form.locator('[data-order-side] [data-shift-notice]').evaluateAll((ns: HTMLElement[]) => ns.reduce((h, n) => h + n.getBoundingClientRect().height + 8, 0));
-    console.log(`[polish] ${size} money column: scroll ${sideBefore} with nothing paid, ${side} with 100 paid; the shift notice ${notice}`);
-    expect(side - Math.max(0, sideBefore), `${size}: the money's column grows with something paid (the shift notice is ${notice}px)`).toBeLessThanOrEqual(notice + 1);
+    const paidWith = await form.locator('[data-paid-with]').evaluate((e: HTMLElement) => e.getBoundingClientRect().height + 6);
+    console.log(`[polish] ${size} money column: scroll ${sideBefore} with nothing paid, ${side} with 100 paid; the shift notice ${notice}, «دفع بـ» ${paidWith}`);
+    expect(side - Math.max(0, sideBefore), `${size}: the money's column grows with something paid (the shift notice ${notice}px, «دفع بـ» ${paidWith}px)`).toBeLessThanOrEqual(notice + paidWith + 1);
     // Where nothing scrolled before the notice, nothing scrolls now (1366x657 and taller: no scroll at all).
     if (sideBefore <= 0 && notice === 0) expect(side, `${size}: the money's column scrolls with something paid`).toBeLessThanOrEqual(1);
     await expectNoPageScroll(page, `the new order's payment at ${size}`);

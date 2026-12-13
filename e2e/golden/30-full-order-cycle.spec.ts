@@ -109,7 +109,7 @@ test('an order paid 50 in cash, ready, handed over with the rest by card: the in
   await expect(pay).toBeHidden({ timeout: 20_000 });
   await expect.poll(async () => (await db().from('orders').select('status').eq('id', order.id).single()).data?.status, { timeout: 20_000, message: 'the order is delivered' }).toBe('delivered');
 
-  const { data: payments } = await db().from('payments').select('method, amount').eq('order_id', order.id).order('created_at', { ascending: true });
+  const { data: payments } = await db().from('payments').select('method, amount').eq('order_id', order.id).order('received_at', { ascending: true });
   expect((payments ?? []).map((p) => [p.method, Number(p.amount)]), 'two payments: 50 cash, the rest by card').toEqual([['cash', DEPOSIT], ['network', rest]]);
   expect(await cashTaken(shiftId), 'the drawer took the 50 only').toBeCloseTo(cashBefore + DEPOSIT, 2);
 
