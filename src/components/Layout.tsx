@@ -28,7 +28,7 @@ const OfflineStatusIndicator = React.lazy(() => import('./OfflineStatusIndicator
 import UpdateAvailableBanner from './UpdateAvailableBanner';
 import { supabase } from '../lib/supabase/client';
 import { readTenantRow, setTestTools, setVatOff } from '../lib/tenantRow';
-import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isFocusPage } from '../lib/formPages'; import { QuickStartLink } from './start/QuickStartLink'; import { SettingsSidebarSections } from './settings/SettingsSidebarSections';
+import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isFocusPage } from '../lib/formPages'; import { QuickStartLink, QuickStartSectionsLabel } from './start/QuickStartLink'; import { SettingsSidebarSections } from './settings/SettingsSidebarSections';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLocation } from 'react-router-dom';
@@ -384,7 +384,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
         )}
 
         <QuickStartLink variant="sidebar" collapsed={isCollapsed && !isMobileMenuOpen} onNavigate={() => setIsMobileMenuOpen(false)} />
-        <nav className="flex-1 p-4 space-y-2 overflow-y-auto overflow-x-hidden">
+        <nav className="flex-1 p-4 space-y-2 overflow-y-auto overflow-x-hidden"><QuickStartSectionsLabel collapsed={isCollapsed && !isMobileMenuOpen} />
           {permissionsLoading ? (
             <div className="space-y-3 px-2">
               {[1, 2, 3, 4, 5, 6].map((i) => (
