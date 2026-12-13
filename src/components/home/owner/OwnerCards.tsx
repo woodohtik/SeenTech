@@ -75,7 +75,7 @@ export function ProfitMarginCard({ pl }: { pl: ProfitAndLoss }) {
       detail={reading === 'none' ? t('home.owner.no_sales_month') : reading === 'no_cost' ? (
         <>
           <span className="block">{t('home.owner.profit_no_cost')}</span>
-          <Link to="/suppliers" className="font-bold text-primary underline">{t('home.owner.profit_add_costs')}</Link>
+          <Link to="/suppliers" className="inline-flex min-h-6 items-center font-bold text-primary underline">{t('home.owner.profit_add_costs')}</Link>
         </>
       ) : (
         <>

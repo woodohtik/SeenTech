@@ -21,6 +21,12 @@ describe('«هامش الربح التقديري للشهر»', () => {
     expect(el.textContent).toContain('home.owner.profit_no_cost');
     expect(screen.getByRole('link', { name: 'home.owner.profit_add_costs' }).getAttribute('href')).toBe('/suppliers');
   });
+  it('the purchase-prices link is a 24px target, not a 14px line of text (the layout guard\'s target-under-24)', () => {
+    card(pl({ costCoverage: 0 }));
+    const link = screen.getByRole('link', { name: 'home.owner.profit_add_costs' });
+    expect(link.className).toMatch(/\binline-flex\b/);
+    expect(link.className).toMatch(/\bmin-h-6\b/);
+  });
   it('cost for part of the sales: the figure, with «تقديري: X% من المبيعات لها تكلفة»', () => {
     card(pl({ cogs: 300, netProfit: 946.09, netMargin: 75.9, costCoverage: 40 }));
     const el = screen.getByTestId('owner-profit-margin');
