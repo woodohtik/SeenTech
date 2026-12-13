@@ -7,6 +7,7 @@ import { ASSISTANT_PERSONA_AND_KNOWLEDGE, streamAssistantReply } from '../assist
 import { createTurnTimer } from '../assistantTimings';
 import { loadAssistantSettings, loadProviderCandidates, loadVerticalContext, beginAssistantTurn, clearAssistantTurnCache, loadAi, loadAssistantTools, logProviderFallback } from '../assistantTurn';
 import { flushToolCalls } from '../assistantToolGuard';
+import { buildAssistantInstructions, replyTokenLimit } from '../assistantPrompt';
 import { registerAssistantTestRoute } from './assistantTest';
 
 // seen-ai-assistant-redesign-task.md 2-4: the signed-in person's own past
@@ -425,23 +426,19 @@ export function registerAssistantChatRoutes(app: express.Express) {
         return res.status(400).json({ error: "Missing 'messages'" });
       }
 
-      const roleLabels: Record<string, string> = {
-        owner: 'صاحب المحل', admin: 'مدير', manager: 'مدير فرع', cashier: 'كاشير',
-        tailor: 'خيّاط', super_admin: 'مسؤول المنصة',
-      };
-      const roleLabel = roleLabels[req.user?.role || ''] || 'مستخدم';
-      const toolsAddendum = `
-
-  لديك أدوات وصول لبيانات حقيقية من نظام المتجر (مبيعات، فواتير، مخزون، عملاء، طلبات). استخدمها دائماً عندما يسأل المستخدم عن أرقام أو بيانات فعلية، بدل التخمين أو الإجابة من معرفة عامة. لخّص نتائج الأدوات بلغة عربية واضحة وودية، لا تكتفِ بإرجاع أرقام جافة فقط. أدواتك قراءة فقط تماماً: إذا طلب المستخدم تعديل أو حذف أي بيانات، وجّهه لاستخدام واجهة النظام العادية بدل محاولة تنفيذ ذلك. بعض الأدوات (التقارير المالية التفصيلية) متاحة فقط لأدوار الإدارة — إذا رفضتها الأداة، أخبر المستخدم بذلك بأدب دون محاولة الإلحاح أو الالتفاف على القيد مهما أعاد صياغة الطلب. إن أخطأت أداة أثناء التنفيذ (لا رفض صلاحية، بل خطأ فعلي)، قل للمستخدم صراحة أن البيانات تعذّر جلبها الآن وأن يحاول مرة أخرى — لا تُخمّن الرقم أو تُقدّره بنفسك مهما بدا قريباً من المعقول.`;
       // seen-ai-assistant-redesign-task.md 2-2: today's date in Riyadh and the
       // page the person has open (matched against a fixed list, never copied).
-      const { buildMomentContext, buildVerticalContext } = await import('../assistantContext.ts');
+      const { buildVerticalContext } = await import('../assistantContext.ts');
       // The shop's activity and its stage names (seen-verticals-readiness-task.md Phase 7.3).
       const shopVertical = turn.vertical || 'mens_tailoring';
       const vertical = await loadVerticalContext(supabaseAdmin, shopVertical);
       timer.mark('vertical');
       const verticalContext = buildVerticalContext(vertical.nameAr, vertical.stages);
-      const contextualSystemPrompt = `${ASSISTANT_PERSONA_AND_KNOWLEDGE}\n\n${settings.system_prompt}${toolsAddendum}\n\nيتحدث معك الآن: ${userName || ''} (${roleLabel}).\n${buildMomentContext(page)}${verticalContext ? `\n${verticalContext}` : ''}`;
+      // Phase 4: the fixed part first, the person and the moment after it (assistantPrompt.ts).
+      const instructions = buildAssistantInstructions({
+        persona: ASSISTANT_PERSONA_AND_KNOWLEDGE, platformText: settings.system_prompt,
+        userName: userName || '', role: req.user?.role, page, verticalContext,
+      });
 
       if (candidates.length === 0) {
         return res.status(503).json({ error: 'assistant_not_configured', message: 'لم يتم إعداد مساعد سين الذكي بعد.' });
@@ -487,10 +484,10 @@ export function registerAssistantChatRoutes(app: express.Express) {
         candidates,
         (model, maxOutputTokensOverride) => streamText({
           model,
-          system: contextualSystemPrompt,
+          instructions,
           messages: conversationMessages,
           temperature: settings.temperature,
-          maxOutputTokens: maxOutputTokensOverride ?? settings.max_tokens,
+          maxOutputTokens: maxOutputTokensOverride ?? replyTokenLimit(settings.max_tokens, lastQuestion),
           tools,
           stopWhen: stepCountIs(5),
         }),
