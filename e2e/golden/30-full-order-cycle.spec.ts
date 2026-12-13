@@ -113,9 +113,13 @@ test('an order paid 50 in cash, ready, handed over with the rest by card: the in
   expect((payments ?? []).map((p) => [p.method, Number(p.amount)]), 'two payments: 50 cash, the rest by card').toEqual([['cash', DEPOSIT], ['network', rest]]);
   expect(await cashTaken(shiftId), 'the drawer took the 50 only').toBeCloseTo(cashBefore + DEPOSIT, 2);
 
-  // The invoice says both ways (م1).
+  // The invoice says both ways (م1). Delivered, the order is on «المنتهية» (on «الجارية» the first «استعراض الفاتورة»
+  // was another order's: golden run 2); its own row's button.
   await page.keyboard.press('Escape');
   await expect(details).toBeHidden();
-  await page.getByTitle('استعراض الفاتورة').first().click();
+  await page.locator('#tour-orders-tabs').getByRole('button', { name: 'المنتهية' }).click();
+  await page.getByPlaceholder('ابحث برقم الطلب أو اسم العميل...').fill(String(order.order_number));
+  const row = page.locator('.group', { has: page.getByText(`#${order.order_number}`, { exact: true }) }).first();
+  await row.getByTitle('استعراض الفاتورة').click();
   await expect(page.locator('#print-area').first(), 'the invoice names both ways').toContainText(`نقدي ${DEPOSIT.toFixed(2)} + شبكة ${rest.toFixed(2)}`, { timeout: 20_000 });
 });
