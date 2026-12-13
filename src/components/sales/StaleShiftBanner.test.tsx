@@ -47,3 +47,14 @@ describe('a shift left open', () => {
     expect(screen.getByRole('status')).toBeTruthy();
   });
 });
+
+// The staging trial (13/12): on «الصندوق» itself the banner said «روح للصندوق», a link to the page it is on.
+describe('on «الصندوق» itself', () => {
+  it('the banner has no link to it; elsewhere it has', () => {
+    render(<MemoryRouter initialEntries={['/sales']}><StaleShiftBanner shift={{ id: 's1', staffName: 'الفوز', startTime: ago(30) }} tenantId="t1" now={NOW} /></MemoryRouter>);
+    expect(screen.getByRole('status').querySelector('a')).toBeNull();
+    cleanup();
+    show(ago(30));
+    expect(screen.getByRole('status').querySelector('a')!.getAttribute('href')).toBe('/sales');
+  });
+});

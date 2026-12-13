@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';
 import { supabase } from '../../lib/supabase/client';
@@ -33,6 +33,12 @@ function seenToday(key: string): boolean {
   try { return localStorage.getItem(key) === '1'; } catch { return false; }
 }
 
+/** The banner's link to «الصندوق», none on «الصندوق» itself (the staging trial, 13/12). */
+function GoToCash({ label }: { label: string }) {
+  if (useLocation().pathname.startsWith('/sales')) return null;
+  return <Link to="/sales" className="shrink-0 underline">{label}</Link>;
+}
+
 export function StaleShiftBanner({ shift, tenantId, now = new Date() }: { shift: OpenShift | null; tenantId: string; now?: Date }) {
   const { t } = useTranslation();
   const age = shift ? shiftAge(shift.startTime, now) : 'fresh';
@@ -54,7 +60,7 @@ export function StaleShiftBanner({ shift, tenantId, now = new Date() }: { shift:
           : 'border-warning/20 bg-[var(--seen-warning-bg)] text-warning'}`}>
         <AlertTriangle size={18} className="shrink-0" aria-hidden="true" />
         <span className="min-w-0 flex-1">{t('sales.stale_shift_banner', words)}</span>
-        <Link to="/sales" className="shrink-0 underline">{t('sales.stale_shift_go')}</Link>
+        <GoToCash label={t('sales.stale_shift_go')} />
       </div>
       <Modal isOpen={dialog} onClose={close} title={t('sales.stale_shift_dialog_title')} maxWidth="sm"
         footer={(
