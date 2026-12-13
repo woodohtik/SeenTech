@@ -163,7 +163,6 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
       const decoder = new TextDecoder();
       let lineBuffer = '';
       let serverTimings: unknown;
-      let streamFailed = false;
       pendingTourTopicRef.current = null;
 
       while (true) {
@@ -189,7 +188,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
               // «thinking»: the server accepted the question (phase 2); no tool yet.
               setProgress({ tool: typeof part.name === 'string' && part.name !== 'thinking' ? part.name : null });
             } else if (part.t === 'error') {
-              streamFailed = true; // every provider failed after the stream began
+              // every provider failed after the stream began: an empty reply, shown as error below
             } else if (part.t === 'tool') {
               marks.firstCard();
               afterTool = true;
@@ -211,7 +210,8 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
       }
       frame.cancel();
 
-      if (streamFailed && !textAcc && !toolResultsAcc.length) throw new Error('request_failed');
+      // An error line, or a reply that ended with nothing in it: error and retry.
+      if (!textAcc && !toolResultsAcc.length && !toolErrorsAcc.length) throw new Error('request_failed');
       writeReply({ at: Date.now() });
       marks.done(serverTimings);
       setAnnouncement(textAcc);

@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('./aiProviderRegistry.ts', () => ({ buildModelForProvider: vi.fn(async () => ({})) }));
 vi.mock('./logger.ts', () => ({ logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() } }));
 
-import { streamAssistantReply } from './assistantReply';
+import { streamAssistantReply, endTurnWithError } from './assistantReply';
 import { createTurnTimer } from './assistantTimings';
 import { logger } from './logger.ts';
 
@@ -103,5 +103,30 @@ describe('streamAssistantReply after the «thinking» line', () => {
     expect(res.status).not.toHaveBeenCalled();
     expect(res.lines.map((l) => JSON.parse(l))).toEqual([{ t: 'error' }]);
     expect(res.end).toHaveBeenCalled();
+  });
+});
+
+// Seen on staging (13 Dec): after the «thinking» line an unexpected error in
+// the chat route left the reply open with nothing in it.
+describe('endTurnWithError', () => {
+  it('before anything was sent: a 500 with the message', () => {
+    const res = fakeRes();
+    endTurnWithError(res as any, 'خطأ');
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({ error: 'خطأ' });
+  });
+
+  it('after the «thinking» line: an error line, and the reply is closed', () => {
+    const res = { ...fakeRes(), headersSent: true, writableEnded: false };
+    endTurnWithError(res as any, 'خطأ');
+    expect(res.lines).toEqual(['{"t":"error"}']);
+    expect(res.end).toHaveBeenCalledOnce();
+  });
+
+  it('a reply already closed is left alone', () => {
+    const res = { ...fakeRes(), headersSent: true, writableEnded: true };
+    endTurnWithError(res as any, 'خطأ');
+    expect(res.lines).toEqual([]);
+    expect(res.end).not.toHaveBeenCalled();
   });
 });

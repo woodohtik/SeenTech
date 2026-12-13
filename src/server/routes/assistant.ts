@@ -3,7 +3,7 @@ import { authenticate, authorize } from "../middleware/authMiddleware.ts";
 import { logger } from "../logger.ts";
 import { internalError } from '../http';
 import { registerAssistantStatusRoute } from './assistantStatus';
-import { ASSISTANT_PERSONA_AND_KNOWLEDGE, streamAssistantReply } from '../assistantReply';
+import { ASSISTANT_PERSONA_AND_KNOWLEDGE, streamAssistantReply, endTurnWithError } from '../assistantReply';
 import { createTurnTimer } from '../assistantTimings';
 import { loadAssistantSettings, loadProviderCandidates, loadVerticalContext, beginAssistantTurn, clearAssistantTurnCache, loadAi, loadAssistantTools, logProviderFallback } from '../assistantTurn';
 import { flushToolCalls } from '../assistantToolGuard';
@@ -506,9 +506,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
       }
     } catch (err: any) {
       logger.error({ err }, "Error in POST /api/chat");
-      if (!res.headersSent) {
-        res.status(500).json({ error: 'حدث خطأ أثناء التواصل مع المساعد، حاول مرة أخرى.' });
-      }
+      endTurnWithError(res, 'حدث خطأ أثناء التواصل مع المساعد، حاول مرة أخرى.');
     }
   });
 }

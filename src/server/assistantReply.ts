@@ -189,4 +189,18 @@ async function streamAssistantReply(
   return null;
 }
 
-export { ASSISTANT_FRIENDLY_ERROR, extractMaxTokensCeiling, ASSISTANT_PERSONA_AND_KNOWLEDGE, streamAssistantReply };
+/**
+ * An unexpected error in the chat route. Before the «thinking» line: a 500 as
+ * before. After it (seen-assistant-speed-task.md, phase 2 sends it at once):
+ * an error line, and the reply is closed, so the page shows error and retry.
+ */
+function endTurnWithError(res: any, message: string): void {
+  if (!res.headersSent) {
+    res.status(500).json({ error: message });
+  } else if (!res.writableEnded) {
+    res.write(JSON.stringify({ t: 'error' }) + '\n');
+    res.end();
+  }
+}
+
+export { ASSISTANT_FRIENDLY_ERROR, extractMaxTokensCeiling, ASSISTANT_PERSONA_AND_KNOWLEDGE, streamAssistantReply, endTurnWithError };

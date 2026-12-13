@@ -49,4 +49,16 @@ describe('useAssistantChat and the stream', () => {
     expect(result.current.notice).toMatchObject({ kind: 'error', canRetry: true });
     expect(result.current.messages.map((m) => m.role)).toEqual(['user']);
   });
+
+  // Seen on staging (13 Dec): a reply that ended with nothing at all -- no
+  // words, no card, no error line -- showed as an empty answer.
+  it('a reply that ends with nothing in it shows the error with retry, not an empty answer', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => streamOf([{ t: 'status', name: 'thinking' }])));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { result } = renderHook(() => useAssistantChat({ tenantId: 't1', onTourRequested: () => {} }));
+    act(() => { result.current.sendMessage('سؤال'); });
+    await waitFor(() => expect(result.current.isSending).toBe(false));
+    expect(result.current.notice).toMatchObject({ kind: 'error', canRetry: true });
+    expect(result.current.messages.map((m) => m.role)).toEqual(['user']);
+  });
 });
