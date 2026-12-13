@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ChatMessage, ChatNotice, ChatProgress, ToolResult } from './types';
-import { ownMessageOr } from '../../lib/userFacingError';
+import { refusalNotice } from './chatRefusal';
 import { getAuthHeader } from './useAssistantStatus';
 import { newReplyId, newConversationId } from './chatIds';
 import { startTurnMarks } from './turnMarks';
@@ -159,23 +159,8 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
         signal: controller.signal,
       });
 
-      if (res.status === 403) {
-        const data = await res.json().catch(() => ({}));
-        // Stays on screen until the user closes the panel: it used to close
-        // itself after 2.5s, before the reason could be read.
-        setNotice({ kind: 'disabled', message: ownMessageOr(data.message, t('ai.assistant_disabled_message'), { silent: true }), canRetry: false });
-        return;
-      }
-      if (res.status === 429) {
-        const data = await res.json().catch(() => ({}));
-        setNotice({ kind: 'limit', message: ownMessageOr(data.message, t('ai.daily_limit_reached'), { silent: true }), canRetry: false });
-        return;
-      }
-      if (res.status === 503) {
-        const data = await res.json().catch(() => ({}));
-        setNotice({ kind: 'not_configured', message: ownMessageOr(data.message, t('ai.not_configured_message'), { silent: true }), canRetry: false });
-        return;
-      }
+      const refusal = await refusalNotice(res, t);
+      if (refusal) { setNotice(refusal); return; }
       if (!res.ok || !res.body) throw new Error('request_failed');
 
       setMessages((prev) => [...prev, { role: 'assistant', id: replyId, content: '', toolResults: [] }]);
@@ -184,6 +169,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
       const decoder = new TextDecoder();
       let lineBuffer = '';
       let serverTimings: unknown;
+      let streamFailed = false;
       pendingTourTopicRef.current = null;
 
       while (true) {
@@ -206,7 +192,10 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
               afterTool = false;
               textAcc += part.v;
             } else if (part.t === 'status') {
-              setProgress({ tool: typeof part.name === 'string' ? part.name : null });
+              // «thinking»: the server accepted the question (phase 2); no tool yet.
+              setProgress({ tool: typeof part.name === 'string' && part.name !== 'thinking' ? part.name : null });
+            } else if (part.t === 'error') {
+              streamFailed = true; // every provider failed after the stream began
             } else if (part.t === 'tool') {
               marks.firstCard();
               afterTool = true;
@@ -227,6 +216,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
         writeReply();
       }
 
+      if (streamFailed && !textAcc && !toolResultsAcc.length) throw new Error('request_failed');
       writeReply({ at: Date.now() });
       marks.done(serverTimings);
       setAnnouncement(textAcc);

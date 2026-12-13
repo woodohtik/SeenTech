@@ -86,7 +86,8 @@ async function streamAssistantReply(
   // What the person was actually sent, returned so the chat route can keep
   // it in the conversation history (2-4). Null when nothing was sent.
   let collected = { text: '', toolResults: [] as Array<{ name: string; result: unknown }>, toolErrors: [] as string[] };
-  res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+  // The chat route may already have sent its «thinking» line (and the headers).
+  if (!res.headersSent) res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
   const { buildModelForProvider } = await import('./aiProviderRegistry.ts');
 
   for (let i = 0; i < candidates.length; i++) {
@@ -180,6 +181,9 @@ async function streamAssistantReply(
   if (!res.headersSent) {
     res.status(502).json({ error: ASSISTANT_FRIENDLY_ERROR });
   } else {
+    // The stream had started (the «thinking» line): say it failed in it, so
+    // the page shows the same error and retry as for a 502.
+    res.write(JSON.stringify({ t: 'error' }) + '\n');
     res.end();
   }
   return null;

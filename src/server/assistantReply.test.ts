@@ -91,3 +91,17 @@ describe('streamAssistantReply timings', () => {
     expect(last.v.phases['tool.getInventoryStatus']).toBe(50);
   });
 });
+
+describe('streamAssistantReply after the «thinking» line', () => {
+  it('does not set headers again, and says the failure in the stream instead of a 502', async () => {
+    const res = fakeRes();
+    res.headersSent = true;
+    res.setHeader.mockImplementation(() => { throw new Error('ERR_HTTP_HEADERS_SENT'); });
+    async function* gen() { yield { type: 'error', error: new Error('provider down') }; }
+    const out = await streamAssistantReply(candidate, () => ({ fullStream: gen() }), res, async () => {});
+    expect(out).toBeNull();
+    expect(res.status).not.toHaveBeenCalled();
+    expect(res.lines.map((l) => JSON.parse(l))).toEqual([{ t: 'error' }]);
+    expect(res.end).toHaveBeenCalled();
+  });
+});
