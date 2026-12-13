@@ -85,3 +85,13 @@ test('the invoice number reads left-to-right, the mark before it', () => {
   expect(number!.getAttribute('dir')).toBe('ltr');
   expect(number!.textContent).toBe('#INV-501');
 });
+
+// seen-full-live-test-2026-12-13-task.md, the staging trial of م1: «نقدي 50.00 + شبكة 100.00 / Cash 50.00 + Card 100.00»
+// in one run of text came out scrambled (the Arabic, the figures and the English mixed). Each language is isolated.
+test('the payment line: the Arabic and the English each in its own direction', () => {
+  const { container } = render(<SimplifiedTaxInvoice {...props} paymentMethod="نقدي 50.00 + شبكة 100.00" paymentMethodEn="Cash 50.00 + Card 100.00" />);
+  const ar = container.querySelector('bdi[dir="rtl"][data-pay-ar]')!;
+  const en = container.querySelector('bdi[dir="ltr"][data-pay-en]')!;
+  expect(ar.textContent).toBe('نقدي 50.00 + شبكة 100.00');
+  expect(en.textContent).toBe('Cash 50.00 + Card 100.00');
+});
