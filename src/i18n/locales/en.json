@@ -7607,8 +7607,8 @@
     },
     "owner": {
       "net_today": "Net sales today",
-      "vs_last_week": "Same day last week, up to this hour",
-      "no_comparison": "No sales on the same day last week to compare with",
+      "vs_last_week": "Last week, up to this hour:",
+      "no_comparison": "Nothing to compare with",
       "up": "Up",
       "down": "Down",
       "collected_today": "Money in today, by method",

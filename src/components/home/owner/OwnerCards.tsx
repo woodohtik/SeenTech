@@ -25,7 +25,8 @@ export function TodayVsLastWeekCard({ reading }: { reading: TodayVsLastWeek }) {
   return (
     <ReadingKpi testId="owner-today-vs-last-week" title={t('home.owner.net_today')} icon={<TrendingUp aria-hidden="true" />}
       value={<PriceDisplay amount={reading.today.netSales} />} delta={reading.change} deltaTestId="owner-change"
-      detail={<>{reading.change === null && <>{t('home.owner.no_comparison')} · </>}{t('home.owner.vs_last_week')} <PriceDisplay amount={reading.lastWeek.netSales} /></>} />
+      // One line (seen-full-live-test-2026-12-13-task.md, ت18): the week before up to this hour, or «ما فيه مقارنة».
+      detail={reading.change === null ? t('home.owner.no_comparison') : <>{t('home.owner.vs_last_week')} <PriceDisplay amount={reading.lastWeek.netSales} /></>} />
   );
 }
 
