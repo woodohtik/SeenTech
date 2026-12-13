@@ -1,8 +1,8 @@
 import { supabaseAdmin } from './supabase-admin.ts';
-import { logger } from './logger.ts';
 import { shopToday } from './assistantContext.ts';
 import { clampDateRange, sanitizeForOrFilter } from './assistantToolInput.ts';
 import { assistantBranchScope, branchMatch } from './assistantBranch.ts';
+import { hasOperationalPermission, logToolCall, type AssistantToolContext } from './assistantToolGuard.ts';
 
 // ملاحظة بناء: 'ai' و'zod' كلاهما حزمتان ESM-only فقط (package.json: "type":
 // "module"). هذا الملف يُحزَّم ضمن server.ts بصيغة CJS عبر esbuild
@@ -27,52 +27,7 @@ import { assistantBranchScope, branchMatch } from './assistantBranch.ts';
 // المزوّدة. الإغلاق المباشر أبسط ومضمون النجاح لأنه يعتمد على JS العادي
 // فقط، بلا أي آلية داخلية من الحزمة.
 
-export interface AssistantToolContext {
-  tenantId: string;
-  userId: string;
-  userRole: string;
-  /** The employee the request is for (after a PIN switch, theirs) -- seen-permissions-fix-task.md Phase 5. */
-  staffId?: string;
-}
-
-// seen-permissions-fix-task.md Phase 5: the assistant answers with the same
-// permissions as the rest of the system -- the database's
-// app_effective_permissions for the employee the request is for (after a PIN
-// switch, that employee), not a fixed list of "admin" roles nor its own
-// reading of the roles table. The owner and the platform admin may do all.
-async function hasOperationalPermission(ctx: AssistantToolContext, permKey: string): Promise<boolean> {
-  if (ctx.userRole === 'owner' || ctx.userRole === 'super_admin') return true;
-  if (!ctx.staffId) return false;
-  try {
-    const { loadEffectivePermissions } = await import('./middleware/requirePermission.ts');
-    const map = await loadEffectivePermissions(ctx.staffId);
-    return map[permKey] === true;
-  } catch {
-    return false;
-  }
-}
-
-async function logToolCall(
-  ctx: AssistantToolContext,
-  toolName: string,
-  params: unknown,
-  denied: boolean,
-  denyReason?: string
-) {
-  try {
-    await supabaseAdmin.from('assistant_tool_calls').insert({
-      tenant_id: ctx.tenantId,
-      user_id: ctx.userId,
-      user_role: ctx.userRole,
-      tool_name: toolName,
-      params: params as any,
-      denied,
-      deny_reason: denyReason || null,
-    });
-  } catch (err) {
-    logger.error({ err }, '[assistant_tool_calls] insert failed');
-  }
-}
+export type { AssistantToolContext };
 
 const DENIED_ROLE_MESSAGE = 'هذه البيانات غير متاحة لدورك الحالي. يرجى التواصل مع صاحب المحل أو المدير للاطلاع عليها.';
 

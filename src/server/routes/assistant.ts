@@ -1,10 +1,11 @@
 import type express from 'express';
-import { userErrorBody } from '../userErrors';
 import { authenticate, authorize } from "../middleware/authMiddleware.ts";
 import { logger } from "../logger.ts";
 import { internalError } from '../http';
 import { registerAssistantStatusRoute } from './assistantStatus';
-import { extractMaxTokensCeiling, ASSISTANT_PERSONA_AND_KNOWLEDGE, streamAssistantReply } from '../assistantReply';
+import { ASSISTANT_PERSONA_AND_KNOWLEDGE, streamAssistantReply } from '../assistantReply';
+import { createTurnTimer } from '../assistantTimings';
+import { registerAssistantTestRoute } from './assistantTest';
 
 // seen-ai-assistant-redesign-task.md 2-4: the signed-in person's own past
 // conversations (30 days). Never anyone else's: every query is filtered by
@@ -367,84 +368,13 @@ export function registerAssistantSettingsRoutes(app: express.Express) {
 }
 
 export function registerAssistantChatRoutes(app: express.Express) {
-  app.post("/api/super-admin/assistant-settings/test", authenticate, authorize(['super_admin']), async (req: any, res) => {
+  registerAssistantTestRoute(app);
+  // seen-assistant-speed-task.md, phase 0: the clock starts before sign-in is checked.
+  const startTurnClock = (req: any, _res: any, next: () => void) => { req.assistantTurnStart = performance.now(); next(); };
+  app.post("/api/chat", startTurnClock, authenticate, async (req: any, res) => {
     try {
-      const { aiProvider, modelName, apiKey, systemPrompt, temperature, maxTokens, message } = req.body || {};
-      if (!message || typeof message !== 'string') {
-        return res.status(400).json({ error: "Missing 'message' to test with" });
-      }
-
-      const { isKnownProvider, buildModelForProvider, PROVIDERS } = await import("../aiProviderRegistry.ts");
-      const providerKey = isKnownProvider(aiProvider) ? aiProvider : 'gemini';
-
-      let effectiveApiKey = typeof apiKey === 'string' && apiKey.trim().length > 0 ? apiKey.trim() : '';
-      if (!effectiveApiKey) {
-        const { supabaseAdmin } = await import("../supabase-admin.ts");
-        const { data } = await supabaseAdmin
-          .from("assistant_provider_credentials")
-          .select("api_key_encrypted")
-          .eq("provider_key", providerKey)
-          .maybeSingle();
-        if (data?.api_key_encrypted) {
-          const { decryptApiKey } = await import("../assistantCrypto.ts");
-          effectiveApiKey = decryptApiKey(data.api_key_encrypted);
-        }
-      }
-      if (!effectiveApiKey) {
-        return res.status(400).json({ error: "No API key configured to test with" });
-      }
-
-      const { streamText } = await import('ai');
-      const model = await buildModelForProvider(providerKey, String(modelName || PROVIDERS[providerKey].defaultModels[0]), effectiveApiKey);
-      const effectiveModelName = String(modelName || PROVIDERS[providerKey].defaultModels[0]);
-      const requestedMaxTokens = Math.max(1, parseInt(maxTokens, 10) || 500);
-
-      const result = streamText({
-        model,
-        system: String(systemPrompt || ''),
-        messages: [{ role: 'user', content: message }],
-        temperature: Math.min(1, Math.max(0, Number(temperature) || 0.7)),
-        maxOutputTokens: requestedMaxTokens,
-      });
-
-      // نسخة مخصّصة من streamTextOrError هنا تحديداً (لا الدالة المشتركة):
-      // زر "اختبار" الغرض منه بالذات كشف مشاكل الإعداد قبل الاعتماد عليها
-      // فعلياً، فخطأ سقف max_tokens (شائع مع نماذج Groq الصغيرة/التجريبية،
-      // انظر extractMaxTokensCeiling) يجب أن يظهر للسوبر أدمن بوضوح ليصحّح
-      // الإعداد، لا أن يُخفى أو يُستبدَل صامتاً كما في محادثة الإنتاج.
-      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-      let wroteAny = false;
-      try {
-        for await (const chunk of result.textStream) {
-          wroteAny = true;
-          res.write(chunk);
-        }
-        res.end();
-      } catch (streamErr: any) {
-        logger.error({ err: streamErr }, 'Assistant test stream error');
-        if (wroteAny) {
-          res.write(`\n\n[${streamErr.message || 'حدث خطأ أثناء توليد الرد'}]`);
-          res.end();
-          return;
-        }
-        const ceiling = extractMaxTokensCeiling(streamErr.message);
-        if (ceiling !== null) {
-          return res.status(400).json({
-            error: `النموذج "${effectiveModelName}" يسمح بحد أقصى ${ceiling} توكن للإخراج، لكن "الحد الأقصى للتوكنز" هنا مضبوط على ${requestedMaxTokens}. قلّل القيمة إلى ${ceiling} أو أقل ثم أعد الاختبار.`,
-          });
-        }
-        return res.status(502).json({ error: streamErr.message || 'Assistant model call failed' });
-      }
-    } catch (err: any) {
-      logger.error({ err }, "Error in POST /api/super-admin/assistant-settings/test");
-      if (!res.headersSent) {
-        // Super admin's provider test: the detail is the point of the test, so it goes in `details`.
-        res.status(500).json({ ...userErrorBody(req, 'server'), details: String(err?.message || '') });
-      }
-    }
-  });
-  app.post("/api/chat", authenticate, async (req: any, res) => {
-    try {
+      const timer = createTurnTimer(undefined, req.assistantTurnStart);
+      timer.mark('auth');
       const tenantId = req.user?.tenantId;
       if (!tenantId) return res.status(401).json({ error: 'Unauthorized: No tenant ID found' });
 
@@ -454,6 +384,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
         .select("*")
         .eq("id", "global")
         .maybeSingle();
+      timer.mark('settings');
 
       if (settingsErr || !settings) {
         return res.status(500).json({ error: "Assistant settings unavailable" });
@@ -469,6 +400,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
         .select("assistant_enabled, vertical")
         .eq("id", tenantId)
         .maybeSingle();
+      timer.mark('tenant');
       if (tenantErr) return res.status(500).json({ error: "Assistant settings unavailable" });
       if (tenantRow?.assistant_enabled === false) {
         return res.status(403).json({ error: 'assistant_disabled', message: 'مساعد سين الذكي معطّل لحسابكم حالياً.' });
@@ -478,6 +410,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
       if (!(await readOptIn(supabaseAdmin, tenantId, settings.active_provider))) {
         return res.status(403).json({ error: 'assistant_opt_in_required', message: 'المساعد الذكي مقفل حتى يفعّله صاحب المحل.' });
       }
+      timer.mark('opt_in');
 
       if (settings.daily_message_limit > 0) {
         const { data: newCount, error: usageErr } = await supabaseAdmin.rpc('increment_assistant_usage', { p_tenant_id: tenantId });
@@ -487,6 +420,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
           return res.status(429).json({ error: 'daily_limit_reached', message: 'تم الوصول للحد الأقصى من الرسائل اليوم.' });
         }
       }
+      timer.mark('usage');
 
       const { messages, userName, page, conversationId, replyId } = req.body || {};
       if (!Array.isArray(messages) || messages.length === 0) {
@@ -510,6 +444,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
         supabaseAdmin.from('verticals').select('name_ar').eq('key', shopVertical).maybeSingle(),
         supabaseAdmin.from('vertical_workflow_stages').select('stage_key, label_ar, phase, sort').eq('vertical_key', shopVertical).order('sort'),
       ]);
+      timer.mark('vertical');
       const verticalContext = buildVerticalContext((verticalRow as any)?.name_ar, (stageRows || []) as any[]);
       const contextualSystemPrompt = `${ASSISTANT_PERSONA_AND_KNOWLEDGE}\n\n${settings.system_prompt}${toolsAddendum}\n\nيتحدث معك الآن: ${userName || ''} (${roleLabel}).\n${buildMomentContext(page)}${verticalContext ? `\n${verticalContext}` : ''}`;
 
@@ -538,6 +473,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
         candidates.push({ providerKey: key, modelName, apiKey: decrypted });
       }
 
+      timer.mark('credentials');
       if (candidates.length === 0) {
         return res.status(503).json({ error: 'assistant_not_configured', message: 'لم يتم إعداد مساعد سين الذكي بعد.' });
       }
@@ -549,7 +485,9 @@ export function registerAssistantChatRoutes(app: express.Express) {
         userId: req.user?.uid,
         userRole: req.user?.role,
         staffId: req.user?.staffId,
+        timer,
       });
+      timer.mark('tools_build');
       // seen-ai-assistant-zatca-cr-task.md #3: حد دفاعي على الخادم نفسه، بصرف
       // النظر عمّا يرسله العميل -- SeenAIFab.tsx يقتطع لآخر MAX_HISTORY_MESSAGES
       // (20) قبل الإرسال أصلاً، لكن هذا يبقى السد الفعلي ضد أي عميل آخر (أو
@@ -574,6 +512,8 @@ export function registerAssistantChatRoutes(app: express.Express) {
           logger.error({ err: historyErr }, '[assistant-history] storing the question failed');
         }
       }
+      timer.mark('history_question');
+      res.setHeader('Server-Timing', timer.serverTiming());
       // A reply the person stopped is not kept: they never saw the rest of it.
       let clientGone = false;
       res.on('close', () => { if (!res.writableFinished) clientGone = true; });
@@ -604,6 +544,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
             logger.error({ err: logErr }, '[saas_security_logs] fallback log insert failed');
           }
         },
+        timer,
       );
 
       if (historyId && reply && !clientGone) {

@@ -1,3 +1,4 @@
+import type { TurnTimer } from './assistantTimings';
 import { logger } from "./logger.ts";
 
 /* ================================================================
@@ -77,6 +78,10 @@ async function streamAssistantReply(
   buildResult: (model: any, maxOutputTokensOverride?: number) => any,
   res: any,
   onFallback: (failedProviderKey: string, reason: string, nextProviderKey: string | null) => Promise<void>,
+  // seen-assistant-speed-task.md, phase 0: with a timer, the stream ends with
+  // one {"t":"timings"} line (names and milliseconds only) and the server log
+  // gets the same. The client ignores the line.
+  timer?: TurnTimer,
 ): Promise<{ text: string; toolResults: Array<{ name: string; result: unknown }>; toolErrors: string[] } | null> {
   // What the person was actually sent, returned so the chat route can keep
   // it in the conversation history (2-4). Null when nothing was sent.
@@ -94,22 +99,37 @@ async function streamAssistantReply(
     for (let attempt = 0; attempt < 2; attempt++) {
       let wroteAny = false;
       collected = { text: '', toolResults: [], toolErrors: [] };
+      let firstOutput = false;
+      let steps = 0;
+      const toolStarts = new Map<string, number>();
+      const firstOut = () => { if (!firstOutput) { firstOutput = true; timer?.mark('model_first_output'); } };
+      const toolDone = (part: any) => {
+        const startedAt = toolStarts.get(part.toolCallId);
+        if (timer && startedAt !== undefined) timer.add(`tool.${part.toolName}`, timer.elapsed() - startedAt);
+      };
       try {
         const model = await buildModelForProvider(candidate.providerKey, candidate.modelName, candidate.apiKey);
         const result = buildResult(model, maxOutputTokensOverride);
         for await (const part of result.fullStream) {
-          if (part.type === 'text-delta') {
+          if (part.type === 'finish-step') {
+            steps++;
+          } else if (part.type === 'text-delta') {
+            firstOut();
             wroteAny = true;
             collected.text += part.text;
             res.write(JSON.stringify({ t: 'text', v: part.text }) + '\n');
           } else if (part.type === 'tool-call') {
+            firstOut();
+            if (timer) toolStarts.set(part.toolCallId, timer.elapsed());
             wroteAny = true;
             res.write(JSON.stringify({ t: 'status', name: part.toolName }) + '\n');
           } else if (part.type === 'tool-result') {
+            toolDone(part);
             wroteAny = true;
             collected.toolResults.push({ name: part.toolName, result: part.output });
             res.write(JSON.stringify({ t: 'tool', name: part.toolName, result: part.output }) + '\n');
           } else if (part.type === 'tool-error') {
+            toolDone(part);
             wroteAny = true;
             logger.error({ err: part.error, tool: part.toolName }, '[assistant-tool-error]');
             collected.toolErrors.push(part.toolName);
@@ -117,6 +137,12 @@ async function streamAssistantReply(
           } else if (part.type === 'error') {
             throw part.error instanceof Error ? part.error : new Error(String(part.error));
           }
+        }
+        if (timer) {
+          timer.mark('model_rest');
+          const timings = { ...timer.snapshot(), steps };
+          logger.info({ timings, provider: candidate.providerKey }, '[assistant-timings]');
+          res.write(JSON.stringify({ t: 'timings', v: timings }) + '\n');
         }
         res.end();
         return collected;
