@@ -48,6 +48,25 @@ describe('the list\'s words', () => {
   });
 });
 
+// The staging trial of seen-full-live-test-2026-12-13-task.md: an order paid 50 cash and 100 by card said «نقدي» in the
+// list (its own payment_method is the first way only). The list now reads the order's payments when it has them.
+describe('the list\'s words, from the order\'s payments', () => {
+  const cash = { method: 'cash', amount: 50 };
+  const card = { method: 'network', amount: 100 };
+  it('paid two ways: both, in the order first paid', () => {
+    expect(orderPaymentLabel({ paymentMethod: 'cash', totalAmount: 150, paidAmount: 150, payments: [cash, card] }, t)).toBe('common.payment_methods.cash + orders.payment_network_card');
+    expect(orderPaymentLabel({ paymentMethod: 'cash', totalAmount: 200, paidAmount: 150, payments: [cash, card] }, t)).toBe('common.payment_methods.partial · common.payment_methods.cash + orders.payment_network_card');
+  });
+  it('one way: that way, even when the order was saved «عند الاستلام»', () => {
+    expect(orderPaymentLabel({ paymentMethod: 'cash_on_delivery', totalAmount: 150, paidAmount: 100, payments: [card] }, t)).toBe('common.payment_methods.partial · orders.payment_network_card');
+    expect(orderPaymentLabel({ paymentMethod: 'cash', totalAmount: 100, paidAmount: 100, payments: [{ method: 'bank_transfer', amount: 100 }] }, t)).toBe('pos.bank_transfer');
+  });
+  it('no payments read (a job that cannot see them, an old order): as before', () => {
+    expect(orderPaymentLabel({ paymentMethod: 'network', totalAmount: 100, paidAmount: 100, payments: [] }, t)).toBe('orders.payment_network_card');
+    expect(orderPaymentLabel({ paymentMethod: 'cash_on_delivery', totalAmount: 100, paidAmount: 30 }, t)).toBe('common.payment_methods.partial');
+  });
+});
+
 describe('the invoice\'s words', () => {
   it('part paid: «دفع جزئي · نقدي» and «Partial · Cash»', () => {
     expect(invoicePaymentLabels('cash', 100, 30, t)).toEqual({ ar: 'common.payment_methods.partial · pos.cash', en: 'Partial · Cash' });

@@ -19,8 +19,15 @@ export function sentPaymentMethod(paid: number, paidWith?: string | null): 'cash
 }
 
 /** The list's words: worked out from what is paid. An old order saved as `partial` reads as it did. */
-export function orderPaymentLabel(o: { paymentMethod?: string | null; totalAmount?: number; paidAmount?: number }, t: T, short = false): string {
+export function orderPaymentLabel(o: { paymentMethod?: string | null; totalAmount?: number; paidAmount?: number; payments?: PaymentLine[] }, t: T, short = false): string {
   const m = o.paymentMethod;
+  // Its payments, when read, say how it was paid -- every way (the staging trial of seen-full-live-test-2026-12-13-task.md).
+  const ways = o.payments ? paidByWay(o.payments) : [];
+  if (ways.length && m !== 'partial') {
+    const state = payState(Number(o.totalAmount) || 0, Number(o.paidAmount) || 0);
+    const how = ways.map(([w]) => t(LIST_KEY[w])).join(' + ');
+    return state === 'partial' ? `${t('common.payment_methods.partial')} · ${how}` : how;
+  }
   if (m === 'partial') return t(short ? 'orders.payment_deferred_partial_short' : 'orders.payment_deferred_partial');
   const onDelivery = t(short ? 'orders.payment_on_delivery_short' : 'common.payment_methods.cash_on_delivery');
   const total = Number(o.totalAmount) || 0;
@@ -40,6 +47,8 @@ const wayOf = (method: string | null | undefined): Way => {
   return m === 'network' || m === 'card' || m === 'mada' ? 'card' : m === 'bank_transfer' || m === 'transfer' ? 'transfer' : 'cash';
 };
 const WAY_KEY: Record<Way, string> = { cash: 'common.payment_methods.cash', card: 'common.payment_methods.network', transfer: 'common.payment_methods.bank_transfer' };
+/** The list's own words for a way (as orderPaymentLabel always said them). */
+const LIST_KEY: Record<Way, string> = { cash: 'common.payment_methods.cash', card: 'orders.payment_network_card', transfer: 'pos.bank_transfer' };
 const WAY_EN: Record<Way, string> = { cash: 'Cash', card: 'Card', transfer: 'Bank Transfer' };
 
 /** What each way took in, in the order first paid; a way that nets to nothing (paid back) is left out. */

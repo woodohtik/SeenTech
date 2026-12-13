@@ -329,8 +329,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     queryKey: ordersQueryKey,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('orders')
-        .select('*')
+        .from('orders').select('*, payments(method, amount)')
         .eq('tenant_id', tenantId)
         .order('order_date', { ascending: false });
       if (error) throw error;
@@ -410,6 +409,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           items,
           history: linesInTables ? (historyByOrder.get(o.id) || mapped.history) : mapped.history,
           isPosSale: ordersWithItemRows.has(o.id) && !lines && !isTailoringKind,
+          payments: o.payments, // every way it was paid, for the list's chip
         } as Order;
       });
       refreshOrdersCache(tenantId, allOrders).catch(() => {});
