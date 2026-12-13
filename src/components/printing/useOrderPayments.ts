@@ -18,7 +18,7 @@ export function useOrderPayments(order: InvoiceOrder): PaymentLine[] | undefined
     setRead(undefined);
     if (given || (!orderId && !invoiceId)) return;
     let live = true;
-    const q = supabase.from('payments').select('method, amount');
+    const q = supabase.from('payments').select('method, amount').order('received_at'); // said in the order paid
     void (orderId ? q.eq('order_id', orderId) : q.eq('invoice_id', invoiceId!)).then(({ data, error }) => {
       if (live && !error && data) setRead(data as PaymentLine[]);
     });

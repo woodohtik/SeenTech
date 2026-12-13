@@ -331,7 +331,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       const { data, error } = await supabase
         .from('orders').select('*, payments(method, amount)')
         .eq('tenant_id', tenantId)
-        .order('order_date', { ascending: false });
+        .order('order_date', { ascending: false }).order('received_at', { referencedTable: 'payments' });
       if (error) throw error;
 
       // Bug report (2026-11-17): "في قسم الطلبات المكتمله تظهر سجلات ليست

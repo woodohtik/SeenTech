@@ -3,12 +3,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 
 const eq = vi.fn();
-const from = vi.fn(() => ({ select: () => ({ eq }) }));
+const order = vi.fn(() => ({ eq }));
+const from = vi.fn(() => ({ select: () => ({ order }) }));
 vi.mock('../../lib/supabase/client', () => ({ supabase: { from: (...a: unknown[]) => (from as any)(...a) } }));
 
 import { useOrderPayments } from './useOrderPayments';
 
-afterEach(() => { eq.mockReset(); from.mockClear(); });
+afterEach(() => { eq.mockReset(); order.mockClear(); from.mockClear(); });
 
 // seen-full-live-test-2026-12-13-task.md, م1: the invoice reads the order's own payments.
 describe('the order\'s payments, for the invoice', () => {
@@ -18,6 +19,8 @@ describe('the order\'s payments, for the invoice', () => {
     await waitFor(() => expect(result.current).toHaveLength(2));
     expect(from).toHaveBeenCalledWith('payments');
     expect(eq).toHaveBeenCalledWith('order_id', 'ord-1');
+    // The staging trial: the rows come back in no set order; «نقدي 50 + شبكة 100» is said in the order paid.
+    expect(order).toHaveBeenCalledWith('received_at');
   });
   it('a sale with no order: by the invoice id', async () => {
     eq.mockResolvedValue({ data: [{ method: 'cash', amount: 20 }], error: null });

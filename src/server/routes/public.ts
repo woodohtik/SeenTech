@@ -120,7 +120,7 @@ export function registerPublicInvoiceRoutes(app: express.Express) {
         // P4 (UX-14): the invoice's own QR (Phase 2 once signed), not one rebuilt in the browser.
         supabaseAdmin.from('tax_invoices').select('invoice_number, zatca_qr, qr_payload').eq('order_id', id).maybeSingle(),
         // seen-full-live-test-2026-12-13-task.md, م1: how it was paid (the way and amount only), for the payment line.
-        supabaseAdmin.from('payments').select('method, amount').eq('order_id', id),
+        supabaseAdmin.from('payments').select('method, amount').eq('order_id', id).order('received_at'),
       ]);
       const { taxRatePercent } = await import('../../shared/taxRate.ts');
 

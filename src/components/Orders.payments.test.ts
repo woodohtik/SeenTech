@@ -9,4 +9,7 @@ describe('the orders page reads each order\'s payments with the orders', () => {
     expect(src).toContain(".select('*, payments(method, amount)')");
     expect(src).toMatch(/payments: o\.payments/);
   });
+  it('in the order paid (the staging trial: «شبكة + نقدي» for an order paid cash first)', () => {
+    expect(src).toContain(".order('received_at', { referencedTable: 'payments' })");
+  });
 });

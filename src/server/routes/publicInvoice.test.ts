@@ -10,12 +10,14 @@ const tables: Record<string, unknown> = {
   payments: [{ method: 'cash', amount: '50.00' }, { method: 'network', amount: '100.00' }],
 };
 const selected: Record<string, string> = {};
+const ordered: Record<string, string> = {};
 vi.mock('../supabase-admin.ts', () => ({
   supabaseAdmin: {
     from: (table: string) => {
       const chain: any = {};
       chain.select = (cols: string) => { selected[table] = cols; return chain; };
       chain.eq = () => chain;
+      chain.order = (col: string) => { ordered[table] = col; return chain; };
       chain.maybeSingle = async () => ({ data: tables[table], error: null });
       chain.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: tables[table], error: null }).then(ok);
       return chain;
@@ -40,5 +42,6 @@ describe('/api/public/invoices/:id', () => {
     expect(res.statusCode).toBe(200);
     expect(res.body.order.payments).toEqual([{ method: 'cash', amount: 50 }, { method: 'network', amount: 100 }]);
     expect(selected.payments).toBe('method, amount');
+    expect(ordered.payments).toBe('received_at'); // in the order paid, whatever order the rows come back in
   });
 });
