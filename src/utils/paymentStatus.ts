@@ -32,8 +32,36 @@ export function orderPaymentLabel(o: { paymentMethod?: string | null; totalAmoun
   return state === 'partial' ? `${t('common.payment_methods.partial')} · ${how}` : how;
 }
 
-/** The invoice's words (Arabic and English): the way it was paid, with «دفع جزئي» before it while something is left. */
-export function invoicePaymentLabels(method: string | null | undefined, total: number, paid: number, t: T): { ar: string; en: string } {
+/** One row of the order's `payments`: what was paid, and how. */
+export type PaymentLine = { method?: string | null; amount?: number | string | null };
+type Way = 'cash' | 'card' | 'transfer';
+const wayOf = (method: string | null | undefined): Way => {
+  const m = String(method || 'cash').toLowerCase();
+  return m === 'network' || m === 'card' || m === 'mada' ? 'card' : m === 'bank_transfer' || m === 'transfer' ? 'transfer' : 'cash';
+};
+const WAY_KEY: Record<Way, string> = { cash: 'common.payment_methods.cash', card: 'common.payment_methods.network', transfer: 'common.payment_methods.bank_transfer' };
+const WAY_EN: Record<Way, string> = { cash: 'Cash', card: 'Card', transfer: 'Bank Transfer' };
+
+/** What each way took in, in the order first paid; a way that nets to nothing (paid back) is left out. */
+function paidByWay(payments: PaymentLine[]): [Way, number][] {
+  const sums = new Map<Way, number>();
+  for (const p of payments) sums.set(wayOf(p.method), (sums.get(wayOf(p.method)) || 0) + (Number(p.amount) || 0));
+  return [...sums].filter(([, sum]) => sum > CENT);
+}
+
+/**
+ * The invoice's words (Arabic and English): the way it was paid, with «دفع جزئي» before it while something is left.
+ * Given the order's payments (seen-full-live-test-2026-12-13-task.md, م1), they decide it: paid more than one way reads
+ * «نقدي 50.00 + شبكة 100.00 / Cash 50.00 + Card 100.00»; one way, its name.
+ */
+export function invoicePaymentLabels(method: string | null | undefined, total: number, paid: number, t: T, payments?: PaymentLine[]): { ar: string; en: string } {
+  const ways = payments ? paidByWay(payments) : [];
+  if (ways.length > 1) {
+    const ar = ways.map(([w, sum]) => `${t(WAY_KEY[w])} ${sum.toFixed(2)}`).join(' + ');
+    const en = ways.map(([w, sum]) => `${WAY_EN[w]} ${sum.toFixed(2)}`).join(' + ');
+    return payState(total, paid) === 'partial' ? { ar: `${t('common.payment_methods.partial')} · ${ar}`, en: `Partial · ${en}` } : { ar, en };
+  }
+  if (ways.length === 1) method = ways[0][0] === 'card' ? 'network' : ways[0][0] === 'transfer' ? 'bank_transfer' : 'cash';
   const m = String(method || 'cash').toLowerCase();
   const card = m === 'network' || m === 'card' || m === 'mada';
   const transfer = m === 'bank_transfer' || m === 'transfer';

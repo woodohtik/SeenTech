@@ -61,7 +61,7 @@
   "src/components/Inventory/AddItemModal.tsx": 495,
   "src/components/customers/CustomerStatementModal.tsx": 563,
   "src/server/routes/assistant.ts": 512,
-  "src/server/routes/public.ts": 474,
+  "src/server/routes/public.ts": 470,
   "src/components/Inventory/InventoryCatalogTable.tsx": 399,
   "src/components/Inventory/InventoryCatalogCards.tsx": 406,
   "src/components/customers/CustomersList.tsx": 629,

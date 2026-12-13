@@ -1,10 +1,10 @@
 import type express from 'express';
-import { createHash } from 'node:crypto';
 import { logger } from "../logger.ts";
 import { isValidMeasurementUnit } from "../../utils/measurementUnits.ts";
 import { asyncHandler, clientIp, internalError } from '../http';
 import { checkTrackingRateLimit } from '../rateLimits';
 import { registerPublicBrandingRoute } from './publicBranding.ts';
+import { measurementsTokenDigest } from '../measurementsTokenDigest.ts';
 import { linkTemplate, linkMeasurementSet, linkStyleOptions, linkHiddenStyleGroups, linkMeasurementsToSave, publicTemplateView, publicMeasurementsView } from '../publicMeasurementTemplate.ts';
 
 // صفحة تتبّع الطلب العامة (/track/:token في الواجهة) -- بلا مصادقة، رمز
@@ -62,13 +62,6 @@ const ORDER_LOOKUP_FAILURES_PER_HOUR = 10;
 // للتخمين (customers.measurements_token)، supabaseAdmin مع اختيار حقول
 // صريح، ونفس محدِّد المعدّل المشترك. التفاصيل الكاملة في
 // docs/superpowers/specs/2026-11-08-customer-measurements-public-form-design.md.
-// S-33 (audit 2026-11-22): the customers row keeps a digest of the link,
-// not the link -- the same digest as public.measurements_token_digest().
-function measurementsTokenDigest(token: string): string {
-  const hex = createHash('sha256').update(token.toLowerCase()).digest('hex').slice(0, 32);
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
-}
-
 export function registerPublicInvoiceRoutes(app: express.Express) {
   // API Routes
 
@@ -114,7 +107,7 @@ export function registerPublicInvoiceRoutes(app: express.Express) {
         return res.status(404).json({ error: 'Invoice not found' });
       }
 
-      const [{ data: tenantData }, { data: customerData }, { data: itemsData }, { data: invoiceData }] = await Promise.all([
+      const [{ data: tenantData }, { data: customerData }, { data: itemsData }, { data: invoiceData }, { data: paymentsData }] = await Promise.all([
         supabaseAdmin
           .from('tenants')
           .select('name, vat_number, phone, logo_url, is_tax_enabled')
@@ -126,6 +119,8 @@ export function registerPublicInvoiceRoutes(app: express.Express) {
         supabaseAdmin.from('order_items').select('name, quantity, price').eq('order_id', id),
         // P4 (UX-14): the invoice's own QR (Phase 2 once signed), not one rebuilt in the browser.
         supabaseAdmin.from('tax_invoices').select('invoice_number, zatca_qr, qr_payload').eq('order_id', id).maybeSingle(),
+        // seen-full-live-test-2026-12-13-task.md, م1: how it was paid (the way and amount only), for the payment line.
+        supabaseAdmin.from('payments').select('method, amount').eq('order_id', id),
       ]);
       const { taxRatePercent } = await import('../../shared/taxRate.ts');
 
@@ -138,6 +133,7 @@ export function registerPublicInvoiceRoutes(app: express.Express) {
           // P4 (UX-14): the order's own rate, not a printed 15%.
           taxRatePercent: taxRatePercent(orderData.tax_rate) ?? 0,
           items: itemsData || [],
+          payments: (paymentsData || []).map((p: { method: string; amount: number }) => ({ method: p.method, amount: Number(p.amount) })),
         },
         invoice: invoiceData ? {
           invoiceNumber: invoiceData.invoice_number,

@@ -9,6 +9,7 @@ import { CurrencySymbol } from '../components/CurrencySymbol';
 import { useDirection } from '../lib/direction';
 import { dateTimeText } from '../lib/dateText';
 import PublicLanguageSwitch from '../components/public/PublicLanguageSwitch';
+import { invoicePaymentLabels, type PaymentLine } from '../utils/paymentStatus';
 
 export default function PublicInvoice() {
   const { t, dir } = useDirection();
@@ -87,6 +88,9 @@ export default function PublicInvoice() {
   // built here with a placeholder VAT number.
   // seen-simplified-invoice-no-trn-task.md: the kind from the one rule (shared/documentKind) --
   // without a VAT number still the simplified tax invoice (Q5), its QR's field 2 empty.
+  const payments: PaymentLine[] = Array.isArray(order.payments) ? order.payments : [];
+  const paidSum = payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  const paymentLine = paidSum > 0.005 ? invoicePaymentLabels(null, Number(order.totalAmount || 0), paidSum, t, payments) : null;
   const kind = documentKind({ taxEnabled: tenant?.isTaxEnabled !== false, vatAmount: Number(order.vatAmount || 0), vatNumber: tenant?.vatNumber });
   const isTaxed = isTaxKind(kind);
   const zatcaQR: string | null = isTaxed
@@ -239,6 +243,14 @@ export default function PublicInvoice() {
             <span className="font-mono inline-flex items-center gap-1">{Number(order.totalAmount || 0).toFixed(2)} <CurrencySymbol className="h-[1.1em] w-auto shrink-0" /></span>
           </div>
         </div>
+
+        {/* Every way it was paid, with its amount (seen-full-live-test-2026-12-13-task.md, م1); nothing paid, no line. */}
+        {paymentLine && (
+          <div data-payment-line className="flex justify-between gap-3 text-[11px] text-slate-600 mb-5">
+            <span className="shrink-0">طريقة الدفع / Payment:</span>
+            <span className="font-bold text-end">{paymentLine.ar} <span className="text-slate-400 font-normal" dir="ltr">{paymentLine.en}</span></span>
+          </div>
+        )}
 
         {/* ZATCA QR Code -- a tax invoice only (P4, UX-14) */}
         {zatcaQR && (

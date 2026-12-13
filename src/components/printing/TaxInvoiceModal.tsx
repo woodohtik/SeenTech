@@ -19,6 +19,7 @@ import { openWhatsApp, whatsappMessage } from '../../utils/whatsapp';
 import { isRtlLang } from '../../lib/direction';
 import { taxRatePercent } from '../../shared/taxRate';
 import { invoicePaymentLabels } from '../../utils/paymentStatus';
+import { useOrderPayments } from './useOrderPayments';
 
 // Extracted from TaxInvoices.tsx so the exact same invoice -- same
 // component, same data shape (TaxInvoice, keyed off the tax_invoices
@@ -82,6 +83,7 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
     };
   }, [order, onClose]);
 
+  const payments = useOrderPayments(order as any);
   const isB2B = order.isB2B || false;
 
   // Calculate totals
@@ -243,10 +245,11 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
     remainingAmount
   };
 
-  // The way it was paid, with «دفع جزئي» before it while something is left (seen-order-invoice-partial-payment-task.md, phase 1).
+  // The way it was paid, with «دفع جزئي» before it while something is left (seen-order-invoice-partial-payment-task.md, phase 1),
+  // and every way with its amount when it was paid more than one way (seen-full-live-test-2026-12-13-task.md, م1).
   // @ts-expect-error order.paymentMethod isn't declared on this order type, only the snake_case DB column is
   const orderPayMethod = order.paymentMethod || (order as any).payment_method;
-  const { ar: paymentMethodAr, en: paymentMethodEn } = invoicePaymentLabels(orderPayMethod, Number(totalIncVat), paidAmount, t);
+  const { ar: paymentMethodAr, en: paymentMethodEn } = invoicePaymentLabels(orderPayMethod, Number(totalIncVat), paidAmount, t, payments);
 
   const paidTotals = { ...totals, paidAmount: order.paidAmount, remainingAmount: order.remainingAmount };
   const untaxedProps = { orderNumber: order.invoiceNumber || order.id.slice(0, 8), issueDate: order.issuedAt, paymentMethod: paymentMethodAr, paymentMethodEn,

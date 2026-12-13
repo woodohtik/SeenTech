@@ -59,3 +59,28 @@ describe('the invoice\'s words', () => {
     expect(invoicePaymentLabels('cash_on_delivery', 100, 0, t)).toEqual({ ar: 'common.payment_methods.cash_on_delivery', en: 'Cash on Delivery' });
   });
 });
+
+// seen-full-live-test-2026-12-13-task.md, م1: order #167 was paid 50 cash then 100 by card, and its invoice said «نقدي / Cash» alone.
+describe('the invoice\'s words, from the order\'s own payments', () => {
+  const cash50 = { method: 'cash', amount: 50 };
+  const card100 = { method: 'network', amount: 100 };
+  it('two payments, two ways: «نقدي 50.00 + شبكة 100.00» and «Cash 50.00 + Card 100.00»', () => {
+    expect(invoicePaymentLabels('cash', 150, 150, t, [cash50, card100])).toEqual({
+      ar: 'common.payment_methods.cash 50.00 + common.payment_methods.network 100.00', en: 'Cash 50.00 + Card 100.00' });
+  });
+  it('the order saved «عند الاستلام» and paid later the same way twice: that way\'s name alone', () => {
+    expect(invoicePaymentLabels('cash_on_delivery', 150, 150, t, [cash50, { method: 'cash', amount: 100 }])).toEqual({ ar: 'pos.cash', en: 'Cash' });
+    expect(invoicePaymentLabels('cash', 150, 150, t, [{ method: 'bank_transfer', amount: 150 }])).toEqual({ ar: 'pos.bank_transfer', en: 'Bank Transfer' });
+  });
+  it('two ways and something still left: «دفع جزئي ·» before them', () => {
+    expect(invoicePaymentLabels('cash', 200, 150, t, [cash50, card100])).toEqual({
+      ar: 'common.payment_methods.partial · common.payment_methods.cash 50.00 + common.payment_methods.network 100.00', en: 'Partial · Cash 50.00 + Card 100.00' });
+  });
+  it('a way whose payments net to nothing (paid back) is left out', () => {
+    expect(invoicePaymentLabels('cash', 100, 100, t, [cash50, { method: 'cash', amount: -50 }, { method: 'network', amount: 100 }])).toEqual({ ar: 'pos.card', en: 'Card/Mada' });
+  });
+  it('no payments read: the order\'s own way, as before', () => {
+    expect(invoicePaymentLabels('cash', 150, 150, t, [])).toEqual({ ar: 'pos.cash', en: 'Cash' });
+    expect(invoicePaymentLabels('network', 150, 50, t, undefined)).toEqual({ ar: 'common.payment_methods.partial · pos.card', en: 'Partial · Card/Mada' });
+  });
+});
