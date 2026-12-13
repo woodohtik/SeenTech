@@ -11,6 +11,11 @@ import { buildDashboardPlan, figuresFrom, planRanges, type ChartLabel, type Dash
 
 // recharts (~340KB) loads with the chart only, after the page has drawn.
 const RevenueChart = lazy(() => import('../../dashboard/RevenueChart'));
+/**
+ * The chart's box keeps its own height (seen-full-live-test-2026-12-13-task.md, ت17): it was `flex-1` too, in a column
+ * with no spare height, so its basis was 0 and it measured 0px -- the chart drew nothing under the four figures.
+ */
+export const REVENUE_CHART_BOX = 'h-72 main-640:h-80 relative shrink-0';
 
 /** Maps the internal 4-hour bucket code to its translation key. */
 const INTERVAL_LABEL_KEYS: Record<string, string> = {
@@ -138,7 +143,7 @@ export function OwnerRevenueSection({ tenantId }: { tenantId: string }) {
         </div>
       </AutoGrid>
 
-      <div className="h-72 main-640:h-80 relative flex-1">
+      <div className={REVENUE_CHART_BOX}>
         {empty && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface/90 backdrop-blur-md z-10 p-6 rounded-3xl text-center border border-border/50">
             <div className="p-4 bg-brand/10 text-brand rounded-full mb-3 border border-brand/20 shadow-sm mx-auto"><DollarSign size={28} /></div>
