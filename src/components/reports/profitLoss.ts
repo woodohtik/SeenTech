@@ -69,6 +69,36 @@ export function costsOf(nonCancelledOrders: Order[], avgCostByItemId: ReadonlyMa
 export interface ProfitAndLoss {
   netSalesExclVat: number; cogs: number; grossProfit: number; grossMargin: number;
   operatingExpenses: number; netProfit: number; netMargin: number;
+  /** The share (0-100) of the lines' sales whose cost is known; null with no line sold. */
+  costCoverage?: number | null;
+}
+
+const lineCostKnown = (item: any, avgCostByItemId: ReadonlyMap<string, number>) =>
+  item.type === 'ready_made' ? !!item.itemId && (avgCostByItemId.get(item.itemId) || 0) > 0
+    : item.type === 'custom' && !!item.fabricId && (avgCostByItemId.get(item.fabricId) || 0) > 0;
+
+/**
+ * How much of what was sold (each line's price × quantity) has a cost from the purchases
+ * (seen-full-live-test-2026-12-13-task.md, م2): a fabric «خارجي», or an item never bought on
+ * a purchase order, has none, and a margin over it reads 100%. Null with no line sold.
+ */
+export function costCoverage(nonCancelledOrders: Order[], avgCostByItemId: ReadonlyMap<string, number>): number | null {
+  let sold = 0;
+  let costed = 0;
+  nonCancelledOrders.forEach(o => (o.items || []).forEach((item: any) => {
+    const value = Number(item.price || 0) * Number(item.quantity || 0);
+    sold += value;
+    if (lineCostKnown(item, avgCostByItemId)) costed += value;
+  }));
+  return sold > 0 ? (costed / sold) * 100 : null;
+}
+
+/** What the margin can say: no sales; no cost at all (no figure); a cost for part of the sales; for all of it. */
+export function marginReading(pl: Pick<ProfitAndLoss, 'netSalesExclVat' | 'costCoverage'>): 'none' | 'no_cost' | 'partial' | 'full' {
+  if (pl.netSalesExclVat <= 0) return 'none';
+  const c = pl.costCoverage;
+  if (c === undefined || c === null) return 'full';
+  return c < 0.5 ? 'no_cost' : c < 99.5 ? 'partial' : 'full';
 }
 
 /**
@@ -96,5 +126,6 @@ export function profitAndLoss(nonCancelledOrders: Order[], costs: { cogs: number
 export function profitForRange(data: { orders: Order[]; purchaseOrders: PurchaseOrder[]; shiftPayouts: Array<{ amount: unknown; occurred_at?: string | null }> }, range: DateRange): ProfitAndLoss {
   const orders = data.orders.filter(o => !(o.isTest || (o as any).is_test) && inDateRange(o.orderDate, range) && o.status !== 'cancelled');
   const payouts = data.shiftPayouts.filter(e => inDateRange(e.occurred_at, range));
-  return profitAndLoss(orders, costsOf(orders, averageCostByItem(data.purchaseOrders), payouts));
+  const avg = averageCostByItem(data.purchaseOrders);
+  return { ...profitAndLoss(orders, costsOf(orders, avg, payouts)), costCoverage: costCoverage(orders, avg) };
 }

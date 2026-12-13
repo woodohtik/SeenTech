@@ -45,7 +45,7 @@ import ReportsVatTab from './reports/tabs/ReportsVatTab';
 import ReportsZReportsTab from './reports/tabs/ReportsZReportsTab';
 import { DrillDownData } from './reports/drillDown';
 import { buildTabExport } from './reports/buildTabExport';
-import { averageCostByItem, costsOf, inDateRange, profitAndLoss } from './reports/profitLoss';
+import { averageCostByItem, costCoverage, costsOf, inDateRange, profitAndLoss } from './reports/profitLoss';
 import { ReportTab } from './reports/reportTab';
 import { localDateISO } from '../utils/localDate';
 import { customerDisplayName } from '../utils/fixedNames';
@@ -247,8 +247,8 @@ export default function Reports({ tenantId }: { tenantId: string }) {
       { name: t('reports.pl_net_profit'), value: netProfit },
     ];
 
-    return { netSalesExclVat, cogs, grossProfit, grossMargin, operatingExpenses, netProfit, netMargin, chartData };
-  }, [costsStats, nonCancelledOrders, t]);
+    return { netSalesExclVat, cogs, grossProfit, grossMargin, operatingExpenses, netProfit, netMargin, costCoverage: costCoverage(nonCancelledOrders, avgCostByItemId), chartData };
+  }, [costsStats, nonCancelledOrders, avgCostByItemId, t]);
 
   // Suppliers & Purchases
   const supplierStats = useMemo(() => {
