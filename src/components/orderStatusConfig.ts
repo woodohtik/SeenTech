@@ -5,19 +5,20 @@
  * the scanner and the PDF generator -- into its own download. Orders.tsx
  * re-exports everything here, so existing imports keep working.
  */
-import { User, Scissors, Clock, CheckSquare, Package, CheckCircle2, Truck, X } from 'lucide-react';
+import { User, Clock, CheckCircle2, X } from 'lucide-react';
+import { STAGE_ICONS } from './stageIcons';
 import type { OrderStatus } from '../types';
 import type { WorkflowStage } from '../types/expansion';
 
 export const STATUS_CONFIG: Record<OrderStatus, { labelKey: string, icon: any, color: string, bgColor: string }> = {
   'measurements_taken': { labelKey: 'common.status_measurements_taken', icon: User, color: 'text-info', bgColor: 'bg-info/10' },
-  'cutting': { labelKey: 'common.status_cutting', icon: Scissors, color: 'text-warning', bgColor: 'bg-warning/10' },
-  'sewing': { labelKey: 'common.status_sewing', icon: Clock, color: 'text-info', bgColor: 'bg-info/10' },
-  'embroidery': { labelKey: 'common.status_embroidery', icon: CheckSquare, color: 'text-brand', bgColor: 'bg-brand/10' },
-  'ironing_packaging': { labelKey: 'common.status_ironing_packaging', icon: Package, color: 'text-info', bgColor: 'bg-info/10' },
-  'ready': { labelKey: 'common.status_ready', icon: CheckCircle2, color: 'text-success', bgColor: 'bg-success/10' },
-  'partial_delivered': { labelKey: 'common.status_partial_delivered', icon: Package, color: 'text-info', bgColor: 'bg-info/10' },
-  'delivered': { labelKey: 'common.status_delivered', icon: Truck, color: 'text-content-muted', bgColor: 'bg-surface-muted' },
+  'cutting': { labelKey: 'common.status_cutting', icon: STAGE_ICONS.cutting, color: 'text-warning', bgColor: 'bg-warning/10' },
+  'sewing': { labelKey: 'common.status_sewing', icon: STAGE_ICONS.sewing, color: 'text-info', bgColor: 'bg-info/10' },
+  'embroidery': { labelKey: 'common.status_embroidery', icon: STAGE_ICONS.embroidery, color: 'text-brand', bgColor: 'bg-brand/10' },
+  'ironing_packaging': { labelKey: 'common.status_ironing_packaging', icon: STAGE_ICONS.ironing_packaging, color: 'text-info', bgColor: 'bg-info/10' },
+  'ready': { labelKey: 'common.status_ready', icon: STAGE_ICONS.ready, color: 'text-success', bgColor: 'bg-success/10' },
+  'partial_delivered': { labelKey: 'common.status_partial_delivered', icon: STAGE_ICONS.delivered, color: 'text-info', bgColor: 'bg-info/10' },
+  'delivered': { labelKey: 'common.status_delivered', icon: STAGE_ICONS.delivered, color: 'text-content-muted', bgColor: 'bg-surface-muted' },
   'cancelled': { labelKey: 'common.status_cancelled', icon: X, color: 'text-danger', bgColor: 'bg-danger/10' }
 };
 

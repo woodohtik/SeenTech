@@ -25,8 +25,9 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Capacitor } from '@capacitor/core';
 import {
-  ClipboardCheck, Scissors, Shirt, PackageCheck, CheckCircle2, XCircle, Bell, CalendarClock, Wrench, Phone, MapPin,
+  ClipboardCheck, PackageCheck, CheckCircle2, XCircle, Bell, CalendarClock, Wrench, Phone, MapPin,
 } from 'lucide-react';
+import { STAGE_ICONS } from '../stageIcons';
 import { useDirection } from '../../lib/direction';
 import { CurrencySymbol } from '../CurrencySymbol';
 import { subscribeToOrderNotifications, type SubscribeResult } from '../../lib/pushNotifications';
@@ -85,9 +86,9 @@ const stageLabel = (s: PublicStage, lang: string) =>
 // customerAppTheme.ts لسبب هذا الاختيار).
 const STEPS: { key: PublicStatus[]; labelKey: string; Icon: typeof ClipboardCheck }[] = [
   { key: ['measurements_taken'], labelKey: 'public_tracking.step_received', Icon: ClipboardCheck },
-  { key: ['cutting'], labelKey: 'public_tracking.step_cutting', Icon: Scissors },
-  { key: ['sewing', 'embroidery'], labelKey: 'public_tracking.step_sewing', Icon: Shirt },
-  { key: ['ironing_packaging'], labelKey: 'public_tracking.step_preparing', Icon: PackageCheck },
+  { key: ['cutting'], labelKey: 'public_tracking.step_cutting', Icon: STAGE_ICONS.cutting },
+  { key: ['sewing', 'embroidery'], labelKey: 'public_tracking.step_sewing', Icon: STAGE_ICONS.sewing },
+  { key: ['ironing_packaging'], labelKey: 'public_tracking.step_preparing', Icon: STAGE_ICONS.ironing_packaging },
   { key: ['ready', 'partial_delivered', 'delivered'], labelKey: 'common.status_ready', Icon: CheckCircle2 },
 ];
 
