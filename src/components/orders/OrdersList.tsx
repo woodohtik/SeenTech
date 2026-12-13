@@ -15,7 +15,7 @@ import type { JSX } from 'react';
 import { orderPaymentLabel } from '../../utils/paymentStatus';
 import OrderSheetButton from './OrderSheetButton';
 import { orderSheetPieces } from './orderMeasurementSheet';
-import type { MeasurementUnit } from '../../utils/measurementUnits';
+import type { MeasurementUnit } from '../../utils/measurementUnits'; import { ordersEmpty, type OrdersEmpty } from './ordersEmpty';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/Orders.tsx. */
 interface OrdersListProps {
@@ -44,9 +44,9 @@ interface OrdersListProps {
   /** The measurements an order shows; absent for whoever may not see them (no «ورقة المقاسات» ruler). */
   orderMeasurements?: (order: Order) => object | null | undefined;
   measurementUnit?: MeasurementUnit;
+  empty?: OrdersEmpty; /** What the empty list says, by tab and filters (ordersEmpty, ت8). */
 }
-
-export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, unpaidOrdersByCustomer, workflowStages, selectedOrder, openDetails, customers, setDueDetailsCustomer, money, setOpenStatusDropdownId, openStatusDropdownId, canUpdateStatus, i18n, statusOptions, updateStatus, canViewInvoice, openInvoiceView, handlePrintOrder, canViewDetails, canDelete, handleDelete, orderMeasurements, measurementUnit = 'cm' }: OrdersListProps) {
+export default function OrdersList({ onCreate, empty = ordersEmpty('active', false, false), filteredOrders, t, pagedOrders, unpaidOrdersByCustomer, workflowStages, selectedOrder, openDetails, customers, setDueDetailsCustomer, money, setOpenStatusDropdownId, openStatusDropdownId, canUpdateStatus, i18n, statusOptions, updateStatus, canViewInvoice, openInvoiceView, handlePrintOrder, canViewDetails, canDelete, handleDelete, orderMeasurements, measurementUnit = 'cm' }: OrdersListProps) {
   return (
     <div className="grid grid-cols-1 gap-4">
       {filteredOrders.length === 0 ? (
@@ -54,10 +54,10 @@ export default function OrdersList({ onCreate, filteredOrders, t, pagedOrders, u
           <div className="w-16 h-16 rounded-2xl bg-surface-muted border border-border flex items-center justify-center mb-4 text-content-muted/80">
             <ShoppingBag size={32} />
           </div>
-          <h3 className="text-lg font-black text-content mb-1">{t('orders.no_orders_currently')}</h3>
-          <p className="text-sm text-content-muted font-bold max-w-sm">{t('orders.no_orders_desc')}</p>
-          {onCreate && (
-            <button type="button" onClick={onCreate} className="mt-6 h-12 bg-brand text-white px-6 rounded-2xl font-black hover:bg-brand/90 transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-brand/10">{t('orders.create_first_order')}</button>
+          <h3 className="text-lg font-black text-content mb-1">{t(empty.title)}</h3>
+          <p className="text-sm text-content-muted font-bold max-w-sm">{t(empty.desc)}</p>
+          {onCreate && empty.action && (
+            <button type="button" onClick={onCreate} className="mt-6 h-12 bg-brand text-white px-6 rounded-2xl font-black hover:bg-brand/90 transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-brand/10">{t(empty.action)}</button>
           )}
         </div>
       ) : (

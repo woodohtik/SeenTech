@@ -3083,6 +3083,16 @@
       "add_typed": "Add \"{{name}}\" as a new customer",
       "clear": "Change customer",
       "pick_first": "Choose the customer first"
+    },
+    "empty": {
+      "active_title": "No active orders",
+      "active_desc": "Finished orders are in the «Completed» tab.",
+      "new_order": "New order",
+      "completed_title": "No completed orders yet",
+      "completed_desc": "An order comes here once it is delivered or cancelled.",
+      "no_match_title": "No orders match the search",
+      "no_match_desc": "Change the search or the filters.",
+      "none_desc": "The first order you add shows here."
     }
   },
   "permissions": {

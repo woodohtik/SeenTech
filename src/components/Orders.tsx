@@ -98,7 +98,7 @@ import { untaxedInvoiceView } from './printing/untaxedInvoiceData';
 import { OrdersDesk } from './home/OrdersDesk';
 import { OrderAlterations } from './orders/OrderAlterations';
 import { orderActionPermissions } from './orders/orderActionPermissions';
-import { SettlePaymentMethods } from './orders/SettlePaymentMethods'; import { readTenantRow } from '../lib/tenantRow';
+import { SettlePaymentMethods } from './orders/SettlePaymentMethods'; import { readTenantRow } from '../lib/tenantRow'; import { ordersEmpty } from './orders/ordersEmpty';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -1826,7 +1826,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         openInvoiceView={openInvoiceView} onCreate={canCreate ? () => openNewOrder() : undefined}
         handlePrintOrder={handlePrintOrder} measurementUnit={measurementUnit}
         canViewDetails={canViewDetails} orderMeasurements={canViewDetails && measurementSetFor(capabilities.body_measurements).length > 0 && canSeeMeasurements(capabilities.body_measurements, hasPermission) ? orderMeasurements : undefined}
-        canDelete={canDelete}
+        canDelete={canDelete} empty={ordersEmpty(activeTab, !!(statusFilter || startDate || endDate || dueToday || debouncedSearch.trim()), orders.length > 0)}
         handleDelete={handleDelete}
       />
       <Pagination page={ordersPage} pageSize={ORDERS_PAGE_SIZE} total={filteredOrders.length} onPageChange={setOrdersPage} />
