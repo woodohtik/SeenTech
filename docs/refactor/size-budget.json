@@ -17,7 +17,7 @@
   "src/components/PurchaseOrders.tsx": 1420,
   "src/App.tsx": 1024,
   "src/server/printRelay.ts": 1059,
-  "src/components/Login.tsx": 925,
+  "src/components/Login.tsx": 774,
   "src/components/Onboarding.tsx": 717,
   "src/components/BillingSettings.tsx": 881,
   "src/components/RolePermissionsSettings.tsx": 904,

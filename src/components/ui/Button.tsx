@@ -9,7 +9,20 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
+  /**
+   * 'auth': the sign-in pages' main button (seen-auth-page-polish-task.md) -- Seen's gradient, a 2px lift and a
+   * shine on hover, smaller when pressed, one line of words while loading. Every other button keeps 'default'.
+   */
+  appearance?: 'default' | 'auth';
 }
+
+const AUTH = cn(
+  'seen-lift seen-shine whitespace-nowrap text-white transition-[transform,box-shadow,filter] duration-200',
+  'bg-gradient-to-b from-[color-mix(in_srgb,var(--brand)_82%,white)] via-brand to-[color-mix(in_srgb,var(--brand)_78%,black)]',
+  'shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_6px_14px_color-mix(in_srgb,var(--brand)_20%,transparent)]',
+  'hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_12px_24px_color-mix(in_srgb,var(--brand)_30%,transparent)]',
+  'active:translate-y-0 active:scale-[.98] disabled:hover:translate-y-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand/40',
+);
 
 // Three heights (seen-full-live-audit-2026-12-02-task.md, T3): 48 the primary
 // button, as tall as a field; 44 the rest -- the touch target the codebase
@@ -31,6 +44,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({
   variant = 'primary',
   size = 'md',
   loading = false,
+  appearance = 'default',
   disabled,
   className,
   children,
@@ -40,11 +54,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({
     <button
       ref={ref}
       disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cn(
         'inline-flex items-center justify-center font-bold transition-colors duration-200 disabled:opacity-70 disabled:cursor-not-allowed',
         sizeClasses[size],
         size === 'md' && mdHeight(variant),
-        variantClasses[variant],
+        appearance === 'auth' && variant === 'primary' ? AUTH : variantClasses[variant],
         className
       )}
       {...props}

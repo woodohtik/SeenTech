@@ -14,8 +14,9 @@ import ConsentBanner from '../public/ConsentBanner';
 export default function LoginPage() {
   return (
     <>
-      <Login />
-      <div className="bg-surface-muted pb-24"><BusinessFooter compact newTab /></div>
+      {/* The links are the form column's last line, not a grey band of their own under the page, and the room
+          kept under them is the notice's real height only while it shows (seen-auth-page-polish-task.md). */}
+      <Login footer={<BusinessFooter compact newTab />} />
       <ConsentBanner />
     </>
   );

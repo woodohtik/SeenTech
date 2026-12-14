@@ -36,6 +36,7 @@ const TEXT: Record<Lang, {
   },
 };
 
+const CONSENT_HEIGHT = '--seen-consent-h';
 const NONE: ConsentChoice = { analytics: false, marketing: false };
 const ALL: ConsentChoice = { analytics: true, marketing: true };
 // Accept and refuse are one size, one colour and one weight: refusing is as easy as accepting.
@@ -55,6 +56,20 @@ export default function ConsentBanner() {
   const [custom, setCustom] = useState(false);
   const [draft, setDraft] = useState<ConsentChoice>(NONE);
   const customiseButton = useRef<HTMLButtonElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
+
+  // The page keeps room under its content for the notice only while it shows, as tall as it is
+  // (--seen-consent-h, seen-auth-page-polish-task.md): closed, or never shown, the room is 0.
+  useEffect(() => {
+    const root = document.documentElement;
+    const el = strip.current;
+    if (!open || !el) { root.style.setProperty(CONSENT_HEIGHT, '0px'); return; }
+    const measure = () => root.style.setProperty(CONSENT_HEIGHT, `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    measure();
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    watch?.observe(el);
+    return () => { watch?.disconnect(); root.style.setProperty(CONSENT_HEIGHT, '0px'); };
+  }, [open, custom]);
 
   useEffect(() => {
     const reopen = () => { setDraft(getConsent() ?? NONE); setCustom(false); setOpen(true); };
@@ -70,7 +85,7 @@ export default function ConsentBanner() {
   const closePanel = () => { setCustom(false); customiseButton.current?.focus(); };
 
   return (
-    <div role="region" aria-label={t.label} data-consent-banner="" dir={lang === 'en' ? 'ltr' : 'rtl'} lang={lang}
+    <div ref={strip} role="region" aria-label={t.label} data-consent-banner="" dir={lang === 'en' ? 'ltr' : 'rtl'} lang={lang}
       onKeyDown={(e) => { if (e.key === 'Escape' && custom) { e.stopPropagation(); closePanel(); } }}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface p-3 shadow-lg print:hidden sm:p-4">
       <div className="mx-auto flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-center">

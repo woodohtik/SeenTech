@@ -154,11 +154,11 @@ export default function PartnerLogin() {
           {view === 'login' ? (
             <form onSubmit={handleLogin} className="space-y-4">
               <IconInput required type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)}
-                placeholder="example@mail.com" startIcon={Mail} label={t('partner_login.email')} wrapperClassName="h-11" dir="ltr" />
+                placeholder="example@mail.com" startIcon={Mail} label={t('partner_login.email')} appearance="auth" dir="ltr" />
               <IconInput required type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password}
                 onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" startIcon={Lock} label={t('partner_login.password')}
-                wrapperClassName="h-11" endIcon={eye} />
-              <Button type="submit" loading={loading} className="h-14 w-full text-lg">
+                appearance="auth" endIcon={eye} />
+              <Button type="submit" appearance="auth" loading={loading} className="w-full text-lg">
                 {loading ? t('referral_dashboard.loading') : t('partner_login.login_button')}
               </Button>
               <p className="text-center text-base text-content-muted">
@@ -169,19 +169,19 @@ export default function PartnerLogin() {
           ) : (
             <form onSubmit={handleRegister} className="space-y-4" noValidate>
               <IconInput required type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)}
-                placeholder={t('partner_login.name')} startIcon={User} label={t('partner_login.name')} wrapperClassName="h-11" />
+                placeholder={t('partner_login.name')} startIcon={User} label={t('partner_login.name')} appearance="auth" />
               <IconInput required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                placeholder="example@mail.com" startIcon={Mail} label={t('partner_login.email')} wrapperClassName="h-11" dir="ltr" />
+                placeholder="example@mail.com" startIcon={Mail} label={t('partner_login.email')} appearance="auth" dir="ltr" />
               <IconInput type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)}
-                placeholder="05xxxxxxxx" startIcon={Phone} label={t('partner_login.phone')} wrapperClassName="h-11" dir="ltr" />
+                placeholder="05xxxxxxxx" startIcon={Phone} label={t('partner_login.phone')} appearance="auth" dir="ltr" />
               <div>
                 <IconInput required type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={password}
                   onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" startIcon={Lock} label={t('partner_login.password')}
-                  wrapperClassName="h-11" endIcon={eye} />
+                  appearance="auth" endIcon={eye} />
                 <PasswordStrengthMeter password={password} />
               </div>
               <AcceptLegalCheckbox checked={acceptedLegal} onChange={setAcceptedLegal} variant="partner" />
-              <Button type="submit" loading={loading} className="h-14 w-full text-lg">
+              <Button type="submit" appearance="auth" loading={loading} className="w-full text-lg">
                 {loading ? t('referral_dashboard.sending') : t('partner_login.register_button')}
               </Button>
               <p className="text-center text-base text-content-muted">

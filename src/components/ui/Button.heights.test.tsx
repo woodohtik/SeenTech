@@ -40,3 +40,35 @@ describe('three button heights', () => {
     expect(filters).toContain('"h-11 px-3 rounded-xl text-sm font-bold border');
   });
 });
+
+// seen-auth-page-polish-task.md: the sign-in pages' main button; every other button keeps its look.
+describe('the sign-in look (appearance="auth")', () => {
+  const cls = (el: HTMLElement) => el.className.split(/\s+/);
+
+  it('48px, Seen\'s gradient, a lift and a shine on hover, smaller when pressed', () => {
+    render(<Button appearance="auth">تسجيل الدخول</Button>);
+    const c = cls(screen.getByRole('button'));
+    expect(c).toContain('h-12');
+    expect(c).toContain('bg-gradient-to-b');
+    expect(c).toContain('hover:-translate-y-0.5');
+    expect(c).toContain('active:scale-[.98]');
+    expect(c).toContain('seen-shine');
+    expect(c).not.toContain('bg-brand');
+  });
+
+  it('the default primary button is as it was', () => {
+    render(<Button>حفظ</Button>);
+    const c = cls(screen.getByRole('button'));
+    expect(c).toContain('bg-brand');
+    expect(c).not.toContain('bg-gradient-to-b');
+    expect(c).not.toContain('seen-shine');
+  });
+
+  it('while loading it keeps its width: the spinner takes the icon\'s place, the words stay one line', () => {
+    render(<Button appearance="auth" loading>جاري الدخول…</Button>);
+    const b = screen.getByRole('button');
+    expect(b.hasAttribute('disabled')).toBe(true);
+    expect(b.getAttribute('aria-busy')).toBe('true');
+    expect(cls(b)).toContain('whitespace-nowrap');
+  });
+});

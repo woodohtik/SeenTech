@@ -1,49 +1,33 @@
-import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { endActingSession } from '../lib/actingSession';
 import { PRIVACY_VERSION, TERMS_VERSION } from '../legal/legalVersions';
 import { formatSaudiPhone, validateSaudiPhone } from '../utils/phoneUtils';
 import { supabase } from '../lib/supabase/client';
-import {
-  Scissors,
-  Send,
-  CheckCircle,
-  Mail,
-  Lock,
-  Eye,
-  EyeOff,
-  Phone,
-  User,
-  ArrowRight,
-  AlertCircle,
-  Globe,
-  Home,
-  Terminal,
-  Shield,
-  RotateCcw
-} from 'lucide-react';
-// The brand panel's animated decoration (and with it the motion library)
-// loads after the form has drawn (seen-performance-first-open-login-task.md Phase 2.4).
-const LoginHeroDecor = lazy(() => import('./LoginHeroDecor'));
+import { Scissors, Send, CheckCircle, Mail, Lock, Phone, User, AlertCircle } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import Branding from './Branding';
 import { IconInput } from './ui/IconInput';
+import { PasswordInput } from './ui/PasswordInput';
 import { Button } from './ui/Button';
+import { AuthTopBar } from './auth/AuthTopBar';
+import { AuthHero } from './auth/AuthHero';
+import { AuthErrorAlert } from './auth/AuthErrorAlert';
+import { looksLikeEmail, looksLikeFullName, useAuthFieldChecks } from './auth/useAuthFieldChecks';
 import { PasswordStrengthMeter } from './auth/PasswordStrengthMeter';
 import { AcceptLegalCheckbox } from './auth/AcceptLegalCheckbox';
 import { isAcceptablePassword } from '../lib/passwordRules';
 import { AuthKindError, classifyAuthError, describeAuthError } from '../utils/authErrorUtils';
-import { SUPPORT_EMAIL, SUPPORT_WHATSAPP } from '../constants/support';
-import { openWhatsApp } from '../utils/whatsapp';
 import { captureReferralCode } from '../lib/referralCode';
 import { recordPendingReferral } from '../lib/referralSignup';
 import { GoogleButton, OrDivider } from './auth/GoogleButton';
 
 type ViewMode = 'login' | 'register' | 'forgot-password' | 'reset-sent';
 
-export default function Login() {
+/** `footer`: the policy links, drawn as the last thing in the form's column (seen-auth-page-polish-task.md). */
+export default function Login({ footer }: { footer?: React.ReactNode } = {}) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -55,7 +39,6 @@ export default function Login() {
     if (mode === 'forgot-password') return 'forgot-password';
     return 'login';
   });
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setErrorText] = useState<string | null>(null);
   // seen-login-error-messages-task.md: for the errors the person cannot fix
@@ -73,7 +56,6 @@ export default function Login() {
     setErrorHelp(friendly.needsHelp ? { code: friendly.code, retry } : null);
   }, []);
   const [rememberMe, setRememberMe] = useState(false);
-  const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
 
   // Form States
   const [loginId, setLoginId] = useState(''); // Email or Phone
@@ -86,21 +68,21 @@ export default function Login() {
   const [acceptedLegal, setAcceptedLegal] = useState(false);
   const [googleUser, setGoogleUser] = useState<any>(null);
 
-  const languages = [
-    { code: 'ar', name: 'العربية', dir: 'rtl' },
-    { code: 'en', name: 'English', dir: 'ltr' },
-    { code: 'ur', name: 'اردو', dir: 'rtl' }
-  ];
-
-  const currentLanguage = languages.find(l => l.code === i18n.language) || languages[0];
-
-  const changeLanguage = (code: string) => {
-    i18n.changeLanguage(code);
-    const dir = code === 'en' ? 'ltr' : 'rtl';
-    document.documentElement.dir = dir;
-    document.documentElement.lang = code;
-    setIsLangMenuOpen(false);
+  // The fields' own checks (seen-auth-page-polish-task.md): what each says, and whether it may be sent.
+  const checks = useAuthFieldChecks();
+  const { reset: resetChecks } = checks;
+  useEffect(() => { resetChecks(); }, [view, resetChecks]);
+  const required = (value: string) => (value.trim() ? undefined : t('validation.required'));
+  const loginIdCheck = {
+    error: required(loginId) ?? (loginId.includes('@') ? (looksLikeEmail(loginId) ? undefined : t('login.errors.invalid_email'))
+      : (validateSaudiPhone(loginId) ? undefined : t('login.errors.invalid_login_id'))),
+    valid: true,
   };
+  const passwordCheck = { error: required(password) };
+  const nameCheck = { error: required(fullName), valid: looksLikeFullName(fullName) };
+  const phoneCheck = { error: validateSaudiPhone(regPhone) ? undefined : t('login.errors.invalid_phone'), valid: true };
+  const emailCheck = { error: required(regEmail) ?? (looksLikeEmail(regEmail) ? undefined : t('login.errors.invalid_email')), valid: true };
+  const regPasswordCheck = { error: googleUser ? undefined : required(regPassword) ?? (isAcceptablePassword(regPassword) ? undefined : t('login.errors.weak_password')), valid: true };
 
   // Load remembered loginId and ensure Arabic is default if language is not set
   useEffect(() => {
@@ -260,20 +242,9 @@ export default function Login() {
     return validateSaudiPhone(phone);
   };
 
-  // Password Strength Logic
-
-  const contactSupport = (code: string) => {
-    const message = t('login.error_help.support_message', { code });
-    if (SUPPORT_WHATSAPP) {
-      openWhatsApp({ phone: SUPPORT_WHATSAPP, message, kind: 'internal' });
-      return;
-    }
-    const subject = t('login.error_help.support_subject', { code });
-    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
-  };
-
   const handleEmailLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    if (checks.blocks([['loginId', loginIdCheck], ['password', passwordCheck]])) return;
     void signIn();
   };
 
@@ -315,6 +286,12 @@ export default function Login() {
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
+    if (checks.blocks([['fullName', nameCheck], ['regPhone', phoneCheck], ['regEmail', emailCheck], ['regPassword', regPasswordCheck]])) return;
+    if (!acceptedLegal) {
+      setError(t('login.errors.accept_terms_required'));
+      checks.shake('legal');
+      return;
+    }
     void register();
   };
 
@@ -517,86 +494,27 @@ export default function Login() {
     }
   };
 
+  // The sign-in look's links: a line that draws in under them on hover and focus.
+  const link = 'seen-link text-brand font-bold min-h-11 px-1';
+  // Pressing «تسجيل الدخول» / «إنشاء حساب» leaves the focus where it is: leaving a field shows its error, the
+  // button moved down under the pointer and the press was lost. The press itself shows every error.
+  const keepFocus = (e: React.MouseEvent) => e.preventDefault();
+
   return (
-    <div className="min-h-screen flex bg-surface-muted font-sans relative">
-      {/* Top Bar: Back to Landing Page & Language Switcher */}
-      <div className="absolute top-4 left-4 right-4 z-50 flex items-center justify-between pointer-events-none">
-        <button
-          onClick={() => navigate('/')}
-          title={t('login.back_to_landing')}
-          aria-label={t('login.back_to_landing')}
-          className="pointer-events-auto p-3 bg-surface hover:bg-brand border border-border hover:border-brand rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 text-content hover:text-white cursor-pointer group flex items-center justify-center active:scale-95"
-        >
-          <Home size={20} className="transition-all duration-300 group-hover:scale-110 text-current" />
-        </button>
+    // seen-auth-page-polish-task.md: one screen tall at least. On a computer the blue panel stays put, as tall
+    // as the screen, while the form's column scrolls; the policy links are the column's last line, and the
+    // room under them is the cookie notice's own height while it shows (--seen-consent-h), 0 after.
+    <div data-auth-page="" className="min-h-dvh grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] bg-surface-muted font-sans relative">
+      <AuthHero />
 
-        <div className="pointer-events-auto relative">
-          <button
-            onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
-            className="flex items-center gap-2 bg-surface px-4 py-2 rounded-xl shadow-sm border border-border hover:bg-surface-muted transition-colors cursor-pointer"
-          >
-            <Globe size={18} className="text-brand" />
-            <span className="text-sm font-bold text-content">{currentLanguage.name}</span>
-          </button>
+      <div data-auth-column="" className="relative min-w-0 flex min-h-dvh flex-col px-6 md:px-12 pb-[calc(16px+var(--seen-consent-h,0px))]">
+        <AuthTopBar />
 
-          {isLangMenuOpen && (
-              <div
-                className="seen-enter-rise absolute top-full mt-2 right-0 bg-surface rounded-xl shadow-xl border border-border overflow-hidden min-w-[140px]"
-              >
-                {languages.map((lang) => (
-                  <button
-                    key={lang.code}
-                    onClick={() => changeLanguage(lang.code)}
-                    className={cn(
-                      "w-full text-right px-4 py-3 text-sm font-medium hover:bg-surface-muted transition-colors flex items-center justify-between",
-                      i18n.language === lang.code ? "text-brand bg-brand/5" : "text-content-muted"
-                    )}
-                  >
-                    <span>{lang.name}</span>
-                    {i18n.language === lang.code && <div className="w-1.5 h-1.5 rounded-full bg-brand" />}
-                  </button>
-                ))}
-              </div>
-            )}
-        </div>
-      </div>
-
-      {/* Left Side - Visual: solid brand color + floating icons naming the
-          actual businesses سين serves (tailoring, clothing, upholstery).
-          A dashed "stitch" path connects the three -- a literal nod to
-          tailoring (a running stitch) that also visually ties them into one
-          motif instead of three unrelated floating badges. Its two straight
-          legs (15,15)-(84,21) and (15,15)-(21,84), in viewBox percent, sit
-          near the panel's top/left edges matching the badges below; the
-          third leg is bowed out toward the bottom-right corner (control
-          point 95,95) specifically so it doesn't cut across the centered
-          title/subtitle text. Keep in sync if a badge's position changes. */}
-      <div className="hidden lg:flex lg:w-1/2 bg-brand p-12 items-center justify-center relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 left-0 w-96 h-96 bg-white rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full translate-x-1/2 translate-y-1/2 blur-3xl" />
-        </div>
-
-        <Suspense fallback={null}>
-          <LoginHeroDecor />
-        </Suspense>
-
-        <div className="relative z-10 text-white max-w-lg text-center">
-          <p className="font-heading text-4xl font-black mb-4 leading-tight">{t('login.title')}</p>
-          <p className="text-lg text-white/85 font-medium leading-relaxed">
-            {t('login.subtitle')}
-          </p>
-        </div>
-      </div>
-
-      {/* Right Side - Forms */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 md:p-12">
-        <div
-          className="seen-enter-slide w-full max-w-md space-y-8"
-        >
+        <main className="flex flex-1 items-center justify-center py-6 lg:pt-20 lg:pb-8">
+        <div key={view} className="seen-stagger w-full max-w-md space-y-6">
           <div className="text-center lg:text-right">
-            <div className="lg:hidden inline-block p-4 bg-brand/10 rounded-2xl text-brand mb-6">
-              <Scissors size={32} />
+            <div className="lg:hidden inline-block p-3 bg-brand/10 rounded-2xl text-brand mb-4">
+              <Scissors size={28} />
             </div>
             <h1 className="text-3xl font-black text-content">
               {view === 'login' ? t('login.welcome_back') :
@@ -622,54 +540,14 @@ export default function Login() {
             </div>
           )}
 
-          {error && (
-            <div
-              role="alert"
-              aria-live="polite"
-              style={{ ['--seen-rise' as string]: '-10px' }}
-              className="seen-enter-rise bg-[var(--seen-danger-bg)] border border-danger/20 text-danger p-4 rounded-2xl flex items-start gap-3 text-sm font-bold"
-            >
-              <AlertCircle size={18} className="shrink-0 mt-0.5" />
-              <div className="min-w-0 flex-1 space-y-3">
-                <p className="leading-relaxed">{error}</p>
-                {errorHelp && (
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    {errorHelp.retry && (
-                      <button
-                        type="button"
-                        onClick={errorHelp.retry}
-                        disabled={loading}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-[8px] bg-danger px-4 text-white transition-opacity disabled:opacity-60"
-                      >
-                        <RotateCcw size={16} aria-hidden="true" />
-                        {t('login.error_help.retry')}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => contactSupport(errorHelp.code)}
-                      className="min-h-11 underline underline-offset-4"
-                    >
-                      {t('login.error_help.contact_support')}
-                    </button>
-                    <span className="ms-auto text-sm font-medium text-content-muted">
-                      {t('login.error_help.code', { code: errorHelp.code })}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
+          {error && <AuthErrorAlert error={error} help={errorHelp} loading={loading} />}
 
-          {/* One form at a time; each enters with a CSS animation (it used to fade
-              out first through motion's AnimatePresence -- Phase 2.4). */}
+          {/* One form at a time; its parts come in one after another (.seen-stagger, keyed by the view).
+              noValidate: the fields' own checks say why, in the page's language, and shake. */}
             {view === 'login' && (
-              <form
-                key="login"
-                onSubmit={handleEmailLogin}
-                className="seen-enter-rise space-y-5"
-              >
+              <form noValidate onSubmit={handleEmailLogin} className="space-y-4">
                 <IconInput
+                  {...checks.field('loginId', loginIdCheck)}
                   required
                   type="text"
                   autoComplete="username"
@@ -678,38 +556,24 @@ export default function Login() {
                   placeholder={t('login.email_or_phone_placeholder')}
                   startIcon={Mail}
                   label={t('login.email_or_phone')}
-                  wrapperClassName="h-11"
                 />
 
                 <div className="space-y-1.5">
                   <div className="flex justify-between items-center px-1">
-                    <label className="text-sm font-black text-content-muted hover:text-content select-none">{t('login.password')}</label>
-                    <button
-                      type="button"
-                      onClick={() => setView('forgot-password')}
-                      className="text-sm font-bold text-brand hover:underline min-h-11 px-1"
-                    >
+                    <label htmlFor="login-password" className="text-sm font-black text-content-muted hover:text-content select-none">{t('login.password')}</label>
+                    <button type="button" onClick={() => setView('forgot-password')} className={cn(link, 'text-sm')}>
                       {t('login.forgot_password_link')}
                     </button>
                   </div>
-                  <IconInput
+                  <PasswordInput
+                    {...checks.field('password', passwordCheck)}
+                    id="login-password"
                     required
-                    type={showPassword ? 'text' : 'password'}
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
                     startIcon={Lock}
-                    wrapperClassName="h-11"
-                    endIcon={
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? t('common.hide_password') : t('common.show_password')} aria-pressed={showPassword}
-                        className="text-content-muted hover:text-content flex items-center justify-center min-w-11 min-h-11 -me-2 rounded-lg focus-visible:ring-2 focus-visible:ring-brand outline-none"
-                      >
-                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                      </button>
-                    }
                   />
                 </div>
 
@@ -719,13 +583,13 @@ export default function Login() {
                     id="remember"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-5 h-5 rounded-lg border-2 border-border text-brand focus:ring-brand"
+                    className="w-5 h-5 rounded-lg border-2 border-border accent-brand"
                   />
                   <label htmlFor="remember" className="text-sm font-bold text-content-muted cursor-pointer">{t('login.remember_me')}</label>
                 </div>
 
-                <Button type="submit" loading={loading} className="w-full h-14 text-lg">
-                  {t('login.login_button')}
+                <Button type="submit" appearance="auth" loading={loading} onMouseDown={keepFocus} className="w-full text-lg">
+                  {loading ? t('login.signing_in') : t('login.login_button')}
                 </Button>
 
                 <OrDivider label={t('login.or_with')} />
@@ -737,21 +601,17 @@ export default function Login() {
 
                 <p className="text-center text-content-muted font-medium">
                   {t('login.no_account')}{' '}
-                  <button type="button" onClick={() => setView('register')} className="text-brand font-bold hover:underline min-h-11 px-1">{t('login.create_account')}</button>
+                  <button type="button" onClick={() => setView('register')} className={link}>{t('login.create_account')}</button>
                 </p>
 
-                <div className="pt-4 flex flex-col items-center gap-3">
-                  <Branding className="opacity-50 mt-1" />
+                <div className="flex flex-col items-center">
+                  <Branding className="opacity-50" />
                 </div>
               </form>
             )}
 
             {view === 'register' && (
-              <form
-                key="register"
-                onSubmit={handleRegister}
-                className="seen-enter-rise space-y-4"
-              >
+              <form noValidate onSubmit={handleRegister} className="space-y-4">
                 {/* Google first: no name, email or password to type (seen-splash-pickers-style-groups-google-signup-task.md, phase 5). */}
                 {!googleUser && import.meta.env.VITE_GOOGLE_CLIENT_ID && (
                   <>
@@ -760,6 +620,7 @@ export default function Login() {
                   </>
                 )}
                 <IconInput
+                  {...checks.field('fullName', nameCheck)}
                   required
                   type="text"
                   autoComplete="name"
@@ -768,24 +629,24 @@ export default function Login() {
                   placeholder={t('login.full_name')}
                   startIcon={User}
                   label={t('login.tailor_name')}
-                  wrapperClassName="h-11"
                 />
 
                 <IconInput
+                  {...checks.field('regPhone', phoneCheck)}
                   required
                   type="tel"
                   autoComplete="tel"
                   value={regPhone}
                   onChange={(e) => setRegPhone(e.target.value)}
-                  onBlur={() => setRegPhone(formatSaudiPhone(regPhone))}
+                  onBlur={() => { checks.touch('regPhone'); setRegPhone(formatSaudiPhone(regPhone)); }}
                   placeholder="05xxxxxxxx"
                   startIcon={Phone}
                   label={t('login.phone')}
-                  wrapperClassName="h-11"
                 />
 
                 <div className="relative">
                   <IconInput
+                    {...checks.field('regEmail', emailCheck)}
                     required
                     type="email"
                     autoComplete="email"
@@ -794,7 +655,6 @@ export default function Login() {
                     placeholder="example@mail.com"
                     startIcon={Mail}
                     label={t('login.email')}
-                    wrapperClassName="h-11"
                     readOnly={!!googleUser}
                     disabled={!!googleUser}
                     className={cn(googleUser && "bg-surface-muted text-content-muted cursor-not-allowed")}
@@ -813,37 +673,27 @@ export default function Login() {
                 )}
 
                 {!googleUser && (
-                  <>
-                    <IconInput
+                  <div>
+                    <PasswordInput
+                      {...checks.field('regPassword', regPasswordCheck)}
                       required
-                      type={showPassword ? 'text' : 'password'}
                       autoComplete="new-password"
                       value={regPassword}
                       onChange={(e) => setRegPassword(e.target.value)}
                       placeholder="••••••••"
                       startIcon={Lock}
                       label={t('login.password')}
-                      wrapperClassName="h-11"
-                      endIcon={
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? t('common.hide_password') : t('common.show_password')} aria-pressed={showPassword}
-                          className="text-content-muted hover:text-content flex items-center justify-center min-w-11 min-h-11 -me-2 rounded-lg focus-visible:ring-2 focus-visible:ring-brand outline-none"
-                        >
-                          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                        </button>
-                      }
                     />
-                    {/* Strength Indicator (shared with the partner's sign-up) */}
+                    {/* Strength Indicator (shared with the partner's sign-up): opens once typing starts. */}
                     <PasswordStrengthMeter password={regPassword} />
-                  </>
+                  </div>
                 )}
 
-                <AcceptLegalCheckbox checked={acceptedLegal} onChange={setAcceptedLegal} />
+                <AcceptLegalCheckbox checked={acceptedLegal} onChange={setAcceptedLegal} shakeKey={checks.shakes.legal ?? 0} />
 
-                <Button type="submit" loading={loading} className="w-full h-14 text-lg mt-4">
+                <Button type="submit" appearance="auth" loading={loading} onMouseDown={keepFocus} className="w-full text-lg mt-2">
                   {!loading && <Send size={20} />}
-                  {t('login.register_button')}
+                  {loading ? t('login.creating_account') : t('login.register_button')}
                 </Button>
 
                 <p className="text-center text-content-muted font-medium">
@@ -851,7 +701,7 @@ export default function Login() {
                   <button
                     type="button"
                     onClick={async () => { await leaveGoogleAccount(); setView('login'); }}
-                    className="text-brand font-bold hover:underline"
+                    className={link}
                   >
                     {t('login.login_button')}
                   </button>
@@ -861,7 +711,6 @@ export default function Login() {
 
             {view === 'forgot-password' && (
               <form
-                key="forgot"
                 onSubmit={async (e) => {
                   e.preventDefault();
                   setLoading(true);
@@ -877,9 +726,10 @@ export default function Login() {
                     setLoading(false);
                   }
                 }}
-                className="seen-enter-rise space-y-6"
+                className="space-y-6"
               >
                 <IconInput
+                  appearance="auth"
                   required
                   type="email"
                   value={loginId}
@@ -887,10 +737,9 @@ export default function Login() {
                   placeholder="example@mail.com"
                   startIcon={Mail}
                   label={t('login.email')}
-                  wrapperClassName="h-11"
                 />
 
-                <Button type="submit" loading={loading} className="w-full h-14 text-lg">
+                <Button type="submit" appearance="auth" loading={loading} className="w-full text-lg">
                   {t('login.send_reset_link')}
                 </Button>
 
@@ -906,19 +755,19 @@ export default function Login() {
             )}
 
             {view === 'reset-sent' && (
-              <div
-                key="reset-sent"
-                className="seen-enter-zoom text-center space-y-6 py-4"
-              >
+              <div className="seen-enter-zoom text-center space-y-6 py-4">
                 <div className="inline-flex items-center justify-center w-20 h-20 bg-[var(--seen-success-bg)] text-success rounded-full">
                   <CheckCircle size={40} />
                 </div>
-                <Button type="button" onClick={() => setView('login')} className="w-full h-14 text-lg">
+                <Button type="button" appearance="auth" onClick={() => setView('login')} className="w-full text-lg">
                   {t('login.login_button')}
                 </Button>
               </div>
             )}
         </div>
+        </main>
+
+        {footer && <footer className="mt-auto pt-4">{footer}</footer>}
       </div>
     </div>
   );
