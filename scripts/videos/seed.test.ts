@@ -19,6 +19,25 @@ describe('the videos shop', () => {
       expect(VIDEO_EMAIL.test(golden), golden).toBe(false);
   });
 
+  it('starts video 3\'s shop without stock, so «أكمل إعداد حسابك» has a step left to show', () => {
+    const bare = shopSql(ids, true, false);
+    expect(bare).not.toMatch(/INSERT INTO public\.(inventory_items|branch_inventory)/);
+    expect(bare).not.toMatch(/'fabric_id', f/);
+    expect(shopSql(ids, true)).toMatch(/INSERT INTO public\.inventory_items/);
+  });
+  it('has the ready order due today, so «طلبات اليوم» in video 3 opens on something (the others later)', () => {
+    const days = [...shopSql(ids, true).matchAll(/'delivery_date', \(now\(\) \+ interval '(\d+) days'\)/g)].map((m) => Number(m[1]));
+    expect(days).toEqual([4, 5, 0]);
+  });
+  it('measures in centimetres, as video 4 says and its numbers are (a shop with no unit is in inches)', () => {
+    expect(shopSql(ids, true)).toMatch(/measurement_unit[\s\S]*'cm'/);
+  });
+  it('the owner is past the tour, as the bar «أكمل إعداد حسابك» waits for (staff.has_seen_onboarding)', () => {
+    expect(shopSql(ids, true)).toMatch(/INSERT INTO public\.staff \([^)]*has_seen_onboarding\)[\s\S]*?, true\);/);
+  });
+  it('compares users.id as the text it is (users.id is text, the owner variable a uuid)', () => {
+    expect(shopSql(ids, true)).toMatch(/FROM public\.users WHERE [^;]*id <> u_owner::text;/);
+  });
   it('is made up: 05500001xx phones, a VAT number that starts and ends with 3', () => {
     for (const c of CUSTOMERS) expect(c.phone).toMatch(/^05500001\d\d$/);
     expect(SHOP.phone).toMatch(/^05500001\d\d$/);
@@ -33,7 +52,7 @@ describe('the videos shop', () => {
 
   it('is a men\'s shop of today: no selling screen, VAT 15% included, three orders at cutting, sewing and ready', () => {
     const sql = shopSql(ids, true);
-    expect(sql).toContain("ARRAY['orders', 'inventory', 'invoicing', 'customers']");
+    expect(sql).toContain("jsonb_build_array('orders', 'inventory', 'invoicing', 'customers')"); // enabled_modules is jsonb
     expect(sql).toContain("'tailoringTaxType', 'inclusive'");
     expect([...sql.matchAll(/update_order_status\(o\[\d\], '(\w+)'/g)].map((m) => m[1])).toEqual(['cutting', 'sewing', 'ready']);
     expect(sql).toContain("owner_email ~ '^videos[+-][^@]*@golden\\.test$'");

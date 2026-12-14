@@ -53,18 +53,19 @@ function client(): SupabaseClient {
 }
 
 /** The SQL of one shop, in one transaction (exported for its test). */
-export function shopSql(ids: { t: string; b: string; owner: string; staff: string; fabric: string; products: [string, string]; customers: string[]; orders: [string, string, string] }, keepShiftOpen: boolean): string {
+export function shopSql(ids: { t: string; b: string; owner: string; staff: string; fabric: string; products: [string, string]; customers: string[]; orders: [string, string, string] }, keepShiftOpen: boolean, withStock = true): string {
   const as = `
   RESET ROLE;
   PERFORM set_config('request.jwt.claims', json_build_object('sub', u_owner, 'role', 'authenticated')::text, true);
   PERFORM set_config('request.jwt.claim.sub', u_owner::text, true);
   SET LOCAL ROLE authenticated;`;
-  const order = (k: number, stage: string | null) => `
+  // The ready order is due today: «طلبات اليوم» (video 3) opens on it; the other two are later.
+  const order = (k: number, stage: string | null, days = 4 + k) => `
   PERFORM public.create_tailoring_order(o[${k + 1}], jsonb_build_object(
-    'customer_id', c[${k + 1}], 'delivery_date', (now() + interval '${4 + k} days')::text,
+    'customer_id', c[${k + 1}], 'delivery_date', (now() + interval '${days} days')::text,
     'status', 'measurements_taken', 'status_key', 'measurements_taken', 'payment_method', 'cash', 'paid_amount', 50,
     'history_note', 'طلب', 'deposit_note', 'عربون'),
-    jsonb_build_array(jsonb_build_object('garment_type', 'ثوب', 'fabric', ${q(FABRIC)}, 'fabric_id', f, 'quantity', 1, 'price', 150, 'consumed_meters', 3.5)));${stage ? `
+    jsonb_build_array(jsonb_build_object('garment_type', 'ثوب', 'fabric', ${q(FABRIC)}, ${withStock ? "'fabric_id', f, " : ''}'quantity', 1, 'price', 150, 'consumed_meters', ${withStock ? 3.5 : 0})));${stage ? `
   PERFORM public.update_order_status(o[${k + 1}], ${q(stage)}, ${q(stage)}, NULL, gen_random_uuid(), NULL);` : ''}`;
   return `
 DO $videos$
@@ -85,7 +86,7 @@ BEGIN
     END LOOP;
     DELETE FROM public.tenants WHERE id = v_old;
   END LOOP;
-  DELETE FROM public.users WHERE email ~ '^videos[+-][^@]*@golden\\.test$' AND id <> u_owner;
+  DELETE FROM public.users WHERE email ~ '^videos[+-][^@]*@golden\\.test$' AND id <> u_owner::text;
 
   INSERT INTO public.users (id, email, display_name, terms_version, privacy_version, legal_accepted_at)
   VALUES (u_owner, ${q(OWNER.email)}, ${q(OWNER.name)}, ${q(TERMS_VERSION)}, ${q(PRIVACY_VERSION)}, now())
@@ -93,20 +94,20 @@ BEGIN
     terms_version = EXCLUDED.terms_version, privacy_version = EXCLUDED.privacy_version, legal_accepted_at = EXCLUDED.legal_accepted_at;
   -- A men's shop as a new one is today: no selling screen («الصندوق والفواتير»), VAT 15% included in the prices.
   INSERT INTO public.tenants (id, name, owner_email, owner_uid, phone, city, address, status, subscription_status, is_test, vertical,
-      vat_number, is_tax_enabled, default_tax_rate, tax_settings, enabled_modules)
+      vat_number, is_tax_enabled, default_tax_rate, tax_settings, enabled_modules, measurement_unit)
   VALUES (v_t, ${q(SHOP.name)}, ${q(OWNER.email)}, u_owner, ${q(SHOP.phone)}, 'الرياض', 'شارع العليا، حي المروج', 'active', 'active', true, 'mens_tailoring',
       ${q(SHOP.vat)}, true, 15, jsonb_build_object('enabled', true, 'vatRate', 15, 'tailoringTaxType', 'inclusive'),
-      ARRAY['orders', 'inventory', 'invoicing', 'customers']);
+      jsonb_build_array('orders', 'inventory', 'invoicing', 'customers'), 'cm');
   INSERT INTO public.branches (id, tenant_id, name, location, is_main) VALUES (b, v_t, 'الفرع الرئيسي', 'الرياض', true);
-  INSERT INTO public.staff (id, tenant_id, uid, name, email, role, status, branch_id, must_change_pin)
-  VALUES (${q(ids.staff)}, v_t, u_owner, ${q(OWNER.name)}, ${q(OWNER.email)}, 'owner', 'active', b, false);
-  -- The cloth and two ready-made items, with stock.
+  INSERT INTO public.staff (id, tenant_id, uid, name, email, role, status, branch_id, must_change_pin, has_seen_onboarding)
+  VALUES (${q(ids.staff)}, v_t, u_owner, ${q(OWNER.name)}, ${q(OWNER.email)}, 'owner', 'active', b, false, true);
+  -- The cloth and two ready-made items, with stock (not in video 3: a shop with a step of its setup left).${withStock ? `
   INSERT INTO public.inventory_items (id, tenant_id, name, sku, category, category_key, unit, base_unit, conversion_rate, price_per_unit, min_threshold) VALUES
     (f, v_t, ${q(FABRIC)}, 'VID-COTTON', 'fabric', 'cotton', 'meter', 'meter', 1, 45, 10),
     (${q(ids.products[0])}, v_t, 'شماغ أحمر', 'VID-SHEMAGH', 'accessories', NULL, 'piece', 'piece', 1, 120, 2),
     (${q(ids.products[1])}, v_t, 'غترة بيضاء', 'VID-GHUTRA', 'accessories', NULL, 'piece', 'piece', 1, 85, 2);
   INSERT INTO public.branch_inventory (tenant_id, branch_id, item_id, quantity) VALUES
-    (v_t, b, f, 120), (v_t, b, ${q(ids.products[0])}, 14), (v_t, b, ${q(ids.products[1])}, 9);
+    (v_t, b, f, 120), (v_t, b, ${q(ids.products[0])}, 14), (v_t, b, ${q(ids.products[1])}, 9);` : ''}
   SET LOCAL session_replication_role = origin;
 
   -- The owner: three customers with their measurements (the first with preferences), the shift, three orders.
@@ -121,7 +122,7 @@ ${CUSTOMERS.map((x, k) => `  INSERT INTO public.customers (id, tenant_id, name, 
   v_shift := (public.open_shift(gen_random_uuid(), 300, b)->>'shift_id')::uuid;
 ${order(0, 'cutting')}
 ${order(1, 'sewing')}
-${order(2, 'ready')}
+${order(2, 'ready', 0)}
 ${keepShiftOpen ? '' : `  SELECT total INTO v_expected FROM public.get_shift_cash_balance(v_shift);
   PERFORM public.close_shift(gen_random_uuid(), v_shift, v_expected, 'وردية أمس');`}
   RESET ROLE;
@@ -147,7 +148,7 @@ export async function seedVideoShop(no: number): Promise<VideoDemo> {
     customers: CUSTOMERS.map(() => randomUUID()),
     orders: [randomUUID(), randomUUID(), randomUUID()] as [string, string, string],
   };
-  runSql(shopSql(ids, no !== 7));
+  runSql(shopSql(ids, no !== 7, no !== 3));
 
   // Checked, not assumed.
   const { data: orders, error: ordersError } = await sb.from('orders').select('id, order_number, status, tracking_token').in('id', ids.orders);

@@ -154,7 +154,12 @@ async function main() {
   } finally {
     app.kill();
   }
-  fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ at: new Date().toISOString(), results }, null, 1));
+  // One report for all sixteen: a run of some of them replaces only their own lines.
+  const file = path.join(OUT, 'report.json');
+  const before: Result[] = fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8')) as { results: Result[] }).results : [];
+  const merged = [...before.filter((b) => !results.some((r) => r.video === b.video && r.size === b.size)), ...results]
+    .sort((a, b) => a.video.localeCompare(b.video) || b.size.localeCompare(a.size));
+  fs.writeFileSync(file, JSON.stringify({ at: new Date().toISOString(), results: merged }, null, 1));
   const bad = results.filter((r) => r.problems.length);
   console.log(`\n${results.length - bad.length} of ${results.length} videos pass; the files and their sheets are in videos/out/`);
   if (bad.length) process.exit(1);

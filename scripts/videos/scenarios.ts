@@ -17,60 +17,11 @@
  *  - 7's third caption names the button in full: «حركة الدرج النقدية» (sales.cash_operations).
  * Captions: 4 to 6 per video, 9 words at most, the interface's own words (scenarios.test.ts).
  */
-import type { Locator, Page } from '@playwright/test';
+import type { Helpers, Scenario } from './types';
+
+export type { Helpers, Scenario, VideoDemo } from './types';
 
 export const OF = 8;
-
-/** What scripts/videos/seed.ts gives the recorder (VIDEO_DEMO), all of it made up. */
-export interface VideoDemo {
-  ownerEmail: string;
-  ownerPassword: string;
-  newName: string;
-  newEmail: string;
-  newPhone: string;
-  newPassword: string;
-  /** Video 6's order: its number, the label of its status now, its tracking token. */
-  orderNo: string;
-  orderStatusLabel: string;
-  trackToken: string;
-  /** Video 7: the opening amount, the withdrawal, and what the drawer should hold at the close. */
-  openingCash: number;
-  withdrawal: number;
-  expectedCash: number;
-}
-
-export interface Helpers {
-  page: Page;
-  mobile: boolean;
-  demo: VideoDemo;
-  /** Shows caption i (and ends the one before). */
-  cap(i: number): void;
-  pause(ms: number): Promise<void>;
-  /** The pointer travels to it and presses; `dispatch` for a drawing's part the mouse cannot reach exactly. */
-  tap(target: Locator, opts?: { dispatch?: boolean }): Promise<void>;
-  typeIn(target: Locator, text: string, delay?: number): Promise<void>;
-  /** The pointer travels to it (the page scrolls it into view); no press. */
-  scrollTo(target: Locator): Promise<void>;
-  /** The order page's two tabs, on a narrow screen only. */
-  orderTab(form: Locator, name: 'pieces' | 'pay'): Promise<void>;
-  /** Presses it if it shows within `ms` (a window only some orders get). */
-  tapIfShown(target: Locator, ms?: number): Promise<boolean>;
-}
-
-export interface Scenario {
-  no: number;
-  of: number;
-  slug: string;
-  title: string;
-  next: string;
-  /** 'new' signs up on camera; 'new-after-signup' signs up first, off camera; 'owner' is the demo shop's owner. */
-  who: 'new' | 'new-after-signup' | 'owner';
-  start: string | null;
-  caps: string[];
-  /** Captions whose step may be dropped when its feature is off (founder question 2). */
-  optionalCaps?: number[];
-  run(h: Helpers): Promise<void>;
-}
 
 const OPTION_SAVE = { exact: true } as const;
 
@@ -86,7 +37,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     async run(h) {
       const p = h.page;
-      h.cap(0); await h.pause(1400);
+      h.cap(0); await h.pause(2800);
       const create = 'إنشاء حساب جديد';
       await h.tap(p.getByRole('button', { name: create }).or(p.getByRole('link', { name: create })).first());
       h.cap(1);
@@ -95,11 +46,12 @@ export const SCENARIOS: Scenario[] = [
       h.cap(2);
       await h.typeIn(p.getByLabel(/^البريد الإلكتروني/), h.demo.newEmail, 55);
       await h.typeIn(p.getByLabel(/^كلمة المرور/).first(), h.demo.newPassword, 70);
+      await h.pause(900); // the strength bar fills: a moment to see it
       h.cap(3);
       await h.tap(p.getByRole('checkbox'));
       await h.tap(p.getByRole('button', { name: 'إنشاء حساب', exact: true }));
       await p.locator('#onboarding-shopName').waitFor({ timeout: 40_000 });
-      h.cap(4); await h.pause(2600);
+      h.cap(4); await h.pause(3400);
     },
   },
   {
@@ -115,27 +67,27 @@ export const SCENARIOS: Scenario[] = [
     async run(h) {
       const p = h.page; const next = p.getByRole('button', { name: 'الخطوة التالية' });
       h.cap(0);
-      await h.typeIn(p.locator('#onboarding-shopName'), 'مشغل الأناقة للخياطة الرجالية', 55);
+      await h.typeIn(p.locator('#onboarding-shopName'), 'مشغل الأناقة للخياطة الرجالية', 35);
       await h.scrollTo(p.getByText('خياطة رجالية', { exact: true }).first()); await h.pause(900);
       h.cap(1);
-      await h.typeIn(p.locator('#onboarding-taxNumber'), '310000000000003', 70);
+      await h.typeIn(p.locator('#onboarding-taxNumber'), '310000000000003', 45);
       await h.tap(next);
       h.cap(2);
-      await h.typeIn(p.locator('#onboarding-address'), 'شارع العليا، حي المروج', 55);
-      await h.typeIn(p.locator('#onboarding-city'), 'الرياض', 80);
+      await h.typeIn(p.locator('#onboarding-address'), 'حي المروج', 45);
+      await h.typeIn(p.locator('#onboarding-city'), 'الرياض', 50);
       await h.scrollTo(p.getByTestId('onboarding-map-hint')); await h.pause(700);
       await h.tap(next);
       h.cap(3);
       await h.scrollTo(p.getByText('لغة واجهة النظام').first()); await h.pause(700);
-      await h.typeIn(p.locator('#onboarding-invoiceDefaults'), 'شكراً لزيارتكم، نسعد بخدمتكم', 55);
+      await h.typeIn(p.locator('#onboarding-invoiceDefaults'), 'شكراً لزيارتكم', 45);
       h.cap(4);
       await h.tap(p.getByRole('button', { name: 'إتمام الإعداد' }));
       await p.getByRole('heading', { name: 'إعداد أمان النظام' }).waitFor({ timeout: 40_000 });
-      await h.typeIn(p.getByRole('textbox', { name: 'أدخل رمز الدخول الجديد (4 أرقام)' }), '4826', 160);
-      await h.typeIn(p.getByRole('textbox', { name: 'تأكيد الرمز السري' }), '4826', 160);
+      await h.typeIn(p.getByRole('textbox', { name: 'أدخل رمز الدخول الجديد (4 أرقام)' }), '4826', 110);
+      await h.typeIn(p.getByRole('textbox', { name: 'تأكيد الرمز السري' }), '4826', 110);
       await h.tap(p.getByRole('button', { name: 'حفظ وتفعيل رمز الموظف' }));
       await p.getByRole('heading', { level: 2 }).first().waitFor({ timeout: 40_000 });
-      h.cap(5); await h.pause(2600);
+      h.cap(5); await h.pause(1400);
     },
   },
   {
@@ -150,22 +102,26 @@ export const SCENARIOS: Scenario[] = [
     async run(h) {
       const p = h.page;
       const search = p.getByRole('searchbox', { name: 'بحث برقم الطلب أو جوال العميل' });
-      h.cap(0); await h.scrollTo(p.locator('[data-testid="quick-start"] [data-tool]').first()); await h.pause(2200);
+      h.cap(0); await h.scrollTo(p.locator('[data-testid="quick-start"] [data-tool]').first()); await h.pause(3400);
       h.cap(1);
       await h.typeIn(search, '0550000101', 110);
-      await h.pause(1500);
+      await h.pause(2700);
       await search.fill('');
       h.cap(2);
       await h.tap(p.locator('[data-tool="today_orders"]'));
-      await p.getByTestId('orders-due-today').waitFor({ timeout: 20_000 }); await h.pause(1800);
+      await p.getByTestId('orders-due-today').waitFor({ timeout: 20_000 });
+      // The phone shows the filter at the bottom of its screen: down to the order it found (the seed's ready one, due today).
+      if (h.mobile) await h.scrollTo(p.locator('div.group:visible').filter({ has: p.getByText(/^#\d+$/) }).first());
+      await h.pause(3000);
       h.cap(3);
       if (h.mobile) await h.tap(p.locator('[data-tour="mobile-menu-btn"]'));
       else await h.scrollTo(p.locator('#tour-sidebar'));
-      await h.pause(2200);
-      if (h.mobile) { await p.keyboard.press('Escape'); await h.pause(400); }
+      await h.pause(3200);
+      // The phone menu closes from its own ✕ (Escape does not), half under the top bar: pressed in place.
+      if (h.mobile) { await h.tap(p.locator('#tour-sidebar').getByRole('button', { name: 'إغلاق', exact: true }), { dispatch: true }); await h.pause(500); }
       h.cap(4);
       await h.tap(p.getByTestId(h.mobile ? 'quick-start-link-bar' : 'quick-start-link-sidebar'));
-      await h.scrollTo(p.getByText('أكمل إعداد حسابك').first()); await h.pause(2400);
+      await h.scrollTo(p.getByText('أكمل إعداد حسابك').first()); await h.pause(4200);
     },
   },
   {
@@ -181,17 +137,19 @@ export const SCENARIOS: Scenario[] = [
       const p = h.page;
       await h.tap(p.getByRole('button', { name: 'إضافة عميل جديد' }).first());
       const form = p.locator('form[data-customer-form]');
+      // A measure's label: «الكتف» on the wide row, «2. الكتف» on the phone's (the number is in the label there).
+      const measure = (name: string) => form.getByLabel(new RegExp(`^(\\d+\\.\\s*)?${name}\\*?$`));
       h.cap(0);
       await h.typeIn(form.getByLabel(/الاسم الكامل/), 'عبدالرحمن الحربي');
       await h.typeIn(form.getByLabel(/رقم الهاتف/), '0550000104', 90);
       h.cap(1);
       await h.tapIfShown(form.locator('[data-tab="measures"]'), 800);
-      await h.typeIn(form.getByLabel('الكتف', { exact: true }), '46', 140);
-      await h.typeIn(form.getByLabel('الصدر', { exact: true }), '104', 140);
+      await h.typeIn(measure('الكتف'), '46', 140);
+      await h.typeIn(measure('وسع الصدر'), '104', 140);
       h.cap(2);
-      const length = form.getByLabel('الطول', { exact: true });
+      const length = measure('الطول');
       await h.typeIn(length, '3', 140);
-      await h.tap(form.getByLabel('الكتف', { exact: true })); // leaving «الطول» shows its warning
+      await h.tap(measure('الكتف')); // leaving «الطول» shows its warning
       await h.pause(2000);
       await length.fill('');
       await h.typeIn(length, '145', 140);
@@ -272,27 +230,36 @@ export const SCENARIOS: Scenario[] = [
       const details = p.getByRole('dialog', { name: 'تفاصيل الطلب' });
       const openOrder = async () => {
         await h.typeIn(search, h.demo.orderNo, 140);
-        await h.tap(p.getByRole('button', { name: 'التفاصيل' }).first());
+        // Its own card (the list may not have narrowed yet, and «2» is in other orders' dates and phones).
+        const card = p.locator('div.group').filter({ has: p.getByText(`#${h.demo.orderNo}`, { exact: true }) }).first();
+        await h.tap(card.getByRole('button', { name: 'التفاصيل' }).first());
         await details.waitFor({ timeout: 20_000 });
       };
-      h.cap(0); await h.scrollTo(p.locator('#tour-orders-tabs')); await h.pause(2000);
+      h.cap(0); await h.scrollTo(p.locator('#tour-orders-tabs')); await h.pause(1200);
       await openOrder();
       h.cap(1);
       await h.tap(details.getByRole('button', { name: h.demo.orderStatusLabel, exact: true }));
       await h.tap(p.getByRole('option', { name: 'جاهز للاستلام' }));
-      await h.tapIfShown(p.getByRole('button', { name: 'كمّل على أي حال' }));
-      await h.tapIfShown(p.getByRole('dialog', { name: 'خصم القماش عند القص' }).getByRole('button', { name: 'خصم ونقل الطلب' }));
+      // Skipping stages asks first, and the cloth may ask to be taken off the stock: each answered as it
+      // comes, with no fixed wait for one that does not.
       const ready = p.getByRole('dialog', { name: 'الطلب جاهز' });
+      const skip = p.getByRole('button', { name: 'كمّل على أي حال' });
+      const cloth = p.getByRole('dialog', { name: 'خصم القماش عند القص' }).getByRole('button', { name: 'خصم ونقل الطلب' });
+      for (let i = 0; i < 3; i++) {
+        await ready.or(skip).or(cloth).first().waitFor({ timeout: 20_000 });
+        if (await ready.isVisible()) break;
+        await h.tap((await skip.isVisible()) ? skip : cloth);
+      }
       await ready.waitFor({ timeout: 20_000 });
       h.cap(2); await h.pause(2400);
       await h.tap(ready.getByRole('button', { name: 'لاحقاً' })); // never the real WhatsApp
       h.cap(3);
       await p.goto(`/track/${h.demo.trackToken}`);
       await p.getByText('طلبك جاهز للاستلام').first().waitFor({ timeout: 20_000 });
-      await h.pause(2800);
-      await p.goto('/orders');
-      await openOrder();
-      h.cap(4);
+      await h.pause(3400);
+      h.cap(4); // back in the shop: the order again, now to hand over (its number in the link opens it)
+      await p.goto(`/orders?q=${h.demo.orderNo}`);
+      await details.waitFor({ timeout: 20_000 });
       await h.tap(details.getByRole('button', { name: 'جاهز للاستلام', exact: true }));
       await h.tap(p.getByRole('option', { name: 'تم التسليم' }));
       const pay = p.getByRole('dialog', { name: 'استكمال الدفع' });
@@ -305,9 +272,10 @@ export const SCENARIOS: Scenario[] = [
       await h.tap(p.locator('#tour-orders-tabs').getByRole('button', { name: 'المنتهية' }));
       await search.fill(h.demo.orderNo);
       const row = p.locator('.group', { has: p.getByText(`#${h.demo.orderNo}`, { exact: true }) }).first();
-      await h.tap(row.getByTitle('استعراض الفاتورة'));
+      // The phone card's button says «الفاتورة»; the wide row's is an icon titled «استعراض الفاتورة».
+      await h.tap(h.mobile ? row.getByRole('button', { name: 'الفاتورة', exact: true }) : row.getByTitle('استعراض الفاتورة'));
       await p.locator('#print-area').first().waitFor({ timeout: 20_000 });
-      await h.pause(3000);
+      await h.pause(2400);
     },
   },
   {

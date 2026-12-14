@@ -8,7 +8,7 @@
  *
  * The lessons of the example, kept:
  *  - no Page.startScreencast (it drops the device scale); a screenshot loop instead:
- *    the phone (dsf 2.5) through Playwright's own page.screenshot, the desktop through CDP;
+ *    both through CDP's Page.captureScreenshot (the phone at dsf 2.5);
  *  - no Emulation.* from a second CDP session (it breaks the mouse); the mouse is page.mouse;
  *  - an element's place from getBoundingClientRect, once the scroll has stopped (two equal readings).
  * New: the desktop's gentle zoom (1.3x, following the pointer) is captured, not resized
@@ -122,7 +122,10 @@ export async function recordVideo(sc: Scenario, mode: Mode, out: string, opts: {
     page.setDefaultTimeout(20_000);
     page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
     // A request this recorder refused is its own doing, not the page's error.
-    page.on('console', (m) => { if (m.type() === 'error' && !/ERR_BLOCKED_BY_CLIENT/.test(m.text())) errors.push(`console.error: ${m.text()}`); });
+    // And one line is this build's own: it is made with no Firebase keys on purpose (nothing of this
+    // machine's env reaches it); the shops' app has them. Every other console error counts.
+    const ownDoing = /ERR_BLOCKED_BY_CLIENT|^\[CRITICAL\] Firebase Auth failed to initialize\. Check environment variables\.$/;
+    page.on('console', (m) => { if (m.type() === 'error' && !ownDoing.test(m.text())) errors.push(`console.error: ${m.text()}${m.location().url ? ` (${m.location().url.replace(/[?#].*$/, '')})` : ''}`); });
 
     if (sc.who === 'owner') await signInOwner(page, opts.demo);
     else if (sc.who === 'new-after-signup') await signUpNew(page, opts.demo);
@@ -134,15 +137,27 @@ export async function recordVideo(sc: Scenario, mode: Mode, out: string, opts: {
     await page.waitForTimeout(1500);
     errors.length = 0; // what happened before the recording is not in the video
 
-    const cdp = mode === 'desktop' ? await ctx.newCDPSession(page) : null;
+    // Both sizes through CDP: page.screenshot waits on the page (fonts, a navigation) and once stood 20 s still.
+    const cdp = await ctx.newCDPSession(page);
     let mx = view.width * 0.5; let my = view.height * 0.8;
     let cx = mx; let cy = my; let prevT: number | null = null;
     let endAt: number | null = null; // when the steps finished: the zoom goes out from here
     const frames: Frame[] = []; let rec = true; const t0 = Date.now();
     const now = () => (Date.now() - t0) / 1000;
+    // A page loading (a link opened, as the customer's tracking link) has no frame to give for a moment:
+    // the last one holds, as a browser shows it. A gap anywhere else is reported.
+    const loads: number[] = [];
+    page.on('domcontentloaded', () => loads.push(now())); // whole documents only, not the app's own route changes
+    const loading = (t: number) => loads.some((at) => t >= at - 3.5 && t <= at + 4);
+    const gaps: Array<{ t: number; why: string }> = []; // judged at the end, when every load is known
 
     const grab = async (t: number): Promise<Buffer> => {
-      if (!cdp) return page.screenshot({ type: 'jpeg', quality: 92, caret: 'initial' });
+      if (mode === 'mobile') {
+        // At the phone's own pixel ratio (a plain capture is at 1x: a soft picture).
+        const { cssVisualViewport: pv } = await cdp.send('Page.getLayoutMetrics');
+        const shot = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 92, optimizeForSpeed: true, clip: { x: pv.pageX, y: pv.pageY, width: view.width, height: view.height, scale: view.dsf } });
+        return Buffer.from(shot.data, 'base64');
+      }
       const zin = ease((t - ZOOM_IN_AT) / ZOOM_EASE);
       const zout = endAt === null ? 0 : ease((t - endAt) / ZOOM_EASE);
       const z = 1 + (ZOOM_MAX - 1) * zin * (1 - zout);
@@ -161,7 +176,14 @@ export async function recordVideo(sc: Scenario, mode: Mode, out: string, opts: {
     const loop = (async () => {
       while (rec) {
         const t = now();
-        const data = await grab(t);
+        // One grab at a time (several waiting at once slow the page itself). A slow or failed one is a gap,
+        // reported unless a page was loading; 8 s is only the stop for one that never answers.
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const data = await Promise.race([grab(t), new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error('no frame within 8 s')), 8_000); })])
+          .catch((e: Error) => { gaps.push({ t, why: e.message.split('\n')[0] }); return null; })
+          .finally(() => clearTimeout(timer));
+        if (now() - t > 1.2) gaps.push({ t, why: `a frame took ${(now() - t).toFixed(1)} s` });
+        if (!data) continue;
         const f = path.join(framesDir, `f${String(frames.length).padStart(5, '0')}.jpg`);
         fs.writeFileSync(f, data);
         frames.push({ f, t, x: mx, y: my });
@@ -174,22 +196,39 @@ export async function recordVideo(sc: Scenario, mode: Mode, out: string, opts: {
       if (caps.length) caps[caps.length - 1].end = t;
       caps.push({ i, text: sc.caps[i], start: t, end: t });
     };
-    const pause = (ms: number) => page.waitForTimeout(ms);
+    // A hold counts from the first frame of a page just loaded: else it runs out while no frame is taken.
+    const pause = async (ms: number) => {
+      const last = loads[loads.length - 1];
+      for (let i = 0; last !== undefined && i < 50 && !frames.some((f) => f.t > last + 0.3); i++) await page.waitForTimeout(100);
+      await page.waitForTimeout(ms);
+    };
     const box = (loc: Locator) => loc.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
     const goTo = async (loc: Locator) => {
-      await loc.waitFor({ state: 'visible' });
-      await loc.evaluate((el) => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
-      await pause(450);
+      // A limit, not the page's none: a target that never shows fails with its name instead of holding the run.
+      await loc.waitFor({ state: 'visible', timeout: 20_000 });
+      // Scrolled to only when it is not already in full view: each scroll is a wait the video does not need.
+      // In view = what is on top at its middle is it (not a sticky bar or a sheet over it).
+      const inView = await loc.evaluate((el) => {
+        const r = el.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2;
+        if (r.top < 0 || r.bottom > window.innerHeight || r.left < 0 || r.right > window.innerWidth) return false;
+        const top = document.elementFromPoint(x, y); return !!top && (top === el || el.contains(top) || top.contains(el));
+      });
+      if (!inView) { await loc.evaluate((el) => el.scrollIntoView({ behavior: 'smooth', block: 'center' })); await pause(450); }
       let b = await box(loc);
       for (let i = 0; i < 20; i++) { await pause(80); const c = await box(loc); const still = Math.abs(c.y - b.y) < 0.5 && Math.abs(c.x - b.x) < 0.5; b = c; if (still) break; }
       const x = b.x + b.width * (mode === 'mobile' ? 0.5 : 0.6); const y = b.y + b.height / 2;
-      const steps = 28; const sx = mx; const sy = my;
+      const steps = 18; const sx = mx; const sy = my;
       for (let i = 1; i <= steps; i++) { const k = 1 - Math.pow(1 - i / steps, 3); mx = sx + (x - sx) * k; my = sy + (y - sy) * k; await page.mouse.move(mx, my); await pause(14); }
     };
     const tap: Helpers['tap'] = async (loc, o) => {
       await goTo(loc); await pause(180);
       if (o?.dispatch) { await page.evaluate(() => (window as unknown as { __ring?: () => void }).__ring?.()); await loc.dispatchEvent('click'); }
-      else { await page.mouse.down(); await pause(90); await page.mouse.up(); }
+      else {
+        // Never a press on something else (a «واتساب» next to it): what is under the pointer must be the target.
+        const hit = await loc.evaluate((el, [x, y]) => { const top = document.elementFromPoint(x, y); return !!top && (top === el || el.contains(top) || top.contains(el)); }, [mx, my] as const);
+        if (!hit) throw new Error(`the pointer is not over its target (${String(loc)}): not pressed`);
+        await page.mouse.down(); await pause(90); await page.mouse.up();
+      }
       await pause(350);
     };
     const h: Helpers = {
@@ -220,6 +259,7 @@ export async function recordVideo(sc: Scenario, mode: Mode, out: string, opts: {
     if (caps.length) caps[caps.length - 1].end = now();
     if (mode === 'desktop') { endAt = now(); await pause(ZOOM_OUT_HOLD * 1000); }
     rec = false; await loop;
+    for (const g of gaps) if (!loading(g.t)) errors.push(`a frame was not taken at ${g.t.toFixed(1)} s: ${g.why}`);
     const timeline: Timeline = { frames, caps, duration: now(), errors, blocked: [...blocked].sort(), mode, no: sc.no };
     fs.writeFileSync(path.join(out, 'timeline.json'), JSON.stringify(timeline, null, 1));
     opts.log?.(`video ${sc.no} ${mode}: ${frames.length} frames in ${timeline.duration.toFixed(1)} s (${(frames.length / timeline.duration).toFixed(1)} a second)`);
