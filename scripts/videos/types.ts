@@ -23,18 +23,28 @@ export interface Helpers {
   page: Page;
   mobile: boolean;
   demo: VideoDemo;
-  /** Shows caption i (and ends the one before). */
-  cap(i: number): void;
+  /**
+   * Step i begins (seen-customer-videos-fix-task.md, ف4): the step before holds its time first (3 s at least,
+   * 1.2 s after its last action), then this waits for the step's own element to show, then its caption comes
+   * with the spotlight on that element. The element is what the step's check looks for at its middle (ف5).
+   * An element of another tab (openTab) brings that tab on screen.
+   */
+  cap(i: number, target: Locator): Promise<void>;
   pause(ms: number): Promise<void>;
-  /** The pointer travels to it and presses; `dispatch` for a drawing's part the mouse cannot reach exactly. */
+  /** The pointer travels to it, the spotlight comes, then the press; `dispatch` for a drawing's part the mouse cannot reach exactly. */
   tap(target: Locator, opts?: { dispatch?: boolean }): Promise<void>;
-  typeIn(target: Locator, text: string, delay?: number): Promise<void>;
+  /** As tap, then the text, at 90 ms a letter or 140 ms a digit; the spotlight stays on the field. */
+  typeIn(target: Locator, text: string): Promise<void>;
   /** The pointer travels to it (the page scrolls it into view); no press. */
   scrollTo(target: Locator): Promise<void>;
+  /** The spotlight on what a step brought (a saved order, a warning), with no pointer; the step's check then looks for it. */
+  spot(target: Locator): Promise<void>;
   /** The order page's two tabs, on a narrow screen only. */
   orderTab(form: Locator, name: 'pieces' | 'pay'): Promise<void>;
   /** Presses it if it shows within `ms` (a window only some orders get). */
   tapIfShown(target: Locator, ms?: number): Promise<boolean>;
+  /** A page opened in a tab beside the app, out of sight until a step's element is on it (a customer's link). */
+  openTab(url: string): Promise<Page>;
 }
 
 export interface Scenario {

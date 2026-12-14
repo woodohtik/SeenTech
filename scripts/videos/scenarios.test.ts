@@ -24,10 +24,10 @@ describe('the eight videos', () => {
     expect(scenarioByNo(8).next).toBe('سين معك من أول طلب');
   });
 
-  it('has 4 to 6 steps, each caption 9 words at most', () => {
+  it('has 4 to 6 steps (7 for video 5, with its three layouts), each caption 9 words at most', () => {
     for (const s of SCENARIOS) {
       expect(s.caps.length, `video ${s.no}`).toBeGreaterThanOrEqual(4);
-      expect(s.caps.length, `video ${s.no}`).toBeLessThanOrEqual(6);
+      expect(s.caps.length, `video ${s.no}`).toBeLessThanOrEqual(s.no === 5 ? 7 : 6);
       for (const c of s.caps) expect(words(c), `«${c}»`).toBeLessThanOrEqual(9);
     }
   });
@@ -45,9 +45,36 @@ describe('the eight videos', () => {
   it('shows every caption once, in order', () => {
     for (const s of SCENARIOS) {
       const source = s.run.toString();
-      const shown = [...source.matchAll(/h\.cap\((\d+)\)/g)].map((m) => Number(m[1]));
+      const shown = [...source.matchAll(/h\.cap\((\d+),/g)].map((m) => Number(m[1]));
       expect(shown, `video ${s.no}`).toEqual(s.caps.map((_, i) => i));
     }
+  });
+
+  // seen-customer-videos-fix-task.md, ف4: a caption waits for its step's element, which its check looks for.
+  it('gives every step its element, and never opens a page by address in the middle of a video', () => {
+    for (const s of SCENARIOS) {
+      const source = s.run.toString();
+      expect(source, `video ${s.no}`).not.toMatch(/h\.cap\(\d+\)/);
+      expect(source, `video ${s.no}`).not.toMatch(/\.goto\(/);
+    }
+  });
+
+  it('video 4 measures in inches: 58, 18.5 and 46, and the guard\'s warning on a length of 5', () => {
+    const four = scenarioByNo(4);
+    expect(four.caps[1]).toBe('سجّل مقاساته بالإنش');
+    expect(four.caps.join(' ')).not.toMatch(/سنتي/);
+    const source = four.run.toString();
+    for (const n of ['58', '18.5', '46', '5']) expect(source).toMatch(new RegExp(`["']${n.replace('.', '\\.')}["']`));
+    expect(source).toMatch(/data-guard-popover/);
+  });
+
+  it('video 5 shows the three layouts in one step, right after the piece\'s measurements', () => {
+    const five = scenarioByNo(5);
+    const at = five.caps.indexOf('راجع مقاسات القطعة وتفضيلاتها');
+    expect(five.caps[at + 1]).toBe('اختر الشكل اللي يريحك: بيانات، رسومي، أو الاثنين');
+    const source = five.run.toString();
+    for (const name of ['بيانات', 'رسومي', 'بيانات ورسم']) expect(source).toContain(name);
+    expect(source).toContain('الوحدة: إنش');
   });
 
   it('drops a step only where the founder allowed it: the assistant, the last step of video 8', () => {

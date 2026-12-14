@@ -1,8 +1,9 @@
 /**
  * The customer videos, end to end (seen-customer-videos-task.md):
- *   npm run videos              the eight, both sizes
- *   npm run videos -- 05        video 5, both sizes
- *   npm run videos -- 05 tall   video 5, the phone size only (tall | wide)
+ *   npm run videos              the eight, 16:9 (the founder's decision of 14 December: the phone size waits)
+ *   npm run videos -- 05        video 5, 16:9
+ *   npm run videos -- --tall    9:16 too (the tools keep it; it is built only when asked)
+ *   npm run videos -- 05 tall   video 5, one size only (tall | wide)
  *   npm run videos -- --no-build   reuse the app built by an earlier run
  *
  * On the LOCAL database only (`npx supabase start -x studio,imgproxy`, as the golden paths'
@@ -10,19 +11,23 @@
  * served from node_modules/.cache/seen-videos-app (out of tsc's and eslint's way) with no
  * env file at all (never .env.local): only the local
  * address and keys below reach it. Each recording starts from a fresh shop (seed.ts).
- * Out: videos/out/seen-0N-<slug>-9x16.mp4 and -16x9.mp4, each with its -cover.jpg (the start
- * card) and -sheet.png (six moments), and videos/out/report.json. Nothing is uploaded or sent.
+ * Out: videos/out/seen-0N-<slug>-16x9.mp4 (and -9x16.mp4), each with its -cover.jpg (the start card) and
+ * -sheet.png (each step at its middle, with its words), and videos/out/report.json. A step whose element
+ * is not on the screen, or whose spotlight is not, is a problem there, and the run fails (seen-customer-
+ * videos-fix-task.md, ف5). Nothing is uploaded or sent.
  */
 import { execFileSync, execSync, spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { VIDEOS_PORT, bundleServer, portTaken } from './app';
-import { composeVideo, probeVideo, reviewSheet, videoProblems, type Probe } from './compose';
+import { composeVideo, probeVideo, videoProblems, type Probe } from './compose';
 import { assertLocalUrl } from './local';
 import { drawOverlays, type Kind } from './overlays';
 import { recordVideo, type Mode } from './record';
 import { SCENARIOS, scenarioByNo, videoName, type Scenario } from './scenarios';
 import { seedVideoShop } from './seed';
+import { reviewSheet } from './sheet';
+import { stepProblems } from './timing';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..');
 const APP = path.join(ROOT, 'node_modules', '.cache', 'seen-videos-app');
@@ -112,18 +117,18 @@ async function makeVideo(sc: Scenario, kinds: Kind[]): Promise<Result[]> {
       const demo = await seedVideoShop(sc.no);
       const rec = path.join(WORK, name, `rec-${size.mode}`);
       const tl = await recordVideo(sc, size.mode, rec, { baseUrl: SEEN_URL, demo, log: console.log });
-      problems.push(...tl.errors);
+      problems.push(...tl.errors, ...stepProblems(tl));
       if (tl.blocked.length) console.log(`  ${label}: requests refused (outside this machine): ${tl.blocked.join(', ')}`);
       const shown = tl.caps.map((c) => c.i);
       const want = sc.caps.map((_, i) => i).filter((i) => shown.includes(i) || !(sc.optionalCaps ?? []).includes(i));
       if (JSON.stringify(shown) !== JSON.stringify(want)) problems.push(`captions shown ${shown.join(',')}, expected ${want.join(',')}`);
       if (shown.length < 4) problems.push(`only ${shown.length} steps`);
       const file = path.join(OUT, `${label}.mp4`);
-      composeVideo(rec, ov, size.kind, file);
+      await composeVideo(rec, ov, size.kind, file);
       const probe = probeVideo(file);
-      problems.push(...videoProblems(probe, size.kind));
+      problems.push(...videoProblems(probe, size.kind, sc.no));
       fs.copyFileSync(path.join(ov, `${size.kind}-cover.jpg`), path.join(OUT, `${label}-cover.jpg`));
-      reviewSheet(file, size.kind, path.join(OUT, `${label}-sheet.png`));
+      await reviewSheet(file, tl, size.kind, path.join(OUT, `${label}-sheet.png`), `${label}: ${sc.title}`);
       results.push({ video: name, size: size.tag, file: path.relative(ROOT, file), probe, problems });
     } catch (e) {
       results.push({ video: name, size: size.tag, problems: [...problems, (e as Error).message] });
@@ -138,7 +143,8 @@ async function main() {
   const args = process.argv.slice(2);
   const noBuild = args.includes('--no-build');
   const nos = args.filter((a) => /^\d+$/.test(a)).map(Number);
-  const kinds = (args.filter((a) => a === 'tall' || a === 'wide') as Kind[]);
+  const only = args.filter((a) => a === 'tall' || a === 'wide') as Kind[];
+  const kinds: Kind[] = only.length ? only : args.includes('--tall') ? ['wide', 'tall'] : ['wide'];
   const videos = nos.length ? nos.map(scenarioByNo) : SCENARIOS;
 
   need('ffmpeg', ['-version']);
@@ -150,11 +156,11 @@ async function main() {
   const app = await startApp(local);
   const results: Result[] = [];
   try {
-    for (const sc of videos) results.push(...(await makeVideo(sc, kinds.length ? kinds : ['tall', 'wide'])));
+    for (const sc of videos) results.push(...(await makeVideo(sc, kinds)));
   } finally {
     app.kill();
   }
-  // One report for all sixteen: a run of some of them replaces only their own lines.
+  // One report for all of them: a run of some of them replaces only their own lines.
   const file = path.join(OUT, 'report.json');
   const before: Result[] = fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8')) as { results: Result[] }).results : [];
   const merged = [...before.filter((b) => !results.some((r) => r.video === b.video && r.size === b.size)), ...results]

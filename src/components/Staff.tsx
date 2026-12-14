@@ -278,7 +278,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
     }
   }, [isModalOpen, editingStaff, reset]); // Removed branches and roles from dependencies to prevent unwanted resets while typing
 
-  const { fetchRoles, fetchOverrides } = useStaffData({
+  const { fetchRoles, fetchOverrides, fetchStaff, fetchStaffPins } = useStaffData({
     tenantId, setStaff, setOrders, setRoles, setBranches, setLoading, setOverrides, setStaffPins,
   });
 
@@ -1800,9 +1800,8 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
         branches={branches}
         currentStaffName={currentStaff?.name}
         currentStaffEmail={currentStaff?.email}
-        onSuccess={() => {
-          setIsAddModalOpen(false);
-        }}
+        // No live update brings the new person in (useStaffData): the list is loaded again.
+        onSuccess={() => { setIsAddModalOpen(false); fetchStaff(); fetchStaffPins(); }}
       />
 
       {/* Modal */}

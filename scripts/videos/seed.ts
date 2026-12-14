@@ -17,6 +17,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { PRIVACY_VERSION, TERMS_VERSION } from '../../src/legal/legalVersions';
+import { displayUnitToCm } from '../../src/utils/measurementUnits';
 import { assertLocalUrl } from './local';
 import type { VideoDemo } from './scenarios';
 
@@ -30,6 +31,18 @@ export const CUSTOMERS = [
   { name: 'سعد القحطاني', phone: '0550000103' },
 ] as const;
 export const FABRIC = 'قطن ياباني أبيض';
+/**
+ * The three customers' thobes in inches, as a tailor takes them (seen-customer-videos-fix-task.md, ف2): the shop
+ * measures in inches, as a new one does. Stored in cm through the app's own displayUnitToCm, as the screens store them.
+ */
+export const MEASURES_IN = [
+  { length: 58, shoulder: 18.5, sleeve: 24, chest: 46, neck: 16, handWidth: 6.75, midSleeveWidth: 8.25, cuffLength: 2.75, bottomWidth: 49 },
+  { length: 57, shoulder: 18, sleeve: 23.5, chest: 44.5, neck: 15.5, handWidth: 6.5, midSleeveWidth: 8, cuffLength: 2.5, bottomWidth: 47.5 },
+  { length: 59, shoulder: 18.75, sleeve: 24.25, chest: 47.5, neck: 16.25, handWidth: 6.75, midSleeveWidth: 8.5, cuffLength: 2.75, bottomWidth: 50.5 },
+] as const;
+/** One customer's measurements for save_customer_measurements, in cm, with anything else of theirs. */
+const measuresSql = (m: Record<string, number>, extra = '') =>
+  `jsonb_build_object(${Object.entries(m).map(([k, v]) => `'${k}', ${displayUnitToCm(v, 'inch')}`).join(', ')}${extra})`;
 /** Video 7: 200 in the drawer, 20 out for expenses, so 180 at the close. */
 export const CASH = { opening: 200, withdrawal: 20 } as const;
 /** The sign-ups of videos 1 and 2, and the shop's owner: removed before each run. */
@@ -97,7 +110,7 @@ BEGIN
       vat_number, is_tax_enabled, default_tax_rate, tax_settings, enabled_modules, measurement_unit)
   VALUES (v_t, ${q(SHOP.name)}, ${q(OWNER.email)}, u_owner, ${q(SHOP.phone)}, 'الرياض', 'شارع العليا، حي المروج', 'active', 'active', true, 'mens_tailoring',
       ${q(SHOP.vat)}, true, 15, jsonb_build_object('enabled', true, 'vatRate', 15, 'tailoringTaxType', 'inclusive'),
-      jsonb_build_array('orders', 'inventory', 'invoicing', 'customers'), 'cm');
+      jsonb_build_array('orders', 'inventory', 'invoicing', 'customers'), 'inch');
   INSERT INTO public.branches (id, tenant_id, name, location, is_main) VALUES (b, v_t, 'الفرع الرئيسي', 'الرياض', true);
   INSERT INTO public.staff (id, tenant_id, uid, name, email, role, status, branch_id, must_change_pin, has_seen_onboarding)
   VALUES (${q(ids.staff)}, v_t, u_owner, ${q(OWNER.name)}, ${q(OWNER.email)}, 'owner', 'active', b, false, true);
@@ -113,12 +126,9 @@ BEGIN
   -- The owner: three customers with their measurements (the first with preferences), the shift, three orders.
   ${as}
 ${CUSTOMERS.map((x, k) => `  INSERT INTO public.customers (id, tenant_id, name, phone) VALUES (c[${k + 1}], v_t, ${q(x.name)}, ${q(x.phone)});`).join('\n')}
-  PERFORM public.save_customer_measurements(c[1], jsonb_build_object('length', 145, 'shoulder', 46, 'sleeve', 60, 'chest', 104, 'neck', 40,
-    'handWidth', 17, 'midSleeveWidth', 21, 'cuffLength', 7, 'bottomWidth', 124, 'collarType', 'classic', 'cuttingType', 'saudi'));
-  PERFORM public.save_customer_measurements(c[2], jsonb_build_object('length', 142, 'shoulder', 45, 'sleeve', 59, 'chest', 100, 'neck', 39,
-    'handWidth', 16, 'midSleeveWidth', 20, 'cuffLength', 6, 'bottomWidth', 120));
-  PERFORM public.save_customer_measurements(c[3], jsonb_build_object('length', 148, 'shoulder', 47, 'sleeve', 61, 'chest', 108, 'neck', 41,
-    'handWidth', 17, 'midSleeveWidth', 22, 'cuffLength', 7, 'bottomWidth', 128));
+  PERFORM public.save_customer_measurements(c[1], ${measuresSql(MEASURES_IN[0], ", 'collarType', 'classic', 'cuttingType', 'saudi'")});
+  PERFORM public.save_customer_measurements(c[2], ${measuresSql(MEASURES_IN[1])});
+  PERFORM public.save_customer_measurements(c[3], ${measuresSql(MEASURES_IN[2])});
   v_shift := (public.open_shift(gen_random_uuid(), 300, b)->>'shift_id')::uuid;
 ${order(0, 'cutting')}
 ${order(1, 'sewing')}

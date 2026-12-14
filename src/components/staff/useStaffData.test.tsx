@@ -116,6 +116,19 @@ describe('useStaffData', () => {
     expect(calls.removed).toBe(3);
   });
 
+  // seen-customer-videos-fix-task.md (found filming video 8): `staff` is not in the realtime publication (its
+  // rows carry pin_hash), so «staff-changes» never fires and a person added in their own window never showed
+  // until the page was reloaded. The screen loads the staff again itself.
+  it('gives the staff loader back too, for the screen to call after adding someone', async () => {
+    const s = setters();
+    const { result } = renderHook(() => useStaffData({ tenantId: 't1', ...s }));
+    await waitFor(() => expect(s.setStaff).toHaveBeenCalledTimes(1));
+    expect(typeof result.current.fetchStaff).toBe('function');
+    await result.current.fetchStaff();
+    expect(s.setStaff).toHaveBeenCalledTimes(2);
+    expect(calls.q.filter((q) => q.startsWith('staff.select(')).every((q) => !q.includes('pin_hash'))).toBe(true);
+  });
+
   it('no shop yet: nothing is loaded', async () => {
     const s = setters();
     renderHook(() => useStaffData({ tenantId: '', ...s }));

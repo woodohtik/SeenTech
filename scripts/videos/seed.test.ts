@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CASH, CUSTOMERS, OWNER, SHOP, VIDEO_EMAIL, shopSql } from './seed';
+import { GUARD_RANGES_CM } from '../../src/constants/measurementFields';
+import { displayUnitToCm } from '../../src/utils/measurementUnits';
+import { CASH, CUSTOMERS, MEASURES_IN, OWNER, SHOP, VIDEO_EMAIL, shopSql } from './seed';
 
 // seen-customer-videos-task.md, phase 2: the videos' shop, made up from end to end, and a
 // clean-up that can never reach the golden paths' own people on the same local database.
@@ -29,8 +31,24 @@ describe('the videos shop', () => {
     const days = [...shopSql(ids, true).matchAll(/'delivery_date', \(now\(\) \+ interval '(\d+) days'\)/g)].map((m) => Number(m[1]));
     expect(days).toEqual([4, 5, 0]);
   });
-  it('measures in centimetres, as video 4 says and its numbers are (a shop with no unit is in inches)', () => {
-    expect(shopSql(ids, true)).toMatch(/measurement_unit[\s\S]*'cm'/);
+  // seen-customer-videos-fix-task.md (ف2): inches, as a shop is by default and as the videos say.
+  it('measures in inches, as a new shop does (tenants.measurement_unit DEFAULT \'inch\')', () => {
+    const sql = shopSql(ids, true);
+    expect(sql).toMatch(/measurement_unit\)[\s\S]*?'inch'\);/);
+    expect(sql).not.toMatch(/'cm'\);/);
+  });
+  it('the three customers\' thobes are real inches (58, 18.5, 46...), stored in cm as the app stores them, all in the guard\'s ranges', () => {
+    expect(MEASURES_IN).toHaveLength(3);
+    expect(MEASURES_IN[0]).toMatchObject({ length: 58, shoulder: 18.5, sleeve: 24, chest: 46, neck: 16 });
+    const sql = shopSql(ids, true);
+    for (const m of MEASURES_IN) for (const [field, inches] of Object.entries(m)) {
+      const cm = displayUnitToCm(inches, 'inch');
+      const range = GUARD_RANGES_CM[field];
+      expect(range, field).toBeDefined();
+      expect(cm, `${field} ${inches} in`).toBeGreaterThanOrEqual(range.min);
+      expect(cm, `${field} ${inches} in`).toBeLessThanOrEqual(range.max);
+      expect(sql, `${field} ${inches} in = ${cm} cm`).toContain(`'${field}', ${cm}`);
+    }
   });
   it('the owner is past the tour, as the bar «أكمل إعداد حسابك» waits for (staff.has_seen_onboarding)', () => {
     expect(shopSql(ids, true)).toMatch(/INSERT INTO public\.staff \([^)]*has_seen_onboarding\)[\s\S]*?, true\);/);

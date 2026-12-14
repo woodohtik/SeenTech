@@ -1,30 +1,37 @@
 /**
- * Joins a recording with its still layers into the finished video (seen-customer-videos-task.md,
- * phase 1), as docs/tasks/reference/seen-customer-videos/compose.py does: one ffmpeg run per
- * part (the screen at a steady 30 fps; the scene with its captions; the two cards), then
- * `concat -c copy`. Each part is written as *.tmp.mp4 and renamed once ffmpeg has finished.
- * The desktop's zoom is already in the frames (record.ts), so nothing is resized here but
- * the frame to its window. Also: the checks of phase 4 and the review sheet.
+ * Joins a recording with its layers into the finished video, the v2 way (seen-customer-videos-fix-task.md, ف1,
+ * from docs/tasks/reference/seen-customer-videos/v2/compose.py), with ffmpeg alone:
+ *  1. the screen: the recorded frames at a steady 30 fps, at their own size (no zoom, no crop), with the
+ *     spotlights, the rings of the presses and the pointer drawn over them from the timeline;
+ *  2. the scene: 16:9, the screen over the whole width and the band under it; 9:16, the rounded window on
+ *     its background with the caption under it; the captions fading in and out with their steps;
+ *  3. the two cards, held; then all three joined with `concat -c copy`.
+ * Each part is written as *.tmp.mp4 and renamed once ffmpeg has finished. Also: the checks of a file.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { BG, LAYOUT, type Kind } from './overlays';
 import type { Timeline } from './record';
+import { SPRITE, drawSpots, drawSprites } from './sprites';
+import { SPOT_FADE_S, cursorExpr, durationLimits } from './timing';
 
 const ENC = ['-c:v', 'libx264', '-crf', '19', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-r', '30', '-movflags', '+faststart'];
+/** The screen before the scene: nearly lossless, as it is encoded again. */
+const ENC_SCREEN = ['-c:v', 'libx264', '-crf', '12', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-r', '30'];
 export const INTRO_S = 2.6;
 export const OUTRO_S = 3.2;
 const TAIL_S = 0.8;
 const BG_HEX = BG.replace('#', '0x');
 
-function run(bin: 'ffmpeg' | 'ffprobe', args: string[]): string {
+export function run(bin: 'ffmpeg' | 'ffprobe', args: string[]): string {
   const r = spawnSync(bin, bin === 'ffmpeg' ? ['-y', '-loglevel', 'error', ...args] : args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (r.error) throw new Error(`${bin} could not start: ${r.error.message}`);
   if (r.status !== 0) throw new Error(`${bin} failed: ${(r.stderr || '').trim().split('\n').slice(-4).join(' | ')}`);
   return r.stdout;
 }
 const fwd = (p: string) => path.resolve(p).replace(/\\/g, '/');
+const n3 = (v: number) => Number(v.toFixed(3)).toString();
 /** ffmpeg into name.tmp.mp4, then renamed: a half-written file never has the final name. */
 function encode(args: string[], file: string): string {
   const tmp = `${file}.tmp.mp4`;
@@ -32,47 +39,88 @@ function encode(args: string[], file: string): string {
   fs.renameSync(tmp, file);
   return file;
 }
+/** A long graph goes in a file: Windows cuts a command line at 32 767 characters. */
+function graph(work: string, name: string, parts: string[]): string[] {
+  const file = path.join(work, `${name}.txt`);
+  fs.writeFileSync(file, parts.join(';\n'));
+  return ['-filter_complex_script', file];
+}
 
-export function composeVideo(recDir: string, ovDir: string, kind: Kind, out: string): string {
-  const L = LAYOUT[kind];
-  const work = path.join(path.dirname(out), `work-${path.basename(out, '.mp4')}`);
-  fs.rmSync(work, { recursive: true, force: true });
-  fs.mkdirSync(work, { recursive: true });
-  const tl = JSON.parse(fs.readFileSync(path.join(recDir, 'timeline.json'), 'utf8')) as Timeline;
-  const fr = tl.frames; const caps = tl.caps;
-  if (!fr.length) throw new Error(`no frames in ${recDir}`);
+/** 1. The recorded frames at 30 fps, with the spotlights, the rings and the pointer drawn on them. */
+async function drawScreen(tl: Timeline, work: string): Promise<{ file: string; dur: number }> {
+  const fr = tl.frames; const dsf = tl.view.dsf;
+  const W = Math.round(tl.view.width * dsf); const H = Math.round(tl.view.height * dsf);
+  const sprites = path.join(work, 'sprites');
+  await drawSprites(tl.mode, tl.view, sprites);
+  const spotFiles = await drawSpots(tl.spots, tl.view, path.join(work, 'spots'));
 
-  // 1. The screen at a steady 30 fps from the timed frames.
   const list = path.join(work, 'frames.txt');
   const lines = ['ffconcat version 1.0'];
   fr.forEach((x, i) => { const d = i + 1 < fr.length ? fr[i + 1].t - x.t : TAIL_S; lines.push(`file '${fwd(x.f)}'`, `duration ${Math.max(d, 0.001).toFixed(4)}`); });
   lines.push(`file '${fwd(fr[fr.length - 1].f)}'`);
   fs.writeFileSync(list, lines.join('\n') + '\n');
   const dur = fr[fr.length - 1].t + TAIL_S;
-  const screen = encode(['-f', 'concat', '-safe', '0', '-i', list, '-vf', `fps=30,scale=${L.win.w}:${L.win.h}:flags=lanczos,format=yuv420p`, '-t', dur.toFixed(3), ...ENC], path.join(work, 'screen.mp4'));
 
-  // 2. The scene: the background, the rounded screen, the captions fading in and out.
+  const ins = ['-f', 'concat', '-safe', '0', '-i', list, '-loop', '1', '-t', n3(dur), '-i', path.join(sprites, 'pointer.png')];
+  const fc = [`[0]fps=30,scale=${W}:${H}:flags=lanczos,setsar=1[b0]`];
+  let last = 'b0'; let k = 0; let input = 2;
+  tl.spots.forEach((s, j) => {
+    const d = Math.max(s.end - s.start, 0.1); const fade = Math.min(SPOT_FADE_S, d / 2);
+    ins.push('-loop', '1', '-t', n3(d), '-i', spotFiles[j]);
+    fc.push(`[${input++}]format=rgba,fade=t=in:st=0:d=${n3(fade)}:alpha=1,fade=t=out:st=${n3(d - fade)}:d=${n3(fade)}:alpha=1,setpts=PTS-STARTPTS+${n3(s.start)}/TB[s${j}]`);
+    fc.push(`[${last}][s${j}]overlay=0:0:eof_action=pass[b${++k}]`); last = `b${k}`;
+  });
+  const half = (SPRITE.ring.w * dsf) / 2;
+  tl.clicks.forEach((c, j) => {
+    ins.push('-framerate', '30', '-start_number', '0', '-i', path.join(sprites, 'ring-%02d.png'));
+    fc.push(`[${input++}]format=rgba,setpts=PTS-STARTPTS+${n3(c.t)}/TB[r${j}]`);
+    fc.push(`[${last}][r${j}]overlay=${n3(c.x * dsf - half)}:${n3(c.y * dsf - half)}:eof_action=pass[b${++k}]`); last = `b${k}`;
+  });
+  const tip = tl.mode === 'desktop' ? SPRITE.arrow : SPRITE.touch;
+  const x = cursorExpr(tl.moves, 'x', tl.cursor0.x, dsf, tip.tipX * dsf);
+  const y = cursorExpr(tl.moves, 'y', tl.cursor0.y, dsf, tip.tipY * dsf);
+  fc.push(`[1]format=rgba[ptr]`, `[${last}][ptr]overlay=x='${x}':y='${y}':eval=frame,format=yuv420p[vo]`);
+  const file = encode([...ins, ...graph(work, 'screen', fc), '-map', '[vo]', '-t', n3(dur), ...ENC_SCREEN], path.join(work, 'screen.mp4'));
+  return { file, dur };
+}
+
+export async function composeVideo(recDir: string, ovDir: string, kind: Kind, out: string): Promise<string> {
+  const L = LAYOUT[kind];
+  const work = path.join(path.dirname(out), `work-${path.basename(out, '.mp4')}`);
+  fs.rmSync(work, { recursive: true, force: true });
+  fs.mkdirSync(work, { recursive: true });
+  const tl = JSON.parse(fs.readFileSync(path.join(recDir, 'timeline.json'), 'utf8')) as Timeline;
+  if (!tl.frames.length) throw new Error(`no frames in ${recDir}`);
+  const { file: screen, dur } = await drawScreen(tl, work);
+
+  // 2. The scene, and the captions fading in and out with their steps.
   const ov = (f: string) => path.join(ovDir, `${kind}-${f}.png`);
-  const ins = ['-loop', '1', '-t', dur.toFixed(3), '-i', ov('bg'), '-i', screen, '-loop', '1', '-t', dur.toFixed(3), '-i', ov('mask')];
-  const fc = ['[1]format=rgba[s]', '[2]format=gray[m]', '[s][m]alphamerge[sm]', `[0][sm]overlay=${L.win.x}:${L.win.y}[v0]`];
+  const loop = (f: string, d = dur) => ['-loop', '1', '-t', n3(d), '-i', f];
+  const ins: string[] = []; const fc: string[] = [];
+  if (kind === 'wide') {
+    ins.push('-i', screen, ...loop(ov('bar')));
+    fc.push(`[0]pad=${L.W}:${L.H}:0:0:color=${BG_HEX}[p]`, `[p][1]overlay=0:${L.cap.y}[v0]`);
+  } else {
+    ins.push(...loop(ov('bg')), '-i', screen, ...loop(ov('mask')));
+    fc.push(`[1]scale=${L.win.w}:${L.win.h}:flags=lanczos,format=rgba[s]`, '[2]format=gray[m]', '[s][m]alphamerge[sm]', `[0][sm]overlay=${L.win.x}:${L.win.y}[v0]`);
+  }
+  const first = ins.filter((a) => a === '-i').length;
   let last = 'v0';
-  caps.forEach((c, k) => {
-    const st = c.start; const en = Math.min(c.end, dur); const d = Math.max(en - st, 0.4);
-    ins.push('-loop', '1', '-t', d.toFixed(3), '-i', ov(`cap${c.i}`));
-    fc.push(`[${3 + k}]format=rgba,fade=t=in:st=0:d=0.3:alpha=1,fade=t=out:st=${Math.max(d - 0.3, 0).toFixed(3)}:d=0.3:alpha=1,setpts=PTS-STARTPTS+${st.toFixed(3)}/TB[c${k}]`);
+  tl.caps.forEach((c, k) => {
+    const st = c.start; const d = Math.max(Math.min(c.end, dur) - st, 0.4);
+    ins.push(...loop(ov(`cap${c.i}`), d));
+    fc.push(`[${first + k}]format=rgba,fade=t=in:st=0:d=0.3:alpha=1,fade=t=out:st=${n3(Math.max(d - 0.3, 0))}:d=0.3:alpha=1,setpts=PTS-STARTPTS+${n3(st)}/TB[c${k}]`);
     fc.push(`[${last}][c${k}]overlay=0:${L.cap.y}:eof_action=pass[v${k + 1}]`); last = `v${k + 1}`;
   });
-  fc.push(`[${last}]fade=t=in:st=0:d=0.4:color=${BG_HEX},fade=t=out:st=${(dur - 0.4).toFixed(3)}:d=0.4:color=${BG_HEX},format=yuv420p[vo]`);
-  const main = encode([...ins, '-filter_complex', fc.join(';'), '-map', '[vo]', '-t', dur.toFixed(3), ...ENC], path.join(work, 'main.mp4'));
+  fc.push(`[${last}]fade=t=in:st=0:d=0.4:color=${BG_HEX},fade=t=out:st=${n3(dur - 0.4)}:d=0.4:color=${BG_HEX},format=yuv420p[vo]`);
+  const main = encode([...ins, ...graph(work, 'scene', fc), '-map', '[vo]', '-t', n3(dur), ...ENC], path.join(work, 'main.mp4'));
 
-  // 3. The cards, held.
+  // 3. The cards, held, and the three joined without encoding again.
   const still = (png: string, secs: number, name: string, fin: number, fout: number) =>
     encode(['-framerate', '30', '-loop', '1', '-t', String(secs), '-i', png, '-vf',
       `format=yuv420p,fade=t=in:st=0:d=${fin}:color=${BG_HEX},fade=t=out:st=${(secs - fout).toFixed(2)}:d=${fout}:color=${BG_HEX}`, '-t', String(secs), ...ENC], path.join(work, name));
   const intro = still(ov('intro'), INTRO_S, 'intro.mp4', 0.3, 0.4);
   const outro = still(ov('outro'), OUTRO_S, 'outro.mp4', 0.4, 0.5);
-
-  // 4. Joined without encoding again.
   const all = path.join(work, 'all.txt');
   fs.writeFileSync(all, [intro, main, outro].map((p) => `file '${fwd(p)}'`).join('\n') + '\n');
   encode(['-f', 'concat', '-safe', '0', '-i', all, '-c', 'copy', '-movflags', '+faststart'], out);
@@ -107,9 +155,10 @@ export function probeVideo(file: string): Probe {
   return { width: s.width, height: s.height, fps: a / (b || 1), pixFmt: s.pix_fmt, codec: s.codec_name, duration: Number(j.format.duration), bytes: fs.statSync(file).size, faststart: isFastStart(file) };
 }
 
-/** Phase 4's checks of one file: what is wrong with it, or nothing. */
-export function videoProblems(p: Probe, kind: Kind): string[] {
+/** The checks of one file: what is wrong with it, or nothing. */
+export function videoProblems(p: Probe, kind: Kind, no: number): string[] {
   const want = kind === 'wide' ? [1920, 1080] : [1080, 1920];
+  const [min, max] = durationLimits(no);
   const out: string[] = [];
   if (p.width !== want[0] || p.height !== want[1]) out.push(`${p.width}x${p.height}, not ${want[0]}x${want[1]}`);
   if (Math.abs(p.fps - 30) > 0.01) out.push(`${p.fps} fps, not 30`);
@@ -117,16 +166,6 @@ export function videoProblems(p: Probe, kind: Kind): string[] {
   if (p.codec !== 'h264') out.push(`${p.codec}, not h264`);
   if (!p.faststart) out.push('not faststart');
   if (p.bytes >= 16 * 1024 * 1024) out.push(`${(p.bytes / 1e6).toFixed(1)} MB, not under 16 MB (WhatsApp)`);
-  if (p.duration < 36 || p.duration > 51) out.push(`${p.duration.toFixed(1)} s, not 36 to 51`);
-  return out;
-}
-
-/** Six moments of the video on one sheet, for the review. */
-export function reviewSheet(video: string, kind: Kind, out: string): string {
-  const d = probeVideo(video).duration;
-  const at = [0.06, 0.2, 0.36, 0.52, 0.7, 0.9].map((k) => Math.round(k * d * 30));
-  const select = at.map((n) => `eq(n\\,${n})`).join('+');
-  const tile = kind === 'wide' ? 'scale=640:360,tile=3x2:padding=8:color=white' : 'scale=360:640,tile=3x2:padding=8:color=white';
-  run('ffmpeg', ['-i', video, '-vf', `select='${select}',${tile}`, '-vsync', '0', '-frames:v', '1', out]);
+  if (p.duration < min || p.duration > max) out.push(`${p.duration.toFixed(1)} s, not ${min} to ${max}`);
   return out;
 }
