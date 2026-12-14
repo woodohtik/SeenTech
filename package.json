@@ -16,6 +16,7 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:verify-pos-sale": "tsx scripts/verify-pos-sale.ts",
     "test": "vitest run",
+    "videos": "tsx scripts/videos/build.ts",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "redirects": "tsx scripts/build-redirects.ts"

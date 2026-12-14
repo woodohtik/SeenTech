@@ -64,3 +64,7 @@ docs/security/audit-2026-11-22/*
 !docs/security/audit-2026-11-22/README.md
 # The permissions audits' raw outputs (seen-permissions-audit-2026-12-10-task.md).
 docs/permissions/audit-*.md
+
+# seen-customer-videos-task.md: the videos, their recordings and the app they film stay out of git; only the sending table is kept.
+/videos/*
+!/videos/README.md
