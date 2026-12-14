@@ -14,13 +14,12 @@ import { hashPin } from '../services/staffService';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { onboardingSchema } from '../lib/validations';
-import { completeOnboarding, vatNumberMissing } from '../services/onboardingService';
+import { completeOnboarding, logSetupDone, vatNumberMissing } from '../services/onboardingService';
 import { clearOnboardingDraft, readOnboardingDraft, writeOnboardingDraft } from '../utils/onboardingDraft';
 import { Button } from './ui/Button';
 import { OnboardingMap } from './onboarding/OnboardingMap';
 import { cn } from '../lib/utils';
 import { analytics, AnalyticsEvent } from '../services/analyticsService';
-import { logEmployeeAction } from '../services/employeeAuditService';
 import { markSetup } from '../services/activationService';
 import { useDirection } from '../lib/direction';
 import { listVerticals, DEFAULT_VERTICAL } from '../services/verticalService';
@@ -256,13 +255,8 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
           vertical: data.vertical
         });
 
-        logEmployeeAction(
-          tenantId,
-          user.id,
-          data.shopName,
-          'security',
-          t('onboarding.messages.audit_log', { shopName: data.shopName, customerId: data.customerId })
-        ).catch(e => console.warn('Background log failed:', e));
+        logSetupDone(tenantId, user.id, data.shopName, t('onboarding.messages.audit_log', { shopName: data.shopName, customerId: data.customerId }))
+          .catch(e => console.warn('Background log failed:', e));
       } catch (e) {
         console.warn('Analytics fire failed:', e);
       }
