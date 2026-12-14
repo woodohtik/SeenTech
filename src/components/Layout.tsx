@@ -443,9 +443,8 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           </header>
         )}
 
-        {/* Wraps the checklist bar + page content together so the fixed
-            mobile header's height is compensated for exactly once, whether
-            or not the checklist bar itself is currently shown. */}
+        {/* Wraps the checklist bar + page content together so the fixed mobile header's height is
+            compensated for exactly once, whether or not the checklist bar itself is currently shown. */}
         <div className={cn(
           "flex-1 flex flex-col overflow-x-hidden max-lg:overflow-x-clip", // clip, not hidden, on the phone: hidden made it a scroll box, and the lists' sticky chips counted from it
           isFitPage(location.pathname) && "min-h-0 overflow-y-hidden"
