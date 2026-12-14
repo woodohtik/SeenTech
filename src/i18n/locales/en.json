@@ -7860,5 +7860,50 @@
         "s4": "آخر اليوم: «إغلاق الوردية»، عدّ الدرج والفارق يطلع لك"
       }
     }
+  },
+  "mobile": {
+    "tabs": "Navigation",
+    "create": "New",
+    "more": "More",
+    "search": "Search",
+    "search_close": "Close search",
+    "cash_movement": "Cash drawer movement",
+    "sections": "Other sections",
+    "language": "Language",
+    "account": "My account",
+    "filter": "Filter",
+    "filter_on": "Filter, {{count}} on",
+    "clear": "Clear",
+    "show_results": "Show results ({{count}})",
+    "list_more": "Show more",
+    "page_tools": "Page tools",
+    "orders": {
+      "chips": "Order stages",
+      "all": "All",
+      "late": "Late",
+      "filter_title": "Filter orders",
+      "view": "Show",
+      "period": "Period",
+      "period_all": "All",
+      "today": "Today",
+      "week": "This week",
+      "month": "This month",
+      "payment": "Payment",
+      "payment_all": "All",
+      "due": "Amount due",
+      "paid": "Paid",
+      "sort": "Sort",
+      "deliver": "Hand over",
+      "next_status": "Next stage",
+      "message": "Message customer",
+      "change_status": "Change stage",
+      "remaining": "Remaining",
+      "paid_full": "Fully paid",
+      "due_on": "Due: {{date}}",
+      "total": "Total",
+      "amount_paid": "Paid",
+      "tracking": "Tracking link for the customer"
+    },
+    "sales_record": "Sales record"
   }
 }

@@ -8,7 +8,7 @@ import { useVerticalConfig } from '../hooks/useVerticalConfig';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { fuzzyIncludes } from '../utils/fuzzySearch';
-import { UserPlus, Users, ChevronLeft, ExternalLink, ArrowUpDown, ArrowLeftRight, FileSpreadsheet, SlidersHorizontal, Upload, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { UserPlus, ChevronLeft, ExternalLink, ArrowUpDown, ArrowLeftRight, FileSpreadsheet, Upload } from 'lucide-react'; import { CustomersStats } from './customers/CustomersStats'; import { CustomersMobile } from './customers/CustomersMobile'; import { useMobileSearch } from './mobile/useMobileSearch';
 import * as XLSX from 'xlsx';
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -60,6 +60,7 @@ export default function Customers({ tenantId }: CustomersProps) {
   // مراجعة-الفريق-التقني-الكامل-2026-10-19.md (أداء): نفس إصلاح Orders.tsx/
   // Suppliers.tsx -- الحقل يبقى فورياً، الفلترة تتأخر 250ms فقط.
   const debouncedSearch = useDebouncedValue(search, 250);
+  useMobileSearch({ value: search, onChange: setSearch, placeholder: t('customers.search_placeholder') }); // the phone's top bar
   const [sortBy, setSortBy] = useState<'date' | 'date_asc' | 'name' | 'balance_desc'>('date');
   const [filter, setFilter] = useState<'all' | 'measurements' | 'recent' | 'test' | 'b2b' | 'b2c'>('all');
   const [balanceFilter, setBalanceFilter] = useState<'all' | 'debtor' | 'creditor' | 'balanced'>('all');
@@ -410,13 +411,13 @@ export default function Customers({ tenantId }: CustomersProps) {
   }
 
   return (
-    <div className={cn("space-y-6 pb-20", isRtl ? "text-right" : "text-left")} dir={isRtl ? "rtl" : "ltr"}>
+    <div className={cn("space-y-6 max-lg:space-y-0 pb-20", isRtl ? "text-right" : "text-left")} dir={isRtl ? "rtl" : "ltr"}>
       <Header 
         tenantId={tenantId} 
         title={t('common.customers')} 
         subtitle={t('customers.subtitle')}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-lg:hidden">{/* Under 1024 «+» adds a customer (seen-mobile-first-task.md). */}
           {canExport && (
           <button
             onClick={() => handleExportExcel()}
@@ -453,6 +454,10 @@ export default function Customers({ tenantId }: CustomersProps) {
         </div>
       </Header>
 
+      <CustomersMobile customers={customers} shown={filteredCustomers} balances={customerBalances} orderCounts={customerOrderCounts} balance={balanceFilter} onBalance={setBalanceFilter}
+        kind={filter} onKind={setFilter} sort={sortBy} onSort={setSortBy} measurements={hasBodyMeasurements} can={{ create: canCreate, edit: canEdit, remove: canDelete }}
+        on={{ details: openDetails, statement: (c) => void openStatement(c), edit: openEditModal, measure: (c) => void sendMeasurementsLink(c), remove: (id) => void handleDelete(id) }} />
+      <div className="space-y-6 max-lg:hidden">{/* The desktop's filters, numbers and list; CustomersMobile above under 1024. */}
       <CustomersFilters
         voiceSupported={voiceSupported}
         setSearch={setSearch}
@@ -469,56 +474,7 @@ export default function Customers({ tenantId }: CustomersProps) {
         filteredCustomers={filteredCustomers}
       />
 
-      {/* Customer Stats Summary Block. Four in a row only when each card has room
-          for its title on one line: on a tablet "إجمالي / العملاء" broke
-          (seen-merchant-trial-test-2026-11-26.md, phase 4). */}
-      {customers.length > 0 && (
-        <div className="grid grid-cols-2 main-1024:grid-cols-4 gap-3">
-          <div className="flex items-center gap-3 p-4 bg-surface rounded-2xl border border-border/80 shadow-sm transition-all hover:border-brand/20">
-            <div className="w-9 h-9 rounded-xl bg-brand/10 text-brand flex items-center justify-center shrink-0">
-              <Users size={16} />
-            </div>
-            <div className="min-w-0">
-              <span className="block text-sm font-black text-content-muted leading-tight line-clamp-2">{t('dashboard.total_customers')}</span>
-              <span className="text-sm main-640:text-base font-black text-content mt-1 block">{customers.length}</span>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-3 p-4 bg-surface rounded-2xl border border-border/80 shadow-sm transition-all hover:border-brand/20">
-            <div className="w-9 h-9 rounded-xl bg-brand/10 text-brand flex items-center justify-center shrink-0">
-              <SlidersHorizontal size={16} />
-            </div>
-            <div className="min-w-0">
-              <span className="block text-sm font-black text-content-muted leading-tight line-clamp-2">{t('customers.filter_results')}</span>
-              <span className="text-sm main-640:text-base font-black text-brand mt-1 block">{filteredCustomers.length}</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 p-4 bg-surface rounded-2xl border border-border/80 shadow-sm transition-all hover:border-danger/20">
-            <div className="w-9 h-9 rounded-xl bg-[var(--seen-danger-bg)] text-danger flex items-center justify-center shrink-0">
-              <ArrowDownLeft size={16} />
-            </div>
-            <div className="min-w-0">
-              <span className="block text-sm font-black text-content-muted leading-tight line-clamp-2">{t('customers.stat_debtors')}</span>
-              <span className="text-sm main-640:text-base font-black text-danger mt-1 block">
-                {customers.filter(c => (customerBalances[c.id] || 0) > 0).length}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 p-4 bg-surface rounded-2xl border border-border/80 shadow-sm transition-all hover:border-success/20">
-            <div className="w-9 h-9 rounded-xl bg-[var(--seen-success-bg)] text-success flex items-center justify-center shrink-0">
-              <ArrowUpRight size={16} />
-            </div>
-            <div className="min-w-0">
-              <span className="block text-sm font-black text-content-muted leading-tight line-clamp-2">{t('customers.stat_creditors')}</span>
-              <span className="text-sm main-640:text-base font-black text-success mt-1 block">
-                {customers.filter(c => (customerBalances[c.id] || 0) < 0).length}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
+      {customers.length > 0 && <CustomersStats customers={customers} filteredCustomers={filteredCustomers} customerBalances={customerBalances} />}
 
       {/* Customer Rows List */}
       <CustomersList
@@ -554,6 +510,7 @@ export default function Customers({ tenantId }: CustomersProps) {
         CUSTOMERS_PAGE_SIZE={CUSTOMERS_PAGE_SIZE}
         setCustomersPage={setCustomersPage}
       />
+      </div>
 
       {/* Floating Sticky Bulk Actions Bar */}
       <AnimatePresence>

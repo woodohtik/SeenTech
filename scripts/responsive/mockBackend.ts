@@ -13,6 +13,8 @@ import type { BrowserContext, Route } from 'playwright';
 import permissionsMatrix from '../../src/shared/permissionsMatrix.json' with { type: 'json' };
 // The tailoring activity's reference rows (categories, stages, fields): product configuration, not shop data.
 import vertical from './fixtures/vertical-mens-tailoring.json' with { type: 'json' };
+// The owner agreed to today's terms: the re-accept window (LegalReacceptGate) would cover every screen.
+import { PRIVACY_VERSION, TERMS_VERSION } from '../../src/legal/legalVersions.ts';
 
 export const MOCK_SUPABASE_URL = 'https://seen-mock.supabase.co';
 export const MOCK_ANON_KEY = 'mock-anon-key';
@@ -50,6 +52,11 @@ const staff = {
   role: 'owner', role_id: null, status: 'active', must_change_pin: false, is_test: false, has_seen_onboarding: true, has_pin: false,
   commission_type: null, commission_value: 0, commission_balance: 0, created_at: daysAgo(300), updated_at: daysAgo(1),
 };
+/** Two more of the shop's people, for the staff list (seen-mobile-first-task.md). */
+const COWORKERS = [
+  { ...staff, id: '00000000-0000-4000-8000-0000000000d1', uid: null, name: 'ياسر الخياط', email: null, role: 'tailor', has_pin: true },
+  { ...staff, id: '00000000-0000-4000-8000-0000000000d2', uid: null, name: 'ماجد الكاشير', email: null, role: 'cashier', has_pin: true },
+];
 const NAMES = ['أبو عبدالله', 'محمد العتيبي', 'سعد القحطاني', 'فهد الدوسري', 'خالد الحربي', 'عبدالرحمن الشهري', 'ناصر المطيري', 'تركي الغامدي'];
 const customers = NAMES.map((name, i) => ({
   id: id(100 + i), tenant_id: TENANT, name, phone: `05${String(10000000 + i * 1111111).slice(0, 8)}`, email: null, notes: null,
@@ -75,7 +82,7 @@ const inventory = ITEMS.map((name, i) => ({
 const TABLES: Record<string, unknown[]> = {
   tenants: [tenant],
   staff: [staff],
-  users: [{ id: UID, email: 'owner@example.invalid', display_name: 'صاحب المحل', has_seen_tour: true, created_at: daysAgo(300) }],
+  users: [{ id: UID, email: 'owner@example.invalid', display_name: 'صاحب المحل', has_seen_tour: true, created_at: daysAgo(300), terms_version: TERMS_VERSION, privacy_version: PRIVACY_VERSION }],
   branches: [{ id: BRANCH, tenant_id: TENANT, name: 'الفرع الرئيسي', location: 'الرياض', is_main: true, created_at: daysAgo(300) }],
   customers,
   orders,
@@ -138,6 +145,19 @@ const RPC: Record<string, unknown> = {
 
 export type Unmocked = { method: string; url: string };
 
+/**
+ * seen-mobile-first-task.md, phase 0: the same shop seen by its cashier or its tailor -- the role's
+ * default permissions (permissionsMatrix.json), and no more. The owner is the default.
+ */
+export type MockRole = 'owner' | 'cashier' | 'tailor';
+const ROLE_NAMES: Record<MockRole, string> = { owner: 'صاحب المحل', cashier: 'كاشير المحل', tailor: 'خياط المحل' };
+function asRole(role: MockRole) {
+  if (role === 'owner') return { staff, permissions: allPermissions };
+  const granted = (permissionsMatrix.roles as Record<string, string[]>)[role];
+  const permissions = Object.fromEntries((permissionsMatrix.keys as string[]).map((k) => [k, granted.includes(k)]));
+  return { staff: { ...staff, role, name: ROLE_NAMES[role] }, permissions };
+}
+
 function json(route: Route, body: unknown, status = 200, headers: Record<string, string> = {}) {
   return route.fulfill({
     status, contentType: 'application/json',
@@ -147,7 +167,10 @@ function json(route: Route, body: unknown, status = 200, headers: Record<string,
 }
 
 /** Answers every Supabase and /api request from fixtures. Returns what it had no fixture for. */
-export async function installMockBackend(context: BrowserContext, opts: { lang: 'ar' | 'en'; theme?: 'light' | 'dark' }): Promise<Unmocked[]> {
+export async function installMockBackend(context: BrowserContext, opts: { lang: 'ar' | 'en'; theme?: 'light' | 'dark'; role?: MockRole }): Promise<Unmocked[]> {
+  const who = asRole(opts.role ?? 'owner');
+  const rpc: Record<string, unknown> = { ...RPC, get_my_permissions: who.permissions, app_effective_permissions: who.permissions,
+    get_session_identity: { ...(RPC.get_session_identity as object), staff: who.staff, role_key: who.staff.role } };
   const unmocked: Unmocked[] = [];
   const blocked = new Set<string>();
   (unmocked as Unmocked[] & { blockedHosts?: Set<string> }).blockedHosts = blocked;
@@ -186,7 +209,7 @@ export async function installMockBackend(context: BrowserContext, opts: { lang: 
     }
     if (url.pathname.startsWith('/rest/v1/rpc/')) {
       const name = url.pathname.slice('/rest/v1/rpc/'.length);
-      if (name in RPC) return json(route, RPC[name]);
+      if (name in rpc) return json(route, rpc[name]);
       unmocked.push({ method, url: `rpc/${name}` });
       return json(route, null);
     }
@@ -194,7 +217,7 @@ export async function installMockBackend(context: BrowserContext, opts: { lang: 
       const table = url.pathname.slice('/rest/v1/'.length);
       if (!(table in TABLES)) unmocked.push({ method, url: `table/${table}` });
       if (method !== 'GET' && method !== 'HEAD') return json(route, []);
-      let rows = (TABLES[table] || []) as Array<Record<string, unknown>>;
+      let rows = (table === 'staff' ? [who.staff, ...COWORKERS] : TABLES[table] || []) as Array<Record<string, unknown>>;
       // The equality filters the screens use: column=eq.value.
       for (const [col, cond] of url.searchParams) {
         if (typeof cond === 'string' && cond.startsWith('eq.') && rows.length && col in rows[0]) rows = rows.filter((r) => String(r[col]) === cond.slice(3));

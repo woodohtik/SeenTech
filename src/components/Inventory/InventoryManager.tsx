@@ -3,7 +3,7 @@ import { categoryLabelMap } from '../../utils/categoryLabels';
 import { StockRollsDialog } from './StockRollsDialog';
 import { PrintLabelsDialog } from './PrintLabelsDialog';
 import { ConvertToRemnantDialog } from './ConvertToRemnantDialog';
-import { StatGrid } from '../ui/StatGrid';
+import { StatGrid } from '../ui/StatGrid'; import { InventoryTabs, type InventoryTab } from './InventoryTabs'; import { InventoryMobile } from './InventoryMobile'; import { useMobileSearch } from '../mobile/useMobileSearch';
 import React, { useState, useEffect, useMemo } from "react";
 import { StatCard } from '../ui/StatCard';
 import { PageHeader } from '../ui/PageHeader';
@@ -122,6 +122,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
   const [activeTab, setActiveTab] = useState<
     "inventory" | "reports" | "transfers" | "stock_take"
   >("inventory");
+  useMobileSearch(activeTab === "inventory" ? { value: searchTerm, onChange: setSearchTerm, placeholder: t("inventory.search_placeholder") } : null); // the phone's top bar
   const [lowStockItems, setLowStockItems] = useState<any[]>([]);
   const [isLowStockOnly, setIsLowStockOnly] = useState(false);
   // seen-open-verticals-task.md, wave 1 (fabric stores): remnants.
@@ -275,7 +276,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
   );
 
   return (
-    <div className="p-4 main-640:p-6 space-y-4 main-640:space-y-6">
+    <div className="p-4 main-640:p-6 space-y-4 main-640:space-y-6 max-lg:p-0! max-lg:space-y-0!">
       {/* Header: the shared PageHeader, arranged by the content's width (seen-responsive-layout-task.md Phase 3). */}
       <PageHeader
         className="mb-0"
@@ -283,7 +284,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
         subtitle={t("inventory.subtitle")}
         logo={<Package className="text-brand shrink-0" size={32} aria-hidden="true" />}
       >
-        <div id="tour-inventory-actions" data-tour="inventory-actions" className="flex flex-col main-640:flex-row items-stretch main-640:items-center gap-2 main-640:gap-3 w-full main-720:w-auto">
+        <div id="tour-inventory-actions" data-tour="inventory-actions" className="max-lg:hidden flex flex-col main-640:flex-row items-stretch main-640:items-center gap-2 main-640:gap-3 w-full main-720:w-auto">
           <div className="flex flex-wrap items-center gap-2 w-full main-640:w-auto">
             {hasPermission("inventory.transfer") && (
               <button
@@ -317,56 +318,17 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
         </div>
       </PageHeader>
 
-      {/* Tabs */}
-      <div id="tour-inventory-tabs" data-tour="inventory-tabs" className="flex items-center gap-1 main-640:gap-4 bg-surface p-1.5 rounded-2xl border border-border w-full main-640:w-fit overflow-x-auto scrollbar-none">
-        <button
-          onClick={() => setActiveTab("inventory")}
-          className={cn(
-            "px-4 main-640:px-6 py-2 main-640:py-2.5 rounded-xl font-bold transition-all whitespace-nowrap text-sm flex-1 main-640:flex-none text-center",
-            activeTab === "inventory"
-              ? "bg-brand text-white shadow-lg shadow-brand/10"
-              : "text-content-muted hover:bg-surface-muted",
-          )}
-        >
-          {t("inventory.stock_list")}
-        </button>
-        <button
-          onClick={() => setActiveTab("transfers")}
-          className={cn(
-            "px-4 main-640:px-6 py-2 main-640:py-2.5 rounded-xl font-bold transition-all whitespace-nowrap text-sm flex-1 main-640:flex-none text-center",
-            activeTab === "transfers"
-              ? "bg-brand text-white shadow-lg shadow-brand/10"
-              : "text-content-muted hover:bg-surface-muted",
-          )}
-        >
-          {t("inventory.transfers")}
-        </button>
-        <button
-          onClick={() => setActiveTab("reports")}
-          className={cn(
-            "px-4 main-640:px-6 py-2 main-640:py-2.5 rounded-xl font-bold transition-all whitespace-nowrap text-sm flex-1 main-640:flex-none text-center",
-            activeTab === "reports"
-              ? "bg-brand text-white shadow-lg shadow-brand/10"
-              : "text-content-muted hover:bg-surface-muted",
-          )}
-        >
-          {t("inventory.reports")}
-        </button>
-        <button
-          onClick={() => setActiveTab("stock_take")}
-          className={cn(
-            "px-4 main-640:px-6 py-2 main-640:py-2.5 rounded-xl font-bold transition-all whitespace-nowrap text-sm flex-1 main-640:flex-none text-center flex items-center justify-center gap-1.5",
-            activeTab === "stock_take"
-              ? "bg-brand text-white shadow-lg shadow-brand/10"
-              : "text-content-muted hover:bg-surface-muted",
-          )}
-        >
-          <span>{t("inventory.stock_take", "جرد المخزون")}</span>
-        </button>
-      </div>
+      <div className={cn(activeTab === "inventory" && "max-lg:hidden")}><InventoryTabs activeTab={activeTab} setActiveTab={setActiveTab} /></div>
 
       {activeTab === "inventory" && (
         <>
+          <InventoryMobile items={items} shown={filteredItems} stock={getTotalStock} categories={inventoryCategoryPicker.options} categoryOf={(i) => (isLegacyVertical ? i.category : i.category_key)}
+            category={selectedCategory} onCategory={setSelectedCategory} lowOnly={isLowStockOnly} onLowOnly={setIsLowStockOnly} can={(p) => hasPermission(p as PermissionKey)}
+            tabs={[{ key: 'transfers', label: t('inventory.transfers') }, { key: 'reports', label: t('inventory.reports') }, { key: 'stock_take', label: t('inventory.stock_take') }]} onTab={(k) => setActiveTab(k as InventoryTab)}
+            on={{ add: () => setShowAddModal(true), importItems: () => setShowProductImportModal(true), transfer: () => setShowTransferModal(true), edit: (i) => { setEditingItem(i); setShowEditModal(true); },
+              stockIn: (i) => { setSelectedItemForAdjustment({ item: i }); setShowAdjustmentModal(true); }, adjust: (i) => { setSelectedItemForAdjustment({ item: i }); setShowAdjustmentModal(true); },
+              labels: setLabelsItem, rolls: setRollsItem, remove: handleDeleteItem }} />
+          <div className="space-y-4 main-640:space-y-6 max-lg:hidden">{/* The desktop's numbers, filters and list; InventoryMobile above under 1024. */}
           {/* Stats Overview: StatCard on a StatGrid: two compact columns on a phone (seen-ui-responsive-alignment-audit-task.md, finding 07) --
               two tiny columns at 360px cut every label to "…". */}
           <StatGrid>
@@ -576,6 +538,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
               getStockForBranch={getStockForBranch}
             />
             <Pagination page={inventoryPage} pageSize={INVENTORY_PAGE_SIZE} total={filteredItems.length} onPageChange={setInventoryPage} />
+          </div>
           </div>
         </>
       )}

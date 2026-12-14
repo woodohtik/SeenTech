@@ -18,6 +18,8 @@ export function aiFabClassName({ isRtl, assistantOpen, coversPage, posCartOnScre
   return cn(
     'fixed bottom-6 right-6 z-50',
     (coversPage || posCartOnScreen) && !assistantOpen && 'hidden',
+    // Under 1024 ✦ in the phone's top bar opens it (seen-mobile-first-task.md, ق2); open, the sheet lives here.
+    !assistantOpen && 'max-lg:hidden',
     isRtl && 'lg:left-6 lg:right-auto',
   );
 }

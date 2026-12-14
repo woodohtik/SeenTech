@@ -7860,5 +7860,50 @@
         "s4": "آخر اليوم: «إغلاق الوردية»، عدّ الدرج والفارق يطلع لك"
       }
     }
+  },
+  "mobile": {
+    "tabs": "نیویگیشن",
+    "create": "نیا",
+    "more": "مزید",
+    "search": "تلاش",
+    "search_close": "تلاش بند کریں",
+    "cash_movement": "دراز میں لین دین",
+    "sections": "باقی حصے",
+    "language": "زبان",
+    "account": "میرا اکاؤنٹ",
+    "filter": "فلٹر",
+    "filter_on": "فلٹر، فعال: {{count}}",
+    "clear": "صاف کریں",
+    "show_results": "نتائج دکھائیں ({{count}})",
+    "list_more": "مزید دکھائیں",
+    "page_tools": "صفحے کے اوزار",
+    "orders": {
+      "chips": "آرڈر کے مراحل",
+      "all": "سب",
+      "late": "تاخیر",
+      "filter_title": "آرڈر فلٹر",
+      "view": "دکھائیں",
+      "period": "مدت",
+      "period_all": "سب",
+      "today": "آج",
+      "week": "اس ہفتے",
+      "month": "اس مہینے",
+      "payment": "ادائیگی",
+      "payment_all": "سب",
+      "due": "رقم باقی",
+      "paid": "ادا شدہ",
+      "sort": "ترتیب",
+      "deliver": "حوالے کریں",
+      "next_status": "اگلا مرحلہ",
+      "message": "گاہک کو پیغام",
+      "change_status": "مرحلہ بدلیں",
+      "remaining": "باقی",
+      "paid_full": "مکمل ادا",
+      "due_on": "حوالگی: {{date}}",
+      "total": "کل",
+      "amount_paid": "ادا شدہ",
+      "tracking": "گاہک کے لیے ٹریکنگ لنک"
+    },
+    "sales_record": "فروخت کا ریکارڈ"
   }
 }

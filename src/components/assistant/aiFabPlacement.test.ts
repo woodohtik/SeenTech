@@ -35,4 +35,10 @@ describe('aiFabClassName', () => {
   it('bottom right below 1024px, as before', () => {
     expect(aiFabClassName(base)).toContain('bottom-6 right-6');
   });
+
+  // seen-mobile-first-task.md, ق2: under 1024 the button is gone -- ✦ in the top bar opens the assistant as a sheet.
+  it('not under 1024px while closed; kept open, so the sheet stays', () => {
+    expect(aiFabClassName(base)).toContain('max-lg:hidden');
+    expect(aiFabClassName({ ...base, assistantOpen: true })).not.toContain('max-lg:hidden');
+  });
 });

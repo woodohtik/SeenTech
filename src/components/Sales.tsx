@@ -26,7 +26,7 @@ import { useTranslation } from 'react-i18next';
 import { isRtlLang } from '../lib/direction';
 import { cachedOpenShift, rememberOpenShift } from '../lib/offline/posOfflineState';
 import { isNetworkFailure } from '../lib/offline/outbox';
-import { StaleShiftNotice } from './sales/StaleShiftBanner'; import { PageHelpButton } from './help/PageHelpButton';
+import { StaleShiftNotice } from './sales/StaleShiftBanner';
 
 export default function Sales({ tenantId }: { tenantId: string }) {
   const { t, i18n } = useTranslation();
@@ -123,7 +123,7 @@ export default function Sales({ tenantId }: { tenantId: string }) {
   };
   
   const [isClosingModalOpen, setIsClosingModalOpen] = useState(false);
-  const [isCashOperationsModalOpen, setIsCashOperationsModalOpen] = useState(false);
+  const [isCashOperationsModalOpen, setIsCashOperationsModalOpen] = useState(() => new URLSearchParams(window.location.search).get('do') === 'cash'); // «حركة في الدرج» from the phone's +
   const [cashDrawerBalance, setCashDrawerBalance] = useState<number>(0);
   const [isCashDrawerDetailsOpen, setIsCashDrawerDetailsOpen] = useState(false);
 
@@ -335,7 +335,7 @@ export default function Sales({ tenantId }: { tenantId: string }) {
       <div className="bg-surface border-b border-border shrink-0">
         <div className="px-4 main-640:px-6 py-3.5 main-640:py-4 flex flex-col gap-3 main-640:gap-4">
           <div className="flex justify-between items-center w-full">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2"><h2 className="text-lg main-640:text-2xl font-black text-content">{t(salesTitleKey(posOn))}</h2><PageHelpButton /></div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2"><h2 className="text-lg main-640:text-2xl font-black text-content">{t(salesTitleKey(posOn))}</h2></div>
             {/* Quick cash drawer badge for mobile, compact */}
             {activeShift && (
               <button

@@ -30,6 +30,11 @@ export const ASSISTANT_MAX_PX = 440;
 export const ASSISTANT_EXPANDED_PX = 640;
 /** Below this the sidebar is a drawer and takes no room. */
 export const SIDEBAR_FROM_PX = 1024;
+/**
+ * Under it the phone's shell: a top bar, a bottom bar and «المزيد» in the drawer's place
+ * (seen-mobile-first-task.md), whatever the layout. The same line as the drawer's.
+ */
+export const isMobileShell = (width: number): boolean => width < SIDEBAR_FROM_PX;
 /** Below this the assistant is a bottom sheet. */
 export const PANEL_FROM_PX = 640;
 /** With no choice made, the sidebar is open from here up. */

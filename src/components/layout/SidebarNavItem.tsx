@@ -25,7 +25,8 @@ interface Props {
   isRtl: boolean;
   /** «الإعدادات» opens its sections under it. */
   chevron: boolean;
-  onNavigate: () => void;
+  /** Was the phone drawer's close; the drawer is gone (seen-mobile-first-task.md). */
+  onNavigate?: () => void;
 }
 
 export function SidebarNavItem({ item, tourId, alsoActive, folded, collapsed, isRtl, chevron, onNavigate }: Props) {

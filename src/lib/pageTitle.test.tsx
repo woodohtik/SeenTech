@@ -3,7 +3,7 @@ import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
-import { pageTitle, usePageTitle } from './pageTitle';
+import { pageName, pageTitle, usePageTitle } from './pageTitle';
 
 // seen-full-live-test-2026-12-13-task.md, ت15: after signing in, the tab still said «تسجيل الدخول | سين» on every page.
 // Each page now names the tab: «الطلبات | سين», «طلب جديد | سين», ...
@@ -35,3 +35,13 @@ describe('the tab title', () => {
   });
 });
 afterEach(cleanup);
+
+// seen-mobile-first-task.md, rule 2: the phone's top bar shows the page's name alone.
+describe('the page name', () => {
+  it('without the brand; null where the page is unknown', () => {
+    expect(pageName('/orders', nav, t)).toBe('الطلبات');
+    expect(pageName('/orders/new', nav, t)).toBe('طلب جديد');
+    expect(pageName('/nowhere', nav, t)).toBeNull();
+    expect(pageTitle('/orders', nav, t, 'ar')).toBe(`${pageName('/orders', nav, t)} | سين`);
+  });
+});

@@ -59,7 +59,6 @@ import DateTimeDisplay from './DateTimeDisplay';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../contexts/ConfirmContext';
 import { useAuth } from '../contexts/AuthContext';
-import * as XLSX from 'xlsx';
 import { openWhatsApp, whatsappMessage } from '../utils/whatsapp';
 import WhatsAppPhoneModal from './ui/WhatsAppPhoneModal';
 import ScannerModal from './ScannerModal';
@@ -71,7 +70,7 @@ import { analytics, AnalyticsEvent } from '../services/analyticsService';
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
 import { legacyOrderStatusFor } from '../services/verticalService';
 
-import { isRtlLang, localeOf } from '../lib/direction';
+import { isRtlLang } from '../lib/direction'; import { exportOrdersXlsx } from './orders/exportOrders'; import { OrdersMobile } from './orders/mobile/OrdersMobile'; import { useMobileSearch } from './mobile/useMobileSearch';
 
 // Moved to ./orderStatusConfig (seen-performance-first-open-login-task.md
 // Phase 4); re-exported so existing imports from './Orders' keep working.
@@ -92,7 +91,6 @@ import { applyPayment, applyPaymentResult } from './orders/orderPaymentPatch'; i
 import { historyUpdaterRole } from './orders/historyUpdaterRole';
 import { historyNoteText } from './orders/historyNoteText';
 import { orderBadgeDue } from '../utils/orderDues';
-import { orderPaymentLabel } from '../utils/paymentStatus';
 import { useOrderReceipt } from './orders/useOrderReceipt';
 import { untaxedInvoiceView } from './printing/untaxedInvoiceData';
 import { OrdersDesk } from './home/OrdersDesk';
@@ -132,6 +130,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   const [staff, setStaff] = useState<Staff[]>([]);
   const [tenant, setTenant] = useState<Tenant | null>(null);
   const [search, setSearch] = useState(() => readOrdersLink().q); // «الوصول السريع»'s search
+  useMobileSearch({ value: search, onChange: setSearch, placeholder: t('orders.search_placeholder') }); // the phone's top bar
   // مراجعة-الفريق-التقني-الكامل-2026-10-19.md (أداء): debounce قبل الفلترة --
   // الحقل نفسه يبقى مربوطاً بـsearch (استجابة فورية للكتابة)، filteredOrders
   // وحدها تستخدم القيمة المؤجَّلة.
@@ -1725,7 +1724,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   }
 
   return (
-    <div className={cn("space-y-6", isRtlLang(i18n.language) ? "text-right" : "text-left")} dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'}>
+    <div className={cn("space-y-6 max-lg:space-y-0", isRtlLang(i18n.language) ? "text-right" : "text-left")} dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'}>
       {whatsappModalOpen && pendingWhatsAppOrder && (
         <WhatsAppPhoneModal
           onClose={() => { setWhatsappModalOpen(false); setPendingWhatsAppOrder(null); }}
@@ -1739,26 +1738,10 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         />
       )}
       <Header tenantId={tenantId} title={ownOnly ? t('orders.mine_title') : t('common.orders')} subtitle={t('orders.subtitle')}>
-        <div className="flex flex-wrap items-center gap-3">
-          <button 
-            onClick={() => {
-              const exportData = filteredOrders.map(o => ({
-                [t('common.order')]: o.orderNumber || o.id.slice(-6).toUpperCase(),
-                [t('common.customer')]: o.customerName,
-                [t('common.date')]: new Date(o.orderDate).toLocaleDateString(localeOf(i18n.language)),
-                ...(canViewPrices ? {
-                  [t('common.total')]: o.totalAmount,
-                  [t('orders.amount_paid')]: o.paidAmount,
-                  [t('orders.remaining_label')]: o.remainingAmount,
-                } : {}),
-                [t('common.status')]: t(getOrderStatusDisplay(o.status, workflowStages).labelKey),
-                [t('orders.payment_method')]: orderPaymentLabel(o, t)
-              }));
-              const worksheet = XLSX.utils.json_to_sheet(exportData);
-              const workbook = XLSX.utils.book_new();
-              XLSX.utils.book_append_sheet(workbook, worksheet, "Orders");
-              XLSX.writeFile(workbook, `${t('common.orders')}_${new Date().toLocaleDateString(localeOf(i18n.language))}.xlsx`);
-            }}
+        {/* Under 1024 «+» creates, the chips' sheet switches the tab, and ⋯ holds the shift and the export (OrdersMobile). */}
+        <div className="flex flex-wrap items-center gap-3 max-lg:hidden">
+          <button
+            onClick={() => exportOrdersXlsx(filteredOrders, t, i18n.language, canViewPrices, workflowStages)}
             // Compact on a phone: the header and filters filled the whole first
             // screen before the first order (seen-merchant-trial-test-2026-11-26.md, phase 4).
             aria-label={t('orders.export_excel')}
@@ -1773,9 +1756,14 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           {canCreate && <NewOrderButton onClick={() => openNewOrder()} />}
         </div>
       </Header>
-      {currentStaff?.role === 'cashier' && <OrdersDesk tenantId={tenantId} />}{/* seen-reports-by-role-study.md, 3.4 */}
+      {currentStaff?.role === 'cashier' && <div className="max-lg:mb-2"><OrdersDesk tenantId={tenantId} /></div>}{/* seen-reports-by-role-study.md, 3.4 */}
       {dueToday && <DueTodayChip onClear={() => setDueToday(false)} />}
 
+      <OrdersMobile tenantId={tenantId} orders={orders} shown={filteredOrders} tab={activeTab} onTab={(tab) => { setActiveTab(tab); setDueToday(false); }} status={statusFilter} onStatus={setStatusFilter}
+        onRange={(from, to) => { setStartDate(from); setEndDate(to); }} stages={workflowStages} statuses={statusOptions} money={money}
+        can={{ update: canUpdateStatus, invoice: canViewInvoice, details: canViewDetails, remove: canDelete, prices: canViewPrices }}
+        on={{ details: openDetails, invoice: openInvoiceView, print: handlePrintOrder, track: sendTrackingLink, status: (id, st) => void updateStatus(id, st), remove: handleDelete, exportAll: () => exportOrdersXlsx(filteredOrders, t, i18n.language, canViewPrices, workflowStages) }} />
+      <div className="space-y-6 max-lg:hidden">{/* The desktop's filters and list; OrdersMobile above under 1024. */}
       <OrdersFilters
         voiceSupported={voiceSupported}
         setSearch={setSearch}
@@ -1820,6 +1808,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         handleDelete={handleDelete}
       />
       <Pagination page={ordersPage} pageSize={ORDERS_PAGE_SIZE} total={filteredOrders.length} onPageChange={setOrdersPage} />
+      </div>
 
       {/* Modals */}
       <ScannerModal isOpen={isScannerOpen} onClose={() => setIsScannerOpen(false)} onScan={handleScan} />

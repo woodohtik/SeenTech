@@ -8080,5 +8080,50 @@
         "s4": "آخر اليوم: «إغلاق الوردية»، عدّ الدرج والفارق يطلع لك"
       }
     }
+  },
+  "mobile": {
+    "tabs": "التنقل",
+    "create": "جديد",
+    "more": "المزيد",
+    "search": "بحث",
+    "search_close": "إغلاق البحث",
+    "cash_movement": "حركة في الدرج",
+    "sections": "باقي الأقسام",
+    "language": "اللغة",
+    "account": "حسابي",
+    "filter": "فلتر",
+    "filter_on": "فلتر، المفعّل: {{count}}",
+    "clear": "مسح",
+    "show_results": "عرض النتائج ({{count}})",
+    "list_more": "عرض المزيد",
+    "page_tools": "أدوات الصفحة",
+    "orders": {
+      "chips": "مراحل الطلبات",
+      "all": "الكل",
+      "late": "متأخر",
+      "filter_title": "فلتر الطلبات",
+      "view": "العرض",
+      "period": "الفترة",
+      "period_all": "الكل",
+      "today": "اليوم",
+      "week": "هالأسبوع",
+      "month": "هالشهر",
+      "payment": "الدفع",
+      "payment_all": "الكل",
+      "due": "عليه مبلغ",
+      "paid": "مدفوع",
+      "sort": "الترتيب",
+      "deliver": "تسليم",
+      "next_status": "الحالة التالية",
+      "message": "رسالة للعميل",
+      "change_status": "تغيير الحالة",
+      "remaining": "المتبقي",
+      "paid_full": "مدفوع كامل",
+      "due_on": "التسليم: {{date}}",
+      "total": "الإجمالي",
+      "amount_paid": "المدفوع",
+      "tracking": "رابط التتبع للعميل"
+    },
+    "sales_record": "سجل المبيعات"
   }
 }

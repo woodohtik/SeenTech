@@ -6,6 +6,10 @@ import { supabase } from '../../lib/supabase/client';
 import { QuoteEditor, type QuoteRow } from './QuoteEditor';
 import { dateText } from '../../lib/dateText';
 import { localDateISO } from '../../utils/localDate';
+import { ChipFilterBar } from '../mobile/list/ChipFilterBar';
+import { ListCard, ListCards, type Tone } from '../mobile/list/ListCard';
+
+const TONE: Record<string, Tone> = { draft: 'neutral', sent: 'brand', change_requested: 'warning', approved: 'success', rejected: 'danger', expired: 'neutral', converted: 'success' };
 
 const STATUS_STYLE: Record<string, string> = {
   draft: 'bg-surface-muted text-content-muted', sent: 'bg-brand/10 text-brand', change_requested: 'bg-warning/10 text-warning',
@@ -22,6 +26,7 @@ export default function QuotesPage({ tenantId }: { tenantId: string }) {
   const [quotes, setQuotes] = useState<QuoteRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<QuoteRow | 'new' | null>(null);
+  const [chip, setChip] = useState('all'); // the phone's chips (seen-mobile-first-task.md, phase 2)
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('quotes').select('*').eq('tenant_id', tenantId).order('created_at', { ascending: false }).limit(200);
@@ -31,16 +36,30 @@ export default function QuotesPage({ tenantId }: { tenantId: string }) {
   useEffect(() => { void load(); }, [load]);
 
   const expired = (q: QuoteRow) => (q.status === 'sent' || q.status === 'change_requested') && !!q.valid_until && q.valid_until < localDateISO();
+  const stateOf = (q: QuoteRow) => (expired(q) ? 'expired' : q.status);
+  const states = Object.keys(TONE).filter((s) => s === chip || quotes.some((q) => stateOf(q) === s));
+  const chips = [{ key: 'all', label: t('mobile.orders.all'), count: quotes.length }, ...states.map((s) => ({ key: s, label: t(`quotes.status.${s}`), count: quotes.filter((q) => stateOf(q) === s).length }))];
 
   return (
-    <div className="space-y-5" data-testid="quotes-page">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-5 max-lg:space-y-0" data-testid="quotes-page">
+      {/* Under 1024: chips by status, a card per quote; the name is in the phone's top bar, «عرض جديد» at the chips' end. */}
+      <div className="lg:hidden">
+        <ChipFilterBar chips={chips} value={chip} onChange={setChip} label={t('quotes.page_title')}
+          end={<button type="button" onClick={() => setOpen('new')} aria-label={t('quotes.new')} className="ms-1 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-white"><Plus size={20} aria-hidden="true" /></button>} />
+        <ListCards label={t('quotes.page_title')}>
+          {quotes.filter((q) => chip === 'all' || stateOf(q) === chip).map((q) => (
+            <ListCard key={q.id} title={q.customer_name} number={`#${q.quote_number}`} meta={[dateText(q.created_at)]}
+              status={{ label: t(`quotes.status.${stateOf(q)}`), tone: TONE[stateOf(q)] || 'neutral' }} onOpen={() => setOpen(q)} />
+          ))}
+        </ListCards>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 max-lg:hidden">
         <h2 className="text-xl font-black text-content">{t('quotes.page_title')}</h2>
         <button type="button" onClick={() => setOpen('new')}
           className="min-h-11 inline-flex items-center gap-2 px-4 rounded-xl bg-brand text-white font-bold"><Plus size={16} aria-hidden="true" />{t('quotes.new')}</button>
       </div>
       {!loading && quotes.length === 0 && <p className="text-sm text-content-muted p-6 rounded-2xl border border-dashed border-border">{t('quotes.empty')}</p>}
-      <ul className="space-y-2">
+      <ul className="space-y-2 max-lg:hidden">
         {quotes.map((q) => {
           const s = expired(q) ? 'expired' : q.status;
           return (

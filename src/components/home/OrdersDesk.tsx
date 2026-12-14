@@ -1,3 +1,4 @@
+import { isMobileShell } from '../../lib/shellLayout';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarCheck, Wallet } from 'lucide-react';
@@ -24,7 +25,8 @@ export function OrdersDesk({ tenantId }: { tenantId: string }) {
   const r = useMemo(() => (open.data ? fromReadings(open.data.raw, open.data.orders, workflowStages) : null), [open.data, workflowStages]);
 
   return (
-    <details open className="group rounded-2xl border border-border bg-surface-muted/20" data-testid="orders-desk">
+    // Folded on the phone: the orders come first there (seen-mobile-first-task.md, rule 3).
+    <details open={typeof window === 'undefined' || !isMobileShell(window.innerWidth)} className="group rounded-2xl border border-border bg-surface-muted/20" data-testid="orders-desk">
       <summary className="min-h-11 px-5 py-3 cursor-pointer font-black text-content select-none">{t('orders_desk.title')}</summary>
       <div className="px-4 pb-4 space-y-4">
         <ReadingGrid kind="kpis">

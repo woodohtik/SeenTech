@@ -1,7 +1,6 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
 import { useDirection } from '../../lib/direction';
-import { PageHelpButton } from '../help/PageHelpButton';
 
 export interface PageHeaderProps {
   title: string;
@@ -34,11 +33,13 @@ export function PageHeader({ title, subtitle, badge, logo, children, className }
       dir={dir}
       className={cn(
         'mb-8 flex w-full flex-col gap-4 text-start',
+        // Under 1024 the page's name is in the phone's top bar (seen-mobile-first-task.md): its head is for a screen reader, the tools stay.
+        'max-lg:mb-0',
         'main-720:flex-row main-720:items-center main-720:justify-between main-720:gap-6',
         className,
       )}
     >
-      <div className="flex min-w-0 items-center gap-4 main-720:max-w-[46%] main-720:shrink-0">
+      <div className="flex min-w-0 items-center gap-4 main-720:max-w-[46%] main-720:shrink-0 max-lg:sr-only">
         {logo}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -46,7 +47,6 @@ export function PageHeader({ title, subtitle, badge, logo, children, className }
               {title}
             </h2>
             {badge}
-            <PageHelpButton />
           </div>
           {subtitle ? <p className="m-0 mt-1 text-base font-medium leading-[1.6] text-content-muted">{subtitle}</p> : null}
         </div>

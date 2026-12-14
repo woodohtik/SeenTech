@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assistantWidthPx, mainSteps, resolveShell, shellFromKey, shellKey, type ShellInput } from './shellLayout';
+import { assistantWidthPx, isMobileShell, mainSteps, resolveShell, shellFromKey, shellKey, type ShellInput } from './shellLayout';
 
 // seen-responsive-layout-task.md Phase 1. The thresholds below are the ones
 // in docs/responsive/plan-audit.md (note 3), derived from the founder's rule:
@@ -124,5 +124,20 @@ describe('mainSteps', () => {
     expect(mainSteps(1024)).toBe('480 640 720 900 1024');
     expect(mainSteps(944)).toBe('480 640 720 900');
     expect(mainSteps(1664)).toBe('480 640 720 900 1024 1280');
+  });
+});
+
+// seen-mobile-first-task.md, phase 1: under 1024 the phone's shell (top bar, bottom bar, «المزيد»), whatever the layout.
+describe('isMobileShell', () => {
+  it('under 1024px, as the drawer was; from 1024 the sidebar as before', () => {
+    expect(isMobileShell(320)).toBe(true);
+    expect(isMobileShell(390)).toBe(true);
+    expect(isMobileShell(820)).toBe(true);
+    expect(isMobileShell(1023)).toBe(true);
+    expect(isMobileShell(1024)).toBe(false);
+    expect(isMobileShell(1280)).toBe(false);
+  });
+  it('is where the shell gives the sidebar as a drawer', () => {
+    for (const width of [360, 1023, 1024, 1366]) expect(isMobileShell(width)).toBe(at(width, { assistantOpen: false }).sidebar === 'drawer');
   });
 });
