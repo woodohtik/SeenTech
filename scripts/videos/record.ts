@@ -88,7 +88,11 @@ async function signUpNew(page: Page, demo: VideoDemo) {
 const rectOf = (loc: Locator): Promise<Rect> => loc.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
 const same = (a: Rect, b: Rect) => Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1 && Math.abs(a.w - b.w) < 1 && Math.abs(a.h - b.h) < 1;
 
-export async function recordVideo(sc: Scenario, mode: Mode, out: string, opts: { baseUrl: string; demo: VideoDemo; log?: (s: string) => void }): Promise<Timeline> {
+export async function recordVideo(sc: Scenario, mode: Mode, out: string, opts: {
+  baseUrl: string; demo: VideoDemo; log?: (s: string) => void;
+  /** Called once a step's element is lit (the help clips read the size of its words here: clips.ts). */
+  onCap?: (i: number, target: Locator) => Promise<void>;
+}): Promise<Timeline> {
   const base = assertLocalUrl(opts.baseUrl, 'SEEN_URL');
   const view = VIEW[mode];
   const framesDir = path.join(out, 'frames');
@@ -249,6 +253,7 @@ export async function recordVideo(sc: Scenario, mode: Mode, out: string, opts: {
       caps.push({ i, text: sc.caps[i], start: t, end: t });
       target = loc;
       spotOn(b);
+      await opts.onCap?.(i, loc);
     };
     const h: Helpers = {
       page, mobile: mode === 'mobile', demo: opts.demo, cap, pause, tap,

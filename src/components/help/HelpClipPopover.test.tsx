@@ -5,6 +5,11 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'ar' } }) }));
 vi.mock('./clips/ClipPlayer', () => ({ ClipPlayer: (p: { onLoop?: (n: number) => void }) => <button type="button" onClick={() => p.onLoop?.(1)}>played</button> }));
+// The clip's entry as public/help-clips/manifest.json gives it (fetched on the first hover).
+vi.mock('./clips/manifest', async (actual) => ({
+  ...(await actual<typeof import('./clips/manifest')>()),
+  loadClip: () => Promise.resolve({ file: 'x.0a1b2c3d.mp4', poster: 'x.0a1b2c3d.jpg', duration: 12.4, steps: [{ capKey: 'a', at: 0.4 }], recordedAt: '2026-12-15', appCommit: 'abc', watch: [] }),
+}));
 
 import HelpClipPopover, { placePopover } from './HelpClipPopover';
 import HelpClipModal from './HelpClipModal';

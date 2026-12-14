@@ -2,27 +2,27 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { cn } from '../../../lib/utils';
-import { clipDurationLabel, loadClipScene, type ClipId } from '../helpClips';
-import type { ClipScene } from './types';
+import type { ClipId } from '../helpClips';
+import { clipDurationLabel, loadClip, type ClipEntry } from './manifest';
 
-/** The clip's scene, once its code has come (it starts coming on the hover, before the clip opens). */
-export function useClipScene(id: ClipId): ClipScene | null {
-  const [scene, setScene] = useState<{ id: ClipId; scene: ClipScene } | null>(null);
+/** The clip's entry in the manifest, once it has come (it starts coming on the hover, before the clip opens). */
+export function useClip(id: ClipId): ClipEntry | null {
+  const [clip, setClip] = useState<{ id: ClipId; clip: ClipEntry } | null>(null);
   useEffect(() => {
     let live = true;
-    loadClipScene(id).then((s) => { if (live) setScene({ id, scene: s }); }).catch(() => undefined);
+    loadClip(id).then((c) => { if (live) setClip({ id, clip: c }); }).catch(() => undefined);
     return () => { live = false; };
   }, [id]);
-  return scene?.id === id ? scene.scene : null;
+  return clip?.id === id ? clip.clip : null;
 }
 
 /** The head of a clip: its name, its length, and «إغلاق». */
-export function ClipHead({ titleId, title, scene, onClose, big }: { titleId: string; title: string; scene: ClipScene | null; onClose: () => void; big?: boolean }) {
+export function ClipHead({ titleId, title, clip, onClose, big }: { titleId: string; title: string; clip: ClipEntry | null; onClose: () => void; big?: boolean }) {
   const { t } = useTranslation();
   return (
     <div className="mb-2 flex items-center gap-2">
       <b id={titleId} className={cn('font-black text-content', big ? 'text-lg' : 'text-[15px]')}>{title}</b>
-      {scene && <span dir="ltr" className="rounded-full bg-surface-muted px-2 py-0.5 text-sm text-content-muted">{clipDurationLabel(scene)}</span>}
+      {clip && <span dir="ltr" className="rounded-full bg-surface-muted px-2 py-0.5 text-sm text-content-muted">{clipDurationLabel(clip.duration)}</span>}
       <button
         type="button"
         onClick={onClose}

@@ -4,24 +4,22 @@
  * No table of permissions of its own: a section's clip takes its section's permission from
  * config/navigation.ts, a button's clip its tour step's (permission, the selling screen, the
  * element) from config/tourSteps.ts. A clip shows only where its section or button does.
- * The scenes load when asked (the first hover), never with the first page.
+ * The clips themselves are recordings (public/help-clips/, seen-help-clips-real-task.md): their list is fetched
+ * on the first hover (clips/manifest.ts), never with the first page.
  */
 import { NAVIGATION_CONFIG, navLabelKey } from '../../config/navigation';
 import { TOUR_STEPS } from '../../config/tourSteps';
 import { newOrderPath } from '../orders/newOrderPath';
-import type { ClipScene } from './clips/types';
-
-export { clipDurationMs, clipDurationLabel } from './clips/timing';
 
 export type ClipId = 'orders' | 'new_order' | 'customers' | 'cash';
 
 type Source = { nav: string; tour?: never; page?: never } | { tour: string; nav?: never; page: () => string };
 
-const CLIPS: Record<ClipId, Source & { load: () => Promise<{ default: ClipScene }> }> = {
-  orders: { nav: 'orders', load: () => import('./clips/scenes/orders') },
-  new_order: { tour: 'orders_new', page: () => newOrderPath('orders').split('?')[0], load: () => import('./clips/scenes/new-order') },
-  customers: { nav: 'customers', load: () => import('./clips/scenes/customers') },
-  cash: { nav: 'sales', load: () => import('./clips/scenes/cash') },
+const CLIPS: Record<ClipId, Source> = {
+  orders: { nav: 'orders' },
+  new_order: { tour: 'orders_new', page: () => newOrderPath('orders').split('?')[0] },
+  customers: { nav: 'customers' },
+  cash: { nav: 'sales' },
 };
 
 export const HELP_CLIP_IDS = Object.keys(CLIPS) as ClipId[];
@@ -74,8 +72,4 @@ export function clipTitleKey(id: ClipId, modules: readonly string[]): string {
   if (!src.nav) return `help.clips.${id}.title`;
   const item = NAVIGATION_CONFIG.find((i) => i.id === src.nav)!;
   return navLabelKey(item, modules);
-}
-
-export function loadClipScene(id: ClipId): Promise<ClipScene> {
-  return CLIPS[id].load().then((m) => m.default);
 }

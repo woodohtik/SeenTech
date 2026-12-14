@@ -1,105 +1,139 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'ar' } }) }));
 
 import { ClipPlayer } from './ClipPlayer';
-import { clipDurationMs } from './timing';
-import type { ClipScene } from './types';
+import { clipDurationLabel, stepIndexAt, type ClipEntry } from './manifest';
 
-// seen-help-clips-task.md, phase 1 «ClipPlayer.tsx»: move the pointer, the press, the state, the line, the
-// progress; then from the top, and onLoop(n). With «تقليل الحركة»: no moving pointer, the step changes at once.
-type S = { a: string };
-const scene: ClipScene<S> = {
-  initial: { a: 'x' },
-  steps: [
-    { at: 'one', capKey: 'cap.one', ms: 1000, state: { a: 'y' } },
-    { at: 'two', click: true, capKey: 'cap.two', ms: 1000, state: { a: 'z' }, then: [{ after: 300, state: { a: 'w' } }] },
-  ],
-  Scene: ({ s }) => <div><span data-k="one">1</span><span data-k="two">2</span><i data-testid="a">{s.a}</i></div>,
+// seen-help-clips-real-task.md §3 and §5 «ClipPlayer.test.tsx»: a recorded video, muted, playing on its own;
+// the line under it from the manifest's steps by its time, and the progress lines from the same times;
+// a whole play counted (ended, or the time back at the start); «تقليل الحركة» and a video that does not come:
+// the poster and the steps as text, nothing playing, no error.
+const clip: ClipEntry = {
+  file: 'orders.0a1b2c3d.mp4', poster: 'orders.0a1b2c3d.jpg', duration: 9.6,
+  steps: [{ capKey: 'cap.one', at: 0.4 }, { capKey: 'cap.two', at: 3.6 }, { capKey: 'cap.three', at: 6.8 }],
+  recordedAt: '2026-12-15', appCommit: 'abc', watch: ['src/components/Orders.tsx'],
 };
 
 let reduced = false;
+let play: ReturnType<typeof vi.fn>;
+let pause: ReturnType<typeof vi.fn>;
 beforeEach(() => {
-  vi.useFakeTimers();
   reduced = false;
   window.matchMedia = ((q: string) => ({ matches: q.includes('reduce') && reduced, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as any;
+  play = vi.fn(() => Promise.resolve());
+  pause = vi.fn();
+  Object.defineProperty(HTMLMediaElement.prototype, 'play', { configurable: true, value: play });
+  Object.defineProperty(HTMLMediaElement.prototype, 'pause', { configurable: true, value: pause });
 });
-afterEach(() => { cleanup(); vi.useRealTimers(); });
+afterEach(cleanup);
 
-const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
-const play = (onLoop = vi.fn()) => {
-  const view = render(<ClipPlayer scene={scene} onLoop={onLoop} />);
+const show = (onLoop = vi.fn(), restart = 0) => {
+  const view = render(<ClipPlayer clip={clip} onLoop={onLoop} restart={restart} />);
+  const video = () => view.container.querySelector('video')!;
+  const at = (t: number) => {
+    Object.defineProperty(video(), 'currentTime', { configurable: true, writable: true, value: t });
+    fireEvent.timeUpdate(video());
+  };
   const cap = () => view.container.querySelector('[data-clip-cap]')!.textContent;
-  const a = () => view.getByTestId('a').textContent;
-  const done = () => view.container.querySelectorAll('[data-clip-dot][data-done="true"]').length;
-  return { ...view, cap, a, done, onLoop };
+  const fill = (i: number) => view.container.querySelectorAll<HTMLElement>('[data-clip-dot] b')[i].style.transform;
+  return { ...view, video, at, cap, fill, onLoop };
 };
 
+describe('the manifest\'s times', () => {
+  it('the step at a time: the first one before it starts, then the last one begun', () => {
+    expect(stepIndexAt(clip.steps, 0)).toBe(0);
+    expect(stepIndexAt(clip.steps, 3.59)).toBe(0);
+    expect(stepIndexAt(clip.steps, 3.6)).toBe(1);
+    expect(stepIndexAt(clip.steps, 9)).toBe(2);
+  });
+  it('its length as the head shows it', () => {
+    expect(clipDurationLabel(9.6)).toBe('0:10');
+    expect(clipDurationLabel(13.2)).toBe('0:13');
+  });
+});
+
 describe('the player', () => {
-  it('a clip lasts its steps, with a start and a pause at the end', () => {
-    expect(clipDurationMs(scene)).toBe(300 + 2000 + 600);
+  it('a muted video that plays inline and loops, its poster first, not loaded before it opens', () => {
+    const p = show();
+    const v = p.video();
+    expect(v.muted).toBe(true);
+    expect(v.hasAttribute('playsinline')).toBe(true);
+    expect(v.loop).toBe(true);
+    expect(v.getAttribute('preload')).toBe('none');
+    expect(v.getAttribute('src')).toBe('/help-clips/orders.0a1b2c3d.mp4');
+    expect(v.getAttribute('poster')).toBe('/help-clips/orders.0a1b2c3d.jpg');
+    expect(play).toHaveBeenCalled();
   });
 
-  it('step by step: the line, then the state; a press takes longer to land', () => {
-    const p = play();
-    expect(p.a()).toBe('x');
-    wait(300);
+  it('the line changes with the time, and the progress lines follow it', () => {
+    const p = show();
     expect(p.cap()).toBe('cap.one');
-    wait(499);
-    expect(p.a()).toBe('x');
-    wait(1);
-    expect(p.a()).toBe('y');
-    wait(500); // 1300: the second step
+    p.at(2.0);
+    expect(p.cap()).toBe('cap.one');
+    expect(p.fill(0)).toBe('scaleX(0.5)');
+    expect(p.fill(1)).toBe('scaleX(0)');
+    p.at(5.2);
     expect(p.cap()).toBe('cap.two');
-    expect(p.done()).toBe(1);
-    wait(859);
-    expect(p.a()).toBe('y');
-    wait(1);
-    expect(p.a()).toBe('z');
-    wait(300);
-    expect(p.a()).toBe('w');
+    expect(p.fill(0)).toBe('scaleX(1)');
+    expect(p.fill(1)).toBe('scaleX(0.5)');
+    p.at(8.2);
+    expect(p.cap()).toBe('cap.three');
+    expect(p.fill(2)).toBe('scaleX(0.5)');
   });
 
-  it('at the end: from the top, and onLoop counts the whole plays', () => {
-    const p = play();
-    wait(2_899);
-    expect(p.onLoop).not.toHaveBeenCalled();
-    wait(1);
-    expect(p.onLoop).toHaveBeenCalledWith(1);
-    expect(p.a()).toBe('x');
-    wait(2_900);
+  it('a whole play counts: «ended», or the time back at the start', () => {
+    const p = show();
+    p.at(9.4);
+    fireEvent.ended(p.video());
+    expect(p.onLoop).toHaveBeenLastCalledWith(1);
+    p.at(9.5);
+    p.at(0.1); // the loop went round
     expect(p.onLoop).toHaveBeenLastCalledWith(2);
+    p.at(0.3); // still the same play
+    expect(p.onLoop).toHaveBeenCalledTimes(2);
   });
 
-  it('closed, it stops: nothing runs after', () => {
-    const p = play();
-    wait(400);
+  it('«↺ من الأول» starts it over', () => {
+    const p = show();
+    p.at(6);
+    play.mockClear();
+    p.rerender(<ClipPlayer clip={clip} onLoop={p.onLoop} restart={1} />);
+    expect(p.video().currentTime).toBe(0);
+    expect(play).toHaveBeenCalled();
+  });
+
+  it('closed, or the page hidden: it stops', () => {
+    const p = show();
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(pause).toHaveBeenCalledTimes(1);
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+    play.mockClear();
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(play).toHaveBeenCalled();
     p.unmount();
-    expect(vi.getTimerCount()).toBe(0);
+    expect(pause).toHaveBeenCalledTimes(2);
   });
 
-  it('the pointer goes to the step\'s element, and presses on a press', () => {
-    const p = play();
-    const cursor = () => p.container.querySelector<HTMLElement>('[data-clip-cursor]')!;
-    wait(300);
-    expect(cursor().dataset.at).toBe('one');
-    expect(cursor().style.transition).not.toBe('none');
-    wait(1_000);
-    expect(cursor().dataset.at).toBe('two');
-    wait(720);
-    expect(cursor().dataset.click).toBe('true');
-  });
-
-  it('«تقليل الحركة»: the pointer does not travel, and each step lands at once', () => {
+  it('«تقليل الحركة»: the poster and the steps as a list; nothing plays', () => {
     reduced = true;
-    const p = play();
-    wait(300);
-    expect(p.a()).toBe('y');
-    expect(p.container.querySelector<HTMLElement>('[data-clip-cursor]')!.style.transition).toBe('none');
-    wait(1_000);
-    expect(p.a()).toBe('w');
+    const p = show();
+    expect(p.container.querySelector('video')).toBeNull();
+    expect(p.container.querySelector('img')!.getAttribute('src')).toBe('/help-clips/orders.0a1b2c3d.jpg');
+    expect([...p.container.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['cap.one', 'cap.two', 'cap.three']);
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it('a video that does not come: the poster and the steps, and no error said', () => {
+    const p = show();
+    fireEvent.error(p.video());
+    expect(p.container.querySelector('video')).toBeNull();
+    expect(p.container.querySelector('img')!.getAttribute('src')).toBe('/help-clips/orders.0a1b2c3d.jpg');
+    expect(p.container.querySelectorAll('li')).toHaveLength(3);
+    expect(p.container.textContent).not.toMatch(/error|خطأ|تعذر/i);
   });
 });

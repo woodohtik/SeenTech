@@ -994,11 +994,6 @@ input:checked + [data-legal-box] path { stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: reduce) {
   .seen-lift, .seen-lift:hover, .seen-lift:focus-within, .seen-lift:active { transform: none !important; transition-property: color, background-color, border-color, box-shadow, opacity !important; }
 }
-/* Help clips (seen-help-clips-task.md): a step's progress line, and the ring of a press. */
-@keyframes seen-clip-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes seen-clip-tap  { from { opacity: 0.9; transform: scale(0.4); } to { opacity: 0; transform: scale(1.8); } }
-.seen-clip-tap { animation: seen-clip-tap 0.45s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .seen-clip-tap { animation: none; opacity: 0; } }
 
 /* The test-data tools (lib/tenantRow.ts, setTestTools): only for a shop
    flagged for trials. Everything marked data-test-tool is hidden otherwise. */

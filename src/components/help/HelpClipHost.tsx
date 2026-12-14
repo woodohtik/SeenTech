@@ -6,7 +6,7 @@
  *     window, or while dragging
  *   - after two whole plays it no longer opens on hover (a ▶ instead); «لا تظهر عند التمرير»
  *     and the switch in «تفضيلاتي» turn it off
- * The clip itself (player, scenes) loads on the first hover, apart from the page's code.
+ * The clip itself (the player, the list of clips, the video) comes on the first hover, apart from the page's code.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -14,7 +14,8 @@ import { useTranslation } from 'react-i18next';
 import { useVerticalConfig } from '../../hooks/useVerticalConfig';
 import { isTourRunning } from '../../lib/tourEvents';
 import { isPosOn } from '../sales/salesSections';
-import { canSeeClip, clipForPath, clipTitleKey, helpClip, loadClipScene, type ClipId } from './helpClips';
+import { canSeeClip, clipForPath, clipTitleKey, helpClip, type ClipId } from './helpClips';
+import { warmClip } from './clips/manifest';
 import { HostContext, SettingsContext, type ClipMode, type HelpClipHostApi, type HelpClipSettings } from './helpClipContext';
 import { readPrefs, writePrefs, type HelpClipPrefs } from './helpClipPrefs';
 
@@ -29,7 +30,7 @@ export { useHelpClipHost, useHelpClipSettings, type ClipMode, type HelpClipHostA
 
 const blocked = () => isTourRunning() || !!document.querySelector('[role="dialog"][aria-modal="true"]');
 const preload = (id: ClipId) => {
-  loadClipScene(id).catch(() => undefined);
+  warmClip(id);
   import('./HelpClipPopover').catch(() => undefined);
 };
 

@@ -1,22 +1,15 @@
 /**
- * The help clips' engine (seen-help-clips-task.md, phase 1). A 356 x 210 scene, scaled to the
- * width it is given. Each step: the pointer goes to the step's element (`data-k`), presses it
- * when the step presses, the scene takes the step's state, the line under it changes, and the
- * step's progress line fills. After the last step it starts again and calls onLoop(n).
- * With «تقليل الحركة»: the pointer does not travel and nothing animates; each step lands at once.
- * Unmounted, it stops: every timer is cleared.
+ * A help clip (seen-help-clips-real-task.md §3): a recording of Seen's own screens, muted, playing inline and
+ * looping as soon as it opens. The line under it is text from i18n (not burnt into the video), the step's
+ * whose time has come (manifest.steps, on `timeupdate`), and the progress lines fill from the same times.
+ * A whole play is counted when the video ends or its time goes back to the start (onLoop: «شافه مرتين»).
+ * It stops when it is closed or the page is hidden. With «تقليل الحركة», or a video that does not come:
+ * the poster and the steps as a list, nothing playing, no error said.
  */
-import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CLIP_LEAD_MS, CLIP_TAIL_MS, LAND_CLICK_MS, LAND_POINT_MS, PRESS_MS, stepMs } from './timing';
-import type { ClipScene } from './types';
-
-export const SCENE_W = 356;
-export const SCENE_H = 210;
-
-const MotionContext = createContext(false);
-/** The scene's parts ask this: type letter by letter, or show the word at once. */
-export const useClipReducedMotion = () => useContext(MotionContext);
+import { cn } from '../../../lib/utils';
+import { clipUrl, stepIndexAt, stepProgress, type ClipEntry } from './manifest';
 
 function useReducedMotion(): boolean {
   const query = '(prefers-reduced-motion: reduce)';
@@ -34,7 +27,7 @@ function useReducedMotion(): boolean {
 }
 
 interface Props {
-  scene: ClipScene;
+  clip: ClipEntry;
   onLoop?: (n: number) => void;
   /** «↺ من الأول»: a new value starts the clip over. */
   restart?: number;
@@ -42,106 +35,98 @@ interface Props {
   big?: boolean;
 }
 
-export function ClipPlayer({ scene, onLoop, restart = 0, big = false }: Props) {
+export function ClipPlayer({ clip, onLoop, restart = 0, big = false }: Props) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
-  const [s, setS] = useState<object>(scene.initial);
-  const [step, setStep] = useState(-1);
-  const [cursor, setCursor] = useState<{ at?: string; click: number }>({ click: 0 });
-  const [pos, setPos] = useState({ x: SCENE_W * 0.85, y: SCENE_H * 0.85 });
-  const [scale, setScale] = useState(1);
-  const stage = useRef<HTMLDivElement>(null);
-  const sceneEl = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  const [time, setTime] = useState(0);
+  const video = useRef<HTMLVideoElement>(null);
+  const last = useRef(0);
+  const loops = useRef(0);
   const onLoopRef = useRef(onLoop);
   onLoopRef.current = onLoop;
+  const still = reduced || failed;
 
-  // Fit the scene to the width it has.
-  useLayoutEffect(() => {
-    const el = stage.current;
-    if (!el) return;
-    const fit = () => setScale(el.clientWidth > 0 ? el.clientWidth / SCENE_W : 1);
-    fit();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  const counted = () => { loops.current += 1; onLoopRef.current?.(loops.current); };
 
-  // The clip's clock.
+  // Plays from the moment it opens; stops when closed, or while the page is hidden.
   useEffect(() => {
-    let timers: number[] = [];
-    let loops = 0;
-    const later = (ms: number, f: () => void) => { timers.push(window.setTimeout(f, ms)); };
-    // With «تقليل الحركة» a step lands at once, in the same moment.
-    const soon = (ms: number, f: () => void) => (reduced ? f() : later(ms, f));
-    const clear = () => { timers.forEach((id) => window.clearTimeout(id)); timers = []; };
-    const run = () => {
-      clear();
-      setS(scene.initial);
-      setStep(-1);
-      setCursor({ click: 0 });
-      let at = CLIP_LEAD_MS;
-      scene.steps.forEach((st, i) => {
-        later(at, () => {
-          setStep(i);
-          setCursor((c) => ({ at: st.at ?? c.at, click: 0 }));
-          if (st.click) soon(PRESS_MS, () => setCursor((c) => ({ ...c, click: c.click + 1 })));
-          soon(st.click ? LAND_CLICK_MS : LAND_POINT_MS, () => {
-            setS((prev) => ({ ...prev, ...st.state }));
-            for (const next of st.then ?? []) soon(next.after, () => setS((prev) => ({ ...prev, ...next.state })));
-          });
-        });
-        at += stepMs(st);
-      });
-      later(at + CLIP_TAIL_MS, () => { loops += 1; onLoopRef.current?.(loops); run(); });
+    const v = video.current;
+    if (still || !v) return;
+    const go = () => { Promise.resolve(v.play()).catch(() => undefined); };
+    go();
+    const onVisible = () => { if (document.hidden) v.pause(); else go(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      v.pause();
     };
-    run();
-    return clear;
-  }, [scene, reduced, restart]);
+  }, [still, clip.file]);
 
-  // The pointer goes to its element (in the scene's own pixels).
-  useLayoutEffect(() => {
-    const root = sceneEl.current;
-    const target = cursor.at ? root?.querySelector<HTMLElement>(`[data-k="${cursor.at}"]`) : null;
-    if (!root || !target) return;
-    const a = target.getBoundingClientRect();
-    const b = root.getBoundingClientRect();
-    const k = scale || 1;
-    setPos({ x: (a.left - b.left + a.width * 0.55) / k, y: (a.top - b.top + a.height * 0.55) / k });
-  }, [cursor.at, scale]);
+  // «↺ من الأول»
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const v = video.current;
+    if (!v) return;
+    v.currentTime = 0;
+    last.current = 0;
+    setTime(0);
+    Promise.resolve(v.play()).catch(() => undefined);
+  }, [restart]);
 
-  const { Scene } = scene;
+  const onTime = () => {
+    const now = video.current?.currentTime ?? 0;
+    // The loop went round: the time came back near the start from near the end.
+    if (last.current - now > clip.duration / 2) counted();
+    last.current = now;
+    setTime(now);
+  };
+
+  const idx = stepIndexAt(clip.steps, time);
+  const frame = 'relative w-full overflow-hidden rounded-xl border border-border bg-surface-muted';
+
   return (
-    <MotionContext.Provider value={reduced}>
-      <div ref={stage} className="relative w-full overflow-hidden rounded-xl border border-border bg-surface-muted" style={{ aspectRatio: `${SCENE_W} / ${SCENE_H}` }} aria-hidden="true">
-        <div ref={sceneEl} className="absolute top-0 text-content ltr:origin-top-left rtl:origin-top-right" style={{ width: SCENE_W, height: SCENE_H, insetInlineStart: 0, transform: `scale(${scale})` }}>
-          <Scene s={s} />
-          <div
-            data-clip-cursor=""
-            data-at={cursor.at ?? ''}
-            data-click={String(cursor.click > 0)}
-            className="pointer-events-none absolute z-20 size-4"
-            style={{ left: pos.x, top: pos.y, transition: reduced ? 'none' : 'left 0.7s cubic-bezier(.3,.7,.3,1), top 0.7s cubic-bezier(.3,.7,.3,1)' }}
-          >
-            <svg width="16" height="20" viewBox="0 0 16 20" className="block drop-shadow-sm"><path d="M1 1l13 9-6 1 3.5 7-2.6 1.2L5.5 12 1 16z" fill="var(--color-content)" stroke="var(--color-surface)" strokeWidth="1.2" /></svg>
-            {cursor.click > 0 && <span key={cursor.click} className="seen-clip-tap absolute -start-[7px] -top-[7px] size-4 rounded-full border-2 border-brand" />}
+    <>
+      {still ? (
+        <img src={clipUrl(clip.poster)} alt="" className={cn(frame, 'block aspect-[9/5] object-cover')} />
+      ) : (
+        <video
+          ref={video}
+          src={clipUrl(clip.file)}
+          poster={clipUrl(clip.poster)}
+          muted
+          playsInline
+          loop
+          preload="none"
+          aria-hidden="true"
+          onTimeUpdate={onTime}
+          onEnded={() => { counted(); last.current = 0; }}
+          onError={() => setFailed(true)}
+          className={cn(frame, 'block aspect-[9/5]')}
+        />
+      )}
+      {still ? (
+        <ol className={cn('m-0 mt-2.5 mb-2.5 list-decimal space-y-1 ps-5 font-bold leading-relaxed text-content', big ? 'text-lg' : 'text-sm')}>
+          {clip.steps.map((s) => <li key={s.capKey}>{t(s.capKey)}</li>)}
+        </ol>
+      ) : (
+        <>
+          <p data-clip-cap="" key={idx} aria-live="polite" className={`seen-enter-fade m-0 mt-2.5 mb-1.5 px-0.5 font-bold leading-relaxed text-content ${big ? 'min-h-14 text-lg' : 'min-h-11 text-sm'}`}>
+            {t(clip.steps[idx].capKey)}
+          </p>
+          <div className="mb-2.5 flex gap-1 px-0.5" aria-hidden="true">
+            {clip.steps.map((s, i) => (
+              <i key={s.capKey} data-clip-dot="" data-done={String(i < idx)} className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-border not-italic">
+                <b
+                  className="absolute inset-0 bg-brand ltr:origin-left rtl:origin-right"
+                  style={{ transform: `scaleX(${i < idx ? 1 : i > idx ? 0 : Math.round(stepProgress(clip.steps, clip.duration, i, time) * 100) / 100})` }}
+                />
+              </i>
+            ))}
           </div>
-        </div>
-      </div>
-      <p data-clip-cap="" key={step} aria-live="polite" className={`seen-enter-fade m-0 mt-2.5 mb-1.5 px-0.5 font-bold leading-relaxed text-content ${big ? 'min-h-14 text-lg' : 'min-h-11 text-sm'}`}>
-        {step >= 0 ? t(scene.steps[step].capKey) : ' '}
-      </p>
-      <div className="mb-2.5 flex gap-1 px-0.5" aria-hidden="true">
-        {scene.steps.map((st, i) => (
-          <i key={i} data-clip-dot="" data-done={String(i < step)} className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-border not-italic">
-            <b
-              key={i === step ? `run-${step}-${restart}` : 'still'}
-              className="absolute inset-0 bg-brand ltr:origin-left rtl:origin-right"
-              style={i < step || (i === step && reduced) ? { transform: 'scaleX(1)' } : i === step ? { animation: `seen-clip-fill ${stepMs(st)}ms linear forwards` } : { transform: 'scaleX(0)' }}
-            />
-          </i>
-        ))}
-      </div>
-    </MotionContext.Provider>
+        </>
+      )}
+    </>
   );
 }

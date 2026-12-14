@@ -8,7 +8,7 @@ import React, { useId } from 'react';
 import { cn } from '../../lib/utils';
 import { DialogFrame } from '../ui/DialogFrame';
 import { ClipPlayer } from './clips/ClipPlayer';
-import { ClipHead, useClipScene } from './clips/ClipHead';
+import { ClipHead, useClip } from './clips/ClipHead';
 import type { ClipId } from './helpClips';
 
 interface Props {
@@ -22,7 +22,7 @@ interface Props {
 
 export default function HelpClipModal({ id, title, sheet, onLoop, onClose }: Props) {
   const titleId = useId();
-  const scene = useClipScene(id);
+  const clip = useClip(id);
   return (
     <DialogFrame
       onClose={onClose}
@@ -35,8 +35,8 @@ export default function HelpClipModal({ id, title, sheet, onLoop, onClose }: Pro
       )}
     >
       <div data-sheet={String(sheet)}>
-        <ClipHead titleId={titleId} title={title} scene={scene} onClose={onClose} big />
-        {scene ? <ClipPlayer scene={scene} onLoop={onLoop} big /> : <div className="aspect-[356/210] w-full animate-pulse rounded-xl bg-surface-muted" />}
+        <ClipHead titleId={titleId} title={title} clip={clip} onClose={onClose} big />
+        {clip ? <ClipPlayer clip={clip} onLoop={onLoop} big /> : <div className="aspect-[9/5] w-full animate-pulse rounded-xl bg-surface-muted" />}
       </div>
     </DialogFrame>
   );
