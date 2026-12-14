@@ -1,6 +1,7 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
 import { useDirection } from '../../lib/direction';
+import { PageHelpButton } from '../help/PageHelpButton';
 
 export interface PageHeaderProps {
   title: string;
@@ -45,6 +46,7 @@ export function PageHeader({ title, subtitle, badge, logo, children, className }
               {title}
             </h2>
             {badge}
+            <PageHelpButton />
           </div>
           {subtitle ? <p className="m-0 mt-1 text-base font-medium leading-[1.6] text-content-muted">{subtitle}</p> : null}
         </div>

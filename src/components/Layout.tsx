@@ -5,10 +5,10 @@ import { useMeasuredSteps, useShellLayout } from '../hooks/useShellLayout';
 import { assistantWidthCss } from '../lib/shellLayout';
 import SubscriptionExpiryBanner from './SubscriptionExpiryBanner';
 import { setShopWhatsAppSettings } from '../utils/whatsapp';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   LogOut,
-  ChevronLeft, ChevronDown,
+  ChevronLeft,
   Lock,
   Building2,
   ArrowRightLeft,
@@ -28,7 +28,7 @@ const OfflineStatusIndicator = React.lazy(() => import('./OfflineStatusIndicator
 import UpdateAvailableBanner from './UpdateAvailableBanner';
 import { supabase } from '../lib/supabase/client';
 import { readTenantRow, setTestTools, setVatOff } from '../lib/tenantRow';
-import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isFocusPage } from '../lib/formPages'; import { QuickStartLink, QuickStartSectionsLabel } from './start/QuickStartLink'; import { pageTitle, usePageTitle } from '../lib/pageTitle'; import { SettingsSidebarSections } from './settings/SettingsSidebarSections';
+import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isFocusPage } from '../lib/formPages'; import { QuickStartLink, QuickStartSectionsLabel } from './start/QuickStartLink'; import { pageTitle, usePageTitle } from '../lib/pageTitle'; import { SettingsSidebarSections } from './settings/SettingsSidebarSections'; import { SidebarNavItem } from './layout/SidebarNavItem'; import { HelpClipHost } from './help/HelpClipHost';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLocation } from 'react-router-dom';
@@ -84,6 +84,7 @@ export default function Layout(props: LayoutProps) {
   );
 }
 
+const noHelpClips = () => false; // the platform's own people, inside a shop: no help clips
 function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked = false }: LayoutProps) {
   const { modules: verticalModules, vertical: activeVertical } = useVerticalConfig();
   const tv = useVerticalTerms();
@@ -246,7 +247,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
   );
 
   return (
-    <>
+    <HelpClipHost userId={currentStaff?.id ?? dbUser?.id} can={isActingAsSaaS ? noHelpClips : tourHasPermission}>
     <div
       // The page gives room to the assistant only when it is docked. Padding
       // alone moves, briefly, and not at all for people who asked for less motion.
@@ -401,35 +402,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
 
               return (
                 <React.Fragment key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    id={tourId}
-                    data-tour={tourId ? tourId.replace('tour-', '') : undefined}
-                    aria-label={isCollapsed && !isMobileMenuOpen ? item.label : undefined}
-                    // On /settings its sections open under it (SettingsSidebarSections); this undoes the 26 November «its own tabs only».
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={({ isActive }) => cn(
-                      "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group relative",
-                      (isActive || (item.to === '/dashboard' && location.pathname === '/') || (item.to === '/orders' && location.pathname === '/my-work'))
-                        ? "bg-brand/10 text-brand font-medium" 
-                        : "text-content-muted hover:bg-surface-muted hover:text-content",
-                      isCollapsed && "lg:justify-center lg:px-0"
-                    )}
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <Icon name={item.icon} className={cn("shrink-0", !isActive && "group-hover:scale-110 transition-transform")} />
-                        {(!isCollapsed || isMobileMenuOpen) && <span data-nav-label className={cn("flex-grow min-w-0 line-clamp-2 break-words leading-snug", isRtl ? "text-right" : "text-left")}>{item.label}</span>}
-                        {item.to === '/settings' && onSettings && (!isCollapsed || isMobileMenuOpen) && <ChevronDown size={16} aria-hidden="true" className="shrink-0" />}
-                        {/* Tooltip for collapsed state */}
-                        {isCollapsed && (
-                          <div aria-hidden="true" className="hidden lg:block absolute start-full ms-2 px-2 py-1 bg-brand text-white text-sm rounded-[6px] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50 shadow-lg">
-                            {item.label}
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </NavLink>
+                  <SidebarNavItem item={item} tourId={tourId} alsoActive={(item.to === '/dashboard' && location.pathname === '/') || (item.to === '/orders' && location.pathname === '/my-work')} folded={isCollapsed && !isMobileMenuOpen} collapsed={isCollapsed} isRtl={isRtl} chevron={item.to === '/settings' && !!onSettings} onNavigate={() => setIsMobileMenuOpen(false)} />
                   {item.to === '/settings' && onSettings && (!isCollapsed || isMobileMenuOpen) && <SettingsSidebarSections onNavigate={() => setIsMobileMenuOpen(false)} />}
                 </React.Fragment>
               );
@@ -693,6 +666,6 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
         <NewOrderAlert tenantId={tenantId} enabled={hasPermission('orders.view')} currentStaffId={currentStaff?.id} />
       )}
     </div>
-    </>
+    </HelpClipHost>
   );
 }

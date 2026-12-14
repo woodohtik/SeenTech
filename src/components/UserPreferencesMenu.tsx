@@ -25,7 +25,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 // Loaded on use: it pulls in the Firebase SDK (seen-performance-first-open-login-task.md Phase 2).
 
-import { isRtlLang, changeAppLanguage } from '../lib/direction';
+import { isRtlLang, changeAppLanguage } from '../lib/direction'; import { HelpClipsPrefsItem } from './help/HelpClipsPrefsItem';
 
 const STAFF_NOTIFY_STORAGE_KEY = 'seen_staff_new_order_push';
 
@@ -345,6 +345,7 @@ export default function UserPreferencesMenu({
                 <span className="text-sm text-content-muted">{t('settings_page.appearance.restart_tour_desc')}</span>
               </div>
             </button>
+            <HelpClipsPrefsItem />
 
             <div className="h-px bg-border my-1" />
 

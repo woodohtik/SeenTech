@@ -24,6 +24,13 @@ function sourceFiles(dir = path.join(ROOT, 'src'), out: string[] = []): string[]
 const isPrint = (file: string) => (PRINT as RegExp[]).some((re) => re.test(file));
 
 /**
+ * A help clip's scene is a small drawing of a screen (seen-help-clips-task.md: «مساحة 356×210 تتكبّر بـ transform:
+ * scale»), its words sized as the drawing's, as in the approved mockup. The words to read are the line under it, at
+ * text-sm; enlarged (760px) the drawing doubles.
+ */
+const DRAWN = [/^src\/components\/help\/clips\/mini\.tsx$/, /^src\/components\/help\/clips\/scenes\//];
+
+/**
  * The customer's own pages (order tracking, measurements link, partner
  * referrals): outside the app and its shell, with their own theme
  * (publicTrackingTheme.css). Not in this task's screens; their inline sizes
@@ -85,7 +92,7 @@ describe('responsive guard', () => {
   it('no text under 14px on screen (print documents set their own sizes)', () => {
     const found: string[] = [];
     const kept: Record<string, number> = {};
-    for (const file of sourceFiles().filter((f) => !isPrint(f))) {
+    for (const file of sourceFiles().filter((f) => !isPrint(f) && !DRAWN.some((re) => re.test(f)))) {
       read(file).split('\n').forEach((line, i) => {
         if (!/(?<![\w-])(?:[a-z0-9-]+:)*text-(?:\[(?:[0-9]|1[0-3])(?:\.\d+)?px\]|xs)(?![\w-])/.test(line)) return;
         if (file in SMALL_ON_PURPOSE) kept[file] = (kept[file] ?? 0) + 1; else found.push(`${file}:${i + 1}`);

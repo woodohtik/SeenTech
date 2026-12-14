@@ -13,7 +13,7 @@ import { contentReached } from '../lib/shellLayout';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { fuzzyIncludes } from '../utils/fuzzySearch';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
-import { OrdersTabs } from './orders/OrdersTabs'; import { DueTodayChip, isDueByToday, readOrdersLink, useOpenOrderByNumber } from './orders/ordersLink';
+import { OrdersTabs } from './orders/OrdersTabs'; import { NewOrderButton } from './orders/NewOrderButton'; import { DueTodayChip, isDueByToday, readOrdersLink, useOpenOrderByNumber } from './orders/ordersLink';
 import { useMeasurementUnit } from '../hooks/useMeasurementUnit';
 import { measurementText, unitLabelKey } from '../utils/measurementUnits';
 import { measurementRows, measurementSetFor } from '../constants/measurementFields';
@@ -31,7 +31,7 @@ import { mapOrderRow } from './orders/mapOrderRow'; import { onlyOwnOrders, ownO
 import { getOpenShiftId } from '../utils/shiftHelper';
 import { useShiftGate } from './shift/useShiftGate'; import ShiftIndicator from './shift/ShiftIndicator';
 import { useRouter, useRefreshCounter } from '../hooks/useRouter';
-import { Plus, ShoppingBag, CheckCircle2, Clock, Printer, ClipboardList, QrCode, Share2, MessageSquare, CreditCard, User, X, History, Scissors, CheckSquare, Package, Truck, MoreHorizontal, Info, Filter, ChevronLeft, Shield, FileSpreadsheet, FileText, Phone } from 'lucide-react';
+import { ShoppingBag, CheckCircle2, Clock, Printer, ClipboardList, QrCode, Share2, MessageSquare, CreditCard, User, X, History, Scissors, CheckSquare, Package, Truck, MoreHorizontal, Info, Filter, ChevronLeft, Shield, FileSpreadsheet, FileText, Phone } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase/client';
 import { resolveTaxSettings } from '../utils/taxSettings';
@@ -1770,17 +1770,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           </button>
           <ShiftIndicator tenantId={tenantId} />
           <OrdersTabs active={activeTab} onSelect={(tab) => { setActiveTab(tab); setDueToday(false); }} />
-          {canCreate && (
-          <button
-            id="tour-orders-new-btn"
-            data-tour="orders-new-btn"
-            onClick={() => openNewOrder()}
-            className="w-full main-640:w-auto justify-center bg-brand text-white min-h-11 px-4 main-640:px-6 py-2.5 main-640:py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-brand/90 transition-all shadow-lg shadow-brand/10"
-          >
-            <Plus size={20} />
-            <span>{t('orders.create_new_order')}</span>
-          </button>
-          )}
+          {canCreate && <NewOrderButton onClick={() => openNewOrder()} />}
         </div>
       </Header>
       {currentStaff?.role === 'cashier' && <OrdersDesk tenantId={tenantId} />}{/* seen-reports-by-role-study.md, 3.4 */}

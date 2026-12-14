@@ -29,7 +29,12 @@ export const SHELL = ['src/components/Layout.tsx', 'src/components/SaaSLayout.ts
  * Windows and bottom sheets decide by the WINDOW (the task, phase 2 item 6:
  * "under 640px of the window: a full-width bottom sheet"), wherever they are used.
  */
-export const BY_WINDOW = [/^src\/components\/ui\/Modal\.tsx$/];
+export const BY_WINDOW = [
+  /^src\/components\/ui\/Modal\.tsx$/,
+  // «▶ شاهد الشرح» stands in for the help clips' hover where the shell shows no sidebar (Layout's lg), so it
+  // follows the window as the shell does (seen-help-clips-task.md: «يطلع بس تحت 1024px»).
+  /^src\/components\/help\/PageHelpButton\.tsx$/,
+];
 /** Paper, not screen: sizes there are the printer's. */
 export const PRINT = [
   /^src\/components\/printing\//, /ReportPrintDocument\.tsx$/, /ZReport\.tsx$/, /^src\/pages\/PublicInvoice\.tsx$/,
