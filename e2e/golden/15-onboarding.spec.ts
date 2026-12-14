@@ -58,13 +58,30 @@ async function finishSetup(page: Page, shopName: string, vatNumber: string, city
   await page.locator('#onboarding-taxNumber').fill(vatNumber);
   await next.click();
 
+  if (opts.look) {
+    // The map claims nothing before it is touched.
+    await expect(page.getByTestId('onboarding-map-hint')).toBeVisible();
+    await expect(page.getByText('تم تحديد الموقع يدوياً')).toHaveCount(0);
+    // seen-onboarding-current-location-task.md: «موقعي الحالي» -- the browser allows it and says where the shop
+    // is; OpenStreetMap's answer is fixed here (CI does not ask an outside service). The map is chosen, the
+    // address and the city fill in, and the card says how sure it is. The owner's own text comes after.
+    await page.context().grantPermissions(['geolocation'], { origin: new URL(page.url()).origin });
+    await page.context().setGeolocation({ latitude: 24.7743, longitude: 46.7386, accuracy: 25 });
+    await page.route('https://nominatim.openstreetmap.org/**', (route) => route.fulfill({
+      json: { display_name: 'طريق الملك فهد، العليا، الرياض', address: { city: 'الرياض' } },
+    }));
+    await page.getByRole('button', { name: 'موقعي الحالي' }).click();
+    await expect(page.getByText('دقته تقريباً 25 م')).toBeVisible();
+    await expect(page.getByText('مو بالضبط؟ اسحب الدبوس أو اضغط مكانه الصح')).toBeVisible();
+    await expect(page.locator('#onboarding-address')).toHaveValue('طريق الملك فهد، العليا، الرياض');
+    await expect(page.locator('#onboarding-city')).toHaveValue('الرياض');
+    await expect(page.getByTestId('onboarding-map-hint')).toHaveCount(0);
+  }
+
   await page.locator('#onboarding-address').fill('شارع العليا، مبنى 12');
   await page.locator('#onboarding-city').fill(city);
   if (opts.look) {
     await expect(page.locator('#onboarding-country')).toHaveValue('السعودية');
-    // The map claims nothing before it is touched.
-    await expect(page.getByTestId('onboarding-map-hint')).toBeVisible();
-    await expect(page.getByText('تم تحديد الموقع يدوياً')).toHaveCount(0);
     // T2: «رجوع» is a button as tall as the primary one.
     expect(await height(page.getByRole('button', { name: 'رجوع' })), '«رجوع»').toBe(48);
     expect(await height(next), '«الخطوة التالية»').toBe(48);

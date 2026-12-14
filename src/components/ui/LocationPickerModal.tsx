@@ -10,6 +10,7 @@ import { Navigation, X, Loader2, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useDirection } from '../../lib/direction';
 import { useToast } from '../../contexts/ToastContext';
+import { CurrentLocationError, getCurrentPosition, reverseGeocode } from '../../lib/geo/currentLocation';
 
 // نفس إصلاح أيقونة العلامة الافتراضية الموجود في Onboarding.tsx (Leaflet +
 // Vite لا يحلاّن مسار الصورة تلقائياً بدونه).
@@ -47,22 +48,6 @@ function ClickableMarker({
     },
   });
   return position ? <Marker position={position} /> : null;
-}
-
-async function reverseGeocode(lat: number, lng: number, lang: string): Promise<{ address: string; city: string }> {
-  try {
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=${lang || 'ar'}`
-    );
-    const data = await res.json();
-    const address = data?.display_name || '';
-    const city = data?.address
-      ? (data.address.city || data.address.town || data.address.village || data.address.state || '')
-      : '';
-    return { address, city };
-  } catch {
-    return { address: '', city: '' };
-  }
 }
 
 /**
@@ -106,23 +91,19 @@ export default function LocationPickerModal({
     setResolving(false);
   };
 
-  const handleUseCurrentLocation = () => {
-    if (!navigator.geolocation) {
-      toastError(t('location_picker.geolocation_unsupported'));
-      return;
-    }
+  // Asked through the shared src/lib/geo/currentLocation.ts (seen-onboarding-current-location-task.md):
+  // no geolocation is «unsupported», any other failure «denied», as before.
+  const handleUseCurrentLocation = async () => {
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        await handlePick(pos.coords.latitude, pos.coords.longitude);
-        setLocating(false);
-      },
-      () => {
-        toastError(t('location_picker.geolocation_denied'));
-        setLocating(false);
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
+    try {
+      const pos = await getCurrentPosition();
+      await handlePick(pos.lat, pos.lng);
+    } catch (err) {
+      const unsupported = err instanceof CurrentLocationError && err.code === 'unsupported';
+      toastError(t(unsupported ? 'location_picker.geolocation_unsupported' : 'location_picker.geolocation_denied'));
+    } finally {
+      setLocating(false);
+    }
   };
 
   const handleConfirm = () => {

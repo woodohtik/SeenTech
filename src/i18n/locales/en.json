@@ -2416,6 +2416,18 @@
       "pin_setup": "This PIN will be used for quick access by the manager (you). Please choose 4 digits.",
       "preferences": "Configure currency, inventory, and invoice preferences."
     },
+    "location": {
+      "use_current": "My location",
+      "locating": "Finding your location…",
+      "asking": "Allow the browser to use your location in the window that opened at the top",
+      "accuracy": "accurate to about {{m}} m",
+      "adjust_hint": "Not exact? Drag the pin or tap the right spot",
+      "denied": "We couldn't get your location. Tap 🔒 next to the site address, turn on «Location», then try again",
+      "unavailable": "We couldn't find your location right now. Try again or tap the map",
+      "timeout": "That took too long. Try again or tap the map",
+      "unsupported": "This browser can't share your location. Tap the map where the shop is",
+      "or_tap": "Or tap the map where the shop is"
+    },
     "fields": {
       "activity_type": "Main Activity Type",
       "address": "Full Address / Location Description",
@@ -2433,7 +2445,7 @@
       "invoice_terms": "Default Invoice Terms & Message",
       "invoice_terms_placeholder": "e.g. Goods sold are non-refundable...",
       "language": "System Interface Language",
-      "location_hint": "Tap the map to mark the shop's location (optional)",
+      "location_hint": "Tap the map to mark the shop's location, or «My location» (optional)",
       "location_manual": "Location identified manually",
       "location_selected": "Location Selected",
       "logo": "Business Logo",
