@@ -43,6 +43,27 @@ describe('turning an approved quote into an order', () => {
     expect(args.p_paid).toBe(120);
   });
 
+  // seen-split-payment-task.md, phase 3: the deposit in parts.
+  it('«نقدي + شبكة»: 120 as 50 cash + 70 network, both sent, the larger part\'s way', async () => {
+    render(<QuoteConvertBox row={row} chosenTotal={400} onConverted={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'common.payment_methods.split' }));
+    const cashField = screen.getByLabelText('common.payment_methods.cash') as HTMLInputElement;
+    await waitFor(() => expect(document.activeElement).toBe(cashField));
+    fireEvent.change(cashField, { target: { value: '50' } });
+    expect((screen.getByLabelText('common.payment_methods.network') as HTMLInputElement).value).toBe('70');
+    fireEvent.click(screen.getByRole('button', { name: 'quotes.convert' }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1));
+    const args = (rpc.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
+    expect(args.p_paid).toBe(120);
+    expect(args.p_payment_method).toBe('network');
+    expect(args.p_payment_parts).toEqual([{ method: 'cash', amount: 50 }, { method: 'network', amount: 70 }]);
+  });
+  it('one way sends no parts (the call the database had before)', async () => {
+    render(<QuoteConvertBox row={row} chosenTotal={400} onConverted={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'quotes.convert' }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1));
+    expect('p_payment_parts' in ((rpc.mock.calls[0] as unknown[])[1] as Record<string, unknown>)).toBe(false);
+  });
   it('suggests a delivery date a week ahead, not today', () => {
     render(<QuoteConvertBox row={row} chosenTotal={400} onConverted={() => {}} />);
     const value = (screen.getByLabelText('quotes.delivery_date') as HTMLInputElement).value;

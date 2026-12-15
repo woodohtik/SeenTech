@@ -9,11 +9,15 @@ import { localDateISO } from '../../utils/localDate';
 import { depositFor } from '../../utils/quotes';
 import { localeOf } from '../../lib/direction';
 import { NumberField } from '../ui/NumberField';
+import { SplitPaymentFields } from '../orders/SplitPaymentFields';
+import { wayAndParts } from '../../utils/splitPayment';
 
 const METHODS = [
   { value: 'cash', label: 'common.payment_methods.cash' },
   { value: 'network', label: 'common.payment_methods.network' },
   { value: 'bank_transfer', label: 'common.payment_methods.bank_transfer' },
+  // seen-split-payment-task.md, phase 3: the deposit part cash and part network.
+  { value: 'split', label: 'common.payment_methods.split' },
 ] as const;
 
 const weekAhead = () => { const d = new Date(); d.setDate(d.getDate() + 7); return localDateISO(d); };
@@ -33,6 +37,8 @@ export function QuoteConvertBox({ row, chosenTotal, onConverted }: {
   const [paid, setPaid] = useState('');
   const [delivery, setDelivery] = useState(weekAhead);
   const [method, setMethod] = useState<string>('cash');
+  const [cash, setCash] = useState(0);
+  const amountNow = paid === '' ? depositFor(chosenTotal, row.deposit_percent) : Math.max(0, Number(paid) || 0);
   const [saving, setSaving] = useState(false);
   const label = 'block text-sm font-bold text-content';
 
@@ -40,11 +46,14 @@ export function QuoteConvertBox({ row, chosenTotal, onConverted }: {
     if (saving || !delivery) return;
     setSaving(true);
     try {
-      const amount = paid === '' ? depositFor(chosenTotal, row.deposit_percent) : Math.max(0, Number(paid) || 0);
+      const amount = amountNow;
       const orderId = globalThis.crypto.randomUUID();
+      // «نقدي + شبكة»: the larger part's way and both parts (create_tailoring_order checks them); one way, no parts.
+      const pay = wayAndParts(method, amount, cash);
       const { data, error } = await supabase.rpc('convert_quote_to_order', {
         p_quote_id: row.id, p_operation_id: orderId, p_paid: amount,
-        p_delivery_date: new Date(`${delivery}T12:00:00`).toISOString(), p_payment_method: method,
+        p_delivery_date: new Date(`${delivery}T12:00:00`).toISOString(), p_payment_method: pay.method,
+        ...(pay.parts ? { p_payment_parts: pay.parts } : {}),
       });
       if (error) throw error;
       success(t('quotes.converted'));
@@ -81,6 +90,7 @@ export function QuoteConvertBox({ row, chosenTotal, onConverted }: {
             ))}
           </div>
         </div>
+        {method === 'split' && <div className="basis-full max-w-md"><SplitPaymentFields amount={amountNow} cash={cash} onCash={setCash} idPrefix="quote" autoFocus /></div>}
         <button type="button" onClick={() => void convert()} disabled={saving || !delivery}
           className="min-h-12 px-5 rounded-xl bg-brand text-white font-bold disabled:opacity-50">{t('quotes.convert')}</button>
       </div>

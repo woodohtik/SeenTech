@@ -1,4 +1,5 @@
 import type { OrderItem, OrderStatus, PaymentMethod } from '../../types';
+import type { PaymentPart } from '../../utils/splitPayment';
 import { encodeOrderB2BNotes, encodeInvoiceExtendedNotes } from '../../utils/b2bHelper';
 import { cleanNationalAddress, type NationalAddress } from '../../shared/nationalAddress';
 
@@ -18,6 +19,8 @@ export interface PosSaleCustomer {
 export interface PosSalePayment {
   paymentMethod: PaymentMethod;
   paidAmount: number;
+  /** «نقدي + شبكة» (seen-split-payment-task.md, phase 3): what is paid now, in parts adding up to it. */
+  paymentParts?: PaymentPart[];
   discountType: 'percent' | 'fixed';
   discountValue: number;
 }
@@ -41,7 +44,7 @@ export interface PosSaleSettings {
 export function buildPosSalePayload(
   cart: OrderItem[],
   { customerId, customerName }: PosSaleCustomer,
-  { paymentMethod, paidAmount, discountType, discountValue }: PosSalePayment,
+  { paymentMethod, paidAmount, paymentParts, discountType, discountValue }: PosSalePayment,
   { operationId, shiftId, orderStatus, timestamp, isB2B, b2bCompanyName, b2bTRN, b2bCr, b2bAddress, invoiceType, excludedOffers, createdBy }: PosSaleSettings,
 ) {
   return {
@@ -64,6 +67,8 @@ export function buildPosSalePayload(
           // actually received -- but the RPC now validates it against the
           // REAL total it computes, not the client's estimate.
           paid_amount: Number(paidAmount) >= 0 ? Number(paidAmount) : 0,
+          // create_pos_sale checks them (app_check_payment_parts) and writes a payment for each.
+          ...(paymentParts?.length ? { payment_parts: paymentParts.map(({ method, amount }) => ({ method, amount })) } : {}),
           order_date: timestamp,
           delivery_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
           notes: encodeOrderB2BNotes(isB2B ? b2bCompanyName : '', isB2B ? b2bTRN : ''),

@@ -1,34 +1,39 @@
-import { CreditCard, Banknote, Landmark, Wallet } from 'lucide-react';
+import { CreditCard, Banknote, Landmark, Wallet, SplitSquareHorizontal } from 'lucide-react';
 import type { TFunction } from 'i18next';
-import type { PaymentMethod } from '../../types';
 import { cn } from '../../lib/utils';
 import { NumberField } from '../ui/NumberField';
+import { SplitPaymentFields } from '../orders/SplitPaymentFields';
+import type { PosPayWay } from './usePosPayment';
 
 /** seen-split-large-files-task.md: the sale's way to pay and what is paid now, moved as it was from PosPaymentSheet.tsx. */
-export function PosPayFields({ t, totalAmount, paymentMethod, setPaymentMethod, paidAmount, setPaidAmount }: {
+export function PosPayFields({ t, totalAmount, paymentMethod, setPaymentMethod, paidAmount, setPaidAmount, paidCash, setPaidCash }: {
   t: TFunction<'translation', undefined>;
   totalAmount: number;
-  paymentMethod: PaymentMethod;
-  setPaymentMethod: React.Dispatch<React.SetStateAction<PaymentMethod>>;
+  paymentMethod: PosPayWay;
+  setPaymentMethod: React.Dispatch<React.SetStateAction<PosPayWay>>;
   paidAmount: number;
   setPaidAmount: React.Dispatch<React.SetStateAction<number>>;
+  /** «نقدي + شبكة» (seen-split-payment-task.md, phase 3): the cash part; the network is the rest of what is paid. */
+  paidCash: number;
+  setPaidCash: (cash: number) => void;
 }) {
   return (
     <>
       {/* Payment Method */}
       <div className="bg-surface p-4 rounded-2xl border border-border">
         <label className="block text-sm font-bold text-content mb-3">{t('pos.payment_method')}</label>
-        <div className="grid grid-cols-2 main-640:grid-cols-4 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {[
             { id: 'cash', label: t('pos.cash'), icon: Banknote },
             { id: 'network', label: t('pos.card'), icon: CreditCard },
             { id: 'bank_transfer', label: t('pos.bank_transfer'), icon: Landmark },
+            { id: 'split', label: t('common.payment_methods.split'), icon: SplitSquareHorizontal },
             { id: 'partial', label: t('pos.partial_credit'), icon: Wallet }
           ].map(method => (
             <button
               key={method.id}
               onClick={() => {
-                setPaymentMethod(method.id as PaymentMethod);
+                setPaymentMethod(method.id as PosPayWay);
                 if (method.id === 'partial') {
                   setPaidAmount(0);
                 } else {
@@ -47,6 +52,8 @@ export function PosPayFields({ t, totalAmount, paymentMethod, setPaymentMethod, 
             </button>
           ))}
         </div>
+        {/* What is paid now, typed in cash; the network is the rest (the order's payment window's fields). */}
+        {paymentMethod === 'split' && <div className="mt-3"><SplitPaymentFields amount={paidAmount} cash={paidCash} onCash={setPaidCash} idPrefix="pos" autoFocus /></div>}
       </div>
     
       <div className="bg-surface p-4 rounded-2xl border border-border">

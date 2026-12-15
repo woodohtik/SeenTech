@@ -150,7 +150,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
   const [variantPickerItem, setVariantPickerItem] = useState<InventoryItem | null>(null);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
-  const { paymentMethod, setPaymentMethod, paidAmount, setPaidAmount } = usePosPayment();
+  const { paymentMethod, setPaymentMethod, paidAmount, setPaidAmount, paidCash, setPaidCash } = usePosPayment();
   const [loading, setLoading] = useState(false);
   const [focusedItemId, setFocusedItemId] = useState<string | null>(null);
   const [isB2B, setIsB2B] = useState(false);
@@ -1208,7 +1208,7 @@ export default function POS({ tenantId, shiftId }: { tenantId: string, shiftId?:
     setSelectedCustomer,
     customerUnpaidBalance,
     paymentMethod,
-    paidAmount,
+    paidAmount, paidCash,
     setPaidAmount,
     discountType,
     discountValue,
@@ -1561,7 +1561,7 @@ const invoiceData: InvoiceData | null = buildPosInvoiceData(completedOrder, {
             discountValue={discountValue}
             setDiscountValue={setDiscountValue}
             setPaymentMethod={setPaymentMethod}
-            setPaidAmount={setPaidAmount}
+            setPaidAmount={setPaidAmount} paidCash={paidCash} setPaidCash={setPaidCash}
             totalAmount={totalAmount}
             paymentMethod={paymentMethod}
             paidAmount={paidAmount}

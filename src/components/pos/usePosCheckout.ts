@@ -1,7 +1,9 @@
 import React from 'react';
 import { b2bSaleProblem, EMPTY_B2B, saleBuyerName, type B2BData } from './b2bBuyer';
 import { flushSync } from 'react-dom';
-import type { Customer, OrderItem, OrderStatus, PaymentMethod } from '../../types';
+import type { Customer, OrderItem, OrderStatus } from '../../types';
+import type { PosPayWay } from './usePosPayment';
+import { wayAndParts } from '../../utils/splitPayment';
 import { supabase } from '../../lib/supabase/client';
 import { saleTimestamp, takeOfflineNumber, topUpOfflineNumbers } from '../../lib/offline/offlineNumbers';
 import { enqueuePosSale, decidePosSaleFailureAction, SALE_TIMEOUT_MS } from '../../lib/offline/outbox';
@@ -74,8 +76,10 @@ export interface PosCheckoutDeps {
   selectedCustomer: Customer | null;
   setSelectedCustomer: (v: Customer | null) => void;
   customerUnpaidBalance: number;
-  paymentMethod: PaymentMethod;
+  paymentMethod: PosPayWay;
   paidAmount: number;
+  /** «نقدي + شبكة»: the cash part of what is paid now (seen-split-payment-task.md, phase 3). */
+  paidCash?: number;
   setPaidAmount: (v: number) => void;
   discountType: 'percent' | 'fixed';
   discountValue: number;
@@ -124,6 +128,7 @@ export function usePosCheckout({
   customerUnpaidBalance,
   paymentMethod,
   paidAmount,
+  paidCash = 0,
   setPaidAmount,
   discountType,
   discountValue,
@@ -277,11 +282,13 @@ export function usePosCheckout({
       }
 
       const operationId = globalThis.crypto.randomUUID();
+      // «نقدي + شبكة»: the larger part's way and both parts; any other way as it is (seen-split-payment-task.md, phase 3).
+      const pay = wayAndParts(paymentMethod, Number(paidAmount) || 0, paidCash);
 
       const salePayload = buildPosSalePayload(
         cart,
         { customerId, customerName },
-        { paymentMethod, paidAmount, discountType, discountValue },
+        { paymentMethod: pay.method, paidAmount, paymentParts: pay.parts, discountType, discountValue },
         { operationId, shiftId, orderStatus, timestamp, isB2B, b2bCompanyName, b2bTRN, b2bCr: b2bData.crNumber, b2bAddress: b2bData.address, invoiceType, excludedOffers: posOffers.excluded, createdBy: currentStaff?.name },
       );
 
@@ -409,7 +416,8 @@ export function usePosCheckout({
          trackingToken,
          invoiceNumber,
          invoiceType,
-         paymentMethod: paymentMethod,
+         // The receipt prints both ways for a sale paid in parts («نقدي + شبكة خارجية»).
+         paymentMethod: pay.parts ? 'split' : pay.method,
          total: finalTotal, subTotal: finalSubtotal,
          taxAmount: finalTaxAmount,
          discountAmount: finalDiscountAmount, offers: posOffers.receiptOffers(queuedOffline ? null : saleResult),

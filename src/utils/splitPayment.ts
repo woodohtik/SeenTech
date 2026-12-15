@@ -45,3 +45,13 @@ export function depositParts(paid: number, paidWith: string | null | undefined, 
   const parts = partsToSend(paid, paidCash);
   return parts.length > 1 ? parts : undefined;
 }
+
+/**
+ * Phase 3: what the till's sale and a quote's deposit send. «نقدي + شبكة» (`split`): the larger part's way, and both
+ * parts when both are above zero (one is zero: that one way, no parts). Any other way is sent as it is.
+ */
+export function wayAndParts<W extends string>(way: W | 'split', paid: number, cash: number): { method: Exclude<W, 'split'> | PartMethod; parts?: PaymentPart[] } {
+  if (way !== 'split') return { method: way as Exclude<W, 'split'> };
+  const parts = depositParts(paid, 'split', cash);
+  return parts ? { method: mainMethod(parts), parts } : { method: mainMethod(partsToSend(paid, cash)) };
+}

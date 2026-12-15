@@ -15,6 +15,11 @@ describe('«شبكة خارجية» on paper', () => {
     expect(formatPaymentMethodLabels('cash')).toEqual({ ar: 'نقداً', en: 'Cash' });
   });
 
+  // Phase 3: a till sale paid in parts prints both ways, names only, as the order's invoice does.
+  it('a till sale paid cash + network', () => {
+    expect(formatPaymentMethodLabels('split')).toEqual({ ar: 'نقدي + شبكة خارجية', en: 'Cash + Card' });
+  });
+
   it('no printed document still says «شبكة / بطاقة»', () => {
     for (const f of ['src/components/printing/InvoiceReceipt.tsx', 'src/components/SalesRecord.tsx']) {
       expect(readFileSync(f, 'utf8')).not.toContain("'شبكة / بطاقة'");

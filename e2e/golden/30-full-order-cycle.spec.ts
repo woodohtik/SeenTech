@@ -63,7 +63,7 @@ test('an order paid 50 in cash, ready, handed over with the rest by card: the in
   await form.getByRole('textbox', { name: 'سعر القطعة' }).fill('150');
   await orderTab(form, 'pay');
   await form.getByRole('textbox', { name: 'المدفوع الآن' }).fill(String(DEPOSIT));
-  await form.locator('[data-paid-with]').getByRole('button', { name: 'نقدي' }).click();
+  await form.locator('[data-paid-with]').getByRole('button', { name: 'نقدي', exact: true }).click();
 
   await form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
   const saved = page.getByRole('region', { name: 'حُفظ الطلب' });
@@ -104,7 +104,7 @@ test('an order paid 50 in cash, ready, handed over with the rest by card: the in
   await page.getByRole('option', { name: 'تم التسليم' }).click();
   const pay = page.getByRole('dialog', { name: 'استكمال الدفع' });
   await expect(pay.getByRole('textbox', { name: 'المبلغ المدفوع الآن' })).toHaveValue(String(rest));
-  await pay.getByRole('button', { name: 'شبكة' }).click();
+  await pay.getByRole('button', { name: 'شبكة', exact: true }).click();
   await pay.getByRole('button', { name: 'تأكيد الدفع والاستلام' }).click();
   await expect(pay).toBeHidden({ timeout: 20_000 });
   await expect.poll(async () => (await db().from('orders').select('status').eq('id', order.id).single()).data?.status, { timeout: 20_000, message: 'the order is delivered' }).toBe('delivered');

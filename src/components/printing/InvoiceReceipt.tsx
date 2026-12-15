@@ -69,6 +69,8 @@ export interface InvoiceData {
 export const formatPaymentMethodLabels = (method?: string) => {
   const m = (method || 'cash').toLowerCase();
   if (m === 'network' || m === 'card' || m === 'mada') return { ar: 'شبكة خارجية', en: 'Card / Mada' };
+  // A till sale paid cash + network (phase 3): both ways, names only, as the order's invoice prints them.
+  if (m === 'split') return { ar: 'نقدي + شبكة خارجية', en: 'Cash + Card' };
   if (m === 'bank_transfer' || m === 'transfer') return { ar: 'تحويل بنكي', en: 'Bank Transfer' };
   if (m === 'partial' || m === 'credit') return { ar: 'آجل / دفع جزئي', en: 'Credit / Partial' };
   if (m === 'cash_on_delivery' || m === 'cod') return { ar: 'الدفع عند الاستلام', en: 'Cash on Delivery' };

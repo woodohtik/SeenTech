@@ -1,7 +1,7 @@
 import { ThermalInvoice } from "../printing/InvoiceReceipt";
 import { contentReached } from '../../lib/shellLayout';
 import { X, CheckCircle2, AlertTriangle, Paperclip } from 'lucide-react';
-import { PaymentMethod } from '../../types';
+import type { PosPayWay } from './usePosPayment';
 import { TaxInvoiceDocument } from '../printing/TaxInvoiceModal';
 import { ReceiptPrintArea } from '../printing/ReceiptPrintArea';
 import { PosIssuedActions } from './PosIssuedActions'; import { PosIssuedPreview } from './PosIssuedPreview';
@@ -39,10 +39,10 @@ interface PosPaymentSheetProps {
   setDiscountType: React.Dispatch<React.SetStateAction<"percent" | "fixed">>;
   discountValue: number;
   setDiscountValue: React.Dispatch<React.SetStateAction<number>>;
-  setPaymentMethod: React.Dispatch<React.SetStateAction<PaymentMethod>>;
+  setPaymentMethod: React.Dispatch<React.SetStateAction<PosPayWay>>; paidCash: number; setPaidCash: (cash: number) => void;
   setPaidAmount: React.Dispatch<React.SetStateAction<number>>;
   totalAmount: number;
-  paymentMethod: PaymentMethod;
+  paymentMethod: PosPayWay;
   paidAmount: number;
   calculatedDiscountAmount: number;
   /** seen-promotional-offers-task.md: the offers on this sale, a line each. */
@@ -53,7 +53,7 @@ interface PosPaymentSheetProps {
   loading: boolean;
 }
 
-export default function PosPaymentSheet({ completedOrder, viewingInvoice, setViewingInvoice, setIsPaymentModalOpen, shouldReduceMotion, isRtl, t, invoiceData, toastError, handleShareWhatsApp, handleAttachInvoicePdf, setCompletedOrder, selectedCustomer, customerUnpaidBalance, isB2B, setIsB2B, setB2bData, setIsB2bModalOpen, b2bData, discountType, setDiscountType, discountValue, setDiscountValue, setPaymentMethod, setPaidAmount, totalAmount, paymentMethod, paidAmount, calculatedDiscountAmount, offers, isAutoPrintEnabled, setIsAutoPrintEnabled, handleCheckout, loading }: PosPaymentSheetProps) {
+export default function PosPaymentSheet({ completedOrder, viewingInvoice, setViewingInvoice, setIsPaymentModalOpen, shouldReduceMotion, isRtl, t, invoiceData, toastError, handleShareWhatsApp, handleAttachInvoicePdf, setCompletedOrder, selectedCustomer, customerUnpaidBalance, isB2B, setIsB2B, setB2bData, setIsB2bModalOpen, b2bData, discountType, setDiscountType, discountValue, setDiscountValue, setPaymentMethod, setPaidAmount, paidCash, setPaidCash, totalAmount, paymentMethod, paidAmount, calculatedDiscountAmount, offers, isAutoPrintEnabled, setIsAutoPrintEnabled, handleCheckout, loading }: PosPaymentSheetProps) {
   return (
     <div className="fixed inset-0 z-[60] flex items-end main-900:items-center justify-center overflow-hidden">
       <motion.div
@@ -239,7 +239,7 @@ export default function PosPaymentSheet({ completedOrder, viewingInvoice, setVie
                 </div>
               </div>
     
-              <PosPayFields t={t} totalAmount={totalAmount} paymentMethod={paymentMethod} setPaymentMethod={setPaymentMethod} paidAmount={paidAmount} setPaidAmount={setPaidAmount} />
+              <PosPayFields t={t} totalAmount={totalAmount} paymentMethod={paymentMethod} setPaymentMethod={setPaymentMethod} paidAmount={paidAmount} setPaidAmount={setPaidAmount} paidCash={paidCash} setPaidCash={setPaidCash} />
             </div>
             <div className="absolute bottom-0 right-0 left-0 p-4 main-720:p-6 bg-surface border-t border-border main-720:static main-720:mt-8 main-720:mb-4 main-720:border-none main-720:p-0">
               <div className="hidden main-720:block">

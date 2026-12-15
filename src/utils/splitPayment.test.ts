@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mainMethod, partsToSend, splitParts } from './splitPayment';
+import { mainMethod, partsToSend, splitParts, wayAndParts } from './splitPayment';
 
 // seen-split-payment-task.md, phase 2 (a): one payment, part cash and part network.
 describe('splitParts', () => {
@@ -53,5 +53,21 @@ describe('mainMethod', () => {
   it('one part: its own; none: cash', () => {
     expect(mainMethod([{ method: 'network', amount: 10 }])).toBe('network');
     expect(mainMethod([])).toBe('cash');
+  });
+});
+
+// Phase 3: the till's sale and a quote's deposit send a way and, for «نقدي + شبكة», both parts.
+describe('wayAndParts', () => {
+  it('a way of its own is sent as it is, without parts', () => {
+    expect(wayAndParts('bank_transfer', 100, 0)).toEqual({ method: 'bank_transfer' });
+    expect(wayAndParts('partial', 40, 0)).toEqual({ method: 'partial' });
+  });
+  it('«نقدي + شبكة»: the larger part\'s way and both parts', () => {
+    expect(wayAndParts('split', 100, 40)).toEqual({ method: 'network', parts: [{ method: 'cash', amount: 40 }, { method: 'network', amount: 60 }] });
+    expect(wayAndParts('split', 100, 50)).toEqual({ method: 'cash', parts: [{ method: 'cash', amount: 50 }, { method: 'network', amount: 50 }] });
+  });
+  it('«نقدي + شبكة» with a part of zero is one way, without parts', () => {
+    expect(wayAndParts('split', 100, 0)).toEqual({ method: 'network' });
+    expect(wayAndParts('split', 100, 100)).toEqual({ method: 'cash' });
   });
 });
