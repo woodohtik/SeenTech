@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 import { useToast } from '../../contexts/ToastContext';
 import { useTranslation } from 'react-i18next';
 import { validatePlanForm, limitBelowFreePlan, PlanFormInput, PlanFormField } from '../../utils/planValidation';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * docs/superpowers/plans/2026-10-20-plans-management.md (Task 3) --
@@ -156,10 +157,10 @@ const PlanFormModal = ({
 
           <div className="space-y-1.5">
             <label className="text-sm font-black text-content-muted uppercase">{t('saas.plan_field_price')}</label>
-            <input
-              type="number"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
+            <NumberField
+              kind="money"
+              value={price === '' ? null : Number(price)}
+              onValueChange={(n) => setPrice(n === null ? '' : String(n))}
               className={cn("w-full bg-surface border border-border rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none", errors.price && "border-danger")}
             />
             {errors.price && <p className="text-sm text-danger font-bold">{fieldErrorText(errors.price)}</p>}
@@ -168,10 +169,11 @@ const PlanFormModal = ({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label className="text-sm font-black text-content-muted uppercase">{t('saas.plan_field_max_staff')}</label>
-              <input
-                type="number"
-                value={maxStaff}
-                onChange={(e) => setMaxStaff(e.target.value)}
+              <NumberField
+                kind="integer"
+                keepZero
+                value={maxStaff === '' ? null : Number(maxStaff)}
+                onValueChange={(n) => setMaxStaff(n === null ? '' : String(n))}
                 className={cn("w-full bg-surface border border-border rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none", errors.maxStaff && "border-danger")}
               />
               <p className="text-sm text-content-muted font-bold">{t('saas.plan_field_max_staff_hint')}</p>
@@ -179,10 +181,12 @@ const PlanFormModal = ({
             </div>
             <div className="space-y-1.5">
               <label className="text-sm font-black text-content-muted uppercase">{t('saas.plan_field_max_orders')}</label>
-              <input
-                type="number"
-                value={maxOrders}
-                onChange={(e) => setMaxOrders(e.target.value)}
+              {/* 0 = no limit: it stays written (keepZero), with the hint below. */}
+              <NumberField
+                kind="integer"
+                keepZero
+                value={maxOrders === '' ? null : Number(maxOrders)}
+                onValueChange={(n) => setMaxOrders(n === null ? '' : String(n))}
                 className={cn("w-full bg-surface border border-border rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none", errors.maxOrders && "border-danger")}
               />
               <p className="text-sm text-content-muted font-bold">{t('saas.plan_field_max_orders_hint')}</p>

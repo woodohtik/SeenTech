@@ -37,6 +37,10 @@ const BATCHES: Record<string, string[]> = {
     'components/settings/tabs/SettingsProfileTab.tsx', 'components/settings/tabs/SettingsTaxTab.tsx',
     'components/staff/StaffCommissionFields.tsx',
   ],
+  '5 the platform (super admin)': [
+    'components/SaaSAssistantSettings.tsx', 'components/SaaSSystemSettings.tsx', 'components/superadmin/ActivatePlanModal.tsx',
+    'components/superadmin/CouponFormModal.tsx', 'components/superadmin/ExtendTrialModal.tsx', 'components/superadmin/PlanFormModal.tsx',
+  ],
 };
 
 describe('the number fields, batch by batch', () => {

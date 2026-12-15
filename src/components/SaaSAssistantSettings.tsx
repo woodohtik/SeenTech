@@ -14,6 +14,7 @@ import { SmartSelect } from './ui/SmartSelect';
 import { IconInput } from './ui/IconInput';
 import { cn } from '../lib/utils';
 import SaaSAssistantFeedback from './SaaSAssistantFeedback';
+import { NumberField } from './ui/NumberField';
 
 const DEFAULT_SYSTEM_PROMPT =
   'أنت مساعد سين الذكي، نظام نقاط بيع لإدارة المحلات التجارية. مهمتك مساعدة صاحب المحل أو الكاشير بأسلوب ودود ومهني، الإجابة باختصار، وتوجيههم لكيفية إنشاء فواتير أو جرد المخزون.';
@@ -585,21 +586,18 @@ export default function SaaSAssistantSettings() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label className="block text-sm font-black text-content-muted">{t('saas.assistant_settings.temperature_label')}</label>
-                    <input
-                      type="number"
-                      min="0" max="1" step="0.1"
+                    <NumberField kind="quantity" decimals={1} keepZero min={0} max={1}
                       value={temperature}
-                      onChange={(e) => setTemperature(Math.min(1, Math.max(0, Number(e.target.value) || 0)))}
+                      onValueChange={(n) => setTemperature(Math.min(1, Math.max(0, n ?? 0)))}
                       className="w-full bg-surface border border-border rounded-xl px-3.5 py-2.5 text-sm font-semibold text-content outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand"
                     />
                   </div>
                   <div className="space-y-2">
                     <label className="block text-sm font-black text-content-muted">{t('saas.assistant_settings.max_tokens_label')}</label>
-                    <input
-                      type="number"
-                      min="1"
+                    <NumberField
+                      kind="integer"
                       value={maxTokens}
-                      onChange={(e) => setMaxTokens(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                      onValueChange={(n) => setMaxTokens(Math.max(1, n || 1))}
                       className="w-full bg-surface border border-border rounded-xl px-3.5 py-2.5 text-sm font-semibold text-content outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand"
                     />
                   </div>
@@ -612,11 +610,11 @@ export default function SaaSAssistantSettings() {
                   {t('saas.assistant_settings.limits_section_title')}
                 </h3>
                 <label className="block text-sm font-black text-content-muted">{t('saas.assistant_settings.daily_limit_label')}</label>
-                <input
-                  type="number"
-                  min="0"
+                <NumberField
+                  kind="integer"
+                  keepZero
                   value={dailyMessageLimit}
-                  onChange={(e) => setDailyMessageLimit(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                  onValueChange={(n) => setDailyMessageLimit(Math.max(0, n ?? 0))}
                   className="w-full bg-surface border border-border rounded-xl px-3.5 py-2.5 text-sm font-semibold text-content outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand"
                 />
                 <p className="text-sm text-content-muted font-medium px-1">{t('saas.assistant_settings.daily_limit_unlimited_hint')}</p>

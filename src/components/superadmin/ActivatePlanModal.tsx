@@ -7,6 +7,7 @@ import { FormField, FormRow } from '../ui/FormField';
 import { SmartSelect } from '../ui/SmartSelect';
 import { monthlyEquivalent } from '../../lib/saasRevenue';
 import type { AdminPlan } from './adminData';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * «تفعيل أو تجديد باقة» (seen-superadmin-audit-2026-12-10-task.md, phase 1 item 6):
@@ -118,7 +119,7 @@ export default function ActivatePlanModal({ isOpen, tenant, plans, onClose, onDo
           <FormRow columns={2}>
             <FormField label={t('saas.console.activate.amount')} required help={t('saas.console.activate.amount_help')}>
               {(id, describedBy) => (
-                <input id={id} aria-describedby={describedBy} type="number" inputMode="decimal" min={0} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className={inputClass} />
+                <NumberField id={id} aria-describedby={describedBy} kind="money" value={amount === '' ? null : Number(amount)} onValueChange={(n) => setAmount(n === null ? '' : String(n))} className={inputClass} />
               )}
             </FormField>
             <FormField label={t('saas.console.activate.method')}>

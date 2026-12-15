@@ -329,12 +329,8 @@ export default function SaaSSystemSettings() {
             <div className="grid grid-cols-1 main-720:grid-cols-2 gap-8">
               <div className="space-y-4">
                 <label className="block text-sm font-black text-content-muted">{t('saas.trial_duration_days', 'مدة التجربة المجانية (أيام)')}</label>
-                <IconInput 
-                  type="number"
-                  min="0"
-                  max="90"
-                  value={platformSettings.trialDays}
-                  onChange={(e) => setPlatformSettings(prev => ({ ...prev, trialDays: Number(e.target.value) }))}
+                <IconInput
+                  number={{ kind: 'integer', keepZero: true, min: 0, max: 90, value: platformSettings.trialDays, onValueChange: (n) => setPlatformSettings(prev => ({ ...prev, trialDays: n ?? 0 })) }}
                   startIcon={Settings}
                   className="bg-surface-muted"
                 />
@@ -379,10 +375,7 @@ export default function SaaSSystemSettings() {
               <div className="space-y-4">
                 <label className="block text-sm font-black text-content-muted">{t('saas.referral_reward_per_referral', 'العمولة لكل إحالة (ر.س)')}</label>
                 <IconInput
-                  type="number"
-                  min="0"
-                  value={referralSettings.rewardPerReferral}
-                  onChange={(e) => setReferralSettings(prev => ({ ...prev, rewardPerReferral: Number(e.target.value) }))}
+                  number={{ kind: 'money', keepZero: true, value: referralSettings.rewardPerReferral, onValueChange: (n) => setReferralSettings(prev => ({ ...prev, rewardPerReferral: n ?? 0 })) }}
                   startIcon={Gift}
                   className="bg-surface-muted"
                 />
@@ -391,10 +384,7 @@ export default function SaaSSystemSettings() {
               <div className="space-y-4">
                 <label className="block text-sm font-black text-content-muted">{t('saas.referral_min_withdrawal', 'الحد الأدنى للسحب (ر.س)')}</label>
                 <IconInput
-                  type="number"
-                  min="0"
-                  value={referralSettings.minWithdrawal}
-                  onChange={(e) => setReferralSettings(prev => ({ ...prev, minWithdrawal: Number(e.target.value) }))}
+                  number={{ kind: 'money', keepZero: true, value: referralSettings.minWithdrawal, onValueChange: (n) => setReferralSettings(prev => ({ ...prev, minWithdrawal: n ?? 0 })) }}
                   startIcon={Gift}
                   className="bg-surface-muted"
                 />

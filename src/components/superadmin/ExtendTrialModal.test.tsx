@@ -56,4 +56,17 @@ describe('ExtendTrialModal', () => {
     await waitFor(() => expect(rpc).toHaveBeenCalledWith('admin_extend_trial', { p_tenant_id: 't1', p_days: 21, p_reason: 'طلب المالك' }));
     await waitFor(() => expect(onDone).toHaveBeenCalledWith({ trialEndsAt: '2026-12-31T00:00:00Z' }));
   });
+
+  // seen-order-speed-number-fields-task.md, phase 3 (batch 5): a NumberField.
+  it('the days are a text field; ٢١ is 21', async () => {
+    rpc.mockResolvedValue({ data: { trial_ends_at: '2026-12-31T00:00:00Z' }, error: null });
+    open();
+    expect(days().type).toBe('text');
+    fireEvent.focus(days());
+    fireEvent.change(days(), { target: { value: '٢١' } });
+    expect(days().value).toBe('21');
+    fireEvent.change(screen.getByLabelText(/extend\.reason/), { target: { value: 'طلب المالك' } });
+    submit();
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('admin_extend_trial', { p_tenant_id: 't1', p_days: 21, p_reason: 'طلب المالك' }));
+  });
 });
