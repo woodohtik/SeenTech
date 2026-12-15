@@ -43,7 +43,7 @@ export function ListCard({ title, number, meta, status, figure, primary, onOpen,
         <div className="min-w-0 flex-1">
           <h3 className="m-0 truncate text-[0.96875rem] font-black leading-snug text-content">
             {/* The whole card is this button's to press (after:inset-0, so no 48px of its own: data-touch-ok); the one action sits above it. */}
-            <button type="button" data-touch-ok onClick={onOpen} aria-label={openLabel} className="text-start after:absolute after:inset-0 after:rounded-2xl after:content-['']">
+            <button type="button" data-touch-ok onClick={onOpen} aria-label={openLabel} className="min-h-6 text-start after:absolute after:inset-0 after:rounded-2xl after:content-['']">
               {title}
             </button>
             {number && <span className="mx-1.5 font-bold text-content-muted tabular-nums [unicode-bidi:isolate]" dir="ltr">{number}</span>}
