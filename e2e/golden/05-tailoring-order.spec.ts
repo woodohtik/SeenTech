@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { db } from './db';
 import { CUSTOMER, FABRIC, SHOP } from './fixtures';
-import { chooseOrderCustomer, openNewOrder, signIn, orderTab, pieceTab } from './helpers';
+import { chooseOrderCustomer, openNewOrder, openOrderDetails, signIn, orderTab, pieceTab } from './helpers';
 
 // Golden path 5 (seen-merchant-trial-test-2026-11-26.md, phase 2 items 2, 3
 // and 6): a tailoring order for a returning customer comes filled with their
@@ -83,8 +83,7 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   // Cutting: the 5 buttons with the cloth, in the same move.
   const before = await buttonsStock();
   expect(before, 'the buttons are in stock before cutting').toBe(BUTTONS.stock);
-  await page.getByPlaceholder('ابحث برقم الطلب أو اسم العميل...').fill(String(order.order_number));
-  await page.getByRole('button', { name: 'التفاصيل' }).first().click();
+  await openOrderDetails(page, order.order_number, CUSTOMER.name);
   const details = page.getByRole('dialog', { name: 'تفاصيل الطلب' });
   await details.getByRole('button', { name: 'أخذ المقاسات' }).click();
   await page.getByRole('option', { name: 'قص القماش' }).click();

@@ -20,7 +20,8 @@ export interface SheetProps {
  * seen-mobile-first-task.md, rule 5 (docs/responsive/specs/sheet.md): every window on the phone is a sheet
  * from the bottom -- a handle, its title, the content that scrolls, and its main button fixed under the
  * thumb. The phone's own sheets («+», «المزيد», the filters, a card's actions) are this; the shared Modal
- * follows in phase 3.
+ * follows in phase 3. A tablet upright (640px and over, still the phone's shell) gets a window in the
+ * middle, 560px wide, not a sheet the screen's width (the decision of 15 December).
  */
 export function Sheet({ open, onClose, title, children, footer, head, className }: SheetProps) {
   const { t, i18n } = useTranslation();
@@ -30,17 +31,17 @@ export function Sheet({ open, onClose, title, children, footer, head, className 
         <Transition.Child as={React.Fragment} enter="ease-out duration-200" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-150" leaveFrom="opacity-100" leaveTo="opacity-0">
           <div className="fixed inset-0 bg-content/40" aria-hidden="true" />
         </Transition.Child>
-        <div className="fixed inset-x-0 bottom-0 flex justify-center">
+        <div className="fixed inset-x-0 bottom-0 flex justify-center sm:inset-0 sm:items-center sm:p-6">
           <Transition.Child
             as={React.Fragment}
-            enter="ease-out duration-300 motion-reduce:duration-0" enterFrom="translate-y-full" enterTo="translate-y-0"
-            leave="ease-in duration-200 motion-reduce:duration-0" leaveFrom="translate-y-0" leaveTo="translate-y-full"
+            enter="ease-out duration-300 motion-reduce:duration-0" enterFrom="translate-y-full sm:translate-y-0 sm:scale-95 sm:opacity-0" enterTo="translate-y-0 sm:scale-100 sm:opacity-100"
+            leave="ease-in duration-200 motion-reduce:duration-0" leaveFrom="translate-y-0 sm:scale-100 sm:opacity-100" leaveTo="translate-y-full sm:translate-y-0 sm:scale-95 sm:opacity-0"
           >
             <Dialog.Panel
               data-sheet
-              className={cn('flex max-h-[88dvh] w-full max-w-xl flex-col rounded-t-[1.375rem] bg-surface text-start shadow-2xl transition-transform', className)}
+              className={cn('flex max-h-[88dvh] w-full max-w-xl flex-col rounded-t-[1.375rem] bg-surface text-start shadow-2xl transition sm:max-h-[min(88dvh,46rem)] sm:max-w-[560px] sm:rounded-[1.375rem] sm:pt-2', className)}
             >
-              <div aria-hidden className="mx-auto mb-1 mt-2 h-1.5 w-11 shrink-0 rounded-full bg-border" />
+              <div aria-hidden data-sheet-handle className="mx-auto mb-1 mt-2 h-1.5 w-11 shrink-0 rounded-full bg-border sm:hidden" />
               <div className="flex shrink-0 items-center gap-2 pe-2 ps-4 pb-2">
                 <Dialog.Title className="min-w-0 flex-1 truncate text-[1.0625rem] font-black text-content">{title}</Dialog.Title>
                 <button type="button" onClick={onClose} aria-label={t('common.close')} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-content-muted active:bg-surface-muted">
@@ -48,9 +49,9 @@ export function Sheet({ open, onClose, title, children, footer, head, className 
                 </button>
               </div>
               {head && <div className="shrink-0 px-4 pb-2">{head}</div>}
-              <div className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5', footer ? 'pb-3' : 'pb-[calc(0.875rem+env(safe-area-inset-bottom))]')}>{children}</div>
+              <div className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5', footer ? 'pb-3' : 'pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:pb-3.5')}>{children}</div>
               {footer && (
-                <div data-sheet-footer className="flex shrink-0 gap-2 border-t border-border px-3.5 pt-2.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))]">{footer}</div>
+                <div data-sheet-footer className="flex shrink-0 gap-2 border-t border-border px-3.5 pt-2.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:pb-3.5">{footer}</div>
               )}
             </Dialog.Panel>
           </Transition.Child>

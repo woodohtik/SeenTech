@@ -18,6 +18,10 @@ export type MobileMetrics = {
   targetsUnder44: number;
   /** Text fields under 16px: iOS zooms the page into them. */
   inputsUnder16: number;
+  /** Data rows side by side on the first screen: 2 when a tablet shows the cards in two columns. */
+  columns: number;
+  /** How far the page scrolls sideways, px (0 is right: the tablet's rule). */
+  overflowX: number;
 };
 
 export function mobileMetrics(cfg: { names: string[] }): MobileMetrics {
@@ -67,6 +71,8 @@ export function mobileMetrics(cfg: { names: string[] }): MobileMetrics {
   rects.sort((a, b) => a.top - b.top);
   const firstDataTop = rects.length ? Math.round(rects[0].top) : null;
   const fullItems = rects.filter((r) => r.top >= chromeTop - 1 && r.bottom <= bottomEdge + 1).length;
+  const columns = new Set(rects.map((r) => Math.round(r.left / 16))).size;
+  const overflowX = Math.max(0, Math.round(document.documentElement.scrollWidth - vw));
 
   // Touch targets on the first screen.
   let smallestTarget: number | null = null;
@@ -93,5 +99,5 @@ export function mobileMetrics(cfg: { names: string[] }): MobileMetrics {
     if (!shown(el)) continue;
     if (parseFloat(getComputedStyle(el).fontSize) < 16) inputsUnder16++;
   }
-  return { chromeTop, chromeBottom, firstDataTop, fullItems, smallestTarget, targetsUnder44, inputsUnder16 };
+  return { chromeTop, chromeBottom, firstDataTop, fullItems, smallestTarget, targetsUnder44, inputsUnder16, columns, overflowX };
 }

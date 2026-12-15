@@ -82,3 +82,21 @@ export async function openNewOrder(page: Page): Promise<void> {
     await page.getByRole('dialog', { name: 'جديد' }).getByRole('button', { name: /طلب جديد/ }).click();
   } else await page.getByText('إنشاء طلب جديد').first().click();
 }
+
+/**
+ * An order's «التفاصيل», found by its number. Under 1024px (the phone and the tablet upright,
+ * seen-mobile-first-task.md) the search is in the top bar behind «بحث», and the details are in the
+ * card's sheet; on the desktop the page's own search and the row's button.
+ */
+export async function openOrderDetails(page: Page, orderNumber: number | string, customerName: string): Promise<void> {
+  const search = page.getByPlaceholder('ابحث برقم الطلب أو اسم العميل...');
+  if ((page.viewportSize()?.width ?? 1280) < 1024) {
+    if (!(await search.isVisible())) await page.getByRole('button', { name: 'بحث', exact: true }).click({ timeout: 20_000 });
+    await search.fill(String(orderNumber));
+    await page.locator('[data-list-card]').filter({ hasText: `#${orderNumber}` }).first().getByRole('button', { name: customerName }).click({ timeout: 20_000 });
+    await page.getByRole('dialog').getByRole('button', { name: 'التفاصيل' }).click();
+  } else {
+    await search.fill(String(orderNumber));
+    await page.getByRole('button', { name: 'التفاصيل' }).first().click();
+  }
+}

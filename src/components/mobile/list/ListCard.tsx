@@ -74,7 +74,7 @@ export function ListCard({ title, number, meta, status, figure, primary, onOpen,
   );
 }
 
-/** The cards one under the other, on the phone only. */
+/** The cards one under the other on the phone; two by two once the content is 640px wide (a tablet upright). */
 export function ListCards({ children, label }: { children: React.ReactNode; label: string }) {
-  return <div role="list" aria-label={label} className="flex flex-col gap-1.5 lg:hidden [&>*]:[content-visibility:auto]">{React.Children.map(children, (c) => c && <div role="listitem">{c}</div>)}</div>;
+  return <div role="list" aria-label={label} className="grid gap-1.5 main-640:grid-cols-2 lg:hidden [&>*]:[content-visibility:auto]">{React.Children.map(children, (c) => c && <div role="listitem">{c}</div>)}</div>;
 }

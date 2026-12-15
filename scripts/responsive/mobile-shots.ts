@@ -8,11 +8,14 @@
  * mockBackend.ts: no staging, no account, no real data), for 22 screens as the owner, the cashier and
  * the tailor:
  *   - at 390x844 a shot of the first screen, and the five numbers of the task's table (mobileMetrics);
+ *   - the tablet (the decision of 15 December): 768x1024 and 820x1180 upright, the phone's shell with the
+ *     cards in two columns; 1024x768 and 1180x820 on its side, the desktop's shell with no sideways scroll.
+ *     A shot each, and the columns and the sideways scroll (--widths picks the sizes);
  *   - at 1280x900 a shot, which --compare holds against the same shot of another label: the
  *     desktop must not change (acceptance: «سطح المكتب ما تغيّر»).
  *
  * Out: docs/responsive/mobile-2026-12/<label>/390/*.jpg and metrics-<label>.md (committed);
- * the 1280 shots and the raw numbers in .responsive-out/mobile/<label>/ (not committed).
+ * the tablet and 1280 shots and the raw numbers in .responsive-out/mobile/<label>/ (not committed).
  */
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -26,6 +29,12 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 const PORT = 5197;
 const BASE = `http://127.0.0.1:${PORT}`;
 const NOW = new Date('2026-11-23T09:00:00Z');
+/** Each size's window: the phone, two tablets upright, the same on their side, the desktop. */
+const VIEW: Record<number, { width: number; height: number }> = {
+  390: { width: 390, height: 844 }, 768: { width: 768, height: 1024 }, 820: { width: 820, height: 1180 },
+  1024: { width: 1024, height: 768 }, 1180: { width: 1180, height: 820 }, 1280: { width: 1280, height: 900 },
+};
+const TABLETS = [768, 820, 1024, 1180];
 /** What a row of data is called on screen: the fixture's names (mockBackend.ts). */
 const DATA_NAMES = ['أبو عبدالله', 'محمد العتيبي', 'سعد القحطاني', 'فهد الدوسري', 'خالد الحربي', 'عبدالرحمن الشهري', 'ناصر المطيري', 'تركي الغامدي',
   'قماش ياباني أبيض', 'قماش كوري سكري', 'أزرار صدف', 'كبك فضي', 'قماش إنجليزي رمادي', 'ياقات جاهزة', 'مؤسسة الأقمشة الحديثة', 'ياسر الخياط', 'ماجد الكاشير'];
@@ -75,9 +84,9 @@ async function settle(page: Page) {
 }
 
 async function contextFor(browser: Awaited<ReturnType<typeof chromium.launch>>, role: MockRole, width: number) {
-  const phone = width < 1024;
+  const touch = width < 1280;
   const context = await browser.newContext({
-    viewport: phone ? { width, height: 844 } : { width, height: 900 }, hasTouch: phone, isMobile: phone, deviceScaleFactor: phone ? 2 : 1,
+    viewport: VIEW[width], hasTouch: touch, isMobile: touch, deviceScaleFactor: width === 390 ? 2 : 1,
     serviceWorkers: 'block', locale: 'ar-SA', reducedMotion: 'reduce',
   });
   await context.addInitScript(() => { (window as unknown as Record<string, unknown>).__name = (f: unknown) => f; });
@@ -95,17 +104,18 @@ async function contextFor(browser: Awaited<ReturnType<typeof chromium.launch>>, 
   return context;
 }
 
-type Row = Screen & { metrics?: MobileMetrics; error?: string };
+type Row = Screen & { metrics?: MobileMetrics; error?: string; tablet?: Record<number, MobileMetrics | string> };
 
 async function main() {
   const label = arg('label') || 'run';
   const compare = arg('compare');
   const only = arg('screens')?.split(',');
+  const widths = (arg('widths') ?? '390,768,820,1024,1180,1280').split(',').map(Number);
   const outDir = path.join(ROOT, 'docs/responsive/mobile-2026-12', label);
   const rawDir = path.join(ROOT, '.responsive-out/mobile', label);
   for (const d of [outDir, rawDir]) { rmSync(d, { recursive: true, force: true }); mkdirSync(d, { recursive: true }); }
   mkdirSync(path.join(outDir, '390'), { recursive: true });
-  mkdirSync(path.join(rawDir, '1280'), { recursive: true });
+  for (const w of [1280, ...TABLETS]) mkdirSync(path.join(rawDir, String(w)), { recursive: true });
 
   process.env.VITE_SUPABASE_URL = MOCK_SUPABASE_URL;
   process.env.VITE_SUPABASE_ANON_KEY = MOCK_ANON_KEY;
@@ -118,7 +128,7 @@ async function main() {
     for (const role of ['owner', 'cashier', 'tailor'] as const) {
       const mine = screens.filter((s) => s.role === role);
       if (!mine.length) continue;
-      for (const width of [390, 1280]) {
+      for (const width of widths) {
         const context = await contextFor(browser, role, width);
         const page = await context.newPage();
         try {
@@ -127,6 +137,7 @@ async function main() {
             const name = `${role}-${screen.key}`;
             const row: Row = rows.find((r) => r.role === role && r.key === screen.key) ?? { ...screen };
             if (!rows.includes(row)) rows.push(row);
+            const tablet = TABLETS.includes(width) ? (row.tablet ??= {}) : null;
             try {
               await within(90_000, name, (async () => {
               await page.evaluate((p) => { history.pushState({}, '', p); dispatchEvent(new PopStateEvent('popstate')); }, '/403');
@@ -137,14 +148,18 @@ async function main() {
               if (width === 390) {
                 row.metrics = await page.evaluate(mobileMetrics, { names: DATA_NAMES });
                 await page.screenshot({ path: path.join(outDir, '390', `${name}.jpg`), type: 'jpeg', quality: 70 });
+              } else if (tablet) {
+                tablet[width] = await page.evaluate(mobileMetrics, { names: DATA_NAMES });
+                await page.screenshot({ path: path.join(rawDir, String(width), `${name}.jpg`), type: 'jpeg', quality: 70 });
               } else {
                 await page.screenshot({ path: path.join(rawDir, '1280', `${name}.png`) });
               }
               })());
             } catch (err) {
-              row.error = String(err).split('\n')[0].slice(0, 160);
+              const error = String(err).split('\n')[0].slice(0, 160);
+              if (tablet) tablet[width] = error; else row.error = error;
             }
-            console.log(`${width} ${name} ${row.error ?? 'ok'}`);
+            console.log(`${width} ${name} ${(tablet && typeof tablet[width] === 'string' ? tablet[width] : row.error) ?? 'ok'}`);
           }
         } catch (err) {
           console.log(`${width} ${role}: ${String(err).split('\n')[0]}`);
@@ -177,7 +192,7 @@ async function main() {
 
   writeFileSync(path.join(rawDir, 'metrics.json'), JSON.stringify({ label, rows, desktop }, null, 1));
   writeFileSync(path.join(outDir, `metrics-${label}.md`), report(label, rows, compare, desktop));
-  console.log(`${rows.length} screens, ${rows.filter((r) => r.error).length} failed. ${path.relative(ROOT, outDir)}/metrics-${label}.md`);
+  console.log(`${rows.length} screens, ${rows.filter((r) => r.error || Object.values(r.tablet ?? {}).some((t) => typeof t === 'string')).length} failed. ${path.relative(ROOT, outDir)}/metrics-${label}.md`);
 }
 
 const ROLE_AR: Record<MockRole, string> = { owner: 'المالك', cashier: 'الكاشير', tailor: 'الخياط' };
@@ -214,7 +229,38 @@ function report(label: string, rows: Row[], compare: string | undefined, desktop
     `- صفوف كاملة في أول شاشة: من ${Math.min(...worst((m) => m.fullItems))} إلى ${Math.max(...worst((m) => m.fullItems))}.`,
     `- حقول تحت 16px في كل الشاشات: ${rows.reduce((n, r) => n + (r.metrics?.inputsUnder16 ?? 0), 0)}.`,
     '',
+    ...tabletReport(rows),
   ].join('\n');
+}
+
+/** The tablet's table: upright (768, 820) the cards' columns; every size, the sideways scroll. */
+function tabletReport(rows: Row[]): string[] {
+  const measured = rows.filter((r) => r.tablet);
+  if (!measured.length) return [];
+  const at = (r: Row, w: number) => r.tablet?.[w];
+  const cell = (r: Row, w: number) => {
+    const m = at(r, w);
+    if (m == null) return '—';
+    if (typeof m === 'string') return m;
+    const scroll = m.overflowX ? `**عرضي ${m.overflowX}**` : 'عرضي 0';
+    return w < 1024 && r.list ? `${m.columns} عمود، ${scroll}` : scroll;
+  };
+  const scrolls = (w: number) => measured.filter((r) => { const m = at(r, w); return typeof m === 'object' && m.overflowX > 0; }).map((r) => `${ROLE_AR[r.role]} ${r.key}`);
+  const twoUp = (w: number) => measured.filter((r) => { const m = at(r, w); return r.list && typeof m === 'object' && m.columns >= 2; }).length;
+  const lists = measured.filter((r) => r.list).length;
+  return [
+    '## التابلت (قرار 15 ديسمبر)',
+    '',
+    'بالطول (768×1024 و820×1180) هيكل الجوال والبطاقات عمودين، وبالعرض (1024×768 و1180×820) هيكل الكمبيوتر بدون تمرير عرضي. **عمود:** كم صف بيانات جنب بعض في أول شاشة (القوائم). **عرضي:** كم px تتمرر الصفحة بالعرض. اللقطات في `.responsive-out/mobile/<label>/<العرض>/`.',
+    '',
+    '| الدور | الشاشة | 768 | 820 | 1024 | 1180 |',
+    '|---|---|---|---|---|---|',
+    ...measured.map((r) => `| ${ROLE_AR[r.role]} | ${r.key} | ${TABLETS.map((w) => cell(r, w)).join(' | ')} |`),
+    '',
+    `- القوائم بعمودين: على 768 ${twoUp(768)} من ${lists}، وعلى 820 ${twoUp(820)} من ${lists}.`,
+    ...TABLETS.map((w) => `- تمرير عرضي على ${w}: ${scrolls(w).length ? scrolls(w).join('، ') : 'ولا شاشة'}.`),
+    '',
+  ];
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {
