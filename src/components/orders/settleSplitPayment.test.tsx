@@ -96,6 +96,15 @@ describe('«الدفع»: 375 left, 75 cash and 300 network', () => {
     await waitFor(() => expect(rpc).toHaveBeenCalledWith('record_order_payment', expect.objectContaining({ p_amount: 375, p_method: 'network' })));
     expect(splitCall()).toBeUndefined();
   });
+
+  // The golden paths went red on seen-order-speed-number-fields phase 3: they found the amount as the window's one
+  // «spinbutton», and a NumberField is a text box. The amount is found by its name now, as a person hears it.
+  it('the amount is named by its label', () => {
+    render(<OrderPaymentModal order={ORDER} tenantId="T1" toastError={noop} t={t} shiftGate={gate} currentStaff={null} pendingStatusUpdate={null} workflowStages={[]}
+      setIsPaymentModalOpen={noop} setOrders={noop} setUnpaidOrders={noop} setSelectedOrder={noop} setPendingStatusUpdate={noop}
+      i18n={{ language: 'ar' } as any} money={(n) => <span>{n}</span>} />);
+    expect((screen.getByRole('textbox', { name: 'orders.pay_amount_now' }) as HTMLInputElement).value).toBe('375');
+  });
 });
 
 describe('«سداد المتبقي» in «تفاصيل الطلب»', () => {

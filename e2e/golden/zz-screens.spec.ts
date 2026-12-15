@@ -86,7 +86,7 @@ for (const width of WIDTHS) {
       await value.fill('أبيض'); await value.press('Enter');
       await value.fill('أسود'); await value.press('Enter');
       await page.getByRole('button', { name: 'توليد المتغيّرات' }).click();
-      await page.getByRole('spinbutton', { name: 'الرصيد الافتتاحي' }).fill('10');
+      await page.getByRole('textbox', { name: 'الرصيد الافتتاحي' }).fill('10');
     });
     await closeModal(page);
     await shot(page, width, '07-settings', () => go(page, '/settings'));

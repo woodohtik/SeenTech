@@ -48,7 +48,7 @@ test('a phone photo on a new order: small WebP, no EXIF, private', async ({ page
   await orderTab(form, 'pieces');
   await form.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
-  await form.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('300');
+  await form.getByRole('textbox', { name: 'سعر القطعة' }).fill('300');
 
   // The photos are a button that opens their window (seen-quick-start-and-no-scroll-order-task.md, phase 3).
   await form.getByRole('button', { name: 'صور', exact: true }).click();

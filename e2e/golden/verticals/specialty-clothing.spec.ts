@@ -26,7 +26,7 @@ test('specialty_clothing: a six-size matrix sets the line to 60 pieces', async (
   await expect(matrix.getByTestId('size-matrix-total')).toContainText('60');
   // «تم», and the line itself is 60 pieces.
   await details.getByRole('button', { name: 'تم', exact: true }).click();
-  await expect(form.getByRole('spinbutton', { name: 'الكمية (قطعة)' }).first()).toHaveValue('60');
+  await expect(form.getByRole('textbox', { name: 'الكمية (قطعة)' }).first()).toHaveValue('60');
 });
 
 // Wave 3 (item 5): the logo approved from its link -- before it, the order

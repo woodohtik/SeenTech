@@ -340,8 +340,9 @@ export default function ShiftClosingModal({ shift, tenantId, onClose, onClosed }
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-black text-content-muted uppercase ml-1">{t('shift_closing.actual_cash_label')}</label>
+              <label htmlFor="shift-actual-cash" className="text-sm font-black text-content-muted uppercase ml-1">{t('shift_closing.actual_cash_label')}</label>
               <NumberField
+                id="shift-actual-cash"
                 kind="money" keepZero /* a drawer counted at 0 stays written */
                 required
                 value={actualCash === '' ? null : Number(actualCash)}

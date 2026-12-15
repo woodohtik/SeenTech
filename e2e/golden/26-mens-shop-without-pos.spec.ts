@@ -101,8 +101,8 @@ test('the lock, then the cashier: a new order with its deposit, the shift opened
   await page.getByRole('button', { name: 'اليوم' }).click();
   await form.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(NOPOS.fabric.name) }).first().click();
-  await form.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('250');
-  await form.getByRole('spinbutton', { name: 'المدفوع الآن' }).fill('100');
+  await form.getByRole('textbox', { name: 'سعر القطعة' }).fill('250');
+  await form.getByRole('textbox', { name: 'المدفوع الآن' }).fill('100');
   // Money with no open shift: the order says so, under the paid amount.
   await expect(form.locator('[data-shift-notice]')).toContainText('ما فيه وردية مفتوحة');
 
@@ -172,7 +172,7 @@ test('the cashier hands the order over and takes the rest', async ({ page }) => 
   await page.getByRole('option', { name: 'تم التسليم' }).click();
   // Money is owed: handing over takes it first, in the same window.
   const pay = page.getByRole('dialog', { name: 'استكمال الدفع' });
-  await expect(pay.getByRole('spinbutton')).toHaveValue(String(rest));
+  await expect(pay.getByRole('textbox', { name: 'المبلغ المدفوع الآن' })).toHaveValue(String(rest));
   await pay.getByRole('button', { name: 'تأكيد الدفع والاستلام' }).click();
   await expect(pay).toBeHidden({ timeout: 20_000 });
 
@@ -236,7 +236,7 @@ test('the cashier closes the shift from «الصندوق والفواتير»: c
   const dialog = page.getByRole('dialog', { name: 'إغلاق الوردية' });
   // The window says what the server expects (get_shift_cash_balance, as the cashier).
   await expect(dialog, 'the expected cash is the deposit and the rest').toContainText(expected.toFixed(2), { timeout: 20_000 });
-  await dialog.getByRole('spinbutton').fill(String(expected));
+  await dialog.getByRole('textbox', { name: 'صافي الكاش الفعلي بالدرج' }).fill(String(expected));
   await dialog.getByRole('button', { name: 'تأكيد وإغلاق الوردية' }).click();
 
   await expect.poll(async () => {

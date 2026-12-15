@@ -144,7 +144,7 @@ test('the shop\'s own measurements: the template, the three views, the order, th
   await page.getByRole('button', { name: 'اليوم' }).click();
   await orderForm.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
-  await orderForm.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('200');
+  await orderForm.getByRole('textbox', { name: 'سعر القطعة' }).fill('200');
   await orderForm.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
   await expect(orderForm).toBeHidden({ timeout: 20_000 });
   // seen-remove-pos-mens-tailoring-task.md, phase 3: the summary with «طباعة الإيصال» now shows after any order;

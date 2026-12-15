@@ -64,7 +64,7 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   await orderTab(form, 'pieces');
   await form.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
-  await form.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('250');
+  await form.getByRole('textbox', { name: 'سعر القطعة' }).fill('250');
   await form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
   await expect(form).toBeHidden({ timeout: 20_000 });
   // seen-remove-pos-mens-tailoring-task.md, phase 3: the summary with «طباعة الإيصال» now shows after any order;
@@ -92,7 +92,7 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   await expect(page.getByText('المقاسات ناقصة')).toBeVisible();
   await page.getByRole('button', { name: 'كمّل على أي حال' }).click();
   const cutting = page.getByRole('dialog', { name: 'خصم القماش عند القص' });
-  await expect(cutting.getByRole('spinbutton', { name: `كمية ${BUTTONS.name}` })).toHaveValue('5');
+  await expect(cutting.getByRole('textbox', { name: `كمية ${BUTTONS.name}` })).toHaveValue('5');
   await cutting.getByRole('button', { name: 'خصم ونقل الطلب' }).click();
   await expect(cutting).toBeHidden({ timeout: 20_000 });
 
@@ -174,19 +174,19 @@ test('a new customer from the short window, a new tailor from the list, two piec
   await orderTab(form, 'pieces');
   await form.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
-  await form.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('220');
+  await form.getByRole('textbox', { name: 'سعر القطعة' }).fill('220');
 
   // A second piece. The browser's back from its page returns to the order, which has lost nothing.
   await form.getByRole('button', { name: 'تفصيل جديد' }).click();
   await form.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
-  await form.getByRole('spinbutton', { name: 'سعر القطعة' }).nth(1).fill('180');
+  await form.getByRole('textbox', { name: 'سعر القطعة' }).nth(1).fill('180');
   await form.getByRole('button', { name: 'المقاسات والتفضيلات' }).nth(1).click();
   await expect(page.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 2' })).toBeVisible();
   await page.goBack();
   await expect(form).toBeVisible();
-  await expect(form.getByRole('spinbutton', { name: 'سعر القطعة' }).first()).toHaveValue('220');
-  await expect(form.getByRole('spinbutton', { name: 'سعر القطعة' }).nth(1)).toHaveValue('180');
+  await expect(form.getByRole('textbox', { name: 'سعر القطعة' }).first()).toHaveValue('220');
+  await expect(form.getByRole('textbox', { name: 'سعر القطعة' }).nth(1)).toHaveValue('180');
   await orderTab(form, 'pay');
   await expect(form.getByRole('button', { name: NEW_TAILOR.name })).toBeVisible();
   await orderTab(form, 'pieces');

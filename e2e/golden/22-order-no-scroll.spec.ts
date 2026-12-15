@@ -189,8 +189,8 @@ test('every field of a piece reaches the save, through the windows and the piece
   await page.getByRole('button', { name: 'اليوم' }).click();
   await form.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
-  await form.getByRole('spinbutton', { name: 'الكمية (قطعة)' }).fill('2');
-  await form.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('240');
+  await form.getByRole('textbox', { name: 'الكمية (قطعة)' }).fill('2');
+  await form.getByRole('textbox', { name: 'سعر القطعة' }).fill('240');
 
   // The fabric's metres by hand, in their window (where the shop counts fabric on the order).
   const metres = form.locator('#order-item-0-fabric-line');

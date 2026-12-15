@@ -144,8 +144,9 @@ export default function OrderPaymentModal({ order, tenantId, toastError, t, shif
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-bold text-content-muted uppercase">{t('orders.pay_amount_now')}</label>
+            <label htmlFor="settle-amount" className="text-sm font-bold text-content-muted uppercase">{t('orders.pay_amount_now')}</label>
             <NumberField
+              id="settle-amount"
               kind="money"
               value={amount}
               onValueChange={(n) => setAmount(n ?? 0)}

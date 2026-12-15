@@ -19,10 +19,10 @@ test('a new cloth with 2 rolls of 30 yards on hand: 54.864 m in stock, recorded 
   await page.goto('/inventory');
   await page.getByRole('button', { name: 'إضافة منتج' }).first().click();
   await page.getByRole('textbox', { name: 'اسم المنتج*' }).fill('ياباني أبيض');
-  await page.getByRole('spinbutton', { name: 'محتوى الطاقة*' }).fill('30');
-  await page.getByRole('spinbutton', { name: 'سعر الشراء (التكلفة) للمتر*' }).fill('12');
-  await page.getByRole('spinbutton', { name: 'سعر البيع للمتر*' }).fill('20');
-  await page.getByRole('spinbutton', { name: 'الرصيد الافتتاحي' }).fill('2');
+  await page.getByRole('textbox', { name: 'محتوى الطاقة*' }).fill('30');
+  await page.getByRole('textbox', { name: 'سعر الشراء (التكلفة) للمتر*' }).fill('12');
+  await page.getByRole('textbox', { name: 'سعر البيع للمتر*' }).fill('20');
+  await page.getByRole('textbox', { name: 'الرصيد الافتتاحي' }).fill('2');
   await page.getByRole('button', { name: 'حفظ المنتج' }).click();
 
   let itemId = '';
@@ -48,7 +48,7 @@ test("a purchase order is numbered by the shop: PO-0001", async ({ page }) => {
   await page.getByRole('option', { name: SUPPLIER.name }).click();
   await page.getByRole('button', { name: 'الصنف', exact: true }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
-  await page.getByRole('spinbutton', { name: 'السعر / وحدة' }).fill('12');
+  await page.getByRole('textbox', { name: 'السعر / وحدة' }).fill('12');
   await page.getByRole('button', { name: 'أضف الصنف لقائمة المستند' }).click();
   await page.getByRole('button', { name: 'حفظ كمسودة', exact: true }).click();
 
