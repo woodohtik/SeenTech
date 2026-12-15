@@ -124,7 +124,8 @@ test('a shop opens as a page, its phone is edited, the edit is in «النشاط
   await signInAs(page, SUPER_ADMIN.email);
   // The golden shops are test shops: the list shows them with test=1.
   await page.goto(`/admin/tailors?test=1&q=${encodeURIComponent(NOPOS.name)}`);
-  const link = page.locator('[data-shop-link]').filter({ hasText: NOPOS.name }).first();
+  // The list draws each shop twice (the table, and the phone's card): only the one on screen counts.
+  const link = page.locator('[data-shop-link]:visible').filter({ hasText: NOPOS.name });
   await expect(link).toHaveAttribute('href', `/admin/tailors/${NOPOS.tenantId}`);
   await link.click();
   await expect(page).toHaveURL(new RegExp(`/admin/tailors/${NOPOS.tenantId}$`));
@@ -149,7 +150,7 @@ test('a shop opens as a page, its phone is edited, the edit is in «النشاط
   await page.getByRole('navigation', { name: 'مسار التنقل' }).getByRole('link', { name: 'إدارة المشتركين' }).click();
   await expect(page).toHaveURL(/\/admin\/tailors\?/);
   expect(new URL(page.url()).searchParams.get('q')).toBe(NOPOS.name);
-  await expect(page.locator('[data-shop-link]').filter({ hasText: NOPOS.name })).toBeVisible();
+  await expect(page.locator('[data-shop-link]:visible').filter({ hasText: NOPOS.name })).toHaveCount(1);
 });
 
 test('the old analytics link opens the page\'s analytics tab', async ({ page }) => {
