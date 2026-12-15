@@ -7,7 +7,9 @@ import { describe, expect, it } from 'vitest';
 // right in the database, and the screen kept the old ones until a reload:
 //   - «الوردية مفتوحة · 100.00» at the head of the orders, with 250 in the drawer;
 //   - the details window: «المدفوع 100، المتبقي 150، أخذ المقاسات، تسديد المتبقي».
-const source = readFileSync('src/components/Orders.tsx', 'utf8');
+// The screen is three files since its two windows left Orders() (seen-order-speed-number-fields-task.md, phase 2):
+// the details window's payment first, then the payment window's, as they were in it.
+const source = ['src/components/Orders.tsx', 'src/components/orders/OrderDetailsDrawer.tsx', 'src/components/orders/OrderPaymentModal.tsx'].map((f) => readFileSync(f, 'utf8')).join('\n');
 const RPC = "supabase.rpc('record_order_payment'";
 
 /** What each payment does once the server answered: from its call to the end of its `try`. */
