@@ -113,7 +113,7 @@ test('an order paid 50 in cash, ready, handed over with the rest by card: the in
   expect((payments ?? []).map((p) => [p.method, Number(p.amount)]), 'two payments: 50 cash, the rest by card').toEqual([['cash', DEPOSIT], ['network', rest]]);
   expect(await cashTaken(shiftId), 'the drawer took the 50 only').toBeCloseTo(cashBefore + DEPOSIT, 2);
 
-  // The invoice says both ways (م1). Delivered, the order is on «المنتهية» (on «الجارية» the first «استعراض الفاتورة»
+  // The invoice says both ways (م1), by name and with no amounts (the founder, 15 December: seen-split-payment-task.md). Delivered, the order is on «المنتهية» (on «الجارية» the first «استعراض الفاتورة»
   // was another order's: golden run 2); its own row's button.
   await page.keyboard.press('Escape');
   await expect(details).toBeHidden();
@@ -121,5 +121,5 @@ test('an order paid 50 in cash, ready, handed over with the rest by card: the in
   await page.getByPlaceholder('ابحث برقم الطلب أو اسم العميل...').fill(String(order.order_number));
   const row = page.locator('.group', { has: page.getByText(`#${order.order_number}`, { exact: true }) }).first();
   await row.getByTitle('استعراض الفاتورة').click();
-  await expect(page.locator('#print-area').first(), 'the invoice names both ways').toContainText(`نقدي ${DEPOSIT.toFixed(2)} + شبكة ${rest.toFixed(2)}`, { timeout: 20_000 });
+  await expect(page.locator('#print-area').first(), 'the invoice names both ways').toContainText('نقدي + شبكة خارجية', { timeout: 20_000 });
 });
