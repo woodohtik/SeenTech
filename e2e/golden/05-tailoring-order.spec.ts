@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { db } from './db';
 import { CUSTOMER, FABRIC, SHOP } from './fixtures';
-import { chooseOrderCustomer, signIn, orderTab, pieceTab } from './helpers';
+import { chooseOrderCustomer, openNewOrder, signIn, orderTab, pieceTab } from './helpers';
 
 // Golden path 5 (seen-merchant-trial-test-2026-11-26.md, phase 2 items 2, 3
 // and 6): a tailoring order for a returning customer comes filled with their
@@ -38,7 +38,7 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   const startedAt = new Date().toISOString();
   await signIn(page, 'owner');
   await page.goto('/orders');
-  await page.getByText('إنشاء طلب جديد').first().click();
+  await openNewOrder(page);
   // The customer first (seen-order-flow-customer-first-task.md); their preferences fill the piece, and the order says so.
   const form = await chooseOrderCustomer(page, CUSTOMER.name);
   await expect(form.getByRole('group', { name: 'العميل' })).toContainText(CUSTOMER.name);
@@ -138,7 +138,7 @@ test('a new customer from the short window, a new tailor from the list, two piec
   listPathStartedAt = new Date().toISOString();
   await signIn(page, 'owner');
   await page.goto('/orders');
-  await page.getByText('إنشاء طلب جديد').first().click();
+  await openNewOrder(page);
   // The customer in the order's field: «أضف "…" كعميل جديد» first in its list, filled with the name typed. No measurements in it.
   await page.getByRole('combobox', { name: 'العميل' }).fill(NEW_CUSTOMER.name);
   await page.getByRole('option', { name: `أضف "${NEW_CUSTOMER.name}" كعميل جديد` }).click();

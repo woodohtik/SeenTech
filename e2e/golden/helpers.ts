@@ -71,3 +71,14 @@ export async function orderTab(form: Locator, name: 'pieces' | 'pay'): Promise<v
 export async function pieceTab(piece: Locator, name: 'measures' | 'figure' | 'extras'): Promise<void> {
   if (tabbed(piece)) await piece.locator(`[data-measure-tabs] [data-tab="${name}"]`).click();
 }
+
+/**
+ * A new order, from the orders page, as the window shows it (seen-mobile-first-task.md): under 1024px (a
+ * phone, a tablet) «جديد» in the bottom bar, then «طلب جديد»; from 1024 the page's «إنشاء طلب جديد».
+ */
+export async function openNewOrder(page: Page): Promise<void> {
+  if ((page.viewportSize()?.width ?? 1280) < 1024) {
+    await page.getByRole('navigation', { name: 'التنقل' }).getByRole('button', { name: 'جديد' }).click({ timeout: 20_000 });
+    await page.getByRole('dialog', { name: 'جديد' }).getByRole('button', { name: /طلب جديد/ }).click();
+  } else await page.getByText('إنشاء طلب جديد').first().click();
+}

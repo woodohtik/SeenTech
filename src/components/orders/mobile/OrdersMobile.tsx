@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileSpreadsheet, FileText, Info, Link2, MoreHorizontal, Printer, Trash2 } from 'lucide-react';
+import { FileDown, FileSpreadsheet, FileText, Info, Link2, MoreHorizontal, Printer, Ruler, Trash2 } from 'lucide-react';
+import type { MeasurementUnit } from '../../../utils/measurementUnits';
+import { useMeasurementSheetExport } from '../../measurements/useMeasurementSheetExport';
+import { orderSheetPieces } from '../orderMeasurementSheet';
 import type { Order } from '../../../types';
 import type { WorkflowStage } from '../../../types/expansion';
 import { localeOf } from '../../../lib/direction';
@@ -39,6 +42,9 @@ export interface OrdersMobileProps {
   statuses: string[];
   money: (amount: number | null | undefined) => React.ReactNode;
   can: { update: boolean; invoice: boolean; details: boolean; remove: boolean; prices: boolean };
+  /** An order's measurements, for «ورقة المقاسات» (OrdersList's orderMeasurements); absent for whoever may not see them. */
+  measurements?: (order: Order) => object | null | undefined;
+  unit?: MeasurementUnit;
   on: {
     details: (o: Order) => void; invoice: (o: Order) => void; print: (o: Order) => void; track: (o: Order) => void;
     status: (id: string, status: string) => void; remove: (id: string, orderNumber: string) => void; exportAll: () => void;
@@ -50,7 +56,7 @@ export interface OrdersMobileProps {
  * other filters in a sheet, and a card per order with ONE button; a press on the card opens all its
  * actions. Spec: docs/responsive/specs/mobile-list.md. Above 1024 the page's list is unchanged.
  */
-export function OrdersMobile({ tenantId, orders, shown, tab, onTab, status, onStatus, onRange, stages, statuses, money, can, on }: OrdersMobileProps) {
+export function OrdersMobile({ tenantId, orders, shown, tab, onTab, status, onStatus, onRange, stages, statuses, money, can, on, measurements, unit = 'cm' }: OrdersMobileProps) {
   const { t, i18n } = useTranslation();
   const now = useMemo(() => new Date(), []);
   const [late, setLate] = useState(false);
@@ -61,6 +67,7 @@ export function OrdersMobile({ tenantId, orders, shown, tab, onTab, status, onSt
   const [limit, setLimit] = useState(PAGE);
   // «شغلي» (OrdersTabs on a computer): for whoever has work, a chip-sized link in the chips' row.
   const myWork = useHasMyWork(useStaff().currentStaff?.id);
+  const sheetExport = useMeasurementSheetExport();
 
   const label = (key: string) => (key === 'all' || key === 'late' ? t(`mobile.orders.${key}`) : t(getOrderStatusDisplay(key, stages).labelKey));
   const inTab = orders.filter((o) => (o.status === 'delivered' || o.status === 'cancelled') === (tab === 'completed'));
@@ -88,6 +95,17 @@ export function OrdersMobile({ tenantId, orders, shown, tab, onTab, status, onSt
     if (action.kind === 'message') return { label: t('mobile.orders.message'), onClick: () => on.track(o), quiet: true };
     return { label: t(action.kind === 'deliver' ? 'mobile.orders.deliver' : 'mobile.orders.next_status'), onClick: () => on.status(o.id, action.to), quiet: action.kind === 'next' };
   };
+  // «ورقة المقاسات» (OrderSheetButton on a computer's row): the same sheet, printed or as a PDF.
+  const sheetActions = (o: Order): SheetAction[] => {
+    const pieces = measurements ? orderSheetPieces(o, measurements(o)) : [];
+    if (pieces.length === 0) return [];
+    const go = (mode: 'print' | 'pdf') => () => void sheetExport.run(mode, { kind: 'filled', pieces, customerName: o.customerName, orderNumber: o.orderNumber, unit });
+    const name = t('measurement_sheet.button');
+    return [
+      { key: 'sheet_print', label: `${name}: ${t('measurement_sheet.print')}`, icon: <Ruler size={20} />, onClick: go('print') },
+      { key: 'sheet_pdf', label: `${name}: ${t('measurement_sheet.download')}`, icon: <FileDown size={20} />, onClick: go('pdf') },
+    ];
+  };
   const actions = (o: Order): SheetAction[] => [
     ...(can.details ? [{ key: 'details', label: t('orders.details'), icon: <Info size={20} />, onClick: () => on.details(o) }] : []),
     ...(can.invoice ? [
@@ -95,6 +113,7 @@ export function OrdersMobile({ tenantId, orders, shown, tab, onTab, status, onSt
       { key: 'print', label: t('orders.print'), icon: <Printer size={20} />, onClick: () => on.print(o) },
     ] : []),
     ...(o.trackingToken ? [{ key: 'track', label: t('mobile.orders.tracking'), icon: <Link2 size={20} />, onClick: () => on.track(o) }] : []),
+    ...sheetActions(o),
     ...(can.remove ? [{ key: 'delete', label: t('common.delete'), icon: <Trash2 size={20} />, onClick: () => on.remove(o.id, String(o.orderNumber ?? '')), danger: true }] : []),
   ];
   const main = chosen ? primary(chosen) : undefined;

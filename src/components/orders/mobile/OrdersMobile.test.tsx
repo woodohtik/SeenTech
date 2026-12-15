@@ -9,6 +9,8 @@ import { MemoryRouter } from 'react-router-dom';
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: Record<string, unknown>) => (o?.count !== undefined ? `${k}:${o.count}` : k), i18n: { language: 'ar' } }) }));
 vi.mock('../../shift/ShiftIndicator', () => ({ default: () => <p>shift</p> }));
 let hasWork = false;
+const runSheet = vi.fn();
+vi.mock('../../measurements/useMeasurementSheetExport', () => ({ useMeasurementSheetExport: () => ({ busy: false, run: runSheet }) }));
 vi.mock('../../../contexts/StaffContext', () => ({ useStaff: () => ({ currentStaff: { id: 'S1' } }) }));
 vi.mock('../../myWork/useHasMyWork', () => ({ useHasMyWork: (id?: string) => ({ has: hasWork && id === 'S1', settled: true }) }));
 
@@ -103,5 +105,23 @@ describe('the orders list on the phone', () => {
     expect(link.getAttribute('href')).toBe('/my-work');
     expect(link.className).toContain('h-11');
     expect(link.closest('[data-chip-bar]')).not.toBeNull();
+  });
+
+  // golden 13: «ورقة المقاسات» was the computer row's ruler (OrderSheetButton), shown on phones too; on the card's sheet now.
+  it('«ورقة المقاسات» in the card\'s sheet: print and PDF, the computer row\'s sheet; none with no measurements', () => {
+    show([order('7', 'cutting')], { measurements: () => ({ length: 58 }), unit: 'inch' });
+    fireEvent.click(screen.getByRole('button', { name: 'عميل 7' }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'measurement_sheet.button: measurement_sheet.download' }));
+    expect(runSheet).toHaveBeenLastCalledWith('pdf', expect.objectContaining({ kind: 'filled', customerName: 'عميل 7', orderNumber: 7, unit: 'inch', pieces: [expect.objectContaining({ values: { length: 58 } })] }));
+    cleanup();
+    show([order('7', 'cutting')], { measurements: () => ({ length: 58 }), unit: 'inch' });
+    fireEvent.click(screen.getByRole('button', { name: 'عميل 7' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'measurement_sheet.button: measurement_sheet.print' }));
+    expect(runSheet).toHaveBeenLastCalledWith('print', expect.objectContaining({ kind: 'filled' }));
+    cleanup();
+    show([order('7', 'cutting')], { measurements: () => null });
+    fireEvent.click(screen.getByRole('button', { name: 'عميل 7' }));
+    expect(within(screen.getByRole('dialog')).queryByRole('button', { name: /measurement_sheet/ })).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { chooseOrderCustomer, signIn } from './helpers';
+import { chooseOrderCustomer, openNewOrder, signIn } from './helpers';
 import { CUSTOMER } from './fixtures';
 
 // Golden path 16 (seen-full-live-audit-2026-12-02-task.md, T4): the message of
@@ -13,11 +13,7 @@ for (const width of [390, 1280]) {
     const page = await (await browser.newContext({ viewport: { width, height: 800 } })).newPage();
     await signIn(page, 'owner');
     await page.goto('/orders');
-    if (width < 1024) {
-      // The phone (seen-mobile-first-task.md): «جديد» in the bottom bar, then «طلب جديد».
-      await page.getByRole('navigation', { name: 'التنقل' }).getByRole('button', { name: 'جديد' }).click();
-      await page.getByRole('dialog', { name: 'جديد' }).getByRole('button', { name: /طلب جديد/ }).click();
-    } else await page.getByText('إنشاء طلب جديد').first().click();
+    await openNewOrder(page);
     const form = await chooseOrderCustomer(page, CUSTOMER.name); // the customer first; the date, the cloth and the price are still missing
     const save = form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' });
     await save.scrollIntoViewIfNeeded();

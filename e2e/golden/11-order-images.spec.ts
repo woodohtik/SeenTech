@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { db } from './db';
 import { CUSTOMER, FABRIC, SHOP } from './fixtures';
-import { chooseOrderCustomer, signIn, orderTab } from './helpers';
+import { chooseOrderCustomer, openNewOrder, signIn, orderTab } from './helpers';
 
 // Golden path 11 (seen-order-images-upload-task.md): a phone-size photo with a
 // GPS tag is added to an order; what is stored is WebP, at most 300 KB, with
@@ -40,7 +40,7 @@ test('a phone photo on a new order: small WebP, no EXIF, private', async ({ page
   expect(photo.includes(Buffer.from('GPSLatitude')), 'it carries a GPS tag').toBe(true);
 
   await page.goto('/orders');
-  await page.getByText('إنشاء طلب جديد').first().click();
+  await openNewOrder(page);
   const form = await chooseOrderCustomer(page, CUSTOMER.name);
   await orderTab(form, 'pay');
   await form.getByRole('button', { name: /اختر التاريخ/ }).click();
@@ -82,7 +82,7 @@ test('abandoning the form takes its uploaded photo away again', async ({ page })
   await signIn(page, 'owner');
   const before = await db().storage.from('order-images').list(SHOP.tenantId, { limit: 1000 });
   await page.goto('/orders');
-  await page.getByText('إنشاء طلب جديد').first().click();
+  await openNewOrder(page);
   const form = await chooseOrderCustomer(page, CUSTOMER.name);
   const tiny = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==', 'base64');
   await form.getByRole('button', { name: 'صور', exact: true }).click();

@@ -1761,7 +1761,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
 
       <OrdersMobile tenantId={tenantId} orders={orders} shown={filteredOrders} tab={activeTab} onTab={(tab) => { setActiveTab(tab); setDueToday(false); }} status={statusFilter} onStatus={setStatusFilter}
         onRange={(from, to) => { setStartDate(from); setEndDate(to); }} stages={workflowStages} statuses={statusOptions} money={money}
-        can={{ update: canUpdateStatus, invoice: canViewInvoice, details: canViewDetails, remove: canDelete, prices: canViewPrices }}
+        can={{ update: canUpdateStatus, invoice: canViewInvoice, details: canViewDetails, remove: canDelete, prices: canViewPrices }} unit={measurementUnit} measurements={canViewDetails && measurementSetFor(capabilities.body_measurements).length > 0 && canSeeMeasurements(capabilities.body_measurements, hasPermission) ? orderMeasurements : undefined}
         on={{ details: openDetails, invoice: openInvoiceView, print: handlePrintOrder, track: sendTrackingLink, status: (id, st) => void updateStatus(id, st), remove: handleDelete, exportAll: () => exportOrdersXlsx(filteredOrders, t, i18n.language, canViewPrices, workflowStages) }} />
       <DesktopOnly><div className="space-y-6 max-lg:hidden">{/* The desktop's filters and list; OrdersMobile above under 1024. */}
       <OrdersFilters
