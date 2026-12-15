@@ -96,7 +96,7 @@ import { untaxedInvoiceView } from './printing/untaxedInvoiceData';
 import { OrdersDesk } from './home/OrdersDesk';
 import { OrderAlterations } from './orders/OrderAlterations';
 import { orderActionPermissions } from './orders/orderActionPermissions';
-import { SettlePaymentMethods } from './orders/SettlePaymentMethods'; import { readTenantRow } from '../lib/tenantRow'; import { ordersEmpty } from './orders/ordersEmpty';
+import { SettlePaymentMethods } from './orders/SettlePaymentMethods'; import { readTenantRow } from '../lib/tenantRow'; import { ordersEmpty } from './orders/ordersEmpty'; import { DesktopOnly } from './mobile/ShellOnly';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
 
@@ -1739,7 +1739,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       )}
       <Header tenantId={tenantId} title={ownOnly ? t('orders.mine_title') : t('common.orders')} subtitle={t('orders.subtitle')}>
         {/* Under 1024 «+» creates, the chips' sheet switches the tab, and ⋯ holds the shift and the export (OrdersMobile). */}
-        <div className="flex flex-wrap items-center gap-3 max-lg:hidden">
+        <DesktopOnly><div className="flex flex-wrap items-center gap-3 max-lg:hidden">
           <button
             onClick={() => exportOrdersXlsx(filteredOrders, t, i18n.language, canViewPrices, workflowStages)}
             // Compact on a phone: the header and filters filled the whole first
@@ -1754,7 +1754,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           <ShiftIndicator tenantId={tenantId} />
           <OrdersTabs active={activeTab} onSelect={(tab) => { setActiveTab(tab); setDueToday(false); }} />
           {canCreate && <NewOrderButton onClick={() => openNewOrder()} />}
-        </div>
+        </div></DesktopOnly>
       </Header>
       {currentStaff?.role === 'cashier' && <div className="max-lg:mb-2"><OrdersDesk tenantId={tenantId} /></div>}{/* seen-reports-by-role-study.md, 3.4 */}
       {dueToday && <DueTodayChip onClear={() => setDueToday(false)} />}
@@ -1763,7 +1763,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         onRange={(from, to) => { setStartDate(from); setEndDate(to); }} stages={workflowStages} statuses={statusOptions} money={money}
         can={{ update: canUpdateStatus, invoice: canViewInvoice, details: canViewDetails, remove: canDelete, prices: canViewPrices }}
         on={{ details: openDetails, invoice: openInvoiceView, print: handlePrintOrder, track: sendTrackingLink, status: (id, st) => void updateStatus(id, st), remove: handleDelete, exportAll: () => exportOrdersXlsx(filteredOrders, t, i18n.language, canViewPrices, workflowStages) }} />
-      <div className="space-y-6 max-lg:hidden">{/* The desktop's filters and list; OrdersMobile above under 1024. */}
+      <DesktopOnly><div className="space-y-6 max-lg:hidden">{/* The desktop's filters and list; OrdersMobile above under 1024. */}
       <OrdersFilters
         voiceSupported={voiceSupported}
         setSearch={setSearch}
@@ -1808,7 +1808,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         handleDelete={handleDelete}
       />
       <Pagination page={ordersPage} pageSize={ORDERS_PAGE_SIZE} total={filteredOrders.length} onPageChange={setOrdersPage} />
-      </div>
+      </div></DesktopOnly>
 
       {/* Modals */}
       <ScannerModal isOpen={isScannerOpen} onClose={() => setIsScannerOpen(false)} onScan={handleScan} />

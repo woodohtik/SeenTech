@@ -39,7 +39,7 @@ import RoleFormModal from './staff/RoleFormModal';
 import PinSetModal from './staff/PinSetModal';
 import PinDisableModal from './staff/PinDisableModal';
 import { StaffRoleChip } from './staff/StaffRoleChip'; import { StaffCards } from './staff/StaffCards'; import { useMobileSearch } from './mobile/useMobileSearch';
-import { roleDisplayName } from '../utils/roleName';
+import { roleDisplayName } from '../utils/roleName'; import { DesktopOnly } from './mobile/ShellOnly';
 
 interface StaffProps {
   tenantId: string;
@@ -906,7 +906,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
       </AnimatePresence>
 
       {viewMode !== 'permissions' && viewMode !== 'employee_activity' && (
-        <div className="grid grid-cols-1 main-640:grid-cols-2 main-720:grid-cols-4 gap-4 items-center max-lg:hidden">
+        <DesktopOnly><div className="grid grid-cols-1 main-640:grid-cols-2 main-720:grid-cols-4 gap-4 items-center max-lg:hidden">
           <IconInput
             type="text"
             startIcon={Search}
@@ -942,7 +942,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
               { value: 'inactive', label: t('settings_page.staff.status_inactive'), icon: <XCircle size={14} className="text-danger" /> }
             ]}
           />
-        </div>
+        </div></DesktopOnly>
       )}
 
       {viewMode === 'employee_activity' && (
@@ -953,7 +953,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
         roleName={(m) => { const r = roles.find((x) => x.roleKey === m.role); return r ? roleDisplayName(r, t) : m.role; }} branchName={(m) => branches.find((b) => b.id === m.branchId)?.name || t('orders.not_specified')}
         on={{ details: setSelectedStaffForDetails, edit: (m) => { setEditingStaff(m); setIsModalOpen(true); }, permissions: (m) => { setSelectedStaffForPermissions(m); setViewMode('permissions'); setPermissionTabMode('staff'); }, pin: togglePin, activate: (m) => void toggleStatus(m), remove: (id) => void handleDelete(id) }} />}
       {viewMode === 'list' && (
-        <div className="space-y-4 max-lg:hidden">
+        <DesktopOnly><div className="space-y-4 max-lg:hidden">
           {filteredStaff.map((member) => {
             const isDropdownOpen = activeDropdown === member.id;
             return (
@@ -1172,7 +1172,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
               </motion.div>
             );
           })}
-        </div>
+        </div></DesktopOnly>
       )}
 
       {viewMode === 'permissions' && (

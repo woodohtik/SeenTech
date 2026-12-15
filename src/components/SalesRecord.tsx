@@ -30,7 +30,7 @@ import { Pagination } from './ui/Pagination'; import { SalesRecordMobile } from 
 import { riyadhMidnightIso, riyadhDayAfterIso } from '../services/financialSummaryService';
 import { isRtlLang } from '../lib/direction';
 import { useInvoiceLayout } from '../lib/invoiceLayout';
-import { customerDisplayName } from '../utils/fixedNames';
+import { customerDisplayName } from '../utils/fixedNames'; import { DesktopOnly } from './mobile/ShellOnly';
 
 const PAGE_SIZE = 20;
 
@@ -370,7 +370,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
   return (
     <div className="p-4 main-640:p-6 font-sans max-lg:p-0!">
       <SalesRecordMobile orders={orders} range={dateRange} onRange={setDateRange} onOpen={setSelectedOrder} canIssue={canIssue} onIssued={fetchOrders} />
-      <div className="flex flex-col main-640:flex-row items-stretch main-640:items-center gap-3 mb-4 max-lg:hidden">
+      <DesktopOnly><div className="flex flex-col main-640:flex-row items-stretch main-640:items-center gap-3 mb-4 max-lg:hidden">
         <div className="flex-1 main-640:flex-none main-640:min-w-[150px]">
           <DatePicker
             value={dateRange.start}
@@ -385,7 +385,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
             placeholder={t('common.to', 'إلى')}
           />
         </div>
-      </div>
+      </div></DesktopOnly>
 
       <div className="bg-surface rounded-2xl border border-border shadow-sm overflow-hidden max-lg:mt-2 max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none">
         {/* Desktop View Table */}

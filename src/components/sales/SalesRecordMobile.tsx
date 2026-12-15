@@ -7,7 +7,7 @@ import { customerDisplayName } from '../../utils/fixedNames';
 import { SaleTypeCell } from './SaleTypeCell';
 import { ChipFilterBar } from '../mobile/list/ChipFilterBar';
 import { ListCard, ListCards, type Tone } from '../mobile/list/ListCard';
-import { PERIODS, periodLabelKey, periodOf, periodRange, type Period } from '../mobile/list/periods';
+import { PERIODS, periodLabelKey, periodOf, periodRange, type Period } from '../mobile/list/periods'; import { PhoneOnly } from '../mobile/ShellOnly';
 
 /** A sale's badge as a card's tone: returned or cancelled red, partly returned amber, handed over green. */
 export function saleTone(order: Order, label: string, t: (k: string) => string): Tone {
@@ -29,7 +29,7 @@ export function SalesRecordMobile({ orders, range, onRange, onOpen, canIssue, on
   const period = periodOf(range.start, range.end) ?? 'all';
   const pick = (p: Period) => { const [start, end] = periodRange(p); onRange({ start, end }); };
   return (
-    <div className="lg:hidden">
+    <PhoneOnly><div className="lg:hidden">
       <ChipFilterBar chips={PERIODS.map((key) => ({ key, label: t(periodLabelKey(key)) }))} value={period} onChange={pick} label={t('mobile.orders.period')} />
       {orders.length === 0 ? (
         <p className="py-10 text-center text-sm font-bold text-content-muted">{t('pos.no_orders')}</p>
@@ -52,6 +52,6 @@ export function SalesRecordMobile({ orders, range, onRange, onOpen, canIssue, on
           })}
         </ListCards>
       )}
-    </div>
+    </div></PhoneOnly>
   );
 }

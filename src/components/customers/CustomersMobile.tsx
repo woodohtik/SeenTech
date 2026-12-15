@@ -8,7 +8,7 @@ import { ChipFilterBar } from '../mobile/list/ChipFilterBar';
 import { FilterRow, FilterSheet } from '../mobile/list/FilterSheet';
 import { ListCard, ListCards } from '../mobile/list/ListCard';
 import { ActionSheet, type SheetAction } from '../mobile/list/ActionSheet';
-import { PriceDisplay } from '../PriceDisplay';
+import { PriceDisplay } from '../PriceDisplay'; import { PhoneOnly } from '../mobile/ShellOnly';
 
 type Balance = 'all' | 'debtor' | 'creditor' | 'balanced';
 type Kind = 'all' | 'measurements' | 'recent';
@@ -70,7 +70,7 @@ export function CustomersMobile({ customers, shown, balances, orderCounts, balan
   ];
 
   return (
-    <div className="lg:hidden">
+    <PhoneOnly><div className="lg:hidden">
       <ChipFilterBar chips={chips} value={balance} onChange={(b) => { setLimit(PAGE); onBalance(b); }} label={t('customers.filter_balance_label')} onFilter={() => setFilterOpen(true)} filtersOn={filtersOn} />
       {shown.length === 0 ? (
         <p className="py-10 text-center text-sm font-bold text-content-muted">{t('customers.no_results')}</p>
@@ -102,6 +102,6 @@ export function CustomersMobile({ customers, shown, balances, orderCounts, balan
       </FilterSheet>
 
       <ActionSheet open={!!chosen} onClose={() => setChosen(null)} title={chosen?.name ?? ''} actions={chosen ? actions(chosen) : []} />
-    </div>
+    </div></PhoneOnly>
   );
 }

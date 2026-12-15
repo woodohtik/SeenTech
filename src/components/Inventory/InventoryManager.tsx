@@ -56,7 +56,7 @@ import InventoryReports from './InventoryReports';
 import EditItemModal from './EditItemModal';
 import InventoryBulkActionBar from './InventoryBulkActionBar';
 import InventoryCatalogTable from './InventoryCatalogTable';
-import InventoryCatalogCards from './InventoryCatalogCards';
+import InventoryCatalogCards from './InventoryCatalogCards'; import { DesktopOnly } from '../mobile/ShellOnly';
 
 interface InventoryManagerProps {
   tenantId: string;
@@ -284,7 +284,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
         subtitle={t("inventory.subtitle")}
         logo={<Package className="text-brand shrink-0" size={32} aria-hidden="true" />}
       >
-        <div id="tour-inventory-actions" data-tour="inventory-actions" className="max-lg:hidden flex flex-col main-640:flex-row items-stretch main-640:items-center gap-2 main-640:gap-3 w-full main-720:w-auto">
+        <DesktopOnly><div id="tour-inventory-actions" data-tour="inventory-actions" className="max-lg:hidden flex flex-col main-640:flex-row items-stretch main-640:items-center gap-2 main-640:gap-3 w-full main-720:w-auto">
           <div className="flex flex-wrap items-center gap-2 w-full main-640:w-auto">
             {hasPermission("inventory.transfer") && (
               <button
@@ -315,7 +315,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
               <span className="whitespace-nowrap">{t("inventory.add_item")}</span>
             </button>
           )}
-        </div>
+        </div></DesktopOnly>
       </PageHeader>
 
       <div className={cn(activeTab === "inventory" && "max-lg:hidden")}><InventoryTabs activeTab={activeTab} setActiveTab={setActiveTab} /></div>
@@ -328,7 +328,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
             on={{ add: () => setShowAddModal(true), importItems: () => setShowProductImportModal(true), transfer: () => setShowTransferModal(true), edit: (i) => { setEditingItem(i); setShowEditModal(true); },
               stockIn: (i) => { setSelectedItemForAdjustment({ item: i }); setShowAdjustmentModal(true); }, adjust: (i) => { setSelectedItemForAdjustment({ item: i }); setShowAdjustmentModal(true); },
               labels: setLabelsItem, rolls: setRollsItem, remove: handleDeleteItem }} />
-          <div className="space-y-4 main-640:space-y-6 max-lg:hidden">{/* The desktop's numbers, filters and list; InventoryMobile above under 1024. */}
+          <DesktopOnly><div className="space-y-4 main-640:space-y-6 max-lg:hidden">{/* The desktop's numbers, filters and list; InventoryMobile above under 1024. */}
           {/* Stats Overview: StatCard on a StatGrid: two compact columns on a phone (seen-ui-responsive-alignment-audit-task.md, finding 07) --
               two tiny columns at 360px cut every label to "…". */}
           <StatGrid>
@@ -539,7 +539,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
             />
             <Pagination page={inventoryPage} pageSize={INVENTORY_PAGE_SIZE} total={filteredItems.length} onPageChange={setInventoryPage} />
           </div>
-          </div>
+          </div></DesktopOnly>
         </>
       )}
 

@@ -58,7 +58,7 @@ import NewOrderAlert from './NewOrderAlert';
 
 import { isRtlLang } from '../lib/direction';
 import { usePosCartOnScreen } from '../lib/posCartOnScreen';
-import { aiFabClassName } from './assistant/aiFabPlacement'; import { AssistantControlContext } from './assistant/AssistantControlContext';
+import { aiFabClassName } from './assistant/aiFabPlacement'; import { AssistantControlContext } from './assistant/AssistantControlContext'; import { DesktopOnly, PhoneOnly } from './mobile/ShellOnly';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -394,17 +394,17 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           go to the top (seen-ui-responsive-alignment-audit-task.md, finding 06). */}
       <div className={cn("flex-1 flex flex-col overflow-x-clip relative min-w-0", isFitPage(location.pathname) && "h-full min-h-0 overflow-y-hidden")}>
         {/* Under 1024px: the phone's shell, in the old top bar's and the drawer's place (seen-mobile-first-task.md). */}
-        <MobileShell
+        <PhoneOnly><MobileShell
           role={effectiveRole} can={canNav} all={seesAll} modules={verticalModules} vertical={activeVertical} nav={navItems}
           tenantId={tenantId} shopName={tenantName} onLogout={handleLogout} onLock={currentStaff?.pin && onLock ? onLock : undefined}
           person={{ name: currentStaff?.name || dbUser?.display_name || dbUser?.email || '', role: roleName, to: hasPermission('settings.view') ? '/settings?tab=profile' : undefined }}
           onAssistant={assistantAvailable ? () => setAssistantOpen(true) : undefined}
           top={impersonationTenantId ? IMPERSONATION_BANNER_HEIGHT : 0}
-        />
+        /></PhoneOnly>
 
         {/* Top Header for Grid Mode */}
         {layoutMode === 'grid' && (
-          <header className="h-20 bg-surface border-b border-border max-lg:hidden flex items-center justify-between px-6 shrink-0">
+          <DesktopOnly><header className="h-20 bg-surface border-b border-border max-lg:hidden flex items-center justify-between px-6 shrink-0">
             <div className="flex items-center gap-4">
               {tenantLogo ? (
                 <>
@@ -440,7 +440,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
                 />
               </div>
             </div>
-          </header>
+          </header></DesktopOnly>
         )}
 
         {/* Wraps the checklist bar + page content together so the fixed mobile header's height is

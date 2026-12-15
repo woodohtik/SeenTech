@@ -9,12 +9,16 @@ import { isLateOrder } from '../../../utils/orderLateness';
 import { getOrderStatusDisplay } from '../../orderStatusConfig';
 import ShiftIndicator from '../../shift/ShiftIndicator';
 import { Sheet, SheetItem } from '../../mobile/Sheet';
-import { ChipFilterBar } from '../../mobile/list/ChipFilterBar';
+import { ChipFilterBar, chipClass } from '../../mobile/list/ChipFilterBar';
+import { Link } from 'react-router-dom';
+import { useStaff } from '../../../contexts/StaffContext';
+import { useHasMyWork } from '../../myWork/useHasMyWork';
+import { MY_WORK_PATH } from '../OrdersTabs';
 import { FilterRow, FilterSheet } from '../../mobile/list/FilterSheet';
 import { ListCard, ListCards, type Tone } from '../../mobile/list/ListCard';
 import { ActionSheet, type SheetAction } from '../../mobile/list/ActionSheet';
 import { cardAction, chipMatches, orderChips } from './orderCardRules';
-import { PERIODS, periodLabelKey, periodRange, type Period } from '../../mobile/list/periods';
+import { PERIODS, periodLabelKey, periodRange, type Period } from '../../mobile/list/periods'; import { PhoneOnly } from '../../mobile/ShellOnly';
 
 type Payment = 'all' | 'due' | 'paid';
 const PAGE = 20;
@@ -55,6 +59,8 @@ export function OrdersMobile({ tenantId, orders, shown, tab, onTab, status, onSt
   const [sheet, setSheet] = useState<'filter' | 'tools' | null>(null);
   const [chosen, setChosen] = useState<Order | null>(null);
   const [limit, setLimit] = useState(PAGE);
+  // «شغلي» (OrdersTabs on a computer): for whoever has work, a chip-sized link in the chips' row.
+  const myWork = useHasMyWork(useStaff().currentStaff?.id);
 
   const label = (key: string) => (key === 'all' || key === 'late' ? t(`mobile.orders.${key}`) : t(getOrderStatusDisplay(key, stages).labelKey));
   const inTab = orders.filter((o) => (o.status === 'delivered' || o.status === 'cancelled') === (tab === 'completed'));
@@ -94,15 +100,16 @@ export function OrdersMobile({ tenantId, orders, shown, tab, onTab, status, onSt
   const main = chosen ? primary(chosen) : undefined;
 
   return (
-    <div className="lg:hidden">
+    <PhoneOnly><div className="lg:hidden">
       <ChipFilterBar
         chips={chips} value={chip} onChange={pick} label={t('mobile.orders.chips')}
         onFilter={() => setSheet('filter')} filtersOn={filtersOn}
-        end={(
+        end={(<>
+          {myWork.has && <Link to={MY_WORK_PATH} className={`${chipClass(false)} ms-1`}>{t('my_work.title')}</Link>}
           <button type="button" onClick={() => setSheet('tools')} aria-label={t('mobile.page_tools')} className="ms-1 grid h-11 w-11 shrink-0 place-items-center rounded-full text-content-muted active:bg-content/5">
             <MoreHorizontal size={20} aria-hidden />
           </button>
-        )}
+        </>)}
       />
       {visible.length === 0 ? (
         <p className="py-10 text-center text-sm font-bold text-content-muted">{t('common.no_results')}</p>
@@ -167,6 +174,6 @@ export function OrdersMobile({ tenantId, orders, shown, tab, onTab, status, onSt
           </div>
         )}
       </ActionSheet>
-    </div>
+    </div></PhoneOnly>
   );
 }

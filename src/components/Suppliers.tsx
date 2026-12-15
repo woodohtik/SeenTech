@@ -36,7 +36,7 @@ import PaymentVoucherModal from './PaymentVoucherModal';
 import { useTranslation } from 'react-i18next';
 import SupplierImportModal from './suppliers/SupplierImportModal'; import { SuppliersMobileBar, SuppliersTabs } from './suppliers/SuppliersHead'; import { useMobileSearch } from './mobile/useMobileSearch';
 import { dateText } from '../lib/dateText';
-import { refreshSupplierMoney } from './suppliers/refreshSupplierMoney';
+import { refreshSupplierMoney } from './suppliers/refreshSupplierMoney'; import { DesktopOnly } from './mobile/ShellOnly';
 
 export default function Suppliers({ tenantId }: { tenantId: string }) {
   const { t } = useTranslation();
@@ -481,7 +481,7 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
 
   return (
     <div className="p-4 main-720:p-6 space-y-6 font-sans max-lg:p-0! max-lg:space-y-2!">
-      <div className="flex flex-col main-720:flex-row justify-between items-start main-720:items-center gap-4 max-lg:hidden">{/* The name is in the phone's top bar, the buttons in ⋯. */}
+      <DesktopOnly><div className="flex flex-col main-720:flex-row justify-between items-start main-720:items-center gap-4 max-lg:hidden">{/* The name is in the phone's top bar, the buttons in ⋯. */}
         <div>
           <h2 className="text-2xl font-bold text-content">{t('procurement.title', 'الموردين والمشتريات')}</h2>
           <p className="text-content-muted">{t('procurement.subtitle', 'إدارة الموردين، أوامر الشراء، والمرتجعات')}</p>
@@ -511,7 +511,7 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
             </>
           )}
         </div>
-      </div>
+      </div></DesktopOnly>
 
       <SuppliersTabs active={activeTab} onSelect={setActiveTab} />
 
@@ -545,7 +545,7 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
               <SuppliersMobileBar categories={categoryPicker.options} value={categoryFilter} onChange={setCategoryFilter} onImport={() => setIsImportModalOpen(true)}
                 onAdd={() => { setEditingSupplier(null); setExtraCategories([]); setIsModalOpen(true); }} />
               {/* Filters & Search & View Toggle */}
-              <div className="space-y-4 max-lg:hidden">
+              <DesktopOnly><div className="space-y-4 max-lg:hidden">
                 <div className="flex flex-col main-640:flex-row justify-between items-start main-640:items-center gap-4">
                   <div className="flex overflow-x-auto pb-2 main-640:pb-0 gap-2 scrollbar-hide select-none w-full main-640:w-auto">
                     <button
@@ -583,7 +583,7 @@ export default function Suppliers({ tenantId }: { tenantId: string }) {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
-              </div>
+              </div></DesktopOnly>
 
               {/* Accounts Datatable and Ledger Master */}
               <div className="mt-6 max-lg:mt-0">

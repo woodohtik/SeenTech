@@ -5,7 +5,7 @@ import type { InventoryItem } from '../../types';
 import { Sheet, SheetItem } from '../mobile/Sheet';
 import { ChipFilterBar } from '../mobile/list/ChipFilterBar';
 import { ListCard, ListCards } from '../mobile/list/ListCard';
-import { ActionSheet, type SheetAction } from '../mobile/list/ActionSheet';
+import { ActionSheet, type SheetAction } from '../mobile/list/ActionSheet'; import { PhoneOnly } from '../mobile/ShellOnly';
 
 const PAGE = 20;
 const LOW = '__low';
@@ -57,7 +57,7 @@ export function InventoryMobile({ items, shown, stock, categories, categoryOf, c
   ];
 
   return (
-    <div className="lg:hidden">
+    <PhoneOnly><div className="lg:hidden">
       <ChipFilterBar
         chips={chips} value={value} onChange={pick} label={t('inventory.stock_list')}
         end={(
@@ -95,6 +95,6 @@ export function InventoryMobile({ items, shown, stock, categories, categoryOf, c
       </Sheet>
 
       <ActionSheet open={!!chosen} onClose={() => setChosen(null)} title={chosen?.name ?? ''} actions={chosen ? actions(chosen) : []} />
-    </div>
+    </div></PhoneOnly>
   );
 }

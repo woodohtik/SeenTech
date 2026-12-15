@@ -37,7 +37,7 @@ import { useMeasurementsLink } from './customers/useMeasurementsLink';
 import CustomersBulkDeleteModal from './customers/CustomersBulkDeleteModal';
 import CustomersBulkActionBar from './customers/CustomersBulkActionBar';
 import CustomersList from './customers/CustomersList';
-import CustomersFilters from './customers/CustomersFilters';
+import CustomersFilters from './customers/CustomersFilters'; import { DesktopOnly } from './mobile/ShellOnly';
 
 interface CustomersProps {
   tenantId: string;
@@ -417,7 +417,7 @@ export default function Customers({ tenantId }: CustomersProps) {
         title={t('common.customers')} 
         subtitle={t('customers.subtitle')}
       >
-        <div className="flex items-center gap-2 max-lg:hidden">{/* Under 1024 «+» adds a customer (seen-mobile-first-task.md). */}
+        <DesktopOnly><div className="flex items-center gap-2 max-lg:hidden">{/* Under 1024 «+» adds a customer (seen-mobile-first-task.md). */}
           {canExport && (
           <button
             onClick={() => handleExportExcel()}
@@ -451,13 +451,13 @@ export default function Customers({ tenantId }: CustomersProps) {
               <span>{t('pos.add_new_customer')}</span>
             </button>
           )}
-        </div>
+        </div></DesktopOnly>
       </Header>
 
       <CustomersMobile customers={customers} shown={filteredCustomers} balances={customerBalances} orderCounts={customerOrderCounts} balance={balanceFilter} onBalance={setBalanceFilter}
         kind={filter} onKind={setFilter} sort={sortBy} onSort={setSortBy} measurements={hasBodyMeasurements} can={{ create: canCreate, edit: canEdit, remove: canDelete }}
         on={{ details: openDetails, statement: (c) => void openStatement(c), edit: openEditModal, measure: (c) => void sendMeasurementsLink(c), remove: (id) => void handleDelete(id) }} />
-      <div className="space-y-6 max-lg:hidden">{/* The desktop's filters, numbers and list; CustomersMobile above under 1024. */}
+      <DesktopOnly><div className="space-y-6 max-lg:hidden">{/* The desktop's filters, numbers and list; CustomersMobile above under 1024. */}
       <CustomersFilters
         voiceSupported={voiceSupported}
         setSearch={setSearch}
@@ -510,7 +510,7 @@ export default function Customers({ tenantId }: CustomersProps) {
         CUSTOMERS_PAGE_SIZE={CUSTOMERS_PAGE_SIZE}
         setCustomersPage={setCustomersPage}
       />
-      </div>
+      </div></DesktopOnly>
 
       {/* Floating Sticky Bulk Actions Bar */}
       <AnimatePresence>

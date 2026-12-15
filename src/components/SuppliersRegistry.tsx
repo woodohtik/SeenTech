@@ -22,7 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from '../contexts/ToastContext';
 import { AlertTriangle } from 'lucide-react';
 import { supplierAccountTotals, type SupplierAccountTotals } from '../utils/supplierAccount';
-import { SupplierStatusBadge } from './suppliers/SupplierStatusBadge'; import { SupplierCards } from './suppliers/SupplierCards';
+import { SupplierStatusBadge } from './suppliers/SupplierStatusBadge'; import { SupplierCards } from './suppliers/SupplierCards'; import { DesktopOnly } from './mobile/ShellOnly';
 
 interface SuppliersRegistryProps {
   suppliers: Supplier[];
@@ -98,7 +98,7 @@ export default function SuppliersRegistry({
     <div className="bg-surface border border-border rounded-3xl shadow-sm overflow-hidden font-sans text-right max-lg:overflow-visible max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none" dir="rtl">
       
       {/* Title bar */}
-      <div className="max-lg:hidden p-5 border-b border-danger/20 flex flex-col main-720:flex-row justify-between items-start main-720:items-center gap-3 bg-surface-muted/50">
+      <DesktopOnly><div className="max-lg:hidden p-5 border-b border-danger/20 flex flex-col main-720:flex-row justify-between items-start main-720:items-center gap-3 bg-surface-muted/50">
         <div>
           <h2 className="text-sm font-black text-content flex items-center gap-2">
             <span className="w-1.5 h-6 bg-danger rounded-full inline-block" />
@@ -106,7 +106,7 @@ export default function SuppliersRegistry({
           </h2>
           <p className="text-sm text-content-muted font-bold mt-1">{t('procurement.registry_subtitle', 'تتبع إجمالي المشتريات والمبالغ المسددة وأرصدة الذمم والديون القائمة')}</p>
         </div>
-      </div>
+      </div></DesktopOnly>
 
       {/* No suppliers: the empty state here, with no table header (ت19). */}
       {suppliers.length === 0 && empty}

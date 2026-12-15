@@ -2,11 +2,15 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 
 // seen-mobile-first-task.md, phase 2: «الطلبات» on the phone -- chips, a card per order with ONE button,
 // the card's sheet with every action and «حذف» last, and the other filters in a sheet.
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: Record<string, unknown>) => (o?.count !== undefined ? `${k}:${o.count}` : k), i18n: { language: 'ar' } }) }));
 vi.mock('../../shift/ShiftIndicator', () => ({ default: () => <p>shift</p> }));
+let hasWork = false;
+vi.mock('../../../contexts/StaffContext', () => ({ useStaff: () => ({ currentStaff: { id: 'S1' } }) }));
+vi.mock('../../myWork/useHasMyWork', () => ({ useHasMyWork: (id?: string) => ({ has: hasWork && id === 'S1', settled: true }) }));
 
 import { OrdersMobile, periodRange, type OrdersMobileProps } from './OrdersMobile';
 import type { Order } from '../../../types';
@@ -23,10 +27,10 @@ function show(orders: Order[], more: Partial<OrdersMobileProps> = {}) {
     tenantId: 't', orders, shown: orders, tab: 'active', onTab: vi.fn(), status: '', onStatus: vi.fn(), onRange: vi.fn(),
     stages: [], statuses: STATUSES, money: (n) => `${n} ر.س`, can: { update: true, invoice: true, details: true, remove: true, prices: true }, on, ...more,
   };
-  render(<OrdersMobile {...props} />);
+  render(<MemoryRouter><OrdersMobile {...props} /></MemoryRouter>);
   return { on, props };
 }
-afterEach(cleanup);
+afterEach(() => { cleanup(); hasWork = false; });
 
 describe('the orders list on the phone', () => {
   it('a chip per stage with its count, and «الكل»', () => {
@@ -86,5 +90,18 @@ describe('the orders list on the phone', () => {
     expect(periodRange('today', now)).toEqual(['2026-12-15', '2026-12-15']);
     expect(periodRange('week', now)).toEqual(['2026-12-09', '2026-12-15']);
     expect(periodRange('month', now)).toEqual(['2026-12-01', '2026-12-15']);
+  });
+
+  // golden 21: «شغلي» was a tab inside «الطلبات» (OrdersTabs), the desktop's only; on the phone it is in the chips' row.
+  it('«شغلي», for whoever has work: a 44px link in the chips\' row, to /my-work; for anyone else, nothing', () => {
+    show([order('1', 'cutting')]);
+    expect(screen.queryByRole('link', { name: 'my_work.title' })).toBeNull();
+    cleanup();
+    hasWork = true;
+    show([order('1', 'cutting')]);
+    const link = screen.getByRole('link', { name: 'my_work.title' });
+    expect(link.getAttribute('href')).toBe('/my-work');
+    expect(link.className).toContain('h-11');
+    expect(link.closest('[data-chip-bar]')).not.toBeNull();
   });
 });

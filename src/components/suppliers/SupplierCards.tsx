@@ -4,7 +4,7 @@ import { BookOpen, DollarSign, Edit2, Trash2 } from 'lucide-react';
 import type { Supplier } from '../../types';
 import { PriceDisplay } from '../PriceDisplay';
 import { ListCard, ListCards } from '../mobile/list/ListCard';
-import { ActionSheet, type SheetAction } from '../mobile/list/ActionSheet';
+import { ActionSheet, type SheetAction } from '../mobile/list/ActionSheet'; import { PhoneOnly } from '../mobile/ShellOnly';
 
 export interface SupplierCardsProps {
   suppliers: Supplier[];
@@ -28,7 +28,7 @@ export function SupplierCards({ suppliers, onSelectLedger, onOpenPayout, onEdit,
     { key: 'delete', label: t('procurement.delete_supplier'), icon: <Trash2 size={20} />, onClick: () => onDelete(s.id), danger: true },
   ];
   return (
-    <div className="lg:hidden">
+    <PhoneOnly><div className="lg:hidden">
       <ListCards label={t('procurement.suppliers_registry')}>
         {suppliers.map((s) => (
           <ListCard
@@ -45,6 +45,6 @@ export function SupplierCards({ suppliers, onSelectLedger, onOpenPayout, onEdit,
         ))}
       </ListCards>
       <ActionSheet open={!!chosen} onClose={() => setChosen(null)} title={chosen?.name ?? ''} actions={chosen ? actions(chosen) : []} />
-    </div>
+    </div></PhoneOnly>
   );
 }

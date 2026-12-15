@@ -4,7 +4,7 @@ import { CheckCircle, Edit2, Key, Shield, Trash2, User } from 'lucide-react';
 import type { StaffMember } from './staffMember';
 import { ChipFilterBar } from '../mobile/list/ChipFilterBar';
 import { ListCard, ListCards } from '../mobile/list/ListCard';
-import { ActionSheet, type SheetAction } from '../mobile/list/ActionSheet';
+import { ActionSheet, type SheetAction } from '../mobile/list/ActionSheet'; import { PhoneOnly } from '../mobile/ShellOnly';
 
 export interface StaffCardsProps {
   staff: StaffMember[];
@@ -42,7 +42,7 @@ export function StaffCards({ staff, shown, status, onStatus, roleName, branchNam
     ...(can.remove ? [{ key: 'delete', label: t('staff.delete_employee'), icon: <Trash2 size={20} />, onClick: () => on.remove(m.id), danger: true }] : []),
   ];
   return (
-    <div className="lg:hidden">
+    <PhoneOnly><div className="lg:hidden">
       <ChipFilterBar chips={chips} value={status} onChange={onStatus} label={t('settings_page.tabs.staff')} />
       <ListCards label={t('settings_page.tabs.staff')}>
         {shown.map((m) => (
@@ -56,6 +56,6 @@ export function StaffCards({ staff, shown, status, onStatus, roleName, branchNam
         ))}
       </ListCards>
       <ActionSheet open={!!chosen} onClose={() => setChosen(null)} title={chosen?.name ?? ''} actions={chosen ? actions(chosen) : []} />
-    </div>
+    </div></PhoneOnly>
   );
 }
