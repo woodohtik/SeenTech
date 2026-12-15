@@ -1,12 +1,13 @@
 import { ThermalInvoice } from "../printing/InvoiceReceipt";
 import { contentReached } from '../../lib/shellLayout';
-import { CreditCard, X, CheckCircle2, Banknote, Landmark, Wallet, AlertTriangle, Paperclip } from 'lucide-react';
+import { X, CheckCircle2, AlertTriangle, Paperclip } from 'lucide-react';
 import { PaymentMethod } from '../../types';
 import { TaxInvoiceDocument } from '../printing/TaxInvoiceModal';
 import { ReceiptPrintArea } from '../printing/ReceiptPrintArea';
 import { PosIssuedActions } from './PosIssuedActions'; import { PosIssuedPreview } from './PosIssuedPreview';
 import { cn } from '../../lib/utils';
 import { NumberField } from '../ui/NumberField';
+import { PosPayFields } from './PosPayFields';
 import { motion } from 'motion/react';
 import { PriceDisplay } from '../PriceDisplay';
 import type { Customer, TaxInvoice, Tenant } from '../../types';
@@ -238,63 +239,7 @@ export default function PosPaymentSheet({ completedOrder, viewingInvoice, setVie
                 </div>
               </div>
     
-              {/* Payment Method */}
-              <div className="bg-surface p-4 rounded-2xl border border-border">
-                <label className="block text-sm font-bold text-content mb-3">{t('pos.payment_method')}</label>
-                <div className="grid grid-cols-2 main-640:grid-cols-4 gap-2">
-                  {[
-                    { id: 'cash', label: t('pos.cash'), icon: Banknote },
-                    { id: 'network', label: t('pos.card'), icon: CreditCard },
-                    { id: 'bank_transfer', label: t('pos.bank_transfer'), icon: Landmark },
-                    { id: 'partial', label: t('pos.partial_credit'), icon: Wallet }
-                  ].map(method => (
-                    <button
-                      key={method.id}
-                      onClick={() => {
-                        setPaymentMethod(method.id as PaymentMethod);
-                        if (method.id === 'partial') {
-                          setPaidAmount(0);
-                        } else {
-                          setPaidAmount(totalAmount);
-                        }
-                      }}
-                      className={cn(
-                        "flex flex-col items-center justify-center gap-2 p-3 rounded-xl border transition-all",
-                        paymentMethod === method.id
-                          ? "border-brand bg-brand/5 text-brand font-bold shadow-sm"
-                          : "border-border hover:border-brand/50 text-content-muted hover:bg-surface-muted"
-                      )}
-                    >
-                      <method.icon size={20} />
-                      <span className="text-sm">{method.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-    
-              <div className="bg-surface p-4 rounded-2xl border border-border">
-                <label className="block text-sm font-bold text-content mb-3">{t('orders.pay_amount_now')}</label>
-                <div className="flex items-center bg-surface border border-border rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-brand/20 focus-within:border-brand transition-all" dir="ltr">
-                  <button
-                    type="button"
-                    onClick={() => setPaidAmount(Math.max(0, paidAmount - 10))}
-                    aria-label={t('pos.decrease_quantity')}
-                    className="w-11 h-11 shrink-0 flex items-center justify-center text-content-muted hover:bg-surface-muted hover:text-content transition-colors"
-                  >-</button>
-                  <NumberField
-                    kind="money"
-                    value={paidAmount}
-                    onValueChange={(n) => setPaidAmount(n ?? 0)}
-                    className="w-full min-w-0 flex-1 bg-transparent border-none outline-none focus:ring-0 p-4 font-black text-2xl text-center tabular-nums"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setPaidAmount(Math.min(totalAmount, paidAmount + 10))}
-                    aria-label={t('pos.increase_quantity')}
-                    className="w-11 h-11 shrink-0 flex items-center justify-center text-content-muted hover:bg-surface-muted hover:text-content transition-colors"
-                  >+</button>
-                </div>
-              </div>
+              <PosPayFields t={t} totalAmount={totalAmount} paymentMethod={paymentMethod} setPaymentMethod={setPaymentMethod} paidAmount={paidAmount} setPaidAmount={setPaidAmount} />
             </div>
             <div className="absolute bottom-0 right-0 left-0 p-4 main-720:p-6 bg-surface border-t border-border main-720:static main-720:mt-8 main-720:mb-4 main-720:border-none main-720:p-0">
               <div className="hidden main-720:block">
