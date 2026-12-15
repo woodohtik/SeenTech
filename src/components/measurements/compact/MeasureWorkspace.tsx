@@ -1,9 +1,9 @@
-import React, { useState, type RefObject } from 'react';
+import React, { useRef, useState, type RefObject } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../lib/utils';
 import { useMediaQuery } from '../../../lib/useMediaQuery';
-import { useElementSize, type ElementSize } from '../useElementSize';
+import { useElementSize, type ElementSize } from '../../../lib/useElementSize';
 import { isRtlLang } from '../../../lib/direction';
 import { useMeasurementTemplate } from '../../../hooks/useMeasurementTemplate';
 import { TEMPLATE_VIEWS, type TemplateField, type TemplateView } from '../../../constants/measurementTemplate';
@@ -51,12 +51,14 @@ export function useMeasureViews({ dress, showMeasurements, box, boxSize }: {
   // The window: two columns from 900px, a tab each under it.
   const windowWide = useMediaQuery('(min-width: 900px)');
   const windowLow = useMediaQuery('(max-height: 700px)', false);
-  const size = useElementSize(box, boxSize);
+  const none = useRef<HTMLElement>(null);
+  // Hidden (its tab is closed) the box keeps the size it had, so it comes back as it was.
+  const size = useElementSize(box ?? none, boxSize, true);
   const boxed = !!box;
-  const wide = boxed ? (size?.width ?? 0) >= BOX.wideMin : windowWide;
-  const low = boxed ? !!size && size.height < BOX.lowMax : windowLow;
+  const wide = boxed ? size.w >= BOX.wideMin : windowWide;
+  const low = boxed ? size.h > 0 && size.h < BOX.lowMax : windowLow;
   // «رسومي» around the thobe: a box of 700px; by the window, wherever the two columns are.
-  const aroundRoom = boxed ? (size?.width ?? 0) >= BOX.aroundMin : windowWide;
+  const aroundRoom = boxed ? size.w >= BOX.aroundMin : windowWide;
   // The view the measurements are shown in: the shop's default until another is picked here (it lasts until the page closes).
   const offered = settings.enabledViews.filter((v) => TEMPLATE_VIEWS.includes(v));
   const [chosen, setChosen] = useState<TemplateView | null>(null);
@@ -67,7 +69,7 @@ export function useMeasureViews({ dress, showMeasurements, box, boxSize }: {
   const viewSwitch = showMeasurements && offered.length > 1 && (
     <MeasureViewTabs views={offered} view={view} defaultView={settings.defaultView} onView={setChosen} narrow={!wide} tight={!wide && switchOnTop} className={switchOnTop ? 'shrink-0' : 'flex-1'} />
   );
-  return { template, settings, wide, low, aroundRoom, size: boxed ? size : null, view, switchOnTop, viewSwitch };
+  return { template, settings, wide, low, aroundRoom, view, switchOnTop, viewSwitch };
 }
 
 /** Under 900px: the page's parts as tabs, and what sits at the line's end (the voice icon). */

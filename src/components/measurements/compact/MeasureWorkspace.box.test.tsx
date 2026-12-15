@@ -19,7 +19,7 @@ let got: ReturnType<typeof useMeasureViews>;
 
 function Probe({ width, height }: { width: number; height: number }) {
   const box = useRef<HTMLDivElement>(null);
-  got = useMeasureViews({ dress: false, showMeasurements: true, box, boxSize: { width, height } });
+  got = useMeasureViews({ dress: false, showMeasurements: true, box, boxSize: { w: width, h: height } });
   return <div ref={box} />;
 }
 
