@@ -51,6 +51,10 @@ DECLARE
   v_tax_amount          numeric;
   v_discount_amount     numeric;
   v_paid_amount         numeric;
+  -- seen-split-payment-task.md, phase 3: what is paid now, in parts (cash + network).
+  v_parts               jsonb;
+  v_parts_sum           numeric := 0;
+  v_pay_method          text;
 
   v_order_number        bigint;
   v_invoice_number      bigint;
@@ -286,6 +290,22 @@ BEGIN
       USING ERRCODE = '22023';
   END IF;
 
+  -- seen-split-payment-task.md, phase 3: what is paid now in parts, by record_order_payment_split's rules
+  -- (app_check_payment_parts), adding up to it to the halala. The order's way is the larger part's (equal: cash),
+  -- unless the sale is on credit ('partial', which describes the order). Without payment_parts: as before.
+  IF jsonb_typeof(p_order->'payment_parts') = 'array' AND v_paid_amount > 0 THEN
+    v_parts := public.app_check_payment_parts(p_order->'payment_parts');
+    SELECT COALESCE(sum((x->>'amount')::numeric), 0) INTO v_parts_sum FROM jsonb_array_elements(v_parts) x;
+    IF round(v_parts_sum, 2) <> round(v_paid_amount, 2) THEN
+      RAISE EXCEPTION 'مجموع أجزاء الدفعة (%) لا يساوي المبلغ المدفوع (%)', v_parts_sum, v_paid_amount
+        USING ERRCODE = '22023';
+    END IF;
+    IF p_order->>'payment_method' IS DISTINCT FROM 'partial' THEN
+      SELECT x->>'method' INTO v_pay_method FROM jsonb_array_elements(v_parts) x
+       ORDER BY (x->>'amount')::numeric DESC, (x->>'method' = 'cash') DESC LIMIT 1;
+    END IF;
+  END IF;
+
   -- P3.2: the numbers printed offline. Slot n of a block this shop reserved
   -- in advance (reserve_offline_numbers) -- taken from the shop's own
   -- counters, so they can never clash with numbers given out online; the
@@ -330,7 +350,7 @@ BEGIN
     p_order->>'customer_name',
     v_order_number,
     (p_order->>'status')::order_status,
-    (p_order->>'payment_method')::payment_method,
+    COALESCE(v_pay_method, p_order->>'payment_method')::payment_method,
     v_total_amount, v_paid_amount,
     v_tax_fraction, v_tax_amount, v_discount_amount,
     v_now, (p_order->>'delivery_date')::timestamptz,
@@ -427,7 +447,13 @@ BEGIN
   )
   RETURNING id INTO v_invoice_id;
 
-  IF v_paid_amount > 0 THEN
+  IF v_paid_amount > 0 AND v_parts IS NOT NULL THEN
+    -- A row for each part, on the same shift and invoice (seen-split-payment-task.md, phase 3).
+    INSERT INTO public.payments (tenant_id, order_id, invoice_id, shift_id, amount, method, received_by, notes)
+    SELECT v_tenant, v_order_id, v_invoice_id, v_shift, (x->>'amount')::numeric, (x->>'method')::payment_method,
+           v_staff, COALESCE(NULLIF(x->>'note', ''), 'بيع نقطة البيع')
+      FROM jsonb_array_elements(v_parts) x;
+  ELSIF v_paid_amount > 0 THEN
     INSERT INTO public.payments (tenant_id, order_id, invoice_id, shift_id, amount, method, received_by, notes)
     VALUES (v_tenant, v_order_id, v_invoice_id, v_shift, v_paid_amount,
             -- P1.3 (MONEY-03): "partial" describes the order; the money paid now
