@@ -25,11 +25,13 @@ function handlersBefore(source: string, needle: string): string[] {
 
 describe('the shift is asked for where the money is taken', () => {
   it('both payments of the orders screen (the quick one and the payment window)', () => {
-    const source = read('src/components/Orders.tsx');
-    const handlers = handlersBefore(source, "supabase.rpc('record_order_payment'");
+    // seen-order-speed-number-fields-task.md, phase 2: the order's drawer and the payment window
+    // left Orders.tsx for their own files; the gate's window stays on the screen.
+    const handlers = ['src/components/orders/OrderDetailsDrawer.tsx', 'src/components/orders/OrderPaymentModal.tsx']
+      .flatMap((file) => handlersBefore(read(file), "supabase.rpc('record_order_payment'"));
     expect(handlers).toHaveLength(2);
     for (const handler of handlers) expect(handler).toContain('shiftGate.ensure()');
-    expect(source).toContain('{shiftGate.window}');
+    expect(read('src/components/Orders.tsx')).toContain('{shiftGate.window}');
   });
 
   it('a payment from the customer\'s statement', () => {
