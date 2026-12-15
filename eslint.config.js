@@ -136,7 +136,7 @@ export default tseslint.config(
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['**/*.test.{ts,tsx}'],
     plugins: { seen: seenPlugin },
-    rules: { 'seen/no-number-input': 'warn' },
+    rules: { 'seen/no-number-input': 'error' }, // was 'warn' until none was left (the task: then an error)
   },
   {
     files: ['src/**/*.{ts,tsx}', 'server.ts'],
