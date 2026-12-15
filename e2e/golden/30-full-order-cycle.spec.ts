@@ -96,7 +96,7 @@ test('an order paid 50 in cash, ready, handed over with the rest by card: the in
   const ready = page.getByRole('dialog', { name: 'الطلب جاهز' });
   await expect(ready).toBeVisible({ timeout: 20_000 });
   // No message is sent from a test.
-  await ready.getByRole('button', { name: 'لاحقاً' }).click();
+  await ready.getByRole('button', { name: 'إغلاق' }).click();
   await expect.poll(async () => (await db().from('orders').select('status').eq('id', order.id).single()).data?.status, { message: 'the order is ready' }).toBe('ready');
 
   // Handed over: the rest, by card («شبكة»), in the same window.

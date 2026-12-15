@@ -127,8 +127,8 @@ for (const [width, height] of [...FIT_SIZES, [1684, 821] as const]) {
     await expect(cash).toBeFocused();
     await cash.pressSequentially('200');
     await expect(cash).toBeFocused();
-    await expect(cash).toBeInViewport({ ratio: 1 });
-    await expect(money.getByLabel('شبكة', { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(cash).toBeInViewport({ ratio: 0.99 }); // the browser's scroll to it stops on a whole pixel
+    await expect(money.getByLabel('شبكة', { exact: true })).toBeInViewport({ ratio: 0.99 });
     await expectNoPageScroll(page, '«نقدي + شبكة»');
     const side = await form.locator('[data-order-side]').evaluate((e: HTMLElement) => e.scrollHeight - e.clientHeight);
     const shiftNotice = await form.locator('[data-shift-notice]').evaluateAll((ns: HTMLElement[]) => ns.reduce((h, n) => h + n.getBoundingClientRect().height, 0));
