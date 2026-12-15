@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
 import type { CuttingComponent } from '../../utils/garmentComponents';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * The garment's components in the cutting dialog
@@ -38,15 +39,13 @@ export function CuttingComponentsSection({
       {value.components.map((c, index) => (
         <div key={c.itemId} className="flex items-center gap-2 rounded-2xl border border-border bg-surface-muted p-3">
           <p className="flex-1 min-w-0 text-sm font-black text-content truncate">{c.name}</p>
-          <input
-            type="number"
-            min="0"
-            step="1"
-            inputMode="numeric"
+          <NumberField
+            kind="integer"
+            keepZero
             aria-label={t('orders.cutting_component_qty_label', { name: c.name })}
-            value={Number.isFinite(c.quantity) ? String(c.quantity) : ''}
-            onChange={(e) => {
-              const q = Math.max(0, Number(e.target.value) || 0);
+            value={Number.isFinite(c.quantity) ? c.quantity : null}
+            onValueChange={(n) => {
+              const q = Math.max(0, n ?? 0);
               set(value.components.map((x, i) => (i === index ? { ...x, quantity: q } : x)));
             }}
             className="w-20 min-h-11 bg-surface border border-border rounded-xl px-2 text-base font-black text-content text-center outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"

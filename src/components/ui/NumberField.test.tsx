@@ -170,6 +170,22 @@ describe('NumberField', () => {
     expect(field().value).toBe('3');
   });
 
+  it('a minus only where the field allows one (a stock delta): -٥ is -5; elsewhere it is dropped', () => {
+    const onValueChange = vi.fn();
+    render(<NumberField aria-label="n" value={null} kind="quantity" negative onValueChange={onValueChange} />);
+    fireEvent.change(field(), { target: { value: '-٥' } });
+    expect(field().value).toBe('-5');
+    expect(onValueChange).toHaveBeenLastCalledWith(-5);
+    fireEvent.change(field(), { target: { value: '-' } });
+    expect(onValueChange).toHaveBeenLastCalledWith(null);
+    fireEvent.change(field(), { target: { value: '5-2' } });
+    expect(field().value).toBe('52');
+    cleanup();
+    render(<NumberField aria-label="n" value={null} kind="quantity" onValueChange={() => {}} />);
+    fireEvent.change(field(), { target: { value: '-5' } });
+    expect(field().value).toBe('5');
+  });
+
   it('the mouse wheel does not change the number', () => {
     render(<Live start={10} />);
     fireEvent.focus(field());

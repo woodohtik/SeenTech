@@ -26,6 +26,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
 import Branding from '../Branding';
 import { dateText } from '../../lib/dateText';
+import { NumberField } from '../ui/NumberField';
 
 interface StockTransferWorkflowProps {
   tenantId: string;
@@ -383,10 +384,8 @@ const TransferDetailsModal = ({ transfer, onClose, onReceive, getBranchName }: a
                     {transfer.status === 'in_transit' ? (
                       <div className="text-center">
                         <p className="text-sm font-black text-brand uppercase mb-1">{t('inventory.receiving')}</p>
-                        <input 
-                          type="number"
-                          value={receivedQuantities[item.itemId]}
-                          onChange={e => setReceivedQuantities({...receivedQuantities, [item.itemId]: Number(e.target.value)})}
+                        <NumberField kind="quantity" keepZero aria-label={t('inventory.receiving')} value={receivedQuantities[item.itemId] ?? null}
+                          onValueChange={(n) => setReceivedQuantities({...receivedQuantities, [item.itemId]: n ?? 0})}
                           className="w-20 px-3 py-1.5 bg-brand/10 border border-brand/20 rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-black text-center text-brand"
                         />
                       </div>

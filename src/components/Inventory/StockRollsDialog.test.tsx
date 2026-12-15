@@ -44,4 +44,15 @@ describe('StockRollsDialog', () => {
     fireEvent.click(screen.getByText('inventory.rolls.add'));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith('add_stock_roll', { p_item_id: 'i1', p_variant_id: null, p_meters: 25 }));
   });
+  // seen-order-speed-number-fields-task.md, phase 3 (batch 3): a NumberField -- text, and Arabic digits are numbers.
+  it('a roll of ٢٥ metres is 25', async () => {
+    render(<StockRollsDialog item={{ id: 'i1', name: 'كتان', pricePerUnit: 20 }} currency="ر.س" canEdit onClose={() => {}} />);
+    await waitFor(() => expect(screen.getByText('inventory.labels.print:1')).toBeTruthy());
+    const box = screen.getByLabelText('inventory.rolls.length') as HTMLInputElement;
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: '٢٥' } });
+    expect(box.value).toBe('25');
+    fireEvent.click(screen.getByText('inventory.rolls.add'));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('add_stock_roll', { p_item_id: 'i1', p_variant_id: null, p_meters: 25 }));
+  });
 });

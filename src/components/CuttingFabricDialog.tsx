@@ -7,6 +7,7 @@ import { metersToYards } from '../utils/fabricEstimate';
 import type { CuttingFabricLine } from '../utils/tailoringOrder';
 import type { CuttingComponent } from '../utils/garmentComponents';
 import { CuttingComponentsSection, type CuttingComponentsValue } from './cutting/CuttingComponentsSection';
+import { NumberField } from './ui/NumberField';
 
 /**
  * Shown when an order first reaches cutting (or skips past it): every line
@@ -103,16 +104,14 @@ export default function CuttingFabricDialog({ lines, busy = false, onCancel, onC
                   )}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <input
+                  <NumberField
                     id={`cutting-line-${index}`}
-                    type="number"
-                    min="0"
-                    step="any"
-                    inputMode="decimal"
+                    kind="quantity"
+                    keepZero
                     autoFocus={index === 0}
                     aria-label={t('orders.cutting_fabric_input_label', { fabric: line.fabricName })}
-                    value={values[line.lineKey] ?? ''}
-                    onChange={(e) => setValues((prev) => ({ ...prev, [line.lineKey]: e.target.value }))}
+                    value={(values[line.lineKey] ?? '') === '' ? null : Number(values[line.lineKey])}
+                    onValueChange={(n) => setValues((prev) => ({ ...prev, [line.lineKey]: n === null ? '' : String(n) }))}
                     className="w-24 bg-surface border border-border rounded-xl px-3 text-base font-black text-content text-center outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                   />
                   <label htmlFor={`cutting-line-${index}`} className="text-sm font-bold text-content-muted">{t('inventory.unit_meter')}</label>

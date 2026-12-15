@@ -9,6 +9,7 @@ import { motion } from "motion/react";
 import { SmartSelect } from "../ui/SmartSelect";
 import { useToast } from "../../contexts/ToastContext";
 import { useRouter } from "../../hooks/useRouter";
+import { NumberField } from '../ui/NumberField';
 
 const StockTransferModal = ({
   onClose,
@@ -269,15 +270,14 @@ const StockTransferModal = ({
                   <label htmlFor={`transfer-qty-${idx}`} className="text-sm font-black text-content-muted uppercase">
                     {t("inventory.qty")}
                   </label>
-                  <input
+                  <NumberField
                     id={`transfer-qty-${idx}`}
-                    type="number"
+                    kind="quantity"
                     required
-                    value={item.quantity === 0 ? "" : item.quantity}
-                    placeholder="0"
-                    onChange={(e) => {
+                    value={item.quantity}
+                    onValueChange={(n) => {
                       const newItems = [...formData.items];
-                      newItems[idx].quantity = e.target.value === "" ? 0 : Number(e.target.value);
+                      newItems[idx].quantity = n ?? 0;
                       setFormData({ ...formData, items: newItems });
                     }}
                     disabled={submitting}

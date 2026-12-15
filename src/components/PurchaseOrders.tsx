@@ -29,6 +29,7 @@ import { encodeInventoryDescription } from '../utils/b2bHelper';
 import { ContentUnit, contentToMeters, safeRound } from '../utils/fabricUomConverter';
 import { isFabricCategory, needsRollContent, resolveUnitColumns, unitFieldsFromItem } from './Inventory/ProductFormFields';
 import { ReturnLineQty, returnLinesFromOrder, withLineQuantity } from './purchase/ReturnLineQty';
+import { NumberField } from './ui/NumberField';
 
 /**
  * seen-fields-categories-referral-task.md #3 -- قيمة خاصة لعنصر "+ إضافة
@@ -1099,33 +1100,27 @@ export default function PurchaseOrders({
                   </FormField>
                   <FormField id="po-quantity" label={<>{t('procurement.quantity', 'الكمية')}{selectedInvItem && ` (${t(`inventory.unit_${selectedInvItem.unit}`, selectedInvItem.unit)})`}</>}>
                     {(fieldId) => (
-                    <input
+                    <NumberField
                       id={fieldId}
-                      type="number"
-                      placeholder="0"
-                      value={quantity || ''}
-                      onChange={(e) => setQuantity(Number(e.target.value))}
-                      inputMode="decimal"
-                      dir="ltr"
-                      // No spinner arrows: the figure hid behind them (phase 4).
-                      className="w-full h-12 px-4 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand text-content font-bold text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                      kind="quantity"
+                      keepZero
+                      value={quantity}
+                      onValueChange={(n) => setQuantity(n ?? 0)}
+                      className="w-full h-12 px-4 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand text-content font-bold text-sm"
                     />
                     )}
                   </FormField>
                   <FormField id="po-price" label={t('procurement.price_per_unit_short', 'السعر / وحدة')}>
                     {(fieldId) => (<div className="space-y-2">
-                    <input
+                    <NumberField
                       id={fieldId}
-                      type="number"
-                      placeholder="0.00"
-                      value={pricePerUnit || ''}
-                      onChange={(e) => { setPricePerUnit(Number(e.target.value)); linePrice.markTouched(); }}
+                      kind="money"
+                      value={pricePerUnit}
+                      onValueChange={(n) => { setPricePerUnit(n ?? 0); linePrice.markTouched(); }}
                       readOnly={modalType === 'return'}
                       title={modalType === 'return' ? t('procurement.return_price_locked', 'السعر مقفل على سعر الشراء الفعلي ولا يمكن تعديله') : undefined}
-                      inputMode="decimal"
-                      dir="ltr"
                       className={cn(
-                        "w-full h-12 px-4 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand text-content font-bold text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+                        "w-full h-12 px-4 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand text-content font-bold text-sm",
                         modalType === 'return' && "bg-surface-muted cursor-not-allowed opacity-80"
                       )}
                     />
@@ -1149,14 +1144,11 @@ export default function PurchaseOrders({
                       {t('inventory.roll_content_this_shipment')}
                     </label>
                     <div className="flex gap-2 max-w-xs">
-                      <input
+                      <NumberField
                         id="po-line-roll-content"
-                        type="number"
-                        step="any"
-                        min="0"
-                        inputMode="decimal"
-                        value={lineRollContent || ''}
-                        onChange={(e) => setLineRollContent(e.target.value === '' ? 0 : Number(e.target.value))}
+                        kind="quantity"
+                        value={lineRollContent}
+                        onValueChange={(n) => setLineRollContent(n ?? 0)}
                         className="min-w-0 flex-1 px-4 py-2 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand text-content font-bold text-sm"
                       />
                       <div className="flex shrink-0 p-1 bg-surface border border-border rounded-xl">
@@ -1247,14 +1239,11 @@ export default function PurchaseOrders({
                     </div>
                     {newItemNeedsRollContent && (
                       <div className="flex gap-2">
-                        <input
-                          type="number"
-                          step="any"
-                          min="0"
-                          inputMode="decimal"
+                        <NumberField
+                          kind="quantity"
                           aria-label={t('inventory.roll_content')}
-                          value={newItemRollContent || ''}
-                          onChange={(e) => setNewItemRollContent(e.target.value === '' ? 0 : Number(e.target.value))}
+                          value={newItemRollContent}
+                          onValueChange={(n) => setNewItemRollContent(n ?? 0)}
                           placeholder={t('inventory.roll_content')}
                           className="min-w-0 flex-1 px-4 py-2 bg-surface border border-border rounded-xl outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-sm"
                         />
@@ -1277,19 +1266,19 @@ export default function PurchaseOrders({
                       </div>
                     )}
                     <div className="grid grid-cols-2 gap-3">
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={newItemCostPrice || ''}
-                        onChange={(e) => setNewItemCostPrice(e.target.value === '' ? 0 : Number(e.target.value))}
+                      <NumberField
+                        kind="money"
+                        aria-label={t('inventory.cost_price_label', 'سعر التكلفة')}
+                        value={newItemCostPrice}
+                        onValueChange={(n) => setNewItemCostPrice(n ?? 0)}
                         placeholder={t('inventory.cost_price_label', 'سعر التكلفة')}
                         className="w-full px-4 py-2 bg-surface border border-border rounded-xl outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-sm"
                       />
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={newItemSellingPrice || ''}
-                        onChange={(e) => setNewItemSellingPrice(e.target.value === '' ? 0 : Number(e.target.value))}
+                      <NumberField
+                        kind="money"
+                        aria-label={t('inventory.selling_price_label', 'سعر البيع')}
+                        value={newItemSellingPrice}
+                        onValueChange={(n) => setNewItemSellingPrice(n ?? 0)}
                         placeholder={t('inventory.selling_price_label', 'سعر البيع')}
                         className="w-full px-4 py-2 bg-surface border border-border rounded-xl outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-sm"
                       />

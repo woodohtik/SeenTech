@@ -23,8 +23,10 @@ export type NumberKind = 'money' | 'quantity' | 'integer' | 'percent';
 const DECIMALS: Record<NumberKind, number> = { money: 2, quantity: 3, integer: 0, percent: 2 };
 
 /** What was typed, as written in the field: Latin digits and at most one `.` (none for whole numbers). */
-export function cleanNumberText(raw: string, wholeOnly = false): string {
+export function cleanNumberText(raw: string, wholeOnly = false, negative = false): string {
   let latin = toLatinDigits(raw).replace(/[٫,]/g, '.');
+  // A minus only where a field allows one (a stock delta), and only in front.
+  const minus = negative && /^\s*[-−]/.test(latin);
   // A whole number: what comes after a decimal point is dropped (4.7 pieces is 4, not 47).
   if (wholeOnly && latin.includes('.')) latin = latin.slice(0, latin.indexOf('.'));
   let out = '';
@@ -33,13 +35,13 @@ export function cleanNumberText(raw: string, wholeOnly = false): string {
     if (ch >= '0' && ch <= '9') out += ch;
     else if (ch === '.' && !dot && !wholeOnly) { out += ch; dot = true; }
   }
-  return out;
+  return minus ? `-${out}` : out;
 }
 
 /** The number in a field's text; null for nothing (or a lone `.`). */
-export function parseNumberText(text: string): number | null {
-  const clean = cleanNumberText(text);
-  if (clean === '' || clean === '.') return null;
+export function parseNumberText(text: string, negative = false): number | null {
+  const clean = cleanNumberText(text, false, negative);
+  if (clean === '' || clean === '.' || clean === '-' || clean === '-.') return null;
   const n = Number(clean.endsWith('.') ? clean.slice(0, -1) : clean);
   return Number.isFinite(n) ? n : null;
 }
@@ -60,11 +62,13 @@ export interface NumberFieldProps extends Omit<React.InputHTMLAttributes<HTMLInp
   decimals?: number;
   /** A 0 that means something stays written. */
   keepZero?: boolean;
+  /** A minus may be typed in front (a stock delta). Off by default: a price or a quantity is never below 0. */
+  negative?: boolean;
   invalid?: boolean;
 }
 
 export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
-  { value, onValueChange, kind = 'money', min, max, decimals, keepZero = false, invalid, placeholder, className, onFocus, onBlur, onMouseUp, ...rest },
+  { value, onValueChange, kind = 'money', min, max, decimals, keepZero = false, negative = false, invalid, placeholder, className, onFocus, onBlur, onMouseUp, ...rest },
   ref,
 ) {
   const places = decimals ?? DECIMALS[kind];
@@ -76,8 +80,8 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
 
   // A value set from outside (the «مدفوع» button, a reset): shown, unless it is what is being typed.
   useEffect(() => {
-    if (focused.current && parseNumberText(text) === (value ?? null)) return;
-    if (focused.current && (value ?? 0) === 0 && parseNumberText(text) === null) return;
+    if (focused.current && parseNumberText(text, negative) === (value ?? null)) return;
+    if (focused.current && (value ?? 0) === 0 && parseNumberText(text, negative) === null) return;
     setText(shown(value, keepZero));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, keepZero, left]);
@@ -104,9 +108,9 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       aria-invalid={invalid ? true : rest['aria-invalid']}
       className={cn(className, 'max-lg:text-base')}
       onChange={(e) => {
-        const next = cleanNumberText(e.target.value, places === 0);
+        const next = cleanNumberText(e.target.value, places === 0, negative);
         setText(next);
-        onValueChange(parseNumberText(next));
+        onValueChange(parseNumberText(next, negative));
       }}
       onFocus={(e) => {
         focused.current = true;
@@ -119,7 +123,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       onBlur={(e) => {
         focused.current = false;
         justFocused.current = false;
-        const typed = parseNumberText(text);
+        const typed = parseNumberText(text, negative);
         const done = settle(typed);
         if (done !== typed) onValueChange(done);
         // Left empty: what the parent holds (a quantity keeps its number; a form's 0 shows empty).

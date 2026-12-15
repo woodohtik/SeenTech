@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils';
 import { allocateOpening } from '../../utils/variantOpening';
+import { NumberField } from '../ui/NumberField';
 
 export type OpeningMode = 'same' | 'split';
 
@@ -65,11 +66,11 @@ export function VariantOpeningBalance({ rows, total, wholeUnits, unitLabel, valu
             <tr key={r.key} className="border-t border-border">
               <td className="py-1.5 font-semibold text-content">{r.name}</td>
               <td className="py-1.5">
-                <input type="number" min="0" step={wholeUnits ? '1' : '0.01'} inputMode="decimal"
+                <NumberField kind={wholeUnits ? 'integer' : 'quantity'}
                   aria-label={t('inventory.variant_opening.quantity_for', { name: r.name })}
                   value={quantities[i]}
-                  onChange={(e) => {
-                    const n = e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0);
+                  onValueChange={(v) => {
+                    const n = Math.max(0, v ?? 0);
                     onChange({ ...value, pinned: { ...value.pinned, [r.key]: wholeUnits ? Math.floor(n) : n } });
                   }}
                   className="w-28 px-2.5 py-2 bg-surface border border-border rounded-lg font-semibold text-content outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand" />
