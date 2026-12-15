@@ -191,7 +191,7 @@ test('a piece\'s row on the eight windows: room for the quantity and the price; 
     await expect(form.locator('[data-paid-with]'), size).toBeVisible();
     const pay = await measurePay(page);
     console.log(`[polish] ${size} payment: ${JSON.stringify(pay)}`);
-    expect(pay.map((p) => p.name), size).toEqual(['عند الاستلام', 'دفع جزئي', 'مدفوع', 'نقدي', 'شبكة']);
+    expect(pay.map((p) => p.name), size).toEqual(['عند الاستلام', 'دفع جزئي', 'مدفوع', 'نقدي', 'شبكة', 'نقدي + شبكة']);
     for (const p of pay) {
       expect(p.lines, `${size}: «${p.name}» is on ${p.lines} lines`).toBe(1);
       expect(p.inside, `${size}: «${p.name}» leaves its button`).toBe(true);

@@ -491,6 +491,7 @@ export default function ProductFormFields({
             <NumberField
               id={`${idPrefix}-min-threshold`}
               kind="quantity"
+              keepZero /* 0: no alert. Shown empty, `required` would stop the save with no word of why. */
               required
               value={formData.minThreshold}
               onValueChange={(n) => setFormData({ ...formData, minThreshold: n ?? 0 })}

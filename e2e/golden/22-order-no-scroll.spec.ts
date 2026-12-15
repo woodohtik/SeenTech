@@ -114,6 +114,11 @@ for (const [width, height] of [...FIT_SIZES, [1684, 821] as const]) {
     }
 
     // seen-split-payment-task.md, phase 2 (c): «نقدي + شبكة» showing -- the card still fits, both fields on screen.
+    // Something to pay first (an order of 0 has no «دفع بـ»), and the notice of the missing fields out of the way.
+    const notice = page.getByRole('alert').getByRole('button', { name: 'إغلاق' });
+    if (await notice.count()) { await notice.first().click(); await expect(notice).toHaveCount(0); }
+    if (phone) await tab('pieces').click();
+    await form.locator('#order-item-0-price').fill('500');
     if (phone) await tab('pay').click();
     const money = form.locator('[data-order-money]');
     await money.getByRole('button', { name: 'مدفوع', exact: true }).click();
@@ -126,12 +131,12 @@ for (const [width, height] of [...FIT_SIZES, [1684, 821] as const]) {
     await expect(money.getByLabel('شبكة', { exact: true })).toBeInViewport({ ratio: 1 });
     await expectNoPageScroll(page, '«نقدي + شبكة»');
     const side = await form.locator('[data-order-side]').evaluate((e: HTMLElement) => e.scrollHeight - e.clientHeight);
-    const notice = await form.locator('[data-shift-notice]').evaluateAll((ns: HTMLElement[]) => ns.reduce((h, n) => h + n.getBoundingClientRect().height, 0));
-    console.log(`[split] ${width}x${height}: the money's column scrolls ${side}px; the shift notice ${notice}px`);
+    const shiftNotice = await form.locator('[data-shift-notice]').evaluateAll((ns: HTMLElement[]) => ns.reduce((h, n) => h + n.getBoundingClientRect().height, 0));
+    console.log(`[split] ${width}x${height}: the money's column scrolls ${side}px; the shift notice ${shiftNotice}px`);
     // The task's sizes, and the taller: the card holds «نقدي + شبكة» without a scroll of its column (without the
     // no-shift notice, which came before and adds its own height). Lower windows (1280x609, 360x640) scrolled their
     // money column with something paid already; there the fields only have to be whole on screen, as above.
-    if (notice === 0 && height >= 657) expect.soft(side, `${width}x${height}: «نقدي + شبكة» scrolls the money's column`).toBeLessThanOrEqual(1);
+    if (shiftNotice === 0 && height >= 657) expect.soft(side, `${width}x${height}: «نقدي + شبكة» scrolls the money's column`).toBeLessThanOrEqual(1);
     await page.context().close();
   });
 }
