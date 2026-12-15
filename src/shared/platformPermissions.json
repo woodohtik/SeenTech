@@ -1,0 +1,15 @@
+{
+  "$comment": "seen-admin-tenant-page-task.md, question 1: what each platform role may do on a shop's page. The fields of each edit group are the database's own list (app_platform_tenant_fields in 20270302000000_admin_tenant_page.sql); platformPermissions.test.ts holds the two together. The actions keep the permissions they have in the database today: the super admin only.",
+  "roles": ["super_admin", "support_tech", "billing_admin", "sales"],
+  "fieldGroups": {
+    "edit_profile": ["name", "phone", "city", "address"],
+    "edit_legal": ["vat_number", "commercial_register", "national_address"],
+    "edit_platform": ["assistant_enabled", "is_test"]
+  },
+  "caps": {
+    "super_admin": ["edit_profile", "edit_legal", "edit_platform", "note", "support_login", "billing", "disable", "trash", "export", "vertical"],
+    "support_tech": ["edit_profile", "note"],
+    "billing_admin": ["note"],
+    "sales": ["note"]
+  }
+}

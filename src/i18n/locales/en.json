@@ -5119,7 +5119,8 @@
         "assistant_provider_auto_fallback": "Assistant switched to its backup provider",
         "wipe_tenant_data": "Shop data wiped (old)",
         "delete_test_data": "Test data deleted",
-        "other": "Other action"
+        "other": "Other action",
+        "tenant_profile_updated": "Shop details edited"
       },
       "security": {
         "title": "Security log",
@@ -5205,6 +5206,209 @@
         "activate_plan": "{{shop}}: plan {{plan}} activated, {{amount}} SAR, until {{until}}. Reason: {{reason}}",
         "extend_trial": "{{shop}}: trial extended by {{days}} days, ends {{until}}. Reason: {{reason}}",
         "change_tenant_vertical": "{{shop}}: business type changed from {{from}} to {{to}}"
+      }
+    },
+    "tenant_page": {
+      "breadcrumb": "Breadcrumb",
+      "back_to_list": "Back to subscribers",
+      "not_found": "We could not find this shop. It may have been deleted, or the link is wrong.",
+      "load_failed": "We could not load the shop.",
+      "retry": "Try again",
+      "never": "No activity",
+      "last_activity": "Last activity",
+      "test_shop": "Test shop",
+      "no_compare": "No comparison",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "save_failed": "The change was not saved. Try again.",
+      "enter_direct_confirm": "Enter “{{name}}” as support without the shop's approval? It is written to the audit log.",
+      "minutes_one": "1 minute",
+      "minutes_other": "{{count}} minutes",
+      "tabs": {
+        "label": "Shop page sections",
+        "overview": "Overview",
+        "analytics": "Analytics",
+        "activity": "Activity",
+        "subscription": "Subscription & payments",
+        "team": "Team & branches",
+        "support": "Support",
+        "data": "Details"
+      },
+      "actions": {
+        "label": "Shop actions",
+        "support_login": "Enter as support",
+        "ask_shop": "Ask the shop",
+        "enter_direct": "Enter directly",
+        "activate_plan": "Activate a plan",
+        "extend_trial": "Extend the trial",
+        "disable": "Disable",
+        "enable": "Enable the account",
+        "export": "Export the shop's data",
+        "trash": "Move to trash"
+      },
+      "why": {
+        "support_login": "Entering a shop as support is for the super admin only",
+        "billing": "Plans and trial extensions are for the super admin only",
+        "disable": "Disabling a shop is for the super admin only",
+        "trash": "Moving a shop to the trash is for the super admin only",
+        "export": "Exporting a shop's data is for the super admin only",
+        "vertical": "Changing the shop's activity is for the super admin only",
+        "edit_profile": "Contact details are edited by the super admin and support",
+        "edit_legal": "Legal details are edited by the super admin only",
+        "edit_platform": "Platform settings for the shop are for the super admin only",
+        "note": "Notes are for the Seen team",
+        "owner_email": "Changed from the owner's account"
+      },
+      "fields": {
+        "name": "Shop name",
+        "phone": "Phone",
+        "city": "City",
+        "address": "Address",
+        "owner_email": "Owner's email",
+        "vat_number": "VAT number",
+        "commercial_register": "Commercial register",
+        "national_address": "National address",
+        "vertical": "Activity",
+        "assistant_enabled": "Smart assistant",
+        "is_test": "Test shop (not counted in figures)"
+      },
+      "data": {
+        "contact": "Contact details",
+        "legal": "Legal details",
+        "platform": "Platform settings for the shop",
+        "danger": "Danger zone"
+      },
+      "overview": {
+        "sales_30d": "Sales (30 days)",
+        "orders_30d": "Orders (30 days)",
+        "customers": "Customers",
+        "staff_active": "Active staff",
+        "staff_active_note": "worked in the last 7 days, of all staff",
+        "age": "Account age",
+        "daily_sales": "Daily sales (last 30 days)",
+        "sales": "Sales",
+        "latest": "Latest activity",
+        "all_activity": "All activity",
+        "new_7d_one": "1 new this week",
+        "new_7d_other": "{{count}} new this week"
+      },
+      "readiness": {
+        "title": "Shop readiness",
+        "done": "done",
+        "not_yet": "not yet",
+        "profile_complete": "Shop details complete",
+        "has_customers": "Added customers",
+        "has_orders": "First order",
+        "has_shift": "Opened a shift",
+        "has_staff": "Added staff",
+        "has_vat": "VAT number saved",
+        "zatca_linked": "E-invoicing linked"
+      },
+      "analytics": {
+        "health": "Account health",
+        "risk": {
+          "low": "Low risk",
+          "medium": "Medium risk",
+          "high": "High risk"
+        },
+        "avg_order": "Average order",
+        "daily_avg": "Average daily sales",
+        "shift_hours": "Average shift (30 days)",
+        "hours_one": "1 hour",
+        "hours_other": "{{count}} hours",
+        "by_status": "Orders by status",
+        "no_orders": "No orders",
+        "usage": "Feature use (30 days)",
+        "usage_items": {
+          "orders": "Orders",
+          "invoices": "Tax invoices",
+          "whatsapp": "WhatsApp messages",
+          "assistant": "Assistant questions",
+          "stock_moves": "Stock movements"
+        },
+        "not_recorded": "Not recorded (sent from the shop's phone)",
+        "working_now": "Working now (last two hours)",
+        "nobody_now": "Nobody worked in the last two hours"
+      },
+      "timeline": {
+        "note": "The shop's activity, the Seen team's actions on it, subscription and payments, and support sessions. No customer data.",
+        "filter": "Kind of activity",
+        "more": "Load more",
+        "empty": "No activity",
+        "kinds": {
+          "all": "All",
+          "shop": "Shop",
+          "admin": "Seen team",
+          "money": "Subscription & payments",
+          "support": "Support"
+        },
+        "order_created": "New order",
+        "tenant_created": "Shop signed up",
+        "payment": "Subscription payment",
+        "support_session": "Support session",
+        "note_added": "Note",
+        "subscription_request": "Subscription request: {{status}}",
+        "support_request": "Support access request: {{status}}",
+        "profile_updated": "Shop details edited: {{fields}}"
+      },
+      "request_status": {
+        "pending": "awaiting reply",
+        "approved": "approved",
+        "rejected": "rejected",
+        "expired": "expired",
+        "cancelled": "cancelled"
+      },
+      "subscription": {
+        "title": "Subscription",
+        "plan": "Plan",
+        "joined": "Signed up",
+        "trial_ends": "Trial ends",
+        "ends": "Subscription ends",
+        "left": "Left",
+        "payments": "Payments",
+        "no_payments": "No payments",
+        "requests": "Subscription requests",
+        "no_requests": "No subscription requests"
+      },
+      "team": {
+        "staff": "Staff",
+        "no_staff": "No staff",
+        "branches": "Branches",
+        "no_branches": "No branches",
+        "main_branch": "Main branch",
+        "last_seen": "Last activity",
+        "status": {
+          "active": "Active",
+          "inactive": "Stopped",
+          "pending": "Awaiting activation"
+        },
+        "login": {
+          "pin": "Signs in with a PIN",
+          "email": "Signs in with email",
+          "none": "No sign-in"
+        },
+        "actions_7d_one": "1 action this week",
+        "actions_7d_other": "{{count}} actions this week",
+        "branch_staff_one": "1 employee",
+        "branch_staff_other": "{{count}} employees"
+      },
+      "support": {
+        "enter": "Enter the shop as support",
+        "enter_note": "With approval: the owner gets a request and accepts it. Entering directly is recorded as such.",
+        "sessions": "Support sessions",
+        "no_sessions": "No support sessions",
+        "access": {
+          "explicit": "With the shop's approval",
+          "stealth": "Direct entry"
+        }
+      },
+      "notes": {
+        "title": "Seen team notes",
+        "label": "New note",
+        "placeholder": "Write a note about the shop (seen by the Seen team only)",
+        "add": "Add the note",
+        "empty": "No notes"
       }
     }
   },

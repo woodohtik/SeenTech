@@ -92,7 +92,7 @@ export default function SaaSLayout({ children, userRole }: SaaSLayoutProps) {
   const handleQuickSearch = useCallback(() => {
     const q = quickSearchValue.trim();
     if (!q) return;
-    navigate('/admin/tailors', { state: { search: q } });
+    navigate(`/admin/tailors?${new URLSearchParams({ q })}`);
   }, [quickSearchValue, navigate]);
 
   const [showNotifications, setShowNotifications] = useState(false);

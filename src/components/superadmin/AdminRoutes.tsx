@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import RoleGuard from '../RoleGuard';
 import ErrorBoundary from '../ErrorBoundary';
 
@@ -20,9 +20,15 @@ const SubscriptionRequestsAdminManager = React.lazy(() => import('../Subscriptio
 const AdminLeadsPage = React.lazy(() => import('./AdminLeadsPage'));
 const AdminBlogEditor = React.lazy(() => import('../admin/BlogAdminScreen'));
 const SaaSTeamManagement = React.lazy(() => import('../SaaSTeamManagement'));
-const TenantAnalyticsDashboard = React.lazy(() => import('../TenantAnalyticsDashboard'));
+const TenantPage = React.lazy(() => import('./tenant/TenantPage'));
 const RolePermissionsSettings = React.lazy(() =>
   import('../RolePermissionsSettings').then((m) => ({ default: m.RolePermissionsSettings })));
+
+/** The old analytics page is a tab of the shop's page now (seen-admin-tenant-page-task.md). */
+function AnalyticsToTab() {
+  const { tenantId } = useParams();
+  return <Navigate to={`/admin/tailors/${tenantId}?tab=analytics`} replace />;
+}
 
 /** Wraps a route element in an inline ErrorBoundary so one page crashing never takes down the rest of the app. */
 function RouteBoundary({ children }: { children: React.ReactNode }) {
@@ -60,13 +66,14 @@ export default function AdminRoutes() {
           </RoleGuard>
         </RouteBoundary>
       } />
-      <Route path="/tailors/:tenantId/analytics" element={
+      <Route path="/tailors/:tenantId" element={
         <RouteBoundary>
-          <RoleGuard allowedRoles={['super_admin', 'billing_admin', 'sales']}>
-            <TenantAnalyticsDashboard />
+          <RoleGuard allowedRoles={['super_admin', 'billing_admin', 'sales', 'support_tech']}>
+            <TenantPage />
           </RoleGuard>
         </RouteBoundary>
       } />
+      <Route path="/tailors/:tenantId/analytics" element={<AnalyticsToTab />} />
       <Route path="/reports" element={
         <RouteBoundary>
           <RoleGuard allowedRoles={['super_admin', 'billing_admin', 'sales']}>

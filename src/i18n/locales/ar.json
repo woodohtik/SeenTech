@@ -5287,7 +5287,8 @@
         "assistant_provider_auto_fallback": "تحويل المساعد لمزوّد احتياطي",
         "wipe_tenant_data": "مسح بيانات محل (قديم)",
         "delete_test_data": "حذف بيانات تجريبية",
-        "other": "عملية أخرى"
+        "other": "عملية أخرى",
+        "tenant_profile_updated": "تعديل بيانات محل"
       },
       "security": {
         "title": "سجل الأمان",
@@ -5379,6 +5380,229 @@
         "activate_plan": "{{shop}}: تفعيل باقة {{plan}} بمبلغ {{amount}} ريال، حتى {{until}}. السبب: {{reason}}",
         "extend_trial": "{{shop}}: تمديد التجربة {{days}} يوماً، تنتهي {{until}}. السبب: {{reason}}",
         "change_tenant_vertical": "{{shop}}: تغيير النشاط من {{from}} إلى {{to}}"
+      }
+    },
+    "tenant_page": {
+      "breadcrumb": "مسار التنقل",
+      "back_to_list": "رجوع لإدارة المشتركين",
+      "not_found": "ما لقينا هذا المحل. يمكن انحذف أو الرابط غلط.",
+      "load_failed": "ما قدرنا نجيب بيانات المحل.",
+      "retry": "جرّب مرة ثانية",
+      "never": "ما فيه نشاط",
+      "last_activity": "آخر نشاط",
+      "test_shop": "محل تجريبي",
+      "no_compare": "ما فيه مقارنة",
+      "edit": "تعديل",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "save_failed": "ما انحفظ التعديل. جرّب مرة ثانية.",
+      "enter_direct_confirm": "تدخل «{{name}}» كدعم بدون إذن المحل؟ الدخول ينسجّل في سجل التدقيق.",
+      "minutes_zero": "0 دقيقة",
+      "minutes_one": "دقيقة",
+      "minutes_two": "دقيقتين",
+      "minutes_few": "{{count}} دقائق",
+      "minutes_many": "{{count}} دقيقة",
+      "minutes_other": "{{count}} دقيقة",
+      "tabs": {
+        "label": "أقسام صفحة المحل",
+        "overview": "نظرة عامة",
+        "analytics": "التحليلات",
+        "activity": "النشاط",
+        "subscription": "الاشتراك والمدفوعات",
+        "team": "الفريق والفروع",
+        "support": "الدعم",
+        "data": "البيانات"
+      },
+      "actions": {
+        "label": "إجراءات المحل",
+        "support_login": "دخول كدعم",
+        "ask_shop": "اطلب إذن المحل",
+        "enter_direct": "دخول مباشر",
+        "activate_plan": "تفعيل باقة",
+        "extend_trial": "تمديد التجربة",
+        "disable": "تعطيل",
+        "enable": "تفعيل الحساب",
+        "export": "تصدير بيانات المحل",
+        "trash": "نقل للسلة"
+      },
+      "why": {
+        "support_login": "دخول المحل كدعم للمدير العام بس",
+        "billing": "تفعيل الباقة وتمديد التجربة للمدير العام بس",
+        "disable": "تعطيل المحل للمدير العام بس",
+        "trash": "نقل المحل للسلة للمدير العام بس",
+        "export": "تصدير بيانات المحل للمدير العام بس",
+        "vertical": "تغيير نشاط المحل للمدير العام بس",
+        "edit_profile": "تعديل بيانات التواصل للمدير العام والدعم الفني",
+        "edit_legal": "تعديل البيانات النظامية للمدير العام بس",
+        "edit_platform": "إعدادات المنصة للمحل للمدير العام بس",
+        "note": "الملاحظات لفريق سين",
+        "owner_email": "يتغيّر من حساب المالك"
+      },
+      "fields": {
+        "name": "اسم المحل",
+        "phone": "الجوال",
+        "city": "المدينة",
+        "address": "العنوان",
+        "owner_email": "بريد المالك",
+        "vat_number": "الرقم الضريبي",
+        "commercial_register": "السجل التجاري",
+        "national_address": "العنوان الوطني",
+        "vertical": "النشاط",
+        "assistant_enabled": "المساعد الذكي",
+        "is_test": "محل تجريبي (ما ينحسب في الأرقام)"
+      },
+      "data": {
+        "contact": "بيانات التواصل",
+        "legal": "البيانات النظامية",
+        "platform": "إعدادات المنصة للمحل",
+        "danger": "منطقة الخطر"
+      },
+      "overview": {
+        "sales_30d": "المبيعات (30 يوم)",
+        "orders_30d": "الطلبات (30 يوم)",
+        "customers": "العملاء",
+        "staff_active": "الموظفين النشطين",
+        "staff_active_note": "اشتغلوا آخر 7 أيام من كل الموظفين",
+        "age": "عمر الحساب",
+        "daily_sales": "المبيعات اليومية (آخر 30 يوم)",
+        "sales": "المبيعات",
+        "latest": "آخر النشاط",
+        "all_activity": "كل النشاط",
+        "new_7d_zero": "ما فيه جدد هالأسبوع",
+        "new_7d_one": "عميل جديد هالأسبوع",
+        "new_7d_two": "عميلين جدد هالأسبوع",
+        "new_7d_few": "{{count}} عملاء جدد هالأسبوع",
+        "new_7d_many": "{{count}} عميل جديد هالأسبوع",
+        "new_7d_other": "{{count}} عميل جديد هالأسبوع"
+      },
+      "readiness": {
+        "title": "جاهزية المحل",
+        "done": "تم",
+        "not_yet": "لسّا",
+        "profile_complete": "بيانات المحل كاملة",
+        "has_customers": "أضاف عملاء",
+        "has_orders": "سوّى أول طلب",
+        "has_shift": "فتح وردية",
+        "has_staff": "أضاف موظفين",
+        "has_vat": "سجّل الرقم الضريبي",
+        "zatca_linked": "ربط الفاتورة الإلكترونية"
+      },
+      "analytics": {
+        "health": "صحة الحساب",
+        "risk": {
+          "low": "خطر منخفض",
+          "medium": "خطر متوسط",
+          "high": "خطر عالي"
+        },
+        "avg_order": "متوسط الطلب",
+        "daily_avg": "متوسط المبيعات اليومي",
+        "shift_hours": "متوسط الوردية (30 يوم)",
+        "hours_zero": "0 ساعة",
+        "hours_one": "ساعة",
+        "hours_two": "ساعتين",
+        "hours_few": "{{count}} ساعات",
+        "hours_many": "{{count}} ساعة",
+        "hours_other": "{{count}} ساعة",
+        "by_status": "الطلبات حسب الحالة",
+        "no_orders": "ما فيه طلبات",
+        "usage": "استخدام المزايا (30 يوم)",
+        "usage_items": {
+          "orders": "الطلبات",
+          "invoices": "الفواتير الضريبية",
+          "whatsapp": "رسائل واتساب",
+          "assistant": "أسئلة المساعد",
+          "stock_moves": "حركات المخزون"
+        },
+        "not_recorded": "ما تنسجّل (تطلع من جوال المحل)",
+        "working_now": "يشتغلون الحين (آخر ساعتين)",
+        "nobody_now": "ما فيه أحد اشتغل آخر ساعتين"
+      },
+      "timeline": {
+        "note": "نشاط المحل، وإجراءات فريق سين عليه، والاشتراك والدفع، وجلسات الدعم. بدون بيانات عملاء المحل.",
+        "filter": "نوع النشاط",
+        "more": "تحميل المزيد",
+        "empty": "ما فيه نشاط",
+        "kinds": {
+          "all": "الكل",
+          "shop": "المحل",
+          "admin": "فريق سين",
+          "money": "الاشتراك والدفع",
+          "support": "الدعم"
+        },
+        "order_created": "طلب جديد",
+        "tenant_created": "تسجيل المحل",
+        "payment": "دفعة اشتراك",
+        "support_session": "جلسة دعم",
+        "note_added": "ملاحظة",
+        "subscription_request": "طلب اشتراك: {{status}}",
+        "support_request": "طلب دخول دعم: {{status}}",
+        "profile_updated": "تعديل بيانات المحل: {{fields}}"
+      },
+      "request_status": {
+        "pending": "بانتظار الرد",
+        "approved": "مقبول",
+        "rejected": "مرفوض",
+        "expired": "انتهى",
+        "cancelled": "ملغي"
+      },
+      "subscription": {
+        "title": "الاشتراك",
+        "plan": "الباقة",
+        "joined": "تاريخ التسجيل",
+        "trial_ends": "نهاية التجربة",
+        "ends": "نهاية الاشتراك",
+        "left": "المتبقي",
+        "payments": "المدفوعات",
+        "no_payments": "ما فيه مدفوعات",
+        "requests": "طلبات الاشتراك",
+        "no_requests": "ما فيه طلبات اشتراك"
+      },
+      "team": {
+        "staff": "الموظفين",
+        "no_staff": "ما فيه موظفين",
+        "branches": "الفروع",
+        "no_branches": "ما فيه فروع",
+        "main_branch": "الفرع الرئيسي",
+        "last_seen": "آخر نشاط",
+        "status": {
+          "active": "نشط",
+          "inactive": "موقوف",
+          "pending": "بانتظار التفعيل"
+        },
+        "login": {
+          "pin": "يدخل برمز",
+          "email": "يدخل بالبريد",
+          "none": "ما له دخول"
+        },
+        "actions_7d_zero": "ما سوّى شي هالأسبوع",
+        "actions_7d_one": "عملية وحدة هالأسبوع",
+        "actions_7d_two": "عمليتين هالأسبوع",
+        "actions_7d_few": "{{count}} عمليات هالأسبوع",
+        "actions_7d_many": "{{count}} عملية هالأسبوع",
+        "actions_7d_other": "{{count}} عملية هالأسبوع",
+        "branch_staff_zero": "بدون موظفين",
+        "branch_staff_one": "موظف واحد",
+        "branch_staff_two": "موظفين اثنين",
+        "branch_staff_few": "{{count}} موظفين",
+        "branch_staff_many": "{{count}} موظف",
+        "branch_staff_other": "{{count}} موظف"
+      },
+      "support": {
+        "enter": "دخول المحل كدعم",
+        "enter_note": "بإذن المحل: يوصل المالك طلب ويوافق. والدخول المباشر ينسجّل كما هو.",
+        "sessions": "جلسات الدعم",
+        "no_sessions": "ما فيه جلسات دعم",
+        "access": {
+          "explicit": "بإذن المحل",
+          "stealth": "دخول مباشر"
+        }
+      },
+      "notes": {
+        "title": "ملاحظات فريق سين",
+        "label": "ملاحظة جديدة",
+        "placeholder": "اكتب ملاحظة عن المحل (تشوفها فرقة سين بس)",
+        "add": "أضف الملاحظة",
+        "empty": "ما فيه ملاحظات"
       }
     }
   },

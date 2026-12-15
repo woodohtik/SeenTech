@@ -1,7 +1,7 @@
 import React from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Ban, BadgeCheck, Edit, Globe, Store, Trash2 } from 'lucide-react';
-import { cn } from '../../lib/utils';
+import { Store } from 'lucide-react';
 import { ResponsiveTable } from '../ui/ResponsiveTable';
 import { PhoneText } from '../ui/PhoneText';
 import { SubscriptionStateBadge } from './SubscriptionStateBadge';
@@ -14,50 +14,24 @@ import type { Tenant } from '../../types';
  * phases 2-3): the real subscription state in a badge, the flags beside the
  * name, the plan on one line, the phone left to right, and cards where the
  * content is narrower than 900px (taken out of AdminTailors.tsx, as is).
+ *
+ * seen-admin-tenant-page-task.md: a shop opens its page, /admin/tailors/:id, through a real link
+ * (so «open in a new tab» works), carrying the list's search and filters for the way back. The
+ * four buttons a row had (view, edit, disable, trash) are on the page now (question 3).
  */
 export interface SubscriberListProps {
   rows: ShopRow[];
   planName: (planId: string) => string;
   verticalName: (key?: string | null) => string;
-  deletingId: string | null;
-  onOpen: (tenant: Tenant) => void;
-  onDrawer: (tenant: Tenant) => void;
-  onToggleStatus: (tenant: Tenant) => void;
-  onTrash: (tenant: Tenant) => void;
 }
 
-const isActive = (t: Tenant) => t.status === 'active' || t.status === 'onboarding';
+export const shopPath = (tenant: Pick<Tenant, 'id'>) => `/admin/tailors/${tenant.id}`;
 
-export default function SubscriberList({ rows, planName, verticalName, deletingId, onOpen, onDrawer, onToggleStatus, onTrash }: SubscriberListProps) {
+export default function SubscriberList({ rows, planName, verticalName }: SubscriberListProps) {
   const { t } = useTranslation();
-
-  const stop = (fn: () => void) => (e: React.MouseEvent) => {
-    e.stopPropagation();
-    fn();
-  };
-
-  const actions = (tenant: Tenant) => (
-    <div className="flex items-center gap-1">
-      <button type="button" onClick={stop(() => onDrawer(tenant))} aria-label={t('saas.console.aria.view_shop', { name: tenant.name })}
-        className="p-2.5 text-content-muted hover:text-success hover:bg-success/5 rounded-xl">
-        <Globe size={18} />
-      </button>
-      <button type="button" onClick={stop(() => onOpen(tenant))} aria-label={t('saas.console.aria.edit_shop', { name: tenant.name })}
-        className="p-2.5 text-content-muted hover:text-brand hover:bg-brand/5 rounded-xl">
-        <Edit size={18} />
-      </button>
-      <button type="button" onClick={stop(() => onToggleStatus(tenant))}
-        aria-label={isActive(tenant) ? t('saas.console.aria.disable_shop', { name: tenant.name }) : t('saas.console.aria.enable_shop', { name: tenant.name })}
-        className={cn('p-2.5 rounded-xl', isActive(tenant) ? 'text-danger hover:bg-danger/5' : 'text-success hover:bg-success/5')}>
-        {isActive(tenant) ? <Ban size={18} /> : <BadgeCheck size={18} />}
-      </button>
-      <button type="button" onClick={stop(() => onTrash(tenant))} disabled={deletingId === tenant.id}
-        aria-label={t('saas.console.aria.trash_shop', { name: tenant.name })}
-        className="p-2.5 text-danger hover:bg-danger/5 rounded-xl disabled:opacity-50">
-        <Trash2 size={18} />
-      </button>
-    </div>
-  );
+  const { search } = useLocation();
+  const navigate = useNavigate();
+  const back = { back: search };
 
   const shopName = (row: ShopRow) => (
     <div className="flex items-center gap-3 min-w-[14rem]">
@@ -65,9 +39,9 @@ export default function SubscriberList({ rows, planName, verticalName, deletingI
         {row.tenant.logoUrl ? <img src={row.tenant.logoUrl} alt="" className="w-full h-full object-cover" /> : <Store className="text-brand/40" size={22} />}
       </div>
       <div className="min-w-0">
-        <button type="button" onClick={stop(() => onDrawer(row.tenant))} className="font-black text-content hover:text-brand text-start">
+        <Link to={shopPath(row.tenant)} state={back} className="font-black text-content hover:text-brand hover:underline text-start" data-shop-link>
           {row.tenant.name}
-        </button>
+        </Link>
         <ShopFlags row={row} />
       </div>
     </div>
@@ -111,18 +85,19 @@ export default function SubscriberList({ rows, planName, verticalName, deletingI
                 <th className="px-5 py-4 text-start">{t('saas.tenants.col_owner_contact')}</th>
                 <th className="px-5 py-4 text-start">{t('saas.tenants.col_plan')}</th>
                 <th className="px-5 py-4 text-start">{t('common.status')}</th>
-                <th className="px-5 py-4 text-end">{t('saas.tenants.col_operations')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {rows.map((row) => (
-                <tr key={row.tenant.id} data-shop-row={row.tenant.id} onClick={() => onOpen(row.tenant)} className="hover:bg-surface-muted/30 cursor-pointer">
+                <tr key={row.tenant.id} data-shop-row={row.tenant.id} onClick={(e) => {
+                  // The name is the link; the rest of the row opens the same page.
+                  if (!(e.target as HTMLElement).closest('a')) navigate(shopPath(row.tenant), { state: back });
+                }} className="hover:bg-surface-muted/30 cursor-pointer">
                   <td className="px-5 py-4 whitespace-normal">{shopName(row)}</td>
                   <td className="px-5 py-4">{vertical(row.tenant)}</td>
                   <td className="px-5 py-4 max-w-[16rem]">{contact(row.tenant)}</td>
                   <td className="px-5 py-4">{plan(row.tenant)}</td>
                   <td className="px-5 py-4"><SubscriptionStateBadge info={row.info} /></td>
-                  <td className="px-5 py-4"><div className="flex justify-end">{actions(row.tenant)}</div></td>
                 </tr>
               ))}
             </tbody>
@@ -131,7 +106,8 @@ export default function SubscriberList({ rows, planName, verticalName, deletingI
         cards={
           <ul className="divide-y divide-border">
             {rows.map((row) => (
-              <li key={row.tenant.id} data-shop-card={row.tenant.id} className="p-4 space-y-3">
+              <li key={row.tenant.id} data-shop-card={row.tenant.id} className="p-4 space-y-3 cursor-pointer hover:bg-surface-muted/30"
+                onClick={(e) => { if (!(e.target as HTMLElement).closest('a')) navigate(shopPath(row.tenant), { state: back }); }}>
                 {shopName(row)}
                 {contact(row.tenant)}
                 <div className="flex flex-wrap items-center gap-2">
@@ -139,7 +115,6 @@ export default function SubscriberList({ rows, planName, verticalName, deletingI
                   {vertical(row.tenant)}
                   <SubscriptionStateBadge info={row.info} />
                 </div>
-                {actions(row.tenant)}
               </li>
             ))}
           </ul>
