@@ -70,3 +70,26 @@ test('an order with a tax invoice says its amount changes by a credit note', asy
   render(<OrderEditDialog orderId="o1" tenantId="t1" onClose={() => {}} onSaved={() => {}} />);
   expect(await screen.findByText('orders.edit_lines_locked_invoice')).toBeTruthy();
 });
+
+// seen-order-speed-number-fields-task.md, phase 3 (batch 1): the line's quantity and price are NumberFields.
+test('a line priced 0 opens empty with «0.00»; ١٢٠ typed is 120; the quantity cleared comes back to 1', async () => {
+  db.tables.order_items = [{ ...line, price: 0 }];
+  render(<OrderEditDialog orderId="o1" tenantId="t1" onClose={() => {}} onSaved={() => {}} />);
+  const qty = await screen.findByLabelText('orders.edit_quantity') as HTMLInputElement;
+  const price = screen.getByLabelText('orders.edit_price') as HTMLInputElement;
+  expect(price.type).toBe('text');
+  expect(price.value).toBe('');
+  expect(price.placeholder).toBe('0.00');
+  expect(qty.value).toBe('1');
+  fireEvent.focus(price);
+  fireEvent.change(price, { target: { value: '١٢٠' } });
+  fireEvent.blur(price);
+  fireEvent.focus(qty);
+  fireEvent.change(qty, { target: { value: '' } });
+  fireEvent.blur(qty);
+  expect(qty.value).toBe('1');
+  fireEvent.change(screen.getByPlaceholderText('orders.edit_reason_placeholder'), { target: { value: 'سعر' } });
+  fireEvent.click(screen.getByText('orders.edit_save'));
+  await waitFor(() => expect(db.rpc).toHaveBeenCalled());
+  expect(db.rpc.mock.calls[0][1].p_items).toEqual([expect.objectContaining({ quantity: 1, price: 120 })]);
+});

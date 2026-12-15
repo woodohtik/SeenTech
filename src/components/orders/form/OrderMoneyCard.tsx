@@ -7,6 +7,7 @@ import type { CartOffers } from '../../../lib/offers/offersCart';
 import type { TailoringTotals } from '../../../utils/tailoringOrder';
 import { PAID_WITH, PAY_STATES } from './paymentMethods';
 import { payState } from '../../../utils/paymentStatus';
+import { NumberFieldControl } from '../../ui/NumberField';
 
 /**
  * The new order's money (seen-quick-start-and-no-scroll-order-task.md, phase 3
@@ -25,15 +26,16 @@ import { payState } from '../../../utils/paymentStatus';
  * `dense` (a phone under 700px high): the total and what is left share a line.
  */
 // [appearance:textfield]: no number arrows over the figure (seen-full-live-test-2026-12-13-task.md, ت1).
-const MONEY_INPUT = '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none h-12 min-w-0 rounded-xl border border-surface/25 bg-surface/10 px-3 text-center text-base font-black text-surface outline-none placeholder:text-surface/40 focus:border-surface focus:bg-surface/20';
+const MONEY_INPUT = 'h-12 min-w-0 rounded-xl border border-surface/25 bg-surface/10 px-3 text-center text-base font-black text-surface outline-none placeholder:text-surface/40 focus:border-surface focus:bg-surface/20';
 
-export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount, register, paymentMethod, onPaymentMethod, paidAmount, onPaidAmount, tight, dense, shiftNotice }: {
+export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount, control, paymentMethod, onPaymentMethod, paidAmount, onPaidAmount, tight, dense, shiftNotice }: {
   totals: TailoringTotals;
   tax: { enabled: boolean; vatRatePercentage: number };
   offers: CartOffers;
   onToggleOffer: (offerId: string) => void;
   canDiscount: boolean;
-  register: (path: any) => any;
+  /** The order form's control: the discount and the paid amount are its numbers (0 when empty). */
+  control: any;
   /** What the money is paid with: `cash` or `network` (anything else reads as cash). */
   paymentMethod: string;
   onPaymentMethod: (id: string) => void;
@@ -55,7 +57,7 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
   const field = (id: string, label: string, path: string) => (
     <div className={cn('min-w-0', tight ? 'space-y-1' : 'flex items-center justify-between gap-3')}>
       <label htmlFor={id} className={cn('block truncate text-sm leading-5', name)}>{label}</label>
-      <input id={id} type="number" min="0" step="any" inputMode="decimal" {...register(path)} className={cn(MONEY_INPUT, tight ? 'w-full' : 'w-32 shrink-0')} />
+      <NumberFieldControl id={id} control={control} name={path} kind="money" min={0} className={cn(MONEY_INPUT, tight ? 'w-full' : 'w-32 shrink-0')} />
     </div>
   );
   const discount = canDiscount && field('order-discount', t('orders.discount_label'), 'discountAmount');

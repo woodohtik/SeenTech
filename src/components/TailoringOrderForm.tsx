@@ -683,7 +683,8 @@ function TailoringOrderFormBody({
                     const q = Math.max(1, Math.floor(Number(item.quantity) || 1));
                     return (
                       <ServiceLineRow key={field.id} index={index} name={item.garmentType} quantity={q}
-                        register={register as any}
+                        price={Number(item.price) || 0}
+                        onPrice={(n) => setValue(`items.${index}.price` as any, n, { shouldValidate: true, shouldDirty: true })}
                         onQuantity={(n) => setValue(`items.${index}.quantity` as any, Math.max(1, Math.floor(n) || 1), { shouldValidate: true, shouldDirty: true })}
                         onRemove={() => remove(index)} canRemove={fields.length > 1}
                         lineTotal={q * (Number(item.price) || 0)} />
@@ -783,7 +784,7 @@ function TailoringOrderFormBody({
                 offers={orderOffers.offers}
                 onToggleOffer={orderOffers.toggle}
                 canDiscount={canDiscount}
-                register={register as any}
+                control={control as any}
                 paymentMethod={watch('paymentMethod' as any)}
                 onPaymentMethod={(id) => setValue('paymentMethod' as any, id)}
                 paidAmount={paidAmount} onPaidAmount={(n) => setValue('paidAmount' as any, n, { shouldDirty: true })}

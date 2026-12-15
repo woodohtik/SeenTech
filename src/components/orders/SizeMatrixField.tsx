@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Grid3x3 } from 'lucide-react';
 import { supabase } from '../../lib/supabase/client';
+import { NumberField } from '../ui/NumberField';
 import { matrixMeters, matrixTotal, sizesFor, withSizes, type SizeCell, type SizeSystem } from '../../utils/sizeMatrix';
 
 export interface SizeSettings { system: SizeSystem; custom: string[]; metersPerSize: Record<string, number> }
@@ -60,11 +61,11 @@ export function SizeMatrixField({ index, value, settings, onChange }: {
         {cells.map((c, i) => (
           <div key={c.size} className="space-y-1">
             <label htmlFor={`size-${index}-${c.size}`} className="block text-center text-sm font-black text-content" dir="ltr">{c.size}</label>
-            <input id={`size-${index}-${c.size}`} type="number" inputMode="numeric" min={0} dir="ltr" value={c.qty || ''} placeholder="0"
-              onChange={(e) => set(i, { qty: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} className={cell} />
+            <NumberField id={`size-${index}-${c.size}`} kind="integer" value={c.qty || null}
+              onValueChange={(n) => set(i, { qty: Math.max(0, Math.floor(n ?? 0)) })} className={cell} />
             {showMeters && (
-              <input aria-label={t('orders.sizes.meters_of', { size: c.size })} type="number" inputMode="decimal" min={0} step={0.05} dir="ltr" value={c.meters || ''} placeholder="0"
-                onChange={(e) => set(i, { meters: Math.max(0, Number(e.target.value) || 0) })} className={`${cell} text-sm`} />
+              <NumberField aria-label={t('orders.sizes.meters_of', { size: c.size })} kind="quantity" decimals={2} value={c.meters || null}
+                onValueChange={(n) => set(i, { meters: Math.max(0, n ?? 0) })} className={`${cell} text-sm`} />
             )}
           </div>
         ))}

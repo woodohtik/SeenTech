@@ -6,6 +6,7 @@ import { dbRefusalMessage } from '../lib/appErrors';
 import { useToast } from '../contexts/ToastContext';
 import { isRtlLang } from '../lib/direction';
 import { OrderImagesField } from './orders/OrderImagesField';
+import { NumberField } from './ui/NumberField';
 import { deleteOrderImage, isStoredOrderImagePath } from '../lib/orderImages';
 
 /**
@@ -203,11 +204,13 @@ export default function OrderEditDialog({ orderId, tenantId, onClose, onSaved }:
               {lines.map((l, i) => (
                 <div key={l.row.id} className={`grid grid-cols-[1fr_5rem_6rem_auto] items-center gap-2 ${l.removed ? 'opacity-40' : ''}`}>
                   <span className="text-sm font-bold text-content truncate">{l.row.garment_type || l.row.name}</span>
-                  <input type="number" min={1} step="any" aria-label={t('orders.edit_quantity')} disabled={!linesEditable || l.removed}
-                    value={l.quantity} onChange={(e) => setLines((ls) => ls.map((x, j) => (j === i ? { ...x, quantity: Number(e.target.value) || 1 } : x)))}
+                  {/* NumberFields (seen-order-speed-number-fields-task.md, phase 3): a quantity left empty or 0 is 1. */}
+                  <NumberField kind="quantity" aria-label={t('orders.edit_quantity')} disabled={!linesEditable || l.removed}
+                    value={l.quantity} onValueChange={(n) => { if (n !== null) setLines((ls) => ls.map((x, j) => (j === i ? { ...x, quantity: n } : x))); }}
+                    onBlur={() => setLines((ls) => ls.map((x, j) => (j === i && !(x.quantity > 0) ? { ...x, quantity: 1 } : x)))}
                     className={field} />
-                  <input type="number" min={0} step="0.01" aria-label={t('orders.edit_price')} disabled={!linesEditable || l.removed}
-                    value={l.price} onChange={(e) => setLines((ls) => ls.map((x, j) => (j === i ? { ...x, price: Math.max(0, Number(e.target.value) || 0) } : x)))}
+                  <NumberField kind="money" min={0} aria-label={t('orders.edit_price')} disabled={!linesEditable || l.removed}
+                    value={l.price} onValueChange={(n) => setLines((ls) => ls.map((x, j) => (j === i ? { ...x, price: n ?? 0 } : x)))}
                     className={field} />
                   <button type="button" disabled={!linesEditable} onClick={() => setLines((ls) => ls.map((x, j) => (j === i ? { ...x, removed: !x.removed } : x)))}
                     className="min-h-11 px-2 rounded-xl border border-border text-sm font-bold disabled:opacity-40">

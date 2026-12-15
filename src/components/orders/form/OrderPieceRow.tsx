@@ -10,6 +10,7 @@ import type { ContentUnit } from '../../../utils/fabricUomConverter';
 import FabricTotalInput from './FabricTotalInput';
 import { OrderLineMeasureButton, type LineMeasureState } from './OrderLineMeasureButton';
 import { OrderWindow } from './OrderWindow';
+import { NumberField } from '../../ui/NumberField';
 
 /**
  * A piece of the new order as one short row instead of a card
@@ -113,12 +114,9 @@ export function OrderPieceRow({
           <Minus size={16} aria-hidden="true" />
         </button>
         <label htmlFor={id('qty')} className="sr-only">{t('orders.quantity_pieces')}</label>
-        <input id={id('qty')} type="number" min="1" step="1" inputMode="numeric" value={item.quantity ?? ''}
-          onChange={(e) => {
-            // Whole pieces only: anything after a decimal point is dropped.
-            const digits = e.target.value.replace(/[.,].*$/, '').replace(/\D/g, '');
-            setValue(`items.${index}.quantity`, digits === '' ? '' : Number(digits), { shouldValidate: true, shouldDirty: true });
-          }}
+        {/* Whole pieces only (NumberField drops what follows a decimal point); empty on leaving is one. */}
+        <NumberField id={id('qty')} kind="integer" value={item.quantity === '' ? null : item.quantity ?? null}
+          onValueChange={(n) => setValue(`items.${index}.quantity`, n === null ? '' : n, { shouldValidate: true, shouldDirty: true })}
           onBlur={() => setQuantity(Number(item.quantity))}
           aria-invalid={!!errors?.quantity}
           className={cn(ROW_INPUT, 'px-1 text-center font-black', errors?.quantity && bad)} />
@@ -129,7 +127,8 @@ export function OrderPieceRow({
 
       <div className="[grid-area:price] relative min-w-0">
         <label htmlFor={id('price')} className="sr-only">{t('orders.piece_price')}</label>
-        <input id={id('price')} type="number" min="0" step="any" inputMode="decimal" {...register(`items.${index}.price`)}
+        <NumberField id={id('price')} kind="money" min={0} value={item.price === '' ? null : Number(item.price ?? 0)}
+          onValueChange={(n) => setValue(`items.${index}.price`, n ?? 0, { shouldValidate: true, shouldDirty: true })}
           aria-invalid={!!errors?.price} className={cn(ROW_INPUT, 'pe-7', errors?.price && bad)} />
         <CurrencySymbol className="pointer-events-none absolute end-2.5 top-1/2 h-3.5 w-auto -translate-y-1/2 text-content-muted" />
       </div>

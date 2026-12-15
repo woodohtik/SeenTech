@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PackageCheck, Printer, X } from 'lucide-react';
 import { DialogFrame } from '../ui/DialogFrame';
+import { NumberField } from '../ui/NumberField';
 import { supabase } from '../../lib/supabase/client';
 import { useToast } from '../../contexts/ToastContext';
 import { printHtmlContent } from '../../utils/printManager';
@@ -126,8 +127,8 @@ export function PartialDeliveries({ order, shopName, canDeliver, openNow, onReco
                   {names[c.line_id]}{c.size ? <bdi dir="ltr"> {c.size}</bdi> : null}
                   <span className="text-content-muted font-normal"> · {t('orders.deliveries.of_left', { count: c.qty })}</span>
                 </label>
-                <input id={`dl-${cellKey(c)}`} type="number" inputMode="numeric" min={0} max={c.qty} dir="ltr" value={draft[cellKey(c)] ?? ''} placeholder="0"
-                  onChange={(e) => setDraft((s) => ({ ...s, [cellKey(c)]: e.target.value }))}
+                <NumberField id={`dl-${cellKey(c)}`} kind="integer" value={draft[cellKey(c)] ? Number(draft[cellKey(c)]) : null}
+                  onValueChange={(n) => setDraft((s) => ({ ...s, [cellKey(c)]: n === null ? '' : String(n) }))}
                   aria-invalid={(Number(draft[cellKey(c)]) || 0) > c.qty}
                   className="w-20 h-10 px-2 rounded-lg border border-border bg-surface text-center font-bold text-content tabular-nums aria-[invalid=true]:border-danger" />
               </li>
