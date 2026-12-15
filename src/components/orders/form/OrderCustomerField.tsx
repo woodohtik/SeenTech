@@ -4,7 +4,7 @@ import { Building2, Search, UserPlus, UserRound, WifiOff, X } from 'lucide-react
 import { cn } from '../../../lib/utils';
 import QuickAddCustomerModal from './QuickAddCustomerModal';
 import { inputClass } from './formClasses';
-import { customerQueryPrefill, useOrderCustomerPick, type PickCustomer } from '../customerPickList';
+import { customerQueryPrefill, forgetPickList, useOrderCustomerPick, type PickCustomer } from '../customerPickList';
 
 export interface FieldCustomer { id: string; name: string; phone?: string | null; companyName?: string | null }
 
@@ -25,8 +25,8 @@ export function OrderCustomerField({ tenantId, customer, pending, error, canAdd,
   /** customers.create: «عميل جديد» in the list. */
   canAdd: boolean;
   autoFocus?: boolean;
-  /** The chosen customer's id; '' when cleared. */
-  onChange: (customerId: string) => void;
+  /** The chosen customer's id ('' when cleared), with the row it was chosen from: the card shows it at once. */
+  onChange: (customerId: string, row?: FieldCustomer & { measurements?: Record<string, any> | null }) => void;
 }) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
@@ -52,7 +52,7 @@ export function OrderCustomerField({ tenantId, customer, pending, error, canAdd,
   const choose = (option: PickCustomer | 'add') => {
     if (option === 'add') { setAdding(true); setOpen(false); return; }
     setOpen(false); setQuery('');
-    onChange(option.id);
+    onChange(option.id, option);
   };
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -155,7 +155,12 @@ export function OrderCustomerField({ tenantId, customer, pending, error, canAdd,
           tenantId={tenantId}
           {...customerQueryPrefill(query)}
           onClose={() => setAdding(false)}
-          onAdded={(added) => { setAdding(false); setQuery(''); onChange(added.id); }}
+          onAdded={(added: any) => {
+            // A new customer: the list kept for «طلب جديد» is read again next time.
+            forgetPickList(tenantId);
+            setAdding(false); setQuery('');
+            onChange(added.id, { id: added.id, name: added.name, phone: added.phone, companyName: added.companyName ?? null, measurements: added.measurements ?? null });
+          }}
         />
       )}
     </div>

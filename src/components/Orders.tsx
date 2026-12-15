@@ -1016,7 +1016,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           </button>
           <ShiftIndicator tenantId={tenantId} />
           <OrdersTabs active={activeTab} onSelect={(tab) => { setActiveTab(tab); setDueToday(false); }} />
-          {canCreate && <NewOrderButton onClick={() => openNewOrder()} />}
+          {canCreate && <NewOrderButton tenantId={tenantId} onClick={() => openNewOrder()} />}
         </div></DesktopOnly>
       </Header>
       {currentStaff?.role === 'cashier' && <div className="max-lg:mb-2"><OrdersDesk tenantId={tenantId} /></div>}{/* seen-reports-by-role-study.md, 3.4 */}
