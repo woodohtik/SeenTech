@@ -67,6 +67,7 @@ import { useOrderStatusUpdate } from './orders/useOrderStatusUpdate';
 import FabricShortageModal from './orders/FabricShortageModal';
 import OrdersList from './orders/OrdersList';
 import OrdersFilters from './orders/OrdersFilters';
+import { useOrderCustomers } from './orders/useOrderCustomers';
  import { useOrderReceipt } from './orders/useOrderReceipt';
 import { untaxedInvoiceView } from './printing/untaxedInvoiceData';
 import { OrdersDesk } from './home/OrdersDesk';
@@ -90,9 +91,10 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(true);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [customers, setCustomers] = useState<Customer[]>([]);
-  const orderPhone = (order: Order): string => customers.find((c) => c.id === order.customerId)?.phone || order.customerPhone || '';
   const [unpaidOrders, setUnpaidOrders] = useState<Order[]>([]);
+  // The customers of the orders shown, their columns only, once each (seen-order-speed-number-fields-task.md, phase 4).
+  const customers = useOrderCustomers(tenantId, useMemo(() => [...orders, ...unpaidOrders], [orders, unpaidOrders]));
+  const orderPhone = (order: Order): string => customers.find((c) => c.id === order.customerId)?.phone || order.customerPhone || '';
   const [dueDetailsCustomer, setDueDetailsCustomer] = useState<Customer | null>(null);
   const [staff, setStaff] = useState<Staff[]>([]);
   const [tenant, setTenant] = useState<Tenant | null>(null);
@@ -448,25 +450,15 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     const fetchData = async () => {
       try {
         // Phase 5 of seen-offline-coverage-and-performance-task.md: none
-        // of these four reads depends on another's result -- they were
+        // of these reads depends on another's result -- they were
         // fetched sequentially before, adding three extra network round
         // trips before this screen could finish loading.
-        const [{ data: custData }, { data: staffData }, { data: tenantData }] = await Promise.all([
-          supabase.from('customers').select('*').eq('tenant_id', tenantId),
+        const [{ data: staffData }, { data: tenantData }] = await Promise.all([
           // pin_hash intentionally excluded — never expose bcrypt PIN hashes
           // in a multi-row listing (see security note in Staff.tsx).
           supabase.from('staff').select('id, tenant_id, uid, name, email, phone, role, role_id, branch_id, status, must_change_pin, is_test, commission_type, commission_value, has_seen_onboarding, created_at, updated_at').eq('tenant_id', tenantId),
           readTenantRow(tenantId), // the app's one shared read (س2, seen-full-live-test-2026-12-13-task.md)
         ]);
-
-        const mappedCusts = (custData || []).map(c => ({
-          ...c,
-          isTest: c.is_test,
-          isB2B: c.is_b2b,
-          createdAt: c.created_at,
-          tenantId: c.tenant_id
-        }) as unknown as Customer);
-        setCustomers(mappedCusts);
 
         setStaff((staffData as unknown as Staff[]) || []);
 
