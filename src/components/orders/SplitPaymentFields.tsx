@@ -30,7 +30,7 @@ export function SplitPaymentFields({ amount, cash, onCash, idPrefix, tone = 'pla
 
   const onBrand = tone === 'onBrand';
   const box = onBrand
-    ? 'border-surface/25 bg-surface/10 text-surface focus-within:border-surface focus-within:bg-surface/20'
+    ? 'border-surface/25 bg-surface/10 text-surface focus-within:border-surface focus-within:bg-surface/20 focus-within:ring-2 focus-within:ring-surface/50'
     : 'border-border bg-surface text-content focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20';
   const nameTone = onBrand ? 'text-white/90' : 'text-content-muted';
   const field = (way: 'cash' | 'network') => {
@@ -44,7 +44,8 @@ export function SplitPaymentFields({ amount, cash, onCash, idPrefix, tone = 'pla
     };
     const input = (
       <NumberField id={id} ref={way === 'cash' ? cashRef : undefined} kind="money" value={value} min={0} max={total} onValueChange={set}
-        className={cn('min-w-0 bg-transparent text-center text-base font-black outline-none', onBrand ? 'placeholder:text-surface/40' : 'placeholder:text-content-subtle',
+        // The box shows the focus (focus-within): no second ring inside it, which pushed the name against the edge.
+        className={cn('min-w-0 bg-transparent text-center text-base font-black outline-none focus-visible:shadow-none', onBrand ? 'placeholder:text-surface/40' : 'placeholder:text-content-subtle',
           tight ? 'h-full flex-1' : 'h-12 w-full')} />
     );
     if (tight) {

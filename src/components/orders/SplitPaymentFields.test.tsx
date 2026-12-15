@@ -19,9 +19,9 @@ import { SplitPaymentFields } from './SplitPaymentFields';
 afterEach(cleanup);
 
 // seen-split-payment-task.md, phase 2 (b): two fields, «نقدي» and «شبكة»; type one and the other is the rest.
-function Harness({ amount, start = 0, tight, onCash }: { amount: number; start?: number; tight?: boolean; onCash?: (n: number) => void }) {
+function Harness({ amount, start = 0, tight, tone, onCash }: { amount: number; start?: number; tight?: boolean; tone?: 'plain' | 'onBrand'; onCash?: (n: number) => void }) {
   const [cash, setCash] = useState(start);
-  return <SplitPaymentFields amount={amount} cash={cash} onCash={(n) => { setCash(n); onCash?.(n); }} idPrefix="t" tight={tight} autoFocus />;
+  return <SplitPaymentFields amount={amount} cash={cash} onCash={(n) => { setCash(n); onCash?.(n); }} idPrefix="t" tight={tight} tone={tone} autoFocus />;
 }
 const cashField = () => screen.getByLabelText('نقدي') as HTMLInputElement;
 const networkField = () => screen.getByLabelText('شبكة') as HTMLInputElement;
@@ -82,4 +82,17 @@ describe('SplitPaymentFields', () => {
     expect(cashField().closest('[data-split-field]')?.textContent).toContain('نقدي');
     expect(networkField().closest('[data-split-field]')?.textContent).toContain('شبكة');
   });
+  // The shots: focused, the global keyboard ring drew a second box inside the field's own and pushed «نقدي» against
+  // the edge. The field's box shows the focus (focus-within); the number inside draws none of its own.
+  for (const shape of [{ tight: true, tone: 'onBrand' as const }, { tight: false, tone: 'plain' as const }]) {
+    it(`focused: one ring, the field's own (${JSON.stringify(shape)})`, () => {
+      render(<Harness amount={575} {...shape} />);
+      for (const input of [cashField(), networkField()]) {
+        expect(input.className).toContain('focus-visible:shadow-none');
+        const box = input.closest('[data-split-field]')!;
+        const ringed = box.className.includes('focus-within:ring-2') ? box : box.querySelector('[class*="focus-within:ring-2"]');
+        expect(ringed, 'the box rings when the number inside is focused').toBeTruthy();
+      }
+    });
+  }
 });
