@@ -26,6 +26,31 @@ export const RAW_ERROR_TO_SCREEN = [
 // already over 400 lines are named in docs/refactor/size-budget.json and held
 // there by a cap that only goes down (scripts/check-file-sizes.mjs, in CI);
 // each leaves this exemption as it is split below 400.
+// seen-order-speed-number-fields-task.md, phase 3: every number field is a NumberField
+// (src/components/ui/NumberField.tsx). The browser's own number field drops Arabic digits,
+// changes with the mouse wheel and keeps a 0 to delete. A chart's number axis is not a field.
+const NUMBER_INPUTS = new Set(['input', 'Input', 'IconInput']);
+const seenPlugin = {
+  rules: {
+    'no-number-input': {
+      meta: { type: 'suggestion', messages: { use: 'Use NumberField (src/components/ui/NumberField.tsx), or IconInput\'s `number`, not type="number".' } },
+      create(context) {
+        return {
+          JSXAttribute(node) {
+            if (node.name.name !== 'type') return;
+            const v = node.value;
+            const text = v?.type === 'Literal' ? v.value
+              : v?.type === 'JSXExpressionContainer' && v.expression.type === 'Literal' ? v.expression.value : null;
+            if (text !== 'number') return;
+            const el = node.parent.name;
+            if (el?.type === 'JSXIdentifier' && NUMBER_INPUTS.has(el.name)) context.report({ node, messageId: 'use' });
+          },
+        };
+      },
+    },
+  },
+};
+
 const SIZE_CAPPED = Object.keys(JSON.parse(fs.readFileSync(new URL('./docs/refactor/size-budget.json', import.meta.url), 'utf8')));
 
 export default tseslint.config(
@@ -106,6 +131,12 @@ export default tseslint.config(
     rules: {
       'no-restricted-syntax': ['error', ...RAW_ERROR_TO_SCREEN],
     },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    plugins: { seen: seenPlugin },
+    rules: { 'seen/no-number-input': 'warn' },
   },
   {
     files: ['src/**/*.{ts,tsx}', 'server.ts'],

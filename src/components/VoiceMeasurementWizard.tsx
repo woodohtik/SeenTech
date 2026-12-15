@@ -294,6 +294,7 @@ export default function VoiceMeasurementWizard({ values, onChange, onClose, meas
         {manualEditPart && (
           <div className="flex items-center gap-2">
             <input
+              // eslint-disable-next-line seen/no-number-input -- a measurement: out of seen-order-speed-number-fields-task.md (inventory row 112).
               type="number"
               min="0"
               step="0.1"
