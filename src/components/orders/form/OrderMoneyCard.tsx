@@ -130,7 +130,8 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
       {vat && <div className={line}>{vat}</div>}
       <div className={cn(line, 'border-y border-white/20 py-2')}><span className="text-base font-black">{t('orders.fit.total')}</span>{total}</div>
       {states}
-      {withWhat ? <div className="flex flex-col gap-1">{paid}{withWhat}</div> : paid}
+      {/* Always the same box round the field: if «دفع بـ» put it in a new one, the field would be built again and lose the cursor (seen-order-speed-number-fields-task.md, phase 2). */}
+      <div className="flex flex-col gap-1">{paid}{withWhat}</div>
       {shiftNotice}
       <div className={line}><span className={name}>{t('orders.remaining_label')}</span>{left}</div>
     </div>

@@ -222,3 +222,24 @@ describe('the paid amount and how it is paid', () => {
     expect([...rows.children].indexOf(withWhat)).toBe([...rows.children].indexOf(states) + 1);
   });
 });
+
+// seen-order-speed-number-fields-task.md, phase 2: the first figure typed in «المدفوع الآن» brings «دفع بـ»;
+// the field must stay the same element, with the cursor in it, so the rest of the amount follows.
+describe('typing the paid amount keeps the field', () => {
+  for (const shape of [{}, { tight: true }, { tight: true, dense: true }]) {
+    it(`the same field, still focused, after the first figure (${JSON.stringify(shape)})`, () => {
+      render(<Card {...shape} />);
+      const before = screen.getByLabelText('orders.fit.paid_now');
+      before.focus();
+      expect(paidWithAbsent()).toBe(true);
+      fireEvent.change(before, { target: { value: '1' } });
+      expect(paidWithAbsent()).toBe(false);
+      const after = screen.getByLabelText('orders.fit.paid_now');
+      expect(after).toBe(before);
+      expect(document.activeElement).toBe(before);
+      fireEvent.change(after, { target: { value: '150' } });
+      expect(values().paidAmount).toBe('150');
+    });
+  }
+});
+function paidWithAbsent() { return !document.querySelector('[data-paid-with]'); }

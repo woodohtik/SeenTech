@@ -69,3 +69,20 @@ describe('the visit booked from the quote', () => {
     expect(await screen.findByText(/quotes.visit_booked_at/)).toBeTruthy();
   });
 });
+
+// seen-order-speed-number-fields-task.md, phase 2 item 4: the amount paid on conversion keeps the cursor.
+describe('the amount paid when the quote becomes an order', () => {
+  it('the same field, still focused, from the first figure to the whole amount', () => {
+    render(<QuoteConvertBox row={row} chosenTotal={400} onConverted={() => {}} />);
+    const field = () => document.getElementById('quote-paid') as HTMLInputElement;
+    const before = field();
+    before.focus();
+    fireEvent.change(before, { target: { value: '1' } });
+    expect(field()).toBe(before);
+    expect(document.activeElement).toBe(before);
+    fireEvent.change(field(), { target: { value: '150' } });
+    expect(field()).toBe(before);
+    expect(document.activeElement).toBe(before);
+    expect(before.value).toBe('150');
+  });
+});
