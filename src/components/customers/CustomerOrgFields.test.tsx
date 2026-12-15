@@ -27,4 +27,16 @@ describe('CustomerOrgFields', () => {
     fireEvent.change(screen.getByLabelText('customers.org.due_days'), { target: { value: '30.7' } });
     expect(onChange).toHaveBeenLastCalledWith({ dueDays: 30 });
   });
+  // seen-order-speed-number-fields-task.md, phase 3 (batch 4): NumberFields -- text, Arabic digits, empty stays empty.
+  it('٣٠ days is 30; emptied is empty, not 0', () => {
+    const onChange = vi.fn();
+    render(<CustomerOrgFields value={{ ...base, dueDays: 10 }} onChange={onChange} />);
+    const days = screen.getByLabelText('customers.org.due_days') as HTMLInputElement;
+    expect(days.type).toBe('text');
+    fireEvent.focus(days);
+    fireEvent.change(days, { target: { value: '٣٠' } });
+    expect(onChange).toHaveBeenLastCalledWith({ dueDays: 30 });
+    fireEvent.change(days, { target: { value: '' } });
+    expect(onChange).toHaveBeenLastCalledWith({ dueDays: '' });
+  });
 });

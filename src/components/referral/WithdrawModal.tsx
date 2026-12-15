@@ -4,6 +4,7 @@ import { DialogFrame } from '../ui/DialogFrame';
 import { Button } from '../ui/Button';
 import { ownMessageOr } from '../../lib/userFacingError';
 import { normalizeIban, validateWithdrawal } from './referralDashboardModel';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * The transfer request (ui/DialogFrame -- the shared window: focus moves in,
@@ -61,8 +62,8 @@ export default function WithdrawModal({ isOpen, balance, minWithdrawal, onClose,
         </label>
         <label className="block space-y-1 text-sm font-bold text-content">
           <span>{t('referral_dashboard.amount_sar')}</span>
-          <input className={field} dir="ltr" type="number" inputMode="decimal" min={minWithdrawal} max={balance}
-            value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <NumberField className={field} kind="money"
+            value={amount === '' ? null : Number(amount)} onValueChange={(n) => setAmount(n === null ? '' : String(n))} />
         </label>
         {error && <p role="alert" className="text-sm font-bold text-danger">{error}</p>}
         <div className="flex flex-col gap-2 pt-1">

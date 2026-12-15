@@ -2,7 +2,7 @@ import { CheckCircle2, AlertCircle, ShieldCheck, FileText } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../../../lib/utils';
 import { IconInput } from '../../ui/IconInput';
-import type { FieldErrors, UseFormHandleSubmit, UseFormRegister, UseFormSetValue } from 'react-hook-form';
+import { Controller, type Control, type FieldErrors, type UseFormHandleSubmit, type UseFormRegister, type UseFormSetValue } from 'react-hook-form';
 import type { TFunction } from 'i18next';
 import type { SettingsFormValues } from './settingsForm';
 
@@ -14,6 +14,7 @@ interface SettingsTaxTabProps {
   t: TFunction<"translation", undefined>;
   taxEnabled: boolean | undefined;
   register: UseFormRegister<SettingsFormValues>;
+  control: Control<SettingsFormValues>;
   setValue: UseFormSetValue<SettingsFormValues>;
   errors: FieldErrors<SettingsFormValues>;
   tailoringTaxType: "exclusive" | "inclusive" | "exempt";
@@ -22,7 +23,7 @@ interface SettingsTaxTabProps {
   isSubmitting: boolean;
 }
 
-export default function SettingsTaxTab({ handleSubmit, onSave, isRtl, t, taxEnabled, register, setValue, errors, tailoringTaxType, saveSuccess, canEdit, isSubmitting }: SettingsTaxTabProps) {
+export default function SettingsTaxTab({ handleSubmit, onSave, isRtl, t, taxEnabled, register, control, setValue, errors, tailoringTaxType, saveSuccess, canEdit, isSubmitting }: SettingsTaxTabProps) {
   return (
     <form onSubmit={handleSubmit(onSave)} className="bg-surface p-4 main-640:p-6 main-900:p-8 rounded-2xl main-900:rounded-3xl border border-border shadow-xl shadow-brand/5 space-y-6 w-full">
       <div className={cn("flex flex-col main-640:flex-row items-center main-640:items-start gap-4 border-b border-border pb-6 text-center", isRtl ? "main-640:text-right" : "main-640:text-left")}>
@@ -101,13 +102,14 @@ export default function SettingsTaxTab({ handleSubmit, onSave, isRtl, t, taxEnab
                     <label htmlFor="settings-tax-vat-rate" className="text-sm font-black text-content-muted">{t('settings_page.tax.vat_rate', 'نسبة الضريبة القياسية')}</label>
                     <span className="text-sm font-black text-brand bg-brand/10 px-2 py-0.5 rounded-full shrink-0">{t('settings_page.tax.saudi_vat_note', 'المملكة العربية السعودية: 15%')}</span>
                  </div>
-                <IconInput id="settings-tax-vat-rate"
-                  type="number"
-                  {...register('taxSettings.vatRate')}
-                  endIcon={<span className="font-black text-content-muted">%</span>}
-                  error={errors.taxSettings?.vatRate?.message}
-                  min="0.01" max="100" step="any"
-                />
+                {/* A NumberField (seen-order-speed-number-fields-task.md, phase 3): ١٥ is 15, and no wheel or arrows. */}
+                <Controller control={control} name="taxSettings.vatRate" render={({ field }) => (
+                  <IconInput id="settings-tax-vat-rate" ref={field.ref} name={field.name} onBlur={field.onBlur}
+                    number={{ kind: 'percent', value: field.value as number | null, max: 100, onValueChange: (n) => field.onChange(n ?? 0) }}
+                    endIcon={<span className="font-black text-content-muted">%</span>}
+                    error={errors.taxSettings?.vatRate?.message}
+                  />
+                )} />
                 <p className="text-sm text-content-muted font-bold px-1">{t('settings_page.tax.vat_rate_hint')}</p>
               </div>
     

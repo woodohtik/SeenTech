@@ -28,6 +28,15 @@ const BATCHES: Record<string, string[]> = {
     'components/Inventory/StockTransferWorkflow.tsx', 'components/Inventory/VariantAttributeBuilder.tsx',
     'components/Inventory/VariantOpeningBalance.tsx', 'components/purchase/ReturnLineQty.tsx', 'components/PurchaseOrders.tsx',
   ],
+  '4 settings, customers and staff': [
+    'components/AdminTailorCommissions.tsx', 'components/customers/CustomerOrgFields.tsx',
+    'components/customers/CustomerPriceLevelFields.tsx', 'components/referral/WithdrawModal.tsx',
+    'components/settings/CurtainHemsSetting.tsx', 'components/settings/CustomMeasurementDialog.tsx',
+    'components/settings/GarmentFabricDefaultsSetting.tsx', 'components/settings/OfferDialog.tsx',
+    'components/settings/OfferKindFields.tsx', 'components/settings/SizeSettingsSetting.tsx',
+    'components/settings/tabs/SettingsProfileTab.tsx', 'components/settings/tabs/SettingsTaxTab.tsx',
+    'components/staff/StaffCommissionFields.tsx',
+  ],
 };
 
 describe('the number fields, batch by batch', () => {

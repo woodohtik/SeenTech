@@ -6,6 +6,7 @@ import { useVerticalConfig } from '../../hooks/useVerticalConfig';
 import { useGarmentFabricDefaults } from '../../hooks/useGarmentFabricDefaults';
 import { localizedOptions } from '../../utils/verticalLabels';
 import { contentToMeters, metersToContent } from '../../utils/fabricUomConverter';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * The fabric a garment takes, set by the shop (seen-open-verticals-task.md,
@@ -64,10 +65,10 @@ export function GarmentFabricDefaultsSetting({ tenantId }: { tenantId: string })
         {garments.map((g) => (
           <div key={g.value} className="flex items-center gap-3 min-h-12 px-4 rounded-xl border border-border bg-surface">
             <label htmlFor={`gfd-${g.value}`} className="flex-1 min-w-0 text-sm font-bold text-content truncate">{g.label}</label>
-            <input id={`gfd-${g.value}`} type="number" inputMode="decimal" min={0} max={100} step={0.25} dir="ltr"
-              value={draft[g.value] ?? ''}
+            <NumberField id={`gfd-${g.value}`} kind="quantity" decimals={2} max={100}
+              value={(draft[g.value] ?? '') === '' ? null : Number(draft[g.value])}
               placeholder={(() => { const r = reference.find((x) => x.garment_type === g.value); return r ? shown(r.meters) : '0'; })()}
-              onChange={(e) => setDraft((d) => ({ ...d, [g.value]: e.target.value }))}
+              onValueChange={(n) => setDraft((d) => ({ ...d, [g.value]: n === null ? '' : String(n) }))}
               className="w-20 h-10 px-2 rounded-lg border border-border bg-surface text-center font-bold text-content tabular-nums" />
             <span className="text-sm text-content-muted">{t(unit === 'yard' ? 'settings.garment_fabric_unit_yard' : 'settings.garment_fabric_unit')}</span>
           </div>

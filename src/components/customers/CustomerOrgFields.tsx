@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapPin, Plus, X } from 'lucide-react';
 import { OrderWindow } from '../orders/form/OrderWindow';
+import { NumberField } from '../ui/NumberField';
 
 export interface OrgFields {
   contactName: string;
@@ -79,13 +80,13 @@ export function CustomerOrgFields({ value, onChange, addressesInWindow }: { valu
       <div className="grid grid-cols-1 main-640:grid-cols-2 gap-4">
         <div className="space-y-2">
           <label htmlFor="org-deposit" className={label}>{t('customers.org.deposit_percent')}</label>
-          <input id="org-deposit" type="number" inputMode="decimal" min={0} max={100} dir="ltr" value={value.depositPercent}
-            onChange={(e) => onChange({ depositPercent: e.target.value === '' ? '' : Math.max(0, Math.min(100, Number(e.target.value) || 0)) })} className={input} />
+          <NumberField id="org-deposit" kind="percent" keepZero value={value.depositPercent === '' ? null : value.depositPercent}
+            onValueChange={(n) => onChange({ depositPercent: n === null ? '' : Math.max(0, Math.min(100, n)) })} className={input} />
         </div>
         <div className="space-y-2">
           <label htmlFor="org-due-days" className={label}>{t('customers.org.due_days')}</label>
-          <input id="org-due-days" type="number" inputMode="numeric" min={0} max={365} dir="ltr" value={value.dueDays}
-            onChange={(e) => onChange({ dueDays: e.target.value === '' ? '' : Math.max(0, Math.min(365, Math.floor(Number(e.target.value) || 0))) })} className={input} />
+          <NumberField id="org-due-days" kind="integer" keepZero value={value.dueDays === '' ? null : value.dueDays}
+            onValueChange={(n) => onChange({ dueDays: n === null ? '' : Math.max(0, Math.min(365, Math.floor(n))) })} className={input} />
         </div>
       </div>
     </div>

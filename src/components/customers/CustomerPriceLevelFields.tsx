@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * A fabric store's customer (seen-open-verticals-task.md, wave 1, item 4):
@@ -31,16 +32,13 @@ export function CustomerPriceLevelFields({ priceLevel, creditLimit, onChange }: 
       </div>
       <div className="space-y-2">
         <label htmlFor="customer-credit-limit" className="block text-sm font-bold text-content-muted">{t('customers.credit_limit')}</label>
-        <input
+        <NumberField
           id="customer-credit-limit"
-          type="number"
-          min="0"
-          step="1"
-          inputMode="decimal"
-          dir="ltr"
-          value={creditLimit ?? ''}
+          kind="money"
+          keepZero
+          value={creditLimit === '' ? null : creditLimit}
           placeholder={t('customers.credit_limit_hint')}
-          onChange={(e) => onChange({ creditLimit: e.target.value === '' ? '' : Math.max(0, Number(e.target.value) || 0) })}
+          onValueChange={(n) => onChange({ creditLimit: n === null ? '' : Math.max(0, n) })}
           className="w-full h-12 px-4 bg-surface border border-border rounded-xl outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-content tabular-nums"
         />
       </div>
