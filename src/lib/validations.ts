@@ -189,7 +189,9 @@ export const orderSchema = z.object({
   discountAmount: z.coerce.number().min(0).optional(),
   paidAmount: z.coerce.number().min(0),
   remainingAmount: z.coerce.number().min(0).optional(),
-  paymentMethod: z.enum(['cash', 'network', 'cash_on_delivery', 'partial']),
+  // `split`: part cash, part network; `paidCash` is the cash part (seen-split-payment-task.md, phase 2 c).
+  paymentMethod: z.enum(['cash', 'network', 'cash_on_delivery', 'partial', 'split']),
+  paidCash: z.coerce.number().min(0).optional(),
   deliveryDate: z.string().min(1, t('validation.required')),
   // seen-open-verticals-task.md, wave 1: the occasion and the urgent mark (women's tailoring).
   occasionDate: z.string().optional().or(z.literal('')),

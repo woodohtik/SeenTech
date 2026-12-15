@@ -8,6 +8,7 @@ import { checkStockAvailability } from './inventoryService';
 import type { OrderHistory } from '../types';
 import { lineToServerItem, type TailoringTotals } from '../utils/tailoringOrder';
 import { notificationRecord } from '../utils/notificationText';
+import type { PaymentPart } from '../utils/splitPayment';
 
 /**
  * The one save path for a tailoring order. Every entry point (Orders, the
@@ -54,6 +55,8 @@ export interface CreateTailoringOrderInput {
   totals: TailoringTotals;
   paidAmount: number;
   paymentMethod: string;
+  /** The deposit in parts, cash + network (seen-split-payment-task.md); they add up to paidAmount. Absent: one way. */
+  paymentParts?: PaymentPart[];
   discountAmount: number;
   /** Offers taken off with «بدون عرض» (seen-promotional-offers-task.md, question 5). */
   excludedOffers?: string[];
@@ -105,6 +108,11 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
   }
 
   markOrderSave('checked');
+  const depositNote = i18n.t('orders.deposit_note', 'عربون عند إنشاء الطلب');
+  // A deposit in parts: each part its own payment and its own history line (record_order_payment_split).
+  const parts = input.paymentParts && input.paymentParts.length > 1 && paidAmount > 0
+    ? { payment_parts: input.paymentParts.map((p) => ({ ...p, note: i18n.t('orders.split.part_note', { note: depositNote, method: i18n.t(`common.payment_methods.${p.method}`), amount: p.amount.toFixed(2) }) })) }
+    : {};
   const payload = {
     p_operation_id: input.orderId,
     p_order: {
@@ -123,7 +131,8 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
       discount_amount: Math.max(0, Number(input.discountAmount) || 0),
       excluded_offers: input.excludedOffers ?? [],
       history_note: createdNote,
-      deposit_note: i18n.t('orders.deposit_note', 'عربون عند إنشاء الطلب'),
+      deposit_note: depositNote,
+      ...parts,
     },
     p_items: input.items.map(lineToServerItem),
   };

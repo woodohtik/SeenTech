@@ -70,7 +70,12 @@ describe('the list\'s words, from the order\'s payments', () => {
 describe('the invoice\'s words', () => {
   it('part paid: «دفع جزئي · نقدي» and «Partial · Cash»', () => {
     expect(invoicePaymentLabels('cash', 100, 30, t)).toEqual({ ar: 'common.payment_methods.partial · pos.cash', en: 'Partial · Cash' });
-    expect(invoicePaymentLabels('network', 100, 30, t)).toEqual({ ar: 'common.payment_methods.partial · pos.card', en: 'Partial · Card/Mada' });
+    expect(invoicePaymentLabels('network', 100, 30, t)).toEqual({ ar: 'common.payment_methods.partial · common.payment_methods.network_printed', en: 'Partial · Card/Mada' });
+  });
+  // seen-split-payment-task.md (the founder, 15 December): «شبكة» prints «شبكة خارجية» on every invoice, alone too; the screens keep «شبكة».
+  it('network alone prints «شبكة خارجية» (the printed key), not the till\'s button name', () => {
+    expect(invoicePaymentLabels('network', 100, 100, t)).toEqual({ ar: 'common.payment_methods.network_printed', en: 'Card/Mada' });
+    expect(invoicePaymentLabels('cash', 100, 100, t, [{ method: 'network', amount: 100 }]).ar).not.toBe('pos.card');
   });
   it('all paid, or an old partial: as before', () => {
     expect(invoicePaymentLabels('cash', 100, 100, t)).toEqual({ ar: 'pos.cash', en: 'Cash' });
@@ -83,23 +88,29 @@ describe('the invoice\'s words', () => {
 describe('the invoice\'s words, from the order\'s own payments', () => {
   const cash50 = { method: 'cash', amount: 50 };
   const card100 = { method: 'network', amount: 100 };
-  it('two payments, two ways: «نقدي 50.00 + شبكة 100.00» and «Cash 50.00 + Card 100.00»', () => {
+  // seen-split-payment-task.md (the founder, 15 December): the ways' names only, no amount beside them.
+  it('two payments, two ways: «نقدي + شبكة خارجية» and «Cash + Card», no amounts', () => {
     expect(invoicePaymentLabels('cash', 150, 150, t, [cash50, card100])).toEqual({
-      ar: 'common.payment_methods.cash 50.00 + common.payment_methods.network 100.00', en: 'Cash 50.00 + Card 100.00' });
+      ar: 'common.payment_methods.cash + common.payment_methods.network_printed', en: 'Cash + Card' });
+  });
+  it('in the order first paid: network first, then cash', () => {
+    expect(invoicePaymentLabels('network', 150, 150, t, [card100, cash50])).toEqual({
+      ar: 'common.payment_methods.network_printed + common.payment_methods.cash', en: 'Card + Cash' });
   });
   it('the order saved «عند الاستلام» and paid later the same way twice: that way\'s name alone', () => {
     expect(invoicePaymentLabels('cash_on_delivery', 150, 150, t, [cash50, { method: 'cash', amount: 100 }])).toEqual({ ar: 'pos.cash', en: 'Cash' });
     expect(invoicePaymentLabels('cash', 150, 150, t, [{ method: 'bank_transfer', amount: 150 }])).toEqual({ ar: 'pos.bank_transfer', en: 'Bank Transfer' });
   });
-  it('two ways and something still left: «دفع جزئي ·» before them', () => {
-    expect(invoicePaymentLabels('cash', 200, 150, t, [cash50, card100])).toEqual({
-      ar: 'common.payment_methods.partial · common.payment_methods.cash 50.00 + common.payment_methods.network 100.00', en: 'Partial · Cash 50.00 + Card 100.00' });
+  // On 80mm «دفع جزئي ·» broke the line in two; «المتبقي» above it already says something is left.
+  it('two ways and something still left (50 cash + 100 network of 575): the ways alone, no «دفع جزئي ·»', () => {
+    expect(invoicePaymentLabels('cash', 575, 150, t, [cash50, card100])).toEqual({
+      ar: 'common.payment_methods.cash + common.payment_methods.network_printed', en: 'Cash + Card' });
   });
   it('a way whose payments net to nothing (paid back) is left out', () => {
-    expect(invoicePaymentLabels('cash', 100, 100, t, [cash50, { method: 'cash', amount: -50 }, { method: 'network', amount: 100 }])).toEqual({ ar: 'pos.card', en: 'Card/Mada' });
+    expect(invoicePaymentLabels('cash', 100, 100, t, [cash50, { method: 'cash', amount: -50 }, { method: 'network', amount: 100 }])).toEqual({ ar: 'common.payment_methods.network_printed', en: 'Card/Mada' });
   });
   it('no payments read: the order\'s own way, as before', () => {
     expect(invoicePaymentLabels('cash', 150, 150, t, [])).toEqual({ ar: 'pos.cash', en: 'Cash' });
-    expect(invoicePaymentLabels('network', 150, 50, t, undefined)).toEqual({ ar: 'common.payment_methods.partial · pos.card', en: 'Partial · Card/Mada' });
+    expect(invoicePaymentLabels('network', 150, 50, t, undefined)).toEqual({ ar: 'common.payment_methods.partial · common.payment_methods.network_printed', en: 'Partial · Card/Mada' });
   });
 });

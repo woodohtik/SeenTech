@@ -593,7 +593,9 @@
       "partial": "دفع جزئي",
       "partial_credit": "آجل / دفع جزئي",
       "title": "الطريقة",
-      "unknown": "غير محدد"
+      "unknown": "غير محدد",
+      "network_printed": "شبكة خارجية",
+      "split": "نقدي + شبكة"
     },
     "pending": "معلق",
     "permissions": "الصلاحيات",
@@ -3127,6 +3129,13 @@
       "no_match_title": "ما فيه طلبات تطابق البحث",
       "no_match_desc": "غيّر كلمة البحث أو الفلاتر.",
       "none_desc": "أول طلب تسجله يظهر هنا."
+    },
+    "split": {
+      "total": "المجموع {{amount}} ✓",
+      "all_cash": "كله نقدي: تنحفظ دفعة نقدية عادية",
+      "all_network": "كله شبكة: تنحفظ دفعة شبكة عادية",
+      "confirm": "تأكيد: نقدي {{cash}} + شبكة {{network}}",
+      "part_note": "{{note}} ({{method}} {{amount}})"
     }
   },
   "permissions": {

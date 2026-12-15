@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { TFunction, i18n } from 'i18next';
-import { Info, X, Phone, CheckCircle2, CreditCard, History, User, ShoppingBag, ClipboardList, Printer, MessageSquare, FileText, Truck, Clock } from 'lucide-react';
+import { Info, X, Phone, CheckCircle2, CreditCard, History, User, ShoppingBag, ClipboardList, Printer, MessageSquare, FileText, Truck, Clock, SplitSquareHorizontal } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Order, PaymentMethod, Staff, TaxInvoice, Tenant } from '../../types';
 import type { FieldSchema, VerticalCapabilities, WorkflowStage } from '../../types/expansion';
@@ -11,7 +11,6 @@ import { useOrderImageLinks, OrderImageGallery } from './OrderImageGallery';
 import { fetchTaxInvoiceForOrder, issueTaxInvoiceForOrder } from '../../services/taxInvoiceService';
 import { ownMessageOr } from '../../lib/userFacingError';
 import { getOpenShiftId } from '../../utils/shiftHelper';
-import { supabase } from '../../lib/supabase/client';
 import { applyPayment } from './orderPaymentPatch';
 import { SHIFT_CASH_CHANGED_EVENT } from '../../services/tailoringOrderService';
 import { analytics, AnalyticsEvent } from '../../services/analyticsService';
@@ -47,6 +46,9 @@ import OrderWorkCard, { type WorkCardMeasurement } from './OrderWorkCard';
 import { legacyOrderStatusFor } from '../../services/verticalService';
 import { printWorkCard } from './printWorkCard';
 import { NumberField } from '../ui/NumberField';
+import { SplitPaymentFields } from './SplitPaymentFields';
+import { recordOrderPayment } from './recordOrderPayment';
+import { splitParts } from '../../utils/splitPayment';
 
 /**
  * «تفاصيل الطلب»: moved as it was from inside Orders() (src/components/Orders.tsx), where each
@@ -59,6 +61,8 @@ const PAYMENT_METHODS = [
   { id: 'network', labelKey: 'common.payment_methods.network', icon: CreditCard },
   { id: 'cash_on_delivery', labelKey: 'common.payment_methods.cash_on_delivery', icon: Truck },
   { id: 'partial', labelKey: 'common.payment_methods.partial', icon: Clock },
+  // seen-split-payment-task.md, phase 2 (d): one payment, part cash and part network.
+  { id: 'split', labelKey: 'common.payment_methods.split', icon: SplitSquareHorizontal },
 ];
 
 export interface OrderDetailsDrawerProps {
@@ -107,7 +111,9 @@ export default function OrderDetailsDrawer({ order, tenantId, tenant, currentSta
   // The photos as links, for the work card (ready before it is printed).
   const workCardImages = useOrderImageLinks((order as any).images);
   const [payAmount, setPayAmount] = useState(order.remainingAmount || 0);
-  const [payMethod, setPayMethod] = useState<PaymentMethod>('cash');
+  const [payMethod, setPayMethod] = useState<PaymentMethod | 'split'>('cash');
+  const [payCash, setPayCash] = useState(0); // «نقدي + شبكة»: the cash part; the network is the rest
+  const paySplit = splitParts(payAmount, payCash);
   const [isProcessing, setIsProcessing] = useState(false);
   // Same component/data the tax-invoice registry and POS's debt
   // settlement use -- the real original invoice, not a reconstruction.
@@ -175,16 +181,11 @@ export default function OrderDetailsDrawer({ order, tenantId, tenant, currentSta
       // the staff member's own open shift (if any) so close_shift's
       // payments-table sum actually sees it, same as POS.tsx.
       const shiftId = await getOpenShiftId(tenantId, currentStaff?.id);
-      const { data: result, error } = await supabase.rpc('record_order_payment', {
-        p_operation_id: operationId,
-        p_order_id: order.id,
-        p_amount: payAmount,
-        p_method: payMethod,
-        p_shift_id: shiftId,
-        p_notes: t('orders.payment_note', { amount: payAmount, method: t(`common.payment_methods.${payMethod}`, payMethod) })
+      // One way: record_order_payment; cash + network: both parts in one call, or neither.
+      const { data: result, parts } = await recordOrderPayment({
+        operationId, orderId: order.id, amount: payAmount, method: payMethod, cash: payCash, shiftId, t: t as any,
+        note: (m) => t('orders.payment_note', { amount: payAmount, method: t(`common.payment_methods.${m}`, m) }),
       });
-
-      if (error) throw error;
 
       const newPaidAmount = Number(result.paid_amount);
       const newRemainingAmount = Number(result.remaining_amount);
@@ -193,10 +194,10 @@ export default function OrderDetailsDrawer({ order, tenantId, tenant, currentSta
       // now (P4, OPERATIONS-08: orders_sync_invoice_paid).
 
       // Realtime local update -- only reached once the write above is confirmed
-      const paid = (o: Order) => applyPayment(o, order.id, newPaidAmount, newRemainingAmount)!;
+      const paid = (o: Order) => applyPayment(o, order.id, newPaidAmount, newRemainingAmount, parts)!;
       setOrders(prev => prev.map(paid));
       setUnpaidOrders(prev => (newRemainingAmount <= 0 ? prev.filter(o => o.id !== order.id) : prev.map(paid)));
-      setSelectedOrder(prev => applyPayment(prev, order.id, newPaidAmount, newRemainingAmount)); // round 4 M6: the open panel too
+      setSelectedOrder(prev => applyPayment(prev, order.id, newPaidAmount, newRemainingAmount, parts)); // round 4 M6: the open panel too
       window.dispatchEvent(new Event(SHIFT_CASH_CHANGED_EVENT)); // the shift's balance at the head of the screen
 
       // Track Payment Completed
@@ -436,11 +437,13 @@ export default function OrderDetailsDrawer({ order, tenantId, tenant, currentSta
                     className="w-full bg-surface border border-border rounded-xl p-4 text-sm font-black text-content outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-2">{/* Money in hand: cash or network, never «دفع جزئي» (seen-order-invoice-partial-payment-task.md, Q2). */}
-                  {PAYMENT_METHODS.filter(m => m.id === 'cash' || m.id === 'network').map(m => (
+                <div className="grid grid-cols-3 gap-2">{/* Money in hand: cash, network or both, never «دفع جزئي» (seen-order-invoice-partial-payment-task.md, Q2). */}
+                  {PAYMENT_METHODS.filter(m => m.id === 'cash' || m.id === 'network' || m.id === 'split').map(m => (
                     <button
                       key={m.id}
-                      onClick={() => setPayMethod(m.id as PaymentMethod)}
+                      type="button"
+                      aria-pressed={payMethod === m.id}
+                      onClick={() => setPayMethod(m.id as PaymentMethod | 'split')}
                       className={cn(
                         "p-2 rounded-xl border text-sm font-bold flex flex-col items-center gap-1 transition-all",
                         payMethod === m.id ? "bg-brand border-brand text-white shadow-md" : "bg-surface border-border text-content-muted hover:bg-surface-muted"
@@ -451,13 +454,16 @@ export default function OrderDetailsDrawer({ order, tenantId, tenant, currentSta
                     </button>
                   ))}
                 </div>
+                {payMethod === 'split' && <SplitPaymentFields amount={payAmount} cash={payCash} onCash={setPayCash} idPrefix="quick-pay" autoFocus />}
                 <div className="flex gap-2">
                   <button 
                     onClick={handleQuickPayment}
                     disabled={isProcessing || payAmount <= 0}
                     className="flex-1 bg-brand text-white py-3 rounded-xl font-bold text-sm hover:bg-brand/90 disabled:opacity-50"
                   >
-                    {isProcessing ? t('orders.processing') : t('orders.confirm_payment')}
+                    {isProcessing ? t('orders.processing')
+                      : payMethod === 'split' && paySplit.cash > 0 && paySplit.network > 0 ? t('orders.split.confirm', { cash: paySplit.cash.toFixed(2), network: paySplit.network.toFixed(2) })
+                      : t('orders.confirm_payment')}
                   </button>
                   <button 
                     onClick={() => setIsPaying(false)}

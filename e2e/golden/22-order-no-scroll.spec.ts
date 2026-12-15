@@ -54,7 +54,8 @@ async function expectCalendarOnScreen(page: Page, what: string) {
   await expectNoPageScroll(page, `${what}, the calendar open`);
 }
 
-for (const [width, height] of FIT_SIZES) {
+// 1684x821 too: «نقدي + شبكة» must fit there (seen-split-payment-task.md, its acceptance list).
+for (const [width, height] of [...FIT_SIZES, [1684, 821] as const]) {
   test(`${width}x${height}: the new order fits the window; with five pieces only their list scrolls`, async ({ browser }) => {
     test.setTimeout(120_000);
     const page = await (await browser.newContext({ viewport: { width, height } })).newPage();
@@ -111,6 +112,19 @@ for (const [width, height] of FIT_SIZES) {
       await expect(form.getByRole('button', { name: /اختر التاريخ/ }), 'the day is chosen').toHaveCount(0);
       await expectFits(page, 'the date chosen');
     }
+
+    // seen-split-payment-task.md, phase 2 (c): «نقدي + شبكة» showing -- the card still fits, both fields on screen.
+    if (phone) await tab('pay').click();
+    const money = form.locator('[data-order-money]');
+    await money.getByRole('button', { name: 'مدفوع', exact: true }).click();
+    await money.getByRole('button', { name: 'نقدي + شبكة' }).click();
+    const cash = money.getByLabel('نقدي', { exact: true });
+    await expect(cash).toBeFocused();
+    await cash.pressSequentially('200');
+    await expect(cash).toBeFocused();
+    await expect(cash).toBeInViewport({ ratio: 1 });
+    await expect(money.getByLabel('شبكة', { exact: true })).toBeInViewport({ ratio: 1 });
+    await expectFits(page, '«نقدي + شبكة»');
     await page.context().close();
   });
 }

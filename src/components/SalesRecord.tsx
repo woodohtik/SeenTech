@@ -529,7 +529,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
               );
 
               const invNumber = selectedOrder.invoiceNumber || String(selectedOrder.orderNumber || selectedOrder.id.slice(0, 8));
-              const payLabel = (selectedOrder.paymentMethod as any) === 'network' || (selectedOrder.paymentMethod as any) === 'card' ? 'شبكة / بطاقة' : selectedOrder.paymentMethod === 'bank_transfer' ? 'تحويل بنكي' : selectedOrder.paymentMethod === 'partial' ? 'آجل / دفع جزئي' : selectedOrder.paymentMethod === 'cash_on_delivery' ? 'الدفع عند الاستلام' : 'نقدي';
+              const payLabel = (selectedOrder.paymentMethod as any) === 'network' || (selectedOrder.paymentMethod as any) === 'card' ? 'شبكة خارجية' : selectedOrder.paymentMethod === 'bank_transfer' ? 'تحويل بنكي' : selectedOrder.paymentMethod === 'partial' ? 'آجل / دفع جزئي' : selectedOrder.paymentMethod === 'cash_on_delivery' ? 'الدفع عند الاستلام' : 'نقدي';
               const simplifiedProps = { invoiceNumber: invNumber, issueDate: selectedOrder.orderDate, paymentMethod: payLabel, seller: sellerInfo,
                 customerName: selectedOrder.customerName || t('tax_invoices.walk_in_customer', 'عميل نقدي / Guest Customer'), items: formattedItems, offers: (selectedOrder as any).offers,
                 totals, qrCodeBase64, hidePrintButton: true, sellerName: selectedOrder.createdBy || t('common.system'), vatRate: vatRateFraction };

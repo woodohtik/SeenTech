@@ -52,6 +52,7 @@ import { lineMeasureState } from './orders/form/OrderLineMeasureButton';
 import { OrderPieceRow } from './orders/form/OrderPieceRow';
 import { OrderMoneyCard } from './orders/form/OrderMoneyCard';
 import { sentPaymentMethod } from '../utils/paymentStatus';
+import { depositParts } from '../utils/splitPayment';
 import { skippedDeposit } from './orders/form/recordSkippedDeposit';
 import { useMissingFieldsNotice } from './orders/form/useMissingFieldsNotice';
 import OrderSavedSummary, { type SavedOrder } from './orders/form/OrderSavedSummary';
@@ -251,6 +252,7 @@ function TailoringOrderFormBody({
       status: firstStageKey,
       paidAmount: 0,
       paymentMethod: 'cash',
+      paidCash: 0,
       discountAmount: 0,
       notes: '',
       internalNotes: '',
@@ -488,7 +490,8 @@ function TailoringOrderFormBody({
         paidAmount: deposit,
         discountAmount: canDiscount ? Number(data.discountAmount || 0) : 0,
         // What the money was paid with, or cash_on_delivery when nothing was: never `partial` (seen-order-invoice-partial-payment-task.md, Q2).
-        paymentMethod: sentPaymentMethod(Number(data.paidAmount || 0), data.paymentMethod),
+        paymentMethod: sentPaymentMethod(Number(data.paidAmount || 0), data.paymentMethod, Number(data.paidCash || 0)),
+        paymentParts: depositParts(deposit, data.paymentMethod, Number(data.paidCash || 0)), // cash + network: both parts
         deliveryDate: data.deliveryDate,
         occasionDate: (data as any).occasionDate || undefined,
         isUrgent: !!(data as any).isUrgent,
@@ -526,7 +529,7 @@ function TailoringOrderFormBody({
         // The order is saved; only the deposit was left out.
         toastWarning(t('orders.deposit_needs_shift_title'), t('orders.deposit_needs_shift_desc'));
       }
-      if (showReceipt) setSavedOrder({ order: result.order, queuedOffline, depositSkipped: result.depositSkipped, skipped: skippedDeposit(Number(data.paidAmount || 0), deposit, result.depositSkipped, data.paymentMethod) });
+      if (showReceipt) setSavedOrder({ order: result.order, queuedOffline, depositSkipped: result.depositSkipped, skipped: skippedDeposit(Number(data.paidAmount || 0), deposit, result.depositSkipped, data.paymentMethod, Number(data.paidCash || 0)) });
       else onClose();
     } catch (error: any) {
       console.error('Order submission error:', error);
@@ -788,6 +791,7 @@ function TailoringOrderFormBody({
                 paymentMethod={watch('paymentMethod' as any)}
                 onPaymentMethod={(id) => setValue('paymentMethod' as any, id)}
                 paidAmount={paidAmount} onPaidAmount={(n) => setValue('paidAmount' as any, n, { shouldDirty: true })}
+                paidCash={Number(watch('paidCash' as any) || 0)} onPaidCash={(n) => setValue('paidCash' as any, n)}
                 shiftNotice={shiftGate.notice(paidAmount, 'onBrand')}
                 tight={!roomy}
                 dense={dense}

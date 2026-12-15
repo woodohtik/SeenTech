@@ -28,7 +28,8 @@ describe('the shift is asked for where the money is taken', () => {
     // seen-order-speed-number-fields-task.md, phase 2: the order's drawer and the payment window
     // left Orders.tsx for their own files; the gate's window stays on the screen.
     const handlers = ['src/components/orders/OrderDetailsDrawer.tsx', 'src/components/orders/OrderPaymentModal.tsx']
-      .flatMap((file) => handlersBefore(read(file), "supabase.rpc('record_order_payment'"));
+      // Both call recordOrderPayment (one way or cash + network, seen-split-payment-task.md, phase 2 d).
+      .flatMap((file) => handlersBefore(read(file), 'await recordOrderPayment('));
     expect(handlers).toHaveLength(2);
     for (const handler of handlers) expect(handler).toContain('shiftGate.ensure()');
     expect(read('src/components/Orders.tsx')).toContain('{shiftGate.window}');
@@ -36,7 +37,7 @@ describe('the shift is asked for where the money is taken', () => {
 
   it('a payment from the customer\'s statement', () => {
     const source = read('src/components/customers/CustomerStatementModal.tsx');
-    const handlers = handlersBefore(source, "supabase.rpc('record_order_payment'");
+    const handlers = handlersBefore(source, 'await recordOrderPayment(');
     expect(handlers).toHaveLength(1);
     expect(handlers[0]).toContain('shiftGate.ensure()');
     expect(source).toContain('{shiftGate.window}');

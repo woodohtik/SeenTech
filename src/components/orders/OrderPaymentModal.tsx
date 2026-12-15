@@ -6,7 +6,6 @@ import type { Order, PaymentMethod, Staff } from '../../types';
 import type { WorkflowStage } from '../../types/expansion';
 import type { ShiftGate } from '../shift/useShiftGate';
 import { getOpenShiftId } from '../../utils/shiftHelper';
-import { supabase } from '../../lib/supabase/client';
 import { legacyOrderStatusFor } from '../../services/verticalService';
 import { analytics, AnalyticsEvent } from '../../services/analyticsService';
 import { applyPaymentResult } from './orderPaymentPatch';
@@ -15,6 +14,9 @@ import { dbRefusalMessage, handleFirestoreError, OperationType } from '../../lib
 import { isRtlLang } from '../../lib/direction';
 import { SettlePaymentMethods } from './SettlePaymentMethods';
 import { NumberField } from '../ui/NumberField';
+import { SplitPaymentFields } from './SplitPaymentFields';
+import { recordOrderPayment } from './recordOrderPayment';
+import { splitParts } from '../../utils/splitPayment';
 
 /**
  * «الدفع» on the orders page: moved as it was from inside Orders() (src/components/Orders.tsx),
@@ -41,7 +43,10 @@ export interface OrderPaymentModalProps {
 
 export default function OrderPaymentModal({ order, tenantId, toastError, t, shiftGate, currentStaff, pendingStatusUpdate, workflowStages, setIsPaymentModalOpen, setOrders, setUnpaidOrders, setSelectedOrder, setPendingStatusUpdate, i18n, money }: OrderPaymentModalProps) {
   const [amount, setAmount] = useState(order.remainingAmount || 0);
-  const [method, setMethod] = useState<PaymentMethod>('cash');
+  const [method, setMethod] = useState<PaymentMethod | 'split'>('cash');
+  // «نقدي + شبكة» (seen-split-payment-task.md, phase 2 d): the cash part; the network is the rest.
+  const [cash, setCash] = useState(0);
+  const split = splitParts(amount, cash);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const handlePayment = async () => {
@@ -71,18 +76,13 @@ export default function OrderPaymentModal({ order, tenantId, toastError, t, shif
       // seen-status-fix-regressions-task.md item 5: same attribution fix
       // as handleQuickPayment above.
       const shiftId = await getOpenShiftId(tenantId, currentStaff?.id);
-      const { data: result, error } = await supabase.rpc('record_order_payment', {
-        p_operation_id: operationId,
-        p_order_id: order.id,
-        p_amount: amount,
-        p_method: method,
-        p_shift_id: shiftId,
-        p_notes: t('orders.payment_completed_note', { amount, method: t(`common.payment_methods.${method}`, method), remaining: Math.max(0, (order.remainingAmount || 0) - amount) }),
-        p_complete_status: pendingStatusUpdate ? legacyOrderStatusFor(pendingStatusUpdate.status, workflowStages) : null,
-        p_complete_status_key: pendingStatusUpdate ? pendingStatusUpdate.status : null
+      // One way: record_order_payment; cash + network: both parts in one call, or neither.
+      const { data: result, parts } = await recordOrderPayment({
+        operationId, orderId: order.id, amount, method, cash, shiftId, t: t as any,
+        note: (m) => t('orders.payment_completed_note', { amount, method: t(`common.payment_methods.${m}`, m), remaining: Math.max(0, (order.remainingAmount || 0) - amount) }),
+        completeStatus: pendingStatusUpdate ? legacyOrderStatusFor(pendingStatusUpdate.status, workflowStages) : null,
+        completeStatusKey: pendingStatusUpdate ? pendingStatusUpdate.status : null,
       });
-
-      if (error) throw error;
 
       if (result.completed) {
         // Track Order Delivered
@@ -95,7 +95,7 @@ export default function OrderPaymentModal({ order, tenantId, toastError, t, shif
 
       setIsPaymentModalOpen(false);
       // The lists and the open details window take the server's numbers, and the stage when this payment finished the order.
-      const paid = <T extends Order | null>(o: T) => applyPaymentResult(o, order.id, result, pendingStatusUpdate?.status ?? null) as T;
+      const paid = <T extends Order | null>(o: T) => applyPaymentResult(o, order.id, result, pendingStatusUpdate?.status ?? null, parts) as T;
       setOrders(prev => prev.map(paid)); setUnpaidOrders(prev => (Number(result.remaining_amount) <= 0 ? prev.filter(o => o.id !== order.id) : prev.map(paid)));
       setSelectedOrder(paid);
       window.dispatchEvent(new Event(SHIFT_CASH_CHANGED_EVENT)); // the shift's balance at the head of the screen
@@ -157,13 +157,16 @@ export default function OrderPaymentModal({ order, tenantId, toastError, t, shif
             <label className="text-sm font-bold text-content-muted uppercase">{t('orders.payment_method')}</label>
             <SettlePaymentMethods method={method} onMethod={setMethod} />
           </div>
+          {method === 'split' && <SplitPaymentFields amount={amount} cash={cash} onCash={setCash} idPrefix="settle" autoFocus />}
 
           <button 
             onClick={handlePayment}
             disabled={isProcessing || amount <= 0}
             className="w-full bg-success text-white py-4 rounded-2xl font-black hover:bg-success/90 shadow-xl shadow-success/10 transition-all disabled:opacity-50"
           >
-            {isProcessing ? t('orders.processing_payment') : t('orders.confirm_payment_and_delivery')}
+            {isProcessing ? t('orders.processing_payment')
+              : method === 'split' && split.cash > 0 && split.network > 0 ? t('orders.split.confirm', { cash: split.cash.toFixed(2), network: split.network.toFixed(2) })
+              : t('orders.confirm_payment_and_delivery')}
           </button>
         </div>
       </motion.div>

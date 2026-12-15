@@ -103,7 +103,7 @@ export default function OrderSavedSummary({ saved, title, fallbackItems, isRtl, 
     setBusy(true);
     try {
       if (await shift.ensure() !== 'open') return;
-      const method = t(`common.payment_methods.${skipped.method}`);
+      const method = t(`common.payment_methods.${skipped.parts ? 'split' : skipped.method}`);
       const r = await recordSkippedDeposit(order.id, skipped, shift.currentShiftId(), t('orders.payment_note', { amount: skipped.amount, method }));
       setOrder((o) => ({ ...o, paid_amount: r.paidAmount, remaining_amount: r.remainingAmount }));
       setSkipped(undefined);

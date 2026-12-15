@@ -1,3 +1,5 @@
+import { mainMethod, partsToSend } from './splitPayment';
+
 /**
  * seen-order-invoice-partial-payment-task.md, Q2: «دفع جزئي» is a state, not a way to pay. What is paid against the
  * total decides it -- «عند الاستلام», «دفع جزئي» or «مدفوع» -- and the staff choose only what the money was paid
@@ -12,9 +14,13 @@ export function payState(total: number, paid: number): PayState {
   return paid < total - CENT ? 'partial' : 'paid';
 }
 
-/** What a new order sends as its payment method: never `partial`. */
-export function sentPaymentMethod(paid: number, paidWith?: string | null): 'cash' | 'network' | 'cash_on_delivery' {
+/**
+ * What a new order sends as its payment method: never `partial`. Paid in parts (`split`, seen-split-payment-task.md):
+ * the larger part's way, equal parts cash -- `paidCash` is the cash part.
+ */
+export function sentPaymentMethod(paid: number, paidWith?: string | null, paidCash = 0): 'cash' | 'network' | 'cash_on_delivery' {
   if (!(paid > CENT)) return 'cash_on_delivery';
+  if (paidWith === 'split') return mainMethod(partsToSend(paid, paidCash)) === 'network' ? 'network' : 'cash';
   return paidWith === 'network' ? 'network' : 'cash';
 }
 
@@ -46,7 +52,8 @@ const wayOf = (method: string | null | undefined): Way => {
   const m = String(method || 'cash').toLowerCase();
   return m === 'network' || m === 'card' || m === 'mada' ? 'card' : m === 'bank_transfer' || m === 'transfer' ? 'transfer' : 'cash';
 };
-const WAY_KEY: Record<Way, string> = { cash: 'common.payment_methods.cash', card: 'common.payment_methods.network', transfer: 'common.payment_methods.bank_transfer' };
+// «شبكة» prints «شبكة خارجية» (seen-split-payment-task.md, the founder, 15 December): its own key, for paper only.
+const WAY_KEY: Record<Way, string> = { cash: 'common.payment_methods.cash', card: 'common.payment_methods.network_printed', transfer: 'common.payment_methods.bank_transfer' };
 /** The list's own words for a way (as orderPaymentLabel always said them). */
 const LIST_KEY: Record<Way, string> = { cash: 'common.payment_methods.cash', card: 'orders.payment_network_card', transfer: 'pos.bank_transfer' };
 const WAY_EN: Record<Way, string> = { cash: 'Cash', card: 'Card', transfer: 'Bank Transfer' };
@@ -61,22 +68,20 @@ function paidByWay(payments: PaymentLine[]): [Way, number][] {
 /**
  * The invoice's words (Arabic and English): the way it was paid, with «دفع جزئي» before it while something is left.
  * Given the order's payments (seen-full-live-test-2026-12-13-task.md, م1), they decide it: paid more than one way reads
- * «نقدي 50.00 + شبكة 100.00 / Cash 50.00 + Card 100.00»; one way, its name.
+ * the ways' names in the order first paid, «نقدي + شبكة خارجية / Cash + Card» -- no amounts, and no «دفع جزئي ·»
+ * (on 80mm it broke the line in two; «المتبقي» says it) -- seen-split-payment-task.md, the founder, 15 December.
+ * One way, its name; «شبكة» prints «شبكة خارجية».
  */
 export function invoicePaymentLabels(method: string | null | undefined, total: number, paid: number, t: T, payments?: PaymentLine[]): { ar: string; en: string } {
   const ways = payments ? paidByWay(payments) : [];
-  if (ways.length > 1) {
-    const ar = ways.map(([w, sum]) => `${t(WAY_KEY[w])} ${sum.toFixed(2)}`).join(' + ');
-    const en = ways.map(([w, sum]) => `${WAY_EN[w]} ${sum.toFixed(2)}`).join(' + ');
-    return payState(total, paid) === 'partial' ? { ar: `${t('common.payment_methods.partial')} · ${ar}`, en: `Partial · ${en}` } : { ar, en };
-  }
+  if (ways.length > 1) return { ar: ways.map(([w]) => t(WAY_KEY[w])).join(' + '), en: ways.map(([w]) => WAY_EN[w]).join(' + ') };
   if (ways.length === 1) method = ways[0][0] === 'card' ? 'network' : ways[0][0] === 'transfer' ? 'bank_transfer' : 'cash';
   const m = String(method || 'cash').toLowerCase();
   const card = m === 'network' || m === 'card' || m === 'mada';
   const transfer = m === 'bank_transfer' || m === 'transfer';
   const credit = m === 'partial' || m === 'credit';
   const cod = m === 'cash_on_delivery' || m === 'cod';
-  const ar = card ? t('pos.card') : transfer ? t('pos.bank_transfer') : credit ? t('pos.partial_credit') : cod ? t('common.payment_methods.cash_on_delivery') : t('pos.cash');
+  const ar = card ? t(WAY_KEY.card) : transfer ? t('pos.bank_transfer') : credit ? t('pos.partial_credit') : cod ? t('common.payment_methods.cash_on_delivery') : t('pos.cash');
   const en = card ? 'Card/Mada' : transfer ? 'Bank Transfer' : credit ? 'Credit/Partial' : cod ? 'Cash on Delivery' : 'Cash';
   if (credit || payState(total, paid) !== 'partial') return { ar, en };
   if (cod) return { ar: t('common.payment_methods.partial'), en: 'Partial' };

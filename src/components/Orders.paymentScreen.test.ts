@@ -10,7 +10,9 @@ import { describe, expect, it } from 'vitest';
 // The screen is three files since its two windows left Orders() (seen-order-speed-number-fields-task.md, phase 2):
 // the details window's payment first, then the payment window's, as they were in it.
 const source = ['src/components/Orders.tsx', 'src/components/orders/OrderDetailsDrawer.tsx', 'src/components/orders/OrderPaymentModal.tsx'].map((f) => readFileSync(f, 'utf8')).join('\n');
-const RPC = "supabase.rpc('record_order_payment'";
+// Both call recordOrderPayment (one way: record_order_payment; cash + network: record_order_payment_split --
+// seen-split-payment-task.md, phase 2 d).
+const RPC = 'await recordOrderPayment(';
 
 /** What each payment does once the server answered: from its call to the end of its `try`. */
 function afterEachPayment(): string[] {
@@ -32,7 +34,7 @@ describe('the orders screen after a payment', () => {
 
   it('the payment window gives the server answer to the lists and to the open details window', () => {
     const window = afterEachPayment()[1];
-    expect(window).toContain('p_complete_status_key');
+    expect(window).toContain('completeStatusKey');
     expect(window).toContain('applyPaymentResult(');
     expect(window).toContain('setOrders(');
     expect(window).toContain('setSelectedOrder(');

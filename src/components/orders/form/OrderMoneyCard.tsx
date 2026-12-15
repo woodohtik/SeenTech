@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../lib/utils';
 import { PriceDisplay } from '../../PriceDisplay';
@@ -8,6 +8,7 @@ import type { TailoringTotals } from '../../../utils/tailoringOrder';
 import { PAID_WITH, PAY_STATES } from './paymentMethods';
 import { payState } from '../../../utils/paymentStatus';
 import { NumberFieldControl } from '../../ui/NumberField';
+import { SplitPaymentFields } from '../SplitPaymentFields';
 
 /**
  * The new order's money (seen-quick-start-and-no-scroll-order-task.md, phase 3
@@ -17,6 +18,8 @@ import { NumberFieldControl } from '../../ui/NumberField';
  * How it is paid is two rows (seen-order-invoice-partial-payment-task.md, phase 1): «الحالة», worked out
  * from what is paid, and «دفع بـ» (cash or network) once something is paid. Each row is named for a screen
  * reader (its group's label); on screen the buttons say it, so the card is no taller than it was.
+ * «نقدي + شبكة» (seen-split-payment-task.md, phase 2 c): the two parts under «دفع بـ», in the same box as the paid
+ * amount, so nothing above them is built again while typing.
  *
  * `tight` (every window under 800px high, and every phone): the lines pair up
  * -- the discount beside the paid amount, the total beside what is left, the
@@ -28,7 +31,7 @@ import { NumberFieldControl } from '../../ui/NumberField';
 // [appearance:textfield]: no number arrows over the figure (seen-full-live-test-2026-12-13-task.md, ت1).
 const MONEY_INPUT = 'h-12 min-w-0 rounded-xl border border-surface/25 bg-surface/10 px-3 text-center text-base font-black text-surface outline-none placeholder:text-surface/40 focus:border-surface focus:bg-surface/20';
 
-export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount, control, paymentMethod, onPaymentMethod, paidAmount, onPaidAmount, tight, dense, shiftNotice }: {
+export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount, control, paymentMethod, onPaymentMethod, paidAmount, onPaidAmount, paidCash = 0, onPaidCash, tight, dense, shiftNotice }: {
   totals: TailoringTotals;
   tax: { enabled: boolean; vatRatePercentage: number };
   offers: CartOffers;
@@ -36,12 +39,15 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
   canDiscount: boolean;
   /** The order form's control: the discount and the paid amount are its numbers (0 when empty). */
   control: any;
-  /** What the money is paid with: `cash` or `network` (anything else reads as cash). */
+  /** What the money is paid with: `cash`, `network` or `split` (anything else reads as cash). */
   paymentMethod: string;
   onPaymentMethod: (id: string) => void;
   paidAmount: number;
   /** Sets what is paid now: the state's buttons empty it or fill the total. */
   onPaidAmount: (amount: number) => void;
+  /** With `split`: the cash part of what is paid now; the network is the rest. */
+  paidCash?: number;
+  onPaidCash?: (cash: number) => void;
   tight?: boolean;
   dense?: boolean;
   /** «ما فيه وردية مفتوحة» with «افتح الوردية», under the paid amount (shift/useShiftGate); nothing when there is nothing to say. */
@@ -51,7 +57,10 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
   const cardRef = useRef<HTMLDivElement>(null);
   const remaining = totals.total - paidAmount;
   const state = payState(totals.total, paidAmount);
-  const paidWith = paymentMethod === 'network' ? 'network' : 'cash';
+  const paidWith = paymentMethod === 'network' || paymentMethod === 'split' ? paymentMethod : 'cash';
+  // The cursor goes to «نقدي» when «نقدي + شبكة» is pressed -- not when the fields come back as the paid amount is typed again.
+  const choseSplit = useRef(false);
+  useEffect(() => { choseSplit.current = false; });
   const line = 'flex items-center justify-between gap-3 text-sm';
   const name = 'font-medium text-white/90';
   const field = (id: string, label: string, path: string) => (
@@ -72,7 +81,7 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
   // Red only when something is owed: a zero is not an error (audit finding 14).
   const left = <span className={cn('rounded-lg px-2 py-0.5 text-base font-black', remaining > 0.005 ? 'bg-danger' : 'bg-white/15')} data-order-remaining><PriceDisplay amount={remaining} /></span>;
   const press = (id: string) => {
-    if (id === 'unpaid') onPaidAmount(0);
+    if (id === 'unpaid') { onPaidAmount(0); onPaidCash?.(0); }
     else if (id === 'paid') onPaidAmount(Math.round(totals.total * 100) / 100);
     else cardRef.current?.querySelector<HTMLInputElement>('#order-paid')?.focus();
   };
@@ -100,8 +109,11 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
   );
   const withWhat = paidAmount > 0.005 && (
     <div role="group" aria-label={t('orders.pay_state.paid_with')} data-paid-with="" className={cn(group, tight && 'grow-[2]')}>
-      {PAID_WITH.map((m) => button(m.id, paidWith === m.id, m.labelKey, m.icon, () => onPaymentMethod(m.id)))}
+      {PAID_WITH.map((m) => button(m.id, paidWith === m.id, m.labelKey, m.icon, () => { choseSplit.current = m.id === 'split'; onPaymentMethod(m.id); }))}
     </div>
+  );
+  const parts = paidAmount > 0.005 && paidWith === 'split' && onPaidCash && (
+    <SplitPaymentFields amount={paidAmount} cash={paidCash} onCash={onPaidCash} idPrefix="order" tone="onBrand" tight={tight} autoFocus={choseSplit.current} />
   );
 
   if (tight) {
@@ -115,7 +127,7 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
         <div className={cn('grid gap-2', canDiscount && 'grid-cols-2')}>{discount}{paid}</div>
         {shiftNotice}
         {/* The state on one line, what it was paid with on the next (ت2): in one line they were crowded. */}
-        <div data-pay-rows="" className="flex flex-col gap-1.5">{states}{withWhat}</div>
+        <div data-pay-rows="" className="flex flex-col gap-1.5">{states}{withWhat}{parts}</div>
         <div className={cn('border-y border-white/20', dense ? 'flex flex-wrap items-center justify-between gap-x-3 py-1' : 'grid grid-cols-2 gap-2 py-1.5')}>
           <div className={cn('min-w-0', dense && 'flex items-center gap-2')}><p className="m-0 text-sm font-black leading-5">{t('orders.fit.total')}</p>{total}</div>
           <div className={cn('min-w-0', dense && 'flex items-center gap-2')}><p className={cn('m-0 text-sm leading-5', name)}>{t('orders.remaining_label')}</p>{left}</div>
@@ -133,7 +145,7 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
       <div className={cn(line, 'border-y border-white/20 py-2')}><span className="text-base font-black">{t('orders.fit.total')}</span>{total}</div>
       {states}
       {/* Always the same box round the field: if «دفع بـ» put it in a new one, the field would be built again and lose the cursor (seen-order-speed-number-fields-task.md, phase 2). */}
-      <div className="flex flex-col gap-1">{paid}{withWhat}</div>
+      <div className="flex flex-col gap-1">{paid}{withWhat}{parts}</div>
       {shiftNotice}
       <div className={line}><span className={name}>{t('orders.remaining_label')}</span>{left}</div>
     </div>

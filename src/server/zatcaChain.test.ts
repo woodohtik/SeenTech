@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { linesFromSnapshot, paymentMeansCode, riyadhDateTime, signPendingDocuments, type Db } from './zatcaChain';
+import { sentPaymentMethod } from '../utils/paymentStatus';
 import { makeTestCertificate } from './zatcaTestCertificate';
 import { ZATCA_FIRST_PIH, readZatcaCertificate, verifyInvoiceHashSignature, zatcaInvoiceHash } from './zatcaXades';
 
@@ -114,5 +115,12 @@ describe('dates and payment codes', () => {
     expect(paymentMeansCode('card')).toBe('48');
     expect(paymentMeansCode('bank_transfer')).toBe('42');
     expect(paymentMeansCode('credit')).toBe('1');
+  });
+  // seen-split-payment-task.md: the XML is not touched; an order paid in parts has one code, the order's own
+  // payment_method, which is the larger part's (equal: cash).
+  it('an order paid 200 cash + 375 network takes the larger part\'s code, 48', () => {
+    expect(paymentMeansCode(sentPaymentMethod(575, 'split', 200))).toBe('48');
+    expect(paymentMeansCode(sentPaymentMethod(575, 'split', 400))).toBe('10');
+    expect(paymentMeansCode(sentPaymentMethod(100, 'split', 50))).toBe('10');
   });
 });

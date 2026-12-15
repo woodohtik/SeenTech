@@ -605,7 +605,9 @@
       "partial": "جزوی ادائیگی",
       "partial_credit": "ادھار / جزوی",
       "title": "طریقہ",
-      "unknown": "غیر متعین"
+      "unknown": "غیر متعین",
+      "network_printed": "بیرونی نیٹ ورک",
+      "split": "نقد + نیٹ ورک"
     },
     "pending": "زیر التوا",
     "permissions": "اجازتیں",
@@ -3108,6 +3110,13 @@
       "no_match_title": "تلاش سے کوئی آرڈر نہیں ملا",
       "no_match_desc": "تلاش یا فلٹر تبدیل کریں۔",
       "none_desc": "آپ کا پہلا آرڈر یہاں نظر آئے گا۔"
+    },
+    "split": {
+      "total": "کل {{amount}} ✓",
+      "all_cash": "سب نقد: عام نقد ادائیگی محفوظ ہوگی",
+      "all_network": "سب نیٹ ورک: عام نیٹ ورک ادائیگی محفوظ ہوگی",
+      "confirm": "تصدیق: نقد {{cash}} + نیٹ ورک {{network}}",
+      "part_note": "{{note}} ({{method}} {{amount}})"
     }
   },
   "permissions": {

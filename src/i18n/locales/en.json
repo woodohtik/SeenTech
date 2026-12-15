@@ -605,7 +605,9 @@
       "partial": "Partial",
       "partial_credit": "Credit / partial",
       "title": "Method",
-      "unknown": "Unspecified"
+      "unknown": "Unspecified",
+      "network_printed": "Card",
+      "split": "Cash + network"
     },
     "pending": "Pending",
     "permissions": "Permissions",
@@ -3108,6 +3110,13 @@
       "no_match_title": "No orders match the search",
       "no_match_desc": "Change the search or the filters.",
       "none_desc": "The first order you add shows here."
+    },
+    "split": {
+      "total": "Total {{amount}} ✓",
+      "all_cash": "All cash: saved as an ordinary cash payment",
+      "all_network": "All network: saved as an ordinary network payment",
+      "confirm": "Confirm: cash {{cash}} + network {{network}}",
+      "part_note": "{{note}} ({{method}} {{amount}})"
     }
   },
   "permissions": {
