@@ -12,7 +12,7 @@ import { Store, MapPin, Phone, CheckCircle2, Upload, X as CloseIcon, FileText, H
 import { motion } from 'motion/react';
 import { cn } from '../../../lib/utils';
 import { IconInput } from '../../ui/IconInput';
-import { NumberFieldControl } from '../../ui/NumberField';
+import { NumberFieldControl } from '../../ui/NumberFieldControl';
 import { type Control, type FieldErrors, type UseFormHandleSubmit, type UseFormRegister, type UseFormSetValue } from 'react-hook-form';
 import type { TFunction } from 'i18next';
 import type { VerticalCapabilities } from '../../../types/expansion';

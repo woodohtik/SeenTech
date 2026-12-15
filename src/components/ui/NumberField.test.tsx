@@ -3,7 +3,9 @@ import React, { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useForm } from 'react-hook-form';
-import { NumberField, NumberFieldControl, parseNumberText, type NumberKind } from './NumberField';
+import { readFileSync } from 'node:fs';
+import { NumberField, parseNumberText, type NumberKind } from './NumberField';
+import { NumberFieldControl } from './NumberFieldControl';
 
 // seen-order-speed-number-fields-task.md, phase 3: one number field for the whole app.
 afterEach(cleanup);
@@ -209,6 +211,13 @@ describe('NumberField', () => {
     expect(parseNumberText('12.')).toBe(12);
     expect(parseNumberText('٣٫٥')).toBe(3.5);
   });
+});
+
+// The startup budget went red (258.9KB of 250KB): NumberField reaches the sign-in screen through IconInput, and its
+// react-hook-form wrapper brought the whole library into the startup chunk. The wrapper has its own file.
+it('NumberField does not import react-hook-form (the wrapper is NumberFieldControl.tsx)', () => {
+  expect(readFileSync('src/components/ui/NumberField.tsx', 'utf8')).not.toMatch(/from 'react-hook-form'/);
+  expect(readFileSync('src/components/ui/IconInput.tsx', 'utf8')).not.toMatch(/NumberFieldControl|react-hook-form/);
 });
 
 describe('NumberFieldControl (react-hook-form)', () => {

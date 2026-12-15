@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 import { cn, toLatinDigits } from '../../lib/utils';
 
 /**
@@ -134,35 +133,5 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     />
   );
 });
-
-/**
- * The same field on a react-hook-form value: the form keeps a number (`emptyAs`, 0 by default,
- * when the field is cleared), the field shows it as above.
- */
-export function NumberFieldControl<T extends FieldValues>({ control, name, emptyAs = 0, ...props }: Omit<NumberFieldProps, 'value' | 'onValueChange'> & {
-  control: Control<T>;
-  name: FieldPath<T>;
-  emptyAs?: number | null;
-  onValueChange?: (value: number | null) => void;
-}) {
-  const { onValueChange, ...fieldProps } = props as NumberFieldProps;
-  return (
-    <Controller
-      control={control}
-      name={name}
-      render={({ field, fieldState }) => (
-        <NumberField
-          {...fieldProps}
-          ref={field.ref}
-          name={field.name}
-          value={field.value as number | null}
-          invalid={fieldProps.invalid ?? !!fieldState.error}
-          onValueChange={(n) => { const v = n ?? emptyAs; field.onChange(v); onValueChange?.(v); }}
-          onBlur={(e) => { field.onBlur(); fieldProps.onBlur?.(e); }}
-        />
-      )}
-    />
-  );
-}
 
 export default NumberField;

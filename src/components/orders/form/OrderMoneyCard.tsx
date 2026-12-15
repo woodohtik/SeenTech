@@ -7,7 +7,7 @@ import type { CartOffers } from '../../../lib/offers/offersCart';
 import type { TailoringTotals } from '../../../utils/tailoringOrder';
 import { PAID_WITH, PAY_STATES } from './paymentMethods';
 import { payState } from '../../../utils/paymentStatus';
-import { NumberFieldControl } from '../../ui/NumberField';
+import { NumberFieldControl } from '../../ui/NumberFieldControl';
 import { SplitPaymentFields } from '../SplitPaymentFields';
 
 /**
