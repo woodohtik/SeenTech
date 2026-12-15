@@ -270,3 +270,26 @@ describe('an activity without measurements', () => {
     expect(insert.mock.calls[0][0]).toMatchObject({ notes: 'جملة' });
   });
 });
+
+// seen-order-measure-inline-task.md, phase 1: the measurements' boxes may decide by their own room (the new order's
+// page); the customer's page keeps deciding by the window -- the same on both sides of the change.
+describe('the customer page decides by the window, as before', () => {
+  it('a computer\'s window: two columns, the preferences\' one clamp(380px, 32vw, 480px), no tabs', () => {
+    page();
+    const work = document.querySelector('[data-measure-fields]')!.parentElement!;
+    expect(work.className).toContain('grid-cols-[minmax(0,1fr)_clamp(380px,32vw,480px)]');
+    expect(document.querySelector('[data-measure-tabs]')).toBeNull();
+    expect((document.querySelector('[data-measure-panel]') as HTMLElement).hidden).toBe(false);
+  });
+  it('under 900px: tabs, one part at a time', () => {
+    narrow(true);
+    page();
+    expect(document.querySelector('[data-measure-tabs]')).not.toBeNull();
+    const work = document.querySelector('[data-measure-fields]')!.parentElement!;
+    expect(work.className).not.toContain('grid-cols-');
+  });
+  it('the page gives its measurements no box of their own to measure', async () => {
+    const src = (await import('node:fs')).readFileSync('src/components/customers/CustomerForm.tsx', 'utf8');
+    expect(src).toMatch(/useMeasureViews\(\{ dress, showMeasurements: hasBodyMeasurements \}\)/);
+  });
+});
