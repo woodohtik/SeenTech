@@ -148,12 +148,9 @@ const CustomerStatementModal = ({
                 {/* Payment Amount Input */}
                 <IconInput
                   id={`pay-amount-${order.id}`}
-                  type="number"
-                  step="0.01"
-                  max={order.remainingAmount}
                   label={`${t('orders.pay_amount_now')} (${t('common.currency_word')})`}
-                  value={payAmount === 0 ? '' : payAmount}
-                  onChange={(e) => setPayAmount(e.target.value === '' ? 0 : Math.min(order.remainingAmount, Math.max(0, Number(e.target.value))))}
+                  // A NumberField (seen-order-speed-number-fields-task.md, phase 3): held to what is left on leaving it.
+                  number={{ kind: 'money', value: payAmount, min: 0, max: order.remainingAmount, onValueChange: (n) => setPayAmount(n ?? 0) }}
                 />
 
                 {/* Payment Method Selection */}

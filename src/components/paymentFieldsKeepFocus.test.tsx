@@ -49,8 +49,13 @@ function typesWhole(field: () => HTMLInputElement) {
   expect(field()).toBe(before);
   expect(document.activeElement).toBe(before);
   expect(before.value).toBe('150');
+  // seen-order-speed-number-fields-task.md, phase 3 (batch 2): a NumberField -- text, and ٢٠٠ is 200.
+  expect(before.type).toBe('text');
+  fireEvent.change(before, { target: { value: '٢٠٠' } });
+  expect(before.value).toBe('200');
 }
-const numberField = (i = 0) => () => document.querySelectorAll<HTMLInputElement>('input[type="number"]')[i];
+const NUMBERS = 'input[inputmode="decimal"], input[inputmode="numeric"]';
+const numberField = (i = 0) => () => document.querySelectorAll<HTMLInputElement>(NUMBERS)[i];
 
 describe('the amount field of each payment window keeps the cursor', () => {
   it('«سداد المديونية» in the till', () => {
@@ -79,8 +84,9 @@ describe('the amount field of each payment window keeps the cursor', () => {
         isAutoPrintEnabled={false} setIsAutoPrintEnabled={() => {}} handleCheckout={async () => {}} loading={false} {...({} as any)} />;
     }
     render(<Harness />);
-    const fields = document.querySelectorAll<HTMLInputElement>('input[type="number"]');
-    typesWhole(() => document.querySelectorAll<HTMLInputElement>('input[type="number"]')[fields.length - 1]);
+    const fields = document.querySelectorAll<HTMLInputElement>(NUMBERS);
+    expect(fields.length).toBe(2); // the discount and the paid amount
+    typesWhole(() => document.querySelectorAll<HTMLInputElement>(NUMBERS)[fields.length - 1]);
   });
 
   it('«سداد المتبقي» in the customer\'s statement', () => {

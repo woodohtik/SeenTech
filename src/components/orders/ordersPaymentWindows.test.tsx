@@ -75,7 +75,7 @@ describe('an amount being typed survives a new order arriving', () => {
         setIsPaymentModalOpen={setter} setOrders={setter} setUnpaidOrders={setter} setSelectedOrder={setter} setPendingStatusUpdate={setter}
         i18n={{ language: 'ar' } as any} money={(n) => <span>{n}</span>} />
     )}</OrdersPage>);
-    const field = () => document.querySelector<HTMLInputElement>('input[type="number"]')!;
+    const field = () => document.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!;
     const before = field();
     before.focus();
     fireEvent.change(before, { target: { value: '150' } });
@@ -83,6 +83,10 @@ describe('an amount being typed survives a new order arriving', () => {
     expect(field()).toBe(before);
     expect(before.value).toBe('150');
     expect(document.activeElement).toBe(before);
+    // A NumberField (seen-order-speed-number-fields-task.md, phase 3, batch 2): text, and ٢٠٠ is 200.
+    expect(before.type).toBe('text');
+    fireEvent.change(before, { target: { value: '٢٠٠' } });
+    expect(before.value).toBe('200');
   });
 
   it('«سداد المتبقي» in «تفاصيل الطلب»', () => {
@@ -95,7 +99,7 @@ describe('an amount being typed survives a new order arriving', () => {
         setEditOrderId={setter} handlePrintOrder={async () => {}} sendToWhatsApp={setter} sendTrackingLink={setter} />
     )}</OrdersPage>);
     fireEvent.click(screen.getByRole('button', { name: 'orders.pay_remaining' }));
-    const field = () => document.querySelector<HTMLInputElement>('input[type="number"]')!;
+    const field = () => document.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!;
     const before = field();
     before.focus();
     fireEvent.change(before, { target: { value: '150' } });
@@ -103,5 +107,9 @@ describe('an amount being typed survives a new order arriving', () => {
     expect(field()).toBe(before);
     expect(before.value).toBe('150');
     expect(document.activeElement).toBe(before);
+    // A NumberField (seen-order-speed-number-fields-task.md, phase 3, batch 2): text, and ٢٠٠ is 200.
+    expect(before.type).toBe('text');
+    fireEvent.change(before, { target: { value: '٢٠٠' } });
+    expect(before.value).toBe('200');
   });
 });

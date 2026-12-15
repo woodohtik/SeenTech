@@ -10,6 +10,7 @@ import { IconInput } from './ui/IconInput';
 import { FileText, ArrowDownLeft, Search, Eye, X, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { submitZatcaCreditNote } from '../utils/zatcaSubmit';
 import { cn } from '../lib/utils';
+import { NumberField } from './ui/NumberField';
 import { useStaff } from '../contexts/StaffContext';
 import { useToast } from '../contexts/ToastContext';
 import { useTranslation } from 'react-i18next';
@@ -322,12 +323,11 @@ export default function CreditNotes({ tenantId }: { tenantId: string }) {
               
               <div className="pt-4 border-t border-brand/10">
                 <label className="text-sm font-bold text-content block mb-2">{t('credit_notes.refund_amount', 'المبلغ المسترجع')}</label>
-                <input 
-                  type="number"
+                <NumberField
+                  kind="money"
+                  aria-label={t('credit_notes.refund_amount', 'المبلغ المسترجع')}
                   value={refundAmount}
-                  onChange={(e) => setRefundAmount(Number(e.target.value))}
-                  max={selectedInvoice.totalAmount}
-                  min={0}
+                  onValueChange={(n) => setRefundAmount(n ?? 0)}
                   className="w-full bg-surface border border-border rounded-xl p-3 focus:ring-2 focus:ring-brand font-bold text-lg text-content"
                 />
                 <p className="text-sm text-content-muted mt-1">{t('credit_notes.max_limit', 'الحد الأقصى')}: <PriceDisplay amount={selectedInvoice.totalAmount} /></p>

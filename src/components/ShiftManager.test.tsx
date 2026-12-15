@@ -46,6 +46,6 @@ describe('the open-shift window can be left', () => {
   it('M5 (accessibility): the opening balance has a name', async () => {
     render(<ShiftManager tenantId="t1" onShiftOpen={() => {}} />);
     await screen.findByRole('dialog');
-    expect(screen.getByRole('spinbutton', { name: 'shift_manager.opening_balance_label' })).toBeTruthy();
+    expect(screen.getByLabelText('shift_manager.opening_balance_label')).toBeTruthy();
   });
 });

@@ -132,3 +132,19 @@ describe('the sign-in look (appearance="auth")', () => {
     expect(screen.getByRole('button', { name: 'common.hide_password' }).className).toContain('[&>svg]:rotate-180');
   });
 });
+
+// seen-order-speed-number-fields-task.md, phase 3: a number in the same frame is a NumberField.
+describe('IconInput with a number', () => {
+  it('a NumberField inside the frame: text, decimal keyboard, empty for 0 with «0.00», ٧٥ is 75', () => {
+    const set = vi.fn();
+    render(<IconInput id="amt" label="المبلغ" number={{ kind: 'money', value: 0, onValueChange: set }} />);
+    const box = screen.getByLabelText('المبلغ') as HTMLInputElement;
+    expect(box.type).toBe('text');
+    expect(box.inputMode).toBe('decimal');
+    expect(box.value).toBe('');
+    expect(box.placeholder).toBe('0.00');
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: '٧٥' } });
+    expect(set).toHaveBeenLastCalledWith(75);
+  });
+});

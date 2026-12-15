@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useRef } from 'react';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * A cart line's piece count you can type (seen-merchant-trial-test-2026-11-26.md,
@@ -6,28 +7,25 @@ import React, { useEffect, useState } from 'react';
  * the box loses focus; the stock check stays where it was (the POS).
  */
 export function PieceQuantityInput({ value, onCommit, label }: { value: number; onCommit: (n: number) => void; label: string }) {
-  const [text, setText] = useState(String(value));
-  useEffect(() => { setText(String(value)); }, [value]);
-
+  // What is typed (a NumberField, seen-order-speed-number-fields-task.md phase 3); applied on Enter or leaving.
+  const typed = useRef<number | null>(value);
   const commit = () => {
-    const n = Math.floor(Number(text));
-    if (!Number.isFinite(n) || n < 1) { setText(String(value)); return; }
+    const n = typed.current === null ? NaN : Math.floor(typed.current);
+    typed.current = value;
+    if (!Number.isFinite(n) || n < 1) return; // the field shows the old one again
     if (n !== value) onCommit(n);
   };
 
   return (
-    <input
-      type="number"
-      inputMode="numeric"
-      min={1}
-      step={1}
+    <NumberField
+      kind="integer"
+      keepZero
       aria-label={label}
-      value={text}
-      onChange={(e) => setText(e.target.value)}
+      value={value}
+      onValueChange={(n) => { typed.current = n; }}
       onBlur={commit}
       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }}
-      onFocus={(e) => e.currentTarget.select()}
-      className="w-12 h-11 text-center font-bold text-content bg-transparent border-0 outline-none focus:ring-2 focus:ring-brand/30 rounded [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+      className="w-12 h-11 text-center font-bold text-content bg-transparent border-0 outline-none focus:ring-2 focus:ring-brand/30 rounded"
     />
   );
 }

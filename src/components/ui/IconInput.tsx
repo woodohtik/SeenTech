@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { NumberField, type NumberKind } from './NumberField';
 
 export interface IconInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'prefix'> {
   label?: string;
@@ -18,6 +19,11 @@ export interface IconInputProps extends Omit<React.InputHTMLAttributes<HTMLInput
   valid?: boolean;
   /** The sign-in look only: each new number shakes the field once (a wrong value, sent). 0: no shake. */
   shakeKey?: number;
+  /**
+   * A number in the same frame (seen-order-speed-number-fields-task.md, phase 3): the field is a
+   * NumberField (its text kept as typed, Arabic digits, empty for 0); `value`/`onChange` are not used.
+   */
+  number?: { kind: NumberKind; value: number | null | undefined; onValueChange: (value: number | null) => void; min?: number; max?: number; keepZero?: boolean };
 }
 
 export const IconInput = forwardRef<HTMLInputElement, IconInputProps>(({
@@ -35,6 +41,7 @@ export const IconInput = forwardRef<HTMLInputElement, IconInputProps>(({
   appearance = 'default',
   valid,
   shakeKey = 0,
+  number,
   ...props
 }, ref) => {
   const auth = appearance === 'auth';
@@ -55,6 +62,22 @@ export const IconInput = forwardRef<HTMLInputElement, IconInputProps>(({
   const fallbackName = !label && !idProp && !props['aria-label'] && !props['aria-labelledby'] && typeof props.placeholder === 'string'
     ? props.placeholder
     : undefined;
+  // The control's own attributes, the same for a text and a number (aria-invalid/aria-describedby default
+  // from `error`+`id` so callers don't need to wire them by hand; an explicit value in ...props still wins).
+  const shared = {
+    ref, id, disabled, required,
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': error && id ? `${id}-error` : undefined,
+    'aria-label': fallbackName,
+    className: cn(
+      "flex-1 h-full min-w-0 bg-transparent px-3 text-sm text-content outline-none border-none placeholder:text-content-muted/80 font-semibold focus:ring-0 focus:border-none",
+      // The sign-in look: the box draws the focus ring; the page's own ones (its shadow, and index.css's
+      // `.border-none:focus` border) would be a second frame inside it.
+      auth && "focus-visible:shadow-none hover:border-transparent! focus:border-transparent!",
+      disabled && "cursor-not-allowed",
+      className,
+    ),
+  };
   
   // A button that is the end box itself (VoiceMicButton): it fills the box, so the box has no padding and the
   // icon's size is not put on the button (seen-home-order-login-polish-task.md, phase 3). With the 20px of an
@@ -130,26 +153,14 @@ export const IconInput = forwardRef<HTMLInputElement, IconInputProps>(({
           </div>
         )}
 
-        {/* Input area -- aria-invalid/aria-describedby default from `error`+`id` so callers don't need to wire them by hand; an explicit value in ...props still wins. */}
-        <input
-          ref={ref}
-          id={id}
-          type={type}
-          disabled={disabled}
-          required={required}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error && id ? `${id}-error` : undefined}
-          aria-label={fallbackName}
-          className={cn(
-            "flex-1 h-full min-w-0 bg-transparent px-3 text-sm text-content outline-none border-none placeholder:text-content-muted/80 font-semibold focus:ring-0 focus:border-none",
-            // The sign-in look: the box draws the focus ring; the page's own ones (its shadow, and index.css's
-            // `.border-none:focus` border) would be a second frame inside it.
-            auth && "focus-visible:shadow-none hover:border-transparent! focus:border-transparent!",
-            disabled && "cursor-not-allowed",
-            className
-          )}
-          {...props}
-        />
+        {/* Input area: a number is a NumberField (seen-order-speed-number-fields-task.md, phase 3). */}
+        {number ? (
+          <NumberField {...shared} {...(props as Omit<typeof props, 'value' | 'onChange' | 'defaultValue' | 'min' | 'max' | 'inputMode'>)}
+            kind={number.kind} value={number.value} onValueChange={number.onValueChange}
+            min={number.min} max={number.max} keepZero={number.keepZero} />
+        ) : (
+          <input type={type} {...shared} {...props} />
+        )}
 
         {/* The sign-in look's tick: a right value, at the field's end (hidden from screen readers -- the field says so). */}
         {auth && (

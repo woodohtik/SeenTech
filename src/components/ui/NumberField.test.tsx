@@ -158,6 +158,18 @@ describe('NumberField', () => {
     expect(field().value).toBe('2');
   });
 
+  it('a parent that refuses what was typed (0 pieces): its own number comes back on leaving', () => {
+    function Refuses() {
+      const [v, setV] = useState<number | null>(3);
+      return <NumberField aria-label="n" value={v} kind="integer" keepZero onValueChange={(n) => { if (n !== null && n >= 1) setV(n); }} />;
+    }
+    render(<Refuses />);
+    fireEvent.focus(field());
+    type('0');
+    fireEvent.blur(field());
+    expect(field().value).toBe('3');
+  });
+
   it('the mouse wheel does not change the number', () => {
     render(<Live start={10} />);
     fireEvent.focus(field());

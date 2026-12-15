@@ -46,6 +46,7 @@ import OrderItemAttributes from './OrderItemAttributes';
 import OrderWorkCard, { type WorkCardMeasurement } from './OrderWorkCard';
 import { legacyOrderStatusFor } from '../../services/verticalService';
 import { printWorkCard } from './printWorkCard';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * «تفاصيل الطلب»: moved as it was from inside Orders() (src/components/Orders.tsx), where each
@@ -428,10 +429,10 @@ export default function OrderDetailsDrawer({ order, tenantId, tenant, currentSta
               <div className="mt-4 p-4 bg-surface rounded-2xl border border-danger/20 space-y-4 animate-in fade-in slide-in-from-top-2">
                 <div className="space-y-1">
                   <label className="text-sm font-black text-content-muted uppercase">{t('orders.pay_amount_now')}</label>
-                  <input
-                    type="number"
+                  <NumberField
+                    kind="money"
                     value={payAmount}
-                    onChange={(e) => setPayAmount(Number(e.target.value))}
+                    onValueChange={(n) => setPayAmount(n ?? 0)}
                     className="w-full bg-surface border border-border rounded-xl p-4 text-sm font-black text-content outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand"
                   />
                 </div>

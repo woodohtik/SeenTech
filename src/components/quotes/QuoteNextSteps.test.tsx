@@ -85,4 +85,20 @@ describe('the amount paid when the quote becomes an order', () => {
     expect(document.activeElement).toBe(before);
     expect(before.value).toBe('150');
   });
+
+  // seen-order-speed-number-fields-task.md, phase 3 (batch 2): a NumberField. Empty is «the deposit»
+  // (its placeholder); a 0 typed stays written, so it is not read as the deposit.
+  it('empty shows the deposit in grey; ١٠٠ is 100; a 0 typed stays 0', () => {
+    render(<QuoteConvertBox row={row} chosenTotal={400} onConverted={() => {}} />);
+    const field = document.getElementById('quote-paid') as HTMLInputElement;
+    expect(field.type).toBe('text');
+    expect(field.value).toBe('');
+    expect(field.placeholder).not.toBe('');
+    fireEvent.focus(field);
+    fireEvent.change(field, { target: { value: '١٠٠' } });
+    expect(field.value).toBe('100');
+    fireEvent.change(field, { target: { value: '0' } });
+    fireEvent.blur(field);
+    expect(field.value).toBe('0');
+  });
 });

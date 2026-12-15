@@ -14,6 +14,7 @@ import { SHIFT_CASH_CHANGED_EVENT } from '../../services/tailoringOrderService';
 import { dbRefusalMessage, handleFirestoreError, OperationType } from '../../lib/appErrors';
 import { isRtlLang } from '../../lib/direction';
 import { SettlePaymentMethods } from './SettlePaymentMethods';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * «الدفع» on the orders page: moved as it was from inside Orders() (src/components/Orders.tsx),
@@ -144,11 +145,10 @@ export default function OrderPaymentModal({ order, tenantId, toastError, t, shif
 
           <div className="space-y-2">
             <label className="text-sm font-bold text-content-muted uppercase">{t('orders.pay_amount_now')}</label>
-            <input
-              type="number" inputMode="decimal"
+            <NumberField
+              kind="money"
               value={amount}
-              onChange={(e) => setAmount(Number(e.target.value))}
-              max={order.remainingAmount}
+              onValueChange={(n) => setAmount(n ?? 0)}
               className="w-full bg-surface border border-border rounded-xl p-4 text-sm font-black text-content outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand"
             />
           </div>

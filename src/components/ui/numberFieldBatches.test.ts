@@ -1,0 +1,33 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+// seen-order-speed-number-fields-task.md, phase 3 (b): the number fields move to NumberField, a batch at a
+// time (docs/tasks/reference/seen-number-fields-inventory.md). A file of a batch done holds no
+// `type="number"` any more, and uses NumberField (or IconInput's `number`).
+const root = resolve(__dirname, '../..');
+const BATCHES: Record<string, string[]> = {
+  '1 the order': [
+    'components/orders/form/OrderMoneyCard.tsx', 'components/orders/form/OrderPieceRow.tsx', 'components/orders/OrderServiceLines.tsx',
+    'components/OrderEditDialog.tsx', 'components/orders/form/FabricTotalInput.tsx', 'components/orders/CurtainCalculator.tsx',
+    'components/orders/PartialDeliveries.tsx', 'components/orders/SizeMatrixField.tsx',
+  ],
+  '2 payment and cash': [
+    'components/orders/OrderDetailsDrawer.tsx', 'components/orders/OrderPaymentModal.tsx', 'components/pos/PosPaymentSheet.tsx',
+    'components/pos/DebtSettleModal.tsx', 'components/pos/LengthQuantityControl.tsx', 'components/pos/PieceQuantityInput.tsx',
+    'components/customers/CustomerStatementModal.tsx', 'components/PaymentVoucherModal.tsx', 'components/CashOperationsModal.tsx',
+    'components/ShiftManager.tsx', 'components/ShiftClosingModal.tsx', 'components/CreditNotes.tsx',
+    'components/quotes/QuoteEditor.tsx', 'components/quotes/QuoteNextSteps.tsx',
+  ],
+};
+
+describe('the number fields, batch by batch', () => {
+  for (const [batch, files] of Object.entries(BATCHES)) {
+    it(`batch ${batch}: no type="number" left`, () => {
+      const left = files.filter((f) => /type=["']number["']/.test(readFileSync(resolve(root, f), 'utf8')));
+      expect(left).toEqual([]);
+      const without = files.filter((f) => !/NumberField|number=\{\{/.test(readFileSync(resolve(root, f), 'utf8')));
+      expect(without).toEqual([]);
+    });
+  }
+});

@@ -4,6 +4,7 @@ import { X, ArrowDownRight, ArrowUpRight, User, Banknote, CheckCircle2, Clock, H
 import { supabase } from '../lib/supabase/client';
 import { Shift } from '../types';
 import { cn, formatCurrency, getCurrencySymbol } from '../lib/utils';
+import { NumberField } from './ui/NumberField';
 import { handleError, OperationType } from '../lib/appErrors';
 import { logEmployeeAction } from '../services/employeeAuditService';
 import { useTranslation } from 'react-i18next';
@@ -331,13 +332,12 @@ export default function CashOperationsModal({ shift, tenantId, onClose }: CashOp
                   </div>
 
                   {/* Input field with h-16 (to bypass default css) and precise paddings to prevent overlap */}
-                  <input
-                    type="number"
-                    step="0.01"
+                  <NumberField
+                    kind="money"
                     aria-invalid={fieldErrors.amount}
-                    value={amount}
-                    onChange={(e) => {
-                      setAmount(e.target.value);
+                    value={amount === '' ? null : Number(amount)}
+                    onValueChange={(n) => {
+                      setAmount(n === null ? '' : String(n));
                       if (fieldErrors.amount) setFieldErrors({ ...fieldErrors, amount: false });
                     }}
                     style={{ paddingRight: '4.5rem', paddingLeft: '8rem' }}

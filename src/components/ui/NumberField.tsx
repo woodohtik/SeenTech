@@ -70,6 +70,8 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
   const places = decimals ?? DECIMALS[kind];
   const [text, setText] = useState(() => shown(value, keepZero));
   const focused = useRef(false);
+  // Each leaving: once the parent has had its say, the field shows what it holds (a till quantity refusing 0 keeps its 3).
+  const [left, setLeft] = useState(0);
   const justFocused = useRef(false);
 
   // A value set from outside (the «مدفوع» button, a reset): shown, unless it is what is being typed.
@@ -78,7 +80,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     if (focused.current && (value ?? 0) === 0 && parseNumberText(text) === null) return;
     setText(shown(value, keepZero));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, keepZero]);
+  }, [value, keepZero, left]);
 
   const settle = (n: number | null): number | null => {
     if (n === null) return null;
@@ -122,6 +124,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         if (done !== typed) onValueChange(done);
         // Left empty: what the parent holds (a quantity keeps its number; a form's 0 shows empty).
         setText(shown(done ?? value, keepZero));
+        setLeft((n) => n + 1);
         onBlur?.(e);
       }}
     />

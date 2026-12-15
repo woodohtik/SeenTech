@@ -5,6 +5,7 @@ import type { TFunction } from 'i18next';
 import type { Customer } from '../../types';
 import type { DebtOrderSummary } from './debtOrderSummary';
 import { dateText } from '../../lib/dateText';
+import { NumberField } from '../ui/NumberField';
 
 /** seen-split-large-files-task.md, wave C: moved as it was from src/components/POS.tsx. */
 interface DebtSettleModalProps {
@@ -90,12 +91,11 @@ export default function DebtSettleModal({ shouldReduceMotion, isRtl, t, selected
                       <span className="font-black text-danger"><PriceDisplay amount={order.remainingAmount} /></span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <input
-                        type="number"
+                      <NumberField
+                        kind="money"
                         min={0}
-                        max={order.remainingAmount}
                         value={debtPayAmounts[order.id] ?? order.remainingAmount}
-                        onChange={(e) => setDebtPayAmounts(prev => ({ ...prev, [order.id]: Number(e.target.value) || 0 }))}
+                        onValueChange={(n) => setDebtPayAmounts(prev => ({ ...prev, [order.id]: n ?? 0 }))}
                         className="w-28 bg-surface border border-border rounded-lg px-2.5 py-2 text-center font-bold tabular-nums focus:ring-2 focus:ring-brand/20 focus:border-brand outline-none"
                       />
                       <button

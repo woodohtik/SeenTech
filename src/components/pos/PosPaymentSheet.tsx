@@ -6,6 +6,7 @@ import { TaxInvoiceDocument } from '../printing/TaxInvoiceModal';
 import { ReceiptPrintArea } from '../printing/ReceiptPrintArea';
 import { PosIssuedActions } from './PosIssuedActions'; import { PosIssuedPreview } from './PosIssuedPreview';
 import { cn } from '../../lib/utils';
+import { NumberField } from '../ui/NumberField';
 import { motion } from 'motion/react';
 import { PriceDisplay } from '../PriceDisplay';
 import type { Customer, TaxInvoice, Tenant } from '../../types';
@@ -217,13 +218,11 @@ export default function PosPaymentSheet({ completedOrder, viewingInvoice, setVie
                     aria-label={t('pos.decrease_quantity')}
                     className="w-11 h-11 shrink-0 flex items-center justify-center text-content-muted hover:bg-surface-muted hover:text-content transition-colors"
                   >-</button>
-                  <input
-                    type="number"
-                    min="0"
-                    max={discountType === 'percent' ? "100" : undefined}
-                    value={discountValue || ''}
-                    onChange={(e) => {
-                       let val = Number(e.target.value);
+                  <NumberField
+                    kind={discountType === 'percent' ? 'percent' : 'money'}
+                    value={discountValue || null}
+                    onValueChange={(n) => {
+                       let val = n ?? 0;
                        if (discountType === 'percent' && val > 100) val = 100;
                        setDiscountValue(val);
                     }}
@@ -282,13 +281,11 @@ export default function PosPaymentSheet({ completedOrder, viewingInvoice, setVie
                     aria-label={t('pos.decrease_quantity')}
                     className="w-11 h-11 shrink-0 flex items-center justify-center text-content-muted hover:bg-surface-muted hover:text-content transition-colors"
                   >-</button>
-                  <input
-                    type="number"
-                    value={paidAmount === 0 ? '' : paidAmount}
-                    onChange={(e) => setPaidAmount(e.target.value === '' ? 0 : Number(e.target.value))}
+                  <NumberField
+                    kind="money"
+                    value={paidAmount}
+                    onValueChange={(n) => setPaidAmount(n ?? 0)}
                     className="w-full min-w-0 flex-1 bg-transparent border-none outline-none focus:ring-0 p-4 font-black text-2xl text-center tabular-nums"
-                    min="0"
-                    max={totalAmount}
                   />
                   <button
                     type="button"

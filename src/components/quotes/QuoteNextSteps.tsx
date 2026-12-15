@@ -8,6 +8,7 @@ import { useStaff } from '../../contexts/StaffContext';
 import { localDateISO } from '../../utils/localDate';
 import { depositFor } from '../../utils/quotes';
 import { localeOf } from '../../lib/direction';
+import { NumberField } from '../ui/NumberField';
 
 const METHODS = [
   { value: 'cash', label: 'common.payment_methods.cash' },
@@ -60,8 +61,9 @@ export function QuoteConvertBox({ row, chosenTotal, onConverted }: {
       <div className="flex flex-wrap items-end gap-3">
         <div className="space-y-1">
           <label htmlFor="quote-paid" className={label}>{t('quotes.deposit_paid')}</label>
-          <input id="quote-paid" type="number" inputMode="decimal" min={0} dir="ltr" value={paid} placeholder={String(depositFor(chosenTotal, row.deposit_percent))}
-            onChange={(e) => setPaid(e.target.value)} className="w-40 h-12 px-3 rounded-xl border border-border bg-surface text-content" />
+          {/* Empty is the deposit (its placeholder); a 0 typed stays written (NumberField keepZero). */}
+          <NumberField id="quote-paid" kind="money" keepZero value={paid === '' ? null : Number(paid)} placeholder={String(depositFor(chosenTotal, row.deposit_percent))}
+            onValueChange={(n) => setPaid(n === null ? '' : String(n))} className="w-40 h-12 px-3 rounded-xl border border-border bg-surface text-content" />
         </div>
         <div className="space-y-1">
           <label htmlFor="quote-delivery" className={label}>{t('quotes.delivery_date')}</label>
