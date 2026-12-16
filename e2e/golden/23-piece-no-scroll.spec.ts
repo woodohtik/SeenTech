@@ -118,7 +118,8 @@ test.describe('the shop\'s default view', () => {
     await viewTab(form, 'رسومي').click();
     await expectOrderFits(page, '«رسومي» with «اجعله الافتراضي» beside the switch');
     await form.getByRole('button', { name: 'اجعله الافتراضي' }).click();
-    await expect(viewTab(form, 'رسومي')).toContainText('(الافتراضي)');
+    // The box is too narrow here for «(الافتراضي)» on the tab (BOX.markMin): the button goes, as on any default.
+    await expect(form.getByRole('button', { name: 'اجعله الافتراضي' })).toHaveCount(0);
     await expect.poll(async () => (await settings()).data?.default_view, { message: 'the shop\'s default is saved' }).toBe('figure');
     await page.goto('/orders', { waitUntil: 'domcontentloaded' });
     form = page.locator('[data-tailoring-order-form]');

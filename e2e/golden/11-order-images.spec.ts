@@ -90,7 +90,8 @@ test('abandoning the form takes its uploaded photo away again', async ({ page })
   await photos.getByTestId('order-images-input').setInputFiles({ name: 'tiny.jpg', mimeType: 'image/jpeg', buffer: tiny });
   await expect(photos.getByText(/\d+ ك\.ب/)).toBeVisible({ timeout: 30_000 });
   await photos.getByRole('button', { name: 'تم', exact: true }).click();
-  await form.getByRole('button', { name: 'إلغاء', exact: true }).click(); // out of the order's steps, back to the orders list
+  await form.getByRole('button', { name: /^رجوع|الرجوع/ }).first().click(); // out of the order, back to the orders list
+  await expect(form).toBeHidden({ timeout: 20_000 });
   await expect.poll(async () => {
     const now = await db().storage.from('order-images').list(SHOP.tenantId, { limit: 1000 });
     return (now.data?.length ?? 0) - (before.data?.length ?? 0);
