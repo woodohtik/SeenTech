@@ -68,6 +68,8 @@ export interface CreateTailoringOrderInput {
   notes?: string;
   images?: string[];
   isTest?: boolean;
+  /** The customer's measurements are waiting in the offline queue: the order goes behind them, not ahead to the server. */
+  queueOnly?: boolean;
   /** Asked when the shop is short of a fabric; false cancels the save. */
   confirmShortage: (missingFabrics: string[]) => Promise<boolean>;
 }
@@ -88,6 +90,8 @@ export type CreateTailoringOrderResult =
 export function markOrderSave(step: 'start' | 'checked' | 'created' | 'invoice_shown'): void {
   try { performance.mark(`seen-order:${step}`); } catch { /* no performance API: nothing to time */ }
 }
+
+const QUEUE_ONLY = new Error('queue only');
 
 export async function createTailoringOrder(input: CreateTailoringOrderInput): Promise<CreateTailoringOrderResult> {
   const { tenantId, staff, customer } = input;
@@ -152,6 +156,7 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
   let order: Record<string, any>;
 
   try {
+    if (input.queueOnly) throw QUEUE_ONLY;
     // P3.3 / RELIABILITY-10: 15 seconds, then it is offline (the operation id makes the replay safe).
     const { data, error, status } = await supabase.rpc('create_tailoring_order', payload).abortSignal(AbortSignal.timeout(SALE_TIMEOUT_MS));
     if (error) throw Object.assign(error, { status });
@@ -164,7 +169,7 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
     }
     order = { ...(data?.order || {}), kind: 'tailoring', items: lines, history: [initialHistory] };
   } catch (rpcErr) {
-    if (!isNetworkFailure(rpcErr)) throw rpcErr;
+    if (rpcErr !== QUEUE_ONLY && !isNetworkFailure(rpcErr)) throw rpcErr;
     await enqueueTailoringOrder(input.orderId, payload);
     queuedOffline = true;
     // A local stand-in until the queue syncs: no order number yet, and the

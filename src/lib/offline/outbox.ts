@@ -209,6 +209,34 @@ export async function enqueueTailoringOrder(operationId: string, payload: {
 }
 
 /**
+ * The customer's measurements, saved with an order while offline (seen-order-measure-inline-task.md, phase 2 ه-4):
+ * queued before the order, and sent before it -- the server copies the customer's measurements into the order.
+ */
+export async function enqueueCustomerMeasurements(customerId: string, measurements: unknown): Promise<void> {
+  await offlineDb.outbox.put({
+    id: globalThis.crypto.randomUUID(),
+    type: 'customer_measurements',
+    payload: { p_customer_id: customerId, p_measurements: measurements },
+    createdAt: Date.now(),
+    status: 'pending',
+    retries: 0,
+    actorStaffId: getActorStaffId(),
+    authUid: await currentAuthUid(),
+  });
+  await refreshCachedPendingCount();
+}
+
+/** An order behind its customer's measurements waits for them -- unless the server turned them down for good. */
+async function waitsForMeasurements(entry: OutboxEntry): Promise<boolean> {
+  if (entry.type !== 'tailoring_order') return false;
+  const customerId = (entry.payload as any)?.p_order?.customer_id;
+  return (await offlineDb.outbox.where('status').anyOf('pending', 'syncing', 'failed')
+    .and(e => e.type === 'customer_measurements' && (e.payload as any).p_customer_id === customerId
+      && e.createdAt <= entry.createdAt && e.retries < MAX_AUTO_RETRIES && e.authUid === entry.authUid)
+    .count()) > 0;
+}
+
+/**
  * seen-permissions-fix-task.md Phase 2 (founder question 4): a sale or order
  * made offline is the employee's who made it. The replay names them in
  * x-seen-offline-actor -- the server uses it for attribution only (created_by,
@@ -250,6 +278,10 @@ async function syncEntry(entry: OutboxEntry): Promise<'synced' | 'failed'> {
           console.warn('[outbox] could not record the skipped-deposit notice:', notifyErr);
         }
       }
+    } else if (entry.type === 'customer_measurements') {
+      const payload = entry.payload as { p_customer_id: string; p_measurements: any };
+      const { error, status } = await withActor(supabase.rpc('save_customer_measurements', payload), entry).abortSignal(AbortSignal.timeout(SALE_TIMEOUT_MS * 2));
+      if (error) throw withStatus(error, status);
     } else if (entry.type === 'order_create') {
       // Legacy: queued by the direct-insert path before create_tailoring_order.
       // Nothing enqueues this type any more; it stays so old entries still drain.
@@ -330,6 +362,7 @@ export async function drainOutbox(): Promise<{ synced: number; failed: number }>
       .sortBy('createdAt');
 
     for (const entry of pending) {
+      if (await waitsForMeasurements(entry)) continue;
       const result = await syncEntry(entry);
       if (result === 'synced') synced++; else failed++;
     }
@@ -390,45 +423,7 @@ export async function getExhaustedOutboxEntries(): Promise<OutboxEntry[]> {
     .toArray();
 }
 
-/**
- * What an operation was, for the "needs review" list (team review M-9): an
- * operation the server rejected for good -- e.g. a tailoring order whose
- * deposit came out above its total after a tax change -- used to show only
- * as a count. Staff took money for it, so they need to see which one it was
- * and why it failed.
- */
-export interface OutboxEntryDescription {
-  id: string;
-  kind: 'pos_sale' | 'tailoring_order' | 'order_create' | 'other';
-  customerName: string | null;
-  paid: number;
-  createdAt: number;
-  reason: string | null;
-}
-
-export async function describeOutboxEntry(entry: OutboxEntry): Promise<OutboxEntryDescription> {
-  const p = (entry.payload || {}) as Record<string, any>;
-  const order = (p.p_order || p.orderData || {}) as Record<string, any>;
-  let customerName: string | null = order.customer_name || null;
-  if (!customerName && order.customer_id) {
-    try {
-      customerName = (await offlineDb.cachedCustomers.get(String(order.customer_id)))?.name || null;
-    } catch {
-      customerName = null;
-    }
-  }
-  const kind = entry.type === 'pos_sale' || entry.type === 'tailoring_order' || entry.type === 'order_create'
-    ? entry.type
-    : 'other';
-  return {
-    id: entry.id,
-    kind,
-    customerName,
-    paid: Number(order.paid_amount ?? order.paidAmount ?? 0) || 0,
-    createdAt: entry.createdAt,
-    reason: entry.lastError || null,
-  };
-}
+export { describeOutboxEntry, type OutboxEntryDescription } from './outboxDescribe';
 
 /**
  * Sends a failed operation again: back to pending with its attempts reset,

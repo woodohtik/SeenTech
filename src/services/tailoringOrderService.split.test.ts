@@ -59,4 +59,12 @@ describe('a new order paid 200 cash + 375 network', () => {
     const [, payload] = enqueue.mock.calls[0];
     expect(payload.p_order.payment_parts.map((p: any) => [p.method, p.amount])).toEqual([['cash', 200], ['network', 375]]);
   });
+
+  // seen-order-measure-inline-task.md, phase 2 (ه-4): the measurements are in the queue, so the order goes behind them.
+  it('its measurements queued: the order is queued too, not sent ahead of them', async () => {
+    const result = await createTailoringOrder({ ...input, queueOnly: true });
+    expect(result.status).toBe('queued');
+    expect(calls.filter((c) => c.name === 'create_tailoring_order')).toHaveLength(0);
+    expect(enqueue).toHaveBeenCalledTimes(1);
+  });
 });

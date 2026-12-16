@@ -83,6 +83,7 @@ export default function OfflineStatusIndicator({ tenantId }: { tenantId?: string
   const kindLabel = (kind: OutboxEntryDescription['kind']) =>
     kind === 'pos_sale' ? t('offline.review_kind_pos_sale', 'بيع من نقطة البيع')
       : kind === 'tailoring_order' || kind === 'order_create' ? t('offline.review_kind_tailoring_order', 'طلب تفصيل')
+        : kind === 'customer_measurements' ? t('offline.review_kind_measurements')
         : t('offline.review_kind_other', 'عملية');
 
   const hasAttention = pendingCount > 0 || stockConflictCount > 0;
