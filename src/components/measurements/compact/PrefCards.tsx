@@ -1,97 +1,97 @@
-import React from 'react';
+import React, { useCallback, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ChevronDown } from 'lucide-react';
 import { partLabelKey, type FigureStyleZones } from '../ThobeStyleZones';
-import type { CalloutEntry } from '../StyleCallouts';
+import type { PrefButton } from '../StyleCallouts';
+import type { StyleGroupKey } from '../../../constants/styleOptions';
 import { hasStyleDrawing, StyleDrawing } from '../styleDrawings';
 import { cn } from '../../../lib/utils';
+import { useMediaQuery } from '../../../lib/useMediaQuery';
 import { CARD, prefShape, type PrefCard, type Pt } from './compactFit';
+import { PrefPopover, PrefSheet } from './PrefMenu';
 
 /**
- * A piece's chosen preferences around its thobe
- * (seen-piece-measure-fit-screen-task.md, phase 3): the same cards and the
- * same arrows wherever the thobe is -- in the side column and the phone's
- * «التفضيلات» tab (PrefsStage), and around the measurements' own thobe in
- * «رسومي» on a computer (CompactFigure). Their places are counted
- * (compactFit.prefsPlan, aroundFit.aroundPlan); these only draw them, in a
- * stage laid out left to right.
+ * A piece's preferences around its thobe: the same buttons wherever the thobe
+ * is -- in the side column and the phone's «التفضيلات» tab (PrefsStage), and
+ * around the measurements' own thobe in «رسومي» on a computer (CompactFigure).
+ * Their places are counted (compactFit.prefsPlan, aroundFit.aroundPlan); these
+ * only draw them, in a stage laid out left to right.
  *
- * seen-pref-shape-cards-task.md: the chosen option's drawing is in its card
- * beside its name, on the thobe's side of the card -- where the arrow comes
- * in -- so the arrow from the preference's place points at its shape. A
- * shop's own option shows its picture; with none, the card is words alone.
+ * seen-figure-measures-on-thobe-task.md: every preference offered is a button,
+ * chosen or not -- its name with the choice, or with «اختر» -- and pressing it
+ * opens its own list (PrefMenu), one at a time. No arrow, dot or line joins it
+ * to the thobe, which is drawn as chosen.
+ *
+ * seen-pref-shape-cards-task.md: the chosen option's drawing is in its button
+ * beside its name, on the thobe's side of it, the ▾ on the other. A shop's own
+ * option shows its picture; with none, the button is words alone.
  */
-
-/** The arrow's head: its length along the arrow, and half its width. */
-const HEAD = { long: 8, half: 4 };
 
 /**
- * An arrow for each card: from a coloured dot on the preference's place on
- * the thobe, slanted, then level into the card, its head on the card's edge.
+ * The buttons, and «+العدد تفضيلات» for those a short stage has no line for.
+ * A button is laid out left to right whatever the language (its place is
+ * counted so), its words in the language's own direction. Without `onChoose`
+ * (who may only look) a button shows and opens nothing.
  */
-export function PrefArrows({ cards, width, height }: { cards: readonly PrefCard[]; width: number; height: number }) {
-  return (
-    <svg className="pointer-events-none absolute inset-0 fill-brand stroke-brand" width={width} height={height} aria-hidden="true" data-prefs-arrows="">
-      {cards.map((c) => {
-        // The head points at the card: to the right for the right column, to the left for the left one.
-        const to = c.side === 'R' ? 1 : -1;
-        const neck = c.tip.x - to * HEAD.long;
-        return (
-          <g key={c.key} data-prefs-arrow={c.key}>
-            <path data-arrow-line="" d={`M${c.at.x},${c.at.y}L${c.bend.x},${c.bend.y}L${neck},${c.tip.y}`} fill="none" strokeWidth={1.6} strokeOpacity={0.6} strokeLinejoin="round" />
-            <path data-arrow-head="" d={`M${c.tip.x},${c.tip.y}L${neck},${c.tip.y - HEAD.half}L${neck},${c.tip.y + HEAD.half}Z`} stroke="none" />
-            <circle data-arrow-dot="" cx={c.at.x} cy={c.at.y} r={4.5} className="stroke-surface" strokeWidth={1.5} />
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
-/**
- * The cards, and «+العدد تفضيلات» for those a short stage has no line for. Pressing a card opens its part's window.
- * A card is laid out left to right whatever the language (its place is counted so): the drawing on the
- * thobe's side, the words on the other in the language's own direction.
- */
-export function PrefCards({ cards, width, entries, zones, hidden, more, onAll }: {
+export function PrefCards({ cards, width, prefs, onChoose, hidden, more, onAll }: {
   cards: readonly PrefCard[];
-  /** A card's width. */
+  /** A button's width. */
   width: number;
-  entries: readonly CalloutEntry[];
-  zones: Pick<FigureStyleZones, 'onPick' | 'panelId'>;
+  prefs: readonly PrefButton[];
+  onChoose?: (group: StyleGroupKey, value: string) => void;
   hidden: number;
-  /** Where «+العدد تفضيلات» goes; null when every chosen preference has its card. */
+  /** Where «+العدد تفضيلات» goes; null when every preference has its button. */
   more: Pt | null;
   onAll: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const byGroup = new Map(entries.map((e) => [e.group as string, e]));
+  const listId = useId();
+  const phone = useMediaQuery('(max-width: 639px)', false);
+  const [open, setOpen] = useState<{ group: StyleGroupKey; anchor: HTMLElement } | null>(null);
+  const byGroup = new Map(prefs.map((p) => [p.group as string, p]));
+  const opened = (onChoose && open && byGroup.get(open.group)) || null;
+  const close = useCallback((back: boolean) => {
+    setOpen(null);
+    if (back) open?.anchor.focus();
+  }, [open]);
+  const choose = (value: string) => {
+    if (open) onChoose?.(open.group, value);
+    close(true);
+  };
   return (
     <>
       {cards.map((c) => {
-        const e = byGroup.get(c.key);
-        if (!e) return null;
+        const p = byGroup.get(c.key);
+        if (!p) return null;
+        const e = p.entry;
+        const name = e ? e.label : t('measurements.style_tap.choose');
         // No box around nothing: a shop's own option with no picture, or an old value, is shown by its name alone.
-        const shape = e.option.imageUrl || hasStyleDrawing(e.group, e.option.id) ? prefShape(width) : null;
-        const drawing = shape && (
+        const shape = e && (e.option.imageUrl || hasStyleDrawing(e.group, e.option.id)) ? prefShape(width) : null;
+        const drawing = e && shape && (
           <span data-pref-shape="" aria-hidden="true" className="grid shrink-0 place-items-center overflow-hidden rounded-[9px] bg-brand/10 text-brand" style={{ width: shape.box, height: shape.box }}>
             <StyleDrawing group={e.group} option={e.option} size={shape.art} />
           </span>
         );
-        const tight = !!shape && shape.box < 38;
+        const expanded = opened?.group === p.group;
+        const down = <ChevronDown data-pref-arrow-down="" aria-hidden="true" size={width < CARD.min ? 12 : 14} className={cn('shrink-0', expanded || e ? 'text-brand' : 'text-content-muted')} />;
         return (
-          // 44px on a finger's screen too: the cards' places are counted with that height.
-          <button key={c.key} type="button" data-callout={c.key} data-callout-side={c.side} data-touch-ok="" dir="ltr" onClick={() => zones.onPick(e.part)}
-            aria-haspopup="dialog" aria-controls={zones.panelId} title={`${e.groupLabel}: ${e.label}`}
-            className={cn('absolute flex items-center border border-[#B9D9E7] bg-surface shadow-sm hover:border-brand focus-visible:outline-2 focus-visible:outline-brand',
-              // A narrow card keeps its room for the words: less around the drawing.
-              !drawing ? 'px-2' : tight ? cn('gap-1', c.side === 'R' ? 'pl-[3px] pr-1.5' : 'pl-1.5 pr-[3px]') : cn('gap-1.5', c.side === 'R' ? 'pl-1 pr-2' : 'pl-2 pr-1'))}
+          // 44px on a finger's screen too: the buttons' places are counted with that height.
+          <button key={c.key} type="button" data-callout={c.key} data-callout-side={c.side} data-chosen={e ? '' : undefined} data-touch-ok="" dir="ltr"
+            onClick={(ev) => { const anchor = ev.currentTarget; if (onChoose) setOpen((o) => (o?.group === p.group ? null : { group: p.group, anchor })); }}
+            {...(onChoose ? { 'aria-haspopup': 'listbox' as const, 'aria-expanded': expanded, 'aria-controls': expanded ? `${listId}-${p.group}` : undefined } : { 'aria-disabled': true })}
+            title={`${p.groupLabel}: ${name}`}
+            className={cn('absolute flex items-center border focus-visible:outline-2 focus-visible:outline-brand', width < CARD.min ? 'gap-0.5' : 'gap-1',
+              expanded ? 'border-brand bg-surface ring-2 ring-brand/25' : e ? 'border-[#B9D9E7] bg-surface shadow-sm' : 'border-dashed border-border bg-surface-muted/40',
+              onChoose ? 'hover:border-brand' : 'cursor-default',
+              // Less around the drawing: a narrow button keeps its room for the words.
+              !drawing ? 'px-1.5' : c.side === 'R' ? 'pl-[3px] pr-1' : 'pl-1 pr-[3px]')}
             style={{ left: c.x, top: c.y, width, height: CARD.h }}>
-            {c.side === 'R' && drawing}
+            {c.side === 'R' ? drawing : down}
             <span dir={i18n.dir()} className="flex min-w-0 flex-1 flex-col justify-center text-start">
-              <span data-fit-small="" className="block w-full truncate text-xs leading-4 text-content-muted">{e.groupLabel}</span>
-              <span className="block w-full truncate text-sm font-bold leading-[18px] text-content">{e.label}</span>
+              <span data-fit-small="" className="block w-full truncate text-xs leading-4 text-content-muted">{p.groupLabel}</span>
+              <span className={cn('block w-full truncate text-sm leading-[18px]', e ? 'font-bold text-content' : 'font-semibold text-content-muted')}>{name}</span>
             </span>
-            {c.side === 'L' && drawing}
+            {c.side === 'R' ? down : drawing}
           </button>
         );
       })}
@@ -102,6 +102,8 @@ export function PrefCards({ cards, width, entries, zones, hidden, more, onAll }:
           {t('orders.fit.more_prefs', { count: hidden })}
         </button>
       )}
+      {onChoose && phone && <PrefSheet pref={opened} open={!!opened} id={`${listId}-${open?.group ?? ''}`} onChoose={choose} onClose={() => close(false)} />}
+      {opened && open && !phone && <PrefPopover key={opened.group} pref={opened} id={`${listId}-${opened.group}`} anchor={open.anchor} onChoose={choose} onClose={close} />}
     </>
   );
 }

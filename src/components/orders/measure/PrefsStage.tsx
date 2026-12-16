@@ -4,26 +4,27 @@ import { LayoutGrid } from 'lucide-react';
 import { useElementSize, type ElementSize } from '../../../lib/useElementSize';
 import ThobeFigureArt from '../../measurements/ThobeFigureArt';
 import { ZoneShapes, type FigureStyleZones } from '../../measurements/ThobeStyleZones';
-import { useCalloutEntries } from '../../measurements/StyleCallouts';
+import { usePrefButtons } from '../../measurements/StyleCallouts';
 import { STYLE_ANCHORS } from '../../measurements/figureStyleZones';
 import { CARD, prefsPlan } from '../../measurements/compact/compactFit';
 import { DRAWN } from '../../measurements/compact/CompactDrawing';
-import { PartButtons, PrefArrows, PrefCards } from '../../measurements/compact/PrefCards';
+import { PartButtons, PrefCards } from '../../measurements/compact/PrefCards';
 
 /**
  * A piece's preferences on its page (seen-piece-measure-fit-screen-task.md,
- * phase 3; the founder's decision of 7 December stays): the thobe, drawn as
- * chosen, as tall as the room, and what is chosen on its right and its left --
- * a card for each one on its group's side at its part's height, an arrow from
- * its place on the thobe with its head on the card (the update of 8 December,
- * item ب-10). Nothing on another, nothing outside the
- * room (compactFit.prefsPlan); what a short room has no line for is behind
+ * phase 3): the thobe, drawn as chosen, as tall as the room, and every
+ * preference on its right and its left -- a button for each on its group's
+ * side at its part's height, with the choice or «اختر»
+ * (seen-figure-measures-on-thobe-task.md; no line joins it to the thobe).
+ * Nothing on another, nothing outside the room (compactFit.prefsPlan); what a
+ * short room has no line for, those not chosen first, is behind
  * «+العدد تفضيلات», which opens the whole list.
  *
- * Pressing a part of the thobe or a card opens that part's window
- * (StylePartDialog); «عرض كل الخيارات» opens every group. The thobe itself is
- * the parts' buttons: the keyboard and a screen reader get each part as a
- * button of its own, seen when it has the focus.
+ * Pressing a button opens its own list (PrefMenu); pressing a part of the
+ * thobe opens that part's window (StylePartDialog); «عرض كل الخيارات» opens
+ * every group. The thobe itself is the parts' buttons: the keyboard and a
+ * screen reader get each part as a button of its own, seen when it has the
+ * focus.
  */
 export function PrefsStage({ zones, onAll, title, actions, box: fixed }: {
   zones: FigureStyleZones;
@@ -37,25 +38,29 @@ export function PrefsStage({ zones, onAll, title, actions, box: fixed }: {
   const { t } = useTranslation();
   const stage = useRef<HTMLDivElement>(null);
   const room = useElementSize(stage, fixed, true);
-  const entries = useCalloutEntries(zones.values, zones.parts, zones.styleRows, zones.styleGroups);
+  const prefs = usePrefButtons(zones.values, zones.parts, zones.styleRows, zones.styleGroups);
+  const count = prefs.filter((p) => p.entry).length;
   const w = Math.floor(room.w);
   const h = Math.floor(room.h);
-  const plan = w > 0 && h > 0 ? prefsPlan(w, h, entries.map((e) => ({ key: e.group, ...STYLE_ANCHORS[e.group] })), DRAWN.thobe) : null;
+  const plan = w > 0 && h > 0 ? prefsPlan(w, h, prefs.map((p) => ({ key: p.group, ...STYLE_ANCHORS[p.group], chosen: !!p.entry })), DRAWN.thobe) : null;
   const view = DRAWN.thobe;
+  // Every line is a chosen one's: how many are not shown is on the heading's button, which opens them all.
+  const counted = plan && !plan.more && plan.hidden > 0 ? plan.hidden : 0;
 
   return (
     <>
       <div className="@container flex shrink-0 items-center gap-2">
-        <h3 className="m-0 min-w-0 flex-1 truncate text-base font-extrabold text-content" data-prefs-count={entries.length}>{title ?? t('orders.line_page.prefs_count', { count: entries.length })}</h3>
+        <h3 className="m-0 min-w-0 flex-1 truncate text-base font-extrabold text-content" data-prefs-count={count}>{title ?? t('orders.line_page.prefs_count', { count })}</h3>
         {actions}
-        <button type="button" onClick={onAll} aria-haspopup="dialog" data-prefs-all=""
+        <button type="button" onClick={onAll} aria-haspopup="dialog" data-prefs-all="" data-prefs-more={counted ? '' : undefined}
           className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 text-sm font-bold text-content hover:border-brand">
-          <LayoutGrid size={18} aria-hidden="true" />
+          {!counted && <LayoutGrid size={18} aria-hidden="true" />}
           {/* A narrow column has no room for the words beside the heading: the icon, with the same name for a screen reader. */}
           <span className="@max-[380px]:sr-only">{t('measurements.style_tap.show_all')}</span>
+          {counted > 0 && <span className="whitespace-nowrap text-brand">{t('orders.fit.more_prefs', { count: counted })}</span>}
         </button>
       </div>
-      <p className="m-0 shrink-0 truncate text-sm font-bold text-brand">{t('measurements.style_tap.hint')}</p>
+      <p className="m-0 shrink-0 truncate text-sm font-bold text-brand">{t(zones.onChoose ? 'measurements.style_tap.hint_menu' : 'measurements.style_tap.hint')}</p>
       <div ref={stage} data-prefs-stage="" className="relative min-h-0 flex-1 overflow-hidden">
         <PartButtons zones={zones} />
         {plan && (
@@ -65,8 +70,7 @@ export function PrefsStage({ zones, onAll, title, actions, box: fixed }: {
                 <ZoneShapes parts={zones.parts} active={zones.active} onPick={zones.onPick} />
               </ThobeFigureArt>
             </div>
-            <PrefArrows cards={plan.cards} width={w} height={h} />
-            <PrefCards cards={plan.cards} width={plan.card} entries={entries} zones={zones} hidden={plan.hidden} onAll={onAll}
+            <PrefCards cards={plan.cards} width={plan.card} prefs={prefs} onChoose={zones.onChoose} hidden={plan.hidden} onAll={onAll}
               more={plan.more ? { x: plan.more === 'R' ? w - plan.card : 0, y: h - CARD.h } : null} />
           </div>
         )}

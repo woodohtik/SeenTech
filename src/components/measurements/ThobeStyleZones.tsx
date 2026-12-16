@@ -137,6 +137,6 @@ export interface FigureStyleZones extends StylePartsState {
   /** Given rows instead of the shop's (the customer's link, tests): the chosen options' names and drawings. */
   styleRows?: readonly StyleOptionRow[];
   styleGroups?: readonly StyleGroupRow[];
-  /** The groups whose cards sit beside the drawing: each gets its dot and its line on the thobe (StyleCallouts). */
-  leads?: readonly StyleGroupKey[];
+  /** Takes an option of one group from its button's list ('' : none); left out: the buttons only show (read only). */
+  onChoose?: (group: StyleGroupKey, value: string) => void;
 }

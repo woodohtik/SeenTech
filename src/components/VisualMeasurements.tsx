@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '../lib/utils';
 import { useDirection } from '../lib/direction';
 import { useStyleOptions } from '../hooks/useStyleOptions';
-import { isUnsetStyleValue, STYLE_PARTS, type StyleGroup, type StyleGroupKey, type StyleGroupRow, type StyleOption, type StyleOptionRow } from '../constants/styleOptions';
+import { isUnsetStyleValue, optionsWithStored, STYLE_PARTS, type StyleGroup, type StyleGroupKey, type StyleGroupRow, type StyleOptionRow } from '../constants/styleOptions';
 import { StyleDrawing } from './measurements/styleDrawings';
 
 interface VisualMeasurementsProps {
@@ -61,13 +61,6 @@ export default function VisualMeasurements({ values, onChange, readOnly, styleRo
   const shown = groups.filter((g) => (!g.hidden || hasStored(g.key)) && (!only || only.includes(g.key)));
   if (shown.length === 0) return null;
 
-  const optionsOf = (g: StyleGroup): StyleOption[] => {
-    const value = current[g.key];
-    if (typeof value !== 'string' || !value || isUnsetStyleValue(g.key, value) || g.options.some((o) => o.id === value)) return g.options;
-    const known = g.all.find((o) => o.id === value);
-    return [...g.options, known ?? { id: value, kind: 'custom', label: value, imageUrl: null, hidden: true }];
-  };
-
   const parts = layout === 'parts';
   const renderGroup = (g: StyleGroup) => {
     const titleId = `style-group-${g.key}`;
@@ -82,7 +75,7 @@ export default function VisualMeasurements({ values, onChange, readOnly, styleRo
           )}
         </Title>
         <div className={parts ? 'grid grid-cols-3 @min-[20rem]/grp:grid-cols-4 gap-2' : 'grid grid-cols-3 sm:grid-cols-4 gap-2'}>
-          {optionsOf(g).map((opt) => {
+          {optionsWithStored(g, current[g.key]).map((opt) => {
             const isSelected = current[g.key] === opt.id;
             const label = opt.label ?? t(opt.labelKey!);
             return (

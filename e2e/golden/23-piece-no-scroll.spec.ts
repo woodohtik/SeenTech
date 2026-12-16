@@ -214,6 +214,69 @@ test('a measurement and its note typed in «بيانات» are there in the othe
   }
 });
 
+// seen-figure-measures-on-thobe-task.md, item 5: a preference's button opens its own list -- under it, over it for the
+// last of a column, a sheet from the bottom on a phone -- and a choice is on the button and on the thobe at once.
+const insideWindow = async (page: Page, what: string) => {
+  const r = (await page.getByRole('listbox').boundingBox())!;
+  const { width, height } = page.viewportSize()!;
+  expect(r.x >= 0 && r.y >= 0 && r.x + r.width <= width && r.y + r.height <= height, `${what}: the list is whole on screen`).toBe(true);
+  return r;
+};
+for (const [width, height] of [[1366, 657], [1920, 1080], [768, 1024], [390, 844]] as const) {
+  test(`${width}x${height}: a preference is chosen from its own button's list, and taken back`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const stored = (await db().from('customers').select('measurements').eq('id', CUSTOMER.id).single()).data?.measurements ?? null;
+    await db().from('customers').update({ measurements: { ...BODY, ...SIX } }).eq('id', CUSTOMER.id);
+    const page = await (await browser.newContext({ viewport: { width, height } })).newPage();
+    try {
+      const form = await openOrder(page);
+      if (width >= 900) await viewTab(form, 'رسومي').click(); else await orderTab(form, 'prefs');
+      const button = (group: string) => form.locator(`[data-callout="${group}"]`);
+      await expect(form.locator('[data-prefs-count="6"]')).toBeVisible();
+      await expect(button('chestStyle'), 'not chosen yet').toContainText('اختر');
+      await button('chestStyle').click();
+      const list = page.getByRole('listbox');
+      await expect(list).toBeVisible();
+      await page.waitForTimeout(400);
+      await expect(page.getByRole('option').last()).toHaveText('بدون تحديد');
+      const at = await insideWindow(page, 'the first list');
+      await expectNoPageScroll(page, 'with a list open');
+      if (width < 640) {
+        await expect(page.locator('[data-sheet] [role="listbox"]'), 'a sheet from the bottom').toBeVisible();
+        for (const o of await page.getByRole('option').all()) expect((await o.boundingBox())!.height, 'an option is 48px').toBeGreaterThanOrEqual(48);
+      } else {
+        await expect(page.locator('[data-sheet]')).toHaveCount(0);
+        const b = (await button('chestStyle').boundingBox())!;
+        expect(at.y >= b.y + b.height || at.y + at.height <= b.y, 'the list does not cover its button').toBe(true);
+      }
+      await page.locator('[data-pref-option="pleated"]').click();
+      await expect(list).toHaveCount(0);
+      await expect(button('chestStyle')).not.toContainText('اختر');
+      await expect(button('chestStyle').locator('[data-pref-shape] svg')).toBeVisible();
+      await expect(button('chestStyle'), 'the focus is back on the button').toBeFocused();
+      await expect(form.locator('[data-prefs-count="7"]')).toBeVisible();
+      await button('chestStyle').click();
+      await page.getByRole('option', { name: 'بدون تحديد' }).click();
+      await expect(button('chestStyle')).toContainText('اختر');
+      await expect(form.locator('[data-prefs-count="6"]')).toBeVisible();
+      // The lowest button: its list is still whole on screen. Esc closes it and the page stays.
+      await button('cuttingType').click();
+      await expect(list).toBeVisible();
+      await page.waitForTimeout(400);
+      await insideWindow(page, 'the lowest button');
+      await page.keyboard.press('Escape');
+      await expect(list).toHaveCount(0);
+      await expect(form, 'Esc closed the list only').toBeVisible();
+      // The thobe's own part still opens its window.
+      await form.locator('[data-zone="neck"]').first().dispatchEvent('click');
+      await expect(page.getByRole('dialog', { name: 'تفضيلات الرقبة' })).toBeVisible();
+    } finally {
+      await page.context().close();
+      await db().from('customers').update({ measurements: stored }).eq('id', CUSTOMER.id);
+    }
+  });
+}
+
 // The keyboard: Esc is a step back -- a window first, then the page.
 test('Esc closes a window and stays on the order; with nothing open and nothing changed it leaves', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 657 });

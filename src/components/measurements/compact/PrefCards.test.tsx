@@ -1,31 +1,34 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
 import { PrefCards } from './PrefCards';
-import { CARD, prefCard } from './compactFit';
-import type { CalloutEntry } from '../StyleCallouts';
+import { CARD } from './compactFit';
+import type { CalloutEntry, PrefButton } from '../StyleCallouts';
 
 let dir: 'rtl' | 'ltr' = 'rtl';
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string, o?: Record<string, unknown>) => (o ? `${k}:${Object.values(o).join(',')}` : k), i18n: { language: 'ar', dir: () => dir } }),
 }));
 
-// seen-pref-shape-cards-task.md: a chosen preference's drawing is in its card beside its name, on the thobe's
-// side of the card -- where the arrow comes in -- so the arrow from the preference's place points at its shape.
+// seen-pref-shape-cards-task.md: a chosen preference's drawing is in its button beside its name, on the thobe's
+// side of the button. seen-figure-measures-on-thobe-task.md: every preference is a button, chosen or not, with a ▾
+// on its far side -- and nothing joins it to the thobe (the list it opens: PrefMenu.test.tsx).
 afterEach(() => { cleanup(); dir = 'rtl'; });
 
 const entry = (group: string, id: string, over: Partial<CalloutEntry> = {}): CalloutEntry => ({
   group: group as CalloutEntry['group'], groupLabel: `group ${group}`, value: id, label: `option ${id}`, option: { id, imageUrl: null }, part: 'neck', ...over,
 });
-const at = { x: 300, y: 100 };
-const onPick = vi.fn();
-const show = (width: number, entries: CalloutEntry[], sides: Record<string, 'L' | 'R'> = {}) => render(
+type Sides = Record<string, 'L' | 'R'>;
+const button = (e: CalloutEntry): PrefButton => ({ group: e.group, groupLabel: e.groupLabel, part: e.part, entry: e, options: [] });
+const unset = (group: string): PrefButton => ({ group: group as PrefButton['group'], groupLabel: `group ${group}`, part: 'neck', entry: null, options: [] });
+const Cards = ({ width, prefs, sides = {} }: { width: number; prefs: PrefButton[]; sides?: Sides }) => (
   <div dir="ltr">
-    <PrefCards width={width} entries={entries} zones={{ onPick, panelId: 'win' }} hidden={0} more={null} onAll={() => undefined}
-      cards={entries.map((e, i) => prefCard(e.group, sides[e.group] ?? 'R', (sides[e.group] ?? 'R') === 'R' ? 600 : 0, i * 50, width, at))} />
-  </div>,
+    <PrefCards width={width} prefs={prefs} onChoose={() => undefined} hidden={0} more={null} onAll={() => undefined}
+      cards={prefs.map((p, i) => ({ key: p.group, side: sides[p.group] ?? 'R', x: (sides[p.group] ?? 'R') === 'R' ? 600 : 0, y: i * 50 }))} />
+  </div>
 );
+const show = (width: number, entries: CalloutEntry[], sides?: Sides) => render(<Cards width={width} prefs={entries.map(button)} sides={sides} />);
 const card = (group: string) => document.querySelector<HTMLElement>(`[data-callout="${group}"]`)!;
 const shape = (group: string) => card(group).querySelector<HTMLElement>('[data-pref-shape]');
 
@@ -39,18 +42,13 @@ describe('a preference\'s drawing in its card', () => {
     // The drawing is for the eye: the card's name is what it was.
     expect(box.getAttribute('aria-hidden')).toBe('true');
     expect(card('collarType').getAttribute('title')).toBe('group collarType: option classic');
-    expect(card('collarType').getAttribute('aria-haspopup')).toBe('dialog');
+    expect(card('collarType').getAttribute('aria-haspopup')).toBe('listbox');
   });
 
   it('the drawing changes with the choice', () => {
     const page = show(150, [entry('collarType', 'classic')]);
     const before = shape('collarType')!.innerHTML;
-    const next = [entry('collarType', 'mandarin')];
-    page.rerender(
-      <div dir="ltr">
-        <PrefCards width={150} entries={next} zones={{ onPick, panelId: 'win' }} hidden={0} more={null} onAll={() => undefined} cards={[prefCard('collarType', 'R', 600, 0, 150, at)]} />
-      </div>,
-    );
+    page.rerender(<Cards width={150} prefs={[button(entry('collarType', 'mandarin'))]} />);
     expect(shape('collarType')!.querySelector('svg')).not.toBeNull();
     expect(shape('collarType')!.innerHTML).not.toBe(before);
   });
@@ -68,7 +66,7 @@ describe('a preference\'s drawing in its card', () => {
     expect(shape('collarType')).toBeNull();
     expect(shape('pocketShape')).toBeNull();
     expect(card('collarType').textContent).toBe('group collarTypeoption c_mine');
-    expect(card('collarType').querySelector('svg, img')).toBeNull();
+    expect(card('collarType').querySelector('svg:not([data-pref-arrow-down]), img')).toBeNull();
   });
 
   it('the drawing is on the thobe\'s side of the card: left of a right card, right of a left one -- in Arabic and in English', () => {
@@ -82,17 +80,19 @@ describe('a preference\'s drawing in its card', () => {
         expect(el.getAttribute('dir')).toBe('ltr');
         expect(el.getAttribute('data-callout-side')).toBe(side);
         const [first, last] = [el.firstElementChild!, el.lastElementChild!];
-        expect(el.children).toHaveLength(2);
+        expect(el.children).toHaveLength(3);
         expect((side === 'R' ? first : last).hasAttribute('data-pref-shape'), `${language} ${side}`).toBe(true);
-        const words = side === 'R' ? last : first;
+        // The ▾ is on the far side: away from the thobe.
+        expect((side === 'R' ? last : first).hasAttribute('data-pref-arrow-down'), `${language} ${side}`).toBe(true);
+        const words = el.children[1];
         expect(words.getAttribute('dir')).toBe(language);
         expect(words.textContent).toBe(`group ${group}option ${group === 'collarTip' ? 'round' : 'classic'}`);
       }
     }
   });
 
-  it('32 in a box of 38 from 140px, 26 in 32 under it, and no drawing under 100: the words take the width', () => {
-    for (const [width, art, box] of [[150, 32, 38], [140, 32, 38], [139, 26, 32], [118, 26, 32], [100, 26, 32]] as const) {
+  it('32 in a box of 38 from 140px, 26 in 32 under it, 24 in 28 under 118, and no drawing under 100: the words take the width', () => {
+    for (const [width, art, box] of [[150, 32, 38], [140, 32, 38], [139, 26, 32], [118, 26, 32], [100, 24, 28]] as const) {
       cleanup();
       show(width, [entry('collarType', 'classic')]);
       const el = shape('collarType')!;
@@ -117,9 +117,22 @@ describe('a preference\'s drawing in its card', () => {
     expect(el.getAttribute('style') ?? '').not.toMatch(/#|rgb/);
   });
 
-  it('pressing a card still opens its part', () => {
-    show(150, [entry('collarType', 'classic')]);
-    fireEvent.click(card('collarType'));
-    expect(onPick).toHaveBeenCalledWith('neck');
+  it('not chosen: its name with «اختر», paler and dashed, no drawing, and still 44px', () => {
+    render(<Cards width={150} prefs={[unset('collarType'), button(entry('pocketShape', 'flap'))]} />);
+    const el = card('collarType');
+    expect(el.textContent).toBe('group collarTypemeasurements.style_tap.choose');
+    expect(el.hasAttribute('data-chosen')).toBe(false);
+    expect(el.className).toContain('border-dashed');
+    expect(shape('collarType')).toBeNull();
+    expect(el.querySelector('[data-pref-arrow-down]')).not.toBeNull();
+    expect(el.style.height).toBe(`${CARD.h}px`);
+    expect(el.getAttribute('title')).toBe('group collarType: measurements.style_tap.choose');
+    expect(card('pocketShape').hasAttribute('data-chosen')).toBe(true);
+    expect(card('pocketShape').className).not.toContain('border-dashed');
+  });
+
+  it('no arrow, no dot, no line to the thobe', () => {
+    show(150, [entry('collarType', 'classic'), entry('pocketShape', 'flap')]);
+    expect(document.querySelector('[data-prefs-arrows], [data-prefs-arrow], [data-arrow-dot], [data-arrow-line], [data-arrow-head], line, circle[data-arrow-dot]')).toBeNull();
   });
 });

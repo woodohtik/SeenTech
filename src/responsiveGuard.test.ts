@@ -48,7 +48,7 @@ const SPACED_DIGITS: Record<string, number> = {
  * name, so a piece's measurements and preferences fit a screen with no scroll. The value itself is never small.
  */
 const SMALL_ON_PURPOSE: Record<string, number> = {
-  'src/components/measurements/compact/CompactFigure.tsx': 2, // a measurement's 96x48 box on the drawing: its number and name (phase 2: «الرقم والاسم بخط 12»)
+  'src/components/measurements/compact/CompactFigure.tsx': 3, // a measurement's box on the drawing: its number and name (phase 2: «الرقم والاسم بخط 12»), and the name in the small box's empty field (seen-figure-measures-on-thobe-task.md, item 2)
   'src/components/measurements/compact/PrefCards.tsx': 1, // a preference's card: its group's name over the choice (phase 3: «اسم المجموعة بخط صغير»)
 };
 

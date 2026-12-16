@@ -65,7 +65,7 @@ export function OrderMeasureArea({ wideWindow, tab, onTab, ready, index, line, s
   const stylePart = useStylePart();
   const styles = showStyles && !service;
   const zones: FigureStyleZones | undefined = styles && styleState.parts.length > 0
-    ? { ...styleState, values: line, active: stylePart.active, panelId, onPick: stylePart.open, markRef: stylePart.markRef }
+    ? { ...styleState, values: line, active: stylePart.active, panelId, onPick: stylePart.open, markRef: stylePart.markRef, onChoose: onStyle }
     : undefined;
 
   // «رسومي» with room around its thobe: the preferences are there, and no box beside it.

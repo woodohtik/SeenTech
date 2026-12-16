@@ -8,7 +8,7 @@ import { unitLabelKey, type MeasurementUnit } from '../../../utils/measurementUn
 import { useMeasurementInputs } from '../useMeasurementInputs';
 import { GuardStatus, useGuard } from '../guard/MeasureGuard';
 import type { FigureStyleZones } from '../ThobeStyleZones';
-import { useCalloutEntries } from '../StyleCallouts';
+import { usePrefButtons } from '../StyleCallouts';
 import { STYLE_ANCHORS, type StylePartKey } from '../figureStyleZones';
 import { FIT, drawingPlans, gridPlans, gridRow, pageSizes, pagesOf, type DrawingPlan, type GridPlan } from './compactFit';
 import { useFittingPlan } from './useFittingPlan';
@@ -72,10 +72,10 @@ export function CompactMeasurements({ dress, template, view, values, onChange, m
   const h = Math.floor(room.h);
   const zones = dress ? undefined : styleZones;
   const parts = zones?.parts;
-  // The chosen preferences, for the cards around the «رسومي» thobe.
-  const entries = useCalloutEntries(zones?.values, parts ?? NO_PARTS, zones?.styleRows, zones?.styleGroups);
+  // Every preference offered, for the buttons around the «رسومي» thobe.
+  const prefs = usePrefButtons(zones?.values, parts ?? NO_PARTS, zones?.styleRows, zones?.styleGroups);
   const circled = view === 'figure' && !!around && !!zones;
-  const chosen = useMemo(() => (circled ? entries.map((e) => ({ key: e.group as string, ...STYLE_ANCHORS[e.group] })) : null), [circled, entries]);
+  const points = useMemo(() => (circled ? prefs.map((p) => ({ key: p.group as string, ...STYLE_ANCHORS[p.group], chosen: !!p.entry })) : null), [circled, prefs]);
 
   // The arrangements this room may take, best first; each is drawn and checked (a long name can make it taller than counted).
   const arrangements = useMemo<Arrangement[]>(() => {
@@ -92,7 +92,7 @@ export function CompactMeasurements({ dress, template, view, values, onChange, m
   const names = fields.map((f) => fieldLabel(f, t, i18n.language)).join('|');
   const { plan, look } = useFittingPlan(arrangements, `${view}|${w}x${h}|${names}`, stage, (a) => Math.ceil(fields.length / Math.max(1, a.size)));
   const arrangement = plan ?? arrangements[0];
-  const figure = useMemo(() => (view === 'figure' ? figurePlan(fields, dress, w, h, parts ?? [], chosen) : null), [view, fields, dress, w, h, parts, chosen]);
+  const figure = useMemo(() => (view === 'figure' ? figurePlan(fields, dress, w, h, parts ?? [], points) : null), [view, fields, dress, w, h, parts, points]);
 
   const size = view === 'figure' ? figure?.size ?? Math.max(1, fields.length) : arrangement.size;
   const pages = useMemo(() => pagesOf(fields, size), [fields, size]);
@@ -150,7 +150,7 @@ export function CompactMeasurements({ dress, template, view, values, onChange, m
 
   let body: React.ReactNode = null;
   if (view === 'figure') {
-    body = figure && <CompactFigure dress={dress} plan={figure} page={page} width={w} height={h} inputs={inputs} invalid={invalid} zones={zones} onNote={openNote} entries={entries} onAll={around?.onAll} />;
+    body = figure && <CompactFigure dress={dress} plan={figure} page={page} width={w} height={h} inputs={inputs} invalid={invalid} zones={zones} onNote={openNote} prefs={prefs} onAll={around?.onAll} />;
   } else if (arrangement.drawing?.kind === 'beside') {
     const { tall, cols, figure: figureWidth } = arrangement.drawing;
     const side = (list: readonly TemplateField[]) => (
@@ -192,7 +192,7 @@ export function CompactMeasurements({ dress, template, view, values, onChange, m
         <p className="m-0 min-w-0 flex-1 truncate text-sm font-medium text-content-muted">{t('measurements.figure_unit', { unit: t(unitLabelKey(measurementUnit)) })}</p>
         <GuardStatus />
         {view === 'figure' && around && (
-          <FigureTools count={zones ? entries.length : undefined} onAll={around.onAll} extras={around.extras} extrasFilled={around.extrasFilled} />
+          <FigureTools count={zones ? prefs.filter((p) => p.entry).length : undefined} onAll={around.onAll} extras={around.extras} extrasFilled={around.extrasFilled} />
         )}
         {pages.length > 1 && (
           <div role="group" aria-label={t('orders.fit.tiers_label')} data-fit-pager="" className="flex shrink-0 rounded-[10px] bg-surface-muted p-0.5">

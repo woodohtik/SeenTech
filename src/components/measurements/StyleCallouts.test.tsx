@@ -2,7 +2,7 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { CalloutLeads, chosenStyleGroups, StyleCalloutStage, StylePrefsStrip } from './StyleCallouts';
+import { chosenStyleGroups, StyleCalloutStage, StylePrefsStrip } from './StyleCallouts';
 import { STYLE_ANCHORS } from './figureStyleZones';
 import { CALLOUT } from './styleCalloutLayout';
 import type { FigureStyleZones } from './ThobeStyleZones';
@@ -12,7 +12,8 @@ vi.mock('react-i18next', () => ({
 }));
 
 // seen-thobe-tap-style-prefs-task.md, the update of 7 December: the chosen
-// options around the thobe -- cards with arrows beside it, or one line under it.
+// options around the thobe -- cards beside it, or one line under it. No line joins a card to the thobe
+// (seen-figure-measures-on-thobe-task.md, decision 4).
 afterEach(cleanup);
 
 const ALL = {
@@ -45,7 +46,7 @@ describe('the cards beside the thobe', () => {
     const { container } = stage(zones({ collarType: 'classic', pocketShape: 'flap' }));
     const root = container.querySelector('[data-style-callouts="beside"]') as HTMLElement;
     expect(root.dir).toBe('ltr');
-    expect([...root.children].map((c) => c.getAttribute('data-callout-side') ?? c.getAttribute('data-callout-lines') ?? 'figure')).toEqual(['L', 'L', 'figure', 'R', 'R']);
+    expect([...root.children].map((c) => c.getAttribute('data-callout-side') ?? 'figure')).toEqual(['L', 'figure', 'R']);
     // A card reads in the page's direction.
     expect((container.querySelector('[data-callout]') as HTMLElement).dir).toBe('rtl');
   });
@@ -60,7 +61,7 @@ describe('the cards beside the thobe', () => {
     expect(container.querySelector('[data-callout]')!.getAttribute('aria-controls')).toBe('win');
   });
 
-  it.each([[240], [640], [800]])('all 13 chosen on a %ipx thobe: no card on another, each side top to bottom in its points\' order, one arrow each', (width) => {
+  it.each([[240], [640], [800]])('all 13 chosen on a %ipx thobe: no card on another, each side top to bottom in its points\' order, and no arrow', (width) => {
     const { container } = stage(zones(ALL), width);
     expect(container.querySelectorAll('[data-callout]')).toHaveLength(13);
     for (const s of ['L', 'R'] as const) {
@@ -75,8 +76,8 @@ describe('the cards beside the thobe', () => {
       expect(tops[0]).toBeGreaterThanOrEqual(0);
       const column = container.querySelector(`[data-callout-side="${s}"]`) as HTMLElement;
       expect(tops[tops.length - 1] + CALLOUT.cardH).toBeLessThanOrEqual(parseFloat(column.style.height) + 0.001);
-      expect(container.querySelectorAll(`[data-callout-lines="${s}"] g`)).toHaveLength(cards.length);
     }
+    expect(container.querySelector('[data-callout-lines], [data-callout-leads], [data-lead], [data-style-callouts] > svg')).toBeNull();
   });
 
   it('a choice in a part the shop does not offer has no card', () => {
@@ -85,17 +86,7 @@ describe('the cards beside the thobe', () => {
   });
 });
 
-describe('the dots and lines on the thobe', () => {
-  it('each chosen one: a dot on its place and a level line to the drawing\'s edge on its side; they take no press', () => {
-    const { container } = render(<svg><CalloutLeads groups={['collarType', 'cuffType']} scale={0.5} /></svg>);
-    const lead = (g: string) => container.querySelector(`[data-lead="${g}"]`)!;
-    const line = (g: string) => ['x1', 'y1', 'x2', 'y2'].map((a) => Number(lead(g).querySelector('line')!.getAttribute(a)));
-    expect(line('collarType')).toEqual([416, 92, 0, 92]);
-    expect(line('cuffType')).toEqual([780, 482, 880, 482]);
-    expect(lead('collarType').querySelector('circle')!.getAttribute('cx')).toBe('416');
-    expect((container.querySelector('[data-callout-leads]') as SVGElement).style.pointerEvents).toBe('none');
-  });
-
+describe('what is chosen', () => {
   it('chosenStyleGroups: what has a value, among the parts offered', () => {
     expect(chosenStyleGroups({ values: { collarType: 'classic', cuttingType: 'saudi', pocketShape: '' }, parts: ['neck', 'chest'] })).toEqual(['collarType']);
   });

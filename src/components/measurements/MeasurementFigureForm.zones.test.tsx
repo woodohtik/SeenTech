@@ -66,7 +66,7 @@ describe('the chosen options around the measurement thobe', () => {
   const form = (width: number, z = zones()) => render(<MeasurementFigureForm values={{}} onChange={() => {}} measurementUnit="cm" template={template} layoutWidth={width} styleZones={z} />);
   const boardWidth = (c: HTMLElement) => parseFloat((c.querySelector('[data-figure-layout="wide"]') as HTMLElement).style.width);
 
-  it.each([[390], [700], [995]])('a box %ipx wide has no room beside the thobe: one line under it, no cards, no arrows', (width) => {
+  it.each([[390], [700], [971]])('a box %ipx wide has no room beside the thobe: one line under it, no cards, no arrows', (width) => {
     const z = zones();
     const { container } = form(width, z);
     expect(container.querySelector('[data-style-callouts="beside"], [data-callout], [data-lead]')).toBeNull();
@@ -74,14 +74,14 @@ describe('the chosen options around the measurement thobe', () => {
     expect(z.onPick).toHaveBeenCalledWith('neck');
   });
 
-  it('from 996px (the 640px thobe and a column each side): cards with arrows, the thobe keeping the rest up to 800px', () => {
-    const narrow = form(996);
+  it('from 972px (the 640px thobe and a column each side): cards and no arrow, the thobe keeping the rest up to 800px', () => {
+    const narrow = form(972);
     expect(boardWidth(narrow.container)).toBe(640);
     expect(narrow.container.querySelector('[data-callout="collarType"]')).toBeTruthy();
-    expect(narrow.container.querySelector('[data-lead="collarType"]')).toBeTruthy();
+    expect(narrow.container.querySelector('[data-callout-leads], [data-lead], [data-callout-lines]')).toBeNull();
     expect(narrow.container.querySelector('[data-style-strip]')).toBeNull();
     cleanup();
-    expect(boardWidth(form(1100).container)).toBe(744);
+    expect(boardWidth(form(1100).container)).toBe(768);
     cleanup();
     expect(boardWidth(form(1400).container)).toBe(800);
   });
@@ -92,18 +92,8 @@ describe('the chosen options around the measurement thobe', () => {
     expect(container.querySelector('[data-style-strip]')!.textContent).toBe('measurements.style_tap.hint');
   });
 
-  it('the dots and lines are under the measuring lines, the boxes and the marks', () => {
-    const { container } = form(1100);
-    const art = container.querySelector('[data-figure-layout="wide"] svg')!;
-    const order = [...art.querySelectorAll('[data-callout-leads], [data-style-zones]')].map((el) => (el.hasAttribute('data-callout-leads') ? 'leads' : 'zones'));
-    expect(order).toEqual(['leads', 'zones']);
-    const board = container.querySelector('[data-figure-layout="wide"]')!;
-    expect(board.firstElementChild).toBe(art);
-    expect(board.querySelector('[data-figure-chip], [data-mark]')).toBeTruthy();
-  });
-
   it('the boxes still keep clear of the marks on the narrower thobe', () => {
-    const { container } = form(996);
+    const { container } = form(972);
     const marks = [...container.querySelectorAll('[data-mark]')].map(box);
     const chips = [...container.querySelectorAll('[data-figure-chip]')].map((el) => {
       const st = (el as HTMLElement).style;

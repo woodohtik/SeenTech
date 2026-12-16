@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { CompactMeasurements } from './CompactMeasurements';
-import { FIT } from './compactFit';
+import { CARD, chipBox, FIT } from './compactFit';
 import { resolveMeasurementTemplate, type TemplateRow, type TemplateView } from '../../../constants/measurementTemplate';
 import type { Measurements } from '../../../types';
 import type { FigureStyleZones } from '../ThobeStyleZones';
@@ -259,16 +259,26 @@ describe('«رسومي»', () => {
   const place = (el: Element) => { const s = (el as HTMLElement).style; return { x: parseFloat(s.left), y: parseFloat(s.top), w: parseFloat(s.width), h: parseFloat(s.height) }; };
   const overlap = (a: ReturnType<typeof place>, b: ReturnType<typeof place>) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-  it('a small box for each measurement on the drawing: in the stage, none on another, on a laptop and on a phone', () => {
-    for (const [w, h, template] of [[752, 448, NINE], [752, 448, SIXTEEN], [341, 361, NINE], [311, 315, NINE]] as const) {
+  const thobe = () => {
+    const el = document.querySelector<HTMLElement>('[data-fit-figure] > [style*="left"]')!;
+    return place(el);
+  };
+
+  it('a box for each measurement on the thobe itself: in the stage, none on another, on a laptop and on a phone', () => {
+    for (const [w, h, template, shows] of [[752, 448, NINE, 9], [1420, 782, NINE, 9], [1420, 782, SIXTEEN, 16], [752, 448, SIXTEEN, 9], [344, 477, NINE, 9], [311, 315, NINE, 9]] as const) {
       cleanup();
       render(<Harness view="figure" w={w} h={h} template={template} />);
       const chips = [...document.querySelectorAll('[data-figure-chip]')].map(place);
-      expect(chips).toHaveLength(template.filter((f) => f.slot > 0).length);
+      expect(chips, `${w}x${h}`).toHaveLength(shows);
+      const art = thobe();
+      const size = chipBox(art.h);
       for (const c of chips) {
-        expect([c.w, c.h]).toEqual([FIT.chipW, FIT.chipH]);
+        expect([c.w, c.h]).toEqual([size.w, size.h]);
         expect(c.x).toBeGreaterThanOrEqual(0); expect(c.y).toBeGreaterThanOrEqual(0);
         expect(c.x + c.w).toBeLessThanOrEqual(w); expect(c.y + c.h).toBeLessThanOrEqual(h);
+        // Its middle is on the thobe.
+        expect(c.x + c.w / 2).toBeGreaterThanOrEqual(art.x - 0.01); expect(c.x + c.w / 2).toBeLessThanOrEqual(art.x + art.w + 0.01);
+        expect(c.y + c.h / 2).toBeGreaterThanOrEqual(art.y - 0.01); expect(c.y + c.h / 2).toBeLessThanOrEqual(art.y + art.h + 0.01);
       }
       for (let i = 0; i < chips.length; i++) for (let j = i + 1; j < chips.length; j++) expect(overlap(chips[i], chips[j]), `${w}x${h}`).toBe(false);
     }
@@ -280,6 +290,36 @@ describe('«رسومي»', () => {
     expect(document.querySelectorAll('[data-figure-chip]')).toHaveLength(9);
     fireEvent.click(pager()[1]);
     expect(document.querySelectorAll('[data-figure-chip]')).toHaveLength(7);
+  });
+
+  it('the small box: its number and its value; empty, its name in the value\'s place; the whole name is said either way', () => {
+    render(<Harness view="figure" w={752} h={448} start={{ length: 150 } as Measurements} invalid={new Set(['shoulder'])} />);
+    const chip = (key: string) => document.querySelector<HTMLElement>(`[data-figure-chip][data-field="${key}"]`)!;
+    expect(chip('length').hasAttribute('data-small')).toBe(true);
+    expect(input('length').value).toBe('150');
+    expect(chip('length').textContent!.startsWith(String(NINE.find((f) => f.key === 'length')!.slot))).toBe(true);
+    for (const key of ['length', 'shoulder']) {
+      const name = chip(key).getAttribute('title')!;
+      expect(name).toBeTruthy();
+      expect(input(key).getAttribute('aria-label')).toBe(name);
+      expect(input(key).getAttribute('placeholder')).toBe(name);
+      // The name is not written a second time beside the field.
+      expect([...chip(key).querySelectorAll('label span')].some((s) => s.textContent === name)).toBe(false);
+    }
+    expect(chip('shoulder').className).toContain('border-danger');
+    // Open, it is the whole box: the name over the field.
+    fireEvent.focus(input('shoulder'));
+    expect(chip('shoulder').hasAttribute('data-small')).toBe(false);
+    expect(chip('shoulder').querySelector('label')!.textContent).toContain(input('shoulder').getAttribute('aria-label') ?? chip('shoulder').getAttribute('title') ?? '');
+    expect(input('shoulder').getAttribute('placeholder')).toBe('—');
+  });
+
+  it('a big thobe: the whole box, the name over the value', () => {
+    render(<Harness view="figure" w={1420} h={782} />);
+    const chip = document.querySelector<HTMLElement>('[data-figure-chip][data-field="length"]')!;
+    expect(chip.hasAttribute('data-small')).toBe(false);
+    expect(chip.querySelector('label')!.textContent).toContain(chip.getAttribute('title')!);
+    expect(input('length').getAttribute('placeholder')).toBe('—');
   });
 
   it('the box being typed in opens in place, inside the stage, with its whole name and the note\'s icon; it closes when left', () => {
@@ -313,6 +353,10 @@ describe('«رسومي»', () => {
   it('women\'s tailoring: the dress, a box for each of its measurements, no parts', () => {
     render(<Harness view="figure" w={341} h={419} template={DRESS} dress />);
     expect(document.querySelectorAll('[data-figure-chip]')).toHaveLength(DRESS.filter((f) => f.slot > 0).length);
+    const art = thobe();
+    const chips = [...document.querySelectorAll('[data-figure-chip]')].map(place);
+    for (const c of chips) expect(c.x + c.w / 2 >= art.x - 0.01 && c.x + c.w / 2 <= art.x + art.w + 0.01, 'on the dress').toBe(true);
+    for (let i = 0; i < chips.length; i++) for (let j = i + 1; j < chips.length; j++) expect(overlap(chips[i], chips[j])).toBe(false);
     expect(document.querySelector('[data-mark]')).toBeNull();
     expect(document.querySelector('[data-zone]')).toBeNull();
   });
@@ -331,40 +375,50 @@ describe('«رسومي» on a computer: the piece\'s preferences around the meas
   const cards = () => [...document.querySelectorAll('[data-callout]')];
   const chips = () => [...document.querySelectorAll('[data-figure-chip]')];
 
-  it('a card for each chosen preference on its side of the thobe, with its arrow; no scissors marks; no card on a measurement\'s box', () => {
-    const zones = zonesOf(SIX);
+  const NO_LINE = '[data-prefs-arrows], [data-prefs-arrow], [data-arrow-dot], [data-arrow-head], [data-arrow-line]';
+
+  it('a button for each preference, chosen or not, on its side of the thobe; no arrow, no scissors marks; none on a measurement\'s box', () => {
+    const onChoose = vi.fn();
+    const zones = zonesOf(SIX, { onChoose });
     render(<Harness view="figure" w={1309} h={422} zones={zones} around={{ onAll: vi.fn() }} />);
-    expect(cards()).toHaveLength(6);
-    expect(document.querySelectorAll('[data-prefs-arrow]')).toHaveLength(6);
-    expect(document.querySelectorAll('[data-arrow-head]')).toHaveLength(6);
+    expect(cards()).toHaveLength(13);
+    expect(cards().filter((c) => c.hasAttribute('data-chosen'))).toHaveLength(6);
+    expect(document.querySelector(NO_LINE)).toBeNull();
     expect(document.querySelector('[data-mark]')).toBeNull();
     expect(chips()).toHaveLength(9);
     for (const card of cards()) {
       const box = rect(card);
+      expect(box.h).toBe(CARD.h);
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.w).toBeLessThanOrEqual(1309);
       expect(box.y + box.h).toBeLessThanOrEqual(422);
       for (const chip of chips()) expect(overlap(box, rect(chip))).toBe(false);
     }
-    // A card opens its part's window; a measurement's box only takes what is typed.
+    // A button opens its own list, not its part's window; a measurement's box only takes what is typed.
     fireEvent.click(document.querySelector('[data-callout="collarType"]')!);
-    expect(zones.onPick).toHaveBeenCalledWith('neck');
-    (zones.onPick as ReturnType<typeof vi.fn>).mockClear();
+    expect(zones.onPick).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('option', { name: 'measurements.style.collarType.mandarin' }));
+    expect(onChoose).toHaveBeenCalledWith('collarType', 'mandarin');
     fireEvent.focus(input('length'));
     fireEvent.change(input('length'), { target: { value: '150' } });
     expect(zones.onPick).not.toHaveBeenCalled();
+    // The thobe itself still opens its part's window.
+    fireEvent.click(document.querySelector('[data-fit-figure] [data-zone="neck"]')!);
+    expect(zones.onPick).toHaveBeenCalledWith('neck');
   });
 
-  // seen-full-live-test-2026-12-13-task.md, ت3: the boxes in two columns beside the thobe, the cards outside them.
-  it('the boxes are in two columns beside the thobe (none on it), and the arrows are drawn before them (never across one)', () => {
-    render(<Harness view="figure" w={1309} h={422} zones={zonesOf(SIX)} around={{ onAll: vi.fn() }} />);
-    const art = document.querySelector<HTMLElement>('[data-fit-figure] > svg:not([aria-hidden]), [data-fit-figure] > [style*="left"]')!;
-    const thobe = rect(art);
-    const xs = new Set(chips().map((c) => px(c, 'left')));
-    expect(xs.size).toBe(2);
-    for (const c of chips()) expect(overlap(rect(c), thobe)).toBe(false);
-    const arrows = document.querySelector('[data-prefs-arrows]')!;
-    expect(arrows.compareDocumentPosition(chips()[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  it('the measurements are on the thobe, not in columns beside it, nine and sixteen', () => {
+    for (const [template, w, h] of [[NINE, 870, 383], [NINE, 1420, 782], [SIXTEEN, 870, 383]] as const) {
+      cleanup();
+      render(<Harness template={template} view="figure" w={w} h={h} zones={zonesOf(SIX)} around={{ onAll: vi.fn() }} />);
+      const art = rect(document.querySelector<HTMLElement>('[data-fit-figure] > [style*="left"]')!);
+      expect(chips()).toHaveLength(9);
+      for (const c of chips()) {
+        const b = rect(c);
+        expect(b.x + b.w / 2).toBeGreaterThanOrEqual(art.x - 0.01); expect(b.x + b.w / 2).toBeLessThanOrEqual(art.x + art.w + 0.01);
+      }
+      expect(pager()).toHaveLength(template === SIXTEEN ? 2 : 0);
+    }
   });
 
   it('the box\'s top line holds «التفضيلات (العدد)», «عرض كل الخيارات» and «إضافات وتطريز»', () => {
@@ -378,7 +432,7 @@ describe('«رسومي» on a computer: the piece\'s preferences around the meas
     expect(screen.getByLabelText('additions')).toBeTruthy();
   });
 
-  it('a change of preference moves the cards at once, and what was typed stays', () => {
+  it('a change of preference shows on its button at once and moves nothing, and what was typed stays', () => {
     function Changing() {
       const [values, setValues] = useState<Record<string, string>>(SIX);
       return (
@@ -389,11 +443,15 @@ describe('«رسومي» on a computer: the piece\'s preferences around the meas
       );
     }
     render(<Changing />);
+    const before = chips().map((c) => (c as HTMLElement).style.cssText);
+    expect(document.querySelector('[data-callout="shoulderStyle"]')!.hasAttribute('data-chosen')).toBe(false);
     fireEvent.focus(input('length'));
     fireEvent.change(input('length'), { target: { value: '150' } });
     fireEvent.click(screen.getByText('choose-shoulder'));
-    expect(cards()).toHaveLength(7);
-    expect(document.querySelector('[data-callout="shoulderStyle"]')).toBeTruthy();
+    expect(cards()).toHaveLength(13);
+    expect(document.querySelector('[data-callout="shoulderStyle"]')!.hasAttribute('data-chosen')).toBe(true);
+    fireEvent.blur(document.querySelector('[data-figure-chip][data-open]')!, { relatedTarget: document.body });
+    expect(chips().map((c) => (c as HTMLElement).style.cssText)).toEqual(before);
     expect(document.querySelector('[data-prefs-count]')!.getAttribute('data-prefs-count')).toBe('7');
     expect(input('length').value).toBe('150');
   });
@@ -409,8 +467,8 @@ describe('«رسومي» on a computer: the piece\'s preferences around the meas
     expect(zones.onPick).toHaveBeenCalledWith('neck');
   });
 
-  it('a moved box keeps a dashed grey line to a hollow grey point: never taken for a preference\'s arrow', () => {
-    render(<Harness template={SIXTEEN} view="figure" w={1309} h={422} zones={zonesOf(SIX)} around={{ onAll: vi.fn() }} />);
+  it('a moved box keeps a dashed grey line to a hollow grey point: the only line there is', () => {
+    render(<Harness view="figure" w={311} h={315} />);
     const lead = document.querySelector('[data-chip-lead]')!;
     expect(lead).toBeTruthy();
     expect(lead.getAttribute('stroke-dasharray')).toBe('4 3');

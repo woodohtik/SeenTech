@@ -2,10 +2,10 @@ import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils';
 import { useStyleOptions } from '../../hooks/useStyleOptions';
-import { isUnsetStyleValue, STYLE_PARTS, styleEntries, type StyleEntry, type StyleGroupKey, type StyleGroupRow, type StyleOptionRow } from '../../constants/styleOptions';
+import { isUnsetStyleValue, optionsWithStored, STYLE_PARTS, styleEntries, type StyleEntry, type StyleGroupKey, type StyleGroupRow, type StyleOption, type StyleOptionRow } from '../../constants/styleOptions';
 import { StyleDrawing } from './styleDrawings';
 import { partOfGroup, STYLE_ANCHORS, type StylePartKey } from './figureStyleZones';
-import { CALLOUT, calloutsHeight, gutterLine, stackCallouts } from './styleCalloutLayout';
+import { CALLOUT, calloutsHeight, stackCallouts } from './styleCalloutLayout';
 import type { FigureStyleZones } from './ThobeStyleZones';
 
 /**
@@ -14,13 +14,17 @@ import type { FigureStyleZones } from './ThobeStyleZones';
  *
  *   * with room on both sides of the drawing (styleCalloutLayout.calloutsFit):
  *     a small card for each one -- its drawing, its group, its name -- on the
- *     side its group belongs to, and an arrow from its place on the thobe
- *     (StyleCalloutStage around the drawing, CalloutLeads inside it);
+ *     side its group belongs to, at its part's height (StyleCalloutStage);
  *   * without: one line under the thobe, 44px, and «الكل» for the rest
  *     (StylePrefsStrip).
  *
+ * Nothing joins a card to the thobe: no line, no dot, no arrow
+ * (seen-figure-measures-on-thobe-task.md, decision 4) -- the thobe is drawn as
+ * chosen. «رسومي» and the «التفضيلات» tab show every preference instead,
+ * chosen or not, each a button with its own list (usePrefButtons, PrefCards).
+ *
  * Pressing a card or a chip opens its part's window. What has no choice has
- * no card and no arrow.
+ * no card here.
  */
 export interface CalloutEntry extends StyleEntry { part: StylePartKey }
 
@@ -44,29 +48,27 @@ export function useCalloutEntries(values: object | null | undefined, parts: read
   }), [groups, key, offered, t]);
 }
 
-/** Inside ThobeFigureArt (canvas coordinates): a dot on each chosen option's place and its line to the drawing's edge. Under the boxes and the marks; takes no press. */
-export function CalloutLeads({ groups, scale }: { groups: readonly StyleGroupKey[]; scale: number }) {
-  return (
-    <g data-callout-leads="" className="fill-brand stroke-brand" style={{ pointerEvents: 'none' }}>
-      {groups.map((g) => {
-        const a = STYLE_ANCHORS[g];
-        return (
-          <g key={g} data-lead={g}>
-            <line x1={a.x} y1={a.y} x2={a.side === 'L' ? 0 : 880} y2={a.y} strokeWidth={1.5} vectorEffect="non-scaling-stroke" strokeOpacity={0.75} />
-            <circle cx={a.x} cy={a.y} r={3.5 / scale} stroke="none" />
-          </g>
-        );
-      })}
-    </g>
-  );
+/** A preference beside the thobe: its group, what is chosen of it (null: nothing yet), and what it offers. */
+export interface PrefButton { group: StyleGroupKey; groupLabel: string; part: StylePartKey; entry: CalloutEntry | null; options: readonly StyleOption[] }
+
+/** Every preference of the parts offered, chosen or not. One the shop hid is there only while a value of it is chosen. */
+export function usePrefButtons(values: object | null | undefined, parts: readonly StylePartKey[], styleRows?: readonly StyleOptionRow[], styleGroups?: readonly StyleGroupRow[]): PrefButton[] {
+  const { t } = useTranslation();
+  const { groups } = useStyleOptions(styleRows, styleGroups);
+  const entries = useCalloutEntries(values, parts, styleRows, styleGroups);
+  const offered = parts.join(',');
+  return useMemo(() => groups.flatMap((g) => {
+    const part = partOfGroup(g.key);
+    const entry = entries.find((e) => e.group === g.key) ?? null;
+    if (!part || !offered.split(',').includes(part) || (g.hidden && !entry)) return [];
+    return [{ group: g.key, groupLabel: t(g.labelKey), part, entry, options: optionsWithStored(g, entry?.value) }];
+  }), [groups, entries, offered, t]);
 }
 
 /** The drawing (children, `figureWidth` px wide, laid out left to right) with the cards' columns on both sides. */
-export function StyleCalloutStage({ zones, figureWidth, gutter = CALLOUT.gutter, children }: {
+export function StyleCalloutStage({ zones, figureWidth, children }: {
   zones: FigureStyleZones;
   figureWidth: number;
-  /** The room between the drawing and a column (wider beside the small thobe). */
-  gutter?: number;
   children: React.ReactNode;
 }) {
   const { i18n } = useTranslation();
@@ -79,8 +81,8 @@ export function StyleCalloutStage({ zones, figureWidth, gutter = CALLOUT.gutter,
   const column = (side: 'L' | 'R') => {
     const byKey = new Map(sides[side].map((e) => [e.group as string, e]));
     const placed = stackCallouts(sides[side].map((e) => ({ key: e.group, y: STYLE_ANCHORS[e.group].y * scale })), height);
-    const cards = (
-      <div key={`cards-${side}`} data-callout-side={side} className="relative min-w-[150px] max-w-[220px] flex-1" style={{ height }}>
+    return (
+      <div data-callout-side={side} className="relative min-w-[150px] max-w-[220px] flex-1" style={{ height }}>
         {placed.map((c) => {
           const e = byKey.get(c.key)!;
           return (
@@ -98,24 +100,10 @@ export function StyleCalloutStage({ zones, figureWidth, gutter = CALLOUT.gutter,
         })}
       </div>
     );
-    const lines = (
-      <svg key={`lines-${side}`} width={gutter} height={height} className="shrink-0 fill-brand stroke-brand" aria-hidden="true" data-callout-lines={side}>
-        {placed.map((c) => {
-          const d = gutterLine(side, STYLE_ANCHORS[c.key as StyleGroupKey].y * scale, c.top + CALLOUT.cardH / 2, gutter);
-          return (
-            <g key={c.key}>
-              <path d={d.line} fill="none" strokeWidth={1.5} strokeOpacity={0.75} strokeLinejoin="round" />
-              <path d={d.head} stroke="none" />
-            </g>
-          );
-        })}
-      </svg>
-    );
-    return side === 'L' ? [cards, lines] : [lines, cards];
   };
 
   return (
-    <div dir="ltr" data-style-callouts="beside" className="flex items-start justify-center">
+    <div dir="ltr" data-style-callouts="beside" className="flex items-start justify-center" style={{ gap: CALLOUT.gutter }}>
       {column('L')}
       <div className="shrink-0">{children}</div>
       {column('R')}

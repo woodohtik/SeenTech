@@ -2356,6 +2356,9 @@
     },
     "style_tap": {
       "hint": "Press any part of the thobe to choose its options",
+      "hint_menu": "Press any part of the thobe, or any preference",
+      "choose": "Choose",
+      "unset": "Not set",
       "part_title": "{{part}} options",
       "clear_part": "Clear the {{part}} options",
       "done": "Done",

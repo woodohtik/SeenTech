@@ -3,7 +3,7 @@ import { expectNoPageScroll } from './fitGuard';
 
 // seen-order-measure-inline-task.md: the new order with its measurements and preferences on one page, by what is
 // drawn -- no scroll of the page, none inside it, nothing off the window, nothing on another, every measurement
-// reached, a card for every chosen preference. Asked by 23-piece-no-scroll.spec.ts at the task's ten sizes.
+// reached on the thobe, a button for every preference and no arrow. Asked by 23-piece-no-scroll.spec.ts at the task's ten sizes.
 
 /** The task's ten windows. */
 export const ORDER_SIZES: ReadonlyArray<readonly [number, number]> = [
@@ -14,12 +14,16 @@ export type View = typeof VIEWS[number];
 
 export type Fit = {
   inner: [number, number]; bar: number; ok: [number, number, number, number];
-  scrollable: string[]; holdsMore: string[]; out: string[]; over: string[]; short: string[]; under: string[]; under14: string[];
+  scrollable: string[]; holdsMore: string[]; out: string[]; over: string[]; short: string[]; under14: string[];
   fields: number; pages: number; cards: number; more: number; chosen: number;
+  /** The buttons whose preference is chosen. */
+  chosenCards: number;
   /** The cards in the measurements' own box: «رسومي» on a computer. */
   around: number;
-  /** seen-pref-shape-cards-task.md: the cards with no drawing, those whose drawing is not on the thobe's side, and the arrows under a card. */
-  bare: string[]; aside: string[]; crossed: string[];
+  /** seen-pref-shape-cards-task.md: the chosen ones' buttons with no drawing, and those whose drawing is not on the thobe's side. */
+  bare: string[]; aside: string[];
+  /** seen-figure-measures-on-thobe-task.md: anything drawn from the thobe to a preference, the measurements' boxes whose middle is off the garment, and the names cut in a small box. */
+  arrows: string[]; offThobe: string[]; cutNames: string[];
   /** The narrowest and the widest card on screen. */
   cardWidths: [number, number];
 };
@@ -36,7 +40,8 @@ export const orderFit = (page: Page) => page.evaluate((): Fit => {
   const foot = innerWidth < 900 ? barBox.top : innerHeight;
   const box = piece.querySelector<HTMLElement>('[data-measure-fields]');
   const panel = piece.querySelector<HTMLElement>('[data-measure-panel]');
-  const scrollable: string[] = []; const holdsMore: string[] = []; const out: string[] = []; const over: string[] = []; const short: string[] = []; const under: string[] = [];
+  const scrollable: string[] = []; const holdsMore: string[] = []; const out: string[] = []; const over: string[] = []; const short: string[] = [];
+  const offThobe: string[] = []; const cutNames: string[] = [];
   let around = 0; let aroundMore: Element | null = null;
 
   // Nothing is given a scroll, and nothing holds more than it shows (a pixel is the rounding of a line of text).
@@ -80,9 +85,21 @@ export const orderFit = (page: Page) => page.evaluate((): Fit => {
         if (hits(group[i].getBoundingClientRect(), group[j].getBoundingClientRect())) over.push(`${name(group[i])} / ${name(group[j])}`);
       }
     }
-    // «رسومي» on a computer (the update of 8 December): the chosen preferences are cards around this same thobe.
-    // Each whole in the box, none on another nor on a measurement's box; no arrow passes under a measurement's
-    // box (every 3px along it, from its dot to its card), and no box covers a preference's dot.
+    // «رسومي»: each measurement's box is on the garment itself, its middle in the drawing's own box; a small box's
+    // empty field shows the whole name.
+    const art = box.querySelector('[data-fit-figure] > svg[style*="left"]')?.getBoundingClientRect();
+    for (const chip of [...box.querySelectorAll<HTMLElement>('[data-figure-chip]:not([data-open])')].filter(shown)) {
+      const r = chip.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2;
+      if (art && (x < art.left - 1 || x > art.right + 1 || y < art.top - 1 || y > art.bottom + 1)) offThobe.push(name(chip));
+      const typed = chip.querySelector<HTMLInputElement>('input');
+      if (!chip.hasAttribute('data-small') || !typed || typed.value) continue;
+      const said = getComputedStyle(typed, '::placeholder'); const pen = document.createElement('canvas').getContext('2d')!;
+      pen.font = `${said.fontWeight} ${said.fontSize} ${said.fontFamily}`;
+      const needs = Math.ceil(pen.measureText(typed.placeholder).width);
+      if (needs > typed.clientWidth) cutNames.push(`${name(chip)} «${typed.placeholder}» ${needs}/${typed.clientWidth}`);
+    }
+    // On a computer the preferences are buttons around this same thobe: each whole in the box, none on another nor on
+    // a measurement's box.
     const cardsHere = [...box.querySelectorAll('[data-callout], [data-prefs-more]')].filter(shown);
     around = cardsHere.filter((c) => c.hasAttribute('data-callout')).length;
     aroundMore = cardsHere.find((c) => c.hasAttribute('data-prefs-more')) ?? null;
@@ -92,35 +109,24 @@ export const orderFit = (page: Page) => page.evaluate((): Fit => {
       for (let j = i + 1; j < cardsHere.length; j++) if (hits(cardsHere[i].getBoundingClientRect(), cardsHere[j].getBoundingClientRect())) over.push(`${name(cardsHere[i])} / ${name(cardsHere[j])}`);
       for (const chip of boxes) if (hits(cardsHere[i].getBoundingClientRect(), chip.getBoundingClientRect())) over.push(`${name(cardsHere[i])} / ${name(chip)}`);
     }
-    for (const arrow of box.querySelectorAll<SVGGElement>('[data-prefs-arrows] [data-prefs-arrow]')) {
-      const origin = arrow.ownerSVGElement!.getBoundingClientRect();
-      const line = arrow.querySelector<SVGPathElement>('[data-arrow-line]')!;
-      const dot = arrow.querySelector<SVGCircleElement>('[data-arrow-dot]')!;
-      const points = [{ x: dot.cx.baseVal.value, y: dot.cy.baseVal.value }];
-      for (let at = 0, length = line.getTotalLength(); at <= length; at += 3) points.push(line.getPointAtLength(at));
-      const covered = boxes.find((chip) => {
-        const r = chip.getBoundingClientRect();
-        return points.some((p) => origin.left + p.x > r.left && origin.left + p.x < r.right && origin.top + p.y > r.top && origin.top + p.y < r.bottom);
-      });
-      if (covered) under.push(`${arrow.getAttribute('data-prefs-arrow')} under ${name(covered)}`);
-    }
-    // A field is 44px at least where it is typed in; on the drawing its closed box is, and opens to a 48px field.
+    // A field is 44px at least where it is typed in; on the drawing its closed box is, or on a small thobe a 34px one, and opens to a 48px field.
     for (const i of inputs) {
       const chip = i.closest('[data-figure-chip]');
       const h = (chip ?? i).getBoundingClientRect().height;
-      if (h < 44) short.push(`${name(i)} ${h}`);
+      if (h < (chip?.hasAttribute('data-small') ? 34 : 44)) short.push(`${name(i)} ${h}`);
     }
   }
   // The side column: its two fields, and the cards of what is chosen -- in the stage, off each other and off the thobe.
   const stage = panel?.querySelector('[data-prefs-stage]');
   const cardEls = stage && shown(stage) ? [...stage.querySelectorAll('[data-callout]')].filter(shown) : [];
-  const moreEl = stage && shown(stage) ? stage.querySelector('[data-prefs-more]') : null;
+  // In the stage, or on the heading's button when every line is a chosen one's.
+  const moreEl = stage && shown(stage) ? panel!.querySelector('[data-prefs-more]') : null;
   if (panel && shown(panel)) {
     for (const i of [...panel.querySelectorAll('input')].filter(shown)) { const r = i.getBoundingClientRect(); if (r.top < -1 || r.bottom > foot + 1 || r.left < -1 || r.right > innerWidth + 1) out.push(name(i)); }
     if (stage && shown(stage)) {
       const s = stage.getBoundingClientRect();
       const thobe = stage.querySelector('[data-measure-thobe]');
-      const things = [...cardEls, ...(moreEl ? [moreEl] : [])];
+      const things = [...cardEls, ...(moreEl && stage.contains(moreEl) ? [moreEl] : [])];
       for (const c of things) { const r = c.getBoundingClientRect(); if (r.top < s.top - 1 || r.bottom > s.bottom + 1 || r.left < s.left - 1 || r.right > s.right + 1) out.push(`card ${name(c)}`); }
       const all = [...things, ...(thobe ? [thobe] : [])];
       for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
@@ -128,11 +134,10 @@ export const orderFit = (page: Page) => page.evaluate((): Fit => {
       }
     }
   }
-  // seen-pref-shape-cards-task.md: every card has its option's drawing (the test shop's options are all built in), on
-  // the thobe's side of the card -- where its arrow comes in. A card under 100px is words alone. No arrow passes under
-  // a card: each ends on its own card's edge and crosses no other.
+  // seen-pref-shape-cards-task.md: every chosen one's button has its option's drawing (the test shop's options are all
+  // built in), on the thobe's side of it; a button under 100px is words alone. Nothing joins one to the thobe.
   const allCards = [...piece.querySelectorAll<HTMLElement>('[data-callout]')].filter(shown);
-  const bare = allCards.filter((c) => c.getBoundingClientRect().width >= 100 && !c.querySelector('[data-pref-shape] svg')).map(name);
+  const bare = allCards.filter((c) => c.hasAttribute('data-chosen') && c.getBoundingClientRect().width >= 100 && !c.querySelector('[data-pref-shape] svg')).map(name);
   const aside = allCards.filter((c) => {
     const drawing = c.querySelector('[data-pref-shape]');
     if (!drawing) return false;
@@ -140,22 +145,7 @@ export const orderFit = (page: Page) => page.evaluate((): Fit => {
     const left = d.left + d.width / 2 < card.left + card.width / 2;
     return (c.getAttribute('data-callout-side') === 'R') !== left || d.top < card.top || d.bottom > card.bottom || d.left < card.left || d.right > card.right;
   }).map(name);
-  const crossed: string[] = [];
-  for (const arrow of piece.querySelectorAll<SVGGElement>('[data-prefs-arrows] [data-prefs-arrow]')) {
-    const svg = arrow.ownerSVGElement!;
-    if (!shown(svg)) continue;
-    const origin = svg.getBoundingClientRect();
-    const line = arrow.querySelector<SVGPathElement>('[data-arrow-line]')!;
-    const points: DOMPoint[] = [];
-    for (let at = 0, length = line.getTotalLength(); at <= length; at += 3) points.push(line.getPointAtLength(at));
-    const own = arrow.getAttribute('data-prefs-arrow');
-    const on = allCards.find((c) => {
-      if (c.getAttribute('data-callout') === own) return false;
-      const r = c.getBoundingClientRect();
-      return points.some((q) => origin.left + q.x > r.left + 1 && origin.left + q.x < r.right - 1 && origin.top + q.y > r.top + 1 && origin.top + q.y < r.bottom - 1);
-    });
-    if (on) crossed.push(`${own} under the card ${name(on)}`);
-  }
+  const arrows = [...piece.querySelectorAll('[data-prefs-arrows], [data-prefs-arrow], [data-arrow-dot], [data-callout-leads], [data-callout-lines], [data-lead]')].map((e) => e.outerHTML.slice(0, 60));
   const widths = allCards.map((c) => Math.round(c.getBoundingClientRect().width));
   // 14px at least, but the small marks the task names (a measurement's number, its name on the drawing, a card's group).
   const under14 = [...piece.querySelectorAll('label, button, p, span, input, h2, h3')].filter(shown)
@@ -164,10 +154,10 @@ export const orderFit = (page: Page) => page.evaluate((): Fit => {
   return {
     inner: [innerWidth, innerHeight], bar: Math.round(barBox.bottom),
     ok: [Math.round(ok.left), Math.round(ok.top), Math.round(ok.right), Math.round(ok.bottom)],
-    scrollable, holdsMore, out, over, short, under, under14: [...new Set(under14)], fields,
+    scrollable, holdsMore, out, over, short, under14: [...new Set(under14)], fields,
     pages: Number(piece.querySelector('[data-measurement-view]')?.getAttribute('data-fit-pages') ?? 0),
     cards: cardEls.length + around, more: Number(((moreEl ?? aroundMore)?.textContent || '').replace(/\D/g, '')),
-    around, bare, aside, crossed, cardWidths: [widths.length ? Math.min(...widths) : 0, widths.length ? Math.max(...widths) : 0],
+    around, chosenCards: allCards.filter((c) => c.hasAttribute('data-chosen')).length, bare, aside, arrows, offThobe, cutNames, cardWidths: [widths.length ? Math.min(...widths) : 0, widths.length ? Math.max(...widths) : 0],
     chosen: Number(piece.querySelector('[data-prefs-count]')?.getAttribute('data-prefs-count') ?? 0),
   };
 });
@@ -187,9 +177,11 @@ export async function expectOrderFits(page: Page, what: string, { sideScrolls }:
   expect(m.holdsMore.filter((h) => !sideScrolls || !h.startsWith('div.flex min-h-0 flex-1 flex-col')), `${what}: holds more than it shows`).toEqual([]);
   if (!sideScrolls) expect(m.out, `${what}: not whole on screen, or under the bar`).toEqual([]);
   if (!sideScrolls) expect(m.over, `${what}: one on another`).toEqual([]);
-  expect(m.under, `${what}: a preference's arrow, or its dot, under a measurement's box`).toEqual([]);
-  expect(m.crossed, `${what}: a preference's arrow under another's card`).toEqual([]);
-  expect(m.bare, `${what}: a card with no drawing of its option`).toEqual([]);
+  expect(m.arrows, `${what}: an arrow, a dot or a line from the thobe to a preference`).toEqual([]);
+  expect(m.offThobe, `${what}: a measurement's box off the garment`).toEqual([]);
+  // The nine every shop starts with; a shop's own longer names are whole in the box's title and when it opens.
+  if (m.pages <= 1) expect(m.cutNames, `${what}: a measurement's name cut in its small box`).toEqual([]);
+  expect(m.bare, `${what}: a chosen preference's button with no drawing of its option`).toEqual([]);
   expect(m.aside, `${what}: a card's drawing not on the thobe's side of it, or not whole in it`).toEqual([]);
   expect(m.cardWidths[1], `${what}: a card wider than 150`).toBeLessThanOrEqual(150);
   expect(m.short, `${what}: a measurement's field under 44px`).toEqual([]);
@@ -238,12 +230,15 @@ export async function showMeasures(form: Locator): Promise<void> {
   if (await inner.count()) await inner.click();
 }
 
-/** Each chosen preference has its card, or is counted behind «+العدد تفضيلات». */
+/** Each of the thirteen preferences has its button, or is counted behind «+العدد تفضيلات» -- no chosen one while another shows. */
 export async function expectPrefs(page: Page, what: string, chosen: number, options?: { sideScrolls?: boolean }): Promise<Fit> {
   const m = await expectOrderFits(page, what, options);
   expect(m.chosen, `${what}: the heading counts what is chosen`).toBe(chosen);
-  expect(m.cards + m.more, `${what}: every chosen one has a card, or is behind the button`).toBe(chosen);
-  expect(m.cards, `${what}: cards beside the thobe`).toBeGreaterThan(0);
+  expect(m.cards + m.more, `${what}: every preference has a button, or is behind «+العدد تفضيلات»`).toBe(13);
+  if (m.chosenCards < chosen) expect(m.chosenCards, `${what}: one not chosen shows while a chosen one is hidden`).toBe(m.cards);
+  // Six chosen, three a side: all shown on every window, the shortest too.
+  if (chosen <= 6) expect(m.chosenCards, `${what}: every chosen one is on screen`).toBe(chosen);
+  expect(m.cards, `${what}: buttons beside the thobe`).toBeGreaterThan(0);
   return m;
 }
 
@@ -283,7 +278,7 @@ export async function expectWholeOrderFits(page: Page, form: Locator, what: stri
   await expectPrefs(page, `${what}, the preferences`, chosen, options);
   await expect(form.getByRole('textbox', { name: 'إضافات أخرى' })).toBeVisible();
   await expect(form.getByRole('textbox', { name: 'التطريز' })).toBeVisible();
-  // «رسومي» with room around its thobe: the same cards there, none on a measurement's box, no arrow under one.
+  // «رسومي» with room around its thobe: the same buttons there, none on a measurement's box.
   await showMeasures(form);
   await viewTab(form, 'رسومي').click();
   await page.waitForTimeout(300);

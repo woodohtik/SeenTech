@@ -120,7 +120,7 @@ export default function MeasurementFigureForm({
         <ThobeFigureBoard
           width={boardWidth}
           idPrefix="mfig"
-          styleZones={zones && beside ? { ...zones, leads: chosen } : zones}
+          styleZones={zones}
           readOnly={readOnly}
           activeKey={inputs.active}
           onPick={focusField}

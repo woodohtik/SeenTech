@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARD, FIT, drawingPlans, gridPlans, gridRow, pageSizes, pagesOf, placeChips, prefShape, prefsPlan, type Rect } from './compactFit';
+import { CARD, FIT, chipBox, drawingPlans, gridPlans, gridRow, pageSizes, pagesOf, placeChips, prefShape, prefsPlan, stackCards, type Rect } from './compactFit';
 import { THOBE_GEOMETRY } from '../figureGeometry';
 import { STYLE_ANCHORS } from '../figureStyleZones';
 
@@ -157,6 +157,70 @@ describe('placeChips («رسومي»)', () => {
   });
 });
 
+// seen-figure-measures-on-thobe-task.md, item 2: the whole box on a thobe drawn 560px high or more, the small one under it.
+describe('the size of a measurement\'s box', () => {
+  it('560px of thobe: the whole box; a pixel less: the small one', () => {
+    expect(chipBox(560)).toEqual({ w: FIT.chipW, h: FIT.chipH, small: false });
+    expect(chipBox(559.9)).toEqual({ w: FIT.pillW, h: FIT.pillH, small: true });
+    expect(chipBox(782).small).toBe(false);
+    expect(chipBox(383).small).toBe(true);
+    // The dress's names are longer («وسع الكم أعلى» is 79px): its boxes are wider, the rest the same.
+    expect(chipBox(383, true)).toEqual({ ...chipBox(383), w: FIT.pillW + FIT.dressMore });
+    expect(chipBox(782, true)).toEqual({ ...chipBox(782), w: FIT.chipW + FIT.dressMore });
+    for (const w of [FIT.pillW, FIT.chipW]) expect(w + FIT.dressMore - 30).toBeGreaterThanOrEqual(79);
+  });
+
+  it('a box keeps to the zone it is given, and is placed by its own size', () => {
+    const size = chipBox(383);
+    const placed = placeChips([{ key: 'a', at: { x: 10, y: 10 } }, { key: 'b', at: { x: 10, y: 10 } }], 800, 400, [], { left: 100, right: 400, top: 50, bottom: 300, size })!;
+    for (const b of placed) {
+      expect(b.x).toBeGreaterThanOrEqual(100); expect(b.x + size.w).toBeLessThanOrEqual(400);
+      expect(b.y).toBeGreaterThanOrEqual(50); expect(b.y + size.h).toBeLessThanOrEqual(300);
+    }
+    // The second goes under the first, not beside it.
+    expect(placed[1].x).toBe(placed[0].x);
+    expect(placed[1].y).toBeGreaterThanOrEqual(placed[0].y + size.h + FIT.chipGap);
+  });
+});
+
+// Item 4: every preference is a button; a short stage keeps the chosen ones.
+describe('stackCards', () => {
+  const items = (['L', 'R'] as const).flatMap((side) => Array.from({ length: 6 }, (_, i) => ({ key: `${side}${i}`, side, y: 20 + i * 40, chosen: i >= 4 })));
+  it('fewer lines than preferences: no chosen one is hidden while one not chosen shows', () => {
+    for (const height of [60, 94, 144, 194, 244]) {
+      const { cards, hidden } = stackCards(height, items);
+      expect(cards.length + hidden).toBe(items.length);
+      for (const side of ['L', 'R']) {
+        const on = cards.filter((c) => c.side === side).map((c) => c.key);
+        const off = items.filter((c) => c.side === side && !on.includes(c.key));
+        if (on.some((k) => !items.find((c) => c.key === k)!.chosen)) expect(off.filter((c) => c.chosen), `${height} ${side}`).toEqual([]);
+        // Still top to bottom by their places on the thobe.
+        expect(on).toEqual([...on].sort());
+      }
+    }
+  });
+  it('every line is a chosen one\'s: all stay, and there is no button in the columns (the heading\'s says how many)', () => {
+    // The smallest phone (360x640): three lines a side, three chosen on each.
+    const three = (['L', 'R'] as const).flatMap((side) => Array.from({ length: 6 }, (_, i) => ({ key: `${side}${i}`, side, y: 20 + i * 20, chosen: i % 2 === 1 })));
+    const { cards, hidden, more } = stackCards(144, three);
+    expect(cards.map((c) => c.key).sort()).toEqual(three.filter((c) => c.chosen).map((c) => c.key).sort());
+    expect(hidden).toBe(6);
+    expect(more).toBeNull();
+    // More chosen than lines: some are hidden whatever is done, and the button has its line.
+    expect(stackCards(144, three.map((c) => ({ ...c, chosen: true }))).more).toBe('R');
+  });
+  it('the button for the rest goes to the side that loses no chosen one by it', () => {
+    // Three lines: the right is three chosen ones, the left one.
+    const list = [...[0, 1, 2].map((i) => ({ key: `r${i}`, side: 'R' as const, y: i * 50, chosen: true })), { key: 'r3', side: 'R' as const, y: 300, chosen: false },
+      ...[0, 1, 2, 3].map((i) => ({ key: `l${i}`, side: 'L' as const, y: i * 50, chosen: i === 3 }))];
+    const { cards, more, hidden } = stackCards(144, list);
+    expect(more).toBe('L');
+    expect(cards.filter((c) => c.side === 'R').map((c) => c.key)).toEqual(['r0', 'r1', 'r2']);
+    expect(cards.some((c) => c.key === 'l3')).toBe(true);
+    expect(cards.length + hidden).toBe(list.length);
+  });
+});
+
 describe('pages', () => {
   it('all at once first, then the nine of the task, then fewer', () => {
     expect(pageSizes(16).slice(0, 3)).toEqual([16, 9, 8]);
@@ -206,7 +270,9 @@ describe('prefsPlan (the chosen preferences beside the piece\'s thobe)', () => {
     expect(prefShape(150)).toEqual({ art: 32, box: 38 });
     expect(prefShape(140)).toEqual({ art: 32, box: 38 });
     expect(prefShape(139)).toEqual({ art: 26, box: 32 });
-    expect(prefShape(100)).toEqual({ art: 26, box: 32 });
+    expect(prefShape(118)).toEqual({ art: 26, box: 32 });
+    // A phone's: the preference's name keeps the room.
+    expect(prefShape(100)).toEqual({ art: 24, box: 28 });
     expect(prefShape(99)).toBeNull();
     // The box is inside the card's 44px, its border and a pixel each side counted.
     expect(prefShape(150)!.box).toBeLessThanOrEqual(CARD.h - 4);
