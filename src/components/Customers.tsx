@@ -561,7 +561,7 @@ export default function Customers({ tenantId }: CustomersProps) {
             orders={statementOrders}
             onClose={() => setIsStatementOpen(false)}
             onRefresh={() => openStatement(statementCustomer)}
-            tenantId={tenantId}
+            tenantId={tenantId} canViewInvoice={hasPermission('invoices.view')}
           />
         )}
       </AnimatePresence>

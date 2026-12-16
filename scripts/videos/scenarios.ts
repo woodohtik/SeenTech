@@ -319,6 +319,11 @@ export const SCENARIOS: Scenario[] = [
       await h.tap(pay.getByRole('button', { name: 'شبكة' }));
       await h.tap(pay.getByRole('button', { name: 'تأكيد الدفع والاستلام' }));
       await pay.waitFor({ state: 'hidden', timeout: 20_000 });
+      // The invoice opens by itself (seen-invoice-after-delivery-payment-task.md): Esc closes it, then the details.
+      const opened = p.getByRole('dialog', { name: 'الفاتورة', exact: true });
+      await opened.waitFor({ timeout: 20_000 });
+      await p.keyboard.press('Escape');
+      await opened.waitFor({ state: 'hidden', timeout: 10_000 });
       await p.keyboard.press('Escape');
       await details.waitFor({ state: 'hidden', timeout: 10_000 });
       const done = p.locator('#tour-orders-tabs').getByRole('button', { name: 'المنتهية' });

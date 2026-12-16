@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { TFunction, i18n } from 'i18next';
 import { Info, X, Phone, CheckCircle2, CreditCard, History, User, ShoppingBag, ClipboardList, Printer, MessageSquare, FileText, Truck, Clock, SplitSquareHorizontal } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import type { Order, PaymentMethod, Staff, TaxInvoice, Tenant } from '../../types';
+import type { Order, PaymentMethod, Staff, Tenant } from '../../types';
 import type { FieldSchema, VerticalCapabilities, WorkflowStage } from '../../types/expansion';
 import type { ShiftGate } from '../shift/useShiftGate';
 import type { usePermissions } from '../../hooks/usePermissions';
@@ -16,6 +16,7 @@ import { SHIFT_CASH_CHANGED_EVENT } from '../../services/tailoringOrderService';
 import { analytics, AnalyticsEvent } from '../../services/analyticsService';
 import { dbRefusalMessage, handleFirestoreError, OperationType } from '../../lib/appErrors';
 import InvoiceViewModal from './InvoiceViewModal';
+import { readOrderInvoice, type OrderInvoiceView } from './orderInvoice';
 import OrderSummaryFallback from './OrderSummaryFallback';
 import { cn, dateText } from '../../lib/utils';
 import { isRtlLang } from '../../lib/direction';
@@ -117,19 +118,23 @@ export default function OrderDetailsDrawer({ order, tenantId, tenant, currentSta
   const [isProcessing, setIsProcessing] = useState(false);
   // Same component/data the tax-invoice registry and POS's debt
   // settlement use -- the real original invoice, not a reconstruction.
-  const [viewingInvoice, setViewingInvoice] = useState<{ invoice: TaxInvoice; tenant: Tenant } | null>(null);
+  const [viewingInvoice, setViewingInvoice] = useState<OrderInvoiceView | null>(null);
   const [isLoadingInvoice, setIsLoadingInvoice] = useState(false);
   // Orders created directly here (never sold through POS's own
   // checkout) have no tax_invoices row at all -- shown instead of a
   // dead-end "not found" error.
   const [showOrderSummaryFallback, setShowOrderSummaryFallback] = useState(false);
 
+  // As the list's «الفاتورة»: the shop's own when it has no tax, the tax invoice, else the receipt.
+  const openInvoice = async (o: Order, strict = false) => {
+    const result = await readOrderInvoice(o, tenantId, tenant, strict);
+    if (result) setViewingInvoice(result);
+    else setShowOrderSummaryFallback(true);
+  };
   const handleViewInvoice = async () => {
     setIsLoadingInvoice(true);
     try {
-      const result = await fetchTaxInvoiceForOrder(tenantId, order.id);
-      if (result) setViewingInvoice(result);
-      else setShowOrderSummaryFallback(true);
+      await openInvoice(order);
     } finally {
       setIsLoadingInvoice(false);
     }
@@ -209,6 +214,8 @@ export default function OrderDetailsDrawer({ order, tenantId, tenant, currentSta
       });
 
       setIsPaying(false);
+      // The invoice by itself (seen-invoice-after-delivery-payment-task.md); one that cannot be read opens from its button.
+      if (hasPermission('invoices.view')) void openInvoice(paid(order), true).catch((err) => console.error('[orders] the invoice after a payment was not read:', err));
     } catch (error) {
       // ORD-07: on failure, do NOT close the payment UI or touch local
       // state as if the payment succeeded -- show the error and let the
@@ -232,9 +239,8 @@ export default function OrderDetailsDrawer({ order, tenantId, tenant, currentSta
     <AnimatePresence>
       {viewingInvoice && (
         <InvoiceViewModal
-          setViewingInvoice={setViewingInvoice}
-          i18n={i18n}
-          viewingInvoice={viewingInvoice}
+          view={viewingInvoice}
+          onClose={() => setViewingInvoice(null)}
         />
       )}
     </AnimatePresence>
@@ -268,12 +274,13 @@ export default function OrderDetailsDrawer({ order, tenantId, tenant, currentSta
       <motion.div
         role="dialog"
         aria-modal="true"
+        tabIndex={-1}
         aria-label={t('orders.order_details')}
         initial={{ x: '100%', y: '100%' }}
         animate={{ x: 0, y: 0 }}
         exit={{ x: '100%', y: '100%' }}
         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-        className={cn("bg-surface w-full main-900:max-w-lg h-[95vh] main-900:h-full shadow-2xl relative z-10 flex flex-col main-900:rounded-none rounded-t-[3rem] overflow-hidden", isRtlLang(i18n.language) ? "text-right" : "text-left")}
+        className={cn("outline-none bg-surface w-full main-900:max-w-lg h-[95vh] main-900:h-full shadow-2xl relative z-10 flex flex-col main-900:rounded-none rounded-t-[3rem] overflow-hidden", isRtlLang(i18n.language) ? "text-right" : "text-left")}
         dir={isRtlLang(i18n.language) ? "rtl" : "ltr"}
       >
         <div className="px-6 py-4 border-b border-border flex justify-between items-center gap-3 bg-brand/5">

@@ -54,14 +54,17 @@ export async function syncTaxInvoicePaidAmount(orderId: string, paidAmount: numb
  */
 export async function fetchTaxInvoiceForOrder(
   tenantId: string,
-  orderId: string
+  orderId: string,
+  /** A refused read throws; without it, it reads as «no invoice» (as every caller before expects). */
+  strict = false
 ): Promise<{ invoice: TaxInvoice; tenant: Tenant } | null> {
-  const [{ data: tenantData }, { data: invoiceRow }, { data: orderRow }] = await Promise.all([
+  const [{ data: tenantData, error: shopError }, { data: invoiceRow, error: invoiceError }, { data: orderRow }] = await Promise.all([
     supabase.from('tenants').select('*').eq('id', tenantId).maybeSingle(),
     supabase.from('tax_invoices').select('*').eq('tenant_id', tenantId).eq('order_id', orderId).maybeSingle(),
     supabase.from('orders').select('branch_id, tracking_token, notes, applied_offers').eq('id', orderId).maybeSingle(),
   ]);
 
+  if (strict && (shopError || invoiceError)) throw shopError || invoiceError;
   if (!invoiceRow) return null;
 
   // Everything else the print needs, read together (seen-full-live-test-2026-12-13-task.md, س1: «تم حفظ الطلب»

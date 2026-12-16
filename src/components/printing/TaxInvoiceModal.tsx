@@ -286,6 +286,7 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
               <Paperclip size={16} /> {t('tax_invoices.attach_pdf', 'إرفاق PDF أيضاً')}
             </button>
             <button
+              data-invoice-print
               onClick={handlePrint}
               className="flex-1 min-w-[90px] px-3 py-2.5 bg-content text-surface rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-content/90 transition-colors shadow-sm cursor-pointer text-sm"
             >

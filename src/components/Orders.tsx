@@ -1,7 +1,6 @@
 "use client";
  import { sortByOccasion } from '../utils/orderOccasion';
 import { canSeeMeasurements } from '../utils/measurementPrivacy';
-import { contentReached } from '../lib/shellLayout';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { fuzzyIncludes } from '../utils/fuzzySearch';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
@@ -29,9 +28,7 @@ import { handleFirestoreError, OperationType, dbRefusalMessage } from '../lib/ap
 import { refreshOrdersCache, getCachedOrders } from '../lib/offline/cacheSync';
 import OrderEditDialog from './OrderEditDialog';
 import { isNetworkFailure } from '../lib/offline/outbox';
-import { Order, Customer, OrderStatus, OrderHistory, Staff, Tenant, TaxInvoice } from '../types';
-import { TaxInvoiceDocument } from './printing/TaxInvoiceModal';
-import { fetchTaxInvoiceForOrder } from '../services/taxInvoiceService';
+import { Order, Customer, OrderStatus, OrderHistory, Staff, Tenant } from '../types';
 import { cn } from '../lib/utils';
 import { PriceDisplay } from './PriceDisplay';
 import { logEmployeeAction } from '../services/employeeAuditService';
@@ -68,8 +65,7 @@ import FabricShortageModal from './orders/FabricShortageModal';
 import OrdersList from './orders/OrdersList';
 import OrdersFilters from './orders/OrdersFilters';
 import { useOrderCustomers } from './orders/useOrderCustomers';
- import { useOrderReceipt } from './orders/useOrderReceipt';
-import { untaxedInvoiceView } from './printing/untaxedInvoiceData';
+ import { useOrderInvoice } from './orders/useOrderInvoice';
 import { OrdersDesk } from './home/OrdersDesk';
  import { readTenantRow } from '../lib/tenantRow'; import { ordersEmpty } from './orders/ordersEmpty'; import { DesktopOnly } from './mobile/ShellOnly';
 export { STATUS_CONFIG, getOrderStatusDisplay };
@@ -105,45 +101,6 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   // وحدها تستخدم القيمة المؤجَّلة.
   const debouncedSearch = useDebouncedValue(search, 250);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
-  const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
-  // Bug report (2026-11-16): InvoiceModal used to reconstruct a fake
-  // invoice straight from the order's own fields (order.items,
-  // order.totalAmount...) instead of the real tax_invoices-backed
-  // document POS and the tax-invoice registry show -- same data/
-  // component fetchTaxInvoiceForOrder + TaxInvoiceDocument already
-  // provide elsewhere. loadRealInvoiceForOrder is the one fetch shared
-  // by openInvoiceView below and handlePrintOrder's quick-print path, so
-  // both show/print the same real invoice.
-  const [invoiceViewData, setInvoiceViewData] = useState<{ invoice: TaxInvoice; tenant: Tenant; untaxed?: boolean } | null>(null);
-  const [invoiceViewError, setInvoiceViewError] = useState(false);
-  const loadRealInvoiceForOrder = async (order: Order) => {
-    try {
-      const result = await fetchTaxInvoiceForOrder(tenantId, order.id);
-      setInvoiceViewData(result);
-      setInvoiceViewError(!result);
-      return result;
-    } catch (err) {
-      handleFirestoreError(err as any, OperationType.GET, 'tax_invoices');
-      setInvoiceViewData(null);
-      setInvoiceViewError(true);
-      return null;
-    }
-  };
-  // The fetch runs from the click, never from InvoiceModal's own mount effect:
-  // the components defined inside this render body are remounted on every
-  // render of Orders, and a mount effect that set state looped forever (the
-  // "shows and hides repeatedly" report of 2026-11-16).
-  const openInvoiceView = async (order: Order) => {
-    if (!canViewInvoice) {
-      toastError(t('orders.no_invoice_permission', 'لا تملك صلاحية عرض الفاتورة'));
-      return;
-    }
-    setSelectedOrder(order); setInvoiceViewData(null);
-    // A shop with no tax: its «فاتورة» from the order, in the same window (seen-order-sheet-untaxed-invoice-task.md, phase 4); M5: read first -- never an empty panel.
-    const untaxed = untaxedInvoiceView(order, tenant); if (untaxed) { setInvoiceViewData(untaxed); setInvoiceViewError(false); setIsInvoiceOpen(true); return; }
-    if (await loadRealInvoiceForOrder(order)) setIsInvoiceOpen(true);
-    else { setInvoiceViewError(false); showReceipt(order); } // no tax invoice yet: the receipt and why (seen-order-invoice-partial-payment-task.md)
-  };
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
@@ -202,7 +159,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   // Amounts for whoever may see prices (by default not the tailor).
   const money = (amount: number | null | undefined) =>
     canViewPrices ? <PriceDisplay amount={amount as number} /> : <span className="text-content-muted">—</span>;
-  const { showReceipt, receipt } = useOrderReceipt({ i18n, t, money, toastError, taxOn: tenant?.taxSettings?.enabled !== false });
+  // «الفاتورة», and the same window by itself after a delivery or a payment (showInvoiceAfter): orders/useOrderInvoice.tsx.
+  const { openInvoiceView: openInvoice, showInvoiceAfter, isInvoiceOpen, closeInvoice, invoiceWindow } = useOrderInvoice({ tenantId, tenant, canViewInvoice, i18n, t, money, toastError });
+  const openInvoiceView = (order: Order) => { if (canViewInvoice) setSelectedOrder(order); return openInvoice(order); };
   const openDetails = (order: Order) => {
     if (!canViewDetails) return;
     setSelectedOrder(order);
@@ -257,7 +216,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       if (e.key !== 'Escape') return;
       if (isConfirmDeliveryOpen) { setIsConfirmDeliveryOpen(false); return; }
       if (isPaymentModalOpen) { setIsPaymentModalOpen(false); return; }
-      if (isInvoiceOpen) { setIsInvoiceOpen(false); return; }
+      if (isInvoiceOpen) { closeInvoice(); return; }
       if (isDetailsOpen) { setIsDetailsOpen(false); return; }
       if (dueDetailsCustomer) { setDueDetailsCustomer(null); return; }
     };
@@ -647,6 +606,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     confirm,
     hasPermission,
     startCancel,
+    showInvoiceAfter,
     fetchOrders,
     orderMeasurements,
     orderPhone,
@@ -868,23 +828,14 @@ export default function Orders({ tenantId }: { tenantId: string }) {
 
   /**
    * طباعة فاتورة الطلب من أي مكان (زر الطباعة السريعة في القائمة، بطاقة
-   * الطلب، أو مربع حوار الفاتورة). تفتح InvoiceModal إن لم تكن مفتوحة
+   * الطلب، أو مربع حوار الفاتورة). تفتح نافذة الفاتورة (useOrderInvoice)
    * وتنتظر تحميل الفاتورة الحقيقية حتى يُركَّب #order-invoice-print-area
    * فعلياً في الـDOM بمحتوى صحيح، ثم تطبع فوراً بلا أي ضغطة إضافية من
    * المستخدم.
    */
   const handlePrintOrder = async (order: Order) => {
-    if (!canViewInvoice) {
-      toastError(t('orders.no_invoice_permission', 'لا تملك صلاحية عرض الفاتورة'));
-      return;
-    }
-    setSelectedOrder(order);
-    const result = await loadRealInvoiceForOrder(order);
-    if (!result) {
-      setInvoiceViewError(false); showReceipt(order);
-      return;
-    }
-    setIsInvoiceOpen(true);
+    const result = await openInvoiceView(order);
+    if (!result) return; // no permission, or its receipt is shown
     try {
       const { printElementDetailed, getConfiguredPaperSize } = await import('../utils/printManager');
       const res = await printElementDetailed('order-invoice-print-area', {
@@ -927,52 +878,6 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       </motion.div>
     </div>
   );
-
-  const InvoiceModal = ({ order }: { order: Order }) => {
-    return (
-      <div className="fixed inset-0 z-[60] flex items-end main-900:items-center justify-center overflow-hidden">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-          onClick={() => setIsInvoiceOpen(false)}
-        />
-        <motion.div
-          initial={{ y: contentReached(900) ? 0 : '100%', x: contentReached(900) ? '100%' : 0 }}
-          animate={{ y: 0, x: 0 }}
-          exit={{ y: contentReached(900) ? 0 : '100%', x: contentReached(900) ? '100%' : 0 }}
-          transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-          className="bg-surface w-full main-900:w-[450px] main-720:h-auto main-900:h-full h-[90vh] shadow-2xl relative z-10 flex flex-col main-900:rounded-none rounded-t-3xl border-t main-900:border-t-0 main-900:border-r border-border overflow-hidden main-900:mr-auto main-720:max-w-md main-720:rounded-3xl main-720:mb-10 main-900:max-w-none main-900:mb-0 main-900:ml-0"
-          dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'} role="dialog" aria-modal="true" aria-label={t('orders.invoice')}
-        >
-          <div id="order-invoice-print-area" className="flex-1 overflow-y-auto p-4 main-900:p-6">
-            {invoiceViewData ? (
-              <TaxInvoiceDocument
-                order={invoiceViewData.invoice}
-                tenant={invoiceViewData.tenant}
-                onClose={() => setIsInvoiceOpen(false)} untaxed={invoiceViewData.untaxed}
-              />
-            ) : invoiceViewError ? (
-              <div className="flex flex-col items-center justify-center text-center h-full gap-4 py-12">
-                <p className="text-content-muted font-bold">{t('orders.invoice_not_found', 'تعذر العثور على الفاتورة الأصلية لهذا الطلب')}</p>
-                <button
-                  onClick={() => setIsInvoiceOpen(false)}
-                  className="px-6 py-3 bg-surface-muted text-content font-bold rounded-xl hover:bg-border transition-colors"
-                >
-                  {t('common.close')}
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center justify-center h-full py-12">
-                <div className="w-10 h-10 border-4 border-brand/20 border-t-brand rounded-full animate-spin" />
-              </div>
-            )}
-          </div>
-        </motion.div>
-      </div>
-    );
-  };
 
   if (isLoading) {
     return <PageSkeleton />;
@@ -1067,7 +972,6 @@ export default function Orders({ tenantId }: { tenantId: string }) {
 
       {/* Modals */}
       <ScannerModal isOpen={isScannerOpen} onClose={() => setIsScannerOpen(false)} onScan={handleScan} />
-      {isInvoiceOpen && selectedOrder && <InvoiceModal order={selectedOrder} />}
       <AnimatePresence>
         {isDetailsOpen && selectedOrder && <OrderDetailsDrawer order={selectedOrder} tenantId={tenantId} tenant={tenant} currentStaff={currentStaff} toastError={toastError} t={t} shiftGate={shiftGate} setOrders={setOrders} setUnpaidOrders={setUnpaidOrders} setSelectedOrder={setSelectedOrder} i18n={i18n} money={money} setIsDetailsOpen={setIsDetailsOpen} orderPhone={orderPhone} isLegacyVertical={isLegacyVertical} workflowStages={workflowStages} canUpdateStatus={canUpdateStatus} updateStatus={updateStatus} statusOptions={statusOptions} vertical={vertical} canEdit={canEdit} canCreate={canCreate} hasPermission={hasPermission} openNewOrder={openNewOrder} deliveryFor={deliveryFor} setDeliveryFor={setDeliveryFor} canCollect={canCollect} staff={staff} tv={tv} capabilities={capabilities} orderMeasurements={orderMeasurements} measurementUnit={measurementUnit} orderItemFields={orderItemFields} workCardMeasurements={workCardMeasurements} setEditOrderId={setEditOrderId} handlePrintOrder={handlePrintOrder} sendToWhatsApp={sendToWhatsApp} sendTrackingLink={sendTrackingLink} />}
       </AnimatePresence>
@@ -1125,9 +1029,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         />
       )}
       {cancelModal}
-      {receipt}
+      {invoiceWindow}
       {isPaymentModalOpen && selectedOrder && (
-        <OrderPaymentModal order={selectedOrder} tenantId={tenantId} toastError={toastError} t={t} shiftGate={shiftGate} currentStaff={currentStaff} pendingStatusUpdate={pendingStatusUpdate} workflowStages={workflowStages} setIsPaymentModalOpen={setIsPaymentModalOpen} setOrders={setOrders} setUnpaidOrders={setUnpaidOrders} setSelectedOrder={setSelectedOrder} setPendingStatusUpdate={setPendingStatusUpdate} i18n={i18n} money={money} />
+        <OrderPaymentModal order={selectedOrder} tenantId={tenantId} toastError={toastError} t={t} shiftGate={shiftGate} currentStaff={currentStaff} pendingStatusUpdate={pendingStatusUpdate} workflowStages={workflowStages} setIsPaymentModalOpen={setIsPaymentModalOpen} setOrders={setOrders} setUnpaidOrders={setUnpaidOrders} setSelectedOrder={setSelectedOrder} setPendingStatusUpdate={setPendingStatusUpdate} i18n={i18n} money={money} onPaid={showInvoiceAfter} />
       )}
 
       {/* Customer Unpaid Balance Details Modal */}

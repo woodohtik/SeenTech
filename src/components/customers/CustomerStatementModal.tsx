@@ -20,19 +20,20 @@ import { SettlePaymentMethods, type SettleMethod } from '../orders/SettlePayment
 import { SplitPaymentFields } from '../orders/SplitPaymentFields';
 import { recordOrderPayment } from '../orders/recordOrderPayment';
 import { splitParts } from '../../utils/splitPayment';
+import { useStatementInvoice } from './useStatementInvoice';
 
 const CustomerStatementModal = ({
   customer,
   orders,
   onClose,
   onRefresh,
-  tenantId
+  tenantId, canViewInvoice = false
 }: {
   customer: Customer;
   orders: Order[];
   onClose: () => void;
   onRefresh: () => void;
-  tenantId: string;
+  tenantId: string; /** invoices.view: the paid order's invoice opens by itself. */ canViewInvoice?: boolean;
 }) => {
   const tv = useVerticalTerms();
   const { t, i18n } = useTranslation();
@@ -41,6 +42,7 @@ const CustomerStatementModal = ({
 
   const { currentStaff } = useStaff();
   const shiftGate = useShiftGate(tenantId);
+  const { showPaidInvoice, invoiceWindow } = useStatementInvoice(tenantId, canViewInvoice);
   const { error: toastError, success: toastSuccess } = useToast();
 
   const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
@@ -56,9 +58,7 @@ const CustomerStatementModal = ({
   const totalPaid = orders.reduce((sum, o) => sum + (Number(o.paidAmount) || 0), 0);
   const netBalance = orders.reduce((sum, o) => sum + (Number(o.remainingAmount) || 0), 0);
 
-  const handlePrint = () => {
-    window.print();
-  };
+  const handlePrint = () => window.print();
 
   const handlePaymentSubmit = async (order: Order) => {
     if (payAmount <= 0) return;
@@ -74,7 +74,7 @@ const CustomerStatementModal = ({
       // the staff member's own open shift (if any), same as Orders.tsx/POS.tsx.
       const shiftId = await getOpenShiftId(tenantId, currentStaff?.id);
       // One way: record_order_payment; cash + network: both parts in one call, or neither.
-      await recordOrderPayment({ operationId, orderId: order.id, amount: payAmount, method: payMethod, cash: payCash, shiftId, t: t as any,
+      const { data: paid, parts } = await recordOrderPayment({ operationId, orderId: order.id, amount: payAmount, method: payMethod, cash: payCash, shiftId, t: t as any,
         note: (m) => t('orders.payment_note', { amount: payAmount, method: t(`common.payment_methods.${m}`) }) });
 
       // Log action for audit trail
@@ -91,9 +91,9 @@ const CustomerStatementModal = ({
       }
 
       toastSuccess(t('orders.payment_success_toast'));
-      setPayingOrderId(null);
-      setPayAmount(0);
+      setPayingOrderId(null); setPayAmount(0);
       onRefresh();
+      showPaidInvoice(order, paid, parts);
     } catch (err) {
       console.error('Error updating payment:', err);
       // The server's own reason when it refuses on purpose (no open shift,
@@ -209,7 +209,7 @@ const CustomerStatementModal = ({
   );
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[150] flex items-end main-640:items-center justify-center p-0 main-640:p-6 overflow-y-auto print:absolute print:inset-0 print:z-[200] print:p-0 print:bg-white print:overflow-visible">
+    <div role="dialog" aria-modal="true" tabIndex={-1} className="outline-none fixed inset-0 z-[150] flex items-end main-640:items-center justify-center p-0 main-640:p-6 overflow-y-auto print:absolute print:inset-0 print:z-[200] print:p-0 print:bg-white print:overflow-visible">
       {/* Background Overlay */}
       <motion.div 
         initial={{ opacity: 0 }}
@@ -536,7 +536,7 @@ const CustomerStatementModal = ({
           </button>
         </div>
       </motion.div>
-      {shiftGate.window}
+      {shiftGate.window}{invoiceWindow}
     </div>
   );
 };

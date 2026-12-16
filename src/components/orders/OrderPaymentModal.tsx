@@ -39,9 +39,11 @@ export interface OrderPaymentModalProps {
   pendingStatusUpdate: { id: string; status: string } | null;
   setIsPaymentModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setPendingStatusUpdate: React.Dispatch<React.SetStateAction<{ id: string; status: string } | null>>;
+  /** Recorded: the order with its new numbers, and delivered when this finished it (its invoice opens by itself). */
+  onPaid?: (order: Order) => unknown;
 }
 
-export default function OrderPaymentModal({ order, tenantId, toastError, t, shiftGate, currentStaff, pendingStatusUpdate, workflowStages, setIsPaymentModalOpen, setOrders, setUnpaidOrders, setSelectedOrder, setPendingStatusUpdate, i18n, money }: OrderPaymentModalProps) {
+export default function OrderPaymentModal({ order, tenantId, toastError, t, shiftGate, currentStaff, pendingStatusUpdate, workflowStages, setIsPaymentModalOpen, setOrders, setUnpaidOrders, setSelectedOrder, setPendingStatusUpdate, i18n, money, onPaid }: OrderPaymentModalProps) {
   const [amount, setAmount] = useState(order.remainingAmount || 0);
   const [method, setMethod] = useState<PaymentMethod | 'split'>('cash');
   // «نقدي + شبكة» (seen-split-payment-task.md, phase 2 d): the cash part; the network is the rest.
@@ -100,6 +102,7 @@ export default function OrderPaymentModal({ order, tenantId, toastError, t, shif
       setSelectedOrder(paid);
       window.dispatchEvent(new Event(SHIFT_CASH_CHANGED_EVENT)); // the shift's balance at the head of the screen
       setPendingStatusUpdate(null);
+      void onPaid?.(paid(order));
     } catch (error) {
       // P1.3: the server's own reason when it refuses on purpose (no open
       // shift, a cancelled order, more than what is left).

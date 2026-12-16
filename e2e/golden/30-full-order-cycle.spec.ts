@@ -109,6 +109,14 @@ test('an order paid 50 in cash, ready, handed over with the rest by card: the in
   await pay.getByRole('button', { name: 'شبكة', exact: true }).click();
   await pay.getByRole('button', { name: 'تأكيد الدفع والاستلام' }).click();
   await expect(pay).toBeHidden({ timeout: 20_000 });
+
+  // The invoice opens by itself, over the details, with focus on «طباعة» (seen-invoice-after-delivery-payment-task.md).
+  const invoice = page.getByRole('dialog', { name: 'الفاتورة', exact: true });
+  await expect(invoice, 'the invoice opens by itself after the delivery').toBeVisible({ timeout: 20_000 });
+  const printed = invoice.locator('#print-area').first();
+  await expect(printed, 'nothing is left').toContainText(/المتبقي \/ Remaining:\s*0\.00/);
+  await expect(printed, 'and it names both ways').toContainText('نقدي + شبكة خارجية');
+  await expect(invoice.getByRole('button', { name: 'طباعة', exact: true }), 'Enter prints').toBeFocused();
   await expect.poll(async () => (await db().from('orders').select('status').eq('id', order.id).single()).data?.status, { timeout: 20_000, message: 'the order is delivered' }).toBe('delivered');
 
   const { data: payments } = await db().from('payments').select('method, amount').eq('order_id', order.id).order('received_at', { ascending: true });
@@ -117,6 +125,10 @@ test('an order paid 50 in cash, ready, handed over with the rest by card: the in
 
   // The invoice says both ways (م1), by name and with no amounts (the founder, 15 December: seen-split-payment-task.md). Delivered, the order is on «المنتهية» (on «الجارية» the first «استعراض الفاتورة»
   // was another order's: golden run 2); its own row's button.
+  // Esc closes the invoice alone, then the details.
+  await page.keyboard.press('Escape');
+  await expect(invoice).toBeHidden();
+  await expect(details).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(details).toBeHidden();
   await page.locator('#tour-orders-tabs').getByRole('button', { name: 'المنتهية' }).click();
