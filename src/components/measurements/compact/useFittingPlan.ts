@@ -27,17 +27,32 @@ export function fitsStage(stage: HTMLElement): boolean {
  * the page looks at what it drew and steps to the next. `key` names what the
  * plans were made for (the view, the room, the measurements): a new key starts
  * from the first plan again.
+ *
+ * `pagesIn`: how many pages a plan shows. Each is drawn and looked at before
+ * the screen is painted (`look`: the page to draw now, null when there is
+ * nothing left to look at), so a plan is kept only when all its pages fit --
+ * else the pages would change under the finger that turned one. Not while one of
+ * its fields is typed in: a phone's keyboard changes the room as it opens, and
+ * drawing another page would take the field, and the keyboard, away.
  */
-export function useFittingPlan<T>(plans: readonly T[], key: string, stage: RefObject<HTMLElement | null>): T | undefined {
-  const [state, setState] = useState({ key, index: 0 });
-  const index = state.key === key ? Math.min(state.index, Math.max(0, plans.length - 1)) : 0;
-  // After every draw, not only a new plan: another nine of the measurements (longer names) are drawn with the same plan.
-  // It ends: the index only goes forward, and stops at the last plan.
+export function useFittingPlan<T>(plans: readonly T[], key: string, stage: RefObject<HTMLElement | null>, pagesIn?: (plan: T) => number): { plan: T | undefined; look: number | null } {
+  const [state, setState] = useState<{ key: string; index: number; look: number | null }>({ key, index: 0, look: 0 });
+  const typing = () => !!stage.current?.contains(document.activeElement);
+  const now = state.key === key ? state : { key, index: 0, look: typing() ? null : 0 };
+  const index = Math.min(now.index, Math.max(0, plans.length - 1));
+  const plan = plans[index];
+  // After every draw, not only a new plan: what is typed or marked can change a line too.
+  // It ends: the plan and its page only go forward, and stop at the last plan.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- looked at after each draw, on purpose
   useLayoutEffect(() => {
     const el = stage.current;
-    if (!el || index >= plans.length - 1) return;
-    if (!fitsStage(el)) setState({ key, index: index + 1 });
+    if (!el) return;
+    // The last plan is kept whatever it draws.
+    if (index >= plans.length - 1) { if (now.look !== null) setState({ key, index, look: null }); return; }
+    if (!fitsStage(el)) { setState({ key, index: index + 1, look: typing() ? null : 0 }); return; }
+    if (now.look === null) return;
+    const pages = plan === undefined ? 1 : pagesIn?.(plan) ?? 1;
+    setState({ key, index, look: now.look + 1 < pages ? now.look + 1 : null });
   });
-  return plans[index];
+  return { plan, look: now.look };
 }

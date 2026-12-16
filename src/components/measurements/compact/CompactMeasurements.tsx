@@ -90,13 +90,15 @@ export function CompactMeasurements({ dress, template, view, values, onChange, m
     return found.length ? found : [{ size: 1, grid: { cols: 1, tall: true } }];
   }, [view, w, h, fields, dress]);
   const names = fields.map((f) => fieldLabel(f, t, i18n.language)).join('|');
-  const arrangement = useFittingPlan(arrangements, `${view}|${w}x${h}|${names}`, stage) ?? arrangements[0];
+  const { plan, look } = useFittingPlan(arrangements, `${view}|${w}x${h}|${names}`, stage, (a) => Math.ceil(fields.length / Math.max(1, a.size)));
+  const arrangement = plan ?? arrangements[0];
   const figure = useMemo(() => (view === 'figure' ? figurePlan(fields, dress, w, h, parts ?? [], chosen) : null), [view, fields, dress, w, h, parts, chosen]);
 
   const size = view === 'figure' ? figure?.size ?? Math.max(1, fields.length) : arrangement.size;
   const pages = useMemo(() => pagesOf(fields, size), [fields, size]);
   const [turned, setPage] = useState(0);
-  const page = Math.min(turned, pages.length - 1);
+  // While an arrangement is being looked at, each of its pages in turn (before the screen is painted); then the one turned to.
+  const page = Math.min(view === 'figure' ? turned : look ?? turned, pages.length - 1);
   const shown = pages[page];
 
   // The page follows the field in use (Enter on a page's last field goes to the next page's first), and a refused save's first empty field.
