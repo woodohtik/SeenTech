@@ -9,7 +9,7 @@ export async function cashClip(h: Helpers): Promise<void> {
   const openShift = p.getByRole('button', { name: 'افتح الوردية', exact: true });
   await h.cap(0, openShift);
   await h.tap(openShift);
-  const opening = p.getByRole('spinbutton', { name: 'رصيد الصندوق الافتتاحي (كاش)' });
+  const opening = p.getByRole('textbox', { name: 'رصيد الصندوق الافتتاحي (كاش)' });
   await h.spot(opening);
   await h.typeIn(opening, String(h.demo.openingCash));
   await h.tap(p.getByRole('button', { name: 'تأكيد وفتح الوردية' }));
@@ -21,5 +21,5 @@ export async function cashClip(h: Helpers): Promise<void> {
   await h.cap(2, closeShift);
   await h.tap(closeShift);
   const close = p.getByRole('dialog', { name: 'إغلاق الوردية' });
-  await h.spot(close.getByRole('spinbutton').first());
+  await h.spot(close.getByRole('textbox').first());
 }

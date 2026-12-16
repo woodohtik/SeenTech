@@ -6,7 +6,8 @@
  *       not picked; step 4 types the invoice message (#onboarding-invoiceDefaults).
  *  - 4: a guard's warning waits until the field is left (useMeasureGuard), so the
  *       pointer leaves «الطول» before the pause; the measures are centimetres.
- *  - 5: the piece page closes with «موافق» (orders.line_page.ok); there is no «رجوع».
+ *  - 5: the measurements and the preferences are on the order's page, its one save is «حفظ الطلب»
+ *       (seen-order-measure-inline-task.md: the video on the site is of before it, to be recorded again).
  *  - 6: the order starts at «خياطة»; after the tracking page the orders page is
  *       opened again (a full page load closes the details).
  *  - 7: a shop without the selling screen opens its shift on the page («افتح الوردية»
@@ -235,39 +236,34 @@ export const SCENARIOS: Scenario[] = [
       await h.tap(fabric);
       await h.tap(p.getByRole('option', { name: /قطن ياباني أبيض/ }).first());
       await h.spot(fabric);
-      await h.typeIn(form.getByRole('spinbutton', { name: 'سعر القطعة' }), '150');
+      await h.typeIn(form.getByRole('textbox', { name: 'سعر القطعة' }), '150');
       await h.orderTab(form, 'pay');
       // The date's box, not its button: the button's name becomes the date once one is chosen.
-      const when = form.locator('div[aria-invalid]', { hasText: 'تاريخ التسليم المتوقع' }).first();
+      const when = form.locator('div', { has: p.getByText('التسليم', { exact: true }) }).last();
       await h.cap(2, when);
       await h.tap(form.getByRole('button', { name: /اختر التاريخ/ }));
       await h.tap(p.getByRole('button', { name: 'اليوم' }));
       await h.spot(when);
-      await h.orderTab(form, 'pieces');
-      const open = form.getByRole('button', { name: 'المقاسات والتفضيلات' }).first();
-      await h.cap(3, open);
-      await h.tap(open);
-      const piece = p.getByRole('region', { name: /^المقاسات والتفضيلات: / }).first();
-      await piece.waitFor({ timeout: 20_000 });
-      await h.spot(piece.locator('[data-measure-fields]'));
+      await h.orderTab(form, 'measures');
+      const fields = form.locator('[data-measure-fields]');
+      await h.cap(3, fields);
+      await h.spot(fields);
       await h.pause(2500);
       // The three layouts (ف3): each one's button, then what it shows; the shop measures in inches.
-      const views = piece.locator('[data-measure-views]');
+      const views = form.locator('[data-measure-views]');
       await h.cap(4, views);
       for (const name of [/^بيانات(?! ورسم)/, /^رسومي/, /^بيانات ورسم/]) {
         if (!(await h.tapIfShown(views.getByRole('tab', { name }), 2_000))) continue;
-        await h.spot(piece.locator('[data-measure-fields]'));
+        await h.spot(fields);
         await h.pause(2500);
-        if (name.source === '^رسومي') await piece.getByText('الوحدة: إنش').first().waitFor({ timeout: 5_000 });
+        if (name.source === '^رسومي') await form.getByText('الوحدة: إنش').first().waitFor({ timeout: 5_000 });
       }
-      await h.tap(piece.getByRole('button', { name: 'موافق', exact: true }));
-      await form.waitFor({ timeout: 20_000 });
       await h.orderTab(form, 'pay');
-      const paid = form.getByRole('spinbutton', { name: 'المدفوع الآن' });
+      const paid = form.getByRole('textbox', { name: 'المدفوع الآن' });
       await h.cap(5, paid);
       await h.typeIn(paid, '50');
       await h.tap(form.locator('[data-paid-with]').getByRole('button', { name: 'نقدي' }));
-      const confirm = form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' });
+      const confirm = form.getByRole('button', { name: 'حفظ الطلب' });
       await h.cap(6, confirm);
       await h.tap(confirm);
       const saved = p.getByRole('region', { name: 'حُفظ الطلب' });
@@ -351,7 +347,7 @@ export const SCENARIOS: Scenario[] = [
       const openShift = p.getByRole('button', { name: 'افتح الوردية', exact: true });
       await h.cap(0, openShift);
       await h.tap(openShift);
-      const opening = p.getByRole('spinbutton', { name: 'رصيد الصندوق الافتتاحي (كاش)' });
+      const opening = p.getByRole('textbox', { name: 'رصيد الصندوق الافتتاحي (كاش)' });
       await h.spot(opening); // the button is gone: the amount it asks for is the step now
       await h.typeIn(opening, String(h.demo.openingCash));
       await h.tap(p.getByRole('button', { name: 'تأكيد وفتح الوردية' }));
@@ -370,7 +366,7 @@ export const SCENARIOS: Scenario[] = [
       await h.cap(3, closeShift);
       await h.tap(closeShift);
       const close = p.getByRole('dialog', { name: 'إغلاق الوردية' });
-      await h.typeIn(close.getByRole('spinbutton').first(), String(h.demo.expectedCash));
+      await h.typeIn(close.getByRole('textbox').first(), String(h.demo.expectedCash));
       await h.tap(close.getByRole('button', { name: 'تأكيد وإغلاق الوردية' }));
       await h.cap(4, p.getByText('المتوقع', { exact: true }).first().locator('xpath=..')); // its card, with the amount
     },

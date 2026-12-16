@@ -140,7 +140,7 @@ for (const width of WIDTHS) {
       await closeModal(page);
       await shot(page, width, '20-new-order-piece', async () => {
         await go(page, `/orders/new?from=orders&customerId=${CUSTOMER.id}`);
-        await page.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click();
+        await page.locator('[data-order-tabs] [data-tab="prefs"]').click();
       });
     }
   });

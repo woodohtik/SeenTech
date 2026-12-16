@@ -40,7 +40,7 @@ export interface Helpers {
   /** The spotlight on what a step brought (a saved order, a warning), with no pointer; the step's check then looks for it. */
   spot(target: Locator): Promise<void>;
   /** The order page's two tabs, on a narrow screen only. */
-  orderTab(form: Locator, name: 'pieces' | 'pay'): Promise<void>;
+  orderTab(form: Locator, name: 'pieces' | 'measures' | 'prefs' | 'pay'): Promise<void>;
   /** Presses it if it shows within `ms` (a window only some orders get). */
   tapIfShown(target: Locator, ms?: number): Promise<boolean>;
   /** A page opened in a tab beside the app, out of sight until a step's element is on it (a customer's link). */

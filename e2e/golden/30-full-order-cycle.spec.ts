@@ -65,7 +65,7 @@ test('an order paid 50 in cash, ready, handed over with the rest by card: the in
   await form.getByRole('textbox', { name: 'المدفوع الآن' }).fill(String(DEPOSIT));
   await form.locator('[data-paid-with]').getByRole('button', { name: 'نقدي', exact: true }).click();
 
-  await form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
+  await form.getByRole('button', { name: 'حفظ الطلب' }).click();
   const saved = page.getByRole('region', { name: 'حُفظ الطلب' });
   await expect(saved).toBeVisible({ timeout: 20_000 });
   // س1: from the press to the invoice on the screen (or to the saved order, for a shop with no invoice yet).

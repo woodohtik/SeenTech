@@ -57,7 +57,7 @@ test('a phone photo on a new order: small WebP, no EXIF, private', async ({ page
   await expect(photos.getByText(/\d+ ك\.ب/)).toBeVisible({ timeout: 60_000 }); // compressed, uploaded, its size shown
   await photos.getByRole('button', { name: 'تم', exact: true }).click();
   await expect(form.getByRole('button', { name: 'صور (1)' }), 'the button counts the photo').toBeVisible();
-  await form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
+  await form.getByRole('button', { name: 'حفظ الطلب' }).click();
   await expect(form).toBeHidden({ timeout: 20_000 });
 
   const { data: orders } = await db().from('orders').select('id, images').eq('tenant_id', SHOP.tenantId).gte('created_at', startedAt).order('created_at', { ascending: false }).limit(1);

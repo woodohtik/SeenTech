@@ -107,7 +107,7 @@ test('the lock, then the cashier: a new order with its deposit, the shift opened
   await expect(form.locator('[data-shift-notice]')).toContainText('ما فيه وردية مفتوحة');
 
   // Saving asks for the shift first, here, with no trip to a selling screen.
-  await form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
+  await form.getByRole('button', { name: 'حفظ الطلب' }).click();
   const openShift = page.getByRole('button', { name: 'تأكيد وفتح الوردية' });
   await expect(openShift).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('button', { name: 'احفظ بدون العربون' })).toBeVisible();

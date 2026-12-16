@@ -56,14 +56,18 @@ test('womens_tailoring: the urgent fee follows «مستعجل»', async ({ page 
   await page.getByText('إنشاء طلب جديد').first().click();
   const form = await chooseOrderCustomer(page, shop.customer.name); // the customer first (seen-order-flow-customer-first-task.md)
   await expect(form).toBeVisible({ timeout: 15_000 });
-  await expect(form.getByTestId('order-service-line')).toHaveCount(0);
+  // The order's lines are buttons (seen-order-measure-inline-task.md): the piece, and the fee once it is there.
+  const lines = form.locator('[data-order-piece]').filter({ visible: true });
+  const fee = lines.filter({ hasText: 'رسوم استعجال' });
+  await expect(lines).toHaveCount(1);
   // The occasion and «مستعجل» are behind «المناسبة» where the top strip has no room for them
   // (seen-quick-start-and-no-scroll-order-task.md, phase 3).
   await form.getByRole('button', { name: 'المناسبة' }).click();
   const occasion = page.getByRole('dialog', { name: 'المناسبة' });
   await occasion.getByRole('checkbox', { name: 'مستعجل' }).click();
-  await expect(form.getByTestId('order-service-line')).toHaveCount(1);
-  await expect(form.getByTestId('order-service-line')).toContainText('رسوم استعجال');
+  await expect(lines).toHaveCount(2);
+  await expect(fee).toContainText('1 × 50');
+  await expect(lines.first(), 'the piece is still the one shown').toHaveAttribute('aria-pressed', 'true');
   await occasion.getByRole('checkbox', { name: 'مستعجل' }).click();
-  await expect(form.getByTestId('order-service-line')).toHaveCount(0);
+  await expect(fee).toHaveCount(0);
 });

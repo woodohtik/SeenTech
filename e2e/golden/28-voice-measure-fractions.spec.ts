@@ -44,17 +44,14 @@ test('the voice wizard: a half from the second reading, «وثلث» asks again 
   await signIn(page, 'owner');
   await page.goto(`/orders/new?from=orders&customerId=${CUSTOMER.id}`, { waitUntil: 'domcontentloaded' });
   const form = page.locator('[data-tailoring-order-form]');
-  await expect(form.locator('[data-order-row]').first()).toBeVisible({ timeout: 20_000 });
-  await form.locator('#order-item-0-measure').click();
-  const piece = page.getByRole('region', { name: /^المقاسات والتفضيلات: / });
-  await expect(piece).toBeVisible();
-  await piece.locator('[data-measure-views]').getByRole('tab', { name: /^بيانات(\s*\(|$)/ }).click();
-  const field = (key: string) => piece.locator(`[data-measure-fields] #mfit-${key}`);
+  await expect(form.locator('[data-order-piece-card]').first()).toBeVisible({ timeout: 20_000 });
+  await form.locator('[data-measure-views]').getByRole('tab', { name: /^بيانات(\s*\(|$)/ }).click();
+  const field = (key: string) => form.locator(`[data-measure-fields] #mfit-${key}`);
   await expect(field('length')).toBeVisible();
   // Whatever an earlier path left on the customer: the third field is not this path's to change.
   const sleeveBefore = await field('sleeve').inputValue();
 
-  await piece.locator('[data-measure-voice]').click();
+  await form.locator('[data-measure-voice]').click();
   await expect(page.getByRole('heading', { name: 'تعبئة المقاسات بالصوت' })).toBeVisible();
 
   // «الطول»: the first reading is no number, the second is «57 ونص».
@@ -74,7 +71,7 @@ test('the voice wizard: a half from the second reading, «وثلث» asks again 
   await page.getByRole('button', { name: 'إلغاء' }).last().click();
   await expect(page.getByRole('heading', { name: 'تعبئة المقاسات بالصوت' })).toBeHidden();
 
-  // The two measurements are on the piece's page, to the quarter; the third was left alone.
+  // The two measurements are on the order's page, to the quarter; the third was left alone.
   expect((await field('length').inputValue()).trim()).toMatch(/^57( ½|\.5)$/);
   expect((await field('shoulder').inputValue()).trim()).toMatch(/^23( ¾|\.75)$/);
   expect(await field('sleeve').inputValue()).toBe(sleeveBefore);

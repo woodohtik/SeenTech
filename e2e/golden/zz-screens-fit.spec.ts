@@ -6,7 +6,7 @@ import { CUSTOMER } from './fixtures';
 
 /**
  * seen-quick-start-and-no-scroll-order-task.md, phases 0 and 5: how tall the
- * order page and a piece's page are against the window (with two pieces), and
+ * order page is against the window (with two pieces), and
  * pictures of the three screens, the menus and «الطلبات» -- before and after.
  * Only on ci/** branches with GOLDEN_SCREENS=1 (artifact golden-screens/fit).
  */
@@ -47,23 +47,15 @@ for (const [width, height] of SIZES) {
       await add.click();
       await measure(page, `4-order-two-pieces-${size}`);
     });
-    await step('a piece', async () => {
-      await page.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click();
-      await measure(page, `5-piece-${size}`);
-    });
-    // Under 900px the piece's page is a tab each (phase 4): the thobe, then the extras.
-    await step('a piece: the thobe', async () => {
-      const tab = page.locator('[data-measure-tabs] [data-tab="figure"]');
-      if (!(await tab.count())) return;
-      await tab.click();
-      await measure(page, `6-piece-prefs-${size}`);
-    });
-    await step('a piece: the extras', async () => {
-      const tab = page.locator('[data-measure-tabs] [data-tab="extras"]');
-      if (!(await tab.count())) return;
-      await tab.click();
-      await measure(page, `7-piece-extras-${size}`);
-    });
+    // Under 900px the order is four tabs (seen-order-measure-inline-task.md): the measurements, the preferences, the payment.
+    for (const [n, key] of [[5, 'measures'], [6, 'prefs'], [7, 'pay']] as const) {
+      await step(`the order: ${key}`, async () => {
+        const tab = page.locator(`[data-order-tabs] [data-tab="${key}"]`);
+        if (!(await tab.count())) return;
+        await tab.click();
+        await measure(page, `${n}-order-${key}-${size}`);
+      });
+    }
     writeFileSync(path.join(OUT, `measures-${size}.json`), JSON.stringify(measures, null, 2));
     console.log(`[fit] ${JSON.stringify(measures)}`);
   });

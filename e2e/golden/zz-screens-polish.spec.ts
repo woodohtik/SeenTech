@@ -36,7 +36,7 @@ async function shot(page: Page, size: string, name: string, act: () => Promise<u
 
 /** A piece's row as the page measures it: the typed part of the quantity and of the price, and the two steppers. */
 const rowWidths = (page: Page) => page.evaluate(() => {
-  const row = document.querySelector('[data-order-row]');
+  const row = document.querySelector('[data-order-piece-card]');
   const qty = row?.querySelector<HTMLInputElement>('input[id$="-qty"]');
   const price = row?.querySelector<HTMLInputElement>('input[id$="-price"]');
   if (!row || !qty || !price) return null;
@@ -85,11 +85,11 @@ for (const [width, height] of SIZES) {
     const form = page.locator('[data-tailoring-order-form]');
     await shot(page, size, '04-new-order', async () => {
       await go(page, `/orders/new?from=orders&customerId=${CUSTOMER.id}`);
-      await form.locator('[data-order-row]').first().waitFor();
+      await form.locator('[data-order-piece-card]').first().waitFor();
       await form.locator('#order-item-0-qty').fill('12');
       await form.locator('#order-item-0-price').fill('12500');
     });
-    await shot(page, size, '04b-piece-row', async () => undefined, '[data-order-row]');
+    await shot(page, size, '04b-piece-row', async () => undefined, '[data-order-piece-card]');
     console.log(`[polish] ${size} row: ${JSON.stringify(await rowWidths(page).catch(() => null))}`);
     await shot(page, size, '05-payment', () => orderTab(form, 'pay'), '[data-order-money]');
     console.log(`[polish] ${size} payment: ${JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('[data-order-money] [role="group"] button')].map((b) => {
@@ -130,6 +130,6 @@ test('polish: a piece\'s quantity and price fields at 1024', async ({ page }) =>
   await page.setViewportSize({ width: 1024, height: 704 });
   await signIn(page, 'owner');
   await go(page, `/orders/new?from=orders&customerId=${CUSTOMER.id}`);
-  await page.locator('[data-tailoring-order-form] [data-order-row]').first().waitFor();
+  await page.locator('[data-tailoring-order-form] [data-order-piece-card]').first().waitFor();
   console.log(`[polish] 1024x704 row: ${JSON.stringify(await rowWidths(page).catch(() => null))}`);
 });
