@@ -89,6 +89,8 @@ test('an order paid 50 in cash, ready, handed over with the rest by card: the in
   await page.getByPlaceholder('ابحث برقم الطلب أو اسم العميل...').fill(String(order.order_number));
   await page.getByRole('button', { name: 'التفاصيل' }).first().click();
   const details = page.getByRole('dialog', { name: 'تفاصيل الطلب' });
+  // The customer's phone, read for the orders shown (staging, 16 December: the read was refused and it was «—»).
+  await expect(details.locator('a[href^="tel:"]'), "the customer's phone").toContainText(CUSTOMER.phone);
   await details.getByRole('button', { name: 'أخذ المقاسات' }).click();
   await page.getByRole('option', { name: 'جاهز للاستلام' }).click();
   await pressIfShown(page.getByRole('button', { name: 'كمّل على أي حال' }));

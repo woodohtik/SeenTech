@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 // on each open. It reads the customers of the orders it shows, with the columns it uses, once each.
 const reads: Array<{ cols: string; ids: string[] }> = [];
 let failNext = false;
+let hold: Promise<void> | null = null;
 function from() {
   const q: any = { cols: '', ids: [] as string[] };
   q.select = (c: string) => { q.cols = c; return q; };
@@ -15,7 +16,7 @@ function from() {
   q.then = (res: any) => {
     reads.push({ cols: q.cols, ids: q.ids });
     if (failNext) { failNext = false; return Promise.resolve({ data: null, error: { message: 'offline' } }).then(res); }
-    return Promise.resolve({ data: q.ids.map((id: string) => ({ id, name: `n-${id}`, phone: `05${id}`, measurements: { chest: 1 }, tenant_id: 't1' })), error: null }).then(res);
+    return (hold ?? Promise.resolve()).then(() => ({ data: q.ids.map((id: string) => ({ id, name: `n-${id}`, phone: `05${id}`, measurements: { chest: 1 }, tenant_id: 't1' })), error: null })).then(res);
   };
   return q;
 }
@@ -27,7 +28,7 @@ import { ORDER_CUSTOMER_COLUMNS, useOrderCustomers } from './useOrderCustomers';
 
 const orders = (...ids: Array<string | undefined>) => ids.map((customerId, i) => ({ id: `o${i}`, customerId }) as any);
 
-beforeEach(() => { reads.length = 0; device = []; failNext = false; });
+beforeEach(() => { reads.length = 0; device = []; failNext = false; hold = null; });
 afterEach(cleanup);
 
 describe('the customers of the orders shown', () => {
@@ -61,6 +62,16 @@ describe('the customers of the orders shown', () => {
     const { result } = renderHook(() => useOrderCustomers('t1', orders(...ids)));
     await waitFor(() => expect(result.current).toHaveLength(320));
     expect(reads.map((r) => r.ids.length)).toEqual([150, 150, 20]);
+  });
+
+  it('the list changes while a read is on its way: what it brings is still shown', async () => {
+    let arrive = () => {};
+    hold = new Promise<void>((r) => { arrive = r; });
+    const { result, rerender } = renderHook(({ o }) => useOrderCustomers('t1', o), { initialProps: { o: orders('c1', 'c2') } });
+    await waitFor(() => expect(reads).toHaveLength(1));
+    rerender({ o: orders('c2') }); // no new customer, so no second read to bring the page up to date
+    arrive();
+    await waitFor(() => expect(result.current.map((c) => c.phone)).toEqual(['05c2']));
   });
 
   it('a failed read (no connection) falls back to the customers on the device', async () => {

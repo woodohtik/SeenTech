@@ -10,11 +10,11 @@ import type { Customer, Order } from '../../types';
  * reads those columns for the customers of its orders only, each customer once, in parts
  * (a URL has a limit). Without a connection it uses the customers on the device.
  */
-export const ORDER_CUSTOMER_COLUMNS = 'id, tenant_id, name, phone, measurements, company_name, is_test, is_b2b, created_at';
+export const ORDER_CUSTOMER_COLUMNS = 'id, tenant_id, name, phone, measurements, company_name, is_test, created_at';
 const PART = 150;
 
 function mapped(c: Record<string, any>): Customer {
-  return { ...c, isTest: c.is_test, isB2B: c.is_b2b, createdAt: c.created_at, tenantId: c.tenant_id } as unknown as Customer;
+  return { ...c, isTest: c.is_test, isB2B: !!c.company_name, createdAt: c.created_at, tenantId: c.tenant_id } as unknown as Customer;
 }
 
 export function useOrderCustomers(tenantId: string | null | undefined, orders: Order[]): Customer[] {
@@ -31,24 +31,24 @@ export function useOrderCustomers(tenantId: string | null | undefined, orders: O
     const missing = ids.filter((id) => !asked.current.has(id));
     if (missing.length === 0) return;
     missing.forEach((id) => asked.current.add(id));
-    let alive = true;
+    const into = known.current; // a read for the shop before this one does not land in this one's
     void (async () => {
       let failed = false;
       for (let i = 0; i < missing.length; i += PART) {
         const part = missing.slice(i, i + PART);
         const { data, error } = await supabase.from('customers').select(ORDER_CUSTOMER_COLUMNS).eq('tenant_id', tenantId).in('id', part);
         if (error) { failed = true; part.forEach((id) => asked.current.delete(id)); continue; }
-        for (const row of (data || []) as Record<string, any>[]) known.current.set(row.id, mapped(row));
+        for (const row of (data || []) as Record<string, any>[]) into.set(row.id, mapped(row));
       }
       if (failed) {
         const want = new Set(missing);
         for (const c of await getCachedCustomers(tenantId).catch(() => [])) {
-          if (want.has(c.id) && !known.current.has(c.id)) known.current.set(c.id, c as unknown as Customer);
+          if (want.has(c.id) && !into.has(c.id)) into.set(c.id, c as unknown as Customer);
         }
       }
-      if (alive) setVersion((v) => v + 1);
+      // Also when the list changed meanwhile: these customers are not asked for again.
+      setVersion((v) => v + 1);
     })();
-    return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantId, key]);
 
