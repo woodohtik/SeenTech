@@ -14,7 +14,7 @@ vi.mock('../TailoringOrderForm', () => {
     return (
       <div data-testid="form">
         <p data-testid="form-customer">{p.initialCustomerId}</p>
-        <p data-testid="form-line">{String(p.measureLine)}</p>
+        <p data-testid="form-line">{String(p.initialPiece)}</p>
         <button onClick={p.onClose}>close</button>
         <button onClick={p.onCancel}>cancel</button>
         <button onClick={() => { p.onCreated?.({ id: 'o9' }, { queuedOffline: true }); p.onClose(); }}>save</button>
@@ -22,8 +22,6 @@ vi.mock('../TailoringOrderForm', () => {
         <button onClick={() => p.onCustomerChange('c7')}>pick-c7</button>
         <button onClick={() => p.onCustomerChange('')}>clear-customer</button>
         <button onClick={p.onNewOrder}>new-order</button>
-        <button onClick={() => p.onMeasureLine(1)}>open-line</button>
-        <button onClick={() => p.onMeasureLine(null)}>close-line</button>
       </div>
     );
   }
@@ -160,38 +158,18 @@ describe('«طلب جديد», one page', () => {
     expect(where()).toBe('/customers|null');
   });
 
-  it('a piece\'s page is its own address over the same order; the browser\'s back returns to the order', () => {
-    at(['/orders', '/orders/new?from=orders&customerId=c1']);
-    press('open-line');
-    expect(where()).toBe('/orders/new?from=orders&customerId=c1&line=1|{}');
+  // seen-order-measure-inline-task.md, phase 4: the measurements and the preferences are on the order's own page.
+  it('an old address of a piece\'s page opens the order with that piece chosen; its way back leaves', () => {
+    at(['/orders', '/orders/new?from=orders&customerId=c1&line=1']);
     expect(screen.getByTestId('form-line').textContent).toBe('1');
-    act(() => goBack());
-    expect(where()).toBe('/orders/new?from=orders&customerId=c1|null');
+    expect(lastProps().initialCustomerId).toBe('c1');
+    press('close');
+    expect(where()).toBe('/orders|null');
+  });
+
+  it('a wrong piece in the address is no piece', () => {
+    at(['/orders/new?from=orders&customerId=c1&line=x']);
     expect(screen.getByTestId('form-line').textContent).toBe('null');
-    expect(mounts).toHaveBeenCalledTimes(1);
-  });
-
-  it('closing a piece\'s page from the page itself is the same step back', () => {
-    at(['/orders', '/orders/new?from=orders&customerId=c1']);
-    press('open-line');
-    press('close-line');
-    expect(where()).toBe('/orders/new?from=orders&customerId=c1|null');
-  });
-
-  it('no customer: a piece\'s page does not open (Q3), from the form or from an address', () => {
-    at(['/orders', '/orders/new?from=orders']);
-    press('open-line');
-    expect(where()).toBe('/orders/new?from=orders|null');
-    cleanup();
-    at(['/orders/new?from=orders&line=0']);
-    expect(screen.getByTestId('form-line').textContent).toBe('null');
-  });
-
-  it("opened by a link on a piece's page: closing it stays on the order", () => {
-    at(['/orders/new?from=orders&customerId=c1&line=0']);
-    expect(screen.getByTestId('form-line').textContent).toBe('0');
-    press('close-line');
-    expect(where()).toBe('/orders/new?from=orders&customerId=c1|{}');
   });
 
   it('saved: to the orders list, which puts it first', () => {

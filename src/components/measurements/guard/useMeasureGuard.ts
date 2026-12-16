@@ -31,6 +31,8 @@ export interface MeasureGuardOptions {
   /** What saves once the warnings are confirmed (the latest one is called). */
   onConfirm: () => void;
   audience?: 'staff' | 'customer';
+  /** Whose measurements these are: another one, and what was left, typed or confirmed is forgotten (the new order's page). */
+  subject?: string;
 }
 
 export type MeasureGuard = ReturnType<typeof useMeasureGuard>;
@@ -57,6 +59,12 @@ export function useMeasureGuard(options: MeasureGuardOptions) {
   confirm.current = options.onConfirm;
   // Confirmed in the window: the save it starts is let through once (a form submits itself again).
   const passed = useRef(false);
+
+  const [subject, setSubject] = useState(options.subject);
+  if (subject !== options.subject) {
+    setSubject(options.subject);
+    setLeft(new Set()); setEditing(null); setTyped({}); setKept({}); setPop(null); setAsking(false); setWant(null);
+  }
 
   const valueOf = (key: string) => (fieldOf[key] ? fieldValue(values, fieldOf[key]) : 0);
   // A typed number counts only while the field still holds the cap it was cut to.

@@ -1032,8 +1032,6 @@ html:not(.seen-vat-off) [data-vat-off-only] {
     "qty  qty  price price price"
     "meas meas meas  tot   tot";
 }
-/* The button's arrow goes where its name would not fit beside it. */
-.order-row .order-row-next { display: none; }
 @container (min-width: 520px) {
   .order-row {
     gap: 0.5rem;
@@ -1041,17 +1039,12 @@ html:not(.seen-vat-off) [data-vat-off-only] {
     grid-template-columns: 1.5rem 10.5rem 9rem minmax(0, 1fr) minmax(4.5rem, auto) 2.75rem;
     grid-template-areas: "n type fab   fab  tot  del" "n qty  price meas meas meas";
   }
-  .order-row .order-row-next { display: block; }
 }
 @container (min-width: 860px) {
   .order-row {
     grid-template-columns: 1.5rem minmax(4.5rem, 0.6fr) minmax(6.5rem, 1fr) 10.5rem minmax(9rem, 0.9fr) minmax(9rem, 1.4fr) minmax(4.5rem, auto) 2.75rem;
     grid-template-areas: "n type fab qty price meas tot del";
   }
-  .order-row .order-row-next { display: none; }
-}
-@container (min-width: 1000px) {
-  .order-row .order-row-next { display: block; }
 }
 
 /* seen-full-live-test-2026-12-13-task.md, ت1: no number arrows over an amount (every amount field is inputMode="decimal"). */

@@ -29,7 +29,7 @@ export interface ShiftGate {
   /** Before taking money: 'open' to go on, 'skip' for the window's explicit way round (`skipLabel`), 'cancel' to stop. */
   ensure: (options?: { skipLabel?: string }) => Promise<ShiftGateAnswer>;
   /** «ما فيه وردية مفتوحة» + «افتح الوردية», when money is being taken and no shift is open. */
-  notice: (amount: number, tone?: 'onBrand' | 'plain') => React.ReactNode;
+  notice: (amount: number, tone?: 'onBrand' | 'plain', slim?: boolean) => React.ReactNode;
   /** The shift window; render it once. */
   window: React.ReactNode;
   /** The open shift's id as last read (after `ensure`): for the calls that name the shift. */
@@ -73,12 +73,12 @@ export function useShiftGate(tenantId: string | null | undefined): ShiftGate {
     });
   }, [read]);
 
-  const notice = (amount: number, tone: 'onBrand' | 'plain' = 'plain') => (open === false && amount > 0 ? (
-    <div data-shift-notice role="status" className={cn('flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-sm font-bold',
+  const notice = (amount: number, tone: 'onBrand' | 'plain' = 'plain', slim = false) => (open === false && amount > 0 ? (
+    <div data-shift-notice role="status" className={cn('flex flex-wrap items-center justify-between gap-2 rounded-xl text-sm font-bold', slim ? 'p-0.5 ps-2' : 'px-3 py-1.5',
       tone === 'onBrand' ? 'bg-surface/15 text-white' : 'border border-warning bg-surface text-content')}>
       <span className="flex items-center gap-1.5"><Clock size={16} aria-hidden="true" className="shrink-0" />{t('shift_gate.no_open_shift')}</span>
-      <button type="button" onClick={() => setAsking({})}
-        className={cn('min-h-11 rounded-lg px-3 text-sm font-black', tone === 'onBrand' ? 'bg-surface text-brand' : 'bg-brand text-white')}>
+      <button type="button" onClick={() => setAsking({})} data-touch-ok={slim ? '' : undefined}
+        className={cn('rounded-lg px-3 text-sm font-black', slim ? 'min-h-8 pointer-coarse:min-h-11' : 'min-h-11', tone === 'onBrand' ? 'bg-surface text-brand' : 'bg-brand text-white')}>
         {t('shift_gate.open_shift')}
       </button>
     </div>

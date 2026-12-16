@@ -65,12 +65,12 @@ it('a customer chosen after another is not settled before their own preferences 
   expect(seen[seen.length - 1]).toEqual({ id: 'c2', settled: true, filled: 2 });
 });
 
-it('the order form opens a piece only when its customer is settled', async () => {
+it('the order form opens the measurements and the preferences only when the customer is settled', async () => {
   const { readFileSync } = await import('node:fs');
   const source = readFileSync('src/components/TailoringOrderForm.tsx', 'utf8');
-  const measuring = source.split('\n').find((l) => l.includes('const measuring ='));
-  expect(measuring).toContain('stylePrefill.settled');
-  expect(source.indexOf('const stylePrefill = useCustomerStylePrefill(')).toBeLessThan(source.indexOf('const measuring ='));
+  const ready = source.split('\n').find((l) => l.includes('const measureReady ='));
+  expect(ready).toContain('stylePrefill.settled');
+  expect(source.indexOf('const stylePrefill = useCustomerStylePrefill(')).toBeLessThan(source.indexOf('const measureReady ='));
 });
 
 // seen-order-one-page-customer-task.md, Q2: the customer may be chosen after the pieces --

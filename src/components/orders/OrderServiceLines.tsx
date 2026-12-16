@@ -35,21 +35,21 @@ export function serviceLine(s: ShopService) {
   return { serviceId: s.id, garmentType: s.name, fabric: '', fabricId: '', quantity: 1, price: s.price, consumedMeters: 0, fabricManual: false, attributes: {} };
 }
 
-/** The «أضف خدمة» picker, beside «أضف قطعة». */
-export function AddServiceButton({ services, onAdd }: { services: ShopService[]; onAdd: (s: ShopService) => void }) {
+/** The «أضف خدمة» picker, beside «أضف قطعة». `short`: «+ خدمة», in the one-page order's line of pieces. */
+export function AddServiceButton({ services, onAdd, short }: { services: ShopService[]; onAdd: (s: ShopService) => void; short?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   if (services.length === 0) return null;
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)}
+      <button type="button" onClick={() => setOpen(true)} aria-label={short ? t('orders.add_service') : undefined}
         className="bg-surface-muted text-content px-4 py-2 rounded-xl text-sm font-black hover:bg-brand/10 transition-all flex items-center gap-2 min-h-11">
-        <Plus size={14} aria-hidden="true" /> {t('orders.add_service')}
+        <Plus size={14} aria-hidden="true" /> {t(short ? 'inventory.service_badge' : 'orders.add_service')}
       </button>
     );
   }
   return (
-    <div className="min-w-[14rem]">
+    <div data-service-pick="" className="min-w-[14rem]">
       <SmartSelect
         value=""
         label={t('orders.add_service')}

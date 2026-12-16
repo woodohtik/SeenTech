@@ -1,12 +1,11 @@
-import { SizeMatrixField, useSizeSettings } from './orders/SizeMatrixField';
-import { CurtainCalculator, useCurtainHems } from './orders/CurtainCalculator';
-import { CURTAIN_PIECE } from '../utils/curtainCalc';
+import { useSizeSettings } from './orders/SizeMatrixField';
+import { useCurtainHems } from './orders/CurtainCalculator';
 import { AddServiceButton, ServiceLineRow, serviceLine, useShopServices } from './orders/OrderServiceLines';
 import { useGarmentFabricDefaults } from '../hooks/useGarmentFabricDefaults';
-import { defaultPerPieceMeters, fieldsForGarment, lineTypeOf } from '../utils/garmentFields';
+import { defaultPerPieceMeters, lineTypeOf } from '../utils/garmentFields';
 import { OccasionFields } from './orders/OccasionFields';
 import { canSeeMeasurements } from '../utils/measurementPrivacy';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useUnsavedWork } from '../lib/unsavedWork';
 import { useTranslation } from 'react-i18next';
 import { useForm, useFieldArray } from 'react-hook-form';
@@ -34,21 +33,25 @@ import { useVerticalTerms } from '../hooks/useVerticalTerms';
 import { createTailoringOrder, markOrderSave } from '../services/tailoringOrderService';
 import { useCartOffers } from '../hooks/useCartOffers'; import { orderOfferLines } from '../lib/offers/offersCart';
 import { formatItemStock, type ContentUnit } from '../utils/fabricUomConverter';
-import { measurementRows, measurementSetFor } from '../constants/measurementFields';
+import { measurementSetFor } from '../constants/measurementFields';
 import { estimateFabricMeters, fabricInputFromMeasurements } from '../utils/fabricEstimate';
 import { computeLineFabric, computeTailoringTotals, resolveTailoringTax, type TailoringTax } from '../utils/tailoringOrder';
 import { PriceDisplay } from './PriceDisplay';
 import { deleteOrderImage } from '../lib/orderImages';
 import { useCustomerStylePrefill, rememberCustomerStylePrefs } from './orders/useCustomerStylePrefill';
-import { applyStylePrefs, countStylePrefs } from '../utils/customerStylePrefs';
+import { applyStylePrefs } from '../utils/customerStylePrefs';
 import { DatePicker, todayYmd } from './ui/DatePicker';
 import { stripLabelClass } from './orders/form/formClasses';
-import DynamicOrderItemFields from './orders/form/DynamicOrderItemFields';
+import { PieceOwnFields, pieceOwn } from './orders/form/PieceOwnFields';
+import { OrderPieceCard, OrderServiceCard } from './orders/form/OrderPieceCard';
+import { OrderPieceTabs } from './orders/form/OrderPieceTabs';
+import { OrderMeasureArea } from './orders/form/OrderMeasureArea';
+import { OrderInlineNote, OrderInlinePage, TopLineField } from './orders/form/OrderInlinePage';
+import { useOrderMeasurements } from './orders/form/useOrderMeasurements';
 import { OrderCustomerField, type FieldCustomer } from './orders/form/OrderCustomerField';
 import { useOrderCustomer } from './orders/form/useOrderCustomer';
 import { forgetPickList } from './orders/customerPickList';
 import { readTenantRow } from '../lib/tenantRow';
-import { lineMeasureState } from './orders/form/OrderLineMeasureButton';
 import { OrderPieceRow } from './orders/form/OrderPieceRow';
 import { OrderMoneyCard } from './orders/form/OrderMoneyCard';
 import { sentPaymentMethod } from '../utils/paymentStatus';
@@ -59,7 +62,6 @@ import OrderSavedSummary, { type SavedOrder } from './orders/form/OrderSavedSumm
 import { depositAfterGate, useShiftGate } from './shift/useShiftGate';
 import { OrderExtraButtons, OrderImagesWindow, OrderNotesWindow, type OrderExtra } from './orders/form/OrderExtras';
 import { OrderWindow } from './orders/form/OrderWindow';
-import { OrderLineMeasurePage } from './orders/OrderLineMeasurePage';
 import { OrderTailorField, OrderTailorWindow } from './orders/form/OrderTailorField';
 import { useRequiredMeasurements } from './measurements/useRequiredMeasurements';
 
@@ -91,9 +93,8 @@ export interface TailoringOrderFormProps {
   onCancel?: () => void;
   /** The customer chosen in the strip's field ('' when cleared; the pieces stay). «طلب جديد» after a save: onNewOrder. */
   onCustomerChange?: (customerId: string) => void; onNewOrder?: () => void;
-  /** The piece whose «المقاسات والتفضيلات» page is open (the address has it), and what opens and closes it. */
-  measureLine?: number | null;
-  onMeasureLine?: (index: number | null) => void;
+  /** The piece chosen first (an old address names it, `line`). */
+  initialPiece?: number | null;
 }
 
 const EXTERNAL_FABRIC = 'custom';
@@ -147,7 +148,7 @@ function TailoringOrderFormGate(props: TailoringOrderFormProps) {
 
 function TailoringOrderFormBody({
   onClose: onCloseProp, tenantId, initialCustomerId, initialLines, topSlot, showReceipt, onCreated, backLabel, onNewOrder,
-  onCancel: onCancelProp, onCustomerChange, measureLine = null, onMeasureLine,
+  onCancel: onCancelProp, onCustomerChange, initialPiece,
 }: TailoringOrderFormProps) {
   const { t, i18n } = useTranslation();
   const isRtl = isRtlLang(i18n.language);
@@ -168,7 +169,6 @@ function TailoringOrderFormBody({
   const hasBodyMeasurements = measurementSetFor(capabilities.body_measurements).length > 0
     && canSeeMeasurements(capabilities.body_measurements, hasPermission);
   const estimatesFabricFromMeasurements = capabilities.body_measurements === 'thobe';
-  const measurementSet = capabilities.body_measurements === 'womens' ? 'womens' : 'thobe';
   // The shop's services, for service lines and the urgent fee (seen-open-verticals-task.md, wave 1).
   const shopServices = useShopServices(isLegacyVertical ? null : tenantId);
   // The curtain calculator's hems (wave 2, furniture).
@@ -214,7 +214,14 @@ function TailoringOrderFormBody({
   const roomy = useMediaQuery('(min-height: 800px)') && wide;
   // A short phone (360x640): the money card's lines close up so «التسليم والدفع» fits its tab.
   const dense = !useMediaQuery('(min-height: 700px)') && !wide;
+  // seen-order-measure-inline-task.md: the measurements and the preferences on the page itself, where the activity has either.
+  const inline = isLegacyVertical || hasBodyMeasurements;
+  const snug = !useMediaQuery('(min-height: 830px)');
+  const tall = useMediaQuery('(min-height: 920px)');
   const [tab, setTab] = useState<OrderTab>('pieces');
+  const [picked, setPicked] = useState(initialPiece ?? 0);
+  const formId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
   const [extra, setExtra] = useState<OrderExtra | null>(null);
   const rowsRef = useRef<HTMLDivElement>(null);
   const dropUploads = useCallback(() => {
@@ -271,7 +278,12 @@ function TailoringOrderFormBody({
   // seen-promotional-offers-task.md, phase 7: the offers on these lines (the server works them out again).
   const orderOffers = useCartOffers(tenantId, currentStaff?.branchId, orderOfferLines(watchItems, selectedCustomer as any));
   const totals = computeTailoringTotals(watchItems, canDiscount ? watch('discountAmount' as any) : 0, tax, orderOffers.offers.lineDiscounts);
-  const activeMeasurements = selectedCustomer?.measurements;
+  // Their measurements as they are on the page; a change waits for the save (phase 2).
+  const measures = useOrderMeasurements({
+    customer: orderCustomer.measured ? selectedCustomer : null, show: hasBodyMeasurements, set: capabilities.body_measurements, unit: measurementUnit,
+    onConfirm: () => formRef.current?.requestSubmit(), onSaved: orderCustomer.setMeasurements,
+  });
+  const activeMeasurements = measures.changed ? measures.values : selectedCustomer?.measurements;
   // Phase 2 item 3: the chosen customer's preferences fill the lines.
   const stylePrefill = useCustomerStylePrefill({
     // Their preferences once their measurements are read.
@@ -280,10 +292,14 @@ function TailoringOrderFormBody({
     setLineValue: (index, key, value) => setValue(`items.${index}.${key}` as any, value, { shouldDirty: true }),
     getLineValue: (index, key) => getValues(`items.${index}.${key}` as any),
   });
-  // The piece whose page is open: a piece of this order (not a service), its customer read and their preferences in its line.
-  const measuredItem = measureLine !== null && !watchItems[measureLine]?.serviceId ? watchItems[measureLine] : undefined;
-  const measuring = !savedOrder && !!selectedCustomer && stylePrefill.settled && !!measuredItem;
-  const offersLinePage = isLegacyVertical || hasBodyMeasurements;
+  // The piece whose card is open; its preferences are on the page once its customer's are in its line.
+  const at = Math.max(0, Math.min(picked, fields.length - 1));
+  const measureReady = !selectedCustomer ? (watchCustomerId && orderCustomer.looking ? 'loading' : 'none') : orderCustomer.measured && stylePrefill.settled ? 'ready' : 'loading';
+  // A preference changed by hand (what the customer's own filled in does not count): leaving asks first.
+  const [styled, setStyled] = useState(false);
+  const setStyle = (key: string, value: string) => { setValue(`items.${at}.${key}` as any, value, { shouldDirty: true }); setStyled(true); };
+  const addLine = (line: Record<string, unknown>) => { setPicked(fields.length); append(line as any, { shouldFocus: !inline }); };
+  const removeLine = (index: number) => { remove(index); setPicked((now) => (index < now ? now - 1 : now)); };
   const pieceName = (index: number) => `${watchItems[index]?.garmentType || t('orders.line_page.piece')} ${index + 1}`;
 
   // ---- data ----
@@ -343,31 +359,23 @@ function TailoringOrderFormBody({
   }, [initialCustomerId]);
   // seen-order-one-page-customer-task.md: the field chooses (or clears) the customer, and the address follows; a piece's page needs one (Q3).
   const pickCustomer = (id: string, row?: FieldCustomer & { measurements?: Record<string, any> | null }) => { if (row) orderCustomer.remember(row); setValue('customerId' as any, id, { shouldValidate: !!id, shouldDirty: true }); onCustomerChange?.(id); };
-  const pickFirst = () => { toastWarning(t('orders.customer_field.pick_first')); document.querySelector<HTMLInputElement>('[data-order-customer] input')?.focus(); };
 
-
+  // Out of the page: a changed measurement or preference is asked about first.
+  const leave = async () => {
+    if (!savedOrder && (measures.changed || (inline && styled)) && !(await confirm(t('orders.fit.discard_confirm')))) return;
+    onClose();
+  };
+  const onEscape = useRef(leave);
+  useEffect(() => { onEscape.current = leave; });
   useEffect(() => {
-    // Under a piece's page, Esc is its own.
-    if (measuring) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return; // not the Esc that closed a list or a calendar
-      onClose();
+      // Not the Esc that closed a list, a calendar or a window.
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
+      void onEscape.current();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [measuring, onClose]);
-
-  // Back from a piece's page: the order at that piece.
-  const lastMeasured = useRef<number | null>(null);
-  useEffect(() => {
-    if (measuring) { lastMeasured.current = measureLine; return; }
-    const index = lastMeasured.current;
-    lastMeasured.current = null;
-    const button = index === null ? null : document.getElementById(`order-item-${index}-measure`);
-    button?.scrollIntoView?.({ block: 'center' });
-    button?.focus({ preventScroll: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [measuring]);
+  }, []);
 
   // A piece added at the list's end is brought into view (the list scrolls, the page does not).
   const lineCount = useRef(fields.length);
@@ -419,13 +427,15 @@ function TailoringOrderFormBody({
   const onInvalidSubmit = useCallback((formErrors: any) => {
     missingNotice.notify(formErrors); // «يرجى إكمال الحقول التالية…»: refreshed as fields are fixed, gone when none is left (phase 4)
     // A phone shows one tab at a time: «تأكيد» opens the one that holds the missing field (phase 3 item 7).
-    setTab((now) => orderTabWithError(now, { pieces: !!formErrors.items, pay: !!formErrors.deliveryDate }));
+    if (!wide) setTab((now) => orderTabWithError(now, { pieces: !!formErrors.items, pay: !!formErrors.deliveryDate }));
+    // One piece's card at a time: the first with a field missing, unless the open one has.
+    setPicked((now) => (Array.isArray(formErrors.items) && !formErrors.items[now] ? Math.max(0, formErrors.items.findIndex(Boolean)) : now));
     setTimeout(() => {
       // The first one on screen (the other tab's are not drawn).
-      const bad = [...document.querySelectorAll<HTMLElement>('[data-tailoring-order-form] [aria-invalid="true"]')].find((el) => el.getClientRects().length > 0); if (bad) scrollIntoOwnBox(bad); // A6, inside its own list only (22-order-no-scroll)
+      const bad = [...document.querySelectorAll<HTMLElement>('[data-tailoring-order-form] [aria-invalid="true"]:not([aria-describedby^="guard-why-"])')].find((el) => el.getClientRects().length > 0); if (bad) scrollIntoOwnBox(bad); // A6, inside its own list only (22-order-no-scroll)
       (bad?.matches('input,select,textarea,button') ? bad : bad?.querySelector<HTMLElement>('input,select,textarea,button'))?.focus({ preventScroll: true });
     }, 100);
-  }, [missingNotice]);
+  }, [missingNotice, wide]);
 
   const onSubmit = async (data: any) => { markOrderSave('start'); // seen-full-live-test-2026-12-13-task.md, س1
     if (!tenantId) {
@@ -447,12 +457,11 @@ function TailoringOrderFormBody({
       toastError(t('orders.pick.failed'));
       return;
     }
-    // A required measurement still empty: the piece is named and its page opens (the shop's own rule, phase 3 item 6).
-    const firstPiece = (data.items as any[]).findIndex((l) => !l?.serviceId);
-    const missingMeasurements = hasBodyMeasurements && firstPiece >= 0 ? requiredMeasurements.missing(customer.measurements) : [];
-    if (missingMeasurements.length > 0) {
-      toastError(t('orders.line_measure.required_missing', { piece: pieceName(firstPiece), fields: missingMeasurements.join(t('common.list_separator')) }));
-      onMeasureLine?.(firstPiece);
+    // Their measurements, on the page (phase 2 ه): the required ones by name, marked and gone to; then the unusual ones, asked about once.
+    const verdict = measures.check((data.items as any[]).some((l) => !l?.serviceId), customer);
+    if (verdict !== 'ok') {
+      if (verdict === 'missing') requiredMeasurements.ok(measures.changed ? measures.values : customer.measurements);
+      setTab('measures');
       return;
     }
 
@@ -475,12 +484,16 @@ function TailoringOrderFormBody({
       // Money with no open shift: the shift window first, not an order saved without its deposit.
       const deposit = await depositAfterGate(shiftGate, Number(data.paidAmount || 0), t('shift_gate.save_without_deposit'));
       if (deposit === null) return;
+      // The changed measurements on the customer first; not saved: no order is made.
+      const measuresSaved = await measures.save();
+      if (measuresSaved === 'failed') return;
       const result = await createTailoringOrder({
         orderId: orderIdRef.current,
         tenantId,
         staff: currentStaff ? { id: currentStaff.id, name: currentStaff.name, branchId: currentStaff.branchId } : null,
         authUserId: currentAuthUser?.id,
-        customer: { id: customer.id, name: customer.name, measurements: customer.measurements },
+        customer: { id: customer.id, name: customer.name, measurements: measures.changed ? measures.values : customer.measurements },
+        queueOnly: measuresSaved === 'queued',
         inventoryStrategy: strategy,
         statusKey,
         legacyStatus: legacyOrderStatusFor(statusKey, workflowStages),
@@ -557,32 +570,46 @@ function TailoringOrderFormBody({
   const images: string[] = watch('images' as any) || [];
   const pieceCount = watchItems.reduce((sum, l) => sum + (l?.serviceId ? 0 : Math.max(1, Math.floor(Number(l?.quantity) || 1))), 0);
   const occasionSet = !!watch('occasionDate' as any) || !!watch('isUrgent' as any);
-  const occasionOnStrip = wide && wideStrip;
+  const occasionOnStrip = wide && wideStrip && !inline;
   const extras = (variant: 'row' | 'icons') => (
     <OrderExtraButtons variant={variant} hasNotes={!!String(watch('notes' as any) || '').trim()} imageCount={images.length} onOpen={setExtra}
       occasion={vertical === 'womens_tailoring' && !occasionOnStrip ? { set: occasionSet } : undefined} />
+  );
+  const deliveryDate = (onTopLine: boolean) => (
+    <DatePicker
+      value={watch('deliveryDate' as any) || ''}
+      onChange={(val) => setValue('deliveryDate' as any, val, { shouldValidate: true, shouldDirty: true })}
+      // No delivery date in the past (seen-merchant-trial-test-2026-11-26.md, phase 3 item 6).
+      minDate={todayYmd()} fit
+      triggerClassName={onTopLine ? 'h-[46px] min-h-0 border-0 bg-transparent px-3 shadow-none' : errors.deliveryDate ? 'border-danger ring-2 ring-danger' : undefined}
+    />
+  );
+  const deliveryError = errors.deliveryDate && <p role="alert" className="sr-only">{String(errors.deliveryDate.message)}</p>;
+  const tailorField = (onTopLine: boolean) => (
+    <OrderTailorField
+      value={watch('assignedTailorId' as any) || ''}
+      onChange={chooseTailor}
+      tailors={tailors}
+      onAdd={hasPermission('staff.create') ? () => setIsAddingTailor(true) : undefined}
+      label={tv('orders.assigned_tailor')}
+      onTopLine={onTopLine}
+    />
   );
   const when = (
     <>
       <div className="min-w-0 space-y-1" aria-invalid={!!errors.deliveryDate}>
         <label className={stripLabelClass}>{t('orders.expected_delivery_date')}</label>
-        <DatePicker
-          value={watch('deliveryDate' as any) || ''}
-          onChange={(val) => setValue('deliveryDate' as any, val, { shouldValidate: true, shouldDirty: true })}
-          // No delivery date in the past (seen-merchant-trial-test-2026-11-26.md, phase 3 item 6).
-          minDate={todayYmd()} fit
-          triggerClassName={errors.deliveryDate ? 'border-danger ring-2 ring-danger' : undefined}
-        />
-        {errors.deliveryDate && <p role="alert" className="sr-only">{String(errors.deliveryDate.message)}</p>}
+        {deliveryDate(false)}
+        {deliveryError}
       </div>
       {/* One tailor per order: the commission trigger works at order level. */}
-      <OrderTailorField
-        value={watch('assignedTailorId' as any) || ''}
-        onChange={chooseTailor}
-        tailors={tailors}
-        onAdd={hasPermission('staff.create') ? () => setIsAddingTailor(true) : undefined}
-        label={tv('orders.assigned_tailor')}
-      />
+      {tailorField(false)}
+    </>
+  );
+  const topWhen = (
+    <>
+      <TopLineField className={wide ? 'w-[clamp(10.5rem,17vw,16rem)] shrink-0' : 'flex-1'} label={t('orders.fit.delivery_short')} bad={!!errors.deliveryDate}>{deliveryDate(true)}{deliveryError}</TopLineField>
+      <div className={wide ? 'w-[clamp(9.5rem,15vw,14rem)] shrink-0' : 'flex-1'}>{tailorField(true)}</div>
     </>
   );
   // The occasion and «مستعجل» -- women's tailoring (seen-open-verticals-task.md, wave 1).
@@ -598,27 +625,124 @@ function TailoringOrderFormBody({
           // The shop's urgent fee (a service marked for it) follows the mark.
           const fee = shopServices.find((s) => s.addsToUrgent);
           if (fee) {
-            const at = (watchItems as any[]).findIndex((l) => l?.serviceId === fee.id);
-            if (next.isUrgent && at < 0) append(serviceLine(fee) as any);
-            if (!next.isUrgent && at >= 0 && fields.length > 1) remove(at);
+            const feeAt = (watchItems as any[]).findIndex((l) => l?.serviceId === fee.id);
+            if (next.isUrgent && feeAt < 0) append(serviceLine(fee) as any, { shouldFocus: false });
+            if (!next.isUrgent && feeAt >= 0 && fields.length > 1) removeLine(feeAt);
           }
         }
       }}
     />
   );
+  const prefilled = stylePrefill.filledFor && t('orders.customer_prefs_filled', { name: stylePrefill.filledFor });
+  const addPiece = () => addLine(applyStylePrefs(newLine(), stylePrefill.prefs()));
   // What the list of pieces offers: the customer's remembered preferences, a service, another piece.
   const lineTools = (
     <>
       <p role="status" className="m-0 min-w-0 flex-1 basis-40 truncate text-sm font-bold text-brand">
-        {stylePrefill.filledFor && t('orders.customer_prefs_filled', { name: stylePrefill.filledFor })}
+        {prefilled}
       </p>
-      <AddServiceButton services={shopServices} onAdd={(s) => append(serviceLine(s) as any)} />
-      <button type="button" onClick={() => append(applyStylePrefs(newLine(), stylePrefill.prefs()))}
+      <AddServiceButton services={shopServices} onAdd={(s) => addLine(serviceLine(s) as any)} />
+      <button type="button" onClick={addPiece}
         className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-brand/5 px-4 text-sm font-black text-brand hover:bg-brand/10">
-        <Plus size={14} aria-hidden="true" /> {t(offersLinePage ? 'orders.add_tailoring' : 'orders.add_item')}
+        <Plus size={14} aria-hidden="true" /> {t('orders.add_item')}
       </button>
     </>
   );
+  /** A piece's own data, for its row and for its card. */
+  const pieceProps = (index: number) => {
+    const item = watchItems[index] || {};
+    const fabric = lineFabric(item);
+    const own = pieceOwn(item, isLegacyVertical ? [] : orderItemFields, vertical);
+    return {
+      index, item, fabric, fabricOptions,
+      errors: (errors.items as any)?.[index],
+      register: register as any,
+      setValue: setValue as any,
+      pieceName: pieceName(index),
+      typePlaceholder: t(isLegacyVertical ? 'orders.item_type_placeholder' : 'orders.item_type_placeholder_generic'),
+      fabricValue: item.fabric === EXTERNAL_FABRIC ? EXTERNAL_FABRIC : (item.fabricId || ''),
+      onFabric: (val: string) => {
+        const row = fabrics.find((f) => f.id === val);
+        setValue(`items.${index}.fabricId` as any, row ? row.id : '');
+        setValue(`items.${index}.fabric` as any, row ? row.name : (val === EXTERNAL_FABRIC ? EXTERNAL_FABRIC : ''), { shouldValidate: true, shouldDirty: true });
+        // A typed total belonged to the previous cloth.
+        setValue(`items.${index}.fabricManual` as any, false);
+        setValue(`items.${index}.consumedMeters` as any, 0);
+      },
+      showFabric: capabilities.fabric_consumption && fabric.hasFabric,
+      unit: unitText(fabric.contentUnit),
+      fabricHint: estimatesFabricFromMeasurements ? t('measurements.fabric_estimate_missing') : t('orders.fabric_enter_manually', 'أدخل الأمتار المستهلكة لهذا الصنف يدوياً'),
+      labourOnly: !isLegacyVertical && item.fabric === EXTERNAL_FABRIC,
+      detailsFilled: own.filled,
+      details: own.any ? (
+        <PieceOwnFields index={index} item={item} fields={orderItemFields} vertical={vertical} watch={watch} setValue={setValue as any} sizeSettings={sizeSettings} curtainHems={curtainHems}
+          fabricWidthCm={Number(fabrics.find((f) => f.id === item.fabricId)?.fabric_width_cm) || null} />
+      ) : null,
+      canRemove: fields.length > 1,
+      onRemove: () => removeLine(index),
+    };
+  };
+  const serviceProps = (index: number) => ({
+    index, name: watchItems[index].garmentType, quantity: Math.max(1, Math.floor(Number(watchItems[index].quantity) || 1)), price: Number(watchItems[index].price) || 0,
+    onPrice: (n: number) => setValue(`items.${index}.price` as any, n, { shouldValidate: true, shouldDirty: true }),
+    onQuantity: (n: number) => setValue(`items.${index}.quantity` as any, Math.max(1, Math.floor(n) || 1), { shouldValidate: true, shouldDirty: true }),
+    onRemove: () => removeLine(index), canRemove: fields.length > 1,
+  });
+  const customerField = (
+    <OrderCustomerField tenantId={tenantId} canAdd={hasPermission('customers.create')} autoFocus={!initialCustomerId} onChange={pickCustomer} onTopLine={inline}
+      customer={selectedCustomer ? { id: selectedCustomer.id, name: selectedCustomer.name, phone: selectedCustomer.phone, companyName: selectedCustomer.company_name } : null}
+      pending={!!watchCustomerId && !selectedCustomer && orderCustomer.looking}
+      error={errors.customerId ? String(errors.customerId.message) : undefined}
+    />
+  );
+  const money = (shape: { tight?: boolean; dense?: boolean; snug?: boolean }) => (
+    <OrderMoneyCard
+      totals={totals}
+      tax={tax}
+      offers={orderOffers.offers}
+      onToggleOffer={orderOffers.toggle}
+      canDiscount={canDiscount}
+      control={control as any}
+      paymentMethod={watch('paymentMethod' as any)}
+      onPaymentMethod={(id) => setValue('paymentMethod' as any, id)}
+      paidAmount={paidAmount} onPaidAmount={(n) => setValue('paidAmount' as any, n, { shouldDirty: true })}
+      paidCash={Number(watch('paidCash' as any) || 0)} onPaidCash={(n) => setValue('paidCash' as any, n)}
+      shiftNotice={inline && wide ? undefined : shiftGate.notice(paidAmount, 'onBrand', inline)} shiftClosed={shiftGate.open === false}
+      {...shape}
+    />
+  );
+  const saveLabel = (name: string) => (imagesBusy ? t('orders.images.waiting_upload') : isSubmitting ? t('orders.saving') : t(name));
+
+  // seen-order-measure-inline-task.md: the order, the measurements and the preferences in one page, one save.
+  const missingAny = Object.keys(errors).length > 0;
+  const measuresBad = (measures.invalid?.size ?? 0) > 0;
+  const itemAt = watchItems[at] || {};
+  const pieceTabs = (choose: boolean) => (
+    <OrderPieceTabs selected={at} onSelect={setPicked} stack={!wide} addLabel={t('orders.add_tailoring')} onAdd={choose ? undefined : addPiece}
+      pieces={watchItems.map((l, i) => ({ name: l?.serviceId ? l.garmentType : pieceName(i), quantity: Math.max(1, Math.floor(Number(l?.quantity) || 1)), price: Number(l?.price) || 0, bad: !!(errors.items as any)?.[i] }))}>
+      {!choose && shopServices.length > 0 && <AddServiceButton short services={shopServices} onAdd={(s) => addLine(serviceLine(s) as any)} />}
+    </OrderPieceTabs>
+  );
+  const inlinePage = () => {
+    const card = itemAt.serviceId ? <OrderServiceCard key={fields[at]?.id} {...serviceProps(at)} /> : <OrderPieceCard key={fields[at]?.id} {...pieceProps(at)} />;
+    const meters = estimatesFabricFromMeasurements && hasBodyMeasurements && !itemAt.serviceId
+      ? estimateFabricMeters(fabricInputFromMeasurements(activeMeasurements, Number(fabrics.find((f) => f.id === itemAt.fabricId)?.fabric_width_cm) || null), fabricEstimateSettings) : undefined;
+    return (
+      <OrderInlinePage wide={wide} tab={tab} onTab={setTab} formId={formId} saving={isSubmitting || imagesBusy} saveLabel={saveLabel('orders.fit.save_order')} total={totals.total} count={pieceCount}
+        tabs={[
+          { key: 'pieces', name: `${t('orders.fit.tab_pieces')} (${fields.length})`, bad: !!errors.items },
+          ...(hasBodyMeasurements ? [{ key: 'measures' as const, name: t('orders.fit.tab_measures'), bad: measuresBad }] : []),
+          ...(isLegacyVertical ? [{ key: 'prefs' as const, name: t('orders.fit.tab_prefs') }] : []),
+          { key: 'pay', name: t('orders.fit.tab_pay_short'), bad: !!errors.deliveryDate },
+        ]}
+        area={<OrderMeasureArea wideWindow={wide} tab={tab} onTab={setTab} ready={measureReady} index={at} line={itemAt} service={!!itemAt.serviceId} onStyle={setStyle} measures={measures}
+          showMeasurements={hasBodyMeasurements} showStyles={isLegacyVertical} set={capabilities.body_measurements} unit={measurementUnit} pieces={pieceTabs(!wide)} />}
+        pieces={<>{pieceTabs(false)}{prefilled && <p role="status" className="m-0 text-sm font-bold text-brand">{prefilled}</p>}</>}
+        card={card} when={topWhen} extras={extras('row')} money={money({ tight: !tall || !wide, dense: !wide && dense, snug })}
+        note={wide || missingAny || (tab === 'measures' && meters !== undefined) ? <OrderInlineNote missing={missingAny} notice={wide && shiftGate.notice(paidAmount, 'plain', true)} meters={meters} filled={wide ? prefilled || undefined : undefined} /> : undefined} />
+    );
+  };
+
   // seen-quick-start-and-no-scroll-order-task.md, phase 3: the page is the window's
   // height and never scrolls -- a top line, one strip (the customer, the delivery,
   // the tailor), the pieces beside the money, and the bar at the bottom as part of
@@ -627,15 +751,27 @@ function TailoringOrderFormBody({
   // are windows (OrderWindow): nothing the old page had is gone.
   return (
     <>
-      <section aria-label={savedOrder ? t('orders.receipt_saved') : t('orders.create_new_order')} data-tailoring-order-form={savedOrder ? undefined : ''} data-order-saved={savedOrder ? '' : undefined} hidden={measuring} dir={isRtl ? 'rtl' : 'ltr'}
+      <section aria-label={savedOrder ? t('orders.receipt_saved') : t('orders.create_new_order')} data-tailoring-order-form={savedOrder ? undefined : ''} data-order-saved={savedOrder ? '' : undefined} dir={isRtl ? 'rtl' : 'ltr'}
         className={cn('flex min-h-0 w-full flex-1 flex-col text-start', FIT_GAP)}>
-        <OrderPageHeader saved={!!savedOrder} backLabel={backLabel ?? t('orders.back_to_orders')} onBack={onClose}>
-          {!savedOrder && !wide && extras('icons')}
+        <OrderPageHeader saved={!!savedOrder} backLabel={backLabel ?? t('orders.back_to_orders')} onBack={() => void leave()}
+          fields={inline && !savedOrder ? (
+            <>
+              <div className="min-w-0 flex-1">{customerField}</div>
+              {wide && topWhen}
+            </>
+          ) : undefined}>
+          {!savedOrder && (inline ? wide : !wide) && extras('icons')}
         </OrderPageHeader>
 
         {savedOrder ? (
           <OrderSavedSummary saved={savedOrder} title={tv('orders.receipt_title')} fallbackItems={getValues('items' as any) || []} isRtl={isRtl} onPrint={printReceipt} onDone={onClose} onNewOrder={onNewOrder}
             tenantId={tenantId} taxOn={tax.enabled} manager={currentStaff?.role === 'owner' || currentStaff?.role === 'admin'} shift={shiftGate} />
+        ) : inline ? (
+          <>
+            <form id={formId} ref={formRef} onSubmit={handleSubmit(onSubmit, onInvalidSubmit)} hidden />
+            {topSlot}
+            {inlinePage()}
+          </>
         ) : (
         <form onSubmit={handleSubmit(onSubmit, onInvalidSubmit)} className={cn('flex min-h-0 flex-1 flex-col', FIT_GAP)}>
           {topSlot}
@@ -643,11 +779,7 @@ function TailoringOrderFormBody({
           {/* The customer, chosen here in its field (seen-order-one-page-customer-task.md), then when and who. */}
           <section aria-label={t('common.customer')} data-order-strip
             className={cn(ORDER_FIT_CARD, 'grid shrink-0 items-end gap-3', wide ? 'p-2 main-640:px-3' : 'px-2', wide && (occasionOnStrip && vertical === 'womens_tailoring' ? 'grid-cols-[minmax(0,1.8fr)_repeat(3,minmax(0,1fr))_minmax(0,0.8fr)]' : 'grid-cols-[minmax(0,1.3fr)_repeat(2,minmax(0,1fr))]'))}>
-            <OrderCustomerField tenantId={tenantId} canAdd={hasPermission('customers.create')} autoFocus={!initialCustomerId} onChange={pickCustomer}
-              customer={selectedCustomer ? { id: selectedCustomer.id, name: selectedCustomer.name, phone: selectedCustomer.phone, companyName: selectedCustomer.company_name } : null}
-              pending={!!watchCustomerId && !selectedCustomer && orderCustomer.looking}
-              error={errors.customerId ? String(errors.customerId.message) : undefined}
-            />
+            {customerField}
             {wide && when}
             {occasionOnStrip && occasion(true)}
           </section>
@@ -680,99 +812,9 @@ function TailoringOrderFormBody({
 
               <div ref={rowsRef} data-order-rows className="order-rows min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-2">
                 {fields.map((field, index) => {
-                  const item = watchItems[index] || {};
-                  // A service line: its name, how many and its price (wave 1).
-                  if (item.serviceId) {
-                    const q = Math.max(1, Math.floor(Number(item.quantity) || 1));
-                    return (
-                      <ServiceLineRow key={field.id} index={index} name={item.garmentType} quantity={q}
-                        price={Number(item.price) || 0}
-                        onPrice={(n) => setValue(`items.${index}.price` as any, n, { shouldValidate: true, shouldDirty: true })}
-                        onQuantity={(n) => setValue(`items.${index}.quantity` as any, Math.max(1, Math.floor(n) || 1), { shouldValidate: true, shouldDirty: true })}
-                        onRemove={() => remove(index)} canRemove={fields.length > 1}
-                        lineTotal={q * (Number(item.price) || 0)} />
-                    );
-                  }
-                  const fabric = lineFabric(item);
-                  // The activity's own fields for this piece, its size table, its curtain: behind «تفاصيل».
-                  const ownFields = isLegacyVertical ? [] : fieldsForGarment(orderItemFields, lineTypeOf(item));
-                  const sizes = vertical === 'specialty_clothing';
-                  const curtain = vertical === 'furniture' && lineTypeOf(item) === CURTAIN_PIECE;
-                  const filled = (v: unknown) => v !== undefined && v !== null && v !== '' && v !== false;
-                  return (
-                    <OrderPieceRow
-                      key={field.id}
-                      index={index}
-                      item={item}
-                      errors={(errors.items as any)?.[index]}
-                      register={register as any}
-                      setValue={setValue as any}
-                      pieceName={pieceName(index)}
-                      typePlaceholder={t(isLegacyVertical ? 'orders.item_type_placeholder' : 'orders.item_type_placeholder_generic')}
-                      fabricOptions={fabricOptions}
-                      fabricValue={item.fabric === EXTERNAL_FABRIC ? EXTERNAL_FABRIC : (item.fabricId || '')}
-                      onFabric={(val) => {
-                        const row = fabrics.find((f) => f.id === val);
-                        setValue(`items.${index}.fabricId` as any, row ? row.id : '');
-                        setValue(`items.${index}.fabric` as any, row ? row.name : (val === EXTERNAL_FABRIC ? EXTERNAL_FABRIC : ''), { shouldValidate: true, shouldDirty: true });
-                        // A typed total belonged to the previous cloth.
-                        setValue(`items.${index}.fabricManual` as any, false);
-                        setValue(`items.${index}.consumedMeters` as any, 0);
-                      }}
-                      fabric={fabric}
-                      showFabric={capabilities.fabric_consumption && fabric.hasFabric}
-                      unit={unitText(fabric.contentUnit)}
-                      fabricHint={estimatesFabricFromMeasurements ? t('measurements.fabric_estimate_missing') : t('orders.fabric_enter_manually', 'أدخل الأمتار المستهلكة لهذا الصنف يدوياً')}
-                      labourOnly={!isLegacyVertical && item.fabric === EXTERNAL_FABRIC}
-                      measure={offersLinePage ? {
-                        forward: isRtl ? 'left' : 'right',
-                        onOpen: () => (watchCustomerId ? onMeasureLine?.(index) : pickFirst()),
-                        state: lineMeasureState({
-                          takesMeasurements: hasBodyMeasurements,
-                          hasAny: measurementRows(activeMeasurements, false, measurementSet).length > 0,
-                          missing: requiredMeasurements.missing(activeMeasurements).length,
-                          prefs: isLegacyVertical ? countStylePrefs(item) : 0,
-                        }),
-                      } : undefined}
-                      detailsFilled={ownFields.filter((f) => filled(item.attributes?.[f.field_key])).length}
-                      details={ownFields.length > 0 || sizes || curtain ? (
-                        <>
-                          <DynamicOrderItemFields index={index} fields={orderItemFields} watch={watch} setValue={setValue} />
-                          {sizes && (
-                            <SizeMatrixField
-                              index={index}
-                              value={item.attributes?.size_matrix}
-                              settings={sizeSettings}
-                              onChange={(matrix, total, meters) => {
-                                setValue(`items.${index}.attributes.size_matrix` as any, matrix, { shouldDirty: true });
-                                if (total > 0) setValue(`items.${index}.quantity` as any, total, { shouldValidate: true, shouldDirty: true });
-                                // The cloth from stock follows the sizes (qty x metres each).
-                                if (meters > 0 && item.fabricId) {
-                                  setValue(`items.${index}.fabricManual` as any, true, { shouldDirty: true });
-                                  setValue(`items.${index}.consumedMeters` as any, meters, { shouldValidate: true, shouldDirty: true });
-                                }
-                              }}
-                            />
-                          )}
-                          {curtain && (
-                            <CurtainCalculator
-                              index={index}
-                              value={item.attributes?.curtain}
-                              hems={curtainHems}
-                              fabricWidthCm={Number(fabrics.find((f) => f.id === item.fabricId)?.fabric_width_cm) || null}
-                              onChange={(next) => setValue(`items.${index}.attributes.curtain` as any, next, { shouldDirty: true })}
-                              onApplyMeters={(meters) => {
-                                setValue(`items.${index}.fabricManual` as any, true, { shouldDirty: true });
-                                setValue(`items.${index}.consumedMeters` as any, meters, { shouldValidate: true, shouldDirty: true });
-                              }}
-                            />
-                          )}
-                        </>
-                      ) : null}
-                      canRemove={fields.length > 1}
-                      onRemove={() => remove(index)}
-                    />
-                  );
+                  if (!watchItems[index]?.serviceId) return <OrderPieceRow key={field.id} {...pieceProps(index)} />;
+                  const service = serviceProps(index);
+                  return <ServiceLineRow key={field.id} {...service} lineTotal={service.quantity * service.price} />;
                 })}
                 {!wide && <div className="flex flex-wrap items-center justify-end gap-2" data-order-line-tools>{lineTools}</div>}
               </div>
@@ -781,21 +823,7 @@ function TailoringOrderFormBody({
             {/* When, the money, and the notes and photos. */}
             <div data-layout-column data-order-side hidden={!wide && tab !== 'pay'} className={cn('flex min-h-0 min-w-0 flex-col overflow-y-auto', FIT_GAP)}>
               {!wide && <div className="grid shrink-0 grid-cols-2 gap-2" data-order-when>{when}</div>}
-              <OrderMoneyCard
-                totals={totals}
-                tax={tax}
-                offers={orderOffers.offers}
-                onToggleOffer={orderOffers.toggle}
-                canDiscount={canDiscount}
-                control={control as any}
-                paymentMethod={watch('paymentMethod' as any)}
-                onPaymentMethod={(id) => setValue('paymentMethod' as any, id)}
-                paidAmount={paidAmount} onPaidAmount={(n) => setValue('paidAmount' as any, n, { shouldDirty: true })}
-                paidCash={Number(watch('paidCash' as any) || 0)} onPaidCash={(n) => setValue('paidCash' as any, n)}
-                shiftNotice={shiftGate.notice(paidAmount, 'onBrand')}
-                tight={!roomy}
-                dense={dense}
-              />
+              {money({ tight: !roomy, dense })}
               {wide && extras('row')}
             </div>
           </div>
@@ -820,7 +848,7 @@ function TailoringOrderFormBody({
               disabled={isSubmitting || imagesBusy}
               className="min-h-12 shrink-0 rounded-xl bg-brand px-5 main-640:px-10 text-sm main-640:text-base font-bold text-white shadow-lg shadow-brand/20 hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {imagesBusy ? t('orders.images.waiting_upload') : isSubmitting ? t('orders.saving') : t('orders.confirm_create_order')}
+              {saveLabel('orders.confirm_create_order')}
             </button>
           </div>
         </form>
@@ -844,26 +872,6 @@ function TailoringOrderFormBody({
       )}
       {shiftGate.window}
       <OrderTailorWindow open={isAddingTailor} onClose={() => setIsAddingTailor(false)} tailors={tailors} onReload={reloadTailors} onChoose={chooseTailor} tenantId={tenantId} currentStaffEmail={currentStaff?.email} />
-      {measuring && selectedCustomer && measuredItem && measureLine !== null && (
-        <OrderLineMeasurePage
-          title={t('orders.line_page.title', { piece: pieceName(measureLine) })} piece={pieceName(measureLine)}
-          customer={{ id: selectedCustomer.id, name: selectedCustomer.name, measurements: selectedCustomer.measurements }}
-          line={measuredItem}
-          set={capabilities.body_measurements}
-          showMeasurements={hasBodyMeasurements}
-          showStyles={isLegacyVertical}
-          measurementUnit={measurementUnit}
-          fabricEstimateSettings={fabricEstimateSettings}
-          fabricWidthCm={Number(fabrics.find((f) => f.id === measuredItem.fabricId)?.fabric_width_cm) || null}
-          onDone={(result) => {
-            Object.entries(result.line).forEach(([key, value]) => setValue(`items.${measureLine}.${key}` as any, value, { shouldDirty: true }));
-            const saved = result.measurements;
-            if (saved) orderCustomer.setMeasurements(selectedCustomer.id, saved);
-            onMeasureLine?.(null);
-          }}
-          onCancel={() => onMeasureLine?.(null)}
-        />
-      )}
     </>
   );
 }

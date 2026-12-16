@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { SmartSelect } from '../../ui/SmartSelect';
 import { QuickAddTailor } from '../../staff/QuickAddTailor';
 import { stripLabelClass } from './formClasses';
+import { TopLineField } from './OrderInlinePage';
 
 type Tailor = { id: string; name: string };
 
@@ -12,7 +13,7 @@ type Tailor = { id: string; name: string };
  * (no link above the list), «بلا تعيين» the first choice after it. The row
  * asks the parent to open OrderTailorWindow.
  */
-export function OrderTailorField({ value, onChange, tailors, onAdd, label }: {
+export function OrderTailorField({ value, onChange, tailors, onAdd, label, onTopLine }: {
   value: string;
   onChange: (id: string) => void;
   tailors: Tailor[];
@@ -20,12 +21,14 @@ export function OrderTailorField({ value, onChange, tailors, onAdd, label }: {
   onAdd?: () => void;
   /** The field's name in this trade (useVerticalTerms). */
   label?: string;
+  /** On the page's first line: its name inside the box (seen-order-measure-inline-task.md). */
+  onTopLine?: boolean;
 }) {
   const { t } = useTranslation();
-  return (
-    <div className="min-w-0 space-y-1">
-      <label className={stripLabelClass}>{label ?? t('orders.assigned_tailor')}</label>
+  const name = label ?? t('orders.assigned_tailor');
+  const select = (
       <SmartSelect
+        {...(onTopLine ? { className: 'h-[46px] min-h-0 w-full rounded-xl border-0 bg-transparent px-3 shadow-none' } : {})}
         value={value}
         onChange={onChange}
         options={[
@@ -34,6 +37,12 @@ export function OrderTailorField({ value, onChange, tailors, onAdd, label }: {
         ]}
         action={onAdd ? { label: t('orders.add_tailor'), onSelect: onAdd } : undefined}
       />
+  );
+  if (onTopLine) return <TopLineField label={t('orders.fit.tailor_short')} title={name} named>{select}</TopLineField>;
+  return (
+    <div className="min-w-0 space-y-1">
+      <label className={stripLabelClass}>{name}</label>
+      {select}
     </div>
   );
 }

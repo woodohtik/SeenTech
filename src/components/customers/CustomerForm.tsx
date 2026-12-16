@@ -2,7 +2,7 @@
  * «إضافة عميل جديد» and «تعديل بيانات العميل» (/customers/new,
  * /customers/:id/edit) -- seen-customer-page-no-scroll-task.md, phase 2: the
  * window's height, and nothing on it scrolls, not the page, not a box in it.
- * The frame of a piece's page (OrderLineMeasurePage):
+ * The frame of the order's fitted pages:
  *
  *  - The top line: the way back, the title (the name under it on a phone),
  *    the notes (a window, with «بيانات تجريبية»; a dot when there are some),

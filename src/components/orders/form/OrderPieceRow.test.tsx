@@ -21,7 +21,8 @@ vi.mock('../../ui/SmartSelect', () => ({
 vi.mock('../../PriceDisplay', () => ({ PriceDisplay: ({ amount }: { amount: number }) => <span>{Number(amount).toFixed(2)}</span> }));
 vi.mock('../../CurrencySymbol', () => ({ CurrencySymbol: () => null }));
 
-import { OrderPieceRow, type OrderPieceRowProps, type PieceFabric } from './OrderPieceRow';
+import { OrderPieceRow, type OrderPieceRowProps } from './OrderPieceRow';
+import type { PieceFabric } from './OrderPieceParts';
 
 afterEach(() => { cleanup(); document.body.innerHTML = ''; });
 
@@ -129,13 +130,9 @@ describe('a piece\'s row on the new order', () => {
     expect(document.getElementById('order-item-0-details')!.textContent).toBe('orders.fit.details');
   });
 
-  it('no «تفاصيل» where the activity has no fields; «المقاسات والتفضيلات» with its state where the piece has a page', () => {
-    const onOpen = vi.fn();
-    render(<Row measure={{ state: { key: 'orders.line_measure.complete_prefs', tone: 'ok', count: 4 }, onOpen, forward: 'left' }} />);
+  it('no «تفاصيل» where the activity has no fields', () => {
+    render(<Row />);
     expect(document.getElementById('order-item-0-details')).toBeNull();
-    expect(document.getElementById('order-item-0-measure-state')!.textContent).toBe('orders.line_measure.short_complete_prefs:4');
-    fireEvent.click(document.getElementById('order-item-0-measure')!);
-    expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
   it('a wrong field is marked on the row; the only piece has no bin', () => {

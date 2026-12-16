@@ -1,0 +1,144 @@
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { AlertCircle } from 'lucide-react';
+import { cn } from '../../../lib/utils';
+import { metersToYards } from '../../../utils/fabricEstimate';
+import { PriceDisplay } from '../../PriceDisplay';
+import { FIT_GAP, ORDER_FIT_BAR, ORDER_FIT_CARD, type OrderTab } from '../OrderPageHeader';
+
+/**
+ * The new order's page where the activity has measurements or preferences (seen-order-measure-inline-task.md): the
+ * order, the customer's measurements and the pieces' preferences in one page the window's height, saved by one
+ * button. Its parts are given; this is where they go.
+ *
+ *  - From 900px: the measurements and the preferences, and beside them a 20rem column -- the chosen piece's card,
+ *    the payment, a line of words and «حفظ الطلب».
+ *  - Under 900px: tabs -- the pieces, the measurements, the preferences, the payment -- and the bar with the total
+ *    and «حفظ الطلب». A tab with something missing has a red mark.
+ */
+export function OrderInlinePage({ wide, tabs, tab, onTab, area, pieces, card, when, money, extras, note, formId, saving, saveLabel, total, count }: {
+  wide: boolean;
+  /** Under 900px: the page's tabs, in order. */
+  tabs: ReadonlyArray<{ key: OrderTab; name: string; bad?: boolean }>;
+  tab: OrderTab;
+  onTab: (tab: OrderTab) => void;
+  /** OrderMeasureArea. */
+  area: React.ReactNode;
+  /** Under 900px, over the card: the pieces' buttons with «+ تفصيل جديد» and what else the page adds there. */
+  pieces: React.ReactNode;
+  /** The chosen piece's card. */
+  card: React.ReactNode;
+  /** Under 900px, over the payment: the delivery and the tailor (from 900px they are on the first line). */
+  when: React.ReactNode;
+  money: React.ReactNode;
+  /** Under 900px, under the piece's card, where there is room: the notes and the photos. */
+  extras: React.ReactNode;
+  /** The line over «حفظ الطلب»: what is missing, or the fabric's estimate. */
+  note: React.ReactNode;
+  /** The order's <form>: the button is not inside it, so Enter in a field saves nothing. */
+  formId: string;
+  saving: boolean;
+  saveLabel: string;
+  total: number;
+  count: number;
+}) {
+  const { t } = useTranslation();
+  const save = (className: string) => (
+    <button type="submit" form={formId} disabled={saving} data-order-save=""
+      className={cn('min-h-12 shrink-0 rounded-xl bg-brand px-6 text-base font-bold text-white shadow-lg shadow-brand/20 hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-50', className)}>
+      {saveLabel}
+    </button>
+  );
+  return (
+    <>
+      {!wide && (
+        <div role="group" aria-label={t('orders.fit.tabs_label')} data-order-tabs="" className="flex shrink-0 overflow-hidden rounded-2xl border border-border bg-surface">
+          {tabs.map(({ key, name, bad }) => (
+            <button key={key} type="button" data-tab={key} data-tab-bad={bad ? '' : undefined} aria-pressed={tab === key} onClick={() => onTab(key)}
+              className={cn('relative h-12 min-w-0 flex-auto truncate rounded-none! px-1.5 text-sm font-bold', tab === key ? 'bg-brand text-white' : 'text-content-muted hover:text-content')}>
+              {name}
+              {bad && <><span aria-hidden="true" className="absolute end-1 top-1.5 size-2 rounded-full bg-danger ring-1 ring-surface" /><span className="sr-only">{t('orders.fit.piece_bad')}</span></>}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className={cn('grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]', FIT_GAP, wide && 'grid-cols-[minmax(0,1fr)_20rem] pb-2 [@media(min-height:700px)]:pb-4')}>
+        {!wide && (
+          <section aria-label={t('orders.required_items')} data-order-pieces="" data-layout-column="" hidden={tab !== 'pieces'} className={cn('flex min-h-0 min-w-0 flex-col overflow-y-auto', FIT_GAP)}>
+            {pieces}
+            {card}
+            {extras}
+          </section>
+        )}
+        {area}
+        <div data-layout-column="" hidden={!wide && tab !== 'pay'} className="flex min-h-0 min-w-0 flex-col gap-2">
+          {/* A window lower than the page was drawn for (under 650px) scrolls here, and the save stays where it is. */}
+          <div data-order-side="" className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto max-[899px]:gap-1.5">
+            {wide ? card : <div className="flex shrink-0 items-center gap-2 *:min-w-0" data-order-when="">{when}</div>}
+            {money}
+          </div>
+          {wide ? (
+            <div data-order-actions="" className="flex shrink-0 flex-col gap-1.5">
+              {note}
+              {save('w-full')}
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      {!wide && (
+        <div data-order-actions="" className={ORDER_FIT_BAR}>
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="m-0 text-lg font-black text-content" data-order-bar-total=""><PriceDisplay amount={total} /></p>
+            {note ?? <p className="m-0 truncate text-sm font-medium text-content-muted">{t('orders.fit.count', { count })}</p>}
+          </div>
+          {save('px-8')}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The line over the save: something missing, else the fabric the customer's measurements need, else whose preferences were filled in. */
+export function OrderInlineNote({ missing, notice, meters, filled }: {
+  missing: boolean;
+  /** «ما فيه وردية مفتوحة»: here from 900px, the card over it has no room for one more line. */
+  notice?: React.ReactNode;
+  /** null: cannot be worked out yet. undefined: this activity has no estimate. */
+  meters?: number | null;
+  filled?: string;
+}) {
+  const { t } = useTranslation();
+  if (missing) {
+    return (
+      <p role="alert" className="m-0 flex items-center gap-1 truncate text-sm font-bold text-danger">
+        <AlertCircle size={14} aria-hidden="true" className="shrink-0" />
+        <span className="truncate">{t('orders.fill_required_fields')}</span>
+      </p>
+    );
+  }
+  if (notice) return <>{notice}</>;
+  return (
+    <div className="flex min-w-0 items-center gap-2 text-sm leading-5">
+      {meters !== undefined && (
+        <p role="status" data-measure-fabric="" className="m-0 shrink-0 font-bold text-content-muted"
+          title={meters === null ? t('measurements.fabric_estimate_missing') : t('measurements.fabric_estimate_line', { meters: meters.toFixed(2), yards: metersToYards(meters).toFixed(2) })}>
+          {meters === null ? t('orders.fit.fabric_est_none') : t('orders.fit.fabric_short', { meters: meters.toFixed(2) })}
+        </p>
+      )}
+      {filled && <p role="status" title={filled} className="m-0 min-w-0 truncate font-bold text-brand">{filled}</p>}
+    </div>
+  );
+}
+
+/** A field on the page's first line: a 48px box with its name inside it (the delivery, the tailor). */
+export function TopLineField({ label, title, named, bad, children, className }: { label: string; title?: string; /** Its name shows on a phone too (a value that does not say what it is). */ named?: boolean; bad?: boolean; children: React.ReactNode; className?: string }) {
+  return (
+    <div aria-invalid={bad || undefined} title={title}
+      className={cn(ORDER_FIT_CARD, 'flex h-[48px] min-w-0 items-center rounded-xl! shadow-none! focus-within:border-brand', bad && 'border-danger ring-2 ring-danger', className)}>
+      <span className={cn('shrink-0 ps-3 text-sm font-semibold text-content-muted', named ? 'min-[900px]:max-[1199px]:sr-only' : 'max-[1199px]:sr-only')}>{label}</span>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}

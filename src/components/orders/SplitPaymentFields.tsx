@@ -13,13 +13,17 @@ import { splitParts } from '../../utils/splitPayment';
  * `tight` (the money card under 800px high): each field's name is inside it, the row 44px, so the card needs no scroll.
  * `autoFocus`: chosen, the cursor goes to «نقدي».
  */
-export function SplitPaymentFields({ amount, cash, onCash, idPrefix, tone = 'plain', tight, autoFocus }: {
+export function SplitPaymentFields({ amount, cash, onCash, idPrefix, tone = 'plain', tight, snug, quiet, autoFocus }: {
   amount: number;
   cash: number;
   onCash: (cash: number) => void;
   idPrefix: string;
   tone?: 'onBrand' | 'plain';
   tight?: boolean;
+  /** With `tight`, 42px (the money card under a piece's card, OrderMoneyCard). */
+  snug?: boolean;
+  /** The line of words under the fields is for a screen reader alone: the card needs its height (no open shift, on the smallest windows). */
+  quiet?: boolean;
   autoFocus?: boolean;
 }) {
   const { t } = useTranslation();
@@ -46,11 +50,11 @@ export function SplitPaymentFields({ amount, cash, onCash, idPrefix, tone = 'pla
       <NumberField id={id} ref={way === 'cash' ? cashRef : undefined} kind="money" value={value} min={0} max={total} onValueChange={set}
         // The box shows the focus (focus-within): no second ring inside it, which pushed the name against the edge.
         className={cn('min-w-0 bg-transparent text-center text-base font-black outline-none focus-visible:shadow-none', onBrand ? 'placeholder:text-surface/40' : 'placeholder:text-content-subtle',
-          tight ? 'h-full flex-1' : 'h-12 w-full')} />
+          tight ? cn('h-full flex-1', snug && 'min-h-0') : 'h-12 w-full')} />
     );
     if (tight) {
       return (
-        <div key={way} data-split-field={way} className={cn('flex h-11 min-w-0 items-center rounded-xl border', box)}>
+        <div key={way} data-split-field={way} className={cn('flex min-w-0 items-center rounded-xl border', snug ? 'h-[42px]' : 'h-11', box)}>
           <label htmlFor={id} className={cn('shrink-0 ps-2.5 text-sm font-bold', nameTone)}>{name}</label>
           {input}
         </div>
@@ -70,7 +74,7 @@ export function SplitPaymentFields({ amount, cash, onCash, idPrefix, tone = 'pla
   return (
     <div data-split-payment="" className="flex min-w-0 flex-col gap-1">
       <div className="grid grid-cols-2 gap-2">{field('cash')}{field('network')}</div>
-      <p role="status" className={cn('m-0 text-sm font-semibold leading-5', onBrand ? 'text-white/85' : 'text-content-muted')}>{hint}</p>
+      <p role="status" className={cn(quiet ? 'sr-only' : 'm-0 text-sm font-semibold leading-5', onBrand ? 'text-white/85' : 'text-content-muted')}>{hint}</p>
     </div>
   );
 }

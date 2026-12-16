@@ -18,7 +18,7 @@ import { MeasureViewTabs } from './MeasureViewTabs';
 /**
  * The measurements' and the preferences' boxes of a page that never scrolls
  * (seen-customer-page-no-scroll-task.md, phase 1): taken out of a piece's page
- * (OrderLineMeasurePage) as they were, for the customer's page too.
+ * (gone: they are on the order's page, OrderMeasureArea) as they were, for the customer's page too.
  *
  *  - useMeasureViews: the shop's views, the one shown (its default until
  *    another is picked on the page) and their switch; the window's size.
@@ -33,8 +33,8 @@ import { MeasureViewTabs } from './MeasureViewTabs';
  * from 700px; under 400px high a short one. Without a box (the customer's page) by the window, as before.
  */
 
-/** The box's own room: side by side from here, around the thobe from AROUND_MIN, short under LOW_MAX. */
-export const BOX = { wideMin: 760, aroundMin: 700, lowMax: 400 } as const;
+/** The box's own room: side by side from here, around the thobe from aroundMin, short under lowMax; the default view is marked from markMin. */
+export const BOX = { wideMin: 760, aroundMin: 700, lowMax: 400, markMin: 1000 } as const;
 
 /** A page's parts under 900px. */
 export type MeasureTab = 'data' | 'measures' | 'figure' | 'extras' | 'details';
@@ -67,7 +67,7 @@ export function useMeasureViews({ dress, showMeasurements, box, boxSize }: {
   // ten measurements would then be shown in two goes): the switch shares the top line with the page's name.
   const switchOnTop = wide || low;
   const viewSwitch = showMeasurements && offered.length > 1 && (
-    <MeasureViewTabs views={offered} view={view} defaultView={settings.defaultView} onView={setChosen} narrow={!wide} tight={!wide && switchOnTop} className={switchOnTop ? 'shrink-0' : 'flex-1'} />
+    <MeasureViewTabs views={offered} view={view} defaultView={settings.defaultView} onView={setChosen} narrow={boxed ? size.w < BOX.markMin : !wide} tight={!wide && switchOnTop} className={switchOnTop ? 'shrink-0' : 'flex-1'} />
   );
   return { template, settings, wide, low, aroundRoom, view, switchOnTop, viewSwitch };
 }
@@ -106,7 +106,7 @@ export interface WorkspaceMeasures {
   invalid?: ReadonlySet<string>;
 }
 
-export function MeasureWorkspace({ wide, boxed, boxRef, tab, measures, zones, around, onAll, panel, extras, prefsTitle, prefsActions, sideFold }: {
+export function MeasureWorkspace({ wide, boxed, boxRef, tab, measures, zones, around, onAll, panel, panelNote, extras, prefsTitle, prefsActions, sideFold }: {
   wide: boolean;
   /** It decides by its box (useMeasureViews' box): the preferences' column is a share of the box, not of the window. */
   boxed?: boolean;
@@ -123,6 +123,8 @@ export function MeasureWorkspace({ wide, boxed, boxRef, tab, measures, zones, ar
   onAll: () => void;
   /** There is a preferences' box (the thobe's, or only what is under it). */
   panel: boolean;
+  /** In place of the preferences, when the line has none (a service on the new order). */
+  panelNote?: string;
   /** Under the thobe, in the preferences' box (a piece's «إضافات» and «التطريز»): its own tab under 900px. */
   extras?: React.ReactNode;
   /** The preferences' box's heading and what is beside «عرض كل الخيارات» (the customer's page). */
@@ -162,12 +164,14 @@ export function MeasureWorkspace({ wide, boxed, boxRef, tab, measures, zones, ar
               <Fold size={14} aria-hidden="true" />
             </button>
           )}
+          {panelNote && <p role="status" data-measure-panel-note="" className="m-auto p-4 text-center text-base font-bold text-content-muted">{panelNote}</p>}
           {zones && (
             <div data-measure-prefs="" hidden={!open('figure')} className="flex min-h-0 flex-1 flex-col gap-1.5">
               <PrefsStage zones={zones} onAll={onAll} title={prefsTitle} actions={prefsActions} />
             </div>
           )}
-          {extras && <div data-order-line-styles="" hidden={!open('extras')} className="grid shrink-0 gap-2 min-[900px]:grid-cols-2">{extras}</div>}
+          {extras && <div data-order-line-styles="" hidden={!open('extras') && !(boxed && tab === 'figure')}
+            className={cn('grid shrink-0 gap-2', boxed ? 'grid-cols-2' : 'min-[900px]:grid-cols-2')}>{extras}</div>}
         </div>
       )}
     </div>
