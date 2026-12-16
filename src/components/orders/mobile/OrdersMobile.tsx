@@ -180,7 +180,7 @@ export function OrdersMobile({ tenantId, orders, shown, tab, onTab, status, onSt
           <dl className="grid grid-cols-3 gap-2 rounded-xl bg-surface-muted p-3 text-center text-[0.8125rem]">
             <div><dt className="text-content-muted">{t('mobile.orders.total')}</dt><dd className="font-black">{money(chosen.totalAmount)}</dd></div>
             <div><dt className="text-content-muted">{t('mobile.orders.amount_paid')}</dt><dd className="font-black">{money(chosen.paidAmount)}</dd></div>
-            <div><dt className="text-content-muted">{t('mobile.orders.remaining')}</dt><dd className="font-black text-danger">{money(chosen.remainingAmount)}</dd></div>
+            <div><dt className="text-content-muted">{t('mobile.orders.remaining')}</dt><dd className={`font-black ${Number(chosen.remainingAmount) > 0 ? 'text-danger' : 'text-success'}`}>{money(chosen.remainingAmount)}</dd></div>
           </dl>
         ) : undefined}
         actions={chosen ? actions(chosen) : []}

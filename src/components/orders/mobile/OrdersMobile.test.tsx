@@ -70,6 +70,19 @@ describe('the orders list on the phone', () => {
     expect(on.remove).toHaveBeenCalledWith('7', '7');
   });
 
+  it('the order\'s sheet: what is left is red only when something is left', () => {
+    show([order('1', 'cutting'), order('2', 'cutting', { paidAmount: 300, remainingAmount: 0 })]);
+    const left = (name: string) => {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(name) }));
+      const value = within(screen.getByRole('dialog')).getByText('mobile.orders.remaining').nextElementSibling!;
+      return [value.textContent, value.classList.contains('text-danger')];
+    };
+    expect(left('عميل 1')).toEqual(['200 ر.س', true]);
+    cleanup();
+    show([order('2', 'cutting', { paidAmount: 300, remainingAmount: 0 })]);
+    expect(left('عميل 2')).toEqual(['0 ر.س', false]);
+  });
+
   it('the filter sheet: the tab and the period apply as chosen', () => {
     const { props } = show([order('1', 'cutting')]);
     fireEvent.click(screen.getByRole('button', { name: 'mobile.filter' }));
