@@ -66,6 +66,8 @@ export interface CreateTailoringOrderInput {
   isUrgent?: boolean;
   assignedTailorId?: string;
   notes?: string;
+  /** The customer's note on this order's invoice (seen-order-invoice-note-task.md); the server trims it, 200 at most. */
+  invoiceNote?: string;
   images?: string[];
   isTest?: boolean;
   /** The customer's measurements are waiting in the offline queue: the order goes behind them, not ahead to the server. */
@@ -126,6 +128,7 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
       occasion_date: input.occasionDate || '',
       is_urgent: !!input.isUrgent,
       notes: input.notes || '',
+      invoice_note: input.invoiceNote || '',
       images: input.images || [],
       is_test: !!input.isTest,
       status: input.legacyStatus,

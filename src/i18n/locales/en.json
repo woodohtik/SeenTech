@@ -2501,6 +2501,16 @@
     "starter_kit_hint": "Fabrics, materials and services with starting prices and zero stock. Change or delete them any time."
   },
   "orders": {
+    "invoice_note": {
+      "window_title": "Notes",
+      "operator": "Notes for the workshop",
+      "operator_hint": "Not shown to the customer",
+      "label": "Note on the invoice",
+      "hint": "Printed on the customer's invoice",
+      "placeholder": "E.g. pick-up after Eid",
+      "counter": "{{count}} / 200",
+      "locked": "The invoice is issued; its note can't change"
+    },
     "active_orders": "Active",
     "add_item": "Add Item",
     "add_new_customer": "Add New Customer",

@@ -60,7 +60,7 @@ import { skippedDeposit } from './orders/form/recordSkippedDeposit';
 import { useMissingFieldsNotice } from './orders/form/useMissingFieldsNotice';
 import OrderSavedSummary, { type SavedOrder } from './orders/form/OrderSavedSummary';
 import { depositAfterGate, useShiftGate } from './shift/useShiftGate';
-import { OrderExtraButtons, OrderImagesWindow, OrderNotesWindow, type OrderExtra } from './orders/form/OrderExtras';
+import { OrderExtraButtons, OrderImagesWindow, OrderNotesWindow, addSpoken, hasOrderNotes, type OrderExtra } from './orders/form/OrderExtras';
 import { OrderWindow } from './orders/form/OrderWindow';
 import { OrderTailorField, OrderTailorWindow } from './orders/form/OrderTailorField';
 import { useRequiredMeasurements } from './measurements/useRequiredMeasurements';
@@ -261,7 +261,7 @@ function TailoringOrderFormBody({
       paymentMethod: 'cash',
       paidCash: 0,
       discountAmount: 0,
-      notes: '',
+      notes: '', invoiceNote: '', // the operator's, and the customer's on the invoice (seen-order-invoice-note-task.md)
       internalNotes: '',
       images: [] as string[],
       isTest: false,
@@ -510,6 +510,7 @@ function TailoringOrderFormBody({
         isUrgent: !!(data as any).isUrgent,
         assignedTailorId: data.assignedTailorId,
         notes: data.notes,
+        invoiceNote: (data as any).invoiceNote,
         images: data.images,
         isTest: data.isTest,
         confirmShortage: (missing) => confirm(t('orders.stock_shortage_confirm', { items: missing.join(', ') })),
@@ -572,7 +573,7 @@ function TailoringOrderFormBody({
   const occasionSet = !!watch('occasionDate' as any) || !!watch('isUrgent' as any);
   const occasionOnStrip = wide && wideStrip && !inline;
   const extras = (variant: 'row' | 'icons') => (
-    <OrderExtraButtons variant={variant} hasNotes={!!String(watch('notes' as any) || '').trim()} imageCount={images.length} onOpen={setExtra}
+    <OrderExtraButtons variant={variant} hasNotes={hasOrderNotes({ notes: watch('notes' as any), invoiceNote: watch('invoiceNote' as any) })} imageCount={images.length} onOpen={setExtra}
       occasion={vertical === 'womens_tailoring' && !occasionOnStrip ? { set: occasionSet } : undefined} />
   );
   const deliveryDate = (onTopLine: boolean) => (
@@ -857,8 +858,8 @@ function TailoringOrderFormBody({
 
       {!savedOrder && (
         <>
-          <OrderNotesWindow open={extra === 'notes'} onClose={() => setExtra(null)} register={register as any}
-            onVoice={voiceSupported ? (text) => setValue('notes' as any, [getValues('notes' as any), text].filter(Boolean).join(' '), { shouldDirty: true }) : undefined} />
+          <OrderNotesWindow open={extra === 'notes'} onClose={() => setExtra(null)} register={register as any} invoiceNote={watch('invoiceNote' as any)}
+            onVoice={voiceSupported ? (field, text) => setValue(field as any, addSpoken(field, getValues(field as any), text), { shouldDirty: true }) : undefined} />
           <OrderImagesWindow open={extra === 'images'} onClose={() => setExtra(null)}
             tenantId={tenantId}
             orderId={orderIdRef.current}

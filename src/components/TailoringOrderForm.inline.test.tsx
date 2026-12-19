@@ -162,6 +162,19 @@ describe('the order, the measurements and the preferences in one page', () => {
     expect(screen.getByText('saved-summary')).toBeTruthy();
   });
 
+  // seen-order-invoice-note-task.md, phase 2: the note on the invoice goes with the order; the button's dot shows it.
+  it('a note on the invoice, typed in «ملاحظات», lights its dot and goes with the order', async () => {
+    await open();
+    await fill();
+    const button = () => document.querySelector('[data-order-extra="notes"]')!;
+    expect(button().querySelector('.rounded-full')).toBeNull();
+    fireEvent.change(document.getElementById('order-invoice-note')!, { target: { value: 'الاستلام بعد العيد' } });
+    expect(button().querySelector('.rounded-full')).toBeTruthy();
+    await save();
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    expect(create.mock.calls[0][0]).toMatchObject({ invoiceNote: 'الاستلام بعد العيد', notes: '' });
+  });
+
   it('measurements left as they were are not written to the customer', async () => {
     await open();
     await fill();

@@ -44,6 +44,7 @@ import OrderMeasurementsSection from './OrderMeasurementsSection';
 import OrderLineTailoring from './OrderLineTailoring';
 import OrderItemAttributes from './OrderItemAttributes';
 import OrderWorkCard, { type WorkCardMeasurement } from './OrderWorkCard';
+import { OrderInvoiceNoteView } from './OrderInvoiceNoteView'; // seen-order-invoice-note-task.md
 import { legacyOrderStatusFor } from '../../services/verticalService';
 import { printWorkCard } from './printWorkCard';
 import { NumberField } from '../ui/NumberField';
@@ -603,6 +604,7 @@ export default function OrderDetailsDrawer({ order, tenantId, tenant, currentSta
               ))}
             </div>
           </section>
+          <OrderInvoiceNoteView note={(order as any).invoiceNote} />
         </div>
 
         {/* The workshop's work card (Phase 3 of seen-verticals-readiness-task.md):

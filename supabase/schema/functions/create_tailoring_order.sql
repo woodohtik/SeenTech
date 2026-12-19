@@ -252,6 +252,8 @@ BEGIN
     tax_rate, tax_amount, discount_amount, order_date, delivery_date,
     qr_code, images, notes, created_by, is_test, assigned_tailor_id, kind,
     occasion_date, is_urgent, offer_discount_amount, applied_offers
+    -- seen-order-invoice-note-task.md: the customer's note for the invoice, trimmed; empty is none.
+    , invoice_note
   ) VALUES (
     p_operation_id, v_tenant, v_branch, v_customer_id, v_customer_name, v_order_number,
     v_status, v_status_key, v_method, v_total, 0,
@@ -264,6 +266,7 @@ BEGIN
     -- seen-open-verticals-task.md, wave 1: the occasion and the urgent mark.
     NULLIF(p_order->>'occasion_date', '')::date, COALESCE((p_order->>'is_urgent')::boolean, false),
     COALESCE((v_doc->>'offerDiscountGross')::numeric, 0), public.app_offers_snapshot(v_offers, v_offres)
+    , NULLIF(btrim(COALESCE(p_order->>'invoice_note', '')), '')
   );
 
   FOR v_item IN SELECT * FROM jsonb_array_elements(p_items) LOOP

@@ -17,6 +17,8 @@ export interface UntaxedOrderInput {
   paymentMethod?: string | null;
   createdAt?: string | null;
   trackingToken?: string | null;
+  /** The customer's note on the invoice (seen-order-invoice-note-task.md): no tax invoice keeps a copy here. */
+  invoiceNote?: string | null;
 }
 
 export function untaxedInvoiceFromOrder(order: UntaxedOrderInput): TaxInvoice {
@@ -48,6 +50,7 @@ export function untaxedInvoiceFromOrder(order: UntaxedOrderInput): TaxInvoice {
     paidAmount: paid,
     remainingAmount: Math.max(0, total - paid),
     trackingToken: order.trackingToken || undefined,
+    invoiceNote: order.invoiceNote || undefined,
     // Read by TaxInvoiceDocument as the order's own columns.
     paymentMethod: order.paymentMethod || undefined,
     discount_amount: Number(order.discountAmount) || 0,
@@ -68,6 +71,7 @@ export function savedOrderForInvoice(row: Record<string, any>, tenantId: string)
     paymentMethod: row.payment_method,
     createdAt: row.created_at,
     trackingToken: row.tracking_token,
+    invoiceNote: row.invoice_note,
   };
 }
 

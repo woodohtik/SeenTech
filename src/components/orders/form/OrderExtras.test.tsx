@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ i18n: { language: 'ar' }, t: (k: string, o?: Record<string, unknown>) => (o?.count !== undefined ? `${k}:${o.count}` : k) }),
 }));
-vi.mock('../../ui/VoiceMicButton', () => ({ VoiceMicButton: ({ onResult }: any) => <button type="button" onClick={() => onResult('كلام')}>mic</button> }));
+vi.mock('../../ui/VoiceMicButton', () => ({ VoiceMicButton: ({ onResult }: any) => <button type="button" data-mic onClick={() => onResult('كلام')}>mic</button> }));
 const field = { mounts: 0 };
 vi.mock('../OrderImagesField', () => ({
   OrderImagesField: ({ value }: { value: string[] }) => {
@@ -16,7 +16,7 @@ vi.mock('../OrderImagesField', () => ({
   },
 }));
 
-import { OrderExtraButtons, OrderImagesWindow, OrderNotesWindow } from './OrderExtras';
+import { OrderExtraButtons, OrderImagesWindow, OrderNotesWindow, addSpoken, hasOrderNotes, INVOICE_NOTE_MAX } from './OrderExtras';
 import { OrderWindow } from './OrderWindow';
 
 afterEach(() => { cleanup(); document.body.innerHTML = ''; field.mounts = 0; });
@@ -46,13 +46,14 @@ describe('the new order\'s notes and photos buttons', () => {
 
 describe('the new order\'s windows', () => {
   function Notes() {
-    const { register, getValues, setValue } = useForm<any>({ defaultValues: { notes: '', isTest: false } });
+    const { register, getValues, setValue, watch } = useForm<any>({ defaultValues: { notes: '', invoiceNote: '', isTest: false } });
     const [open, setOpen] = useState(false);
     return (
       <div id="root">
         <button onClick={() => setOpen(true)}>open</button>
         <OrderNotesWindow open={open} onClose={() => setOpen(false)} register={register}
-          onVoice={(text) => setValue('notes', [getValues('notes'), text].filter(Boolean).join(' '))} />
+          invoiceNote={watch('invoiceNote')}
+          onVoice={(name, text) => setValue(name, addSpoken(name, getValues(name), text))} />
         <button onClick={() => { document.getElementById('out')!.textContent = JSON.stringify(getValues()); }}>read</button>
         <pre id="out" />
       </div>
@@ -65,15 +66,56 @@ describe('the new order\'s windows', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.getElementById('order-notes')).toBeTruthy();
     fireEvent.click(screen.getByText('open'));
-    expect(screen.getByRole('dialog', { name: 'orders.general_notes' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'orders.invoice_note.window_title' })).toBeTruthy();
     fireEvent.change(document.getElementById('order-notes')!, { target: { value: 'بدون جيب' } });
-    fireEvent.click(screen.getByText('mic'));
+    fireEvent.click(document.getElementById('order-notes')!.parentElement!.querySelector('[data-mic]')!);
     fireEvent.click(document.getElementById('order-is-test')!);
     expect(document.getElementById('order-is-test')!.closest('[data-test-tool]')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'orders.fit.done' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(screen.getByText('read'));
-    expect(JSON.parse(document.getElementById('out')!.textContent!)).toEqual({ notes: 'بدون جيب كلام', isTest: true });
+    expect(JSON.parse(document.getElementById('out')!.textContent!)).toEqual({ notes: 'بدون جيب كلام', invoiceNote: '', isTest: true });
+  });
+
+  // seen-order-invoice-note-task.md, phase 2: two fields in one window, each saying who sees it.
+  it('the operator\'s notes and the note on the invoice, each named with who sees it; the second counts to 200', () => {
+    render(<Notes />);
+    fireEvent.click(screen.getByText('open'));
+    const operator = document.getElementById('order-notes')!;
+    const invoice = document.getElementById('order-invoice-note') as HTMLTextAreaElement;
+    expect(screen.getByLabelText('orders.invoice_note.operator')).toBe(operator);
+    expect(screen.getByLabelText('orders.invoice_note.label')).toBe(invoice);
+    expect(operator.getAttribute('aria-describedby') && document.getElementById(operator.getAttribute('aria-describedby')!)!.textContent).toBe('orders.invoice_note.operator_hint');
+    expect(invoice.getAttribute('aria-describedby')!.split(' ').map((id) => document.getElementById(id)!.textContent))
+      .toEqual(['orders.invoice_note.hint', 'orders.invoice_note.counter:0']);
+    expect(invoice.maxLength).toBe(200);
+    expect(invoice.rows).toBe(2);
+    expect(invoice.placeholder).toBe('orders.invoice_note.placeholder');
+    fireEvent.change(invoice, { target: { value: 'الاستلام بعد العيد، والقماش من العميل.' } });
+    expect(document.querySelector('[data-invoice-note-count]')!.textContent).toBe('orders.invoice_note.counter:38');
+    // The microphone of each field adds to that field, and the note on the invoice stops at 200.
+    fireEvent.click(invoice.parentElement!.querySelector('[data-mic]')!);
+    fireEvent.click(screen.getByText('read'));
+    expect(JSON.parse(document.getElementById('out')!.textContent!)).toMatchObject({ notes: '', invoiceNote: 'الاستلام بعد العيد، والقماش من العميل. كلام' });
+    // «بيانات تجريبية» stays under both.
+    const order = [...document.querySelectorAll('#order-notes, #order-invoice-note, #order-is-test')].map((e) => e.id);
+    expect(order).toEqual(['order-notes', 'order-invoice-note', 'order-is-test']);
+  });
+
+  it('the spoken words: added after a space; the note on the invoice cut at 200', () => {
+    expect(INVOICE_NOTE_MAX).toBe(200);
+    expect(addSpoken('notes', 'بدون جيب', 'كلام')).toBe('بدون جيب كلام');
+    expect(addSpoken('notes', '', 'كلام')).toBe('كلام');
+    expect(addSpoken('invoiceNote', 'ن'.repeat(198), 'كلام')).toBe(`${'ن'.repeat(198)} ك`);
+    expect(addSpoken('notes', 'ن'.repeat(198), 'كلام')).toHaveLength(203);
+  });
+
+  it('the dot on «ملاحظات»: either field written in, not spaces alone', () => {
+    expect(hasOrderNotes({ notes: '', invoiceNote: '' })).toBe(false);
+    expect(hasOrderNotes({ notes: '  ', invoiceNote: ' \n' })).toBe(false);
+    expect(hasOrderNotes({ notes: 'بدون جيب', invoiceNote: '' })).toBe(true);
+    expect(hasOrderNotes({ notes: '', invoiceNote: 'الاستلام بعد العيد' })).toBe(true);
+    expect(hasOrderNotes({})).toBe(false);
   });
 
   it('the photos field stays alive while its window is closed (a photo may still be uploading)', () => {

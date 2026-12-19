@@ -202,6 +202,8 @@ export const orderSchema = z.object({
   // enum ثابت لمستأجري mens_tailoring، أو stage_key حر لأي نشاط آخر (انظر Orders.tsx: defaultOrderValues/onSubmit).
   status: z.string().min(1, t('validation.required')),
   notes: z.string().max(1000).optional().or(z.literal('')),
+  // seen-order-invoice-note-task.md: the customer's note on the invoice. Not listed, zod dropped it.
+  invoiceNote: z.string().max(200).optional().or(z.literal('')),
   internalNotes: z.string().max(1000).optional().or(z.literal('')),
   images: z.array(z.string()).optional(),
   isTest: z.boolean().optional().default(false),

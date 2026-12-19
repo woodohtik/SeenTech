@@ -532,7 +532,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
               const payLabel = (selectedOrder.paymentMethod as any) === 'network' || (selectedOrder.paymentMethod as any) === 'card' ? 'شبكة خارجية' : selectedOrder.paymentMethod === 'bank_transfer' ? 'تحويل بنكي' : selectedOrder.paymentMethod === 'partial' ? 'آجل / دفع جزئي' : selectedOrder.paymentMethod === 'cash_on_delivery' ? 'الدفع عند الاستلام' : 'نقدي';
               const simplifiedProps = { invoiceNumber: invNumber, issueDate: selectedOrder.orderDate, paymentMethod: payLabel, seller: sellerInfo,
                 customerName: selectedOrder.customerName || t('tax_invoices.walk_in_customer', 'عميل نقدي / Guest Customer'), items: formattedItems, offers: (selectedOrder as any).offers,
-                totals, qrCodeBase64, hidePrintButton: true, sellerName: selectedOrder.createdBy || t('common.system'), vatRate: vatRateFraction };
+                totals, qrCodeBase64, hidePrintButton: true, sellerName: selectedOrder.createdBy || t('common.system'), vatRate: vatRateFraction, note: (selectedOrder as any).invoice_note };
 
               return (<>
                 <div className="flex-1 overflow-auto p-4 main-640:p-8 flex justify-center bg-surface-muted print:bg-white print:p-2 print:px-3 print:overflow-visible print:max-h-none" id="sales-record-print-area">
@@ -550,7 +550,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                       items={formattedItems} offers={(selectedOrder as any).offers}
                       totals={totals}
                       qrCodeBase64={qrCodeBase64}
-                      hidePrintButton={true}
+                      hidePrintButton={true} note={(selectedOrder as any).invoice_note}
                       vatRate={vatRateFraction}
                     />
                   ) : (

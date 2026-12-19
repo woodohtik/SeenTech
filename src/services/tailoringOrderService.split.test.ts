@@ -47,6 +47,16 @@ describe('a new order paid 200 cash + 375 network', () => {
     ]);
   });
 
+  // seen-order-invoice-note-task.md: the note on the invoice goes with the order, apart from the operator's notes.
+  it('the note on the invoice is sent as invoice_note, the operator\'s notes as notes', async () => {
+    await createTailoringOrder({ ...input, notes: 'الكبك مزدوج', invoiceNote: 'الاستلام بعد العيد' });
+    const order = calls.find((c) => c.name === 'create_tailoring_order')!.args.p_order;
+    expect(order.notes).toBe('الكبك مزدوج');
+    expect(order.invoice_note).toBe('الاستلام بعد العيد');
+    await createTailoringOrder({ ...input, orderId: 'op-2' });
+    expect(calls.filter((c) => c.name === 'create_tailoring_order')[1].args.p_order.invoice_note).toBe('');
+  });
+
   it('one way: no payment_parts, as before', async () => {
     await createTailoringOrder({ ...input, paymentMethod: 'cash' });
     expect(calls.find((c) => c.name === 'create_tailoring_order')!.args.p_order).not.toHaveProperty('payment_parts');

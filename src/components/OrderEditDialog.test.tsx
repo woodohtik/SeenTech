@@ -93,3 +93,33 @@ test('a line priced 0 opens empty with «0.00»; ١٢٠ typed is 120; the quanti
   await waitFor(() => expect(db.rpc).toHaveBeenCalled());
   expect(db.rpc.mock.calls[0][1].p_items).toEqual([expect.objectContaining({ quantity: 1, price: 120 })]);
 });
+
+// seen-order-invoice-note-task.md, phase 3: the note on the invoice, under the notes.
+test('before the invoice: the note on the invoice changes and goes to the server; left as it was, it is not sent', async () => {
+  db.tables.orders = order({ invoice_note: 'الاستلام بعد العيد' });
+  render(<OrderEditDialog orderId="o1" tenantId="t1" onClose={() => {}} onSaved={() => {}} />);
+  const note = await screen.findByLabelText('orders.invoice_note.label') as HTMLTextAreaElement;
+  expect(note.value).toBe('الاستلام بعد العيد');
+  expect(note.readOnly).toBe(false);
+  expect(note.maxLength).toBe(200);
+  fireEvent.click(screen.getByText('orders.edit_save'));
+  await waitFor(() => expect(db.rpc).toHaveBeenCalledTimes(1));
+  expect(db.rpc.mock.calls[0][1].p_changes).not.toHaveProperty('invoice_note');
+  fireEvent.change(note, { target: { value: 'التسليم قبل الخميس' } });
+  fireEvent.click(screen.getByText('orders.edit_save'));
+  await waitFor(() => expect(db.rpc).toHaveBeenCalledTimes(2));
+  expect(db.rpc.mock.calls[1][1].p_changes).toMatchObject({ invoice_note: 'التسليم قبل الخميس' });
+});
+
+test('after the invoice: the note on the invoice is read only, says why, and is never sent', async () => {
+  db.tables.orders = order({ invoice_note: 'الاستلام بعد العيد' });
+  db.tables.tax_invoices = { id: 'inv1' };
+  render(<OrderEditDialog orderId="o1" tenantId="t1" onClose={() => {}} onSaved={() => {}} />);
+  const note = await screen.findByLabelText('orders.invoice_note.label') as HTMLTextAreaElement;
+  expect(note.readOnly).toBe(true);
+  expect(document.getElementById(note.getAttribute('aria-describedby')!)!.textContent).toBe('orders.invoice_note.locked');
+  fireEvent.change(note, { target: { value: 'غيرها' } });
+  fireEvent.click(screen.getByText('orders.edit_save'));
+  await waitFor(() => expect(db.rpc).toHaveBeenCalled());
+  expect(db.rpc.mock.calls[0][1].p_changes).not.toHaveProperty('invoice_note');
+});

@@ -37,6 +37,7 @@ export default function OrderEditDialog({ orderId, tenantId, onClose, onSaved }:
   const [delivery, setDelivery] = useState('');
   const [tailor, setTailor] = useState('');
   const [notes, setNotes] = useState('');
+  const [invoiceNote, setInvoiceNote] = useState(''); // seen-order-invoice-note-task.md
   const [reason, setReason] = useState('');
   // Photos (seen-order-images-upload-task.md): added or removed here, saved
   // with set_order_images; new uploads go if the edit is abandoned, removed
@@ -55,7 +56,7 @@ export default function OrderEditDialog({ orderId, tenantId, onClose, onSaved }:
     let cancelled = false;
     (async () => {
       const [o, items, inv, st] = await Promise.all([
-        supabase.from('orders').select('id, kind, status, notes, delivery_date, assigned_tailor_id, fabric_deducted_at, total_amount, paid_amount, images').eq('id', orderId).maybeSingle(),
+        supabase.from('orders').select('id, kind, status, notes, invoice_note, delivery_date, assigned_tailor_id, fabric_deducted_at, total_amount, paid_amount, images').eq('id', orderId).maybeSingle(),
         supabase.from('order_items').select('*').eq('order_id', orderId).order('created_at').order('id'),
         supabase.from('tax_invoices').select('id').eq('order_id', orderId).maybeSingle(),
         supabase.from('staff').select('id, name').eq('tenant_id', tenantId).eq('status', 'active').order('name'),
@@ -79,6 +80,7 @@ export default function OrderEditDialog({ orderId, tenantId, onClose, onSaved }:
         try { text = JSON.parse(raw.slice('__B2B_METADATA__:'.length)).originalNotes || ''; } catch { text = ''; }
       }
       setNotes(text);
+      setInvoiceNote(o.data.invoice_note || '');
       setLoading(false);
     })();
     return () => { cancelled = true; };
@@ -105,6 +107,8 @@ export default function OrderEditDialog({ orderId, tenantId, onClose, onSaved }:
     if (delivery && delivery !== String(order.delivery_date || '').slice(0, 10)) changes.delivery_date = new Date(`${delivery}T12:00:00`).toISOString();
     if ((tailor || null) !== (order.assigned_tailor_id || null)) changes.assigned_tailor_id = tailor || null;
     changes.notes = notes;
+    // Once the invoice is issued it keeps its own note: never sent then (the server would refuse a different one).
+    if (!hasInvoice && invoiceNote.trim() !== String(order.invoice_note || '').trim()) changes.invoice_note = invoiceNote;
     const items = linesChanged
       ? kept.map(({ row, quantity, price }) => (row.type === 'ready_made' && row.item_id
         // A service line (wave 1) stays one; the server refuses anything but the shop's services.
@@ -193,6 +197,14 @@ export default function OrderEditDialog({ orderId, tenantId, onClose, onSaved }:
               <span className="text-sm font-bold text-content">{t('orders.edit_notes')}</span>
               <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={`${field} py-2`} />
             </label>
+            <div className="space-y-1">
+              <label htmlFor="order-edit-invoice-note" className="text-sm font-bold text-content">{t('orders.invoice_note.label')}</label>
+              <textarea id="order-edit-invoice-note" value={invoiceNote} onChange={(e) => setInvoiceNote(e.target.value)} rows={2}
+                maxLength={200} readOnly={hasInvoice} aria-describedby={hasInvoice ? 'order-edit-invoice-note-locked' : undefined}
+                placeholder={t('orders.invoice_note.placeholder')}
+                className={`${field} py-2 ${hasInvoice ? 'bg-surface-muted text-content-muted' : ''}`} />
+              {hasInvoice && <p id="order-edit-invoice-note-locked" className="text-sm text-content-muted">{t('orders.invoice_note.locked')}</p>}
+            </div>
 
             <div className="space-y-2">
               <span className="text-sm font-bold text-content">{t('orders.edit_lines')}</span>

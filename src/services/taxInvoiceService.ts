@@ -138,6 +138,8 @@ export async function fetchTaxInvoiceForOrder(
     branchName,
     trackingToken: orderRow?.tracking_token || undefined,
     offers,
+    // The invoice's own copy of the order's note: a later change to the order never reaches a printed invoice.
+    invoiceNote: extNotes.invoice_note || undefined,
   } as TaxInvoice & InvoiceBuyerExtras;
 
   return { invoice, tenant };

@@ -48,21 +48,64 @@ export function OrderExtraButtons({ variant, hasNotes, imageCount, occasion, onO
   );
 }
 
-/** The notes (with the microphone where the browser has one) and, for a trial shop, «بيانات تجريبية». */
-export function OrderNotesWindow({ open, onClose, register, onVoice }: {
+/** seen-order-invoice-note-task.md: the note on the invoice is short; the database holds 200 at most. */
+export const INVOICE_NOTE_MAX = 200;
+export type OrderNoteField = 'notes' | 'invoiceNote';
+
+/** What was said, after what is there; the note on the invoice stops at its 200. */
+export function addSpoken(field: OrderNoteField, before: string | undefined, said: string): string {
+  const text = [before, said].filter(Boolean).join(' ');
+  return field === 'invoiceNote' ? text.slice(0, INVOICE_NOTE_MAX) : text;
+}
+
+/** The dot on «ملاحظات»: either of its two fields written in. */
+export function hasOrderNotes(values: { notes?: string; invoiceNote?: string }): boolean {
+  return !!String(values.notes || '').trim() || !!String(values.invoiceNote || '').trim();
+}
+
+/**
+ * The order's notes: the operator's (instructions for the tailor, never printed for the customer) and the
+ * note on the invoice (seen-order-invoice-note-task.md), each named with who sees it, each with the
+ * microphone where the browser has one; for a trial shop, «بيانات تجريبية» under them.
+ */
+export function OrderNotesWindow({ open, onClose, register, invoiceNote, onVoice }: {
   open: boolean;
   onClose: () => void;
   register: (path: any) => any;
-  /** Given where speech is supported: what was said, to add to the notes. */
-  onVoice?: (text: string) => void;
+  /** The note on the invoice as typed, for its counter. */
+  invoiceNote?: string;
+  /** Given where speech is supported: what was said, to add to that field. */
+  onVoice?: (field: OrderNoteField, text: string) => void;
 }) {
   const { t } = useTranslation();
+  const count = String(invoiceNote || '').length;
   return (
-    <OrderWindow open={open} onClose={onClose} title={t('orders.general_notes')} keepMounted name="notes">
-      <div className="relative">
-        <label htmlFor="order-notes" className="sr-only">{t('orders.general_notes')}</label>
-        <textarea id="order-notes" {...register('notes')} placeholder={t('orders.additional_instructions')} className={cn(inputClass, 'h-40 resize-none pe-10')} />
-        {onVoice && <div className="absolute end-2 top-2"><VoiceMicButton onResult={onVoice} /></div>}
+    <OrderWindow open={open} onClose={onClose} title={t('orders.invoice_note.window_title')} keepMounted name="notes">
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <label htmlFor="order-notes" className="text-sm font-bold text-content">{t('orders.invoice_note.operator')}</label>
+          <span id="order-notes-hint" className="text-sm font-semibold text-content-muted">{t('orders.invoice_note.operator_hint')}</span>
+        </div>
+        <div className="relative">
+          <textarea id="order-notes" {...register('notes')} aria-describedby="order-notes-hint" placeholder={t('orders.additional_instructions')}
+            className={cn(inputClass, 'h-28 resize-none pe-10')} />
+          {onVoice && <div className="absolute end-2 top-2"><VoiceMicButton onResult={(text: string) => onVoice('notes', text)} /></div>}
+        </div>
+      </div>
+      <div className="space-y-2" data-invoice-note-field>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <label htmlFor="order-invoice-note" className="text-sm font-bold text-content">{t('orders.invoice_note.label')}</label>
+          <span id="order-invoice-note-hint" className="text-sm font-semibold text-brand">{t('orders.invoice_note.hint')}</span>
+        </div>
+        <div className="relative">
+          <textarea id="order-invoice-note" {...register('invoiceNote')} rows={2} maxLength={INVOICE_NOTE_MAX}
+            aria-describedby="order-invoice-note-hint order-invoice-note-count" placeholder={t('orders.invoice_note.placeholder')}
+            className={cn(inputClass, 'resize-none border-brand/30 bg-brand/5 pe-10')} />
+          {onVoice && <div className="absolute end-2 top-2"><VoiceMicButton onResult={(text: string) => onVoice('invoiceNote', text)} /></div>}
+        </div>
+        <p id="order-invoice-note-count" data-invoice-note-count className="text-left text-sm tabular-nums text-content-muted" dir="ltr">
+          {t('orders.invoice_note.counter', { count })}
+        </p>
       </div>
       {/* The whole strip toggles it: a 48px target (seen-responsive-layout-task.md Phase 5). */}
       <label htmlFor="order-is-test" data-test-tool className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border border-warning/20 bg-warning/10 p-3">
