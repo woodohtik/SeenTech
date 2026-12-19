@@ -195,7 +195,7 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
       remaining_amount: Math.round((input.totals.total - paidAmount) * 100) / 100,
       order_date: new Date().toISOString(),
       delivery_date: payload.p_order.delivery_date,
-      notes: payload.p_order.notes,
+      notes: payload.p_order.notes, invoice_note: payload.p_order.invoice_note || null,
       images: payload.p_order.images,
       assigned_tailor_id: input.assignedTailorId || null,
       is_test: payload.p_order.is_test,

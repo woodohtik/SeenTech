@@ -11,6 +11,7 @@ import { markOrderSave } from '../../../services/tailoringOrderService';
 import { fetchShopForInvoice } from '../../../services/invoiceShop';
 import { savedOrderForInvoice, untaxedInvoiceView } from '../../printing/untaxedInvoiceData';
 import UntaxedInvoiceNote from './UntaxedInvoiceNote';
+import { InvoiceOrderNote } from '../../printing/InvoiceOrderNote';
 import { useToast } from '../../../contexts/ToastContext';
 import { recordSkippedDeposit, type SkippedDeposit } from './recordSkippedDeposit';
 import type { ShiftGate } from '../../shift/useShiftGate';
@@ -170,6 +171,8 @@ export default function OrderSavedSummary({ saved, title, fallbackItems, isRtl, 
               <div className="flex justify-between gap-3"><dt className="text-[#444] font-bold">{t('orders.amount_paid')}</dt><dd className="font-black"><PriceDisplay amount={Number(order.paid_amount)} /></dd></div>
               <div className="flex justify-between gap-3"><dt className="text-[#444] font-bold">{t('orders.remaining_label')}</dt><dd className="font-black"><PriceDisplay amount={Number(order.total_amount) - Number(order.paid_amount)} /></dd></div>
             </dl>
+            {/* No invoice yet, this is the customer's paper: the note on the invoice too (seen-order-invoice-note-task.md). */}
+            {order.invoice_note && <div className="mt-2 pt-1 border-t border-dashed border-[#ccc]"><InvoiceOrderNote note={order.invoice_note} variant="roll" /></div>}
           </div>
         )}
       </SavedOrderDocument>

@@ -75,6 +75,18 @@ describe('the summary after an order is saved', () => {
     expect(screen.getByRole('alert').textContent).toContain('orders.invoice_wait.title.deposit_skipped');
   });
 
+  // seen-order-invoice-note-task.md (staging, 19 December): a company's order, or one with nothing paid, has no
+  // invoice yet, so this receipt is what the customer takes -- with the note on it, lines kept; none when blank.
+  it('the receipt carries the note on the invoice, and nothing when there is none', () => {
+    show({ order: { ...ORDER, invoice_note: 'الاستلام بعد العيد\nوالقماش من العميل' } });
+    const note = document.querySelector('#tailoring-order-receipt [data-testid="invoice-order-note"]')!;
+    expect(note.textContent).toContain('ملاحظة / Note:');
+    expect(note.querySelector('[data-note-text]')!.textContent).toBe('الاستلام بعد العيد\nوالقماش من العميل');
+    cleanup();
+    show({ order: { ...ORDER, invoice_note: null } });
+    expect(document.querySelector('#tailoring-order-receipt [data-testid="invoice-order-note"]')).toBeNull();
+  });
+
   it('the form\'s pieces stand in when the saved copy carries none', () => {
     render(<OrderSavedSummary saved={{ order: { ...ORDER, items: undefined }, queuedOffline: true, depositSkipped: false }} title="x"
       fallbackItems={[{ garmentType: 'سروال', quantity: 1, price: 80 }]} isRtl onPrint={() => {}} onDone={() => {}} />);

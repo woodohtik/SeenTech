@@ -70,6 +70,15 @@ describe('a new order paid 200 cash + 375 network', () => {
     expect(payload.p_order.payment_parts.map((p: any) => [p.method, p.amount])).toEqual([['cash', 200], ['network', 375]]);
   });
 
+  // seen-order-invoice-note-task.md: saved with no network, the receipt shown meanwhile carries the note too.
+  it('offline: the stand-in order keeps the note on the invoice', async () => {
+    net.down = true;
+    const result = await createTailoringOrder({ ...input, invoiceNote: 'الاستلام بعد العيد' });
+    expect(result.status).toBe('queued');
+    expect((result as { order: Record<string, unknown> }).order.invoice_note).toBe('الاستلام بعد العيد');
+    expect(enqueue.mock.calls[0][1].p_order.invoice_note).toBe('الاستلام بعد العيد');
+  });
+
   // seen-order-measure-inline-task.md, phase 2 (ه-4): the measurements are in the queue, so the order goes behind them.
   it('its measurements queued: the order is queued too, not sent ahead of them', async () => {
     const result = await createTailoringOrder({ ...input, queueOnly: true });
