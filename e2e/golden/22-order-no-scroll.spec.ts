@@ -185,7 +185,7 @@ test('the notes are a press away in a window, and stay as typed', async ({ page 
   const form = page.locator('[data-tailoring-order-form]');
   await expect(form.locator('[data-order-piece-card]').first()).toBeVisible({ timeout: 20_000 });
   await form.getByRole('button', { name: 'ملاحظات', exact: true }).click();
-  const notes = page.getByRole('dialog', { name: 'ملاحظات عامة' });
+  const notes = page.getByRole('dialog', { name: 'الملاحظات' });
   await notes.locator('#order-notes').fill('بدون جيب جانبي');
   await page.keyboard.press('Escape'); // Esc closes the window, not the order
   await expect(notes).toBeHidden();
@@ -194,7 +194,7 @@ test('the notes are a press away in a window, and stay as typed', async ({ page 
   // Reopened: what was typed is still there.
   await form.getByRole('button', { name: /^ملاحظات/ }).click();
   await expect(page.locator('#order-notes')).toHaveValue('بدون جيب جانبي');
-  await page.getByRole('dialog', { name: 'ملاحظات عامة' }).getByRole('button', { name: 'تم', exact: true }).click();
+  await page.getByRole('dialog', { name: 'الملاحظات' }).getByRole('button', { name: 'تم', exact: true }).click();
   await expectFits(page, 'after the notes window');
 });
 
@@ -230,7 +230,7 @@ test('every field of a piece reaches the save, through the windows and the page\
 
   // The notes, in their window.
   await form.getByRole('button', { name: 'ملاحظات', exact: true }).click();
-  const notes = page.getByRole('dialog', { name: 'ملاحظات عامة' });
+  const notes = page.getByRole('dialog', { name: 'الملاحظات' });
   await notes.locator('#order-notes').fill('الاستلام بعد العصر');
   await notes.getByRole('button', { name: 'تم', exact: true }).click();
 
