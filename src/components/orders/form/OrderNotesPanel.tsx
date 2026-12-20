@@ -55,24 +55,25 @@ export function OrderNotesPanel({ compact, register, notes, invoiceNote, onVoice
           <span id={`${id}-hint`} className={cn('text-sm font-semibold', operator ? 'text-content-muted' : 'text-brand')}>{hint}</span>
           {!operator && !compact && <span className="ms-auto">{counter}</span>}
         </div>
-        {/* A short page: 38px (44 on a phone, a finger's size); the field lies over the page from its foot up. */}
-        <div className={cn('relative', compact && 'h-[38px] max-[899px]:h-11')}>
+        {/* A short page: 38px (the mockup's, a phone's too); the field lies over the page from its foot up. */}
+        <div className={cn('relative', compact && 'h-[38px]')}>
           <textarea id={id} {...register(name)} rows={1} maxLength={operator ? undefined : INVOICE_NOTE_MAX}
             aria-describedby={operator ? `${id}-hint` : `${id}-hint${count >= COUNT_FROM ? ' order-invoice-note-count' : ''}`}
             placeholder={compact ? (operator ? label : t('orders.notes_panel.customer_placeholder')) : undefined}
             className={cn('peer block w-full resize-none rounded-xl border-[1.5px] text-base leading-5 text-content outline-none placeholder:text-content-muted focus:border-brand focus:ring-[3px] focus:ring-brand/15',
               operator ? 'border-border bg-surface' : cn('border-brand/30', TINT),
               compact
-                ? cn('absolute inset-x-0 bottom-0 h-[38px] min-h-0 overflow-hidden whitespace-nowrap py-2 ps-2 pe-8 text-sm max-[899px]:h-11 max-[899px]:py-3 focus:z-10 focus:h-[110px] focus:overflow-auto focus:whitespace-normal focus:text-content focus:shadow-[0_12px_28px_-10px_rgba(14,42,66,0.35)] max-[899px]:focus:h-[110px]',
+                ? cn('absolute inset-x-0 bottom-0 h-[38px] min-h-0 overflow-hidden whitespace-nowrap py-2 ps-2 pe-8 text-sm focus:z-10 focus:h-[110px] focus:overflow-auto focus:whitespace-normal focus:text-content focus:shadow-[0_12px_28px_-10px_rgba(14,42,66,0.35)]',
                   value && 'text-transparent')
                 : 'max-h-[118px] min-h-10 py-[9px] ps-3 pe-10 [field-sizing:content]')} />
           {/* Left, it is one line ending in «…» (a textarea draws none itself): the text over it, out of the way of a press. */}
           {compact && value && (
-            <span aria-hidden="true" data-note-rest="" className="pointer-events-none absolute inset-x-0 bottom-0 block truncate py-2 ps-2.5 pe-8 text-sm leading-5 text-content peer-focus:hidden max-[899px]:py-3">{value}</span>
+            <span aria-hidden="true" data-note-rest="" className="pointer-events-none absolute inset-x-0 bottom-0 block truncate py-2 ps-2.5 pe-8 text-sm leading-5 text-content peer-focus:hidden">{value}</span>
           )}
           {onVoice && (
-            <div className={cn('absolute z-20 grid place-items-center rounded-md', operator ? 'bg-surface' : TINT, compact ? 'end-0.5 top-1 h-[30px] w-7 max-[899px]:h-9' : 'end-1.5 top-1.5 size-7')}>
-              <VoiceMicButton iconSize={compact ? 14 : 16} onResult={(text: string) => onVoice(name, text)} />
+            <div className={cn('absolute z-20 grid place-items-center rounded-md', operator ? 'bg-surface' : TINT, compact ? 'end-0.5 top-1 h-[30px] w-7' : 'end-1.5 top-1.5 size-7')}>
+              {/* The button fills its box: none of it outside (a press area past the box makes the box hold more than it shows). */}
+              <VoiceMicButton iconSize={compact ? 14 : 16} inField onResult={(text: string) => onVoice(name, text)} />
             </div>
           )}
           {!operator && compact && counter}
@@ -83,14 +84,14 @@ export function OrderNotesPanel({ compact, register, notes, invoiceNote, onVoice
 
   return (
     <section aria-label={t('orders.notes_panel.label')} data-order-notes-panel={compact ? 'compact' : 'tall'}
-      className={cn('flex shrink-0 rounded-2xl border border-border bg-surface', compact ? 'flex-row items-start gap-1.5 p-1' : 'flex-col gap-1.5 p-2')}>
+      className={cn('flex shrink-0', compact ? 'flex-row items-start gap-1.5' : 'flex-col gap-1.5 rounded-2xl border border-border bg-surface p-2')}>
       {field('notes')}
       {field('invoiceNote')}
       {compact ? (
         <>
           <button type="button" onClick={() => setPhotosOpen(true)} aria-haspopup="dialog" aria-label={t('orders.notes_panel.camera', { count: images.value.length })}
-            title={t('orders.notes_panel.attach')} data-touch-ok=""
-            className="relative grid size-[38px] shrink-0 place-items-center rounded-xl border-[1.5px] border-dashed border-border text-brand hover:border-brand after:absolute after:-inset-1 after:content-['']">
+            title={t('orders.notes_panel.attach')}
+            className="relative grid size-[38px] shrink-0 place-items-center rounded-xl border-[1.5px] border-dashed border-border bg-surface text-brand hover:border-brand">
             <Camera size={18} aria-hidden="true" />
             <span data-photo-count="" aria-hidden="true" className="absolute -top-1.5 -start-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-sm leading-none font-bold text-white">{images.value.length}</span>
           </button>
@@ -102,3 +103,4 @@ export function OrderNotesPanel({ compact, register, notes, invoiceNote, onVoice
     </section>
   );
 }
+

@@ -52,6 +52,14 @@ describe('the photos as a strip on the page', () => {
     expect(remove).toHaveBeenCalledWith('t/o/a.jpg');
   });
 
+  it('six photos go on to a second line: the strip does not scroll sideways (golden 23: nothing on the page has a scroll of its own)', () => {
+    render(<Strip start={['a', 'b', 'c', 'd', 'e', 'f'].map((x) => `t/o/${x}.jpg`)} />);
+    const row = document.querySelector('[data-order-photos]')!;
+    expect(row.className).toContain('flex-wrap');
+    expect(row.className).not.toMatch(/overflow-(x-)?(auto|scroll)/);
+    expect(row.querySelectorAll('[data-photo-thumb]')).toHaveLength(6);
+  });
+
   it('the button presses the file picker', () => {
     render(<Strip start={[]} />);
     const input = screen.getByTestId('order-images-input') as HTMLInputElement;

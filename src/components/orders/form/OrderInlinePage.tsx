@@ -15,7 +15,8 @@ import { FIT_GAP, ORDER_FIT_BAR, ORDER_FIT_CARD, type OrderTab } from '../OrderP
 export const NOTES_ROOM = { wide: 705, narrow: 454 } as const;
 
 /** What the page tells its parts: a short page, and the estimated fabric that then moves into the piece's card. */
-const OrderFit = createContext<{ compact: boolean; meters?: number | null }>({ compact: false });
+/** Whether the page is short (the notes in one line): what is round them gives them the room. */
+export const OrderFit = createContext<{ compact: boolean; meters?: number | null }>({ compact: false });
 export const useOrderFit = () => useContext(OrderFit);
 
 /**
@@ -63,9 +64,10 @@ export function OrderInlinePage({ wide, tabs, tab, onTab, area, pieces, card, wh
   const gridRef = useRef<HTMLDivElement>(null);
   const room = useElementSize(gridRef, undefined, true);
   const compact = room.h > 0 && room.h < (wide ? NOTES_ROOM.wide : NOTES_ROOM.narrow);
+  // A short page: «حفظ الطلب» and the tabs are 44px, not 48 (golden 23, a phone's «الدفع» with «نقدي + شبكة»).
   const save = (className: string) => (
     <button type="submit" form={formId} disabled={saving} data-order-save=""
-      className={cn('min-h-12 shrink-0 rounded-xl bg-brand px-6 text-base font-bold text-white shadow-lg shadow-brand/20 hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-50', className)}>
+      className={cn(compact ? 'min-h-11' : 'min-h-12', 'shrink-0 rounded-xl bg-brand px-6 text-base font-bold text-white shadow-lg shadow-brand/20 hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-50', className)}>
       {saveLabel}
     </button>
   );
@@ -75,7 +77,7 @@ export function OrderInlinePage({ wide, tabs, tab, onTab, area, pieces, card, wh
         <div role="group" aria-label={t('orders.fit.tabs_label')} data-order-tabs="" className="flex shrink-0 overflow-hidden rounded-2xl border border-border bg-surface">
           {tabs.map(({ key, name, bad }) => (
             <button key={key} type="button" data-tab={key} data-tab-bad={bad ? '' : undefined} aria-pressed={tab === key} onClick={() => onTab(key)}
-              className={cn('relative h-12 min-w-0 flex-auto truncate rounded-none! px-1.5 text-sm font-bold', tab === key ? 'bg-brand text-white' : 'text-content-muted hover:text-content')}>
+              className={cn('relative min-w-0 flex-auto truncate', compact ? 'h-11' : 'h-12', ' rounded-none! px-1.5 text-sm font-bold', tab === key ? 'bg-brand text-white' : 'text-content-muted hover:text-content')}>
               {name}
               {bad && <><span aria-hidden="true" className="absolute end-1 top-1.5 size-2 rounded-full bg-danger ring-1 ring-surface" /><span className="sr-only">{t('orders.fit.piece_bad')}</span></>}
             </button>
@@ -94,15 +96,16 @@ export function OrderInlinePage({ wide, tabs, tab, onTab, area, pieces, card, wh
         {area}
         <div data-layout-column="" hidden={!wide && tab !== 'pay'} className="flex min-h-0 min-w-0 flex-col gap-2">
           {/* A window lower than the page was drawn for (under 650px) scrolls here, and the save stays where it is. */}
-          <div data-order-side="" className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto max-[899px]:gap-1.5">
+          <div data-order-side="" className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto', compact ? 'gap-1.5 max-[899px]:gap-1' : 'gap-2 max-[899px]:gap-1.5')}>
             {wide ? card : <div className="flex shrink-0 items-center gap-2 *:min-w-0" data-order-when="">{when}</div>}
             {money}
             {notes(compact)}
           </div>
           {wide ? (
-            <div data-order-actions="" className="flex shrink-0 flex-col gap-1.5">
-              {note}
-              {save('w-full')}
+            // A short page: the line over the save goes beside it (golden 23 at 1366x657 needed its 26px).
+            <div data-order-actions={compact ? 'row' : ''} className={cn('flex shrink-0', compact ? 'flex-row items-center gap-2' : 'flex-col gap-1.5')}>
+              {compact ? <div data-order-note="" className="min-w-0 flex-1 empty:hidden">{note}</div> : note}
+              {save(compact ? 'flex-1' : 'w-full')}
             </div>
           ) : null}
         </div>
@@ -141,6 +144,8 @@ export function OrderInlineNote({ missing, notice, meters, filled }: {
     );
   }
   if (notice) return <>{notice}</>;
+  // Nothing to say (on a short page the fabric is in the card): nothing drawn, so no room taken.
+  if (!filled && (meters === undefined || compact)) return null;
   return (
     <div className="flex min-w-0 items-center gap-2 text-sm leading-5">
       {meters !== undefined && !compact && (
@@ -156,9 +161,11 @@ export function OrderInlineNote({ missing, notice, meters, filled }: {
 
 /** A field on the page's first line: a 48px box with its name inside it (the delivery, the tailor). */
 export function TopLineField({ label, title, named, bad, children, className }: { label: string; title?: string; /** Its name shows on a phone too (a value that does not say what it is). */ named?: boolean; bad?: boolean; children: React.ReactNode; className?: string }) {
+  // In a phone's short «الدفع» (inside the page) 44px; the page's first line is outside it and keeps 48.
+  const { compact } = useOrderFit();
   return (
     <div aria-invalid={bad || undefined} title={title}
-      className={cn(ORDER_FIT_CARD, 'flex h-[48px] min-w-0 items-center rounded-xl! shadow-none! focus-within:border-brand', bad && 'border-danger ring-2 ring-danger', className)}>
+      className={cn(ORDER_FIT_CARD, 'flex min-w-0 items-center rounded-xl! shadow-none! focus-within:border-brand', compact ? 'h-11' : 'h-[48px]', bad && 'border-danger ring-2 ring-danger', className)}>
       <span className={cn('shrink-0 ps-3 text-sm font-semibold text-content-muted', named ? 'min-[900px]:max-[1199px]:sr-only' : 'max-[1199px]:sr-only')}>{label}</span>
       <div className="min-w-0 flex-1">{children}</div>
     </div>

@@ -31,6 +31,14 @@ async function phonePhotoWithGps(page: import('@playwright/test').Page): Promise
   return Buffer.concat([jpeg.subarray(0, 2), app1, jpeg.subarray(2)]);
 }
 
+/** Compressed and uploaded: one picture in the strip, none still turning or to try again. */
+async function expectUploaded(photos: import('@playwright/test').Locator) {
+  await expect(photos.locator('[data-photo-thumb]'), 'one picture in the strip').toHaveCount(1);
+  await expect(photos.locator('[data-photo-thumb] [role="status"]'), 'uploaded, not still turning').toHaveCount(0, { timeout: 60_000 });
+  await expect(photos.locator('[data-photo-thumb] img'), 'shown from the bucket').toHaveCount(1, { timeout: 20_000 });
+  await expect(photos.getByRole('button', { name: /إعادة المحاولة/ }), 'not failed').toHaveCount(0);
+}
+
 test('a phone photo on a new order: small WebP, no EXIF, private', async ({ page }) => {
   test.setTimeout(150_000);
   const startedAt = new Date().toISOString();
@@ -50,13 +58,11 @@ test('a phone photo on a new order: small WebP, no EXIF, private', async ({ page
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
   await form.getByRole('textbox', { name: 'سعر القطعة' }).fill('300');
 
-  // The photos are a button that opens their window (seen-quick-start-and-no-scroll-order-task.md, phase 3).
-  await form.getByRole('button', { name: 'صور', exact: true }).click();
-  const photos = page.getByRole('dialog', { name: /صور توضيحية/ });
+  // The photos are on the page under the payment, no window (seen-order-notes-photos-visible-task.md): «إرفاق صورة» and a picture each.
+  await orderTab(form, 'pay');
+  const photos = form.locator('[data-order-notes-panel]');
   await photos.getByTestId('order-images-input').setInputFiles({ name: 'IMG_0420.jpg', mimeType: 'image/jpeg', buffer: photo });
-  await expect(photos.getByText(/\d+ ك\.ب/)).toBeVisible({ timeout: 60_000 }); // compressed, uploaded, its size shown
-  await photos.getByRole('button', { name: 'تم', exact: true }).click();
-  await expect(form.getByRole('button', { name: 'صور (1)' }), 'the button counts the photo').toBeVisible();
+  await expectUploaded(photos);
   await form.getByRole('button', { name: 'حفظ الطلب' }).click();
   await expect(form).toBeHidden({ timeout: 20_000 });
 
@@ -85,11 +91,10 @@ test('abandoning the form takes its uploaded photo away again', async ({ page })
   await openNewOrder(page);
   const form = await chooseOrderCustomer(page, CUSTOMER.name);
   const tiny = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==', 'base64');
-  await form.getByRole('button', { name: 'صور', exact: true }).click();
-  const photos = page.getByRole('dialog', { name: /صور توضيحية/ });
+  await orderTab(form, 'pay');
+  const photos = form.locator('[data-order-notes-panel]');
   await photos.getByTestId('order-images-input').setInputFiles({ name: 'tiny.jpg', mimeType: 'image/jpeg', buffer: tiny });
-  await expect(photos.getByText(/\d+ ك\.ب/)).toBeVisible({ timeout: 30_000 });
-  await photos.getByRole('button', { name: 'تم', exact: true }).click();
+  await expectUploaded(photos);
   await form.getByRole('button', { name: /^رجوع|الرجوع/ }).first().click(); // out of the order, back to the orders list
   await expect(form).toBeHidden({ timeout: 20_000 });
   await expect.poll(async () => {

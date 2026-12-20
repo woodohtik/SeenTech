@@ -7,7 +7,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ i18n: { language: 'ar
 let room = { w: 1000, h: 900 };
 vi.mock('../../../lib/useElementSize', () => ({ useElementSize: () => room }));
 
-import { OrderInlinePage, OrderInlineNote, NOTES_ROOM, useOrderFit } from './OrderInlinePage';
+import { OrderInlinePage, OrderInlineNote, NOTES_ROOM, TopLineField, useOrderFit } from './OrderInlinePage';
 
 afterEach(() => { cleanup(); room = { w: 1000, h: 900 }; });
 
@@ -16,14 +16,14 @@ function CardFabric() {
   return <p data-testid="card">{compact && typeof meters === 'number' ? `fabric:${meters.toFixed(2)}` : 'card'}</p>;
 }
 
-function Page({ wide, tab = 'pieces', meters }: { wide: boolean; tab?: 'pieces' | 'pay'; meters?: number | null }) {
+function Page({ wide, tab = 'pieces', meters, note, when }: { wide: boolean; tab?: 'pieces' | 'pay'; meters?: number | null; note?: React.ReactNode; when?: React.ReactNode }) {
   return (
     <OrderInlinePage wide={wide} tab={tab} onTab={() => {}} formId="f" saving={false} saveLabel="save" total={10} count={1}
       tabs={[{ key: 'pieces', name: 'pieces' }, { key: 'pay', name: 'pay' }]}
-      area={<div data-testid="area" />} pieces={<div data-testid="pieces" />} card={<CardFabric />} when={<div data-testid="when" />}
+      area={<div data-testid="area" />} pieces={<div data-testid="pieces" />} card={<CardFabric />} when={when ?? <div data-testid="when" />}
       money={<div data-order-money="" />} extras={<div data-testid="extras" />} meters={meters}
       notes={(compact) => <section data-order-notes-panel={compact ? 'compact' : 'tall'} />}
-      note={<OrderInlineNote missing={false} meters={meters} />} />
+      note={note ?? <OrderInlineNote missing={false} meters={meters} />} />
   );
 }
 const panel = () => document.querySelector('[data-order-notes-panel]')!;
@@ -87,5 +87,59 @@ describe('the notes and the photos on the order\'s page', () => {
     room = { w: 1000, h: NOTES_ROOM.wide - 100 };
     render(<OrderInlineNote missing meters={3.8} />);
     expect(document.querySelector('[role="alert"]')!.textContent).toBe('orders.fill_required_fields');
+  });
+});
+
+// The run of golden 23 on 0098c77a: four pieces, the tax and «نقدي + شبكة» at 1366x657 left the column 38px short, and
+// 29px in a phone's «الدفع» at 360x640. On a short page the room comes from what is around the notes, not from them.
+describe('a short page makes the room for the one line of notes', () => {
+  const short = (wide: boolean) => { room = { w: wide ? 1000 : 390, h: (wide ? NOTES_ROOM.wide : NOTES_ROOM.narrow) - 1 }; };
+
+  it('on a computer the line over «حفظ الطلب» goes beside it; a tall column keeps it over it', () => {
+    short(true);
+    render(<Page wide note={<OrderInlineNote missing={false} filled="who" />} />);
+    const actions = document.querySelector('[data-order-actions]')!;
+    expect(actions.getAttribute('data-order-actions')).toBe('row');
+    expect(actions.querySelector('[data-order-save]')!.previousElementSibling!.textContent).toBe('who');
+    cleanup();
+    room = { w: 1000, h: NOTES_ROOM.wide };
+    render(<Page wide note={<OrderInlineNote missing={false} filled="who" />} />);
+    expect(document.querySelector('[data-order-actions]')!.getAttribute('data-order-actions')).toBe('');
+  });
+
+  it('a line with nothing in it takes no room (the fabric is in the card)', () => {
+    short(true);
+    render(<Page wide meters={3.8} />);
+    expect(document.querySelector('[data-order-note]')!.childElementCount).toBe(0);
+    expect(document.querySelector('[data-order-note]')!.className).toContain('empty:hidden');
+  });
+
+  it('the column\'s parts stand 6px apart, not 8 (4, not 6, on a phone)', () => {
+    short(true);
+    render(<Page wide />);
+    expect(document.querySelector('[data-order-side]')!.className).toMatch(/(^| )gap-1\.5( |$)/);
+    cleanup();
+    room = { w: 1000, h: NOTES_ROOM.wide };
+    render(<Page wide />);
+    expect(document.querySelector('[data-order-side]')!.className).toMatch(/(^| )gap-2( |$)/);
+    cleanup();
+    short(false);
+    render(<Page wide={false} tab="pay" />);
+    expect(document.querySelector('[data-order-side]')!.className).toContain('max-[899px]:gap-1');
+    expect(document.querySelector('[data-order-side]')!.className).not.toContain('max-[899px]:gap-1.5');
+  });
+
+  it('on a phone the tabs, the delivery\'s line and «حفظ الطلب» are 44px, not 48', () => {
+    short(false);
+    render(<Page wide={false} tab="pay" when={<TopLineField label="when"><span /></TopLineField>} />);
+    expect(document.querySelector('[data-tab]')!.className).toContain('h-11');
+    expect(document.querySelector('[data-order-save]')!.className).toContain('min-h-11');
+    expect(document.querySelector('[data-order-when] > div')!.className).toContain('h-11');
+    cleanup();
+    room = { w: 390, h: NOTES_ROOM.narrow };
+    render(<Page wide={false} tab="pay" when={<TopLineField label="when"><span /></TopLineField>} />);
+    expect(document.querySelector('[data-tab]')!.className).toContain('h-12');
+    expect(document.querySelector('[data-order-save]')!.className).toContain('min-h-12');
+    expect(document.querySelector('[data-order-when] > div')!.className).toContain('h-[48px]');
   });
 });

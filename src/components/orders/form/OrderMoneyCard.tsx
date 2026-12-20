@@ -9,6 +9,7 @@ import { PAID_WITH, PAY_STATES } from './paymentMethods';
 import { payState } from '../../../utils/paymentStatus';
 import { NumberFieldControl } from '../../ui/NumberFieldControl';
 import { SplitPaymentFields } from '../SplitPaymentFields';
+import { useOrderFit } from './OrderInlinePage';
 
 /**
  * The new order's money (seen-quick-start-and-no-scroll-order-task.md, phase 3
@@ -62,6 +63,8 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
   const tight = tightProp || snug;
   const dense = denseProp || snug;
   const cardRef = useRef<HTMLDivElement>(null);
+  // A short order page (the notes in one line under this card): 6px inside, not 8 (golden 23 with «نقدي + شبكة»).
+  const { compact: short } = useOrderFit();
   const remaining = totals.total - paidAmount;
   const state = payState(totals.total, paidAmount);
   const paidWith = paymentMethod === 'network' || paymentMethod === 'split' ? paymentMethod : 'cash';
@@ -131,7 +134,7 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
 
   if (tight) {
     return (
-      <div ref={cardRef} data-order-money className={cn('flex shrink-0 flex-col rounded-2xl bg-brand text-white', snug ? cn('p-2', shiftClosed ? 'gap-1' : 'gap-1.5') : dense ? 'gap-2 p-2.5' : 'gap-2 p-3')}>
+      <div ref={cardRef} data-order-money className={cn('flex shrink-0 flex-col rounded-2xl bg-brand text-white', snug ? cn(short ? 'p-1.5' : 'p-2', shiftClosed ? 'gap-1' : 'gap-1.5') : dense ? 'gap-2 p-2.5' : 'gap-2 p-3')}>
         <OffersSummary offers={offers} onToggle={onToggleOffer} tone="onBrand" />
         <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm">
           <span className="flex items-center gap-2">{sum}</span>

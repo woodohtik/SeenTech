@@ -9,6 +9,7 @@ vi.mock('../../PriceDisplay', () => ({ PriceDisplay: ({ amount }: { amount: numb
 vi.mock('../../offers/OffersSummary', () => ({ default: () => <div data-testid="offers" /> }));
 
 import { OrderMoneyCard } from './OrderMoneyCard';
+import { OrderFit } from './OrderInlinePage';
 import { PAID_WITH } from './paymentMethods';
 import { sentPaymentMethod } from '../../../utils/paymentStatus';
 
@@ -286,3 +287,14 @@ describe('typing the paid amount keeps the field', () => {
   });
 });
 function paidWithAbsent() { return !document.querySelector('[data-paid-with]'); }
+
+// golden 23 on 0098c77a: on a short page («نقدي + شبكة» showing, the notes in one line under it) the card is 6px inside, not 8.
+describe('the money card on a short page', () => {
+  it('6px inside when snug on a short page; 8 otherwise', () => {
+    render(<OrderFit.Provider value={{ compact: true }}><Card snug /></OrderFit.Provider>);
+    expect(document.querySelector('[data-order-money]')!.className).toMatch(/(^| )p-1\.5( |$)/);
+    cleanup();
+    render(<Card snug />);
+    expect(document.querySelector('[data-order-money]')!.className).toMatch(/(^| )p-2( |$)/);
+  });
+});

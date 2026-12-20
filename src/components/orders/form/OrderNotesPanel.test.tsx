@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ i18n: { language: 'ar' }, t: (k: string, o?: Record<string, unknown>) => (o?.count !== undefined ? `${k}:${o.count}` : k) }),
 }));
-vi.mock('../../ui/VoiceMicButton', () => ({ VoiceMicButton: ({ onResult }: any) => <button type="button" data-mic onClick={() => onResult('كلام')}>mic</button> }));
+vi.mock('../../ui/VoiceMicButton', () => ({ VoiceMicButton: ({ onResult, inField }: any) => <button type="button" data-mic data-in-field={inField ? '' : undefined} onClick={() => onResult('كلام')}>mic</button> }));
 vi.mock('../OrderImagesField', () => ({
   OrderImagesField: ({ value, strip, onChange }: { value: string[]; strip?: boolean; onChange: (v: string[]) => void }) => (
     <div data-testid={strip ? 'photos-strip' : 'photos-field'}>
@@ -99,6 +99,24 @@ describe('a tall column: each note with its title, then the photos', () => {
 });
 
 describe('a short column: one line, the camera with the count', () => {
+  // golden 23 on 0098c77a: the microphone's box, the camera's wider press area and a frame round the line held more than they showed.
+  it('nothing past its own box: no frame round the line, the microphone fills its corner, the camera is only its 38px', () => {
+    render(<Panel compact />);
+    const panel = document.querySelector('[data-order-notes-panel]')!;
+    expect(panel.className).not.toMatch(/(^| )(border|p-1|rounded-2xl)( |$)/);
+    const mics = document.querySelectorAll('[data-mic]');
+    expect(mics).toHaveLength(2);
+    for (const mic of mics) expect(mic.hasAttribute('data-in-field')).toBe(true);
+    const camera = screen.getByRole('button', { name: 'orders.notes_panel.camera:1' });
+    expect(camera.className).not.toContain('after:');
+    expect(camera.hasAttribute('data-touch-ok')).toBe(false);
+    // 38px on a phone as on a computer (the mockup's): a phone's short «الدفع» has no room for 44
+    for (const f of [operator(), customer()]) {
+      expect(f.className).toContain('h-[38px]');
+      expect(f.className).not.toContain('max-[899px]:h-11');
+    }
+  });
+
   it('both fields in one row, each named by its placeholder; the camera says how many photos', () => {
     render(<Panel compact />);
     const panel = document.querySelector('[data-order-notes-panel]')!;

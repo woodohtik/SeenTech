@@ -23,6 +23,7 @@ vi.mock('../../CurrencySymbol', () => ({ CurrencySymbol: () => null }));
 
 import { OrderPieceCard, OrderServiceCard, type OrderPieceCardProps } from './OrderPieceCard';
 import type { PieceFabric } from './OrderPieceParts';
+import { OrderFit } from './OrderInlinePage';
 
 afterEach(() => { cleanup(); document.body.innerHTML = ''; });
 
@@ -188,5 +189,19 @@ describe('a service\'s card', () => {
     fireEvent.click(screen.getByRole('button', { name: 'common.delete' }));
     expect(onRemove).toHaveBeenCalledTimes(1);
     expect(screen.queryByLabelText('fabric')).toBeNull();
+  });
+});
+
+// golden 23 on 0098c77a: on a short page the card gives 8px to the notes' line under the payment (6px inside, 4 between).
+describe('the card on a short page', () => {
+  it('6px inside and 4 between its lines; a tall page keeps 8 and 6', () => {
+    render(<OrderFit.Provider value={{ compact: true }}><Card /></OrderFit.Provider>);
+    const card = document.querySelector('[data-order-piece-card]')!;
+    expect(card.className).toMatch(/(^| )p-1\.5( |$)/);
+    expect(card.className).toMatch(/(^| )gap-1( |$)/);
+    cleanup();
+    render(<Card />);
+    expect(document.querySelector('[data-order-piece-card]')!.className).toMatch(/(^| )p-2( |$)/);
+    expect(document.querySelector('[data-order-piece-card]')!.className).toMatch(/(^| )gap-1\.5( |$)/);
   });
 });

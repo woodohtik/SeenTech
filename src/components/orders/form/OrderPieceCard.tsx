@@ -16,7 +16,9 @@ import { useOrderFit } from './OrderInlinePage';
  * its total, the fabric's metres, «تفاصيل» as an icon, and the bin. The measurements' button is gone: the
  * measurements and the preferences are on the page beside it.
  */
-const CARD = 'flex shrink-0 flex-col gap-1.5 rounded-2xl border border-border bg-surface p-2 shadow-sm';
+const CARD = 'flex shrink-0 flex-col rounded-2xl border border-border bg-surface shadow-sm';
+/** A short page (the notes in one line under the payment): 6px inside and 4 between, not 8 and 6. */
+const cardRoom = (compact: boolean) => (compact ? 'gap-1 p-1.5' : 'gap-1.5 p-2');
 // 16px on a phone (seen-mobile-first-task.md: no zoom on focus), 14px from 900px.
 const FIELD = 'h-[48px] min-[900px]:h-[44px] min-h-0 w-full min-w-0 rounded-xl border border-border bg-surface px-2.5 text-base min-[900px]:text-sm font-semibold text-content outline-none focus:border-brand focus:ring-2 focus:ring-brand/20';
 const STEP = 'grid w-11 shrink-0 place-items-center rounded-lg text-content hover:bg-brand/5 disabled:opacity-40';
@@ -113,6 +115,7 @@ export function OrderPieceCard({
   fabric, showFabric, unit, fabricHint, labourOnly, details, detailsFilled = 0, canRemove, onRemove,
 }: OrderPieceCardProps) {
   const { t } = useTranslation();
+  const { compact } = useOrderFit();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const quantity = Math.max(1, Math.floor(Number(item.quantity) || 1));
   const setQuantity = (next: number) =>
@@ -121,7 +124,7 @@ export function OrderPieceCard({
   const detailsName = detailsFilled > 0 ? t('orders.fit.details_count', { count: detailsFilled }) : t('orders.fit.details');
 
   return (
-    <section data-order-piece-card={index} aria-label={pieceName} className={CARD}>
+    <section data-order-piece-card={index} aria-label={pieceName} className={cn(CARD, cardRoom(compact))}>
       <Top name={pieceName} total={quantity * (Number(item.price) || 0)} onRemove={onRemove} canRemove={canRemove}>
         {showFabric && <PieceFabricLine index={index} pieceName={pieceName} quantity={quantity} fabric={fabric} unit={unit} hint={fabricHint} setValue={setValue} className="min-h-10" />}
         {details && (
@@ -168,8 +171,9 @@ export function OrderServiceCard({ index, name, quantity, price, onQuantity, onP
   index: number; name: string; quantity: number; price: number;
   onQuantity: (next: number) => void; onPrice: (next: number) => void; onRemove: () => void; canRemove: boolean;
 }) {
+  const { compact } = useOrderFit();
   return (
-    <section data-order-piece-card={index} data-testid="order-service-line" aria-label={name} className={CARD}>
+    <section data-order-piece-card={index} data-testid="order-service-line" aria-label={name} className={cn(CARD, cardRoom(compact))}>
       <Top name={name} total={quantity * price} onRemove={onRemove} canRemove={canRemove} icon={<Wrench size={16} className="shrink-0 text-brand" aria-hidden="true" />} />
       <div className="grid grid-cols-2 gap-1.5">
         <Quantity id={`order-item-${index}-svc-qty`} quantity={quantity} value={quantity} onValue={(n) => { if (n !== null) onQuantity(n); }} onStep={onQuantity} />

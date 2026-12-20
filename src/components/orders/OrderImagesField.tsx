@@ -123,7 +123,7 @@ export function OrderImagesField({ tenantId, orderId, value, onChange, onBusyCha
     const thumb = 'relative size-11 shrink-0 overflow-hidden rounded-[10px] border bg-surface-muted';
     return (
       <div className="min-w-0" {...drop}>
-        <div className="flex items-center gap-2 overflow-x-auto py-1 ps-1.5" data-order-photos="">
+        <div className="flex flex-wrap items-center gap-2 py-1 ps-1.5" data-order-photos="">
           <button type="button" disabled={disabled} onClick={() => galleryRef.current?.click()}
             className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-border px-3 text-sm font-bold text-brand hover:border-brand disabled:opacity-50">
             <Camera size={18} aria-hidden="true" />{t('orders.notes_panel.attach')}
