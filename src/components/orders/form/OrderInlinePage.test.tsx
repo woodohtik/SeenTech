@@ -114,7 +114,7 @@ describe('a short page makes the room for the one line of notes', () => {
     expect(document.querySelector('[data-order-note]')!.className).toContain('empty:hidden');
   });
 
-  it('the column\'s parts stand 6px apart, not 8 (4, not 6, on a phone)', () => {
+  it('the column\'s parts stand 6px apart, not 8 (2, not 6, on a phone)', () => {
     short(true);
     render(<Page wide />);
     expect(document.querySelector('[data-order-side]')!.className).toMatch(/(^| )gap-1\.5( |$)/);
@@ -125,8 +125,9 @@ describe('a short page makes the room for the one line of notes', () => {
     cleanup();
     short(false);
     render(<Page wide={false} tab="pay" />);
-    expect(document.querySelector('[data-order-side]')!.className).toContain('max-[899px]:gap-1');
-    expect(document.querySelector('[data-order-side]')!.className).not.toContain('max-[899px]:gap-1.5');
+    // golden 23 on 6f6fa5a7: the whole order on a 360x640 phone's «الدفع» was 5px over in its one line
+    expect(document.querySelector('[data-order-side]')!.className).toContain('max-[899px]:gap-0.5');
+    expect(document.querySelector('[data-order-side]')!.className).not.toMatch(/max-\[899px\]:gap-1/);
   });
 
   it('on a phone the tabs, the delivery\'s line and «حفظ الطلب» are 44px, not 48', () => {

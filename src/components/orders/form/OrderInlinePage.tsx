@@ -4,6 +4,7 @@ import { AlertCircle } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { metersToYards } from '../../../utils/fabricEstimate';
 import { useElementSize } from '../../../lib/useElementSize';
+import { useNotesFit } from './useNotesFit';
 import { PriceDisplay } from '../../PriceDisplay';
 import { FIT_GAP, ORDER_FIT_BAR, ORDER_FIT_CARD, type OrderTab } from '../OrderPageHeader';
 
@@ -64,6 +65,9 @@ export function OrderInlinePage({ wide, tabs, tab, onTab, area, pieces, card, wh
   const gridRef = useRef<HTMLDivElement>(null);
   const room = useElementSize(gridRef, undefined, true);
   const compact = room.h > 0 && room.h < (wide ? NOTES_ROOM.wide : NOTES_ROOM.narrow);
+  // A tall page whose column has no room for the notes' titles (the whole order): the notes alone take one line.
+  const sideRef = useRef<HTMLDivElement>(null);
+  const crowded = useNotesFit(sideRef, compact);
   // A short page: «حفظ الطلب» and the tabs are 44px, not 48 (golden 23, a phone's «الدفع» with «نقدي + شبكة»).
   const save = (className: string) => (
     <button type="submit" form={formId} disabled={saving} data-order-save=""
@@ -96,10 +100,10 @@ export function OrderInlinePage({ wide, tabs, tab, onTab, area, pieces, card, wh
         {area}
         <div data-layout-column="" hidden={!wide && tab !== 'pay'} className="flex min-h-0 min-w-0 flex-col gap-2">
           {/* A window lower than the page was drawn for (under 650px) scrolls here, and the save stays where it is. */}
-          <div data-order-side="" className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto', compact ? 'gap-1.5 max-[899px]:gap-1' : 'gap-2 max-[899px]:gap-1.5')}>
+          <div ref={sideRef} data-order-side="" className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto', compact ? 'gap-1.5 max-[899px]:gap-0.5' : 'gap-2 max-[899px]:gap-1.5')}>
             {wide ? card : <div className="flex shrink-0 items-center gap-2 *:min-w-0" data-order-when="">{when}</div>}
             {money}
-            {notes(compact)}
+            {notes(compact || crowded)}
           </div>
           {wide ? (
             // A short page: the line over the save goes beside it (golden 23 at 1366x657 needed its 26px).

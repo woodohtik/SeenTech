@@ -50,7 +50,7 @@ export function OrderNotesPanel({ compact, register, notes, invoiceNote, onVoice
     return (
       <div className="min-w-0 flex-1" data-note-field={name}>
         {/* The title and who sees it: in sight on a tall page; for a screen reader only on a short one. */}
-        <div className={cn('mb-0.5 flex h-5 items-baseline gap-1.5 leading-5', compact && 'sr-only')}>
+        <div className={cn('mb-0.5 flex min-h-5 items-baseline gap-1.5 leading-5', compact && 'sr-only')}>
           <label htmlFor={id} className={cn('text-sm font-extrabold text-content', compact && 'sr-only')}>{label}</label>
           <span id={`${id}-hint`} className={cn('text-sm font-semibold', operator ? 'text-content-muted' : 'text-brand')}>{hint}</span>
           {!operator && !compact && <span className="ms-auto">{counter}</span>}

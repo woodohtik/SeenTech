@@ -63,7 +63,8 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
   const tight = tightProp || snug;
   const dense = denseProp || snug;
   const cardRef = useRef<HTMLDivElement>(null);
-  // A short order page (the notes in one line under this card): 6px inside, not 8 (golden 23 with «نقدي + شبكة»).
+  // A short order page (the notes in one line under this card): 6px inside, not 8, and rows 4px apart, not 6
+  // (golden 23 with «نقدي + شبكة», and the whole order on a 360x640 phone's «الدفع»).
   const { compact: short } = useOrderFit();
   const remaining = totals.total - paidAmount;
   const state = payState(totals.total, paidAmount);
@@ -134,7 +135,7 @@ export function OrderMoneyCard({ totals, tax, offers, onToggleOffer, canDiscount
 
   if (tight) {
     return (
-      <div ref={cardRef} data-order-money className={cn('flex shrink-0 flex-col rounded-2xl bg-brand text-white', snug ? cn(short ? 'p-1.5' : 'p-2', shiftClosed ? 'gap-1' : 'gap-1.5') : dense ? 'gap-2 p-2.5' : 'gap-2 p-3')}>
+      <div ref={cardRef} data-order-money className={cn('flex shrink-0 flex-col rounded-2xl bg-brand text-white', snug ? cn(short ? 'p-1.5' : 'p-2', shiftClosed || short ? 'gap-1' : 'gap-1.5') : dense ? 'gap-2 p-2.5' : 'gap-2 p-3')}>
         <OffersSummary offers={offers} onToggle={onToggleOffer} tone="onBrand" />
         <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm">
           <span className="flex items-center gap-2">{sum}</span>

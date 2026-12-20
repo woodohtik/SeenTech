@@ -117,6 +117,15 @@ describe('a short column: one line, the camera with the count', () => {
     }
   });
 
+  it('a title is not cut to a box shorter than its words (golden 23: its 22px in 20)', () => {
+    render(<Panel compact={false} />);
+    for (const id of ['order-notes', 'order-invoice-note']) {
+      const row = document.querySelector(`label[for="${id}"]`)!.parentElement!;
+      expect(row.className).not.toMatch(/(^| )h-\d/);
+      expect(row.className).toContain('min-h-5');
+    }
+  });
+
   it('both fields in one row, each named by its placeholder; the camera says how many photos', () => {
     render(<Panel compact />);
     const panel = document.querySelector('[data-order-notes-panel]')!;

@@ -297,4 +297,13 @@ describe('the money card on a short page', () => {
     render(<Card snug />);
     expect(document.querySelector('[data-order-money]')!.className).toMatch(/(^| )p-2( |$)/);
   });
+
+  // golden 23 on 6f6fa5a7: a 360x640 phone's «الدفع» with the whole order was 5px over in its one line.
+  it('its rows 4px apart when snug on a short page; 6 otherwise', () => {
+    render(<OrderFit.Provider value={{ compact: true }}><Card snug /></OrderFit.Provider>);
+    expect(document.querySelector('[data-order-money]')!.className).toMatch(/(^| )gap-1( |$)/);
+    cleanup();
+    render(<Card snug />);
+    expect(document.querySelector('[data-order-money]')!.className).toMatch(/(^| )gap-1\.5( |$)/);
+  });
 });
