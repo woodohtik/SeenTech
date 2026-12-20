@@ -2502,14 +2502,21 @@
   },
   "orders": {
     "invoice_note": {
-      "window_title": "نوٹس",
-      "operator": "ورکشاپ کے لیے نوٹس",
-      "operator_hint": "گاہک کو نظر نہیں آتے",
       "label": "انوائس پر نوٹ",
-      "hint": "گاہک کی انوائس پر چھپتا ہے",
       "placeholder": "مثال: عید کے بعد وصولی",
       "counter": "{{count}} / 200",
       "locked": "انوائس جاری ہو چکی، نوٹ نہیں بدل سکتا"
+    },
+    "notes_panel": {
+      "label": "نوٹس اور تصاویر",
+      "operator": "ورکشاپ کے لیے نوٹ",
+      "operator_hint": "گاہک کو نظر نہیں آتا",
+      "customer": "گاہک کے لیے نوٹ",
+      "customer_hint": "انوائس پر چھپتا ہے",
+      "customer_placeholder": "گاہک کے لیے نوٹ (انوائس پر)",
+      "attach": "تصویر لگائیں",
+      "camera": "تصاویر ({{count}})",
+      "more": "مزید اختیارات"
     },
     "active_orders": "زیرِ عمل",
     "add_item": "آئٹم شامل کریں",

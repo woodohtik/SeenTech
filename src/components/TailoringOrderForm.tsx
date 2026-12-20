@@ -60,7 +60,8 @@ import { skippedDeposit } from './orders/form/recordSkippedDeposit';
 import { useMissingFieldsNotice } from './orders/form/useMissingFieldsNotice';
 import OrderSavedSummary, { type SavedOrder } from './orders/form/OrderSavedSummary';
 import { depositAfterGate, useShiftGate } from './shift/useShiftGate';
-import { OrderExtraButtons, OrderImagesWindow, OrderNotesWindow, addSpoken, hasOrderNotes, type OrderExtra } from './orders/form/OrderExtras';
+import { OrderMoreMenu, OrderOccasionButton, addSpoken } from './orders/form/OrderExtras';
+import { OrderNotesPanel } from './orders/form/OrderNotesPanel';
 import { OrderWindow } from './orders/form/OrderWindow';
 import { OrderTailorField, OrderTailorWindow } from './orders/form/OrderTailorField';
 import { useRequiredMeasurements } from './measurements/useRequiredMeasurements';
@@ -222,7 +223,7 @@ function TailoringOrderFormBody({
   const [picked, setPicked] = useState(initialPiece ?? 0);
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
-  const [extra, setExtra] = useState<OrderExtra | null>(null);
+  const [occasionOpen, setOccasionOpen] = useState(false);
   const rowsRef = useRef<HTMLDivElement>(null);
   const dropUploads = useCallback(() => {
     if (savedRef.current || !sessionUploadsRef.current.length) return;
@@ -572,9 +573,12 @@ function TailoringOrderFormBody({
   const pieceCount = watchItems.reduce((sum, l) => sum + (l?.serviceId ? 0 : Math.max(1, Math.floor(Number(l?.quantity) || 1))), 0);
   const occasionSet = !!watch('occasionDate' as any) || !!watch('isUrgent' as any);
   const occasionOnStrip = wide && wideStrip && !inline;
-  const extras = (variant: 'row' | 'icons') => (
-    <OrderExtraButtons variant={variant} hasNotes={hasOrderNotes({ notes: watch('notes' as any), invoiceNote: watch('invoiceNote' as any) })} imageCount={images.length} onOpen={setExtra}
-      occasion={vertical === 'womens_tailoring' && !occasionOnStrip ? { set: occasionSet } : undefined} />
+  const extras = (variant: 'row' | 'icons') => vertical === 'womens_tailoring' && !occasionOnStrip && <OrderOccasionButton variant={variant} set={occasionSet} onOpen={() => setOccasionOpen(true)} />;
+  // seen-order-notes-photos-visible-task.md: the two notes and the photos under the payment box, one line on a short page.
+  const notesPanel = (compact: boolean) => (
+    <OrderNotesPanel compact={compact} register={register as any} notes={watch('notes' as any)} invoiceNote={watch('invoiceNote' as any)}
+      onVoice={voiceSupported ? (field, text) => setValue(field as any, addSpoken(field, getValues(field as any), text), { shouldDirty: true }) : undefined}
+      images={{ tenantId, orderId: orderIdRef.current, value: images, onChange: (next) => setValue('images' as any, next, { shouldDirty: true }), onBusyChange: setImagesBusy, onUploaded: (path) => { sessionUploadsRef.current.push(path); } }} />
   );
   const deliveryDate = (onTopLine: boolean) => (
     <DatePicker
@@ -739,7 +743,7 @@ function TailoringOrderFormBody({
         area={<OrderMeasureArea wideWindow={wide} tab={tab} onTab={setTab} ready={measureReady} index={at} line={itemAt} service={!!itemAt.serviceId} onStyle={setStyle} measures={measures}
           showMeasurements={hasBodyMeasurements} showStyles={isLegacyVertical} set={capabilities.body_measurements} unit={measurementUnit} pieces={pieceTabs(!wide)} />}
         pieces={<>{pieceTabs(false)}{prefilled && <p role="status" className="m-0 text-sm font-bold text-brand">{prefilled}</p>}</>}
-        card={card} when={topWhen} extras={extras('row')} money={money({ tight: !tall || !wide, dense: !wide && dense, snug })}
+        card={card} when={topWhen} extras={extras('row')} notes={notesPanel} meters={meters} money={money({ tight: !tall || !wide, dense: !wide && dense, snug })}
         note={wide || missingAny || (tab === 'measures' && meters !== undefined) ? <OrderInlineNote missing={missingAny} notice={wide && shiftGate.notice(paidAmount, 'plain', true)} meters={meters} filled={wide ? prefilled || undefined : undefined} /> : undefined} />
     );
   };
@@ -761,7 +765,7 @@ function TailoringOrderFormBody({
               {wide && topWhen}
             </>
           ) : undefined}>
-          {!savedOrder && (inline ? wide : !wide) && extras('icons')}
+          {!savedOrder && <>{(inline ? wide : !wide) && extras('icons')}<OrderMoreMenu register={register as any} /></>}
         </OrderPageHeader>
 
         {savedOrder ? (
@@ -826,6 +830,7 @@ function TailoringOrderFormBody({
               {!wide && <div className="grid shrink-0 grid-cols-2 gap-2" data-order-when>{when}</div>}
               {money({ tight: !roomy, dense })}
               {wide && extras('row')}
+              {notesPanel(wide ? !roomy : dense)}
             </div>
           </div>
 
@@ -856,21 +861,7 @@ function TailoringOrderFormBody({
         )}
       </section>
 
-      {!savedOrder && (
-        <>
-          <OrderNotesWindow open={extra === 'notes'} onClose={() => setExtra(null)} register={register as any} invoiceNote={watch('invoiceNote' as any)}
-            onVoice={voiceSupported ? (field, text) => setValue(field as any, addSpoken(field, getValues(field as any), text), { shouldDirty: true }) : undefined} />
-          <OrderImagesWindow open={extra === 'images'} onClose={() => setExtra(null)}
-            tenantId={tenantId}
-            orderId={orderIdRef.current}
-            value={images}
-            onChange={(next) => setValue('images' as any, next, { shouldDirty: true })}
-            onBusyChange={setImagesBusy}
-            onUploaded={(path) => { sessionUploadsRef.current.push(path); }}
-          />
-          <OrderWindow open={extra === 'occasion'} onClose={() => setExtra(null)} title={t('orders.fit.occasion')} name="occasion">{occasion(false)}</OrderWindow>
-        </>
-      )}
+      {!savedOrder && <OrderWindow open={occasionOpen} onClose={() => setOccasionOpen(false)} title={t('orders.fit.occasion')} name="occasion">{occasion(false)}</OrderWindow>}
       {shiftGate.window}
       <OrderTailorWindow open={isAddingTailor} onClose={() => setIsAddingTailor(false)} tailors={tailors} onReload={reloadTailors} onChoose={chooseTailor} tenantId={tenantId} currentStaffEmail={currentStaff?.email} />
     </>

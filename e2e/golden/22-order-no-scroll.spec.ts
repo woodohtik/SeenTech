@@ -176,26 +176,29 @@ test('the sidebar folds on the new order and returns after it; the saved choice 
   await expect.poll(async () => (await aside.boundingBox())!.width, { message: 'back as it was' }).toBe(wide);
 });
 
-// Phase 3 item 5 (question 5): the notes are one press away, in a window; Esc closes the window and
-// not the order, the button says there are notes, and what was typed is still there.
-test('the notes are a press away in a window, and stay as typed', async ({ page }) => {
+// seen-order-notes-photos-visible-task.md: the notes are on the page under the payment, no window. On a short
+// screen they share one line; the one written in grows over the page above it and the page does not move;
+// left, it is one line again, and what was typed is still there.
+test('the notes are on the page under the payment, and grow over it while written in', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 657 });
   await signIn(page, 'owner');
   await page.goto(ORDER_URL, { waitUntil: 'domcontentloaded' });
   const form = page.locator('[data-tailoring-order-form]');
   await expect(form.locator('[data-order-piece-card]').first()).toBeVisible({ timeout: 20_000 });
-  await form.getByRole('button', { name: 'ملاحظات', exact: true }).click();
-  const notes = page.getByRole('dialog', { name: 'الملاحظات' });
-  await notes.locator('#order-notes').fill('بدون جيب جانبي');
-  await page.keyboard.press('Escape'); // Esc closes the window, not the order
-  await expect(notes).toBeHidden();
-  await expect(form).toBeVisible();
-  await expect(form.getByRole('button', { name: /^ملاحظات: / }), 'the button says there are notes').toBeVisible();
-  // Reopened: what was typed is still there.
-  await form.getByRole('button', { name: /^ملاحظات/ }).click();
-  await expect(page.locator('#order-notes')).toHaveValue('بدون جيب جانبي');
-  await page.getByRole('dialog', { name: 'الملاحظات' }).getByRole('button', { name: 'تم', exact: true }).click();
-  await expectFits(page, 'after the notes window');
+  const panel = form.locator('[data-order-notes-panel="compact"]');
+  await expect(panel).toBeVisible();
+  await expect(form.getByRole('button', { name: 'ملاحظات', exact: true }), 'no notes button any more').toHaveCount(0);
+  const money = form.locator('[data-order-money]');
+  const before = (await money.boundingBox())!;
+  const field = form.locator('#order-notes');
+  await field.fill('بدون جيب جانبي، والكبك مزدوج، والتطريز خفيف على الصدر');
+  await expect.poll(async () => Math.round((await field.boundingBox())!.height), { message: 'grows while written in' }).toBeGreaterThan(100);
+  expect((await money.boundingBox())!.y, 'the page does not move').toBe(before.y);
+  await form.locator('[data-order-money]').click({ position: { x: 8, y: 8 } });
+  await expect.poll(async () => Math.round((await field.boundingBox())!.height), { message: 'one line again' }).toBeLessThan(44);
+  await expect(field).toHaveValue('بدون جيب جانبي، والكبك مزدوج، والتطريز خفيف على الصدر');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expectFits(page, 'after the notes');
 });
 
 // Phase 5 item 3: nothing a piece had was lost by moving it to a card, a window or the page's other
@@ -228,11 +231,8 @@ test('every field of a piece reaches the save, through the windows and the page\
     await expect(metres).toContainText('يدوي');
   }
 
-  // The notes, in their window.
-  await form.getByRole('button', { name: 'ملاحظات', exact: true }).click();
-  const notes = page.getByRole('dialog', { name: 'الملاحظات' });
-  await notes.locator('#order-notes').fill('الاستلام بعد العصر');
-  await notes.getByRole('button', { name: 'تم', exact: true }).click();
+  // The notes, under the payment (seen-order-notes-photos-visible-task.md).
+  await form.locator('#order-notes').fill('الاستلام بعد العصر');
 
   // On the same page: a collar from the thobe, and the two extras.
   await form.locator('[data-measure-prefs] [data-zone="neck"]').first().dispatchEvent('click');

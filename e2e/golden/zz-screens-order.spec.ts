@@ -41,7 +41,7 @@ for (const [width, height] of SIZES) {
         tag('4-item', f.querySelector('[data-order-piece-card]')),
         tag('5-pieces', f.querySelector('[data-order-pieces]')),
         tag('6-money', f.querySelector('[data-order-money]')),
-        tag('7-notes-images', f.querySelector('[data-order-extras]')),
+        tag('7-notes-images', f.querySelector('[data-order-notes-panel]')),
         tag('8-actions', f.querySelector('[data-order-actions]')),
       ].filter(Boolean) as string[];
     });

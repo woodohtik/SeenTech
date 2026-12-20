@@ -89,7 +89,7 @@ vi.mock('./VisualMeasurements', () => ({ default: () => null }));
 vi.mock('./VoiceMeasurementWizard', () => ({ default: () => null }));
 vi.mock('./measurements/MakeDefaultView', () => ({ MakeDefaultView: () => null }));
 vi.mock('./staff/QuickAddTailor', () => ({ QuickAddTailor: () => null }));
-vi.mock('./orders/OrderImagesField', () => ({ OrderImagesField: () => null }));
+vi.mock('./orders/OrderImagesField', () => ({ OrderImagesField: (p: any) => <button type="button" onClick={() => p.onChange([...p.value, 't1/o/x.jpg'])}>add-photo</button> }));
 vi.mock('./ui/keepFocusAboveBar', () => ({ scrollToPageTop: () => undefined }));
 vi.mock('./orders/form/OrderSavedSummary', () => ({ default: () => <p>saved-summary</p> }));
 vi.mock('./orders/form/OrderPieceTabs', async (original) => {
@@ -144,7 +144,13 @@ describe('the order, the measurements and the preferences in one page', () => {
     const top = document.querySelector('[data-order-top]')!;
     expect(top.querySelector('[data-order-customer]')).toBeTruthy();
     expect(top.textContent).toContain('pick-date');
-    expect(top.querySelector('[data-order-extras]')).toBeTruthy();
+    // seen-order-notes-photos-visible-task.md: no notes or photos icons there, only the ⋯ with «بيانات تجريبية».
+    expect(top.querySelector('[data-order-more] #order-is-test')).toBeTruthy();
+    expect(top.querySelector('[data-order-extra]')).toBeNull();
+    // The notes and the photos under the payment, before the save; the estimated fabric in the card on a short page.
+    const side = document.querySelector('[data-order-side]')!;
+    expect(side.querySelector('[data-order-money] ~ [data-order-notes-panel]')).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('one press saves the changed measurement on the customer, then makes the order with it', async () => {
@@ -162,17 +168,19 @@ describe('the order, the measurements and the preferences in one page', () => {
     expect(screen.getByText('saved-summary')).toBeTruthy();
   });
 
-  // seen-order-invoice-note-task.md, phase 2: the note on the invoice goes with the order; the button's dot shows it.
-  it('a note on the invoice, typed in «ملاحظات», lights its dot and goes with the order', async () => {
+  // seen-order-invoice-note-task.md, phase 2, and seen-order-notes-photos-visible-task.md: both notes typed on the page go with the order.
+  it('the two notes, typed under the payment, go with the order', async () => {
     await open();
     await fill();
-    const button = () => document.querySelector('[data-order-extra="notes"]')!;
-    expect(button().querySelector('.rounded-full')).toBeNull();
+    fireEvent.change(document.getElementById('order-notes')!, { target: { value: 'الكبك مزدوج' } });
     fireEvent.change(document.getElementById('order-invoice-note')!, { target: { value: 'الاستلام بعد العيد' } });
-    expect(button().querySelector('.rounded-full')).toBeTruthy();
+    // a short page: the camera says how many, and opens the photos
+    fireEvent.click(screen.getByRole('button', { name: 'orders.notes_panel.camera:0' }));
+    fireEvent.click(screen.getByText('add-photo'));
+    expect(screen.getByRole('button', { name: 'orders.notes_panel.camera:1' })).toBeTruthy();
     await save();
     await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
-    expect(create.mock.calls[0][0]).toMatchObject({ invoiceNote: 'الاستلام بعد العيد', notes: '' });
+    expect(create.mock.calls[0][0]).toMatchObject({ invoiceNote: 'الاستلام بعد العيد', notes: 'الكبك مزدوج', images: ['t1/o/x.jpg'] });
   });
 
   it('measurements left as they were are not written to the customer', async () => {
@@ -334,13 +342,13 @@ describe('a phone: four tabs', () => {
     await open();
     expect(tabs().map((b) => b.dataset.tab)).toEqual(['pieces', 'measures', 'prefs', 'pay']);
     expect([visible('[data-order-piece-card]'), visible('[data-testid="measures"]'), visible('[data-order-money]')]).toEqual([true, false, false]);
-    expect(visible('[data-order-extras="row"]'), 'the notes and the photos are under the piece').toBe(true);
+    expect(visible('[data-order-notes-panel]'), 'the notes and the photos are in the payment tab').toBe(false);
     fireEvent.click(tab('measures'));
     expect([visible('[data-order-piece-card]'), visible('[data-testid="measures"]'), visible('[data-testid="prefs"]')]).toEqual([false, true, false]);
     fireEvent.click(tab('prefs'));
     expect([visible('[data-testid="measures"]'), visible('[data-testid="prefs"]'), visible('[data-order-line-styles]')]).toEqual([false, true, true]);
     fireEvent.click(tab('pay'));
-    expect([visible('[data-order-money]'), visible('[data-order-when]')]).toEqual([true, true]);
+    expect([visible('[data-order-money]'), visible('[data-order-when]'), visible('[data-order-notes-panel]')]).toEqual([true, true, true]);
     expect(screen.getByRole('button', { name: 'orders.fit.save_order' })).toBeTruthy();
     expect(document.querySelector('[data-order-bar-total]')).toBeTruthy();
   });

@@ -1,10 +1,22 @@
-import React from 'react';
+import React, { createContext, useContext, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { metersToYards } from '../../../utils/fabricEstimate';
+import { useElementSize } from '../../../lib/useElementSize';
 import { PriceDisplay } from '../../PriceDisplay';
 import { FIT_GAP, ORDER_FIT_BAR, ORDER_FIT_CARD, type OrderTab } from '../OrderPageHeader';
+
+/**
+ * seen-order-notes-photos-visible-task.md: the page's own height (under the first line) from which the notes have a
+ * line each with its title -- a window of 800px on a computer, 700px on a phone (measured on the page: the first
+ * line, the tabs and the bar take 95px and 246px). Lower, they share one line.
+ */
+export const NOTES_ROOM = { wide: 705, narrow: 454 } as const;
+
+/** What the page tells its parts: a short page, and the estimated fabric that then moves into the piece's card. */
+const OrderFit = createContext<{ compact: boolean; meters?: number | null }>({ compact: false });
+export const useOrderFit = () => useContext(OrderFit);
 
 /**
  * The new order's page where the activity has measurements or preferences (seen-order-measure-inline-task.md): the
@@ -12,11 +24,11 @@ import { FIT_GAP, ORDER_FIT_BAR, ORDER_FIT_CARD, type OrderTab } from '../OrderP
  * button. Its parts are given; this is where they go.
  *
  *  - From 900px: the measurements and the preferences, and beside them a 20rem column -- the chosen piece's card,
- *    the payment, a line of words and «حفظ الطلب».
- *  - Under 900px: tabs -- the pieces, the measurements, the preferences, the payment -- and the bar with the total
- *    and «حفظ الطلب». A tab with something missing has a red mark.
+ *    the payment, the notes and the photos, a line of words and «حفظ الطلب».
+ *  - Under 900px: tabs -- the pieces, the measurements, the preferences, the payment (with the notes and the
+ *    photos under it) -- and the bar with the total and «حفظ الطلب». A tab with something missing has a red mark.
  */
-export function OrderInlinePage({ wide, tabs, tab, onTab, area, pieces, card, when, money, extras, note, formId, saving, saveLabel, total, count }: {
+export function OrderInlinePage({ wide, tabs, tab, onTab, area, pieces, card, when, money, notes, meters, extras, note, formId, saving, saveLabel, total, count }: {
   wide: boolean;
   /** Under 900px: the page's tabs, in order. */
   tabs: ReadonlyArray<{ key: OrderTab; name: string; bad?: boolean }>;
@@ -31,7 +43,11 @@ export function OrderInlinePage({ wide, tabs, tab, onTab, area, pieces, card, wh
   /** Under 900px, over the payment: the delivery and the tailor (from 900px they are on the first line). */
   when: React.ReactNode;
   money: React.ReactNode;
-  /** Under 900px, under the piece's card, where there is room: the notes and the photos. */
+  /** Under the payment: the notes and the photos (OrderNotesPanel), one line each or both in one (`compact`). */
+  notes: (compact: boolean) => React.ReactNode;
+  /** The chosen piece's estimated fabric (OrderInlineNote's): in the card when the page is short. */
+  meters?: number | null;
+  /** Under 900px, under the piece's card: what else the page adds there (a women's shop's occasion). */
   extras: React.ReactNode;
   /** The line over «حفظ الطلب»: what is missing, or the fabric's estimate. */
   note: React.ReactNode;
@@ -43,6 +59,10 @@ export function OrderInlinePage({ wide, tabs, tab, onTab, area, pieces, card, wh
   count: number;
 }) {
   const { t } = useTranslation();
+  // The page's height decides, not the window's: a line over the page (a trial's banner) takes from it too.
+  const gridRef = useRef<HTMLDivElement>(null);
+  const room = useElementSize(gridRef, undefined, true);
+  const compact = room.h > 0 && room.h < (wide ? NOTES_ROOM.wide : NOTES_ROOM.narrow);
   const save = (className: string) => (
     <button type="submit" form={formId} disabled={saving} data-order-save=""
       className={cn('min-h-12 shrink-0 rounded-xl bg-brand px-6 text-base font-bold text-white shadow-lg shadow-brand/20 hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-50', className)}>
@@ -50,7 +70,7 @@ export function OrderInlinePage({ wide, tabs, tab, onTab, area, pieces, card, wh
     </button>
   );
   return (
-    <>
+    <OrderFit.Provider value={{ compact, meters }}>
       {!wide && (
         <div role="group" aria-label={t('orders.fit.tabs_label')} data-order-tabs="" className="flex shrink-0 overflow-hidden rounded-2xl border border-border bg-surface">
           {tabs.map(({ key, name, bad }) => (
@@ -63,7 +83,7 @@ export function OrderInlinePage({ wide, tabs, tab, onTab, area, pieces, card, wh
         </div>
       )}
 
-      <div className={cn('grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]', FIT_GAP, wide && 'grid-cols-[minmax(0,1fr)_20rem] pb-2 [@media(min-height:700px)]:pb-4')}>
+      <div ref={gridRef} className={cn('grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]', FIT_GAP, wide && 'grid-cols-[minmax(0,1fr)_20rem] pb-2 [@media(min-height:700px)]:pb-4')}>
         {!wide && (
           <section aria-label={t('orders.required_items')} data-order-pieces="" data-layout-column="" hidden={tab !== 'pieces'} className={cn('flex min-h-0 min-w-0 flex-col overflow-y-auto', FIT_GAP)}>
             {pieces}
@@ -77,6 +97,7 @@ export function OrderInlinePage({ wide, tabs, tab, onTab, area, pieces, card, wh
           <div data-order-side="" className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto max-[899px]:gap-1.5">
             {wide ? card : <div className="flex shrink-0 items-center gap-2 *:min-w-0" data-order-when="">{when}</div>}
             {money}
+            {notes(compact)}
           </div>
           {wide ? (
             <div data-order-actions="" className="flex shrink-0 flex-col gap-1.5">
@@ -96,7 +117,7 @@ export function OrderInlinePage({ wide, tabs, tab, onTab, area, pieces, card, wh
           {save('px-8')}
         </div>
       )}
-    </>
+    </OrderFit.Provider>
   );
 }
 
@@ -110,6 +131,7 @@ export function OrderInlineNote({ missing, notice, meters, filled }: {
   filled?: string;
 }) {
   const { t } = useTranslation();
+  const { compact } = useOrderFit();
   if (missing) {
     return (
       <p role="alert" className="m-0 flex items-center gap-1 truncate text-sm font-bold text-danger">
@@ -121,7 +143,7 @@ export function OrderInlineNote({ missing, notice, meters, filled }: {
   if (notice) return <>{notice}</>;
   return (
     <div className="flex min-w-0 items-center gap-2 text-sm leading-5">
-      {meters !== undefined && (
+      {meters !== undefined && !compact && (
         <p role="status" data-measure-fabric="" className="m-0 shrink-0 font-bold text-content-muted"
           title={meters === null ? t('measurements.fabric_estimate_missing') : t('measurements.fabric_estimate_line', { meters: meters.toFixed(2), yards: metersToYards(meters).toFixed(2) })}>
           {meters === null ? t('orders.fit.fabric_est_none') : t('orders.fit.fabric_short', { meters: meters.toFixed(2) })}

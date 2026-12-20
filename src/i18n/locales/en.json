@@ -2502,14 +2502,21 @@
   },
   "orders": {
     "invoice_note": {
-      "window_title": "Notes",
-      "operator": "Notes for the workshop",
-      "operator_hint": "Not shown to the customer",
       "label": "Note on the invoice",
-      "hint": "Printed on the customer's invoice",
       "placeholder": "E.g. pick-up after Eid",
       "counter": "{{count}} / 200",
       "locked": "The invoice is issued; its note can't change"
+    },
+    "notes_panel": {
+      "label": "Notes and photos",
+      "operator": "Note for the workshop",
+      "operator_hint": "Not shown to the customer",
+      "customer": "Note for the customer",
+      "customer_hint": "Printed on the invoice",
+      "customer_placeholder": "Note for the customer (on the invoice)",
+      "attach": "Attach a photo",
+      "camera": "Photos ({{count}})",
+      "more": "More options"
     },
     "active_orders": "Active",
     "add_item": "Add Item",

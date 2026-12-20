@@ -4,8 +4,8 @@ import { CUSTOMER, FABRIC, SHOP, STAFF } from './fixtures';
 import { chooseOrderCustomer, orderTab, signIn } from './helpers';
 
 // Golden path 35 (seen-order-invoice-note-task.md): a note on the invoice, written with the order.
-// «ملاحظات» holds two fields: the operator's notes (never printed for the customer) and the note on the
-// invoice. An order with both and a deposit: the invoice that opens on the save has «ملاحظة / Note:» and
+// Under the payment (seen-order-notes-photos-visible-task.md) two fields: «ملاحظة للمشغل» (never printed for
+// the customer) and «ملاحظة للعميل», the note on the invoice. An order with both and a deposit: the invoice that opens on the save has «ملاحظة / Note:» and
 // the note, after the payment, and not the operator's words; the database keeps the note with the invoice;
 // and «تعديل الطلب» shows it read only, since the invoice is issued.
 
@@ -45,18 +45,14 @@ test('an order with a note on its invoice: the invoice prints it, the operator\'
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
   await form.getByRole('textbox', { name: 'سعر القطعة' }).fill('150');
 
-  // «ملاحظات»: the two fields, each saying who sees it; the counter follows the note on the invoice.
-  await form.locator('[data-order-extra="notes"]').first().click();
-  const notes = page.getByRole('dialog', { name: 'الملاحظات' });
-  await expect(notes.getByText('ما تطلع للعميل', { exact: true })).toBeVisible();
-  await expect(notes.getByText('تطلع للعميل في الفاتورة', { exact: true })).toBeVisible();
-  await notes.getByRole('textbox', { name: 'ملاحظات للمشغل' }).fill(OPERATOR);
-  await notes.getByRole('textbox', { name: 'ملاحظة على الفاتورة' }).fill(NOTE);
-  await expect(notes.locator('[data-invoice-note-count]')).toHaveText(`${NOTE.length} / 200`);
-  await notes.getByRole('button', { name: 'تم', exact: true }).click();
-  await expect(notes).toBeHidden();
-
+  // The two notes, on the page under the payment, no window; the counter shows only from 150.
   await orderTab(form, 'pay');
+  const notes = form.locator('[data-order-notes-panel]');
+  await notes.getByRole('textbox', { name: 'ملاحظة للمشغل' }).fill(OPERATOR);
+  await notes.getByRole('textbox', { name: 'ملاحظة للعميل' }).fill(NOTE);
+  await expect(notes.locator('[data-invoice-note-count]')).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
   await form.getByRole('textbox', { name: 'المدفوع الآن' }).fill('50');
   await form.locator('[data-paid-with]').getByRole('button', { name: 'نقدي', exact: true }).click();
   await form.getByRole('button', { name: 'حفظ الطلب' }).click();

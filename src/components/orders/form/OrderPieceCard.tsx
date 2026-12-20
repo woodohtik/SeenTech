@@ -8,6 +8,7 @@ import { SmartSelect } from '../../ui/SmartSelect';
 import { NumberField } from '../../ui/NumberField';
 import { OrderWindow } from './OrderWindow';
 import { PieceFabricLine, type PieceFabric } from './OrderPieceParts';
+import { useOrderFit } from './OrderInlinePage';
 
 /**
  * The chosen piece over the payment (seen-order-measure-inline-task.md, phase 2 ب-1): everything its row had
@@ -59,11 +60,16 @@ function Top({ name, total, icon, children, onRemove, canRemove }: {
   name: string; total: number; icon?: React.ReactNode; children?: React.ReactNode; onRemove: () => void; canRemove: boolean;
 }) {
   const { t } = useTranslation();
+  // A short page: the estimated fabric is here instead of over «حفظ الطلب» (seen-order-notes-photos-visible-task.md).
+  const { compact, meters } = useOrderFit();
   return (
     <div className="flex min-h-10 min-w-0 items-center gap-1.5 ps-1">
       {icon}
       <h3 className="m-0 min-w-0 max-w-[45%] shrink-0 truncate text-base font-extrabold text-content">{name}</h3>
       <p className="m-0 shrink-0 whitespace-nowrap text-sm font-bold text-content-muted" aria-label={t('orders.line_measure.total')}><PriceDisplay amount={total} /></p>
+      {compact && typeof meters === 'number' && (
+        <p data-card-fabric="" className="m-0 shrink-0 whitespace-nowrap text-sm font-bold text-content-muted">{t('orders.fit.fabric_short', { meters: meters.toFixed(2) })}</p>
+      )}
       <div className="flex min-w-0 flex-1 items-center justify-end gap-1">{children}</div>
       {canRemove && (
         <button type="button" onClick={onRemove} aria-label={t('common.delete')} data-touch-ok className={cn(ICON, 'text-content-muted hover:bg-danger/10 hover:text-danger')}>
