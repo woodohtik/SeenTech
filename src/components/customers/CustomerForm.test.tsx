@@ -34,6 +34,15 @@ vi.mock('../../hooks/useStyleOptions', () => ({ useStyleOptions: () => ({ groups
 vi.mock('../../contexts/StaffContext', () => ({ useStaff: () => ({ currentStaff: { id: 's1', name: 'موظف' } }) }));
 vi.mock('../../hooks/usePermissions', () => ({ usePermissions: () => ({ hasPermission: () => true, checkPermission: async () => true }) }));
 vi.mock('../../hooks/useMeasurementUnit', () => ({ useMeasurementUnit: () => 'cm' }));
+// seen-order-inline-customer-task.md, item 4: a shop that chose none opens on «رسومي» (its preferences around the thobe).
+// These cases are the preferences' own box beside the measurements: a shop that chose «بيانات ورسم».
+vi.mock('../../hooks/useMeasurementTemplate', async (orig) => {
+  const real = await orig<typeof import('../../hooks/useMeasurementTemplate')>();
+  return { ...real, useMeasurementTemplate: (...a: Parameters<typeof real.useMeasurementTemplate>) => {
+    const got = real.useMeasurementTemplate(...a);
+    return { ...got, settings: { ...got.settings, defaultView: 'data_drawing' as const } };
+  } };
+});
 vi.mock('../../hooks/useFabricEstimateSettings', () => ({ useFabricEstimateSettings: () => ({}) }));
 vi.mock('../../hooks/useSpeechRecognition', () => ({ isSpeechRecognitionSupported: () => false }));
 const requiredOk = vi.fn(() => true);

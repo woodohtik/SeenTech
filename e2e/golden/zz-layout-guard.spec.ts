@@ -39,12 +39,12 @@ const ORDER_PAGE: Screen = {
   checks: orderPage,
 };
 // seen-order-one-page-customer-task.md: «طلب جديد» with no customer is the order itself, its
-// customer field's list open over it -- and the page still does not scroll; the short
-// «عميل جديد» window (from that list) with the organisation's fields open; a piece's preferences.
+// customer field's list open over it -- and the page still does not scroll; «عميل جديد» in the
+// customer's own box (seen-order-inline-customer-task.md, no window) with «مؤسسة؟»'s fields open under it; a piece's preferences.
 const ORDER_PICK: Screen = { name: 'orders-new-empty', url: '/orders/new?from=orders', checks: orderPage };
 const QUICK_CUSTOMER: Screen = {
-  name: 'modal-quick-customer', url: '/orders/new?from=orders',
-  open: async (p) => { await p.getByRole('combobox', { name: 'العميل' }).click(); await p.getByRole('option', { name: 'عميل جديد', exact: true }).click(); await p.getByRole('checkbox', { name: /العميل مؤسسة أو شركة/ }).check(); },
+  name: 'orders-new-customer-org', url: '/orders/new?from=orders',
+  open: async (p) => { await p.getByRole('combobox', { name: 'العميل' }).click(); await p.getByRole('option', { name: 'عميل جديد', exact: true }).click(); await p.getByRole('button', { name: 'مؤسسة؟' }).click(); },
 };
 /** The preferences' tab, where the page has tabs. */
 const openPrefs = async (p: Page) => {
@@ -59,7 +59,12 @@ const ORDER_PIECE: Screen = {
 
 // seen-customer-page-no-scroll-task.md: «إضافة عميل» is a page the window's height -- the
 // measurements and the preferences beside each other, tabs under 900px; nothing scrolls.
-const CUSTOMER_PAGE: Screen = { name: 'customers-new', url: '/customers/new', checks: customerPage };
+// From 900px the page opens on «رسومي», its preferences around the thobe (seen-order-inline-customer-task.md, item 4); the
+// guard's columns and fold are «بيانات ورسم»'s, its preferences' box beside the measurements («رسومي» is modal-customer-figure).
+const CUSTOMER_PAGE: Screen = {
+  name: 'customers-new', url: '/customers/new', checks: customerPage,
+  open: async (p) => { if (p.viewportSize()!.width >= 900) await p.locator('[data-customer-form] [data-measure-views]').getByRole('tab', { name: /^بيانات ورسم/ }).click(); },
+};
 /** Under 900px the customer page's parts are tabs: open one (nothing to do from 900px). */
 const customerTab = async (p: Page, key: 'measures' | 'figure') => {
   const tab = p.locator(`[data-customer-form] [data-measure-tabs] [data-tab="${key}"]`);

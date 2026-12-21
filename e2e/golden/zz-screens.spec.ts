@@ -100,8 +100,8 @@ for (const width of WIDTHS) {
     await shot(page, width, '14-order-details', async () => { await go(page, '/orders'); await page.getByText(CUSTOMER.name).first().click(); });
     await closeModal(page);
     await shot(page, width, '15a-new-order-pick', async () => { await go(page, '/orders'); await page.getByText('إنشاء طلب جديد').first().click(); });
-    await shot(page, width, '15b-new-customer-window', async () => { await page.getByRole('combobox', { name: 'العميل' }).click(); await page.getByRole('option', { name: 'عميل جديد', exact: true }).click(); });
-    await closeModal(page);
+    await shot(page, width, '15b-new-customer-inline', async () => { await page.getByRole('combobox', { name: 'العميل' }).click(); await page.getByRole('option', { name: 'عميل جديد', exact: true }).click(); });
+    await shot(page, width, '15c-new-customer-org', () => page.getByRole('button', { name: 'مؤسسة؟' }).click());
     await shot(page, width, '15-new-order', async () => { await go(page, `/orders/new?from=orders&customerId=${CUSTOMER.id}`); await page.getByRole('button', { name: 'تفصيل جديد' }).first().click(); });
     await shot(page, width, '16-calendar', () => page.getByRole('button', { name: /اختر التاريخ|تاريخ/ }).first().click());
     await closeModal(page);

@@ -123,3 +123,15 @@ test('after the invoice: the note on the invoice is read only, says why, and is 
   await waitFor(() => expect(db.rpc).toHaveBeenCalled());
   expect(db.rpc.mock.calls[0][1].p_changes).not.toHaveProperty('invoice_note');
 });
+
+// seen-order-inline-customer-task.md, item 3: editing an order's lines sends each line's attributes back as they were --
+// update_tailoring_order stores what it is sent, so the photos of «إضافات أخرى» are not lost.
+test('a line\'s photos of its additions go back with it when its quantity changes', async () => {
+  db.tables.order_items = [{ ...line, attributes: { additions_images: ['t1/o1/a.webp'], quantityUnit: 'piece' } }];
+  render(<OrderEditDialog orderId="o1" tenantId="t1" onClose={() => {}} onSaved={() => {}} />);
+  fireEvent.change(await screen.findByLabelText('orders.edit_quantity'), { target: { value: '2' } });
+  fireEvent.change(screen.getByPlaceholderText('orders.edit_reason_placeholder'), { target: { value: 'ثوب ثاني' } });
+  fireEvent.click(screen.getByText('orders.edit_save'));
+  await waitFor(() => expect(db.rpc).toHaveBeenCalled());
+  expect(db.rpc.mock.calls[0][1].p_items[0].attributes).toEqual({ additions_images: ['t1/o1/a.webp'], quantityUnit: 'piece' });
+});

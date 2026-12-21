@@ -51,6 +51,19 @@ describe('exportMeasurementSheet', () => {
     expect(d.savePdf).not.toHaveBeenCalled();
   });
 
+  // seen-order-inline-customer-task.md, item 15: a piece's photos are read as links for its sheet; one that fails is left out.
+  it('a piece\'s photos of its additions reach its sheet as links', async () => {
+    const d = deps();
+    const photoLinks = vi.fn(async (paths: string[]) => Object.fromEntries(paths.filter((p) => p !== 't/o/gone.webp').map((p) => [p, `https://x/${p}`])));
+    await exportMeasurementSheet({ ...input, mode: 'pdf', pieces: [
+      { values: { length: 140 }, name: 'ثوب', extras: ['جيب'], photos: ['t/o/1.webp', 't/o/gone.webp'] },
+      { values: { length: 150 }, name: 'ثوب', extras: [] },
+    ] }, { ...d, photoLinks });
+    expect(photoLinks).toHaveBeenCalledWith(['t/o/1.webp', 't/o/gone.webp']);
+    const sheets = d.calls.render.map((r) => (r as { data: { extraPhotos: string[] } }).data.extraPhotos);
+    expect(sheets).toEqual([['https://x/t/o/1.webp'], []]);
+  });
+
   it('an order\'s sheet is saved as مقاسات-<customer>-<order number>.pdf', async () => {
     const d = deps();
     await exportMeasurementSheet({ ...input, mode: 'pdf', orderNumber: 166 }, d);

@@ -44,6 +44,11 @@ test('the customer page: add with preferences, an order filled with them, cleare
 
   await form.getByLabel(/الاسم الكامل/).fill(NEW.name);
   await form.getByLabel(/رقم الهاتف/).fill(NEW.phone);
+  // seen-order-inline-customer-task.md, item 4: the measurements open on «رسومي» (the preferences around its thobe);
+  // this path is the preferences' own box, beside the measurements in «بيانات ورسم».
+  const views = form.locator('[data-measure-views]');
+  await expect(views.getByRole('tab', { name: /^رسومي/ })).toHaveAttribute('aria-selected', 'true');
+  await views.getByRole('tab', { name: /^بيانات ورسم/ }).click();
   const prefs = form.locator('[data-measure-panel]');
   await expect(prefs.getByText('تفضيلات التفصيل (0)')).toBeVisible();
   // seen-thobe-tap-style-prefs-task.md, phase 3 (7 December): pressing the thobe's neck

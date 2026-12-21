@@ -39,10 +39,10 @@ describe('onView: the page is told which view is shown', () => {
   it('at first (the default), and on every switch', () => {
     const seen: TemplateView[] = [];
     render(<Harness onView={(v) => seen.push(v)} />);
-    expect(seen).toEqual(['data_drawing']);
+    expect(seen).toEqual(['figure']);
     fireEvent.click(tab('view_data'));
-    fireEvent.click(tab('view_figure'));
-    expect(seen).toEqual(['data_drawing', 'data', 'figure']);
+    fireEvent.click(tab('view_data_drawing'));
+    expect(seen).toEqual(['figure', 'data', 'data_drawing']);
   });
 
   it('left out: nothing is asked of the screens that do not give it', () => {
@@ -73,6 +73,7 @@ describe('invalid: a required measurement left empty is marked in each view', ()
 
   it('«بيانات ورسم» and «بيانات»: the named field, and only it', () => {
     render(<Harness invalid={new Set(['shoulder'])} />);
+    fireEvent.click(tab('view_data_drawing'));
     expect(marked()).toEqual(['thobe-part-shoulder']);
     expect(document.getElementById('thobe-part-shoulder')!.className).toContain('border-danger');
     expect(document.getElementById('thobe-part-length')!.className).not.toContain('border-danger');
@@ -83,6 +84,7 @@ describe('invalid: a required measurement left empty is marked in each view', ()
 
   it('the dress\'s «بيانات ورسم»: the same', () => {
     render(<Harness set="womens" invalid={new Set(['waist'])} />);
+    fireEvent.click(tab('view_data_drawing'));
     expect(marked()).toEqual(['womens-field-waist']);
   });
 });
@@ -103,7 +105,7 @@ describe('compactTabs: the views\' switch in one line on a phone', () => {
       expect(tab(view).className).not.toContain('flex-1');
       expect(tab(view).className).toContain('h-11');
     }
-    expect(tab('view_data_drawing').textContent).toBe('measurements.view_data_drawing(measurements.default_view_mark)');
+    expect(tab('view_figure').textContent).toBe('measurements.view_figure(measurements.default_view_mark)');
   });
 });
 
@@ -111,21 +113,21 @@ describe('stickyFigure: the drawing of «بيانات ورسم» stays in view w
   const figureBox = () => document.querySelector('[data-thobe-art]')!.closest('svg')!.parentElement!;
 
   it('left out, with the shop\'s nine: the drawing is as tall as the columns, as before', () => {
-    render(<Harness />);
+    render(<Harness views={['data_drawing']} />);
     expect(figureBox().className).not.toContain('sticky');
   });
 
   it('given: it sticks, no taller than the room its box names (80% of the window where none does)', () => {
-    render(<Harness stickyFigure />);
+    render(<Harness views={['data_drawing']} stickyFigure />);
     expect(figureBox().className).toContain('@min-[760px]:sticky');
     expect(figureBox().className).toContain('max-h-[var(--figure-room,80vh)]');
   });
 
   it('the dress: its drawing sticks too', () => {
-    const { unmount } = render(<Harness set="womens" />);
+    const { unmount } = render(<Harness set="womens" views={['data_drawing']} />);
     expect(document.querySelector('figure')!.className).not.toContain('sticky');
     unmount();
-    render(<Harness set="womens" stickyFigure />);
+    render(<Harness set="womens" views={['data_drawing']} stickyFigure />);
     expect(document.querySelector('figure')!.className).toContain('sticky');
   });
 });

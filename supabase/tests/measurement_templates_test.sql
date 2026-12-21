@@ -4,7 +4,7 @@
 -- it does not show.
 --   Here:  npx tsx scripts/db/pgtap-linked.ts supabase/tests/measurement_templates_test.sql
 BEGIN;
-SELECT plan(11);
+SELECT plan(12);
 
 SET session_replication_role = replica;
 INSERT INTO public.tenants (id, name, owner_email, phone, status, is_test, vertical) VALUES
@@ -66,6 +66,13 @@ SELECT throws_ok($$
   INSERT INTO public.tenant_measurement_fields (tenant_id, set_key, field_key, kind, label_ar, sort)
   VALUES ('ac100000-0000-4000-8000-000000000001', 'thobe', 'c_over21', 'custom', 'زائد', 200)
 $$, 'P0001', NULL, 'the 21st own measurement is refused');
+
+-- seen-order-inline-customer-task.md, item 4: a shop's first saved settings open on «رسومي» unless it picks another.
+SET session_replication_role = replica;
+INSERT INTO public.tenant_measurement_settings (tenant_id) VALUES ('ac100000-0000-4000-8000-000000000002');
+SET session_replication_role = DEFAULT;
+SELECT is((SELECT default_view FROM public.tenant_measurement_settings WHERE tenant_id = 'ac100000-0000-4000-8000-000000000002'),
+  'figure', 'the default view is «رسومي» when a shop saves none');
 
 -- The customer's link sends only what it shows; the rest stays.
 SELECT ok(public.save_public_measurements('0e000000-0000-4000-8000-0000000000c9',

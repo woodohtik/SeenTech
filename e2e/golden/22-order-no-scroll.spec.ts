@@ -235,7 +235,8 @@ test('every field of a piece reaches the save, through the windows and the page\
   await form.locator('#order-notes').fill('الاستلام بعد العصر');
 
   // On the same page: a collar from the thobe, and the two extras.
-  await form.locator('[data-measure-prefs] [data-zone="neck"]').first().dispatchEvent('click');
+  // seen-order-inline-customer-task.md: «رسومي» opens first -- its thobe or the preferences' box, the same neck.
+  await form.locator('[data-zone="neck"]').first().dispatchEvent('click');
   const neck = page.getByRole('dialog', { name: 'تفضيلات الرقبة' });
   await neck.getByRole('button', { name: 'قلاب', exact: true }).click();
   await neck.getByRole('button', { name: 'تم', exact: true }).click();

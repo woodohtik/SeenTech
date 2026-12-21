@@ -18,6 +18,8 @@ import VoiceMeasurementWizard from '../../VoiceMeasurementWizard';
 import { FIT_GAP, type OrderTab } from '../OrderPageHeader';
 import { inputClass, stripLabelClass } from './formClasses';
 import { OrderWindow } from './OrderWindow';
+import { AdditionsPhotos, type AdditionsPhotosProps } from './AdditionsPhotos';
+import { additionsImages } from '../additionsImages';
 import type { OrderMeasurements } from './useOrderMeasurements';
 
 /**
@@ -32,7 +34,7 @@ import type { OrderMeasurements } from './useOrderMeasurements';
  *  - No customer yet, or theirs still being read: covered, nothing on it can be reached.
  *  - A service chosen: it has no preferences; the measurements stay.
  */
-export function OrderMeasureArea({ wideWindow, tab, onTab, ready, index, line, service, onStyle, measures, showMeasurements, showStyles, set, unit, pieces }: {
+export function OrderMeasureArea({ wideWindow, tab, onTab, ready, index, line, service, onStyle, measures, showMeasurements, showStyles, set, unit, pieces, photos }: {
   /** The window is 900px or wider. */
   wideWindow: boolean;
   tab: OrderTab;
@@ -53,6 +55,8 @@ export function OrderMeasureArea({ wideWindow, tab, onTab, ready, index, line, s
   unit: MeasurementUnit;
   /** The pieces' buttons (OrderPieceTabs). */
   pieces: React.ReactNode;
+  /** The camera in «إضافات أخرى» (seen-order-inline-customer-task.md, item 3): the chosen piece's photos, saved with it. */
+  photos?: Omit<AdditionsPhotosProps, 'value'>;
 }) {
   const { t } = useTranslation();
   const { tenantId } = useVerticalConfig();
@@ -98,13 +102,22 @@ export function OrderMeasureArea({ wideWindow, tab, onTab, ready, index, line, s
     </div>
   );
 
-  const extra = (key: 'additions' | 'embroidery', label: string, placeholder: string) => (
-    <div className="min-w-0">
-      <label htmlFor={`${panelId}-${key}`} className={cn(stripLabelClass, 'mb-1')}>{label}</label>
-      <input id={`${panelId}-${key}`} value={String(line[key] ?? '')} onChange={(e) => onStyle(key, e.target.value)}
-        placeholder={placeholder} className={cn(inputClass, 'h-12 py-0')} />
-    </div>
-  );
+  const shots = additionsImages(line as { attributes?: Record<string, unknown> });
+  const extra = (key: 'additions' | 'embroidery', label: string, placeholder: string) => {
+    const camera = key === 'additions' && photos;
+    return (
+      <div className="min-w-0">
+        <label htmlFor={`${panelId}-${key}`} className={cn(stripLabelClass, 'mb-1')}>{label}</label>
+        <div className="relative">
+          <input id={`${panelId}-${key}`} value={String(line[key] ?? '')} onChange={(e) => onStyle(key, e.target.value)}
+            // Room for the camera, and for the first photo beside it (the shared class's p-3 comes after a pe-* in the CSS).
+            style={camera ? { paddingInlineEnd: shots.length ? '5.5rem' : '3rem' } : undefined}
+            placeholder={placeholder} className={cn(inputClass, 'h-12 py-0')} />
+          {camera && <AdditionsPhotos {...photos} value={shots} />}
+        </div>
+      </div>
+    );
+  };
   const extras = styles ? (
     <React.Fragment key={index}>
       {extra('additions', t('orders.other_additions'), t('orders.other_additions_placeholder'))}

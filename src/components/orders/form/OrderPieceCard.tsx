@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ListPlus, Minus, Plus, Trash2, Wrench } from 'lucide-react';
+import { ListPlus, Minus, Plus, Wrench } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { CurrencySymbol } from '../../CurrencySymbol';
 import { PriceDisplay } from '../../PriceDisplay';
@@ -58,9 +58,7 @@ function Price({ id, value, onValue, bad }: { id: string; value: number | null; 
   );
 }
 
-function Top({ name, total, icon, children, onRemove, canRemove }: {
-  name: string; total: number; icon?: React.ReactNode; children?: React.ReactNode; onRemove: () => void; canRemove: boolean;
-}) {
+function Top({ name, total, icon, children }: { name: string; total: number; icon?: React.ReactNode; children?: React.ReactNode }) {
   const { t } = useTranslation();
   // A short page: the estimated fabric is here instead of over «حفظ الطلب» (seen-order-notes-photos-visible-task.md).
   const { compact, meters } = useOrderFit();
@@ -72,12 +70,8 @@ function Top({ name, total, icon, children, onRemove, canRemove }: {
       {compact && typeof meters === 'number' && (
         <p data-card-fabric="" className="m-0 shrink-0 whitespace-nowrap text-sm font-bold text-content-muted">{t('orders.fit.fabric_short', { meters: meters.toFixed(2) })}</p>
       )}
+      {/* Its bin is on its button above (OrderPieceTabs, seen-order-inline-customer-task.md, item 11). */}
       <div className="flex min-w-0 flex-1 items-center justify-end gap-1">{children}</div>
-      {canRemove && (
-        <button type="button" onClick={onRemove} aria-label={t('common.delete')} data-touch-ok className={cn(ICON, 'text-content-muted hover:bg-danger/10 hover:text-danger')}>
-          <Trash2 size={18} aria-hidden="true" />
-        </button>
-      )}
     </div>
   );
 }
@@ -106,13 +100,11 @@ export interface OrderPieceCardProps {
   /** The activity's own fields for this piece, shown in the «تفاصيل» window; null: no such fields. */
   details?: React.ReactNode;
   detailsFilled?: number;
-  canRemove: boolean;
-  onRemove: () => void;
 }
 
 export function OrderPieceCard({
   index, item, errors, register, setValue, pieceName, typePlaceholder, fabricOptions, fabricValue, onFabric,
-  fabric, showFabric, unit, fabricHint, labourOnly, details, detailsFilled = 0, canRemove, onRemove,
+  fabric, showFabric, unit, fabricHint, labourOnly, details, detailsFilled = 0,
 }: OrderPieceCardProps) {
   const { t } = useTranslation();
   const { compact } = useOrderFit();
@@ -125,7 +117,7 @@ export function OrderPieceCard({
 
   return (
     <section data-order-piece-card={index} aria-label={pieceName} className={cn(CARD, cardRoom(compact))}>
-      <Top name={pieceName} total={quantity * (Number(item.price) || 0)} onRemove={onRemove} canRemove={canRemove}>
+      <Top name={pieceName} total={quantity * (Number(item.price) || 0)}>
         {showFabric && <PieceFabricLine index={index} pieceName={pieceName} quantity={quantity} fabric={fabric} unit={unit} hint={fabricHint} setValue={setValue} className="min-h-10" />}
         {details && (
           <button type="button" id={id('details')} onClick={() => setDetailsOpen(true)} aria-haspopup="dialog" aria-invalid={!!errors?.attributes} aria-label={detailsName} title={detailsName} data-touch-ok
@@ -167,14 +159,14 @@ export function OrderPieceCard({
 }
 
 /** A service line (OrderServiceLines) in the same card: its name, how many, its price. */
-export function OrderServiceCard({ index, name, quantity, price, onQuantity, onPrice, onRemove, canRemove }: {
+export function OrderServiceCard({ index, name, quantity, price, onQuantity, onPrice }: {
   index: number; name: string; quantity: number; price: number;
-  onQuantity: (next: number) => void; onPrice: (next: number) => void; onRemove: () => void; canRemove: boolean;
+  onQuantity: (next: number) => void; onPrice: (next: number) => void;
 }) {
   const { compact } = useOrderFit();
   return (
     <section data-order-piece-card={index} data-testid="order-service-line" aria-label={name} className={cn(CARD, cardRoom(compact))}>
-      <Top name={name} total={quantity * price} onRemove={onRemove} canRemove={canRemove} icon={<Wrench size={16} className="shrink-0 text-brand" aria-hidden="true" />} />
+      <Top name={name} total={quantity * price} icon={<Wrench size={16} className="shrink-0 text-brand" aria-hidden="true" />} />
       <div className="grid grid-cols-2 gap-1.5">
         <Quantity id={`order-item-${index}-svc-qty`} quantity={quantity} value={quantity} onValue={(n) => { if (n !== null) onQuantity(n); }} onStep={onQuantity} />
         <Price id={`order-item-${index}-svc-price`} value={price} onValue={(n) => onPrice(n ?? 0)} />

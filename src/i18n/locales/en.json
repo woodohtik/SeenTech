@@ -2991,6 +2991,13 @@
       "empty": "No customers yet. Add the first one.",
       "failed": "The customers could not be loaded. Check the connection and try again."
     },
+    "inline_customer": {
+      "add": "Add",
+      "cancel": "Cancel the new customer",
+      "org": "Organisation?",
+      "phone_taken": "This mobile belongs to another customer: {{name}}",
+      "choose": "Choose them"
+    },
     "quick_customer": {
       "title": "New customer",
       "hint_order": "The name and the mobile number are enough. The measurements are taken with the order.",
@@ -3020,6 +3027,12 @@
     "new_order_title": "New order",
     "fit": {
       "tab_pieces": "Pieces",
+      "additions_photo_attach": "Attach a photo of the addition",
+      "additions_photos": "Additions photos",
+      "additions_photos_open": "Additions photos ({{n}})",
+      "remove_piece": "Delete {{name}}",
+      "piece_removed": "{{name}} deleted",
+      "undo": "Undo",
       "tab_pay": "Delivery and payment",
       "save_order": "Save order",
       "tab_pay_short": "Payment",

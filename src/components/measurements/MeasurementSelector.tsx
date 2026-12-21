@@ -37,11 +37,12 @@ const VIEW_LABEL: Record<TemplateView, string> = {
  *
  * seen-measurement-templates-task.md: the shop's template (its order and
  * its own measurements) and three views of the same values -- «بيانات»,
- * «رسومي» and «بيانات ورسم» (today's screen, the default). Switching loses
+ * «رسومي» (the default, seen-order-inline-customer-task.md) and «بيانات ورسم»
+ * (the screen before the views). Switching loses
  * nothing: one values object. The shop's default and shown views come from
  * its settings; a switch lasts until the window closes. One view only (the
- * customer's link, or a shop that shows one): no tabs. Read only: today's
- * screen.
+ * customer's link, or a shop that shows one): no tabs. Read only: «بيانات
+ * ورسم».
  */
 export function MeasurementSelector({ set, template: given, views, onView, retired = true, compactTabs = false, ...props }: ThobeProps & {
   set: MeasurementSetKey | string | null | undefined;
@@ -60,7 +61,7 @@ export function MeasurementSelector({ set, template: given, views, onView, retir
   const setKey: MeasurementSetKey = set === 'womens' ? 'womens' : 'thobe';
   const { template, settings } = useMeasurementTemplate(setKey, given);
   const offered = (views ?? settings.enabledViews).filter((v) => TEMPLATE_VIEWS.includes(v));
-  const fallback = offered.includes(settings.defaultView) ? settings.defaultView : offered[0] ?? 'data_drawing';
+  const fallback = offered.includes(settings.defaultView) ? settings.defaultView : offered[0] ?? 'figure';
   const [chosen, setChosen] = useState<TemplateView | null>(null);
   const view: TemplateView = props.readOnly ? 'data_drawing' : chosen && offered.includes(chosen) ? chosen : fallback;
   const showTabs = !props.readOnly && offered.length > 1;

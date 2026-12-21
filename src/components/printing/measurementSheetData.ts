@@ -43,6 +43,8 @@ export interface MeasurementSheetData {
   groups: SheetGroup[];
   /** The piece's extras and embroidery (filled only), one card «إضافات». */
   extras: string[];
+  /** Links to the photos of its «إضافات أخرى» (filled only), in the same card (seen-order-inline-customer-task.md). */
+  extraPhotos: string[];
   /** «القطعة 1 من 2: <the piece>» on an order with more than one piece; null otherwise. */
   piece: SheetLabel | null;
   text: Record<SheetTextKey, SheetLabel>;
@@ -68,6 +70,8 @@ export interface MeasurementSheetInput {
   date: Date;
   piece?: SheetPieceRef | null;
   extras?: readonly string[];
+  /** Links to the photos of the piece's «إضافات أخرى». */
+  extraPhotos?: readonly string[];
 }
 
 /** A nested translation key in a locale file; null when missing. */
@@ -152,6 +156,7 @@ export function buildMeasurementSheet(input: MeasurementSheetInput): Measurement
     unit: both(input.unit === 'inch' ? 'measurements.unit_inch' : 'measurements.unit_cm'),
     fields, groups,
     extras: filled ? (input.extras ?? []).map((x) => String(x).trim()).filter(Boolean) : [],
+    extraPhotos: filled ? [...(input.extraPhotos ?? [])] : [],
     piece: pieceAr ? { ar: pieceAr, second: pieceLabel(dicts.second) } : null,
     text: {
       title: both('measurement_sheet.title'), customer: both('measurement_sheet.customer'), order: both('measurement_sheet.order'),

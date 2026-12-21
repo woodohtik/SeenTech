@@ -12,10 +12,23 @@ const modalProps = vi.fn();
 vi.mock('./QuickAddCustomerModal', () => ({
   default: (p: any) => { modalProps(p); return <div role="dialog"><button onClick={() => p.onAdded({ id: 'new-1', name: 'جديد' })}>stub-save</button></div>; },
 }));
+const inlineProps = vi.fn();
+vi.mock('./InlineNewCustomer', () => ({
+  InlineNewCustomer: (p: any) => {
+    inlineProps(p);
+    return (
+      <div role="group" aria-label="inline-new">
+        <button type="button" onClick={() => p.onAdded({ id: 'new-1', name: 'جديد', phone: '0500000000' })}>stub-add</button>
+        <button type="button" onClick={() => p.onPick({ id: 'c2', name: 'فيصل الحربي', phone: '0509876543' })}>stub-pick</button>
+        <button type="button" onClick={p.onCancel}>stub-cancel</button>
+      </div>
+    );
+  },
+}));
 
 import { OrderCustomerField, type FieldCustomer } from './OrderCustomerField';
 
-afterEach(() => { cleanup(); pick.mockReset(); modalProps.mockClear(); });
+afterEach(() => { cleanup(); pick.mockReset(); modalProps.mockClear(); inlineProps.mockClear(); });
 const rows = [
   { id: 'c1', name: 'فيصل العتيبي', phone: '0551234567', lastOrderAt: '2026-12-02T09:00:00Z' },
   { id: 'c2', name: 'فيصل الحربي', phone: '0509876543', lastOrderAt: null },
@@ -93,17 +106,40 @@ describe('the order\'s customer field', () => {
     expect(page).not.toHaveBeenCalled();
   });
 
-  it('«أضف "…" كعميل جديد» opens the short window with what was typed, and the one added is chosen', () => {
+  // seen-order-inline-customer-task.md, item 1: no window -- the box itself becomes the new customer's fields.
+  it('«أضف "…" كعميل جديد» turns the box into the new customer\'s fields with what was typed; the one added is chosen', () => {
     pick.mockReturnValue(state({ rows: [] }));
     const onChange = vi.fn();
     render(<Harness onChange={onChange} />);
     fireEvent.change(box(), { target: { value: 'سالم' } });
     expect(screen.getByText('orders.pick.not_found')).toBeTruthy();
     fireEvent.click(screen.getByRole('option', { name: /orders.customer_field.add_typed:سالم/ }));
-    expect(modalProps).toHaveBeenLastCalledWith(expect.objectContaining({ initialName: 'سالم' }));
-    fireEvent.click(screen.getByRole('button', { name: 'stub-save' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(modalProps).not.toHaveBeenCalled();
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(inlineProps).toHaveBeenLastCalledWith(expect.objectContaining({ tenantId: 't1', query: 'سالم' }));
+    fireEvent.click(screen.getByRole('button', { name: 'stub-add' }));
     expect(onChange).toHaveBeenCalledWith('new-1');
     expect(screen.getByRole('group', { name: 'common.customer' }).textContent).toContain('جديد');
+  });
+
+  it('«اختره» on a mobile another customer has: that customer is chosen', () => {
+    pick.mockReturnValue(state());
+    const onChange = vi.fn();
+    render(<Harness onChange={onChange} />);
+    fireEvent.click(options()[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'stub-pick' }));
+    expect(onChange).toHaveBeenCalledWith('c2');
+  });
+
+  it('× on the new customer: back to the search, with what was typed, the cursor in it', () => {
+    pick.mockReturnValue(state());
+    render(<Harness />);
+    fireEvent.change(box(), { target: { value: 'سال' } });
+    fireEvent.click(options()[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'stub-cancel' }));
+    expect(box().getAttribute('value') ?? (box() as HTMLInputElement).value).toBe('سال');
+    expect(document.activeElement).toBe(box());
   });
 
   it('without customers.create: no «عميل جديد» in the list', () => {

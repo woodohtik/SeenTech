@@ -43,7 +43,7 @@ function Card(props: Partial<OrderPieceCardProps> & { fabricOf?: (item: any) => 
       index={0} item={item} register={register} setValue={setValue as any} pieceName="ثوب 1" typePlaceholder="النوع"
       fabricOptions={[{ value: 'f1', label: 'قطن' }, { value: 'f2', label: 'صوف' }]} fabricValue={item.fabricId}
       onFabric={(v) => setValue('items.0.fabricId', v)}
-      fabric={fabricOf ? fabricOf(item) : FABRIC} showFabric unit="م" fabricHint="hint" canRemove onRemove={() => {}}
+      fabric={fabricOf ? fabricOf(item) : FABRIC} showFabric unit="م" fabricHint="hint"
       {...rest}
     />
   );
@@ -137,14 +137,11 @@ describe('the chosen piece\'s card on the new order', () => {
     expect(document.getElementById('order-item-0-measure')).toBeNull();
   });
 
-  it('a wrong field is marked on the card; the only piece has no bin', () => {
-    const onRemove = vi.fn();
-    const { rerender } = render(<Card errors={{ garmentType: { message: 'x' }, price: { message: 'x' } }} onRemove={onRemove} />);
+  // seen-order-inline-customer-task.md, item 11: the bin is on the piece's button above (OrderPieceTabs), not here.
+  it('a wrong field is marked on the card; the card has no bin', () => {
+    render(<Card errors={{ garmentType: { message: 'x' }, price: { message: 'x' } }} />);
     expect(screen.getByLabelText('orders.item_type').getAttribute('aria-invalid')).toBe('true');
     expect(screen.getByLabelText('orders.piece_price').getAttribute('aria-invalid')).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: 'common.delete' }));
-    expect(onRemove).toHaveBeenCalledTimes(1);
-    rerender(<Card canRemove={false} />);
     expect(screen.queryByRole('button', { name: 'common.delete' })).toBeNull();
   });
 
@@ -154,7 +151,7 @@ describe('the chosen piece\'s card on the new order', () => {
       const { register, setValue, watch } = useForm<any>({ defaultValues: { items: [{ garmentType: '', quantity: 1, price: 0, attributes: {} }] } });
       const item = watch('items.0');
       return <OrderPieceCard index={0} item={item} register={register} setValue={setValue as any} pieceName="ثوب 1" typePlaceholder="النوع"
-        fabricOptions={[]} fabricValue="" onFabric={() => {}} fabric={FABRIC} showFabric={false} unit="م" fabricHint="hint" canRemove={false} onRemove={() => {}} />;
+        fabricOptions={[]} fabricValue="" onFabric={() => {}} fabric={FABRIC} showFabric={false} unit="م" fabricHint="hint" />;
     }
     render(<Fresh />);
     const price = screen.getByLabelText('orders.piece_price') as HTMLInputElement;
@@ -178,16 +175,15 @@ describe('the chosen piece\'s card on the new order', () => {
 
 describe('a service\'s card', () => {
   it('its name, how many, its price and its total; no fabric', () => {
-    const onQuantity = vi.fn(); const onPrice = vi.fn(); const onRemove = vi.fn();
-    render(<OrderServiceCard index={1} name="تقصير" quantity={2} price={30} onQuantity={onQuantity} onPrice={onPrice} onRemove={onRemove} canRemove />);
+    const onQuantity = vi.fn(); const onPrice = vi.fn();
+    render(<OrderServiceCard index={1} name="تقصير" quantity={2} price={30} onQuantity={onQuantity} onPrice={onPrice} />);
     expect(screen.getByRole('heading').textContent).toContain('تقصير');
     expect(screen.getByLabelText('orders.line_measure.total').textContent).toBe('60.00');
     fireEvent.click(screen.getByRole('button', { name: 'orders.increase_quantity' }));
     expect(onQuantity).toHaveBeenCalledWith(3);
     fireEvent.change(screen.getByLabelText('orders.piece_price'), { target: { value: '45' } });
     expect(onPrice).toHaveBeenCalledWith(45);
-    fireEvent.click(screen.getByRole('button', { name: 'common.delete' }));
-    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'common.delete' }), 'its bin is on its button above').toBeNull();
     expect(screen.queryByLabelText('fabric')).toBeNull();
   });
 });

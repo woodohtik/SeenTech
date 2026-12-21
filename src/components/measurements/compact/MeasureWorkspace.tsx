@@ -62,7 +62,7 @@ export function useMeasureViews({ dress, showMeasurements, box, boxSize }: {
   // The view the measurements are shown in: the shop's default until another is picked here (it lasts until the page closes).
   const offered = settings.enabledViews.filter((v) => TEMPLATE_VIEWS.includes(v));
   const [chosen, setChosen] = useState<TemplateView | null>(null);
-  const view: TemplateView = chosen && offered.includes(chosen) ? chosen : offered.includes(settings.defaultView) ? settings.defaultView : offered[0] ?? 'data_drawing';
+  const view: TemplateView = chosen && offered.includes(chosen) ? chosen : offered.includes(settings.defaultView) ? settings.defaultView : offered[0] ?? 'figure';
   // A short phone has no line to spare for the views (a line less is a measurement's row less, and
   // ten measurements would then be shown in two goes): the switch shares the top line with the page's name.
   const switchOnTop = wide || low;

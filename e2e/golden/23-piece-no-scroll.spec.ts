@@ -112,19 +112,20 @@ test.describe('the shop\'s default view', () => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 1366, height: 657 });
     let form = await openOrder(page);
-    await expect(viewTab(form, 'بيانات ورسم'), 'the shop\'s default is the one opened').toHaveAttribute('aria-selected', 'true');
+    // seen-order-inline-customer-task.md, item 4: a shop with no settings opens on «رسومي».
+    await expect(viewTab(form, 'رسومي'), 'the default for a shop that chose none').toHaveAttribute('aria-selected', 'true');
     // On the default itself there is nothing to make the default.
     await expect(form.getByRole('button', { name: 'اجعله الافتراضي' })).toHaveCount(0);
-    await viewTab(form, 'رسومي').click();
-    await expectOrderFits(page, '«رسومي» with «اجعله الافتراضي» beside the switch');
+    await viewTab(form, 'بيانات ورسم').click();
+    await expectOrderFits(page, '«بيانات ورسم» with «اجعله الافتراضي» beside the switch');
     await form.getByRole('button', { name: 'اجعله الافتراضي' }).click();
     // The box is too narrow here for «(الافتراضي)» on the tab (BOX.markMin): the button goes, as on any default.
     await expect(form.getByRole('button', { name: 'اجعله الافتراضي' })).toHaveCount(0);
-    await expect.poll(async () => (await settings()).data?.default_view, { message: 'the shop\'s default is saved' }).toBe('figure');
+    await expect.poll(async () => (await settings()).data?.default_view, { message: 'the shop\'s default is saved' }).toBe('data_drawing');
     await page.goto('/orders', { waitUntil: 'domcontentloaded' });
     form = page.locator('[data-tailoring-order-form]');
     await page.goto(`/orders/new?from=orders&customerId=${CUSTOMER.id}`, { waitUntil: 'domcontentloaded' });
-    await expect(viewTab(form, 'رسومي')).toHaveAttribute('aria-selected', 'true', { timeout: 20_000 });
+    await expect(viewTab(form, 'بيانات ورسم')).toHaveAttribute('aria-selected', 'true', { timeout: 20_000 });
   });
 });
 
@@ -281,12 +282,13 @@ for (const [width, height] of [[1366, 657], [1920, 1080], [768, 1024], [390, 844
 test('Esc closes a window and stays on the order; with nothing open and nothing changed it leaves', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 657 });
   const form = await openOrder(page);
-  await form.locator('[data-measure-prefs] [data-zone="neck"]').first().dispatchEvent('click');
+  await form.locator('[data-zone="neck"]').first().dispatchEvent('click');
   await expect(page.getByRole('dialog', { name: 'تفضيلات الرقبة' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(form, 'Esc closed the window only').toBeVisible();
-  // A note's box is a window too: Esc closes it, and the page stays.
+  // A note's box is a window too: Esc closes it, and the page stays. («بيانات»: a note button on every field; «رسومي» shows it on the open one.)
+  await viewTab(form, 'بيانات').click();
   await form.locator('[data-measure-fields] [data-note-button]').first().click();
   await expect(page.locator('[data-note-popover]')).toBeVisible();
   await page.keyboard.press('Escape');

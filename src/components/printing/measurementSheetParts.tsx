@@ -155,14 +155,23 @@ export function ChosenCard({ group }: { group: SheetGroup }) {
   );
 }
 
-/** The piece's extras and embroidery, one card. */
+/** The piece's extras and embroidery, one card; under them the photos of its «إضافات أخرى» (seen-order-inline-customer-task.md). */
 export function ExtrasCard({ data }: { data: MeasurementSheetData }) {
   return (
     <div data-sheet-extras="" style={{ border: line, padding: 8 }}>
       <Both label={data.text.extras} strong />
-      <ul style={{ ...listStyle, marginTop: 4 }}>
-        {data.extras.map((x) => <li key={x} style={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{x}</li>)}
-      </ul>
+      {data.extras.length > 0 && (
+        <ul style={{ ...listStyle, marginTop: 4 }}>
+          {data.extras.map((x) => <li key={x} style={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{x}</li>)}
+        </ul>
+      )}
+      {data.extraPhotos.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+          {data.extraPhotos.map((src) => (
+            <img key={src} src={src} alt="" crossOrigin="anonymous" width={64} height={64} style={{ width: 64, height: 64, objectFit: 'cover', border: line, borderRadius: 6 }} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
