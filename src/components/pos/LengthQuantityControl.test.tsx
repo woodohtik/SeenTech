@@ -33,3 +33,17 @@ test('no roll choice when the item has no roll content', () => {
   render(<LengthQuantityControl meters={1} unit="meter" metersPerRoll={0} onStep={vi.fn()} onCommit={vi.fn()} />);
   expect(screen.queryByRole('option', { name: 'طاقة' })).toBeNull();
 });
+
+// seen-order-speed-number-fields-task.md, phase 3 (batch 2): a NumberField.
+test('٢٫٢٥ typed is 2.25 metres; a letter is not written', () => {
+  const onCommit = vi.fn();
+  render(<LengthQuantityControl meters={1} unit="meter" metersPerRoll={0} onStep={vi.fn()} onCommit={onCommit} />);
+  const field = screen.getByLabelText('الكمية') as HTMLInputElement;
+  fireEvent.focus(field);
+  fireEvent.change(field, { target: { value: '٢٫٢٥' } });
+  expect(field.value).toBe('2.25');
+  fireEvent.change(field, { target: { value: '2.25x' } });
+  expect(field.value).toBe('2.25');
+  fireEvent.blur(field);
+  expect(onCommit).toHaveBeenLastCalledWith(2.25, 'meter');
+});

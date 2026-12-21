@@ -28,8 +28,13 @@ describe('partial delivery from the status menu', () => {
   it('opens by itself when asked, and reports back once a note is saved', async () => {
     const onRecorded = vi.fn();
     render(<PartialDeliveries order={order} shopName="محل" canDeliver openNow onRecorded={onRecorded} onDismiss={() => {}} />);
-    const box = await screen.findByRole('spinbutton');
-    fireEvent.change(box, { target: { value: '1' } });
+    // A NumberField (seen-order-speed-number-fields-task.md, phase 3): ١ typed is 1.
+    await screen.findAllByRole('textbox');
+    const box = document.querySelector<HTMLInputElement>('input[id^="dl-"]:not(#dl-receiver)')!;
+    expect(box.inputMode).toBe('numeric');
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: '١' } });
+    expect(box.value).toBe('1');
     fireEvent.click(screen.getByRole('button', { name: 'orders.deliveries.save' }));
     await waitFor(() => expect(onRecorded).toHaveBeenCalled());
     expect(rpc).toHaveBeenCalledWith('record_partial_delivery', expect.objectContaining({ p_lines: [{ line_id: 'l1', size: null, qty: 1 }] }));
@@ -38,7 +43,7 @@ describe('partial delivery from the status menu', () => {
   it('closing it without saving changes nothing', async () => {
     const onDismiss = vi.fn(); const onRecorded = vi.fn();
     render(<PartialDeliveries order={order} shopName="محل" canDeliver openNow onRecorded={onRecorded} onDismiss={onDismiss} />);
-    await screen.findByRole('spinbutton');
+    await screen.findAllByRole('textbox');
     fireEvent.click(screen.getAllByRole('button', { name: 'common.close' })[0]);
     expect(onDismiss).toHaveBeenCalled();
     expect(onRecorded).not.toHaveBeenCalled();

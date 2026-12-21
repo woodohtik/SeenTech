@@ -56,18 +56,40 @@ export async function chooseOrderCustomer(page: Page, name: string): Promise<Loc
 }
 
 /**
- * Under 900px the new order is two tabs -- «القطع» and «التسليم والدفع» (the date, the tailor, the
- * money) -- and a piece's page three: «المقاسات», «التفضيلات» (the thobe) and «إضافات»
- * (seen-quick-start-and-no-scroll-order-task.md, phases 3 and 4). On a computer there are no tabs
- * and these do nothing. Decided by the window's width, not by looking for the tabs: the order may
- * not be drawn yet when this is called, and the press waits for its tab.
+ * Under 900px the new order is four tabs -- «القطع», «المقاسات», «التفضيلات» and «الدفع» (with the
+ * date and the tailor) (seen-order-measure-inline-task.md, phase 3). On a computer it is one page with
+ * no tabs, and this does nothing. Decided by the window's width, not by looking for the tabs: the
+ * order may not be drawn yet when this is called, and the press waits for its tab.
  */
-const tabbed = (inside: Locator) => (inside.page().viewportSize()?.width ?? 1280) < 900;
-
-export async function orderTab(form: Locator, name: 'pieces' | 'pay'): Promise<void> {
-  if (tabbed(form)) await form.locator(`[data-order-tabs] [data-tab="${name}"]`).click();
+export async function orderTab(form: Locator, name: 'pieces' | 'measures' | 'prefs' | 'pay'): Promise<void> {
+  if ((form.page().viewportSize()?.width ?? 1280) < 900) await form.locator(`[data-order-tabs] [data-tab="${name}"]`).click();
 }
 
-export async function pieceTab(piece: Locator, name: 'measures' | 'figure' | 'extras'): Promise<void> {
-  if (tabbed(piece)) await piece.locator(`[data-measure-tabs] [data-tab="${name}"]`).click();
+/**
+ * A new order, from the orders page, as the window shows it (seen-mobile-first-task.md): under 1024px (a
+ * phone, a tablet) «جديد» in the bottom bar, then «طلب جديد»; from 1024 the page's «إنشاء طلب جديد».
+ */
+export async function openNewOrder(page: Page): Promise<void> {
+  if ((page.viewportSize()?.width ?? 1280) < 1024) {
+    await page.getByRole('navigation', { name: 'التنقل' }).getByRole('button', { name: 'جديد' }).click({ timeout: 20_000 });
+    await page.getByRole('dialog', { name: 'جديد' }).getByRole('button', { name: /طلب جديد/ }).click();
+  } else await page.getByText('إنشاء طلب جديد').first().click();
+}
+
+/**
+ * An order's «التفاصيل», found by its number. Under 1024px (the phone and the tablet upright,
+ * seen-mobile-first-task.md) the search is in the top bar behind «بحث», and the details are in the
+ * card's sheet; on the desktop the page's own search and the row's button.
+ */
+export async function openOrderDetails(page: Page, orderNumber: number | string, customerName: string): Promise<void> {
+  const search = page.getByPlaceholder('ابحث برقم الطلب أو اسم العميل...');
+  if ((page.viewportSize()?.width ?? 1280) < 1024) {
+    if (!(await search.isVisible())) await page.getByRole('button', { name: 'بحث', exact: true }).click({ timeout: 20_000 });
+    await search.fill(String(orderNumber));
+    await page.locator('[data-list-card]').filter({ hasText: `#${orderNumber}` }).first().getByRole('button', { name: customerName }).click({ timeout: 20_000 });
+    await page.getByRole('dialog').getByRole('button', { name: 'التفاصيل' }).click();
+  } else {
+    await search.fill(String(orderNumber));
+    await page.getByRole('button', { name: 'التفاصيل' }).first().click();
+  }
 }

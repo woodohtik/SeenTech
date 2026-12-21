@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase/client';
 import { formatSaudiPhone } from '../utils/phoneUtils';
+import { logEmployeeAction } from './employeeAuditService';
 
 /**
  * The setup screen's save (seen-full-live-audit-2026-12-02-task.md, H1 point
@@ -48,4 +49,15 @@ export async function completeOnboarding(data: OnboardingForm, mainBranchName: s
   if (error) throw error;
   if (!tenantId) throw new Error('complete_onboarding returned no shop');
   return tenantId as string;
+}
+
+/**
+ * The shop's first log line, «setup done», under the owner's staff row the setup just made.
+ * It went in under the login's id, and staff_id is a staff row's: every new shop's insert was
+ * refused (409, seen-customer-videos-task.md). No row found, nothing is sent.
+ */
+export async function logSetupDone(tenantId: string, uid: string, shopName: string, details: string): Promise<void> {
+  const { data } = await supabase.from('staff').select('id').eq('tenant_id', tenantId).eq('uid', uid).maybeSingle();
+  const staffId = (data as { id?: string } | null)?.id;
+  if (staffId) await logEmployeeAction(tenantId, staffId, shopName, 'security', details);
 }

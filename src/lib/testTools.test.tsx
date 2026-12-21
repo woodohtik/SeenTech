@@ -39,7 +39,7 @@ describe('the test-data tools', () => {
     expect(screen.getAllByRole('button').some((b) => !b.hasAttribute('data-test-tool'))).toBe(true);
   });
 
-  it('the order\'s box, the customer forms\' boxes and the dashboard\'s delete button are marked', () => {
+  it('the order\'s box (in the page\'s ⋯), the customer forms\' boxes and the dashboard\'s delete button are marked', () => {
     const marked = (file: string, near: string) => {
       const src = readFileSync(file, 'utf8');
       const i = src.indexOf(near);

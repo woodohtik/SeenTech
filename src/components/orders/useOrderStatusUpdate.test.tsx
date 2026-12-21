@@ -47,6 +47,7 @@ function deps(over: Partial<OrderStatusUpdateDeps> = {}): OrderStatusUpdateDeps 
     confirm: vi.fn(async () => true) as any,
     hasPermission: vi.fn(() => true),
     startCancel: vi.fn(),
+    showInvoiceAfter: vi.fn(),
     fetchOrders: vi.fn(async () => undefined),
     orderMeasurements: () => ({}),
     orderPhone: (o: Order) => o.customerPhone || '',

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { db } from './db';
 import { CUSTOMER, FABRIC, SHOP } from './fixtures';
-import { chooseOrderCustomer, signIn, orderTab, pieceTab } from './helpers';
+import { chooseOrderCustomer, openNewOrder, openOrderDetails, signIn, orderTab } from './helpers';
 
 // Golden path 5 (seen-merchant-trial-test-2026-11-26.md, phase 2 items 2, 3
 // and 6): a tailoring order for a returning customer comes filled with their
@@ -38,25 +38,20 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   const startedAt = new Date().toISOString();
   await signIn(page, 'owner');
   await page.goto('/orders');
-  await page.getByText('إنشاء طلب جديد').first().click();
+  await openNewOrder(page);
   // The customer first (seen-order-flow-customer-first-task.md); their preferences fill the piece, and the order says so.
   const form = await chooseOrderCustomer(page, CUSTOMER.name);
   await expect(form.getByRole('group', { name: 'العميل' })).toContainText(CUSTOMER.name);
   await expect(form.getByText(`تم تعبئة تفضيلات ${CUSTOMER.name}`)).toBeVisible();
-  await expect(form.getByText(/^مكتملة · /), 'the piece says its measurements are in, and counts its preferences').toBeVisible();
-  // The piece's own page: its options on the thobe, the whole list one press away -- in a window, the page
-  // never growing (seen-quick-start-and-no-scroll-order-task.md, phase 4). Nothing changed: «إلغاء» goes straight back.
-  await form.getByRole('button', { name: 'المقاسات والتفضيلات' }).click();
-  const piece = page.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 1' });
-  await expect(form).toBeHidden();
-  await pieceTab(piece, 'figure'); // this path is an iPad upright: the thobe is its own tab
-  await piece.getByRole('button', { name: 'عرض كل الخيارات' }).first().click();
+  // The preferences are on the order's own page (seen-order-measure-inline-task.md): on the thobe, the whole list one
+  // press away in a window. This path is an iPad upright: they are a tab, and the page with them is the order still.
+  await orderTab(form, 'prefs');
+  await expect(page.getByRole('button', { name: 'موافق' }), 'no page of the piece, no second button to save').toHaveCount(0);
+  await form.getByRole('button', { name: 'عرض كل الخيارات' }).first().click();
   const allOptions = page.getByRole('dialog', { name: 'تفضيلات هذي القطعة' });
   await expect(allOptions.locator('button[aria-pressed="true"]').filter({ hasText: 'قاسي' }).first()).toBeVisible();
   await expect(allOptions.locator('button[aria-pressed="true"]').filter({ hasText: 'سعودي' }).first()).toBeVisible();
   await allOptions.getByRole('button', { name: 'تم', exact: true }).click();
-  await piece.getByRole('button', { name: 'إلغاء', exact: true }).click();
-  await expect(form).toBeVisible();
 
   await orderTab(form, 'pay');
   await form.getByRole('button', { name: /اختر التاريخ/ }).click();
@@ -64,8 +59,8 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   await orderTab(form, 'pieces');
   await form.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
-  await form.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('250');
-  await form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
+  await form.getByRole('textbox', { name: 'سعر القطعة' }).fill('250');
+  await form.getByRole('button', { name: 'حفظ الطلب' }).click();
   await expect(form).toBeHidden({ timeout: 20_000 });
   // seen-remove-pos-mens-tailoring-task.md, phase 3: the summary with «طباعة الإيصال» now shows after any order;
   // «تم» goes back to the list. The one step this path gained.
@@ -83,8 +78,7 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   // Cutting: the 5 buttons with the cloth, in the same move.
   const before = await buttonsStock();
   expect(before, 'the buttons are in stock before cutting').toBe(BUTTONS.stock);
-  await page.getByPlaceholder('ابحث برقم الطلب أو اسم العميل...').fill(String(order.order_number));
-  await page.getByRole('button', { name: 'التفاصيل' }).first().click();
+  await openOrderDetails(page, order.order_number, CUSTOMER.name);
   const details = page.getByRole('dialog', { name: 'تفاصيل الطلب' });
   await details.getByRole('button', { name: 'أخذ المقاسات' }).click();
   await page.getByRole('option', { name: 'قص القماش' }).click();
@@ -93,7 +87,7 @@ test("a returning customer's order, its buttons at cutting, and the 'ready' mess
   await expect(page.getByText('المقاسات ناقصة')).toBeVisible();
   await page.getByRole('button', { name: 'كمّل على أي حال' }).click();
   const cutting = page.getByRole('dialog', { name: 'خصم القماش عند القص' });
-  await expect(cutting.getByRole('spinbutton', { name: `كمية ${BUTTONS.name}` })).toHaveValue('5');
+  await expect(cutting.getByRole('textbox', { name: `كمية ${BUTTONS.name}` })).toHaveValue('5');
   await cutting.getByRole('button', { name: 'خصم ونقل الطلب' }).click();
   await expect(cutting).toBeHidden({ timeout: 20_000 });
 
@@ -133,12 +127,14 @@ test.afterAll(async () => {
   }
 });
 
+// A usual thobe length in the test shop's unit (inches): nothing to ask about.
+const LENGTH = '57';
 test('a new customer from the short window, a new tailor from the list, two pieces with their own preferences', async ({ page }) => {
   test.setTimeout(150_000);
   listPathStartedAt = new Date().toISOString();
   await signIn(page, 'owner');
   await page.goto('/orders');
-  await page.getByText('إنشاء طلب جديد').first().click();
+  await openNewOrder(page);
   // The customer in the order's field: «أضف "…" كعميل جديد» first in its list, filled with the name typed. No measurements in it.
   await page.getByRole('combobox', { name: 'العميل' }).fill(NEW_CUSTOMER.name);
   await page.getByRole('option', { name: `أضف "${NEW_CUSTOMER.name}" كعميل جديد` }).click();
@@ -151,7 +147,8 @@ test('a new customer from the short window, a new tailor from the list, two piec
   // Saved: straight on to the order, the customer on its card.
   const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
   await expect(form.getByRole('group', { name: 'العميل' }), 'the new customer is the order\'s').toContainText(NEW_CUSTOMER.name, { timeout: 20_000 });
-  await expect(form.getByText(/ما تعبّت/), 'the piece says its measurements are not in').toBeVisible();
+  await orderTab(form, 'measures');
+  await expect(form.locator('[data-measure-fields] #mfit-length'), 'their measurements are here to type, none in yet').toHaveValue('');
 
   // The tailor: «إضافة خياط», the first row of its list (no link above it).
   await orderTab(form, 'pay');
@@ -175,37 +172,39 @@ test('a new customer from the short window, a new tailor from the list, two piec
   await orderTab(form, 'pieces');
   await form.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
-  await form.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('220');
+  await form.getByRole('textbox', { name: 'سعر القطعة' }).fill('220');
 
-  // A second piece. The browser's back from its page returns to the order, which has lost nothing.
+  // A second piece: the new one is the one shown, its card over the payment; the first is its button in the line.
   await form.getByRole('button', { name: 'تفصيل جديد' }).click();
+  const piece = (index: number) => form.locator(`[data-order-piece="${index}"]`).filter({ visible: true });
+  await expect(piece(1)).toHaveAttribute('aria-pressed', 'true');
   await form.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
-  await form.getByRole('spinbutton', { name: 'سعر القطعة' }).nth(1).fill('180');
-  await form.getByRole('button', { name: 'المقاسات والتفضيلات' }).nth(1).click();
-  await expect(page.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 2' })).toBeVisible();
-  await page.goBack();
-  await expect(form).toBeVisible();
-  await expect(form.getByRole('spinbutton', { name: 'سعر القطعة' }).first()).toHaveValue('220');
-  await expect(form.getByRole('spinbutton', { name: 'سعر القطعة' }).nth(1)).toHaveValue('180');
-  await orderTab(form, 'pay');
-  await expect(form.getByRole('button', { name: NEW_TAILOR.name })).toBeVisible();
-  await orderTab(form, 'pieces');
-  // The first piece gets a collar on its own page: pressing the thobe's neck opens its window. «موافق» returns to the order.
-  await form.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click();
-  const piece = page.getByRole('region', { name: 'المقاسات والتفضيلات: ثوب 1' });
-  await pieceTab(piece, 'figure');
-  await piece.locator('[data-zone="neck"]').first().dispatchEvent('click');
+  await form.getByRole('textbox', { name: 'سعر القطعة' }).fill('180');
+  await piece(0).click();
+  await expect(form.getByRole('textbox', { name: 'سعر القطعة' })).toHaveValue('220');
+  // The length, typed on the order: the customer's, one set for the two pieces.
+  await orderTab(form, 'measures');
+  await form.locator('[data-measure-fields] #mfit-length').fill(LENGTH);
+  // The first piece gets a collar: pressing the thobe's neck opens its window.
+  await orderTab(form, 'prefs');
+  await form.locator('[data-zone="neck"]').first().dispatchEvent('click');
   const neck = page.getByRole('dialog', { name: 'تفضيلات الرقبة' });
   await neck.getByRole('button', { name: 'قلاب', exact: true }).click();
   await neck.getByRole('button', { name: 'تم', exact: true }).click();
-  await piece.getByRole('button', { name: 'موافق' }).click();
-  await expect(form).toBeVisible();
+  await expect(form.locator('[data-prefs-count="1"]'), '«ثوب 1» has its collar').toBeVisible();
+  // «ثوب 2» has its own preferences, none yet; the measurements are the same.
+  await piece(1).click();
+  await expect(form.locator('[data-prefs-count="0"]'), '«ثوب 2» has none').toBeVisible();
+  await orderTab(form, 'measures');
+  await expect(form.locator('[data-measure-fields] #mfit-length')).toHaveValue(LENGTH);
 
-  await form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
+  // One press: the measurement on the customer, then the order.
+  await form.getByRole('button', { name: 'حفظ الطلب' }).click();
   await expect(form).toBeHidden({ timeout: 20_000 });
 
-  const { data: customer } = await db().from('customers').select('id').eq('tenant_id', SHOP.tenantId).eq('name', NEW_CUSTOMER.name).single();
+  const { data: customer } = await db().from('customers').select('id, measurements').eq('tenant_id', SHOP.tenantId).eq('name', NEW_CUSTOMER.name).single();
+  expect(Number((customer!.measurements as { length?: number } | null)?.length), 'the length is saved on the customer by the same press').toBeGreaterThan(0);
   const { data: tailor } = await db().from('staff').select('id, role').eq('tenant_id', SHOP.tenantId).eq('email', NEW_TAILOR.email).single();
   expect(tailor?.role, 'added as a tailor').toBe('tailor');
   const { data: orders } = await db().from('orders').select('id, customer_id, assigned_tailor_id').eq('tenant_id', SHOP.tenantId).gte('created_at', listPathStartedAt);

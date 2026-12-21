@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase/client';
 import { cn, dateText } from '../lib/utils';
 import { PriceDisplay } from './PriceDisplay';
 import { DatePicker } from './ui/DatePicker';
+import { NumberField } from './ui/NumberField';
 import { useDirection } from '../lib/direction';
 import { useToast } from '../contexts/ToastContext';
 import { localDateISO } from '../utils/localDate';
@@ -203,14 +204,12 @@ export default function PaymentVoucherModal({
                 <div className="absolute left-3 top-1/2 -translate-y-1/2 bg-surface-muted border border-border text-content-muted font-extrabold text-sm rounded-lg px-2.5 py-1.5 pointer-events-none select-none z-10">
                   {t('common.currency_word')}
                 </div>
-                <input
-                  type="number"
-                  step="0.01"
-                  max={supplier.balance > 0 ? supplier.balance : undefined}
+                <NumberField
+                  kind="money"
                   aria-invalid={amountInvalid}
-                  value={amount}
-                  onChange={(e) => {
-                    setAmount(e.target.value);
+                  value={amount === '' ? null : Number(amount)}
+                  onValueChange={(n) => {
+                    setAmount(n === null ? '' : String(n));
                     if (amountInvalid) setAmountInvalid(false);
                   }}
                   style={{ paddingLeft: '6.5rem', paddingRight: '1rem', textAlign: 'right' }}

@@ -6,6 +6,7 @@ import { Staff } from '../types';
 import { Percent, DollarSign, Save, Loader2, Scissors } from 'lucide-react';
 import { useToast } from '../contexts/ToastContext';
 import { cn } from '../lib/utils';
+import { NumberField } from './ui/NumberField';
 
 interface AdminTailorCommissionsProps {
   tenantId: string;
@@ -177,14 +178,11 @@ function TailorCommissionRow({
           <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-content-muted">
             {type === 'percentage' ? <Percent size={18} /> : <DollarSign size={18} />}
           </div>
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
+          <NumberField
+            kind="money"
+            value={value === '' ? null : Number(value)}
+            onValueChange={(n) => setValue(n === null ? '' : String(n))}
             className="w-full pl-4 pr-10 py-2.5 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-bold text-content text-left"
-            dir="ltr"
           />
         </div>
 

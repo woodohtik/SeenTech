@@ -6,6 +6,7 @@ import { sellerForInvoice } from '../../utils/sellerDetails';
 import { computePaidRemaining } from '../../utils/cartTotals';
 import { DEFAULT_THANK_YOU, useInvoiceLayout } from '../../lib/invoiceLayout';
 import { invoiceOfferRows, type InvoiceOffer } from '../../lib/offers/invoiceOffers';
+import { InvoiceOrderNote } from './InvoiceOrderNote';
 
 /**
  * «فاتورة / Invoice» for a shop not registered for VAT (seen-order-sheet-untaxed-invoice-task.md, phase 4, ق1):
@@ -36,6 +37,8 @@ export interface UntaxedInvoiceProps {
   sellerName?: string;
   /** «طباعة إيصال» (seen-simplified-invoice-no-trn-task.md): titled «إيصال / Receipt». */
   kind?: 'invoice' | 'receipt';
+  /** The order's note for the customer (seen-order-invoice-note-task.md). */
+  note?: string;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -59,7 +62,7 @@ function Row({ label, en, children }: { label: string; en: string; children: Rea
   );
 }
 
-export default function UntaxedInvoice({ orderNumber, issueDate, paymentMethod, paymentMethodEn = 'Cash', seller: rawSeller, customerName, items, offers, totals, branchName, sellerName, kind = 'invoice' }: UntaxedInvoiceProps) {
+export default function UntaxedInvoice({ orderNumber, issueDate, paymentMethod, paymentMethodEn = 'Cash', seller: rawSeller, customerName, items, offers, totals, branchName, sellerName, kind = 'invoice', note }: UntaxedInvoiceProps) {
   const layout = useInvoiceLayout();
   const seller = { ...rawSeller, ...sellerForInvoice(rawSeller, layout.header), logoUrl: layout.header.logoUrl || rawSeller.logoUrl };
   const align = layout.header.alignment;
@@ -159,6 +162,7 @@ export default function UntaxedInvoice({ orderNumber, issueDate, paymentMethod, 
           <div className="flex justify-between items-center gap-2"><span className="whitespace-nowrap">عدد القطع / Total Pieces:</span><span className="font-mono shrink-0">{totalPieces}</span></div>
           <div className="flex justify-between items-center gap-2"><span className="whitespace-nowrap">طريقة الدفع / Payment:</span><span className="text-left min-w-0"><bdi dir="rtl" data-pay-ar="" className="whitespace-nowrap">{paymentMethod}</bdi> / <bdi dir="ltr" data-pay-en="" className="whitespace-nowrap">{paymentMethodEn}</bdi></span></div>
         </div>
+        <InvoiceOrderNote note={note} variant="roll" />
 
         {layout.columns.showBarcode && orderNumber && (
           <div className="flex justify-center mb-1"><Barcode value={String(orderNumber)} format="CODE128" width={1} height={28} fontSize={9} margin={0} displayValue /></div>

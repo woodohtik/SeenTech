@@ -37,8 +37,10 @@ describe('a shop that turned tax off', () => {
 
   it('the sales record says «فاتورة» to it, in table and cards (one label, round 4 M9)', () => {
     const src = readFileSync('src/components/SalesRecord.tsx', 'utf8');
-    // Table and cards each through SaleTypeCell (seen-full-live-test-2026-12-13-task.md, م4), which holds the one label.
-    expect(src.split('<SaleTypeCell order={order} t={t}').length - 1).toBe(2);
+    // Table and cards each through SaleTypeCell (seen-full-live-test-2026-12-13-task.md, م4), which holds the one label;
+    // the cards are the phone's since seen-mobile-first-task.md (sales/SalesRecordMobile.tsx).
+    expect(src.split('<SaleTypeCell order={order} t={t}').length - 1).toBe(1);
+    expect(readFileSync('src/components/sales/SalesRecordMobile.tsx', 'utf8').split('<SaleTypeCell order={o} t={t}').length - 1).toBe(1);
     expect(readFileSync('src/components/sales/SaleTypeCell.tsx', 'utf8').split('<SaleTypeLabel order={order} t={t} />').length - 1).toBe(1);
     const both = "<span data-vat-only>{t('tax_invoices.b2c_label')}</span><span data-vat-off-only>{t('tax_invoices.plain_label')}</span>";
     expect(readFileSync('src/components/salesRecordLabels.tsx', 'utf8')).toContain(both);

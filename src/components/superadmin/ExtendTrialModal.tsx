@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase/client';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { FormField, FormRow } from '../ui/FormField';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * «تمديد التجربة» (seen-superadmin-audit-2026-12-10-task.md, phase 1 item 8):
@@ -73,9 +74,10 @@ export default function ExtendTrialModal({ isOpen, tenant, onClose, onDone }: Ex
       <div className="space-y-4" data-extend-trial>
         <FormRow columns={1}>
           <FormField label={t('saas.console.extend.days')} required help={t('saas.console.extend.days_help', { min: EXTEND_MIN_DAYS, max: EXTEND_MAX_DAYS })}>
+            {/* A NumberField; days outside EXTEND_MIN_DAYS..EXTEND_MAX_DAYS are refused on saving, with the message. */}
             {(id, describedBy) => (
-              <input id={id} aria-describedby={describedBy} type="number" inputMode="numeric" min={EXTEND_MIN_DAYS} max={EXTEND_MAX_DAYS} step={1}
-                value={days} onChange={(e) => setDays(e.target.value)} className={`${fieldClass} h-12`} />
+              <NumberField id={id} aria-describedby={describedBy} kind="integer" keepZero
+                value={days === '' ? null : Number(days)} onValueChange={(n) => setDays(n === null ? '' : String(n))} className={`${fieldClass} h-12`} />
             )}
           </FormField>
         </FormRow>

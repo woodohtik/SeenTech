@@ -14,6 +14,7 @@ import { useVerticalTerms } from '../hooks/useVerticalTerms';
 import { resolveTailoringTax, type TailoringTax } from '../utils/tailoringOrder';
 import { readTenantRow } from '../lib/tenantRow';
 import { useReportsData } from './reports/useReportsData';
+import { salesByPaymentMethod } from './reports/salesByPaymentMethod';
 import { visibleReportTabs } from './reports/visibleReportTabs';
 import { LineChart, Line } from 'recharts';
 import { Download, TrendingUp, Users, ShoppingBag, DollarSign, Filter, Search, ArrowUpDown, FileSpreadsheet, FileText, ChevronRight, Package, AlertTriangle, X, Calculator, Scissors, Truck, Landmark } from 'lucide-react';
@@ -187,14 +188,8 @@ export default function Reports({ tenantId }: { tenantId: string }) {
       .filter(o => o.status === 'cancelled')
       .reduce((sum, o) => sum + (o.totalAmount || 0), 0);
 
-    // Sales by Payment Method
-    const paymentMethods = nonCancelledOrders.reduce((acc: any, o) => {
-      const method = o.paymentMethod === 'cash' ? t('billing.modal_method_cash') :
-                    o.paymentMethod === 'network' ? t('common.payment_methods.network') :
-                    o.paymentMethod === 'cash_on_delivery' ? t('orders.payment_on_delivery_short') : t('common.other');
-      acc[method] = (acc[method] || 0) + (o.paidAmount || 0);
-      return acc;
-    }, {});
+    // Sales by Payment Method: each order's payments by their own way (seen-split-payment-task.md, phase 0 item 1).
+    const paymentMethods = salesByPaymentMethod(nonCancelledOrders, t);
 
     const paymentChartData = Object.entries(paymentMethods).map(([name, value]) => ({ name, value }));
 

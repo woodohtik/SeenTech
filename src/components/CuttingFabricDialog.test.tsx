@@ -50,8 +50,10 @@ describe('the garment components at cutting', () => {
   it('shows the defaults, lets the quantity change, and sends them with the cloth', () => {
     const onConfirm = vi.fn();
     render(<CuttingFabricDialog lines={[tailoringLine]} onCancel={() => {}} onConfirm={onConfirm} components={components} />);
-    const qty = screen.getByRole('spinbutton', { name: 'كمية أزرار صدف' });
+    const qty = screen.getByLabelText('كمية أزرار صدف');
     expect((qty as HTMLInputElement).value).toBe('5');
+    // A NumberField (seen-order-speed-number-fields-task.md, phase 3, batch 3).
+    expect((qty as HTMLInputElement).type).toBe('text');
     fireEvent.change(qty, { target: { value: '6' } });
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: ar.orders.cutting_fabric_confirm }));
@@ -73,5 +75,18 @@ describe('the garment components at cutting', () => {
   it('without the components prop, the window is cloth only, as before', () => {
     render(<CuttingFabricDialog lines={[tailoringLine]} onCancel={() => {}} onConfirm={() => {}} />);
     expect(screen.queryByText(ar.orders.cutting_components_title)).toBeNull();
+  });
+
+  // seen-order-speed-number-fields-task.md, phase 3 (batch 3): the cloth's metres are a NumberField.
+  it('٤٫٢٥ metres of cloth typed is 4.25', () => {
+    const onConfirm = vi.fn();
+    render(<CuttingFabricDialog lines={[tailoringLine]} onCancel={() => {}} onConfirm={onConfirm} />);
+    const box = screen.getByLabelText('كمية قطن بالمتر') as HTMLInputElement;
+    expect(box.type).toBe('text');
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: '٤٫٢٥' } });
+    expect(box.value).toBe('4.25');
+    fireEvent.click(screen.getByRole('button', { name: ar.orders.cutting_fabric_confirm }));
+    expect(onConfirm.mock.calls[0][0]).toEqual([expect.objectContaining({ lineKey: 'l1', meters: 4.25 })]);
   });
 });

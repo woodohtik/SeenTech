@@ -5,6 +5,7 @@ import { Shift } from '../types';
 import { useStaff } from '../contexts/StaffContext';
 import { Clock, DollarSign, User, Coins } from 'lucide-react';
 import { cn, getCurrencySymbol } from '../lib/utils';
+import { NumberField } from './ui/NumberField';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 
@@ -186,17 +187,12 @@ export default function ShiftManager({ tenantId, onShiftOpen, onCancel, alternat
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-content-muted font-bold self-center">
                 <Coins size={20} className="text-brand" />
               </span>
-              <input id="shift-opening-balance"
-                type="number"
-                value={openingBalance}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setOpeningBalance(val === '' ? '' : Number(val));
-                }}
+              <NumberField id="shift-opening-balance"
+                kind="money"
+                value={openingBalance === '' ? null : openingBalance}
+                onValueChange={(n) => setOpeningBalance(n === null ? '' : n)}
                 className="w-full px-20 py-4 bg-surface-muted/50 border border-border rounded-xl focus:ring-2 focus:ring-brand focus:border-brand outline-none text-2xl font-black text-content text-center"
                 placeholder={t('shift_manager.opening_balance_placeholder')}
-                min="0"
-                step="any"
               />
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-black text-content-muted bg-surface px-3 py-1.5 rounded-lg border border-border shadow-xs">
                 {getCurrencySymbol()}

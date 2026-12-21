@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase/client';
 import { useToast } from '../../contexts/ToastContext';
 import { useSizeSettings } from '../orders/SizeMatrixField';
 import { sizesFor, type SizeSystem } from '../../utils/sizeMatrix';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * The shop's sizes (seen-open-verticals-task.md, wave 3, item 3): letters,
@@ -68,8 +69,8 @@ export function SizeSettingsSetting({ tenantId }: { tenantId: string }) {
           {sizes.map((s) => (
             <div key={s} className="space-y-1">
               <label htmlFor={`sz-m-${s}`} className="block text-center text-sm font-black text-content" dir="ltr">{s}</label>
-              <input id={`sz-m-${s}`} type="number" inputMode="decimal" min={0} step={0.05} dir="ltr" value={meters[s] ?? ''} placeholder="0"
-                onChange={(e) => setMeters((m) => ({ ...m, [s]: e.target.value }))}
+              <NumberField id={`sz-m-${s}`} kind="quantity" decimals={2} value={(meters[s] ?? '') === '' ? null : Number(meters[s])}
+                onValueChange={(n) => setMeters((m) => ({ ...m, [s]: n === null ? '' : String(n) }))}
                 className="w-full h-12 px-1 rounded-xl border border-border bg-surface text-center font-bold text-content tabular-nums" />
             </div>
           ))}

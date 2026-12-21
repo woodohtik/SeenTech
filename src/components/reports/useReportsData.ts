@@ -31,7 +31,8 @@ export async function loadReportsData(tenantId: string, t: TFunction, scope: Rep
   const full = scope === 'all';
   const none = { data: [] as any[], error: null };
   const [ordersRes, customersRes, inventoryRes, staffRes, rolesRes, purchaseOrdersRes, suppliersRes, shiftEntriesRes, salesReturnsRes, orderItemsRes] = await Promise.all([
-    !full ? none : supabase.from('orders').select('*').eq('tenant_id', tenantId).order('order_date', { ascending: false }),
+    // With each order's payments: «المبيعات حسب طريقة الدفع» sums them by their own way (seen-split-payment-task.md).
+    !full ? none : supabase.from('orders').select('*, payments(method, amount)').eq('tenant_id', tenantId).order('order_date', { ascending: false }),
     !full ? none : supabase.from('customers').select('*').eq('tenant_id', tenantId),
     supabase.from('inventory_items').select('*').eq('tenant_id', tenantId),
     // pin_hash intentionally excluded — never expose bcrypt PIN hashes
@@ -144,6 +145,7 @@ export async function loadReportsData(tenantId: string, t: TFunction, scope: Rep
       discountAmount: o.discount_amount,
       orderNumber: o.order_number,
       paymentMethod: o.payment_method,
+      payments: o.payments,
       customerPhone: o.customer_phone,
       isTest: o.is_test,
       items: realItems

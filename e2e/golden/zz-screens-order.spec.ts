@@ -36,12 +36,12 @@ for (const [width, height] of SIZES) {
       // seen-quick-start-and-no-scroll-order-task.md, phase 3: the page's parts by their own marks.
       return [
         tag('1-header', f.querySelector('[data-order-top]')),
-        tag('2-fields', f.querySelector('[data-order-strip]')),
+        tag('2-measure', f.querySelector('[data-order-measure]')),
         tag('3-customer', f.querySelector('[data-order-customer]')),
-        tag('4-item', f.querySelector('[data-order-row]')),
+        tag('4-item', f.querySelector('[data-order-piece-card]')),
         tag('5-pieces', f.querySelector('[data-order-pieces]')),
         tag('6-money', f.querySelector('[data-order-money]')),
-        tag('7-notes-images', f.querySelector('[data-order-extras]')),
+        tag('7-notes-images', f.querySelector('[data-order-notes-panel]')),
         tag('8-actions', f.querySelector('[data-order-actions]')),
       ].filter(Boolean) as string[];
     });

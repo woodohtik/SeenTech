@@ -4,6 +4,7 @@ import { ArrowRight, X } from "lucide-react";
 import { generateVariantCombinations, type AttributeDraft } from "../../utils/variantCombinations";
 import { applyImageToSameValue, colorAttributeName, followProductPrice } from "../../utils/variantRows";
 import { VariantImagePicker } from "./VariantImagePicker";
+import { NumberField } from '../ui/NumberField';
 
 /**
  * seen-ux-fixes-batch-task.md item 10 -- the attribute-driven variant
@@ -340,14 +341,11 @@ export default function VariantAttributeBuilder({ baseSku, onCancel, onRowsChang
                       <span className="text-sm font-bold text-brand">{t("inventory.variants.special_price")}</span>
                     )}
                   </div>
-                  <input
+                  <NumberField
                     id={`variant-price-${row.key}`}
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    inputMode="decimal"
-                    value={row.price}
-                    onChange={(e) => setRowPrice(row.key, e.target.value)}
+                    kind="money"
+                    value={row.price === "" ? null : Number(row.price)}
+                    onValueChange={(n) => setRowPrice(row.key, n === null ? "" : String(n))}
                     onKeyDown={blockEnterSubmit}
                     className="w-full px-2.5 py-2 bg-surface-muted border border-border rounded-lg text-sm font-semibold text-content text-right outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                   />

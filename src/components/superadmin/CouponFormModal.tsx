@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 import { useToast } from '../../contexts/ToastContext';
 import { useTranslation } from 'react-i18next';
 import { createCoupon } from '../../services/couponService';
+import { NumberField } from '../ui/NumberField';
 
 /** الموظف (سوبر أدمن) يُنشئ كوبون خصم ليُعطيه لعميل عند التفاوض على
  * اشتراكه -- إما عام (restrictedTenantId فارغ) أو مخصَّص لتاجر واحد بعينه.
@@ -117,10 +118,10 @@ const CouponFormModal = ({
             </div>
             <div className="space-y-1.5">
               <label className="text-sm font-black text-content-muted uppercase">{t('saas.coupon_field_discount_value', 'القيمة')}</label>
-              <input
-                type="number"
-                value={discountValue}
-                onChange={(e) => setDiscountValue(e.target.value)}
+              <NumberField
+                kind="money"
+                value={discountValue === '' ? null : Number(discountValue)}
+                onValueChange={(n) => setDiscountValue(n === null ? '' : String(n))}
                 className="w-full bg-surface border border-border rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none"
               />
             </div>
@@ -140,10 +141,10 @@ const CouponFormModal = ({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label className="text-sm font-black text-content-muted uppercase">{t('saas.coupon_field_max_redemptions', 'الحد الأقصى للاستخدام')}</label>
-              <input
-                type="number"
-                value={maxRedemptions}
-                onChange={(e) => setMaxRedemptions(e.target.value)}
+              <NumberField
+                kind="integer"
+                value={maxRedemptions === '' ? null : Number(maxRedemptions)}
+                onValueChange={(n) => setMaxRedemptions(n === null ? '' : String(n))}
                 placeholder={t('saas.coupon_field_unlimited', 'بلا حد')}
                 className="w-full bg-surface border border-border rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none"
               />

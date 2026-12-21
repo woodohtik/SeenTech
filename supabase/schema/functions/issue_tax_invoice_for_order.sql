@@ -151,6 +151,12 @@ BEGIN
     v_notes := '__INVOICE_EXT_METADATA__:' || (public.app_invoice_notes_meta(v_notes) || jsonb_strip_nulls(jsonb_build_object(
       'b2b_company_name', NULLIF(v_buyer_company, ''), 'b2b_cr', NULLIF(v_buyer_cr, ''), 'b2b_address', v_buyer_address)))::text;
   END IF;
+  -- seen-order-invoice-note-task.md: the order's note for the customer, kept with the invoice so a reprint
+  -- never changes. For printing only; it is not part of the ZATCA XML.
+  IF NULLIF(btrim(COALESCE(v_order.invoice_note, '')), '') IS NOT NULL THEN
+    v_notes := '__INVOICE_EXT_METADATA__:' || (public.app_invoice_notes_meta(v_notes) || jsonb_build_object(
+      'invoice_note', v_order.invoice_note))::text;
+  END IF;
 
   v_invoice_number := public.allocate_tenant_invoice_number(v_tenant);
   v_invoice_number_str := 'INV-' || v_invoice_number::text;

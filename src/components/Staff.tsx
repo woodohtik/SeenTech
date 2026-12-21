@@ -38,8 +38,8 @@ import DeleteRoleModal from './staff/DeleteRoleModal';
 import RoleFormModal from './staff/RoleFormModal';
 import PinSetModal from './staff/PinSetModal';
 import PinDisableModal from './staff/PinDisableModal';
-import { StaffRoleChip } from './staff/StaffRoleChip';
-import { roleDisplayName } from '../utils/roleName';
+import { StaffRoleChip } from './staff/StaffRoleChip'; import { StaffCards } from './staff/StaffCards'; import { useMobileSearch } from './mobile/useMobileSearch';
+import { roleDisplayName } from '../utils/roleName'; import { DesktopOnly } from './mobile/ShellOnly';
 
 interface StaffProps {
   tenantId: string;
@@ -172,7 +172,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
   const [editingRole, setEditingRole] = useState<Role | null>(null);
   const [newRoleName, setNewRoleName] = useState('');
   const [newRoleDesc, setNewRoleDesc] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(''); useMobileSearch({ value: searchQuery, onChange: setSearchQuery, placeholder: t('settings_page.staff.search_placeholder') }); // the phone's top bar
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [branchFilter, setBranchFilter] = useState('all');
@@ -278,7 +278,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
     }
   }, [isModalOpen, editingStaff, reset]); // Removed branches and roles from dependencies to prevent unwanted resets while typing
 
-  const { fetchRoles, fetchOverrides } = useStaffData({
+  const { fetchRoles, fetchOverrides, fetchStaff, fetchStaffPins } = useStaffData({
     tenantId, setStaff, setOrders, setRoles, setBranches, setLoading, setOverrides, setStaffPins,
   });
 
@@ -906,7 +906,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
       </AnimatePresence>
 
       {viewMode !== 'permissions' && viewMode !== 'employee_activity' && (
-        <div className="grid grid-cols-1 main-640:grid-cols-2 main-720:grid-cols-4 gap-4 items-center">
+        <DesktopOnly><div className="grid grid-cols-1 main-640:grid-cols-2 main-720:grid-cols-4 gap-4 items-center max-lg:hidden">
           <IconInput
             type="text"
             startIcon={Search}
@@ -914,7 +914,6 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-          
           <SmartSelect 
             value={roleFilter}
             onChange={(val) => setRoleFilter(val)}
@@ -924,7 +923,6 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
               ...roles.map(role => ({ value: role.roleKey, label: roleDisplayName(role, t), icon: <Shield size={14} className="text-content-muted" /> }))
             ]}
           />
-
           <SmartSelect 
             value={branchFilter}
             onChange={(val) => setBranchFilter(val)}
@@ -934,7 +932,6 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
               ...branches.map(branch => ({ value: branch.id, label: branch.name, icon: <Building2 size={14} className="text-content-muted" /> }))
             ]}
           />
-
           <SmartSelect 
             value={statusFilter}
             onChange={(val) => setStatusFilter(val)}
@@ -945,15 +942,18 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
               { value: 'inactive', label: t('settings_page.staff.status_inactive'), icon: <XCircle size={14} className="text-danger" /> }
             ]}
           />
-        </div>
+        </div></DesktopOnly>
       )}
 
       {viewMode === 'employee_activity' && (
         <EmployeeActivityLogTab tenantId={tenantId} />
       )}
 
+      {viewMode === 'list' && <StaffCards staff={staffWithPerformance} shown={filteredStaff} status={statusFilter} onStatus={setStatusFilter} can={{ edit: canEdit, remove: canDelete }}
+        roleName={(m) => { const r = roles.find((x) => x.roleKey === m.role); return r ? roleDisplayName(r, t) : m.role; }} branchName={(m) => branches.find((b) => b.id === m.branchId)?.name || t('orders.not_specified')}
+        on={{ details: setSelectedStaffForDetails, edit: (m) => { setEditingStaff(m); setIsModalOpen(true); }, permissions: (m) => { setSelectedStaffForPermissions(m); setViewMode('permissions'); setPermissionTabMode('staff'); }, pin: togglePin, activate: (m) => void toggleStatus(m), remove: (id) => void handleDelete(id) }} />}
       {viewMode === 'list' && (
-        <div className="space-y-4">
+        <DesktopOnly><div className="space-y-4 max-lg:hidden">
           {filteredStaff.map((member) => {
             const isDropdownOpen = activeDropdown === member.id;
             return (
@@ -1172,7 +1172,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
               </motion.div>
             );
           })}
-        </div>
+        </div></DesktopOnly>
       )}
 
       {viewMode === 'permissions' && (
@@ -1800,9 +1800,8 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
         branches={branches}
         currentStaffName={currentStaff?.name}
         currentStaffEmail={currentStaff?.email}
-        onSuccess={() => {
-          setIsAddModalOpen(false);
-        }}
+        // No live update brings the new person in (useStaffData): the list is loaded again.
+        onSuccess={() => { setIsAddModalOpen(false); fetchStaff(); fetchStaffPins(); }}
       />
 
       {/* Modal */}

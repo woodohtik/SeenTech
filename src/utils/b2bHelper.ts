@@ -16,6 +16,8 @@ export interface TaxInvoiceExtendedNotes {
   items?: any[];
   created_by?: string;
   original_notes?: string;
+  /** The order's note for the customer, kept with the invoice when it was issued (seen-order-invoice-note-task.md). */
+  invoice_note?: string;
 }
 
 /**

@@ -21,7 +21,8 @@ vi.mock('../../ui/SmartSelect', () => ({
 vi.mock('../../PriceDisplay', () => ({ PriceDisplay: ({ amount }: { amount: number }) => <span>{Number(amount).toFixed(2)}</span> }));
 vi.mock('../../CurrencySymbol', () => ({ CurrencySymbol: () => null }));
 
-import { OrderPieceRow, type OrderPieceRowProps, type PieceFabric } from './OrderPieceRow';
+import { OrderPieceRow, type OrderPieceRowProps } from './OrderPieceRow';
+import type { PieceFabric } from './OrderPieceParts';
 
 afterEach(() => { cleanup(); document.body.innerHTML = ''; });
 
@@ -56,7 +57,7 @@ describe('a piece\'s row on the new order', () => {
     fireEvent.change(screen.getByLabelText('orders.piece_price'), { target: { value: '300' } });
     fireEvent.change(screen.getByLabelText('fabric'), { target: { value: 'f2' } });
     fireEvent.click(screen.getByRole('button', { name: 'orders.increase_quantity' }));
-    expect(values().items[0]).toMatchObject({ garmentType: 'بشت', price: '300', fabricId: 'f2', quantity: 3 });
+    expect(values().items[0]).toMatchObject({ garmentType: 'بشت', price: 300, fabricId: 'f2', quantity: 3 });
   });
 
   it('the line\'s total is the quantity by the price', () => {
@@ -129,13 +130,9 @@ describe('a piece\'s row on the new order', () => {
     expect(document.getElementById('order-item-0-details')!.textContent).toBe('orders.fit.details');
   });
 
-  it('no «تفاصيل» where the activity has no fields; «المقاسات والتفضيلات» with its state where the piece has a page', () => {
-    const onOpen = vi.fn();
-    render(<Row measure={{ state: { key: 'orders.line_measure.complete_prefs', tone: 'ok', count: 4 }, onOpen, forward: 'left' }} />);
+  it('no «تفاصيل» where the activity has no fields', () => {
+    render(<Row />);
     expect(document.getElementById('order-item-0-details')).toBeNull();
-    expect(document.getElementById('order-item-0-measure-state')!.textContent).toBe('orders.line_measure.short_complete_prefs:4');
-    fireEvent.click(document.getElementById('order-item-0-measure')!);
-    expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
   it('a wrong field is marked on the row; the only piece has no bin', () => {
@@ -147,5 +144,32 @@ describe('a piece\'s row on the new order', () => {
     expect(onRemove).toHaveBeenCalledTimes(1);
     rerender(<Row canRemove={false} />);
     expect(screen.queryByRole('button', { name: 'common.delete' })).toBeNull();
+  });
+
+  // seen-order-speed-number-fields-task.md, phase 3 (batch 1): NumberField.
+  it('a price of 0 opens empty, «0.00» in grey; the quantity 1 stays written', () => {
+    function Fresh() {
+      const { register, setValue, watch } = useForm<any>({ defaultValues: { items: [{ garmentType: '', quantity: 1, price: 0, attributes: {} }] } });
+      const item = watch('items.0');
+      return <OrderPieceRow index={0} item={item} register={register} setValue={setValue as any} pieceName="ثوب 1" typePlaceholder="النوع"
+        fabricOptions={[]} fabricValue="" onFabric={() => {}} fabric={FABRIC} showFabric={false} unit="م" fabricHint="hint" canRemove={false} onRemove={() => {}} />;
+    }
+    render(<Fresh />);
+    const price = screen.getByLabelText('orders.piece_price') as HTMLInputElement;
+    expect(price.value).toBe('');
+    expect(price.placeholder).toBe('0.00');
+    expect((screen.getByLabelText('orders.quantity_pieces') as HTMLInputElement).value).toBe('1');
+  });
+
+  it('٢٥٠ in the price is 250; a quantity typed in Arabic digits too', () => {
+    render(<Row />);
+    const price = screen.getByLabelText('orders.piece_price');
+    fireEvent.focus(price);
+    fireEvent.change(price, { target: { value: '٢٥٠' } });
+    expect(values().items[0].price).toBe(250);
+    const qty = screen.getByLabelText('orders.quantity_pieces');
+    fireEvent.focus(qty);
+    fireEvent.change(qty, { target: { value: '٣' } });
+    expect(values().items[0].quantity).toBe(3);
   });
 });

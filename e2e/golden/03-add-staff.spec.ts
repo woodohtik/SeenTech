@@ -66,6 +66,8 @@ test('the owner adds a PIN-only tailor with a 10% commission', async ({ page }) 
   await page.getByPlaceholder('0', { exact: true }).fill('10');
   await page.getByRole('button', { name: 'تأكيد الإضافة' }).click();
   await expect(page.getByRole('heading', { name: 'إضافة موظف جديد' })).toBeHidden({ timeout: 20_000 });
+  // In the list at once, with no reload (seen-customer-videos-fix-task.md: it showed only after one).
+  await expect(page.getByText('خياط بالرمز', { exact: true }).first()).toBeVisible({ timeout: 10_000 });
 
   const { data: staff } = await db().from('staff').select('uid, email, role, pin_hash, commission_type, commission_value').eq('tenant_id', SHOP.tenantId).eq('name', 'خياط بالرمز');
   expect(staff, 'one staff row').toHaveLength(1);

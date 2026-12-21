@@ -13,6 +13,7 @@
 - [ ] **Sentry نظيف على staging لمدة 24 ساعة:** ما فيه خطأ **جديد** في `seen-web` أو `seen-server` بالبيئة `staging`.
 - [ ] **كل migration جديدة طُبّقت على staging، ولها ملف postcheck** في `scripts/release/` نجح هناك.
 - [ ] `npx tsx scripts/verify-deploy.ts --host staging.seentech.io --ref origin/staging`: يقول OK.
+- [ ] **فيديوهات الشرح:** لو تغيّرت شاشة لها فيديو، `npm run clips` (أو `npm run clips -- <id>`) على القاعدة المحلية، وورقة المراجعة في `videos/out/help-clips/` مطابقة. `helpClips.stale.test.ts` ينبّه باسم الفيديو.
 
 ## ب. الفحص اليدوي (15 دقيقة، على جهاز حقيقي)
 

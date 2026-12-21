@@ -5,10 +5,10 @@ import { useMeasuredSteps, useShellLayout } from '../hooks/useShellLayout';
 import { assistantWidthCss } from '../lib/shellLayout';
 import SubscriptionExpiryBanner from './SubscriptionExpiryBanner';
 import { setShopWhatsAppSettings } from '../utils/whatsapp';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   LogOut,
-  ChevronLeft, ChevronDown,
+  ChevronLeft,
   Lock,
   Building2,
   ArrowRightLeft,
@@ -16,9 +16,7 @@ import {
   Sun,
   Moon,
   LayoutGrid,
-  List,
-  Menu,
-  X as XIcon
+  List
 } from 'lucide-react';
 import { Icon } from './ui/Icon';
 import OfflineBanner from './OfflineBanner';
@@ -28,7 +26,7 @@ const OfflineStatusIndicator = React.lazy(() => import('./OfflineStatusIndicator
 import UpdateAvailableBanner from './UpdateAvailableBanner';
 import { supabase } from '../lib/supabase/client';
 import { readTenantRow, setTestTools, setVatOff } from '../lib/tenantRow';
-import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isFocusPage } from '../lib/formPages'; import { QuickStartLink, QuickStartSectionsLabel } from './start/QuickStartLink'; import { pageTitle, usePageTitle } from '../lib/pageTitle'; import { SettingsSidebarSections } from './settings/SettingsSidebarSections';
+import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isFocusPage } from '../lib/formPages'; import { QuickStartLink, QuickStartSectionsLabel } from './start/QuickStartLink'; import { pageTitle, usePageTitle } from '../lib/pageTitle'; import { SettingsSidebarSections } from './settings/SettingsSidebarSections'; import { SidebarNavItem } from './layout/SidebarNavItem'; import { HelpClipHost } from './help/HelpClipHost';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLocation } from 'react-router-dom';
@@ -36,7 +34,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { motion, AnimatePresence } from 'motion/react';
 
 import { UserRole, Staff as StaffType, PermissionKey } from '../types';
-import { getFilteredNavItems, isNavModuleOn, navLabelKey } from '../config/navigation';
+import { getFilteredNavItems, isNavItemShown, navLabelKey } from '../config/navigation'; import { MobileShell } from './mobile/MobileShell';
 import { usePermissions } from '../hooks/usePermissions';
 import { VerticalConfigProvider, useVerticalConfig } from '../hooks/useVerticalConfig';
 import { useVerticalTerms } from '../hooks/useVerticalTerms';
@@ -60,7 +58,7 @@ import NewOrderAlert from './NewOrderAlert';
 
 import { isRtlLang } from '../lib/direction';
 import { usePosCartOnScreen } from '../lib/posCartOnScreen';
-import { aiFabClassName } from './assistant/aiFabPlacement'; import { AssistantControlContext } from './assistant/AssistantControlContext';
+import { aiFabClassName } from './assistant/aiFabPlacement'; import { AssistantControlContext } from './assistant/AssistantControlContext'; import { DesktopOnly, PhoneOnly } from './mobile/ShellOnly';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -84,6 +82,7 @@ export default function Layout(props: LayoutProps) {
   );
 }
 
+const noHelpClips = () => false; // the platform's own people, inside a shop: no help clips
 function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked = false }: LayoutProps) {
   const { modules: verticalModules, vertical: activeVertical } = useVerticalConfig();
   const tv = useVerticalTerms();
@@ -97,7 +96,6 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
   const [tenantName, setTenantName] = React.useState<string>(t('common.tailor_system'));
   const [isLangOpen, setIsLangOpen] = React.useState(false);
   const [layoutMode, setLayoutMode] = React.useState<'sidebar' | 'grid'>('sidebar');
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
   // seen-responsive-layout-task.md Phase 1: the sidebar's fold and the
   // assistant's place are one decision (lib/shellLayout.ts), by the window's
@@ -208,27 +206,20 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
   const isTailor = role === 'tailor';
 
   const effectiveRole = currentStaff?.role || role;
+  const roleName = effectiveRole === 'owner' ? t('permissions.roles.owner.name') : effectiveRole === 'cashier' ? t('common.roles.cashier') : effectiveRole === 'tailor' ? tv('common.roles.tailor')
+    : effectiveRole === 'super_admin' ? t('common.roles.super_admin') : effectiveRole === 'support_tech' ? t('common.roles.support_tech') : (effectiveRole || t('common.roles.user'));
 
   const { hasPermission, loading: permissionsLoading } = usePermissions(currentStaff ?? null);
+  const canNav = (p: string) => hasPermission(p as PermissionKey); const seesAll = isImpersonatingSaaS || isOwner || effectiveRole === 'super_admin';
 
   // Dynamic RBAC Menu Configuration
   const navItems = getFilteredNavItems(effectiveRole, isActingAsSaaS, isImpersonatingSaaS).map(item => ({
     ...item,
     label: t(navLabelKey(item, verticalModules), item.defaultLabel ?? item.labelKey)
   }))
-  // A section whose module is off for this shop (tenants.enabled_modules,
-  // narrowed by the activity -- a fabric store takes no orders) is hidden.
-  // Not before the settings are known: nothing disappears while loading.
-  .filter(item => isNavModuleOn(item, verticalModules))
-  // A section for some activities only (quotes: furniture).
-  .filter(item => !item.verticals || (!!activeVertical && item.verticals.includes(activeVertical)))
-  .filter(item => {
-    // Secondary check for fine-grained permissions if explicitly required
-    if (isImpersonatingSaaS || isOwner || effectiveRole === 'super_admin') return true;
-    if (item.permissions) return item.permissions.some(p => hasPermission(p as PermissionKey));
-    if (item.permission) return hasPermission(item.permission as PermissionKey);
-    return true;
-  });
+  // The shop's modules (a fabric store takes no orders; nothing hidden before they are known), its activity
+  // (quotes: furniture) and the person's permissions -- the phone's bottom bar asks the same (isNavItemShown).
+  .filter(item => isActingAsSaaS || isNavItemShown(item, canNav, verticalModules, activeVertical, seesAll));
   usePageTitle(pageTitle(location.pathname, navItems, t, i18n.language)); // the tab's title, page by page (seen-full-live-test-2026-12-13-task.md, ت15)
   const canViewBilling = hasPermission('settings.billing');
 
@@ -246,7 +237,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
   );
 
   return (
-    <>
+    <HelpClipHost userId={currentStaff?.id ?? dbUser?.id} can={isActingAsSaaS ? noHelpClips : tourHasPermission}>
     <div
       // The page gives room to the assistant only when it is docked. Padding
       // alone moves, briefly, and not at all for people who asked for less motion.
@@ -275,13 +266,6 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
       </div>
       <React.Suspense fallback={null}><OfflineStatusIndicator tenantId={tenantId || undefined} /></React.Suspense>
       <UpdateAvailableBanner />
-      {/* Mobile Drawer Overlay */}
-      {isMobileMenuOpen && (
-        <div 
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 lg:hidden"
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
-      )}
 
       {/* Sidebar */}
       {layoutMode === 'sidebar' && (
@@ -291,7 +275,8 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           dir={isRtl ? 'rtl' : 'ltr'}
           style={{ top: impersonationTenantId ? IMPERSONATION_BANNER_HEIGHT : 0 }}
           className={cn(
-            "bg-surface flex flex-col transition-all duration-300 z-40",
+            // Under 1024 the phone's shell (MobileShell) holds the sections: no drawer (seen-mobile-first-task.md).
+            "bg-surface hidden lg:flex flex-col transition-all duration-300 z-40",
             isRtl ? "border-l border-border" : "border-r border-border",
             // Desktop behavior
             isCollapsed ? "lg:w-20" : "lg:w-64",
@@ -299,9 +284,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
             isRtl 
               ? "fixed inset-y-0 right-0 lg:sticky lg:inset-y-0 lg:right-0 lg:left-auto transform" 
               : "fixed inset-y-0 left-0 lg:sticky lg:inset-y-0 lg:left-0 lg:right-auto transform",
-            isMobileMenuOpen 
-              ? "translate-x-0 w-64 max-w-[80vw] shadow-2xl" 
-              : (isRtl ? "translate-x-full lg:translate-x-0" : "-translate-x-full lg:translate-x-0")
+            isRtl ? "translate-x-full lg:translate-x-0" : "-translate-x-full lg:translate-x-0"
           )}
         >
         {/* Collapse Toggle - Desktop only */}
@@ -335,28 +318,19 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
 
         <div className={cn(
           "p-4 flex items-center border-b border-border min-h-[5.5rem] relative",
-          isCollapsed && !isMobileMenuOpen ? "justify-center" : "justify-center w-full"
+          isCollapsed ? "justify-center" : "justify-center w-full"
         )}>
-          <Link to="/" data-testid="sidebar-logo" aria-label={t('start.first_page')} onClick={() => setIsMobileMenuOpen(false)} className="flex justify-center items-center py-1 w-full overflow-hidden rounded-2xl">
+          <Link to="/" data-testid="sidebar-logo" aria-label={t('start.first_page')} className="flex justify-center items-center py-1 w-full overflow-hidden rounded-2xl">
             <img
               src="/Logo.svg"
               alt="Seen Logo"
               className={cn(
                 "object-contain shrink-0 transition-all duration-300",
-                (isCollapsed && !isMobileMenuOpen) ? "h-5 max-w-[24px] w-auto" : "w-[120px] h-[80px]"
+                isCollapsed ? "h-5 max-w-[24px] w-auto" : "w-[120px] h-[80px]"
               )}
             />
           </Link>
-          
-          {/* Close button for mobile */}
-          <button
-            type="button"
-            aria-label={t('common.close')}
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="lg:hidden absolute left-4 top-1/2 -translate-y-1/2 p-2 hover:bg-surface-muted rounded-full"
-          >
-            <XIcon size={20} className="text-content-muted" />
-          </button>
+
         </div>
 
         {currentStaff && (
@@ -383,8 +357,8 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           </div>
         )}
 
-        <QuickStartLink variant="sidebar" collapsed={isCollapsed && !isMobileMenuOpen} onNavigate={() => setIsMobileMenuOpen(false)} />
-        <nav className="flex-1 p-4 space-y-2 overflow-y-auto overflow-x-hidden"><QuickStartSectionsLabel collapsed={isCollapsed && !isMobileMenuOpen} />
+        <QuickStartLink variant="sidebar" collapsed={isCollapsed} />
+        <nav className="flex-1 p-4 space-y-2 overflow-y-auto overflow-x-hidden"><QuickStartSectionsLabel collapsed={isCollapsed} />
           {permissionsLoading ? (
             <div className="space-y-3 px-2">
               {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -401,36 +375,8 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
 
               return (
                 <React.Fragment key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    id={tourId}
-                    data-tour={tourId ? tourId.replace('tour-', '') : undefined}
-                    aria-label={isCollapsed && !isMobileMenuOpen ? item.label : undefined}
-                    // On /settings its sections open under it (SettingsSidebarSections); this undoes the 26 November «its own tabs only».
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={({ isActive }) => cn(
-                      "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group relative",
-                      (isActive || (item.to === '/dashboard' && location.pathname === '/') || (item.to === '/orders' && location.pathname === '/my-work'))
-                        ? "bg-brand/10 text-brand font-medium" 
-                        : "text-content-muted hover:bg-surface-muted hover:text-content",
-                      isCollapsed && "lg:justify-center lg:px-0"
-                    )}
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <Icon name={item.icon} className={cn("shrink-0", !isActive && "group-hover:scale-110 transition-transform")} />
-                        {(!isCollapsed || isMobileMenuOpen) && <span data-nav-label className={cn("flex-grow min-w-0 line-clamp-2 break-words leading-snug", isRtl ? "text-right" : "text-left")}>{item.label}</span>}
-                        {item.to === '/settings' && onSettings && (!isCollapsed || isMobileMenuOpen) && <ChevronDown size={16} aria-hidden="true" className="shrink-0" />}
-                        {/* Tooltip for collapsed state */}
-                        {isCollapsed && (
-                          <div aria-hidden="true" className="hidden lg:block absolute start-full ms-2 px-2 py-1 bg-brand text-white text-sm rounded-[6px] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50 shadow-lg">
-                            {item.label}
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </NavLink>
-                  {item.to === '/settings' && onSettings && (!isCollapsed || isMobileMenuOpen) && <SettingsSidebarSections onNavigate={() => setIsMobileMenuOpen(false)} />}
+                  <SidebarNavItem item={item} tourId={tourId} alsoActive={(item.to === '/dashboard' && location.pathname === '/') || (item.to === '/orders' && location.pathname === '/my-work')} folded={isCollapsed} collapsed={isCollapsed} isRtl={isRtl} chevron={item.to === '/settings' && !!onSettings} />
+                  {item.to === '/settings' && onSettings && !isCollapsed && <SettingsSidebarSections />}
                 </React.Fragment>
               );
             })
@@ -447,89 +393,18 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           so on a phone the page never scrolled -- the address bar stayed, a tap on the status bar did not
           go to the top (seen-ui-responsive-alignment-audit-task.md, finding 06). */}
       <div className={cn("flex-1 flex flex-col overflow-x-clip relative min-w-0", isFitPage(location.pathname) && "h-full min-h-0 overflow-y-hidden")}>
-        {/* Mobile Header (Fixed Top Bar) */}
-        {layoutMode === 'sidebar' && (
-          <header
-            className="lg:hidden fixed left-0 right-0 h-20 bg-surface/90 backdrop-blur-xl border-b border-border/60 flex items-center justify-between px-4 sm:px-6 shrink-0 z-40 shadow-[0_8px_30px_rgb(0,0,0,0.02)]"
-            style={{ top: impersonationTenantId ? IMPERSONATION_BANNER_HEIGHT : 0 }}
-            dir={isRtl ? 'rtl' : 'ltr'}
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <button
-                id="tour-mobile-menu-btn"
-                data-tour="mobile-menu-btn"
-                type="button"
-                aria-label={t('common.menu', 'القائمة')}
-                aria-expanded={isMobileMenuOpen}
-                aria-controls="tour-sidebar"
-                onClick={() => setIsMobileMenuOpen(true)}
-                className="p-2.5 bg-surface-muted hover:bg-border/60 text-content rounded-2xl transition-all active:scale-95 border border-border/40 flex items-center justify-center shadow-sm cursor-pointer"
-              >
-                <Menu size={22} />
-              </button>
-              
-              <div className="flex min-w-0 items-center gap-2.5">
-                {tenantLogo ? (
-                  <img src={tenantLogo} alt="Logo" className="w-10 h-10 rounded-2xl object-cover border border-border/60 shadow-sm shrink-0" />
-                ) : (
-                  <div className="w-10 h-10 rounded-2xl bg-brand/10 text-brand flex items-center justify-center font-black text-sm border border-brand/20 shadow-sm shrink-0">
-                    {tenantName?.charAt(0).toUpperCase()}
-                  </div>
-                )}
-                <div className="flex min-w-0 flex-col text-start">
-                  <span data-shop-name className="font-black text-content line-clamp-2 break-words max-w-[150px] text-sm leading-tight">{tenantName}</span>
-                  <div className="flex items-center gap-1.5 mt-0.5 justify-start rtl:justify-start ltr:justify-start">
-                    <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse shadow-[0_0_6px_rgba(16,185,129,0.5)]" />
-                    <span className="text-sm text-success font-bold uppercase leading-none">
-                      {t('saas.status_active')}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <div className="flex shrink-0 items-center gap-3">
-              <QuickStartLink variant="bar" />
-              <div className={cn("hidden sm:flex flex-col", isRtl ? "items-start ml-2" : "items-end mr-2")}>
-                <span className="text-sm font-black text-content leading-none">{currentStaff?.name || dbUser?.display_name || dbUser?.email || 'User'}</span>
-                <span className="text-sm font-bold text-content-muted uppercase mt-1">
-                  {effectiveRole === 'owner'
-                    ? t('permissions.roles.owner.name')
-                    : effectiveRole === 'cashier'
-                      ? t('common.roles.cashier')
-                      : effectiveRole === 'tailor'
-                        ? tv('common.roles.tailor')
-                        : effectiveRole === 'super_admin'
-                          ? t('common.roles.super_admin')
-                          : effectiveRole === 'support_tech'
-                            ? t('common.roles.support_tech')
-                            : (effectiveRole || t('common.roles.user'))}
-                </span>
-              </div>
-              
-              <div id="tour-user-menu-mobile" data-tour="user-menu-mobile">
-                <UserPreferencesMenu
-                  currentStaff={currentStaff}
-                  role={effectiveRole || null}
-                  onLock={() => {
-                    if (onLock) onLock();
-                  }}
-                  onLogout={handleLogout}
-                  layoutMode={layoutMode}
-                  isCollapsed={true}
-                  dropdownPosition="bottom"
-                  align={isRtl ? 'left' : 'right'}
-                  onToggleLayout={toggleLayoutMode}
-                  className="shadow-sm"
-                />
-              </div>
-            </div>
-          </header>
-        )}
+        {/* Under 1024px: the phone's shell, in the old top bar's and the drawer's place (seen-mobile-first-task.md). */}
+        <PhoneOnly><MobileShell
+          role={effectiveRole} can={canNav} all={seesAll} modules={verticalModules} vertical={activeVertical} nav={navItems}
+          tenantId={tenantId} shopName={tenantName} onLogout={handleLogout} onLock={currentStaff?.pin && onLock ? onLock : undefined}
+          person={{ name: currentStaff?.name || dbUser?.display_name || dbUser?.email || '', role: roleName, to: hasPermission('settings.view') ? '/settings?tab=profile' : undefined }}
+          onAssistant={assistantAvailable ? () => setAssistantOpen(true) : undefined}
+          top={impersonationTenantId ? IMPERSONATION_BANNER_HEIGHT : 0}
+        /></PhoneOnly>
 
         {/* Top Header for Grid Mode */}
         {layoutMode === 'grid' && (
-          <header className="h-20 bg-surface border-b border-border flex items-center justify-between px-6 shrink-0">
+          <DesktopOnly><header className="h-20 bg-surface border-b border-border max-lg:hidden flex items-center justify-between px-6 shrink-0">
             <div className="flex items-center gap-4">
               {tenantLogo ? (
                 <>
@@ -565,15 +440,14 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
                 />
               </div>
             </div>
-          </header>
+          </header></DesktopOnly>
         )}
 
-        {/* Wraps the checklist bar + page content together so the fixed
-            mobile header's height is compensated for exactly once, whether
-            or not the checklist bar itself is currently shown. */}
+        {/* Wraps the checklist bar + page content together so the fixed mobile header's height is
+            compensated for exactly once, whether or not the checklist bar itself is currently shown. */}
         <div className={cn(
-          "flex-1 flex flex-col overflow-x-hidden", isFitPage(location.pathname) && "min-h-0 overflow-y-hidden",
-          layoutMode === 'sidebar' ? "mt-20 lg:mt-0" : "" // Add margin for fixed mobile header only in sidebar mode
+          "flex-1 flex flex-col overflow-x-hidden max-lg:overflow-x-clip", // clip, not hidden, on the phone: hidden made it a scroll box, and the lists' sticky chips counted from it
+          isFitPage(location.pathname) && "min-h-0 overflow-y-hidden"
         )}>
         {!orderFocus && !isActingAsSaaS && !impersonationTenantId && currentStaff?.has_seen_onboarding && (
           <SetupChecklistBar tenantId={tenantId} hasPermission={tourHasPermission} />
@@ -588,7 +462,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           tabIndex={-1}
           id="tour-dashboard-container"
           data-tour="dashboard-container"
-          className={cn("flex-1 overflow-x-clip flex flex-col outline-none focus-visible:shadow-none p-4 main-640:px-8 main-640:pt-8 ", isFitPage(location.pathname) && 'min-h-0', isFormPage(location.pathname) ? 'pb-0' : isFitPage(location.pathname) ? 'pb-[calc(1rem+env(safe-area-inset-bottom))]' : cn('pb-[calc(5.5rem+env(safe-area-inset-bottom))]', location.pathname.startsWith('/sales') ? 'lg:pb-8' : 'lg:pb-24'), orderFocus && 'max-[899px]:pt-2 [@media(max-height:680px)]:main-640:pt-4')}
+          className={cn("flex-1 overflow-x-clip flex flex-col outline-none focus-visible:shadow-none p-4 main-640:px-8 main-640:pt-8 max-lg:pt-2!", isFitPage(location.pathname) && 'min-h-0', isFormPage(location.pathname) ? 'pb-0' : isFitPage(location.pathname) ? 'pb-[calc(1rem+env(safe-area-inset-bottom))] max-lg:pb-[calc(5rem+env(safe-area-inset-bottom))]' : cn('pb-[calc(5.5rem+env(safe-area-inset-bottom))]', location.pathname.startsWith('/sales') ? 'lg:pb-8' : 'lg:pb-24'), orderFocus && 'max-[899px]:pt-2 [@media(max-height:680px)]:main-640:pt-4')}
         >
           {layoutMode === 'grid' && location.pathname === '/' ? (
             <div className="max-w-7xl mx-auto space-y-12 py-8 flex-1">
@@ -693,6 +567,6 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
         <NewOrderAlert tenantId={tenantId} enabled={hasPermission('orders.view')} currentStaffId={currentStaff?.id} />
       )}
     </div>
-    </>
+    </HelpClipHost>
   );
 }

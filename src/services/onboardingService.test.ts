@@ -1,9 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const rpc = vi.fn();
-vi.mock('../lib/supabase/client', () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a) } }));
+const staffRow = vi.fn();
+const staffQuery = { select: () => staffQuery, eq: (k: string, v: string) => { staffQuery.where[k] = v; return staffQuery; }, maybeSingle: () => staffRow(staffQuery.where), where: {} as Record<string, string> };
+vi.mock('../lib/supabase/client', () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a), from: (t: string) => (t === 'staff' ? staffQuery : null) } }));
+const logEmployeeAction = vi.fn();
+vi.mock('./employeeAuditService', () => ({ logEmployeeAction: (...a: unknown[]) => logEmployeeAction(...a) }));
 
-import { completeOnboarding, onboardingPayload, vatNumberMissing } from './onboardingService';
+import { completeOnboarding, logSetupDone, onboardingPayload, vatNumberMissing } from './onboardingService';
 
 const form = {
   shopName: '  محل الفحص ', phone: '0500016001', address: 'شارع العليا 12', city: ' الرياض ', country: 'KSA',
@@ -41,5 +45,24 @@ describe('the setup screen saves in one call', () => {
     expect(vatNumberMissing({ taxStatus: 'registered', taxNumber: '12345' })).toBe(true);
     expect(vatNumberMissing({ taxStatus: 'registered', taxNumber: '300000000000003' })).toBe(false);
     expect(vatNumberMissing({ taxStatus: 'unregistered', taxNumber: '' })).toBe(false);
+  });
+});
+
+// seen-customer-videos-task.md: a new shop's first log line was refused (409, employee_activity_logs_staff_id_fkey):
+// it went in under the login's id, and staff_id is the staff row's.
+describe('the setup is logged under the owner\'s staff row', () => {
+  beforeEach(() => { staffRow.mockReset(); logEmployeeAction.mockReset(); staffQuery.where = {}; });
+
+  it('finds the owner the setup made in this shop, and logs under that row, not the login', async () => {
+    staffRow.mockResolvedValue({ data: { id: 'staff-9' }, error: null });
+    await logSetupDone('shop-1', 'login-1', 'محل الفحص', 'تم الإعداد');
+    expect(staffQuery.where).toEqual({ tenant_id: 'shop-1', uid: 'login-1' });
+    expect(logEmployeeAction).toHaveBeenCalledWith('shop-1', 'staff-9', 'محل الفحص', 'security', 'تم الإعداد');
+  });
+
+  it('no row found: nothing is sent (a refused insert is no log either)', async () => {
+    staffRow.mockResolvedValue({ data: null, error: null });
+    await logSetupDone('shop-1', 'login-1', 'محل الفحص', 'تم الإعداد');
+    expect(logEmployeeAction).not.toHaveBeenCalled();
   });
 });

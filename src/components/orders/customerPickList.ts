@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase/client';
 import { getCachedCustomers, getCachedOrders } from '../../lib/offline/cacheSync';
 
@@ -19,8 +19,6 @@ export interface PickCustomer {
 }
 
 export const PICK_LIMIT = 20;
-/** How many of the shop's latest orders name the customers of the first list. */
-const RECENT_ORDERS = 300;
 
 /** The digits of a mobile being searched, without the country code or the leading zero; null when it is not a number. */
 export function phoneNeedle(query: string): string | null {
@@ -29,11 +27,17 @@ export function phoneNeedle(query: string): string | null {
   return q.replace(/\D/g, '').replace(/^(?:00966|966|0)/, '') || null;
 }
 
+/** A name or company searched, cleaned of what would end a filter's value (, ( ) % * " \); null for a mobile or nothing. */
+export function searchTerm(query: string): string | null {
+  if (phoneNeedle(query)) return null;
+  return query.replace(/[,()%*"\\]+/g, ' ').replace(/\s+/g, ' ').trim() || null;
+}
+
 /** The search as a PostgREST `or` filter; what would end a value in it (, ( ) % * " \) is taken out. */
 export function searchFilter(query: string): string | null {
   const phone = phoneNeedle(query);
   if (phone) return `phone.ilike.%${phone}%`;
-  const term = query.replace(/[,()%*"\\]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const term = searchTerm(query);
   return term ? `name.ilike.%${term}%,company_name.ilike.%${term}%` : null;
 }
 
@@ -65,48 +69,40 @@ export function searchCustomers(list: readonly PickCustomer[], query: string): P
   return list.filter((c) => `${c.name} ${c.companyName || ''}`.toLocaleLowerCase().includes(term));
 }
 
-const COLUMNS = 'id, name, phone, company_name, created_at';
-const fromRow = (r: any): PickCustomer => ({ id: r.id, name: r.name, phone: r.phone || '', companyName: r.company_name || null, createdAt: r.created_at });
-
-async function lastOrdersOf(tenantId: string, ids: string[]): Promise<Map<string, string>> {
-  if (!ids.length) return new Map();
-  const { data, error } = await supabase.from('orders').select('customer_id, created_at')
-    .eq('tenant_id', tenantId).in('customer_id', ids).neq('status', 'cancelled')
-    .order('created_at', { ascending: false }).limit(RECENT_ORDERS);
+/**
+ * The server's list in one read (seen-order-speed-number-fields-task.md, phase 1): order_customer_pick
+ * gives what four reads gave, in the same order. The shop is the staff member's (app_current_tenant_id).
+ */
+async function fromServer(query: string): Promise<PickCustomer[]> {
+  const { data, error } = await supabase.rpc('order_customer_pick', { p_phone: phoneNeedle(query), p_term: searchTerm(query), p_limit: PICK_LIMIT });
   if (error) throw error;
-  return lastOrderByCustomer((data || []) as any[]);
+  return orderForPick(((data || []) as any[]).map((r): PickCustomer => ({
+    id: r.id, name: r.name, phone: r.phone || '', companyName: r.company_name || null, createdAt: r.created_at, lastOrderAt: r.last_order_at ?? null,
+  })));
 }
 
-async function fromServer(tenantId: string, query: string): Promise<PickCustomer[]> {
-  const customers = () => supabase.from('customers').select(COLUMNS).eq('tenant_id', tenantId);
-  const filter = searchFilter(query);
-  if (filter) {
-    const { data, error } = await customers().or(filter).order('created_at', { ascending: false }).limit(PICK_LIMIT);
-    if (error) throw error;
-    const rows = (data || []).map(fromRow);
-    const last = await lastOrdersOf(tenantId, rows.map((r) => r.id));
-    return orderForPick(rows.map((r) => ({ ...r, lastOrderAt: last.get(r.id) ?? null })));
-  }
-  const [recent, newest] = await Promise.all([
-    supabase.from('orders').select('customer_id, created_at').eq('tenant_id', tenantId).not('customer_id', 'is', null)
-      .neq('status', 'cancelled').order('created_at', { ascending: false }).limit(RECENT_ORDERS),
-    customers().order('created_at', { ascending: false }).limit(PICK_LIMIT),
-  ]);
-  if (recent.error) throw recent.error;
-  if (newest.error) throw newest.error;
-  const last = lastOrderByCustomer((recent.data || []) as any[]);
-  const dealt = [...last.entries()].sort((a, b) => b[1].localeCompare(a[1])).slice(0, PICK_LIMIT).map(([id]) => id);
-  const rows = new Map<string, PickCustomer>((newest.data || []).map((r: any) => [r.id, fromRow(r)]));
-  const missing = dealt.filter((id) => !rows.has(id));
-  if (missing.length) {
-    const { data, error } = await customers().in('id', missing);
-    if (error) throw error;
-    for (const r of data || []) rows.set((r as any).id, fromRow(r));
-  }
-  // A new customer whose only orders are older than the shop's latest ones: asked for by name.
-  const unknown = [...rows.keys()].filter((id) => !last.has(id));
-  const older = await lastOrdersOf(tenantId, unknown);
-  return orderForPick([...rows.values()].map((r) => ({ ...r, lastOrderAt: last.get(r.id) ?? older.get(r.id) ?? null })));
+/** The last list with no search, per shop, for this visit: the page opens with it and reads it again behind. */
+const remembered = new Map<string, PickCustomer[]>();
+const reading = new Map<string, Promise<PickCustomer[]>>();
+
+function readList(tenantId: string): Promise<PickCustomer[]> {
+  const already = reading.get(tenantId);
+  if (already) return already;
+  const read = fromServer('').then((rows) => { if (reading.get(tenantId) === read) remembered.set(tenantId, rows); return rows; })
+    .finally(() => { if (reading.get(tenantId) === read) reading.delete(tenantId); });
+  reading.set(tenantId, read);
+  return read;
+}
+
+/** «طلب جديد» is about to open (the pointer rests on it, or it has the focus): its list is read now. */
+export async function warmPickList(tenantId: string): Promise<void> {
+  if (!tenantId) return;
+  await readList(tenantId).catch(() => undefined);
+}
+
+/** A customer added or an order saved: the list kept is not shown again (one shop, or all). */
+export function forgetPickList(tenantId?: string): void {
+  if (tenantId) { remembered.delete(tenantId); reading.delete(tenantId); } else { remembered.clear(); reading.clear(); }
 }
 
 async function fromDevice(tenantId: string, query: string): Promise<PickCustomer[]> {
@@ -127,25 +123,42 @@ export interface CustomerPickState {
   failed: boolean;
 }
 
-/** The page's list for what is typed (a short wait after the last key); `reloadKey` reads it again. */
+/**
+ * The page's list for what is typed (200ms after the last key); `reloadKey` reads it again.
+ * With no search it opens with the last list read (or, the first time, the device's list) and
+ * reads it again behind; while a search comes, the rows shown stay. `loading` is "nothing to show yet".
+ */
 export function useOrderCustomerPick(tenantId: string, query: string, reloadKey = 0): CustomerPickState {
-  const [state, setState] = useState<CustomerPickState>({ rows: [], loading: true, offline: false, failed: false });
+  const typed = query.trim();
+  const [state, setState] = useState(() => ({ rows: (!typed && remembered.get(tenantId)) || [], fetching: true, offline: false, failed: false }));
+  const latest = useRef(0);
   useEffect(() => {
     if (!tenantId) return;
     let cancelled = false;
-    setState((s) => ({ ...s, loading: true }));
+    const mine = ++latest.current;
+    const live = () => !cancelled && mine === latest.current;
+    const kept = !typed ? remembered.get(tenantId) : undefined;
+    setState((s) => ({ ...s, rows: kept ?? s.rows, fetching: true, failed: false }));
+    // The first opening of this visit: the device's list until the server answers.
+    if (!typed && !kept) {
+      fromDevice(tenantId, '').then((rows) => {
+        if (live()) setState((s) => (s.fetching && s.rows.length === 0 ? { ...s, rows } : s));
+      }).catch(() => undefined);
+    }
     const timer = setTimeout(async () => {
       try {
-        const rows = await fromServer(tenantId, query);
-        if (!cancelled) setState({ rows, loading: false, offline: false, failed: false });
+        const rows = typed ? await fromServer(query) : await readList(tenantId);
+        if (live()) setState({ rows, fetching: false, offline: false, failed: false });
       } catch {
         const rows = await fromDevice(tenantId, query).catch(() => null);
-        if (!cancelled) setState({ rows: rows || [], loading: false, offline: !!rows, failed: !rows });
+        if (live()) setState({ rows: rows || [], fetching: false, offline: !!rows, failed: !rows });
       }
-    }, query.trim() ? 250 : 0);
+    }, typed ? 200 : 0);
     return () => { cancelled = true; clearTimeout(timer); };
+    // `typed` follows `query`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantId, query, reloadKey]);
-  return state;
+  return { rows: state.rows, loading: state.fetching && state.rows.length === 0, offline: state.offline, failed: state.failed };
 }
 
 /**

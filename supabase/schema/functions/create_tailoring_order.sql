@@ -50,6 +50,10 @@ DECLARE
   v_idx             int := 0;
 
   v_paid            numeric;
+  -- seen-split-payment-task.md: a deposit in parts.
+  v_parts           jsonb;
+  v_parts_sum       numeric := 0;
+  v_main_method     text;
   v_shift           uuid;
   v_deposit_skipped boolean := false;
   v_order_number    bigint;
@@ -213,6 +217,24 @@ BEGIN
     RAISE EXCEPTION 'المبلغ المدفوع (%) أكبر من إجمالي الطلب (%)', v_paid, v_total USING ERRCODE = '22023';
   END IF;
 
+  -- seen-split-payment-task.md: a deposit in parts (cash and network). They add up to what is paid,
+  -- to the halala, and the order's payment method is the larger part's (equal: cash). Each part is
+  -- checked again by record_order_payment_split.
+  IF jsonb_typeof(p_order->'payment_parts') = 'array' AND v_paid > 0 THEN
+    v_parts := p_order->'payment_parts';
+    SELECT COALESCE(sum(CASE WHEN jsonb_typeof(p->'amount') = 'number' THEN (p->>'amount')::numeric END), 0)
+      INTO v_parts_sum FROM jsonb_array_elements(v_parts) p;
+    IF abs(round(v_parts_sum, 2) - round(v_paid, 2)) >= 0.005 THEN
+      RAISE EXCEPTION 'مجموع أجزاء الدفعة (%) لا يساوي المدفوع (%)', v_parts_sum, v_paid USING ERRCODE = '22023';
+    END IF;
+    SELECT p->>'method' INTO v_main_method FROM jsonb_array_elements(v_parts) p
+     ORDER BY (p->>'amount')::numeric DESC, (p->>'method' = 'cash') DESC LIMIT 1;
+    IF v_main_method IS NULL OR v_main_method NOT IN ('cash', 'network', 'bank_transfer') THEN
+      RAISE EXCEPTION 'طريقة الدفع في أجزاء الدفعة غير معروفة' USING ERRCODE = '22023';
+    END IF;
+    v_method := v_main_method::payment_method;
+  END IF;
+
   -- The order number only. allocate_tenant_sale_numbers would also consume an
   -- invoice number, and this order has no invoice yet.
   INSERT INTO public.tenant_order_counters (tenant_id) VALUES (v_tenant)
@@ -230,6 +252,8 @@ BEGIN
     tax_rate, tax_amount, discount_amount, order_date, delivery_date,
     qr_code, images, notes, created_by, is_test, assigned_tailor_id, kind,
     occasion_date, is_urgent, offer_discount_amount, applied_offers
+    -- seen-order-invoice-note-task.md: the customer's note for the invoice, trimmed; empty is none.
+    , invoice_note
   ) VALUES (
     p_operation_id, v_tenant, v_branch, v_customer_id, v_customer_name, v_order_number,
     v_status, v_status_key, v_method, v_total, 0,
@@ -242,6 +266,7 @@ BEGIN
     -- seen-open-verticals-task.md, wave 1: the occasion and the urgent mark.
     NULLIF(p_order->>'occasion_date', '')::date, COALESCE((p_order->>'is_urgent')::boolean, false),
     COALESCE((v_doc->>'offerDiscountGross')::numeric, 0), public.app_offers_snapshot(v_offers, v_offres)
+    , NULLIF(btrim(COALESCE(p_order->>'invoice_note', '')), '')
   );
 
   FOR v_item IN SELECT * FROM jsonb_array_elements(p_items) LOOP
@@ -318,6 +343,11 @@ BEGIN
      ORDER BY start_time DESC LIMIT 1;
     IF v_shift IS NULL THEN
       v_deposit_skipped := true;
+    ELSIF v_parts IS NOT NULL THEN
+      PERFORM public.record_order_payment_split(
+        md5('tailoring-deposit:' || p_operation_id::text)::uuid,
+        p_operation_id, v_parts, v_shift, NULL, NULL
+      );
     ELSE
       PERFORM public.record_order_payment(
         md5('tailoring-deposit:' || p_operation_id::text)::uuid,

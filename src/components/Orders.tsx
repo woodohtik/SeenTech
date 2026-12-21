@@ -1,19 +1,10 @@
 "use client";
-import { OrderPeople } from './orders/OrderPeople';
-import { MaterialsNeed } from './orders/MaterialsNeed'; import OrderOffersRows from './offers/OrderOffersRows';
-import { repeatOrderLines } from '../utils/repeatOrder';
-import { PartialDeliveries } from './orders/PartialDeliveries';
-import { DesignApproval } from './orders/DesignApproval';
-import { DeliveryReceipt } from './orders/DeliveryReceipt';
-import { OrderImageBeforeAfter } from './orders/OrderImageBeforeAfter';
-import { OrderAppointments } from './orders/OrderAppointments';
-import { sortByOccasion } from '../utils/orderOccasion';
+ import { sortByOccasion } from '../utils/orderOccasion';
 import { canSeeMeasurements } from '../utils/measurementPrivacy';
-import { contentReached } from '../lib/shellLayout';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { fuzzyIncludes } from '../utils/fuzzySearch';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
-import { OrdersTabs } from './orders/OrdersTabs'; import { DueTodayChip, isDueByToday, readOrdersLink, useOpenOrderByNumber } from './orders/ordersLink';
+import { OrdersTabs } from './orders/OrdersTabs'; import { NewOrderButton } from './orders/NewOrderButton'; import { DueTodayChip, isDueByToday, readOrdersLink, useOpenOrderByNumber } from './orders/ordersLink';
 import { useMeasurementUnit } from '../hooks/useMeasurementUnit';
 import { measurementText, unitLabelKey } from '../utils/measurementUnits';
 import { measurementRows, measurementSetFor } from '../constants/measurementFields';
@@ -22,16 +13,14 @@ import CuttingFabricDialog from './CuttingFabricDialog';
 import { useGarmentComponents } from './cutting/useGarmentComponents';
 import { type CuttingComponent } from '../utils/garmentComponents';
 import { OrderReadyPrompt, type ReadyOrder } from './orders/OrderReadyPrompt';
-import { OrderImageGallery, useOrderImageLinks } from './orders/OrderImageGallery';
 import { deleteOrderImageFolder } from '../lib/orderImages';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useRealtimeSync } from '../hooks/useRealtimeSync';
 import { mapOrderRow } from './orders/mapOrderRow'; import { onlyOwnOrders, ownOrdersOf } from './orders/myOrders';
-import { getOpenShiftId } from '../utils/shiftHelper';
 import { useShiftGate } from './shift/useShiftGate'; import ShiftIndicator from './shift/ShiftIndicator';
 import { useRouter, useRefreshCounter } from '../hooks/useRouter';
-import { Plus, ShoppingBag, CheckCircle2, Clock, Printer, ClipboardList, QrCode, Share2, MessageSquare, CreditCard, User, X, History, Scissors, CheckSquare, Package, Truck, MoreHorizontal, Info, Filter, ChevronLeft, Shield, FileSpreadsheet, FileText, Phone } from 'lucide-react';
+import { CheckCircle2, QrCode, Share2, Scissors, CheckSquare, Package, MoreHorizontal, Filter, ChevronLeft, Shield, FileSpreadsheet } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase/client';
 import { resolveTaxSettings } from '../utils/taxSettings';
@@ -39,75 +28,48 @@ import { handleFirestoreError, OperationType, dbRefusalMessage } from '../lib/ap
 import { refreshOrdersCache, getCachedOrders } from '../lib/offline/cacheSync';
 import OrderEditDialog from './OrderEditDialog';
 import { isNetworkFailure } from '../lib/offline/outbox';
-import { Order, Customer, OrderStatus, OrderHistory, PaymentMethod, Staff, Tenant, TaxInvoice } from '../types';
-import { TaxInvoiceDocument } from './printing/TaxInvoiceModal';
-import { fetchTaxInvoiceForOrder, issueTaxInvoiceForOrder } from '../services/taxInvoiceService';
-import { cn, dateText } from '../lib/utils';
+import { Order, Customer, OrderStatus, OrderHistory, Staff, Tenant } from '../types';
+import { cn } from '../lib/utils';
 import { PriceDisplay } from './PriceDisplay';
 import { logEmployeeAction } from '../services/employeeAuditService';
 import PageSkeleton from "./PageSkeleton";
 import Header from './Header';
 import { newOrderPath, takeCreatedOrder, type CreatedOrderHandoff } from './orders/NewOrderPage';
-import OrderItemAttributes from './orders/OrderItemAttributes';
-import OrderWorkCard, { type WorkCardMeasurement } from './orders/OrderWorkCard';
-import { printWorkCard } from './orders/printWorkCard';
+import { type WorkCardMeasurement } from './orders/OrderWorkCard';
 import { useVerticalTerms } from '../hooks/useVerticalTerms';
 import { motion, AnimatePresence } from 'motion/react';
 import { usePermissions } from '../hooks/usePermissions';
+import OrderDetailsDrawer from './orders/OrderDetailsDrawer';
+import OrderPaymentModal from './orders/OrderPaymentModal';
 import { useTranslation } from 'react-i18next';
-import DateTimeDisplay from './DateTimeDisplay';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../contexts/ConfirmContext';
 import { useAuth } from '../contexts/AuthContext';
-import * as XLSX from 'xlsx';
 import { openWhatsApp, whatsappMessage } from '../utils/whatsapp';
 import WhatsAppPhoneModal from './ui/WhatsAppPhoneModal';
 import ScannerModal from './ScannerModal';
-import { SmartSelect } from './ui/SmartSelect';
 import { Pagination } from './ui/Pagination';
 import { isSpeechRecognitionSupported } from '../hooks/useSpeechRecognition';
 import { useStaff } from '../contexts/StaffContext';
-import { analytics, AnalyticsEvent } from '../services/analyticsService';
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
-import { legacyOrderStatusFor } from '../services/verticalService';
 
-import { isRtlLang, localeOf } from '../lib/direction';
+import { isRtlLang } from '../lib/direction'; import { exportOrdersXlsx } from './orders/exportOrders'; import { OrdersMobile } from './orders/mobile/OrdersMobile'; import { useMobileSearch } from './mobile/useMobileSearch';
 
 // Moved to ./orderStatusConfig (seen-performance-first-open-login-task.md
 // Phase 4); re-exported so existing imports from './Orders' keep working.
 import { STATUS_CONFIG, getOrderStatusDisplay } from './orderStatusConfig';
-import { ownMessageOr } from '../lib/userFacingError';
-import OrderStepper from './orders/OrderStepper';
 import DueDetailsModal from './orders/DueDetailsModal';
 import { useOrderCancel } from './orders/useOrderCancel';
 import { useOrderStatusUpdate } from './orders/useOrderStatusUpdate';
 import FabricShortageModal from './orders/FabricShortageModal';
 import OrdersList from './orders/OrdersList';
 import OrdersFilters from './orders/OrdersFilters';
-import OrderSummaryFallback from './orders/OrderSummaryFallback';
-import InvoiceViewModal from './orders/InvoiceViewModal';
-import OrderLineTailoring from './orders/OrderLineTailoring';
-import OrderMeasurementsSection from './orders/OrderMeasurementsSection';
-import { applyPayment, applyPaymentResult } from './orders/orderPaymentPatch'; import { SHIFT_CASH_CHANGED_EVENT } from '../services/tailoringOrderService';
-import { historyUpdaterRole } from './orders/historyUpdaterRole';
-import { historyNoteText } from './orders/historyNoteText';
-import { orderBadgeDue } from '../utils/orderDues';
-import { orderPaymentLabel } from '../utils/paymentStatus';
-import { useOrderReceipt } from './orders/useOrderReceipt';
-import { untaxedInvoiceView } from './printing/untaxedInvoiceData';
+import { useOrderCustomers } from './orders/useOrderCustomers';
+ import { useOrderInvoice } from './orders/useOrderInvoice';
 import { OrdersDesk } from './home/OrdersDesk';
-import { OrderAlterations } from './orders/OrderAlterations';
-import { orderActionPermissions } from './orders/orderActionPermissions';
-import { SettlePaymentMethods } from './orders/SettlePaymentMethods'; import { readTenantRow } from '../lib/tenantRow'; import { ordersEmpty } from './orders/ordersEmpty';
+ import { readTenantRow } from '../lib/tenantRow'; import { ordersEmpty } from './orders/ordersEmpty'; import { DesktopOnly } from './mobile/ShellOnly';
 export { STATUS_CONFIG, getOrderStatusDisplay };
 export type { StatusVisual } from './orderStatusConfig';
-
-const PAYMENT_METHODS = [
-  { id: 'cash', labelKey: 'common.payment_methods.cash', icon: ShoppingBag },
-  { id: 'network', labelKey: 'common.payment_methods.network', icon: CreditCard },
-  { id: 'cash_on_delivery', labelKey: 'common.payment_methods.cash_on_delivery', icon: Truck },
-  { id: 'partial', labelKey: 'common.payment_methods.partial', icon: Clock },
-];
 
 export default function Orders({ tenantId }: { tenantId: string }) {
   const { t, i18n } = useTranslation();
@@ -125,57 +87,20 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(true);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [customers, setCustomers] = useState<Customer[]>([]);
-  const orderPhone = (order: Order): string => customers.find((c) => c.id === order.customerId)?.phone || order.customerPhone || '';
   const [unpaidOrders, setUnpaidOrders] = useState<Order[]>([]);
+  // The customers of the orders shown, their columns only, once each (seen-order-speed-number-fields-task.md, phase 4).
+  const customers = useOrderCustomers(tenantId, useMemo(() => [...orders, ...unpaidOrders], [orders, unpaidOrders]));
+  const orderPhone = (order: Order): string => customers.find((c) => c.id === order.customerId)?.phone || order.customerPhone || '';
   const [dueDetailsCustomer, setDueDetailsCustomer] = useState<Customer | null>(null);
   const [staff, setStaff] = useState<Staff[]>([]);
   const [tenant, setTenant] = useState<Tenant | null>(null);
   const [search, setSearch] = useState(() => readOrdersLink().q); // «الوصول السريع»'s search
+  useMobileSearch({ value: search, onChange: setSearch, placeholder: t('orders.search_placeholder') }); // the phone's top bar
   // مراجعة-الفريق-التقني-الكامل-2026-10-19.md (أداء): debounce قبل الفلترة --
   // الحقل نفسه يبقى مربوطاً بـsearch (استجابة فورية للكتابة)، filteredOrders
   // وحدها تستخدم القيمة المؤجَّلة.
   const debouncedSearch = useDebouncedValue(search, 250);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
-  const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
-  // Bug report (2026-11-16): InvoiceModal used to reconstruct a fake
-  // invoice straight from the order's own fields (order.items,
-  // order.totalAmount...) instead of the real tax_invoices-backed
-  // document POS and the tax-invoice registry show -- same data/
-  // component fetchTaxInvoiceForOrder + TaxInvoiceDocument already
-  // provide elsewhere. loadRealInvoiceForOrder is the one fetch shared
-  // by openInvoiceView below and handlePrintOrder's quick-print path, so
-  // both show/print the same real invoice.
-  const [invoiceViewData, setInvoiceViewData] = useState<{ invoice: TaxInvoice; tenant: Tenant; untaxed?: boolean } | null>(null);
-  const [invoiceViewError, setInvoiceViewError] = useState(false);
-  const loadRealInvoiceForOrder = async (order: Order) => {
-    try {
-      const result = await fetchTaxInvoiceForOrder(tenantId, order.id);
-      setInvoiceViewData(result);
-      setInvoiceViewError(!result);
-      return result;
-    } catch (err) {
-      handleFirestoreError(err as any, OperationType.GET, 'tax_invoices');
-      setInvoiceViewData(null);
-      setInvoiceViewError(true);
-      return null;
-    }
-  };
-  // The fetch runs from the click, never from InvoiceModal's own mount effect:
-  // the components defined inside this render body are remounted on every
-  // render of Orders, and a mount effect that set state looped forever (the
-  // "shows and hides repeatedly" report of 2026-11-16).
-  const openInvoiceView = async (order: Order) => {
-    if (!canViewInvoice) {
-      toastError(t('orders.no_invoice_permission', 'لا تملك صلاحية عرض الفاتورة'));
-      return;
-    }
-    setSelectedOrder(order); setInvoiceViewData(null);
-    // A shop with no tax: its «فاتورة» from the order, in the same window (seen-order-sheet-untaxed-invoice-task.md, phase 4); M5: read first -- never an empty panel.
-    const untaxed = untaxedInvoiceView(order, tenant); if (untaxed) { setInvoiceViewData(untaxed); setInvoiceViewError(false); setIsInvoiceOpen(true); return; }
-    if (await loadRealInvoiceForOrder(order)) setIsInvoiceOpen(true);
-    else { setInvoiceViewError(false); showReceipt(order); } // no tax invoice yet: the receipt and why (seen-order-invoice-partial-payment-task.md)
-  };
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
@@ -234,7 +159,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
   // Amounts for whoever may see prices (by default not the tailor).
   const money = (amount: number | null | undefined) =>
     canViewPrices ? <PriceDisplay amount={amount as number} /> : <span className="text-content-muted">—</span>;
-  const { showReceipt, receipt } = useOrderReceipt({ i18n, t, money, toastError, taxOn: tenant?.taxSettings?.enabled !== false });
+  // «الفاتورة», and the same window by itself after a delivery or a payment (showInvoiceAfter): orders/useOrderInvoice.tsx.
+  const { openInvoiceView: openInvoice, showInvoiceAfter, isInvoiceOpen, closeInvoice, invoiceWindow } = useOrderInvoice({ tenantId, tenant, canViewInvoice, i18n, t, money, toastError });
+  const openInvoiceView = (order: Order) => { if (canViewInvoice) setSelectedOrder(order); return openInvoice(order); };
   const openDetails = (order: Order) => {
     if (!canViewDetails) return;
     setSelectedOrder(order);
@@ -289,7 +216,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       if (e.key !== 'Escape') return;
       if (isConfirmDeliveryOpen) { setIsConfirmDeliveryOpen(false); return; }
       if (isPaymentModalOpen) { setIsPaymentModalOpen(false); return; }
-      if (isInvoiceOpen) { setIsInvoiceOpen(false); return; }
+      if (isInvoiceOpen) { closeInvoice(); return; }
       if (isDetailsOpen) { setIsDetailsOpen(false); return; }
       if (dueDetailsCustomer) { setDueDetailsCustomer(null); return; }
     };
@@ -482,25 +409,15 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     const fetchData = async () => {
       try {
         // Phase 5 of seen-offline-coverage-and-performance-task.md: none
-        // of these four reads depends on another's result -- they were
+        // of these reads depends on another's result -- they were
         // fetched sequentially before, adding three extra network round
         // trips before this screen could finish loading.
-        const [{ data: custData }, { data: staffData }, { data: tenantData }] = await Promise.all([
-          supabase.from('customers').select('*').eq('tenant_id', tenantId),
+        const [{ data: staffData }, { data: tenantData }] = await Promise.all([
           // pin_hash intentionally excluded — never expose bcrypt PIN hashes
           // in a multi-row listing (see security note in Staff.tsx).
           supabase.from('staff').select('id, tenant_id, uid, name, email, phone, role, role_id, branch_id, status, must_change_pin, is_test, commission_type, commission_value, has_seen_onboarding, created_at, updated_at').eq('tenant_id', tenantId),
           readTenantRow(tenantId), // the app's one shared read (س2, seen-full-live-test-2026-12-13-task.md)
         ]);
-
-        const mappedCusts = (custData || []).map(c => ({
-          ...c,
-          isTest: c.is_test,
-          isB2B: c.is_b2b,
-          createdAt: c.created_at,
-          tenantId: c.tenant_id
-        }) as unknown as Customer);
-        setCustomers(mappedCusts);
 
         setStaff((staffData as unknown as Staff[]) || []);
 
@@ -689,6 +606,7 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     confirm,
     hasPermission,
     startCancel,
+    showInvoiceAfter,
     fetchOrders,
     orderMeasurements,
     orderPhone,
@@ -910,23 +828,14 @@ export default function Orders({ tenantId }: { tenantId: string }) {
 
   /**
    * طباعة فاتورة الطلب من أي مكان (زر الطباعة السريعة في القائمة، بطاقة
-   * الطلب، أو مربع حوار الفاتورة). تفتح InvoiceModal إن لم تكن مفتوحة
+   * الطلب، أو مربع حوار الفاتورة). تفتح نافذة الفاتورة (useOrderInvoice)
    * وتنتظر تحميل الفاتورة الحقيقية حتى يُركَّب #order-invoice-print-area
    * فعلياً في الـDOM بمحتوى صحيح، ثم تطبع فوراً بلا أي ضغطة إضافية من
    * المستخدم.
    */
   const handlePrintOrder = async (order: Order) => {
-    if (!canViewInvoice) {
-      toastError(t('orders.no_invoice_permission', 'لا تملك صلاحية عرض الفاتورة'));
-      return;
-    }
-    setSelectedOrder(order);
-    const result = await loadRealInvoiceForOrder(order);
-    if (!result) {
-      setInvoiceViewError(false); showReceipt(order);
-      return;
-    }
-    setIsInvoiceOpen(true);
+    const result = await openInvoiceView(order);
+    if (!result) return; // no permission, or its receipt is shown
     try {
       const { printElementDetailed, getConfiguredPaperSize } = await import('../utils/printManager');
       const res = await printElementDetailed('order-invoice-print-area', {
@@ -941,577 +850,6 @@ export default function Orders({ tenantId }: { tenantId: string }) {
       console.error('[Orders] خطأ الطباعة:', e);
       window.print();
     }
-  };
-
-  const OrderDetailsDrawer = ({ order }: { order: Order }) => {
-    const [isPaying, setIsPaying] = useState(false);
-    // The photos as links, for the work card (ready before it is printed).
-    const workCardImages = useOrderImageLinks((order as any).images);
-    const [payAmount, setPayAmount] = useState(order.remainingAmount || 0);
-    const [payMethod, setPayMethod] = useState<PaymentMethod>('cash');
-    const [isProcessing, setIsProcessing] = useState(false);
-    // Same component/data the tax-invoice registry and POS's debt
-    // settlement use -- the real original invoice, not a reconstruction.
-    const [viewingInvoice, setViewingInvoice] = useState<{ invoice: TaxInvoice; tenant: Tenant } | null>(null);
-    const [isLoadingInvoice, setIsLoadingInvoice] = useState(false);
-    // Orders created directly here (never sold through POS's own
-    // checkout) have no tax_invoices row at all -- shown instead of a
-    // dead-end "not found" error.
-    const [showOrderSummaryFallback, setShowOrderSummaryFallback] = useState(false);
-
-    const handleViewInvoice = async () => {
-      setIsLoadingInvoice(true);
-      try {
-        const result = await fetchTaxInvoiceForOrder(tenantId, order.id);
-        if (result) setViewingInvoice(result);
-        else setShowOrderSummaryFallback(true);
-      } finally {
-        setIsLoadingInvoice(false);
-      }
-    };
-
-    // seen-status-fix-regressions-task.md item 7: explicit "إصدار فاتورة
-    // ضريبية" action, shown only to owner/admin/manager/accountant on an
-    // order that's fully paid or delivered -- same eligibility the RPC
-    // itself enforces server-side. Replaces the old behavior of
-    // auto-issuing on every plain view.
-    const canIssueInvoice =
-      !!currentStaff?.role && ['owner', 'admin', 'manager', 'accountant'].includes(currentStaff.role) &&
-      (order.status === 'delivered' || (order.remainingAmount || 0) <= 0 || (order.paidAmount || 0) > 0); // any amount received (Q1)
-    const [isIssuingInvoice, setIsIssuingInvoice] = useState(false);
-    const handleIssueInvoice = async () => {
-      setIsIssuingInvoice(true);
-      try {
-        const result = await issueTaxInvoiceForOrder(order.id);
-        if (!result.ok) {
-          toastError(t('tax_invoices.issue_failed', 'تعذّر إصدار الفاتورة'), ownMessageOr(result.error, t('errors.user.unknown.action')));
-          return;
-        }
-        const invoice = await fetchTaxInvoiceForOrder(tenantId, order.id);
-        if (invoice) {
-          setShowOrderSummaryFallback(false);
-          setViewingInvoice(invoice);
-        }
-      } finally {
-        setIsIssuingInvoice(false);
-      }
-    };
-
-    const handleQuickPayment = async () => {
-      if (payAmount <= 0) return;
-      if ((await shiftGate.ensure()) !== 'open') return; // no shift: its window first, not a refusal
-      setIsProcessing(true);
-      try {
-        // seen-cto-code-review-2026-11-13.md C9: this used to update
-        // `orders.history`/`orders.items` directly -- neither is a real
-        // column; a client-only fetch interceptor silently packed them
-        // into `notes` as a JSON blob instead, so this "history" was
-        // never a real, queryable audit trail. record_order_payment
-        // locks the order row and caps the amount at the live remaining
-        // balance server-side, instead of this component computing
-        // newPaidAmount from a separately-fetched snapshot with no lock
-        // between the read and the write.
-        const operationId = globalThis.crypto.randomUUID();
-        // seen-status-fix-regressions-task.md item 5: attribute this cash to
-        // the staff member's own open shift (if any) so close_shift's
-        // payments-table sum actually sees it, same as POS.tsx.
-        const shiftId = await getOpenShiftId(tenantId, currentStaff?.id);
-        const { data: result, error } = await supabase.rpc('record_order_payment', {
-          p_operation_id: operationId,
-          p_order_id: order.id,
-          p_amount: payAmount,
-          p_method: payMethod,
-          p_shift_id: shiftId,
-          p_notes: t('orders.payment_note', { amount: payAmount, method: t(`common.payment_methods.${payMethod}`, payMethod) })
-        });
-
-        if (error) throw error;
-
-        const newPaidAmount = Number(result.paid_amount);
-        const newRemainingAmount = Number(result.remaining_amount);
-
-        // The order's tax invoice follows its paid amount in the database
-        // now (P4, OPERATIONS-08: orders_sync_invoice_paid).
-
-        // Realtime local update -- only reached once the write above is confirmed
-        const paid = (o: Order) => applyPayment(o, order.id, newPaidAmount, newRemainingAmount)!;
-        setOrders(prev => prev.map(paid));
-        setUnpaidOrders(prev => (newRemainingAmount <= 0 ? prev.filter(o => o.id !== order.id) : prev.map(paid)));
-        setSelectedOrder(prev => applyPayment(prev, order.id, newPaidAmount, newRemainingAmount)); // round 4 M6: the open panel too
-        window.dispatchEvent(new Event(SHIFT_CASH_CHANGED_EVENT)); // the shift's balance at the head of the screen
-
-        // Track Payment Completed
-        analytics.track(AnalyticsEvent.PAYMENT_COMPLETED, {
-          order_id: order.id,
-          amount_paid: payAmount,
-          remaining_amount: newRemainingAmount,
-          payment_method: payMethod
-        });
-
-        setIsPaying(false);
-      } catch (error) {
-        // ORD-07: on failure, do NOT close the payment UI or touch local
-        // state as if the payment succeeded -- show the error and let the
-        // merchant retry. The server's own reason when it refuses on purpose (P1.3).
-        const refusal = dbRefusalMessage(error);
-        if (refusal) { toastError(refusal); return; }
-        handleFirestoreError(error as any, OperationType.UPDATE, 'orders');
-      } finally {
-        setIsProcessing(false);
-      }
-    };
-
-    return (
-      <>
-      {/* Bug report (2026-11-16): shown here as a separate centered popup,
-          while POS's debt-settlement flow shows the exact same invoice
-          inline in a left-side drawer -- same invoice content
-          (TaxInvoiceDocument), now the same presentation too, instead of
-          two different looks for the same document depending on which
-          screen opened it. */}
-      <AnimatePresence>
-        {viewingInvoice && (
-          <InvoiceViewModal
-            setViewingInvoice={setViewingInvoice}
-            i18n={i18n}
-            viewingInvoice={viewingInvoice}
-          />
-        )}
-      </AnimatePresence>
-      {/* Fallback for an order with no tax_invoices row at all -- created
-          directly here, never sold through POS's checkout, so there's no
-          real invoice to fetch. Deliberately NOT styled like a tax
-          invoice (no QR, no invoice number) to avoid implying one exists. */}
-      <AnimatePresence>
-        {showOrderSummaryFallback && (
-          <OrderSummaryFallback
-            i18n={i18n}
-            t={t}
-            setShowOrderSummaryFallback={setShowOrderSummaryFallback}
-            order={order}
-            money={money}
-            canIssueInvoice={canIssueInvoice}
-            isIssuingInvoice={isIssuingInvoice}
-            handleIssueInvoice={handleIssueInvoice}
-            toastError={toastError} taxOn={tenant?.taxSettings?.enabled !== false}
-          />
-        )}
-      </AnimatePresence>
-      <div className="fixed inset-0 z-[60] flex items-end main-900:items-center justify-center main-900:justify-end overflow-hidden">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-          onClick={() => setIsDetailsOpen(false)}
-        />
-        <motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('orders.order_details')}
-          initial={{ x: '100%', y: '100%' }}
-          animate={{ x: 0, y: 0 }}
-          exit={{ x: '100%', y: '100%' }}
-          transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-          className={cn("bg-surface w-full main-900:max-w-lg h-[95vh] main-900:h-full shadow-2xl relative z-10 flex flex-col main-900:rounded-none rounded-t-[3rem] overflow-hidden", isRtlLang(i18n.language) ? "text-right" : "text-left")}
-          dir={isRtlLang(i18n.language) ? "rtl" : "ltr"}
-        >
-          <div className="px-6 py-4 border-b border-border flex justify-between items-center gap-3 bg-brand/5">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="p-3 bg-brand text-white rounded-xl shrink-0">
-                <Info size={22} />
-              </div>
-              <div className="min-w-0">
-                {/* The order number the list shows (#5), not a slice of the internal id. */}
-                <h2 className="text-lg font-black text-content truncate">
-                  {t('orders.order_details')}{' '}
-                  <span className="tabular-nums">#{order.orderNumber ?? order.id.slice(-6).toUpperCase()}</span>
-                </h2>
-                <p className="text-sm text-content-muted font-bold truncate">{order.customerName || t('orders.unknown_customer')}</p>
-              </div>
-            </div>
-            <button onClick={() => setIsDetailsOpen(false)} aria-label={t('common.close')} className="w-11 h-11 shrink-0 flex items-center justify-center hover:bg-surface rounded-xl transition-colors">
-              <X size={22} className="text-content-muted" />
-            </button>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-6 space-y-6">
-            {/* Who and when, before anything else. */}
-            <section className="grid grid-cols-2 gap-x-4 gap-y-3 bg-surface p-4 rounded-2xl border border-border text-sm">
-              <div className="min-w-0">
-                <p className="text-content-muted font-bold">{t('orders.customer_label', 'العميل')}</p>
-                <p className="font-black text-content truncate">{order.customerName || t('orders.unknown_customer')}</p>
-              </div>
-              <div className="min-w-0">
-                <p className="text-content-muted font-bold">{t('orders.phone_label', 'الجوال')}</p>
-                {/* seen-merchant-trial-test-2026-11-26.md: orders.customer_phone is not written at
-                    checkout -- the number lives on the customer, so read it there first. */}
-                {orderPhone(order) ? (
-                  <a href={`tel:${orderPhone(order)}`} dir="ltr" className="inline-flex items-center gap-1.5 font-black text-brand tabular-nums hover:underline">
-                    <Phone size={14} aria-hidden="true" />
-                    {orderPhone(order)}
-                  </a>
-                ) : (
-                  <p className="font-bold text-content-muted">—</p>
-                )}
-              </div>
-              <div>
-                <p className="text-content-muted font-bold">{t('orders.order_date_label', 'تاريخ الطلب')}</p>
-                <p className="font-black text-content tabular-nums">{order.orderDate ? dateText(order.orderDate) : '—'}</p>
-              </div>
-              <div>
-                <p className="text-content-muted font-bold">{t('orders.expected_delivery_date')}</p>
-                <p className="font-black text-content tabular-nums">{order.deliveryDate ? dateText(order.deliveryDate) : '—'}</p>
-              </div>
-            </section>
-
-            <OrderStepper currentStatus={order.status} stages={isLegacyVertical ? undefined : workflowStages} />
-
-            {/* Quick Status Updater */}
-            <section className="bg-surface p-5 rounded-3xl border border-border space-y-3">
-              <div className="flex items-center gap-2 mb-2">
-                <CheckCircle2 size={16} className="text-brand" />
-                <h3 className="font-black text-content text-sm">{t('orders.update_status')}</h3>
-              </div>
-              
-              {order.status === 'delivered' || !canUpdateStatus ? (
-                <div className="bg-surface-muted p-3.5 rounded-2xl border border-border text-center text-sm font-bold text-content-muted">
-                  {order.status === 'delivered'
-                    ? t('orders.order_delivered_locked')
-                    : t(getOrderStatusDisplay(order.status, workflowStages).labelKey)}
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <SmartSelect
-                    value={order.status}
-                    onChange={(v) => updateStatus(order.id, v)}
-                    className="rounded-2xl p-4 text-sm"
-                    options={statusOptions.map((status) => ({
-                      value: status,
-                      label: t(getOrderStatusDisplay(status, workflowStages).labelKey),
-                    }))}
-                  />
-                </div>
-              )}
-            </section>
-
-            {/* Appointments: fittings, visits, installation (seen-open-verticals-task.md, wave 1), in every activity since round 5 M3. */}
-            <OrderAppointments order={order as any} vertical={vertical} canEdit={canEdit || canCreate} customerPhone={orderPhone(order)} />
-            {/* Specialty: the design approval link (seen-open-verticals-task.md, wave 3). */}
-            {vertical === 'specialty_clothing' && (
-              <DesignApproval order={order as any} shopName={tenant?.name || ''} customerPhone={orderPhone(order)}
-                canEdit={canEdit || canCreate} canOverride={orderActionPermissions(hasPermission).designOverride} />
-            )}
-            {/* «كرر الطلب»: the same lines for the same customer (seen-open-verticals-task.md, wave 3). */}
-            {!isLegacyVertical && canCreate && repeatOrderLines((order as any).items || []).length > 0 && (
-              <button type="button" data-testid="repeat-order"
-                onClick={() => { const lines = repeatOrderLines((order as any).items || []); setSelectedOrder(null); openNewOrder((order as any).customerId || (order as any).customer_id, lines); }}
-                className="w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-border bg-surface font-bold text-content hover:border-brand">
-                {t('orders.repeat_order')}
-              </button>
-            )}
-            {/* Specialty: what the order needs before cutting (seen-open-verticals-task.md, wave 3). */}
-            {vertical === 'specialty_clothing' && !['delivered', 'cancelled', 'ready'].includes(String((order as any).status)) && (
-              <MaterialsNeed order={order as any} tenantId={tenantId} canBuy={orderActionPermissions(hasPermission).buyMaterials} />
-            )}
-            {/* Specialty: the order's people (seen-open-verticals-task.md, wave 3). */}
-            {vertical === 'specialty_clothing' && (
-              <OrderPeople order={order as any} canEdit={canEdit || canCreate} canDeliver={canEdit || hasPermission('orders.update_status')} />
-            )}
-            {/* Partial deliveries (seen-open-verticals-task.md, wave 3), in every activity since round 5 M2. */}
-            <PartialDeliveries order={order as any} shopName={tenant?.name || ''} canDeliver={canEdit || hasPermission('orders.update_status')}
-              openNow={deliveryFor === order.id} onDismiss={() => setDeliveryFor(null)}
-              onRecorded={() => { setDeliveryFor(null); if (order.status !== 'partial_delivered') void updateStatus(order.id, workflowStages.find((st) => st.legacy_status === 'partial_delivered')?.stage_key ?? 'partial_delivered', undefined, true); }} />
-            {/* Furniture: the delivery receipt the customer signs (seen-open-verticals-task.md, wave 2). */}
-            {vertical === 'furniture' && <DeliveryReceipt order={order as any} tenantId={tenantId} shopName={tenant?.name || ''} canSign={canEdit || hasPermission('orders.update_status')} />}
-            <OrderAlterations order={order as any} canRecord={hasPermission('orders.update_status') && currentStaff?.role !== 'tailor'} canFinishAll={hasPermission('orders.update_status') && currentStaff?.role !== 'tailor'} staffId={currentStaff?.id} />{/* phase 4, question 5 */}
-            {/* Payment Status Card */}
-            <section className={cn(
-              "p-6 rounded-3xl border-2 transition-all",
-              orderBadgeDue(order) > 0 ? "bg-danger/5 border-danger/10" : "bg-success/5 border-success/10"
-            )}>
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-black text-content">{t('orders.payment_status')}</h3>
-                {orderBadgeDue(order) > 0 ? (
-                  <span className="bg-danger text-white text-sm px-2 py-1 rounded-full font-bold">{t('orders.partial_balance')}</span>
-                ) : (
-                  <span className="bg-success text-white text-sm px-2 py-1 rounded-full font-bold">{order.status === 'cancelled' ? t('common.status_cancelled') : t('orders.fully_paid')}</span>
-                )}
-              </div>
-              <div className="space-y-2">
-                <OrderOffersRows applied={(order as any).applied_offers} money={money} />
-                <div className="flex justify-between text-sm">
-                  <span className="text-content-muted">{t('common.total')}:</span>
-                  <span className="font-bold text-content">{money(order.totalAmount)}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-content-muted">{t('orders.amount_paid')}:</span>
-                  <span className="font-bold text-success">{money(order.paidAmount)}</span>
-                </div>
-                <div className="flex justify-between text-lg pt-2 border-t border-border/50">
-                  <span className="font-bold text-content">{t('orders.remaining_label')}:</span>
-                  <span className={cn("font-black", orderBadgeDue(order) > 0 ? "text-danger" : "text-success")}>
-                    {money(orderBadgeDue(order))}
-                  </span>
-                </div>
-              </div>
-
-              {orderBadgeDue(order) > 0 && !isPaying && canCollect && (
-                <button 
-                  onClick={() => setIsPaying(true)}
-                  className="w-full mt-4 bg-brand text-white py-3 rounded-2xl font-bold hover:bg-brand/90 transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/10"
-                >
-                  <CreditCard size={18} />
-                  {t('orders.pay_remaining')}
-                </button>
-              )}
-
-              {isPaying && (
-                <div className="mt-4 p-4 bg-surface rounded-2xl border border-danger/20 space-y-4 animate-in fade-in slide-in-from-top-2">
-                  <div className="space-y-1">
-                    <label className="text-sm font-black text-content-muted uppercase">{t('orders.pay_amount_now')}</label>
-                    <input
-                      type="number"
-                      value={payAmount}
-                      onChange={(e) => setPayAmount(Number(e.target.value))}
-                      className="w-full bg-surface border border-border rounded-xl p-4 text-sm font-black text-content outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">{/* Money in hand: cash or network, never «دفع جزئي» (seen-order-invoice-partial-payment-task.md, Q2). */}
-                    {PAYMENT_METHODS.filter(m => m.id === 'cash' || m.id === 'network').map(m => (
-                      <button
-                        key={m.id}
-                        onClick={() => setPayMethod(m.id as PaymentMethod)}
-                        className={cn(
-                          "p-2 rounded-xl border text-sm font-bold flex flex-col items-center gap-1 transition-all",
-                          payMethod === m.id ? "bg-brand border-brand text-white shadow-md" : "bg-surface border-border text-content-muted hover:bg-surface-muted"
-                        )}
-                      >
-                        <m.icon size={16} />
-                        {t(m.labelKey)}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="flex gap-2">
-                    <button 
-                      onClick={handleQuickPayment}
-                      disabled={isProcessing || payAmount <= 0}
-                      className="flex-1 bg-brand text-white py-3 rounded-xl font-bold text-sm hover:bg-brand/90 disabled:opacity-50"
-                    >
-                      {isProcessing ? t('orders.processing') : t('orders.confirm_payment')}
-                    </button>
-                    <button 
-                      onClick={() => setIsPaying(false)}
-                      className="px-4 py-3 text-content-muted font-bold text-sm hover:bg-surface-muted rounded-xl"
-                    >
-                      {t('common.cancel')}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </section>
-
-            {/* The order's photos (seen-order-images-upload-task.md, phase 4). */}
-            {Array.isArray((order as any).images) && (order as any).images.length > 0 && (
-              <section className="bg-surface p-5 rounded-3xl border border-border space-y-3">
-                <h3 className="font-black text-content text-sm">{t('orders.illustration_images')}</h3>
-                <OrderImageGallery images={(order as any).images} />
-                {/* Furniture: each photo «قبل» or «بعد» (seen-open-verticals-task.md, wave 2). */}
-                {vertical === 'furniture' && (
-                  <OrderImageBeforeAfter orderId={order.id} images={(order as any).images} tags={(order as any).image_tags ?? (order as any).imageTags} canEdit={canEdit || canCreate} />
-                )}
-              </section>
-            )}
-
-            {/* Status Timeline */}
-            <section className="space-y-4">
-              <h3 className="text-sm font-black text-content-muted uppercase flex items-center gap-2">
-                <History size={14} />
-                {t('orders.status_history')}
-              </h3>
-              <div className="space-y-4 relative before:absolute before:start-4 before:top-2 before:bottom-2 before:w-0.5 before:bg-border">
-                {order.history?.slice().reverse().map((h, idx) => {
-                  const updater = staff.find(s => s.id === h.updatedByUid);
-                  const isOwner = tenant && (tenant.id === h.updatedByUid || tenant.ownerEmail === h.updatedBy);
-                  let updaterName = h.updatedBy;
-                  let updaterRole = '';
-
-                  if (updater) {
-                    updaterName = updater.name;
-                    updaterRole = historyUpdaterRole(updater.role, t, tv);
-                  } else if (isOwner) {
-                    updaterName = tenant.name;
-                    updaterRole = t('permissions.roles.owner.name');
-                  }
-
-                  return (
-                    <div key={h.updatedAt + h.status + idx} className="relative ps-10">
-                      <div className={cn(
-                        "absolute start-2 top-1 w-4 h-4 rounded-full border-4 border-surface shadow-sm z-10",
-                        idx === 0 ? "bg-brand animate-pulse" : "bg-content-muted/30"
-                      )} />
-                      <div className="bg-surface-muted p-4 rounded-2xl border border-border">
-                        <div className="flex justify-between items-start mb-2">
-                          <div className="flex flex-col">
-                            <span className={cn("text-sm font-bold", getOrderStatusDisplay(h.status, workflowStages).color)}>
-                              {t(getOrderStatusDisplay(h.status, workflowStages).labelKey)}
-                            </span>
-                            <div className="flex items-center gap-1.5 mt-1">
-                              <div className="w-5 h-5 rounded-full bg-surface flex items-center justify-center border border-border">
-                                <User size={10} className="text-content-muted" />
-                              </div>
-                              <span className="text-sm text-content-muted font-bold">
-                                {updaterName}
-                                {updaterRole && <span className="text-content-muted font-medium ms-1">({updaterRole})</span>}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="flex flex-col items-end">
-                            <DateTimeDisplay date={h.updatedAt} showTime={true} size="xs" />
-                          </div>
-                        </div>
-                        <p className="text-sm text-content-muted bg-surface/50 p-2 rounded-lg border border-border">{historyNoteText(h.notes, h.status, t, (st) => t(getOrderStatusDisplay(st, workflowStages).labelKey))}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Customer Measurements -- only for an activity that takes them (Phase 4). */}
-            {measurementSetFor(capabilities.body_measurements).length > 0 && canSeeMeasurements(capabilities.body_measurements, hasPermission) && orderMeasurements(order) && (
-              <OrderMeasurementsSection
-                t={t}
-                orderMeasurements={orderMeasurements}
-                order={order}
-                capabilities={capabilities}
-                measurementUnit={measurementUnit}
-              />
-            )}
-
-            {/* Items */}
-            <section className="space-y-4">
-              <h3 className="text-sm font-black text-content-muted uppercase flex items-center gap-2">
-                <ShoppingBag size={14} />
-                {t('orders.items')}
-              </h3>
-              <div className="space-y-3">
-                {order.items.map((item: any, idx: number) => (
-                  <motion.div 
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: idx * 0.1 }}
-                    key={item.garmentType + item.fabric + idx} 
-                    className="bg-brand/5 p-5 rounded-2xl border border-brand/10 space-y-3 relative overflow-hidden group"
-                  >
-                    <div className="absolute top-0 right-0 w-16 h-16 bg-brand/5 rounded-bl-[2rem] -z-0 translate-x-4 -translate-y-4 transition-transform group-hover:translate-x-0 group-hover:translate-y-0" />
-                    
-                    <div className="flex justify-between items-center relative z-10">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center font-black text-sm">
-                          {idx + 1}
-                        </div>
-                        <p className="font-black text-content text-sm">{item.garmentType}</p>
-                      </div>
-                      <span className="text-sm font-black bg-white text-brand px-3 py-1 rounded-full shadow-sm border border-brand/10">x{item.quantity}</span>
-                    </div>
-                    {/* Fabric / additions / embroidery: the tailoring block, hidden
-                        for a vertical that uses no fabric (Phase 3). */}
-                    {capabilities.fabric_consumption && (
-                    <OrderLineTailoring
-                      t={t}
-                      item={item}
-                    />
-                    )}
-                    {/* The vertical's own specs of the line (wood type, dimensions,
-                        logo placement...) -- saved by the order form, shown here
-                        since Phase 3 of seen-verticals-readiness-task.md. */}
-                    <OrderItemAttributes attributes={item.attributes} fields={orderItemFields} className="relative z-10" />
-                  </motion.div>
-                ))}
-              </div>
-            </section>
-          </div>
-
-          {/* The workshop's work card (Phase 3 of seen-verticals-readiness-task.md):
-              rendered hidden, printed as a copy. For a vertical with its own
-              line specs, and for a men's tailoring order with measurements
-              (they and the tailor's notes go to the workshop on it). */}
-          {(!isLegacyVertical || ((order as any).kind === 'tailoring' && workCardMeasurements(order).length > 0)) && (
-            <div className="hidden" aria-hidden="true">
-              <OrderWorkCard
-                order={order as any}
-                shopName={tenant?.name || ''}
-                fields={orderItemFields}
-                stages={workflowStages}
-                showFabric={capabilities.fabric_consumption}
-                measurements={workCardMeasurements(order)}
-                images={workCardImages}
-              />
-            </div>
-          )}
-
-          {/* Two rows of 48px buttons at most, so the details keep the room. */}
-          <div className="px-4 py-3 bg-surface-muted border-t border-border grid grid-cols-2 gap-2">
-            {canEdit && (order as any).kind === 'tailoring' && !['delivered', 'cancelled'].includes(legacyOrderStatusFor(order.status, workflowStages)) && (
-              <button
-                onClick={() => setEditOrderId(order.id)}
-                className="col-span-2 min-h-12 flex items-center justify-center gap-2 bg-surface text-content rounded-xl font-bold border border-border hover:bg-surface-muted transition-all text-sm"
-              >
-                <span>{t('orders.edit_order')}</span>
-              </button>
-            )}
-            {(!isLegacyVertical || ((order as any).kind === 'tailoring' && workCardMeasurements(order).length > 0)) && (
-              <button
-                onClick={() => void printWorkCard(order, t, toastError)}
-                className="col-span-2 min-h-12 flex items-center justify-center gap-2 bg-surface text-content rounded-xl font-bold border border-border hover:bg-surface-muted transition-all text-sm"
-              >
-                <ClipboardList size={18} />
-                <span>{t('orders.print_work_card', 'طباعة بطاقة العمل')}</span>
-              </button>
-            )}
-            <button
-              onClick={() => {
-                setIsDetailsOpen(false);
-                void handlePrintOrder(order);
-              }}
-              className="min-h-12 flex items-center justify-center gap-2 bg-surface text-content rounded-xl font-bold border border-border hover:bg-surface-muted transition-all text-sm"
-            >
-              <Printer size={18} />
-              <span>{t('orders.print')}</span>
-            </button>
-            <button
-              onClick={() => sendToWhatsApp(order)}
-              className="min-h-12 flex items-center justify-center gap-2 bg-success text-white rounded-xl font-bold hover:bg-success/90 transition-all text-sm"
-            >
-              <MessageSquare size={18} />
-              <span>{t('orders.whatsapp')}</span>
-            </button>
-            <button
-              onClick={handleViewInvoice}
-              disabled={isLoadingInvoice}
-              className={cn(
-                "min-h-12 flex items-center justify-center gap-2 bg-brand/10 text-brand rounded-xl font-bold border border-brand/20 hover:bg-brand/15 transition-all text-sm disabled:opacity-50",
-                !order.trackingToken && "col-span-2"
-              )}
-            >
-              <FileText size={18} />
-              <span>{isLoadingInvoice ? t('common.loading') : t('tax_invoices.view_invoice')}</span>
-            </button>
-            {order.trackingToken && (
-              <button
-                onClick={() => sendTrackingLink(order)}
-                className="min-h-12 flex items-center justify-center gap-2 bg-brand/10 text-brand rounded-xl font-bold border border-brand/20 hover:bg-brand/15 transition-all text-sm"
-              >
-                <Truck size={18} />
-                <span>{t('orders.send_tracking_link')}</span>
-              </button>
-            )}
-          </div>
-        </motion.div>
-      </div>
-      </>
-    );
   };
 
   const ConfirmDeliveryModal = () => (
@@ -1541,191 +879,12 @@ export default function Orders({ tenantId }: { tenantId: string }) {
     </div>
   );
 
-  const PaymentModal = ({ order }: { order: Order }) => {
-    const [amount, setAmount] = useState(order.remainingAmount || 0);
-    const [method, setMethod] = useState<PaymentMethod>('cash');
-    const [isProcessing, setIsProcessing] = useState(false);
-
-    const handlePayment = async () => {
-      if (amount <= 0) return;
-      // لا سقف على الدفعة الجزئية سابقاً -- مبلغ أكبر من المتبقي كان يُقبَل
-      // بصمت (newRemainingAmount يُقفَل عند 0 عبر Math.max) فيضيع الفرق الزائد
-      // بلا أي تتبّع أو استرجاع.
-      if (amount > (order.remainingAmount || 0)) {
-        toastError(t('orders.payment_exceeds_remaining', 'المبلغ أكبر من المتبقي على الطلب'));
-        return;
-      }
-      if ((await shiftGate.ensure()) !== 'open') return; // no shift: its window first, not a refusal
-
-      setIsProcessing(true);
-      try {
-        // seen-cto-code-review-2026-11-13.md C9: this used to update
-        // `orders.history`/`orders.items` directly -- neither is a real
-        // column; a client-only fetch interceptor (supabase/client.ts)
-        // silently packed them into `notes` as a JSON blob instead, so
-        // this "history" never existed as a real, queryable audit trail.
-        // record_order_payment locks the order row, caps the amount at
-        // the live remaining balance, writes a real payments +
-        // order_history row, and -- when this payment brings the
-        // balance to zero and a status transition is pending -- applies
-        // that transition in the same atomic call.
-        const operationId = globalThis.crypto.randomUUID();
-        // seen-status-fix-regressions-task.md item 5: same attribution fix
-        // as handleQuickPayment above.
-        const shiftId = await getOpenShiftId(tenantId, currentStaff?.id);
-        const { data: result, error } = await supabase.rpc('record_order_payment', {
-          p_operation_id: operationId,
-          p_order_id: order.id,
-          p_amount: amount,
-          p_method: method,
-          p_shift_id: shiftId,
-          p_notes: t('orders.payment_completed_note', { amount, method: t(`common.payment_methods.${method}`, method), remaining: Math.max(0, (order.remainingAmount || 0) - amount) }),
-          p_complete_status: pendingStatusUpdate ? legacyOrderStatusFor(pendingStatusUpdate.status, workflowStages) : null,
-          p_complete_status_key: pendingStatusUpdate ? pendingStatusUpdate.status : null
-        });
-
-        if (error) throw error;
-
-        if (result.completed) {
-          // Track Order Delivered
-          analytics.track(AnalyticsEvent.ORDER_DELIVERED, {
-            order_id: order.id,
-            customer_id: order.customerId,
-            total_amount: order.totalAmount
-          });
-        }
-
-        setIsPaymentModalOpen(false);
-        // The lists and the open details window take the server's numbers, and the stage when this payment finished the order.
-        const paid = <T extends Order | null>(o: T) => applyPaymentResult(o, order.id, result, pendingStatusUpdate?.status ?? null) as T;
-        setOrders(prev => prev.map(paid)); setUnpaidOrders(prev => (Number(result.remaining_amount) <= 0 ? prev.filter(o => o.id !== order.id) : prev.map(paid)));
-        setSelectedOrder(paid);
-        window.dispatchEvent(new Event(SHIFT_CASH_CHANGED_EVENT)); // the shift's balance at the head of the screen
-        setPendingStatusUpdate(null);
-      } catch (error) {
-        // P1.3: the server's own reason when it refuses on purpose (no open
-        // shift, a cancelled order, more than what is left).
-        const refusal = dbRefusalMessage(error);
-        if (refusal) { toastError(refusal); return; }
-        handleFirestoreError(error as any, OperationType.UPDATE, 'orders');
-      } finally {
-        setIsProcessing(false);
-      }
-    };
-
-    return (
-      <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 main-640:p-6">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsPaymentModalOpen(false)} />
-        <motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('orders.complete_payment_title')}
-          initial={{ scale: 0.95, opacity: 0, y: 20 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.95, opacity: 0, y: 20 }}
-          transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-          className="bg-surface w-full main-900:max-w-md rounded-3xl shadow-2xl relative z-10 overflow-y-auto max-h-[90vh] text-start border border-border"
-          dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'}
-        >
-          <div className="p-6 border-b border-border flex justify-between items-center bg-success/5">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-success text-white rounded-2xl">
-                <CreditCard size={24} />
-              </div>
-              <h3 className="text-xl font-black text-content">{t('orders.complete_payment_title')}</h3>
-            </div>
-            <button onClick={() => setIsPaymentModalOpen(false)} aria-label={t('common.close')} className="p-2 hover:bg-surface rounded-full transition-colors shadow-sm">
-              <X size={24} className="text-content-muted" />
-            </button>
-          </div>
-          
-          <div className="p-8 space-y-6">
-            <div className="bg-surface-muted p-6 rounded-3xl border border-border text-center">
-              <p className="text-sm font-bold text-content-muted uppercase mb-1">{t('orders.remaining_amount')}</p>
-              <p className="text-3xl font-black text-danger">{money(order.remainingAmount)}</p>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-bold text-content-muted uppercase">{t('orders.pay_amount_now')}</label>
-              <input
-                type="number" inputMode="decimal"
-                value={amount}
-                onChange={(e) => setAmount(Number(e.target.value))}
-                max={order.remainingAmount}
-                className="w-full bg-surface border border-border rounded-xl p-4 text-sm font-black text-content outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-bold text-content-muted uppercase">{t('orders.payment_method')}</label>
-              <SettlePaymentMethods method={method} onMethod={setMethod} />
-            </div>
-
-            <button 
-              onClick={handlePayment}
-              disabled={isProcessing || amount <= 0}
-              className="w-full bg-success text-white py-4 rounded-2xl font-black hover:bg-success/90 shadow-xl shadow-success/10 transition-all disabled:opacity-50"
-            >
-              {isProcessing ? t('orders.processing_payment') : t('orders.confirm_payment_and_delivery')}
-            </button>
-          </div>
-        </motion.div>
-      </div>
-    );
-  };
-
-  const InvoiceModal = ({ order }: { order: Order }) => {
-    return (
-      <div className="fixed inset-0 z-[60] flex items-end main-900:items-center justify-center overflow-hidden">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-          onClick={() => setIsInvoiceOpen(false)}
-        />
-        <motion.div
-          initial={{ y: contentReached(900) ? 0 : '100%', x: contentReached(900) ? '100%' : 0 }}
-          animate={{ y: 0, x: 0 }}
-          exit={{ y: contentReached(900) ? 0 : '100%', x: contentReached(900) ? '100%' : 0 }}
-          transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-          className="bg-surface w-full main-900:w-[450px] main-720:h-auto main-900:h-full h-[90vh] shadow-2xl relative z-10 flex flex-col main-900:rounded-none rounded-t-3xl border-t main-900:border-t-0 main-900:border-r border-border overflow-hidden main-900:mr-auto main-720:max-w-md main-720:rounded-3xl main-720:mb-10 main-900:max-w-none main-900:mb-0 main-900:ml-0"
-          dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'} role="dialog" aria-modal="true" aria-label={t('orders.invoice')}
-        >
-          <div id="order-invoice-print-area" className="flex-1 overflow-y-auto p-4 main-900:p-6">
-            {invoiceViewData ? (
-              <TaxInvoiceDocument
-                order={invoiceViewData.invoice}
-                tenant={invoiceViewData.tenant}
-                onClose={() => setIsInvoiceOpen(false)} untaxed={invoiceViewData.untaxed}
-              />
-            ) : invoiceViewError ? (
-              <div className="flex flex-col items-center justify-center text-center h-full gap-4 py-12">
-                <p className="text-content-muted font-bold">{t('orders.invoice_not_found', 'تعذر العثور على الفاتورة الأصلية لهذا الطلب')}</p>
-                <button
-                  onClick={() => setIsInvoiceOpen(false)}
-                  className="px-6 py-3 bg-surface-muted text-content font-bold rounded-xl hover:bg-border transition-colors"
-                >
-                  {t('common.close')}
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center justify-center h-full py-12">
-                <div className="w-10 h-10 border-4 border-brand/20 border-t-brand rounded-full animate-spin" />
-              </div>
-            )}
-          </div>
-        </motion.div>
-      </div>
-    );
-  };
-
   if (isLoading) {
     return <PageSkeleton />;
   }
 
   return (
-    <div className={cn("space-y-6", isRtlLang(i18n.language) ? "text-right" : "text-left")} dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'}>
+    <div className={cn("space-y-6 max-lg:space-y-0", isRtlLang(i18n.language) ? "text-right" : "text-left")} dir={isRtlLang(i18n.language) ? 'rtl' : 'ltr'}>
       {whatsappModalOpen && pendingWhatsAppOrder && (
         <WhatsAppPhoneModal
           onClose={() => { setWhatsappModalOpen(false); setPendingWhatsAppOrder(null); }}
@@ -1739,26 +898,10 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         />
       )}
       <Header tenantId={tenantId} title={ownOnly ? t('orders.mine_title') : t('common.orders')} subtitle={t('orders.subtitle')}>
-        <div className="flex flex-wrap items-center gap-3">
-          <button 
-            onClick={() => {
-              const exportData = filteredOrders.map(o => ({
-                [t('common.order')]: o.orderNumber || o.id.slice(-6).toUpperCase(),
-                [t('common.customer')]: o.customerName,
-                [t('common.date')]: new Date(o.orderDate).toLocaleDateString(localeOf(i18n.language)),
-                ...(canViewPrices ? {
-                  [t('common.total')]: o.totalAmount,
-                  [t('orders.amount_paid')]: o.paidAmount,
-                  [t('orders.remaining_label')]: o.remainingAmount,
-                } : {}),
-                [t('common.status')]: t(getOrderStatusDisplay(o.status, workflowStages).labelKey),
-                [t('orders.payment_method')]: orderPaymentLabel(o, t)
-              }));
-              const worksheet = XLSX.utils.json_to_sheet(exportData);
-              const workbook = XLSX.utils.book_new();
-              XLSX.utils.book_append_sheet(workbook, worksheet, "Orders");
-              XLSX.writeFile(workbook, `${t('common.orders')}_${new Date().toLocaleDateString(localeOf(i18n.language))}.xlsx`);
-            }}
+        {/* Under 1024 «+» creates, the chips' sheet switches the tab, and ⋯ holds the shift and the export (OrdersMobile). */}
+        <DesktopOnly><div className="flex flex-wrap items-center gap-3 max-lg:hidden">
+          <button
+            onClick={() => exportOrdersXlsx(filteredOrders, t, i18n.language, canViewPrices, workflowStages)}
             // Compact on a phone: the header and filters filled the whole first
             // screen before the first order (seen-merchant-trial-test-2026-11-26.md, phase 4).
             aria-label={t('orders.export_excel')}
@@ -1770,22 +913,17 @@ export default function Orders({ tenantId }: { tenantId: string }) {
           </button>
           <ShiftIndicator tenantId={tenantId} />
           <OrdersTabs active={activeTab} onSelect={(tab) => { setActiveTab(tab); setDueToday(false); }} />
-          {canCreate && (
-          <button
-            id="tour-orders-new-btn"
-            data-tour="orders-new-btn"
-            onClick={() => openNewOrder()}
-            className="w-full main-640:w-auto justify-center bg-brand text-white min-h-11 px-4 main-640:px-6 py-2.5 main-640:py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-brand/90 transition-all shadow-lg shadow-brand/10"
-          >
-            <Plus size={20} />
-            <span>{t('orders.create_new_order')}</span>
-          </button>
-          )}
-        </div>
+          {canCreate && <NewOrderButton tenantId={tenantId} onClick={() => openNewOrder()} />}
+        </div></DesktopOnly>
       </Header>
-      {currentStaff?.role === 'cashier' && <OrdersDesk tenantId={tenantId} />}{/* seen-reports-by-role-study.md, 3.4 */}
+      {currentStaff?.role === 'cashier' && <div className="max-lg:mb-2"><OrdersDesk tenantId={tenantId} /></div>}{/* seen-reports-by-role-study.md, 3.4 */}
       {dueToday && <DueTodayChip onClear={() => setDueToday(false)} />}
 
+      <OrdersMobile tenantId={tenantId} orders={orders} shown={filteredOrders} tab={activeTab} onTab={(tab) => { setActiveTab(tab); setDueToday(false); }} status={statusFilter} onStatus={setStatusFilter}
+        onRange={(from, to) => { setStartDate(from); setEndDate(to); }} stages={workflowStages} statuses={statusOptions} money={money}
+        can={{ update: canUpdateStatus, invoice: canViewInvoice, details: canViewDetails, remove: canDelete, prices: canViewPrices }} unit={measurementUnit} measurements={canViewDetails && measurementSetFor(capabilities.body_measurements).length > 0 && canSeeMeasurements(capabilities.body_measurements, hasPermission) ? orderMeasurements : undefined}
+        on={{ details: openDetails, invoice: openInvoiceView, print: handlePrintOrder, track: sendTrackingLink, status: (id, st) => void updateStatus(id, st), remove: handleDelete, exportAll: () => exportOrdersXlsx(filteredOrders, t, i18n.language, canViewPrices, workflowStages) }} />
+      <DesktopOnly><div className="space-y-6 max-lg:hidden">{/* The desktop's filters and list; OrdersMobile above under 1024. */}
       <OrdersFilters
         voiceSupported={voiceSupported}
         setSearch={setSearch}
@@ -1830,12 +968,12 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         handleDelete={handleDelete}
       />
       <Pagination page={ordersPage} pageSize={ORDERS_PAGE_SIZE} total={filteredOrders.length} onPageChange={setOrdersPage} />
+      </div></DesktopOnly>
 
       {/* Modals */}
       <ScannerModal isOpen={isScannerOpen} onClose={() => setIsScannerOpen(false)} onScan={handleScan} />
-      {isInvoiceOpen && selectedOrder && <InvoiceModal order={selectedOrder} />}
       <AnimatePresence>
-        {isDetailsOpen && selectedOrder && <OrderDetailsDrawer order={selectedOrder} />}
+        {isDetailsOpen && selectedOrder && <OrderDetailsDrawer order={selectedOrder} tenantId={tenantId} tenant={tenant} currentStaff={currentStaff} toastError={toastError} t={t} shiftGate={shiftGate} setOrders={setOrders} setUnpaidOrders={setUnpaidOrders} setSelectedOrder={setSelectedOrder} i18n={i18n} money={money} setIsDetailsOpen={setIsDetailsOpen} orderPhone={orderPhone} isLegacyVertical={isLegacyVertical} workflowStages={workflowStages} canUpdateStatus={canUpdateStatus} updateStatus={updateStatus} statusOptions={statusOptions} vertical={vertical} canEdit={canEdit} canCreate={canCreate} hasPermission={hasPermission} openNewOrder={openNewOrder} deliveryFor={deliveryFor} setDeliveryFor={setDeliveryFor} canCollect={canCollect} staff={staff} tv={tv} capabilities={capabilities} orderMeasurements={orderMeasurements} measurementUnit={measurementUnit} orderItemFields={orderItemFields} workCardMeasurements={workCardMeasurements} setEditOrderId={setEditOrderId} handlePrintOrder={handlePrintOrder} sendToWhatsApp={sendToWhatsApp} sendTrackingLink={sendTrackingLink} />}
       </AnimatePresence>
       {isConfirmDeliveryOpen && <ConfirmDeliveryModal />}
       {cuttingPrompt && (
@@ -1891,9 +1029,9 @@ export default function Orders({ tenantId }: { tenantId: string }) {
         />
       )}
       {cancelModal}
-      {receipt}
+      {invoiceWindow}
       {isPaymentModalOpen && selectedOrder && (
-        <PaymentModal order={selectedOrder} />
+        <OrderPaymentModal order={selectedOrder} tenantId={tenantId} toastError={toastError} t={t} shiftGate={shiftGate} currentStaff={currentStaff} pendingStatusUpdate={pendingStatusUpdate} workflowStages={workflowStages} setIsPaymentModalOpen={setIsPaymentModalOpen} setOrders={setOrders} setUnpaidOrders={setUnpaidOrders} setSelectedOrder={setSelectedOrder} setPendingStatusUpdate={setPendingStatusUpdate} i18n={i18n} money={money} onPaid={showInvoiceAfter} />
       )}
 
       {/* Customer Unpaid Balance Details Modal */}

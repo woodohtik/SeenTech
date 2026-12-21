@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "clips": {
+    "cash": {
+      "file": "cash.11e9ec73.mp4",
+      "poster": "cash.11e9ec73.jpg",
+      "duration": 14.7,
+      "steps": [
+        {
+          "capKey": "help.clips.cash.s1",
+          "at": 0.4
+        },
+        {
+          "capKey": "help.clips.cash.s2",
+          "at": 7.9
+        },
+        {
+          "capKey": "help.clips.cash.s3",
+          "at": 11
+        }
+      ],
+      "recordedAt": "2026-12-15",
+      "appCommit": "ba2c3109894508912256087a2a2987bce5d1074a",
+      "watch": [
+        "src/components/ShiftManager.tsx",
+        "src/components/CashOperationsModal.tsx",
+        "src/components/Sales.tsx"
+      ]
+    },
+    "customers": {
+      "file": "customers.23fa203b.mp4",
+      "poster": "customers.23fa203b.jpg",
+      "duration": 15.9,
+      "steps": [
+        {
+          "capKey": "help.clips.customers.s1",
+          "at": 0.4
+        },
+        {
+          "capKey": "help.clips.customers.s2",
+          "at": 6.4
+        },
+        {
+          "capKey": "help.clips.customers.s3",
+          "at": 12
+        }
+      ],
+      "recordedAt": "2026-12-15",
+      "appCommit": "ba2c3109894508912256087a2a2987bce5d1074a",
+      "watch": [
+        "src/components/customers/CustomerForm.tsx",
+        "src/components/customers/CustomerFormPage.tsx",
+        "src/components/measurements/"
+      ]
+    },
+    "new_order": {
+      "file": "new_order.4ad67f6e.mp4",
+      "poster": "new_order.4ad67f6e.jpg",
+      "duration": 14.6,
+      "steps": [
+        {
+          "capKey": "help.clips.new_order.s1",
+          "at": 0.4
+        },
+        {
+          "capKey": "help.clips.new_order.s2",
+          "at": 6.1
+        },
+        {
+          "capKey": "help.clips.new_order.s3",
+          "at": 9.2
+        }
+      ],
+      "recordedAt": "2026-12-15",
+      "appCommit": "ba2c3109894508912256087a2a2987bce5d1074a",
+      "watch": [
+        "src/components/orders/NewOrderPage.tsx",
+        "src/components/orders/form/",
+        "src/components/TailoringOrderForm.tsx"
+      ]
+    },
+    "orders": {
+      "file": "orders.c15c516b.mp4",
+      "poster": "orders.c15c516b.jpg",
+      "duration": 12.8,
+      "steps": [
+        {
+          "capKey": "help.clips.orders.s1",
+          "at": 0.4
+        },
+        {
+          "capKey": "help.clips.orders.s2",
+          "at": 5.2
+        },
+        {
+          "capKey": "help.clips.orders.s3",
+          "at": 8.6
+        }
+      ],
+      "recordedAt": "2026-12-14",
+      "appCommit": "ba2c3109894508912256087a2a2987bce5d1074a",
+      "watch": [
+        "src/components/Orders.tsx",
+        "src/components/orders/OrdersFilters.tsx",
+        "src/components/orders/OrdersList.tsx",
+        "src/components/ui/SmartSelect.tsx"
+      ]
+    }
+  }
+}

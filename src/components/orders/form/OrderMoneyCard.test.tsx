@@ -9,6 +9,7 @@ vi.mock('../../PriceDisplay', () => ({ PriceDisplay: ({ amount }: { amount: numb
 vi.mock('../../offers/OffersSummary', () => ({ default: () => <div data-testid="offers" /> }));
 
 import { OrderMoneyCard } from './OrderMoneyCard';
+import { OrderFit } from './OrderInlinePage';
 import { PAID_WITH } from './paymentMethods';
 import { sentPaymentMethod } from '../../../utils/paymentStatus';
 
@@ -19,11 +20,11 @@ const OFFERS = { lineDiscounts: [], applied: [], total: 0, removed: [], nudges: 
 let values: () => any = () => ({});
 
 function Card(props: Partial<React.ComponentProps<typeof OrderMoneyCard>>) {
-  const { register, getValues, watch, setValue } = useForm<any>({ defaultValues: { discountAmount: 0, paidAmount: 0, paymentMethod: 'cash' } });
+  const { control, getValues, watch, setValue } = useForm<any>({ defaultValues: { discountAmount: 0, paidAmount: 0, paymentMethod: 'cash' } });
   values = getValues;
   return (
     <OrderMoneyCard totals={TOTALS} tax={{ enabled: true, vatRatePercentage: 15 }} offers={OFFERS} onToggleOffer={() => {}} canDiscount
-      register={register} paymentMethod={watch('paymentMethod')} onPaymentMethod={(id) => setValue('paymentMethod', id)} paidAmount={Number(watch('paidAmount')) || 0}
+      control={control} paymentMethod={watch('paymentMethod')} onPaymentMethod={(id) => setValue('paymentMethod', id)} paidAmount={Number(watch('paidAmount')) || 0}
       onPaidAmount={(n) => setValue('paidAmount', n)} {...props} />
   );
 }
@@ -40,7 +41,7 @@ describe('the new order\'s money card', () => {
       expect(document.querySelector('[data-order-total]')!.textContent).toBe('575.00');
       fireEvent.change(screen.getByLabelText('orders.discount_label'), { target: { value: '25' } });
       fireEvent.change(screen.getByLabelText('orders.fit.paid_now'), { target: { value: '200' } });
-      expect(values()).toMatchObject({ discountAmount: '25', paidAmount: '200' });
+      expect(values()).toMatchObject({ discountAmount: 25, paidAmount: 200 });
       expect(document.querySelector('[data-order-remaining]')!.textContent).toBe('375.00');
       expect(screen.getByTestId('offers')).toBeTruthy();
     });
@@ -208,7 +209,8 @@ describe('before tax + tax = total', () => {
 describe('the paid amount and how it is paid', () => {
   it('ت1: the amount fields have no number arrows over the figure', () => {
     render(<Card tight />);
-    for (const id of ['order-paid', 'order-discount']) expect(document.getElementById(id)!.className).toContain('[appearance:textfield]');
+    // A text field (NumberField, seen-order-speed-number-fields-task.md phase 3): no arrows at all.
+    for (const id of ['order-paid', 'order-discount']) expect((document.getElementById(id) as HTMLInputElement).type).toBe('text');
   });
   it('ت2: the state on one line, what it was paid with on the line under it', () => {
     render(<Card tight />);
@@ -220,5 +222,88 @@ describe('the paid amount and how it is paid', () => {
     expect(rows.className).toContain('flex-col');
     expect(withWhat.parentElement).toBe(rows);
     expect([...rows.children].indexOf(withWhat)).toBe([...rows.children].indexOf(states) + 1);
+  });
+});
+
+// seen-order-speed-number-fields-task.md, phase 2: the first figure typed in «المدفوع الآن» brings «دفع بـ»;
+// the field must stay the same element, with the cursor in it, so the rest of the amount follows.
+describe('typing the paid amount keeps the field', () => {
+  for (const shape of [{}, { tight: true }, { tight: true, dense: true }]) {
+    it(`the same field, still focused, after the first figure (${JSON.stringify(shape)})`, () => {
+      render(<Card {...shape} />);
+      const before = screen.getByLabelText('orders.fit.paid_now');
+      before.focus();
+      expect(paidWithAbsent()).toBe(true);
+      fireEvent.change(before, { target: { value: '1' } });
+      expect(paidWithAbsent()).toBe(false);
+      const after = screen.getByLabelText('orders.fit.paid_now');
+      expect(after).toBe(before);
+      expect(document.activeElement).toBe(before);
+      fireEvent.change(after, { target: { value: '150' } });
+      expect(values().paidAmount).toBe(150);
+    });
+  }
+
+  // seen-order-speed-number-fields-task.md, phase 3 (batch 1): NumberField.
+  for (const shape of [{}, { tight: true }]) {
+    it(`the discount and the paid amount open empty, «0.00» in grey; the form keeps 0 (${JSON.stringify(shape)})`, () => {
+      render(<Card {...shape} />);
+      for (const label of ['orders.discount_label', 'orders.fit.paid_now']) {
+        const input = screen.getByLabelText(label) as HTMLInputElement;
+        expect(input.value).toBe('');
+        expect(input.placeholder).toBe('0.00');
+        expect(input.type).toBe('text');
+        expect(input.inputMode).toBe('decimal');
+      }
+      expect(values()).toMatchObject({ discountAmount: 0, paidAmount: 0 });
+    });
+  }
+
+  it('٥٠ typed is 50; «مدفوع» fills the total; «غير مدفوع» empties the field', () => {
+    render(<Card />);
+    const state = () => screen.getByRole('group', { name: 'orders.pay_state.label' });
+    const paid = screen.getByLabelText('orders.fit.paid_now') as HTMLInputElement;
+    fireEvent.focus(paid);
+    fireEvent.change(paid, { target: { value: '٥٠' } });
+    expect(paid.value).toBe('50');
+    expect(values().paidAmount).toBe(50);
+    fireEvent.blur(paid);
+    fireEvent.click(state().querySelector('[data-pay-state="paid"]')!);
+    expect(paid.value).toBe('575');
+    fireEvent.click(state().querySelector('[data-pay-state="unpaid"]')!);
+    expect(paid.value).toBe('');
+    expect(values().paidAmount).toBe(0);
+  });
+
+  it('cleared, the form keeps 0', () => {
+    render(<Card />);
+    const paid = screen.getByLabelText('orders.fit.paid_now') as HTMLInputElement;
+    fireEvent.focus(paid);
+    fireEvent.change(paid, { target: { value: '120' } });
+    fireEvent.change(paid, { target: { value: '' } });
+    fireEvent.blur(paid);
+    expect(paid.value).toBe('');
+    expect(values().paidAmount).toBe(0);
+  });
+});
+function paidWithAbsent() { return !document.querySelector('[data-paid-with]'); }
+
+// golden 23 on 0098c77a: on a short page («نقدي + شبكة» showing, the notes in one line under it) the card is 6px inside, not 8.
+describe('the money card on a short page', () => {
+  it('6px inside when snug on a short page; 8 otherwise', () => {
+    render(<OrderFit.Provider value={{ compact: true }}><Card snug /></OrderFit.Provider>);
+    expect(document.querySelector('[data-order-money]')!.className).toMatch(/(^| )p-1\.5( |$)/);
+    cleanup();
+    render(<Card snug />);
+    expect(document.querySelector('[data-order-money]')!.className).toMatch(/(^| )p-2( |$)/);
+  });
+
+  // golden 23 on 6f6fa5a7: a 360x640 phone's «الدفع» with the whole order was 5px over in its one line.
+  it('its rows 4px apart when snug on a short page; 6 otherwise', () => {
+    render(<OrderFit.Provider value={{ compact: true }}><Card snug /></OrderFit.Provider>);
+    expect(document.querySelector('[data-order-money]')!.className).toMatch(/(^| )gap-1( |$)/);
+    cleanup();
+    render(<Card snug />);
+    expect(document.querySelector('[data-order-money]')!.className).toMatch(/(^| )gap-1\.5( |$)/);
   });
 });

@@ -17,9 +17,17 @@ export const FIT = {
   /** The least width of a name-over-field measurement: its field is the column's width, never under 96. */
   lineTallMin: [140, 120, 98],
   /** A measurement's box on the drawing («رسومي»). */
-  chipW: 96,
-  chipH: 48,
+  chipW: 104,
+  chipH: 50,
   chipGap: 4,
+  /** The same on a thobe drawn under `wholeFrom` px high: its number and its value, its name in the value's place while it is empty. */
+  pillW: 96,
+  pillH: 34,
+  wholeFrom: 560,
+  /** A dress's boxes are this much wider: its names are longer. */
+  dressMore: 14,
+  /** A small thobe takes no more than this at once: past it they are shown `page` at a time. */
+  pillMost: 11,
   /** The drawing never narrower than this between its two sides. */
   figureMin: 180,
   /** The measurements on a screen at a time when they do not all fit (the task's «1 إلى 9» and «10 إلى 16»). */
@@ -90,36 +98,26 @@ export function drawingPlans(width: number, height: number, start: number, end: 
 
 export interface Rect { x: number; y: number; w: number; h: number }
 export interface Pt { x: number; y: number }
-export type Line = readonly [Pt, Pt];
 export interface ChipPlace { key: string; x: number; y: number; /** Its point on the drawing; none for a measurement with no place there. */ at: { x: number; y: number } | null }
 
 const hits = (a: Rect, b: Rect, gap: number) => a.x < b.x + b.w + gap && a.x + a.w + gap > b.x && a.y < b.y + b.h + gap && a.y + a.h + gap > b.y;
 
-/** A line passes through a box (or within `pad` of it). */
-export function lineHits(box: Rect, [a, b]: Line, pad = 0): boolean {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  let from = 0;
-  let to = 1;
-  // Liang-Barsky: the part of the line inside each of the box's four edges.
-  for (const [p, q] of [[-dx, a.x - (box.x - pad)], [dx, box.x + box.w + pad - a.x], [-dy, a.y - (box.y - pad)], [dy, box.y + box.h + pad - a.y]]) {
-    if (p === 0) { if (q < 0) return false; continue; }
-    const r = q / p;
-    if (p < 0) { if (r > to) return false; if (r > from) from = r; } else { if (r < from) return false; if (r < to) to = r; }
-  }
-  return true;
+/** A measurement's box on the drawing, px; `small`: the one that shows its number and its value alone. */
+export interface ChipBox { w: number; h: number; small: boolean }
+
+/** The box for a drawing `artHeight` px high (seen-figure-measures-on-thobe-task.md, item 2); no name the shop starts with is cut in it. */
+export function chipBox(artHeight: number, dress = false): ChipBox {
+  const more = dress ? FIT.dressMore : 0;
+  return artHeight >= FIT.wholeFrom ? { w: FIT.chipW + more, h: FIT.chipH, small: false } : { w: FIT.pillW + more, h: FIT.pillH, small: true };
 }
 
-/** Where the boxes may go, when it is not the whole stage. */
+/** Where the boxes may go, when it is not the whole stage, and their size when it is not the whole box's. */
 export interface ChipRoom {
-  /** The zone's two edges (the stage's own when left out). */
   left?: number;
   right?: number;
-  /** Lines no box may cover, nor come within `clear` px of (the preferences' arrows). */
-  lines?: readonly Line[];
-  clear?: number;
-  /** What a step aside counts against a step up or down (2: a box stays by its part's height). */
-  aside?: number;
+  top?: number;
+  bottom?: number;
+  size?: { w: number; h: number };
 }
 
 /**
@@ -127,39 +125,38 @@ export interface ChipRoom {
  * that would sit on another, or on a mark, takes the nearest free place --
  * up or down before aside (a step aside counts double), so it stays by its
  * part. null: the box has no room for them all -- the page then shows fewer
- * at a time. Never one on another, never outside the box. With a `room`: the
- * zone's edges, the lines kept clear, and how a step aside is counted.
+ * at a time. Never one on another, never outside the box, nor outside the
+ * `room`'s zone.
  */
 export function placeChips(
   items: readonly { key: string; at: { x: number; y: number } | null }[],
   width: number, height: number, taken: readonly Rect[] = [], room: ChipRoom = {},
 ): ChipPlace[] | null {
-  const { chipW: w, chipH: h, chipGap: gap } = FIT;
-  const minX = (room.left ?? 0) + 1;
-  const maxX = (room.right ?? width) - w - 1;
-  const maxY = height - h - 2;
-  if (maxX < minX || maxY < 1) return null;
-  const aside = room.aside ?? 2;
-  const lines = room.lines ?? [];
-  const clear = room.clear ?? 0;
+  const { w, h } = room.size ?? { w: FIT.chipW, h: FIT.chipH };
+  const gap = FIT.chipGap;
+  const minX = Math.max(1, room.left ?? 0);
+  const maxX = Math.min(width - 1, room.right ?? width) - w;
+  const minY = Math.max(1, room.top ?? 0);
+  const maxY = Math.min(height - 2, room.bottom ?? height) - h;
+  if (maxX < minX || maxY < minY) return null;
   const placed: ChipPlace[] = [];
   const busy: Rect[] = [...taken];
   const free = (x: number, y: number) => {
     const box = { x, y, w, h };
-    return !busy.some((b) => hits(box, b, gap)) && !lines.some((l) => lineHits(box, l, clear));
+    return !busy.some((b) => hits(box, b, gap));
   };
   for (const item of items) {
     // A measurement with no place on the drawing starts from the bottom corner and takes the first free place.
     const from = item.at ?? { x: minX + w / 2, y: height };
     const x0 = Math.min(Math.max(from.x - w / 2, minX), maxX);
-    const y0 = Math.min(Math.max(from.y - h / 2, 1), maxY);
+    const y0 = Math.min(Math.max(from.y - h / 2, minY), maxY);
     let found: { x: number; y: number } | null = free(x0, y0) ? { x: x0, y: y0 } : null;
     if (!found) {
       let best = Infinity;
       // Every place on a 6px grid through its own point, the nearest free one kept.
       for (let x = x0 - Math.floor((x0 - minX) / 6) * 6; x <= maxX; x += 6) {
-        for (let y = y0 - Math.floor((y0 - 1) / 6) * 6; y <= maxY; y += 6) {
-          const cost = Math.hypot((x - x0) * aside, y - y0);
+        for (let y = y0 - Math.floor((y0 - minY) / 6) * 6; y <= maxY; y += 6) {
+          const cost = Math.hypot((x - x0) * 2, y - y0);
           if (cost < best && free(x, y)) { best = cost; found = { x, y }; }
         }
       }
@@ -183,11 +180,11 @@ export function pagesOf<T>(items: readonly T[], size: number): T[][] {
 }
 
 /**
- * A card of a chosen preference beside the piece's thobe. `w`: its width where there is room, so the
+ * A preference's button beside the piece's thobe. `w`: its width where there is room, so the
  * option's drawing takes nothing from its name (seen-pref-shape-cards-task.md, decision 2); `min`: the
  * width it narrows to before the thobe is drawn smaller for it.
  */
-export const CARD = { w: 150, min: 118, h: 44, gap: 6, /** Between a card and the thobe. */ run: 12, /** The arrow's level run into its card. */ level: 16 } as const;
+export const CARD = { w: 150, min: 118, h: 44, gap: 6, /** Between a card and the thobe. */ run: 12 } as const;
 
 /**
  * The chosen option's drawing in a card `width` wide: the drawing's side and its box's, px. null: the
@@ -195,44 +192,46 @@ export const CARD = { w: 150, min: 118, h: 44, gap: 6, /** Between a card and th
  */
 export function prefShape(width: number): { art: number; box: number } | null {
   if (width < 100) return null;
-  return width >= 140 ? { art: 32, box: 38 } : { art: 26, box: 32 };
+  return width >= 140 ? { art: 32, box: 38 } : width >= CARD.min ? { art: 26, box: 32 } : { art: 24, box: 28 };
 }
 
-/** A chosen preference's place on the drawing's canvas, and the side its card goes to. */
-export interface PrefPoint { key: string; x: number; y: number; side: 'L' | 'R' }
+/** A preference's place on the drawing's canvas, the side its button goes to, and whether an option of it is chosen. */
+export interface PrefPoint { key: string; x: number; y: number; side: 'L' | 'R'; chosen?: boolean }
+
+/** A preference's button. Nothing joins it to the thobe: its side and its height say what it is of (seen-figure-measures-on-thobe-task.md, decision 4). */
+export interface PrefCard { key: string; side: 'L' | 'R'; x: number; y: number }
 
 /**
- * A preference's card with its arrow: from the dot on its place on the thobe
- * (`at`), slanted to `bend`, then level to `tip` on the card's edge -- the
- * arrow's head is there, pointing at the card.
- */
-export interface PrefCard { key: string; side: 'L' | 'R'; x: number; y: number; at: Pt; bend: Pt; tip: Pt }
-
-export function prefCard(key: string, side: 'L' | 'R', x: number, y: number, width: number, at: Pt): PrefCard {
-  const edge = side === 'R' ? x : x + width;
-  const level = y + CARD.h / 2;
-  return { key, side, x, y, at, bend: { x: side === 'R' ? edge - CARD.level : edge + CARD.level, y: level }, tip: { x: edge, y: level } };
-}
-
-/**
- * The cards of both sides in a stage `height` high: each at its point's
+ * The buttons of both sides in a stage `height` high: each at its point's
  * height (`y`, px), moved down when another is there and back up when it
- * would leave the stage. What a side has no height for is counted, and that
- * side's last line is the button's that opens them all (one button: the
- * right side's when both are full).
+ * would leave the stage. What a side has no height for is counted -- those
+ * with nothing chosen first, a chosen one only when there are not even lines
+ * for the chosen -- and that side's last line is the button's that opens them
+ * all (one button: when both are full, the side that loses no chosen one by
+ * it, the right before the left). When it would cost a chosen one its line
+ * though they all fit, no button: `more` is null with `hidden` over zero, and
+ * the box's own heading says how many.
  */
-export function stackCards(height: number, chosen: readonly { key: string; side: 'L' | 'R'; y: number }[]): {
+export function stackCards(height: number, prefs: readonly { key: string; side: 'L' | 'R'; y: number; chosen?: boolean }[]): {
   cards: { key: string; side: 'L' | 'R'; y: number }[]; hidden: number; more: 'L' | 'R' | null;
 } {
   const perSide = (h: number) => Math.max(0, Math.floor((h + CARD.gap) / (CARD.h + CARD.gap)));
-  const bySide = (side: 'L' | 'R') => chosen.filter((c) => c.side === side).sort((a, b) => a.y - b.y);
-  const more = (['R', 'L'] as const).find((side) => bySide(side).length > perSide(height)) ?? null;
+  const bySide = (side: 'L' | 'R') => prefs.filter((c) => c.side === side).sort((a, b) => a.y - b.y);
+  const short = height - CARD.h - CARD.gap;
+  const full = (['R', 'L'] as const).filter((side) => bySide(side).length > perSide(height));
+  const on = (side: 'L' | 'R') => bySide(side).filter((c) => c.chosen).length;
+  const allFit = on('L') <= perSide(height) && on('R') <= perSide(height);
+  const more = full.find((side) => on(side) <= perSide(short)) ?? (allFit ? null : full[0]) ?? null;
   const cards: { key: string; side: 'L' | 'R'; y: number }[] = [];
   let hidden = 0;
   for (const side of ['R', 'L'] as const) {
     let list = bySide(side);
-    const room = side === more ? Math.max(0, height - CARD.h - CARD.gap) : height;
-    if (list.length > perSide(room)) { hidden += list.length - perSide(room); list = list.slice(0, perSide(room)); }
+    const room = side === more ? Math.max(0, short) : height;
+    if (list.length > perSide(room)) {
+      hidden += list.length - perSide(room);
+      const kept = new Set([...list.filter((c) => c.chosen), ...list.filter((c) => !c.chosen)].slice(0, perSide(room)));
+      list = list.filter((c) => kept.has(c));
+    }
     const tops: number[] = [];
     let next = 0;
     for (const c of list) {
@@ -255,16 +254,16 @@ export interface PrefsPlan {
   card: number;
   thobe: Rect;
   scale: number;
-  /** The cards of each side, top to bottom, each with its arrow. */
+  /** The buttons of each side, top to bottom. */
   cards: PrefCard[];
-  /** The chosen preferences with no card: the stage is too short for them («+العدد تفضيلات»). */
+  /** The preferences with no button: the stage is too short for them («+العدد تفضيلات»). */
   hidden: number;
   /** The side whose last line is that button's; null when every one has its card. */
   more: 'L' | 'R' | null;
 }
 
 /**
- * The piece's thobe with its chosen preferences on both sides
+ * The piece's thobe with its preferences on both sides
  * (seen-piece-measure-fit-screen-task.md, phase 3): the thobe in the middle,
  * as tall as the stage; each card on its side, at its point's height, moved
  * down when another is there and back up when it would leave the stage. What
@@ -274,16 +273,15 @@ export interface PrefsPlan {
  */
 export function prefsPlan(
   width: number, height: number,
-  chosen: readonly PrefPoint[],
+  prefs: readonly PrefPoint[],
   view: Rect = { x: 0, y: 30, w: 880, h: 940 },
 ): PrefsPlan {
   const card = Math.max(0, Math.min(CARD.w, Math.floor(width * 0.33)));
   const scale = Math.max(0, Math.min(height / view.h, (width - 2 * (card + CARD.run)) / view.w));
   const thobe = { w: view.w * scale, h: view.h * scale, x: (width - view.w * scale) / 2, y: (height - view.h * scale) / 2 };
-  const at = new Map(chosen.map((c) => [c.key, { x: thobe.x + (c.x - view.x) * scale, y: thobe.y + (c.y - view.y) * scale }]));
-  const { cards, hidden, more } = stackCards(height, chosen.map((c) => ({ key: c.key, side: c.side, y: at.get(c.key)!.y })));
+  const { cards, hidden, more } = stackCards(height, prefs.map((c) => ({ key: c.key, side: c.side, chosen: c.chosen, y: thobe.y + (c.y - view.y) * scale })));
   return {
     card, thobe, scale, hidden, more,
-    cards: cards.map((c) => prefCard(c.key, c.side, c.side === 'R' ? width - card : 0, c.y, card, at.get(c.key)!)),
+    cards: cards.map((c) => ({ ...c, x: c.side === 'R' ? width - card : 0 })),
   };
 }

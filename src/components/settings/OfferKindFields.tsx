@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
 import type { OfferScope } from '../../shared/offersEngine';
 import type { OfferDraft, OfferRule } from '../../lib/offers/offerRules';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * seen-promotional-offers-task.md, phase 6: the fields of the offer's kind
@@ -12,14 +13,13 @@ import type { OfferDraft, OfferRule } from '../../lib/offers/offerRules';
 export const OFFER_FIELD = 'h-12 w-full rounded-[8px] border border-border bg-surface px-3 text-base text-content outline-none focus:border-brand';
 const LABEL = 'block space-y-1 text-sm font-medium text-content';
 
-const num = (v: string): number => (v.trim() === '' ? NaN : Number(v));
-const shown = (n: number | undefined | null) => (n == null || Number.isNaN(n) ? '' : String(n));
 
-function NumberField({ label, value, onChange, step = '1', min = '0' }: { label: string; value: number | undefined | null; onChange: (n: number) => void; step?: string; min?: string }) {
+function OfferNumberField({ label, value, onChange, step = '1', min = '0' }: { label: string; value: number | undefined | null; onChange: (n: number) => void; step?: string; min?: string }) {
   return (
     <label className={LABEL}>
       <span>{label}</span>
-      <input type="number" inputMode="decimal" dir="ltr" step={step} min={min} className={OFFER_FIELD} value={shown(value)} onChange={(e) => onChange(num(e.target.value))} />
+      {/* A NumberField: empty is NaN for validateOffer ("missing"); a number below min becomes min on leaving. */}
+      <NumberField kind={step === '1' ? 'integer' : 'money'} min={Number(min)} className={OFFER_FIELD} value={Number.isNaN(value ?? NaN) ? null : value} onValueChange={(n) => onChange(n ?? NaN)} />
     </label>
   );
 }
@@ -84,9 +84,9 @@ export function OfferKindFields({ draft, setRule, garmentTypes, categories }: {
       return (
         <div className="space-y-3">
           <div className={grid}>
-            <NumberField label={t('settings_page.offers.buy_qty')} value={r.buyQty} min="1" onChange={(n) => setRule({ buyQty: n })} />
-            <NumberField label={t('settings_page.offers.get_qty')} value={r.getQty} min="1" onChange={(n) => setRule({ getQty: n })} />
-            <NumberField label={t('settings_page.offers.get_percent')} value={r.getPercent} min="1" onChange={(n) => setRule({ getPercent: n })} />
+            <OfferNumberField label={t('settings_page.offers.buy_qty')} value={r.buyQty} min="1" onChange={(n) => setRule({ buyQty: n })} />
+            <OfferNumberField label={t('settings_page.offers.get_qty')} value={r.getQty} min="1" onChange={(n) => setRule({ getQty: n })} />
+            <OfferNumberField label={t('settings_page.offers.get_percent')} value={r.getPercent} min="1" onChange={(n) => setRule({ getPercent: n })} />
           </div>
           <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-content">
             <input type="checkbox" className="h-5 w-5" checked={!!r.rewardScope}
@@ -106,8 +106,8 @@ export function OfferKindFields({ draft, setRule, garmentTypes, categories }: {
         <div className="space-y-2">
           {tiers.map((tier, i) => (
             <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
-              <NumberField label={t('settings_page.offers.tier_qty')} value={tier.minQty} min="2" onChange={(n) => setTier(i, { minQty: n })} />
-              <NumberField label={t('settings_page.offers.tier_percent')} value={tier.percent} min="1" onChange={(n) => setTier(i, { percent: n })} />
+              <OfferNumberField label={t('settings_page.offers.tier_qty')} value={tier.minQty} min="2" onChange={(n) => setTier(i, { minQty: n })} />
+              <OfferNumberField label={t('settings_page.offers.tier_percent')} value={tier.percent} min="1" onChange={(n) => setTier(i, { percent: n })} />
               <button type="button" aria-label={t('settings_page.offers.tier_remove')} disabled={tiers.length <= 1}
                 onClick={() => setRule({ tiers: tiers.filter((_, k) => k !== i) })}
                 className="inline-flex h-12 w-12 items-center justify-center rounded-[8px] border border-border text-content disabled:opacity-40"><Trash2 size={18} /></button>
@@ -124,23 +124,23 @@ export function OfferKindFields({ draft, setRule, garmentTypes, categories }: {
       return (
         <div className="grid gap-3 main-640:grid-cols-2">
           <ModeField rule={r} set={setRule} />
-          <NumberField label={r.mode === 'amount' ? t('settings_page.offers.value_amount_each') : t('settings_page.offers.value_percent')}
+          <OfferNumberField label={r.mode === 'amount' ? t('settings_page.offers.value_amount_each') : t('settings_page.offers.value_percent')}
             value={r.value} step="0.01" onChange={(n) => setRule({ value: n })} />
         </div>
       );
     case 'bundle_price':
       return (
         <div className="grid gap-3 main-640:grid-cols-2">
-          <NumberField label={t('settings_page.offers.bundle_qty')} value={r.bundleQty} min="2" onChange={(n) => setRule({ bundleQty: n })} />
-          <NumberField label={t('settings_page.offers.bundle_price')} value={r.bundlePrice} step="0.01" onChange={(n) => setRule({ bundlePrice: n })} />
+          <OfferNumberField label={t('settings_page.offers.bundle_qty')} value={r.bundleQty} min="2" onChange={(n) => setRule({ bundleQty: n })} />
+          <OfferNumberField label={t('settings_page.offers.bundle_price')} value={r.bundlePrice} step="0.01" onChange={(n) => setRule({ bundlePrice: n })} />
         </div>
       );
     case 'order_threshold':
       return (
         <div className={grid}>
-          <NumberField label={t('settings_page.offers.min_amount')} value={r.minAmount} step="0.01" onChange={(n) => setRule({ minAmount: n })} />
+          <OfferNumberField label={t('settings_page.offers.min_amount')} value={r.minAmount} step="0.01" onChange={(n) => setRule({ minAmount: n })} />
           <ModeField rule={r} set={setRule} />
-          <NumberField label={r.mode === 'amount' ? t('settings_page.offers.value_amount') : t('settings_page.offers.value_percent')}
+          <OfferNumberField label={r.mode === 'amount' ? t('settings_page.offers.value_amount') : t('settings_page.offers.value_percent')}
             value={r.value} step="0.01" onChange={(n) => setRule({ value: n })} />
         </div>
       );

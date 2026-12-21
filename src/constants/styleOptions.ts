@@ -138,6 +138,12 @@ export function resolveStyleOptions(rows: readonly StyleOptionRow[] | null | und
   });
 }
 
+/** What a group offers to choose from, and a stored value it no longer offers (hidden, or from before), by its name. */
+export function optionsWithStored(g: StyleGroup, value: unknown): StyleOption[] {
+  if (typeof value !== 'string' || !value || isUnsetStyleValue(g.key, value) || g.options.some((o) => o.id === value)) return g.options;
+  return [...g.options, g.all.find((o) => o.id === value) ?? { id: value, kind: 'custom', label: value, imageUrl: null, hidden: true }];
+}
+
 /** The groups a new order or customer offers: the ones the shop did not hide. */
 export const offeredStyleGroups = (groups: readonly StyleGroup[]): StyleGroup[] => groups.filter((g) => !g.hidden);
 

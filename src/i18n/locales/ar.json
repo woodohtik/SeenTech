@@ -593,7 +593,9 @@
       "partial": "دفع جزئي",
       "partial_credit": "آجل / دفع جزئي",
       "title": "الطريقة",
-      "unknown": "غير محدد"
+      "unknown": "غير محدد",
+      "network_printed": "شبكة خارجية",
+      "split": "نقدي + شبكة"
     },
     "pending": "معلق",
     "permissions": "الصلاحيات",
@@ -1956,6 +1958,7 @@
       "invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
       "invalid_email": "البريد الإلكتروني غير صالح",
       "invalid_phone": "يرجى إدخال رقم جوال سعودي صحيح (مثال: 05XXXXXXXX)",
+      "invalid_login_id": "اكتب بريداً إلكترونياً أو رقم جوال سعودي صحيحاً",
       "permission_denied": "خطأ في الصلاحيات: يرجى التأكد من صحة البيانات",
       "phone_exists": "رقم الجوال مسجل مسبقاً",
       "phone_not_registered": "رقم الهاتف غير مسجل",
@@ -1999,6 +2002,8 @@
     "incomplete_account_desc": "بدأت عملية تسجيلك لكن لم يتم إنشاء متجرك بالكامل. يمكنك إعادة المحاولة، أو تسجيل الخروج والتسجيل من جديد.",
     "incomplete_account_title": "لم يكتمل إعداد حسابك",
     "login_button": "تسجيل الدخول",
+    "signing_in": "جاري الدخول…",
+    "creating_account": "جاري إنشاء الحساب…",
     "login_desc": "سجل دخولك للوصول إلى لوحة التحكم",
     "main_area": "المنطقة الرئيسية",
     "multi_device_confirm": "نعم، الدخول في هذا الجهاز",
@@ -2355,6 +2360,9 @@
     },
     "style_tap": {
       "hint": "اضغط على أي جزء من الثوب لاختيار تفضيلاته",
+      "hint_menu": "اضغط على أي جزء من الثوب، أو على أي تفضيل",
+      "choose": "اختر",
+      "unset": "بدون تحديد",
       "part_title": "تفضيلات {{part}}",
       "clear_part": "مسح تفضيلات {{part}}",
       "done": "تم",
@@ -2423,6 +2431,18 @@
       "pin_setup": "سيتم استخدام هذا الرمز للدخول السريع إلى النظام من قبل المدير (أنت). الرجاء اختيار 4 أرقام.",
       "preferences": "قم بضبط العملة وآلية إدارة المخزون وشروط الفواتير."
     },
+    "location": {
+      "use_current": "موقعي الحالي",
+      "locating": "جاري تحديد موقعك…",
+      "asking": "اسمح للمتصفح بالوصول لموقعك من النافذة اللي طلعت فوق",
+      "accuracy": "دقته تقريباً {{m}} م",
+      "adjust_hint": "مو بالضبط؟ اسحب الدبوس أو اضغط مكانه الصح",
+      "denied": "ما قدرنا نوصل لموقعك. اضغط 🔒 جنب عنوان الموقع وفعّل «الموقع»، ثم جرّب مرة ثانية",
+      "unavailable": "ما قدرنا نحدد موقعك الحين. جرّب مرة ثانية أو اضغط على الخريطة",
+      "timeout": "أخذ وقت طويل. جرّب مرة ثانية أو اضغط على الخريطة",
+      "unsupported": "المتصفح ما يدعم تحديد الموقع. اضغط على الخريطة مكان المحل",
+      "or_tap": "أو اضغط على الخريطة مكان المحل"
+    },
     "fields": {
       "activity_type": "نوع النشاط الرئيسي",
       "address": "العنوان الكامل / وصف الموقع",
@@ -2440,7 +2460,7 @@
       "invoice_terms": "الشروط والرسالة الافتراضية للفواتير",
       "invoice_terms_placeholder": "مثال: البضاعة المباعة لا ترد ولا تستمدل...",
       "language": "لغة واجهة النظام",
-      "location_hint": "اضغط على الخريطة لتحديد موقع المحل (اختياري)",
+      "location_hint": "اضغط على الخريطة لتحديد موقع المحل، أو «موقعي الحالي» (اختياري)",
       "location_manual": "تم تحديد الموقع يدوياً",
       "location_selected": "الموقع المحدد",
       "logo": "شعار المنشأة",
@@ -2491,6 +2511,23 @@
     "starter_kit_hint": "أقمشة ومواد وخدمات بأسعار مبدئية ورصيد صفر. تعدّلها أو تحذفها متى ما تبغى."
   },
   "orders": {
+    "invoice_note": {
+      "label": "ملاحظة على الفاتورة",
+      "placeholder": "مثال: الاستلام بعد العيد",
+      "counter": "{{count}} / 200",
+      "locked": "الفاتورة صدرت، الملاحظة ما تتغير"
+    },
+    "notes_panel": {
+      "label": "الملاحظات والصور",
+      "operator": "ملاحظة للمشغل",
+      "operator_hint": "ما تطلع للعميل",
+      "customer": "ملاحظة للعميل",
+      "customer_hint": "تطلع في الفاتورة",
+      "customer_placeholder": "ملاحظة للعميل (في الفاتورة)",
+      "attach": "إرفاق صورة",
+      "camera": "الصور ({{count}})",
+      "more": "خيارات أخرى"
+    },
     "active_orders": "الجارية",
     "add_item": "إضافة صنف",
     "add_new_customer": "إضافة عميل جديد",
@@ -2573,7 +2610,6 @@
     "items": "الأصناف",
     "manage_orders": "إدارة الطلبات",
     "measurements_update_failed": "حدث خطأ أثناء تحديث القياسات",
-    "measurements_updated_success": "تم تحديث قياسات العميل في ملفه بنجاح",
     "missing_item_field": "{{field}} (صنف {{index}})",
     "new_order": "+ طلب جديد",
     "no_items_details": "تفاصيل مخصصة للطلب",
@@ -2955,7 +2991,6 @@
       "finished": "تم، انقفل التعديل"
     },
     "back_to_home": "رجوع للرئيسية",
-    "back_to_order": "رجوع للطلب",
     "add_tailoring": "تفصيل جديد",
     "pick": {
       "new_customer": "عميل جديد",
@@ -2982,41 +3017,11 @@
     },
     "line_measure": {
       "button": "المقاسات والتفضيلات",
-      "empty": "المقاسات ما تعبّت",
-      "complete": "المقاسات مكتملة",
-      "complete_prefs": "المقاسات مكتملة · {{count}} تفضيلات",
-      "complete_prefs_one": "المقاسات مكتملة · تفضيل واحد",
-      "complete_prefs_two": "المقاسات مكتملة · تفضيلين",
-      "complete_prefs_few": "المقاسات مكتملة · {{count}} تفضيلات",
-      "complete_prefs_many": "المقاسات مكتملة · {{count}} تفضيل",
-      "complete_prefs_other": "المقاسات مكتملة · {{count}} تفضيل",
-      "prefs": "{{count}} تفضيلات",
-      "prefs_one": "تفضيل واحد",
-      "prefs_two": "تفضيلين",
-      "prefs_few": "{{count}} تفضيلات",
-      "prefs_many": "{{count}} تفضيل",
-      "prefs_other": "{{count}} تفضيل",
-      "no_prefs": "بدون تفضيلات",
-      "total": "إجمالي القطعة",
-      "required_missing": "{{piece}}: كمّل المقاسات الإلزامية: {{fields}}",
-      "short_empty": "ما تعبّت",
-      "short_complete": "مكتملة",
-      "short_complete_prefs": "مكتملة · {{count}} تفضيلات",
-      "short_complete_prefs_one": "مكتملة · تفضيل واحد",
-      "short_complete_prefs_two": "مكتملة · تفضيلين",
-      "short_complete_prefs_few": "مكتملة · {{count}} تفضيلات",
-      "short_complete_prefs_many": "مكتملة · {{count}} تفضيل",
-      "short_complete_prefs_other": "مكتملة · {{count}} تفضيل"
+      "total": "إجمالي القطعة"
     },
     "line_page": {
-      "title": "المقاسات والتفضيلات: {{piece}}",
       "piece": "قطعة",
-      "heading": "المقاسات وتفضيلات التفصيل",
-      "heading_measurements": "المقاسات",
       "prefs": "تفضيلات هذي القطعة",
-      "hide_all": "إخفاء كل الخيارات",
-      "ok": "موافق",
-      "discard_confirm": "تتجاهل التعديلات؟",
       "prefs_count": "تفضيلات هذي القطعة ({{count}})"
     },
     "back_to_start": "رجوع للوصول السريع",
@@ -3026,6 +3031,15 @@
     "fit": {
       "tab_pieces": "القطع",
       "tab_pay": "التسليم والدفع",
+      "save_order": "حفظ الطلب",
+      "tab_pay_short": "الدفع",
+      "more_pieces": "باقي القطع ({{count}})",
+      "piece_bad": "فيه حقل ناقص",
+      "service_no_prefs": "الخدمة ما لها تفضيلات",
+      "delivery_short": "التسليم",
+      "tailor_short": "الخياط",
+      "price": "السعر",
+      "discard_confirm": "فيه تغييرات غير محفوظة في المقاسات أو التفضيلات. تطلع بدون حفظ؟",
       "count": "عدد القطع: {{count}}",
       "images": "صور",
       "images_count": "صور ({{count}})",
@@ -3048,7 +3062,6 @@
       "tab_measures": "المقاسات",
       "tab_prefs": "التفضيلات",
       "tab_drawing": "الرسمة",
-      "tab_extras": "إضافات",
       "measure_tabs_label": "أقسام القطعة",
       "tiers_label": "مجموعات المقاسات",
       "tier_basic": "الأساسية ({{count}})",
@@ -3112,6 +3125,13 @@
       "no_match_title": "ما فيه طلبات تطابق البحث",
       "no_match_desc": "غيّر كلمة البحث أو الفلاتر.",
       "none_desc": "أول طلب تسجله يظهر هنا."
+    },
+    "split": {
+      "total": "المجموع {{amount}} ✓",
+      "all_cash": "كله نقدي: تنحفظ دفعة نقدية عادية",
+      "all_network": "كله شبكة: تنحفظ دفعة شبكة عادية",
+      "confirm": "تأكيد: نقدي {{cash}} + شبكة {{network}}",
+      "part_note": "{{note}} ({{method}} {{amount}})"
     }
   },
   "permissions": {
@@ -5272,7 +5292,8 @@
         "assistant_provider_auto_fallback": "تحويل المساعد لمزوّد احتياطي",
         "wipe_tenant_data": "مسح بيانات محل (قديم)",
         "delete_test_data": "حذف بيانات تجريبية",
-        "other": "عملية أخرى"
+        "other": "عملية أخرى",
+        "tenant_profile_updated": "تعديل بيانات محل"
       },
       "security": {
         "title": "سجل الأمان",
@@ -5364,6 +5385,229 @@
         "activate_plan": "{{shop}}: تفعيل باقة {{plan}} بمبلغ {{amount}} ريال، حتى {{until}}. السبب: {{reason}}",
         "extend_trial": "{{shop}}: تمديد التجربة {{days}} يوماً، تنتهي {{until}}. السبب: {{reason}}",
         "change_tenant_vertical": "{{shop}}: تغيير النشاط من {{from}} إلى {{to}}"
+      }
+    },
+    "tenant_page": {
+      "breadcrumb": "مسار التنقل",
+      "back_to_list": "رجوع لإدارة المشتركين",
+      "not_found": "ما لقينا هذا المحل. يمكن انحذف أو الرابط غلط.",
+      "load_failed": "ما قدرنا نجيب بيانات المحل.",
+      "retry": "جرّب مرة ثانية",
+      "never": "ما فيه نشاط",
+      "last_activity": "آخر نشاط",
+      "test_shop": "محل تجريبي",
+      "no_compare": "ما فيه مقارنة",
+      "edit": "تعديل",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "save_failed": "ما انحفظ التعديل. جرّب مرة ثانية.",
+      "enter_direct_confirm": "تدخل «{{name}}» كدعم بدون إذن المحل؟ الدخول ينسجّل في سجل التدقيق.",
+      "minutes_zero": "0 دقيقة",
+      "minutes_one": "دقيقة",
+      "minutes_two": "دقيقتين",
+      "minutes_few": "{{count}} دقائق",
+      "minutes_many": "{{count}} دقيقة",
+      "minutes_other": "{{count}} دقيقة",
+      "tabs": {
+        "label": "أقسام صفحة المحل",
+        "overview": "نظرة عامة",
+        "analytics": "التحليلات",
+        "activity": "النشاط",
+        "subscription": "الاشتراك والمدفوعات",
+        "team": "الفريق والفروع",
+        "support": "الدعم",
+        "data": "البيانات"
+      },
+      "actions": {
+        "label": "إجراءات المحل",
+        "support_login": "دخول كدعم",
+        "ask_shop": "اطلب إذن المحل",
+        "enter_direct": "دخول مباشر",
+        "activate_plan": "تفعيل باقة",
+        "extend_trial": "تمديد التجربة",
+        "disable": "تعطيل",
+        "enable": "تفعيل الحساب",
+        "export": "تصدير بيانات المحل",
+        "trash": "نقل للسلة"
+      },
+      "why": {
+        "support_login": "دخول المحل كدعم للمدير العام بس",
+        "billing": "تفعيل الباقة وتمديد التجربة للمدير العام بس",
+        "disable": "تعطيل المحل للمدير العام بس",
+        "trash": "نقل المحل للسلة للمدير العام بس",
+        "export": "تصدير بيانات المحل للمدير العام بس",
+        "vertical": "تغيير نشاط المحل للمدير العام بس",
+        "edit_profile": "تعديل بيانات التواصل للمدير العام والدعم الفني",
+        "edit_legal": "تعديل البيانات النظامية للمدير العام بس",
+        "edit_platform": "إعدادات المنصة للمحل للمدير العام بس",
+        "note": "الملاحظات لفريق سين",
+        "owner_email": "يتغيّر من حساب المالك"
+      },
+      "fields": {
+        "name": "اسم المحل",
+        "phone": "الجوال",
+        "city": "المدينة",
+        "address": "العنوان",
+        "owner_email": "بريد المالك",
+        "vat_number": "الرقم الضريبي",
+        "commercial_register": "السجل التجاري",
+        "national_address": "العنوان الوطني",
+        "vertical": "النشاط",
+        "assistant_enabled": "المساعد الذكي",
+        "is_test": "محل تجريبي (ما ينحسب في الأرقام)"
+      },
+      "data": {
+        "contact": "بيانات التواصل",
+        "legal": "البيانات النظامية",
+        "platform": "إعدادات المنصة للمحل",
+        "danger": "منطقة الخطر"
+      },
+      "overview": {
+        "sales_30d": "المبيعات (30 يوم)",
+        "orders_30d": "الطلبات (30 يوم)",
+        "customers": "العملاء",
+        "staff_active": "الموظفين النشطين",
+        "staff_active_note": "اشتغلوا آخر 7 أيام من كل الموظفين",
+        "age": "عمر الحساب",
+        "daily_sales": "المبيعات اليومية (آخر 30 يوم)",
+        "sales": "المبيعات",
+        "latest": "آخر النشاط",
+        "all_activity": "كل النشاط",
+        "new_7d_zero": "ما فيه جدد هالأسبوع",
+        "new_7d_one": "عميل جديد هالأسبوع",
+        "new_7d_two": "عميلين جدد هالأسبوع",
+        "new_7d_few": "{{count}} عملاء جدد هالأسبوع",
+        "new_7d_many": "{{count}} عميل جديد هالأسبوع",
+        "new_7d_other": "{{count}} عميل جديد هالأسبوع"
+      },
+      "readiness": {
+        "title": "جاهزية المحل",
+        "done": "تم",
+        "not_yet": "لسّا",
+        "profile_complete": "بيانات المحل كاملة",
+        "has_customers": "أضاف عملاء",
+        "has_orders": "سوّى أول طلب",
+        "has_shift": "فتح وردية",
+        "has_staff": "أضاف موظفين",
+        "has_vat": "سجّل الرقم الضريبي",
+        "zatca_linked": "ربط الفاتورة الإلكترونية"
+      },
+      "analytics": {
+        "health": "صحة الحساب",
+        "risk": {
+          "low": "خطر منخفض",
+          "medium": "خطر متوسط",
+          "high": "خطر عالي"
+        },
+        "avg_order": "متوسط الطلب",
+        "daily_avg": "متوسط المبيعات اليومي",
+        "shift_hours": "متوسط الوردية (30 يوم)",
+        "hours_zero": "0 ساعة",
+        "hours_one": "ساعة",
+        "hours_two": "ساعتين",
+        "hours_few": "{{count}} ساعات",
+        "hours_many": "{{count}} ساعة",
+        "hours_other": "{{count}} ساعة",
+        "by_status": "الطلبات حسب الحالة",
+        "no_orders": "ما فيه طلبات",
+        "usage": "استخدام المزايا (30 يوم)",
+        "usage_items": {
+          "orders": "الطلبات",
+          "invoices": "الفواتير الضريبية",
+          "whatsapp": "رسائل واتساب",
+          "assistant": "أسئلة المساعد",
+          "stock_moves": "حركات المخزون"
+        },
+        "not_recorded": "ما تنسجّل (تطلع من جوال المحل)",
+        "working_now": "يشتغلون الحين (آخر ساعتين)",
+        "nobody_now": "ما فيه أحد اشتغل آخر ساعتين"
+      },
+      "timeline": {
+        "note": "نشاط المحل، وإجراءات فريق سين عليه، والاشتراك والدفع، وجلسات الدعم. بدون بيانات عملاء المحل.",
+        "filter": "نوع النشاط",
+        "more": "تحميل المزيد",
+        "empty": "ما فيه نشاط",
+        "kinds": {
+          "all": "الكل",
+          "shop": "المحل",
+          "admin": "فريق سين",
+          "money": "الاشتراك والدفع",
+          "support": "الدعم"
+        },
+        "order_created": "طلب جديد",
+        "tenant_created": "تسجيل المحل",
+        "payment": "دفعة اشتراك",
+        "support_session": "جلسة دعم",
+        "note_added": "ملاحظة",
+        "subscription_request": "طلب اشتراك: {{status}}",
+        "support_request": "طلب دخول دعم: {{status}}",
+        "profile_updated": "تعديل بيانات المحل: {{fields}}"
+      },
+      "request_status": {
+        "pending": "بانتظار الرد",
+        "approved": "مقبول",
+        "rejected": "مرفوض",
+        "expired": "انتهى",
+        "cancelled": "ملغي"
+      },
+      "subscription": {
+        "title": "الاشتراك",
+        "plan": "الباقة",
+        "joined": "تاريخ التسجيل",
+        "trial_ends": "نهاية التجربة",
+        "ends": "نهاية الاشتراك",
+        "left": "المتبقي",
+        "payments": "المدفوعات",
+        "no_payments": "ما فيه مدفوعات",
+        "requests": "طلبات الاشتراك",
+        "no_requests": "ما فيه طلبات اشتراك"
+      },
+      "team": {
+        "staff": "الموظفين",
+        "no_staff": "ما فيه موظفين",
+        "branches": "الفروع",
+        "no_branches": "ما فيه فروع",
+        "main_branch": "الفرع الرئيسي",
+        "last_seen": "آخر نشاط",
+        "status": {
+          "active": "نشط",
+          "inactive": "موقوف",
+          "pending": "بانتظار التفعيل"
+        },
+        "login": {
+          "pin": "يدخل برمز",
+          "email": "يدخل بالبريد",
+          "none": "ما له دخول"
+        },
+        "actions_7d_zero": "ما سوّى شي هالأسبوع",
+        "actions_7d_one": "عملية وحدة هالأسبوع",
+        "actions_7d_two": "عمليتين هالأسبوع",
+        "actions_7d_few": "{{count}} عمليات هالأسبوع",
+        "actions_7d_many": "{{count}} عملية هالأسبوع",
+        "actions_7d_other": "{{count}} عملية هالأسبوع",
+        "branch_staff_zero": "بدون موظفين",
+        "branch_staff_one": "موظف واحد",
+        "branch_staff_two": "موظفين اثنين",
+        "branch_staff_few": "{{count}} موظفين",
+        "branch_staff_many": "{{count}} موظف",
+        "branch_staff_other": "{{count}} موظف"
+      },
+      "support": {
+        "enter": "دخول المحل كدعم",
+        "enter_note": "بإذن المحل: يوصل المالك طلب ويوافق. والدخول المباشر ينسجّل كما هو.",
+        "sessions": "جلسات الدعم",
+        "no_sessions": "ما فيه جلسات دعم",
+        "access": {
+          "explicit": "بإذن المحل",
+          "stealth": "دخول مباشر"
+        }
+      },
+      "notes": {
+        "title": "ملاحظات فريق سين",
+        "label": "ملاحظة جديدة",
+        "placeholder": "اكتب ملاحظة عن المحل (تشوفها فرقة سين بس)",
+        "add": "أضف الملاحظة",
+        "empty": "ما فيه ملاحظات"
       }
     }
   },
@@ -7340,6 +7584,7 @@
     "zatca_warning": "{{count}} فاتورة تقترب من سقف الـ24 ساعة القانوني للإبلاغ لهيئة الزكاة والضريبة دون مزامنة بعد.",
     "review_kind_pos_sale": "بيع من نقطة البيع",
     "review_kind_tailoring_order": "طلب تفصيل",
+    "review_kind_measurements": "مقاسات عميل",
     "review_kind_other": "عملية",
     "review_unknown_customer": "عميل غير محدد",
     "review_paid": "المحصَّل",
@@ -8016,5 +8261,94 @@
     "quotes": "عروض الأسعار",
     "referral": "الإحالة",
     "forbidden": "لا تملك صلاحية"
+  },
+  "help": {
+    "clips": {
+      "watch": "شاهد الشرح",
+      "dialog": "فيديو الشرح",
+      "expand": "تكبير",
+      "again": "من الأول",
+      "dont_show": "لا تظهر عند التمرير",
+      "close": "إغلاق",
+      "pref_title": "فيديوهات الشرح عند التمرير",
+      "reset_all": "إعادة إظهار الكل",
+      "demo": {
+        "c1": "خالد العتيبي",
+        "c2": "سعد القحطاني",
+        "c3": "محمد الدوسري",
+        "c4": "عبدالله الشهري",
+        "search": "محمد",
+        "new_customer": "عبدالله الشهري",
+        "piece": "ثوب",
+        "payment_row": "دفعة طلب",
+        "expense": "مصاريف"
+      },
+      "orders": {
+        "s1": "اختر «جاهز للاستلام» من الحالات، تشوف اللي ينتظر العميل",
+        "s2": "أو ابحث برقم الطلب أو اسم العميل",
+        "s3": "ومن زر الحالة تغيّر حالته لما يستلم"
+      },
+      "new_order": {
+        "title": "طلب جديد",
+        "s1": "ابدأ باختيار العميل من فوق",
+        "s2": "تفضيلاته المحفوظة تنزل لحالها",
+        "s3": "اختر القماش من المخزون"
+      },
+      "customers": {
+        "s1": "سجّل مقاسات العميل بالإنش",
+        "s2": "رقم غريب؟ سين ينبهك قبل الحفظ",
+        "s3": "صحّح الرقم وكمّل باقي المقاسات"
+      },
+      "cash": {
+        "s1": "أول اليوم: «افتح الوردية» بمبلغ الدرج",
+        "s2": "سحب أو إيداع؟ سجّله من «حركة الدرج النقدية»",
+        "s3": "آخر اليوم: «إغلاق الوردية» وعدّ الدرج"
+      }
+    }
+  },
+  "mobile": {
+    "tabs": "التنقل",
+    "create": "جديد",
+    "more": "المزيد",
+    "search": "بحث",
+    "search_close": "إغلاق البحث",
+    "cash_movement": "حركة في الدرج",
+    "sections": "باقي الأقسام",
+    "language": "اللغة",
+    "account": "حسابي",
+    "filter": "فلتر",
+    "filter_on": "فلتر، المفعّل: {{count}}",
+    "clear": "مسح",
+    "show_results": "عرض النتائج ({{count}})",
+    "list_more": "عرض المزيد",
+    "page_tools": "أدوات الصفحة",
+    "orders": {
+      "chips": "مراحل الطلبات",
+      "all": "الكل",
+      "late": "متأخر",
+      "filter_title": "فلتر الطلبات",
+      "view": "العرض",
+      "period": "الفترة",
+      "period_all": "الكل",
+      "today": "اليوم",
+      "week": "هالأسبوع",
+      "month": "هالشهر",
+      "payment": "الدفع",
+      "payment_all": "الكل",
+      "due": "عليه مبلغ",
+      "paid": "مدفوع",
+      "sort": "الترتيب",
+      "deliver": "تسليم",
+      "next_status": "الحالة التالية",
+      "message": "رسالة للعميل",
+      "change_status": "تغيير الحالة",
+      "remaining": "المتبقي",
+      "paid_full": "مدفوع كامل",
+      "due_on": "التسليم: {{date}}",
+      "total": "الإجمالي",
+      "amount_paid": "المدفوع",
+      "tracking": "رابط التتبع للعميل"
+    },
+    "sales_record": "سجل المبيعات"
   }
 }

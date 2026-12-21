@@ -9,3 +9,8 @@ export const TARGETED_TOUR_EVENT = 'start_targeted_tour';
 export function startTargetedTour(topic: string) {
   window.dispatchEvent(new CustomEvent(TARGETED_TOUR_EVENT, { detail: { topic } }));
 }
+
+/** The guided tour is on the screen now (driver.js marks the page while it runs): help clips stay away from it. */
+export function isTourRunning(): boolean {
+  return typeof document !== 'undefined' && document.body.classList.contains('driver-active');
+}

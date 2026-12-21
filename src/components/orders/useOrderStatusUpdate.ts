@@ -45,6 +45,8 @@ export interface OrderStatusUpdateDeps {
   confirm: (opts: any) => Promise<boolean>;
   hasPermission: (permission: PermissionKey) => boolean;
   startCancel: (order: Order) => void;
+  /** The invoice by itself after «تأكيد التسليم» (seen-invoice-after-delivery-payment-task.md). */
+  showInvoiceAfter: (order: Order) => unknown;
   fetchOrders: () => unknown;
   orderMeasurements: (order: Order) => any;
   orderPhone: (order: Order) => string;
@@ -81,6 +83,7 @@ export function useOrderStatusUpdate({
   confirm,
   hasPermission,
   startCancel,
+  showInvoiceAfter,
   fetchOrders,
   orderMeasurements,
   orderPhone,
@@ -365,8 +368,10 @@ export function useOrderStatusUpdate({
       if (error) throw error;
 
       // Realtime local update
-      setOrders(prev => prev.map(o => o.id === id ? { ...o, status, history: updatedHistory } : o));
+      const delivered = (o: Order): Order => (o.id === id ? { ...o, status, history: updatedHistory } as Order : o);
+      setOrders(prev => prev.map(delivered));
       setUnpaidOrders(prev => prev.filter(o => o.id !== id));
+      setSelectedOrder(prev => (prev ? delivered(prev) : prev)); // the open details window too
 
       // Track Order Delivered
       analytics.track(AnalyticsEvent.ORDER_DELIVERED, {
@@ -380,6 +385,7 @@ export function useOrderStatusUpdate({
       setPendingStatusUpdate(null);
       router.refresh();
       toastSuccess(t('orders.order_delivered_success'));
+      void showInvoiceAfter(delivered(order)); // the order from the list: none need be open
     } catch (error) {
       handleFirestoreError(error as any, OperationType.UPDATE, 'orders');
     }

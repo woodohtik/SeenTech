@@ -12,7 +12,7 @@ import { calculateItemTax } from '../../utils/b2bHelper';
 import { computePaidRemaining } from '../../utils/cartTotals';
 import { amountInWords } from '../../shared/amountInWords';
 import { CurrencySymbol } from '../CurrencySymbol';
-import { A4Pages } from './a4/A4Pages';
+import { A4Pages } from './a4/A4Pages'; import { InvoiceOrderNote } from './InvoiceOrderNote';
 import { sellerParty } from './standardInvoiceParties';
 import type { ProductTaxType } from '../../types';
 
@@ -93,7 +93,7 @@ export interface TaxInvoiceProps {
   offers?: InvoiceOffer[];
   orderId?: string;
   onPrint?: () => void;
-  hidePrintButton?: boolean;
+  hidePrintButton?: boolean; note?: string; // note: the order's own for the customer (seen-order-invoice-note-task.md)
   /** Kept for the callers; the buyer's box is always on a tax invoice for a business. */
   showCustomerName?: boolean;
   logoBorder?: boolean;
@@ -144,7 +144,7 @@ export default function TaxInvoice({
   qrCodeBase64,
   offers,
   onPrint,
-  hidePrintButton = false,
+  hidePrintButton = false, note,
   logoBorder: logoBorderProp,
   showMeasurements: showMeasurementsProp,
   showItemSpecs: showItemSpecsProp,
@@ -290,7 +290,7 @@ export default function TaxInvoice({
     </div>
   );
 
-  const after: React.ReactNode[] = [totalsBlock];
+  const after: React.ReactNode[] = [totalsBlock, ...(note?.trim() ? [<InvoiceOrderNote key="note" note={note} variant="a4" />] : [])];
   if (present(seller.iban)) {
     after.push(
       <div className="inv-bank" data-bank="">

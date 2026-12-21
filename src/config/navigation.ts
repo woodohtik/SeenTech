@@ -187,6 +187,60 @@ export function navLabelKey(item: Pick<NavItemConfig, 'id' | 'labelKey'>, module
 }
 
 /**
+ * A shop section is shown: its module is on for the shop, it is for the shop's activity, and the person
+ * has its permission -- or sees every section (`all`: the owner, the platform's people). The sidebar
+ * (Layout) and the phone's bottom bar (mobileTabsFor) ask the same.
+ */
+export function isNavItemShown(
+  item: NavItemConfig, can: (permission: string) => boolean, modules: readonly string[], vertical: string | null | undefined, all = false,
+): boolean {
+  if (item.group === 'saas' || !isNavModuleOn(item, modules)) return false;
+  if (item.verticals && !(vertical && item.verticals.includes(vertical))) return false;
+  if (all) return true;
+  if (item.permissions) return item.permissions.some(can);
+  if (item.permission) return can(item.permission);
+  return true;
+}
+
+/** A place in the phone's bottom bar or in «المزيد» (seen-mobile-first-task.md). */
+export type MobileNavItem = Pick<NavItemConfig, 'id' | 'to' | 'labelKey' | 'icon'>;
+
+/** «شغلي» is no section (a tab inside «الطلبات»), but on the phone it is the tailor's first place. */
+export const MY_WORK_TAB: MobileNavItem = { id: 'my_work', to: '/my-work', labelKey: 'page_titles.my_work', icon: 'scissors' };
+
+/** Each role's own order on the phone (ق1); any other role: the sidebar's order. */
+const MOBILE_ORDER: Record<string, string[]> = {
+  owner: ['dashboard', 'orders', 'customers'],
+  admin: ['dashboard', 'orders', 'customers'],
+  manager: ['dashboard', 'orders', 'customers'],
+  branch_manager: ['dashboard', 'orders', 'customers'],
+  cashier: ['orders', 'sales', 'customers'],
+  tailor: ['my_work', 'orders'],
+  warehouse_manager: ['inventory', 'suppliers', 'reports'],
+};
+export const MOBILE_TABS_MAX = 3;
+
+/**
+ * seen-mobile-first-task.md, ق1: the phone's bottom bar -- the first three sections this person may open,
+ * in their role's order and then the sidebar's; «المزيد» holds the other sections they may open.
+ */
+export function mobileTabsFor(
+  role: string | null | undefined, can: (permission: string) => boolean, modules: readonly string[], vertical: string | null | undefined, all = false,
+): { tabs: MobileNavItem[]; more: MobileNavItem[] } {
+  const shown = NAVIGATION_CONFIG.filter((item) => isNavItemShown(item, can, modules, vertical, all));
+  const myWork = can('orders.my_work') && isNavModuleOn({ module: 'orders' }, modules) ? [MY_WORK_TAB] : [];
+  const pool: MobileNavItem[] = [...myWork, ...shown];
+  const first = MOBILE_ORDER[role ?? ''] ?? [];
+  const ranked = [
+    ...first.map((id) => pool.find((item) => item.id === id)).filter((item): item is MobileNavItem => !!item),
+    ...shown.filter((item) => !first.includes(item.id)),
+  ];
+  const tabs = ranked.slice(0, MOBILE_TABS_MAX).map(({ id, to, labelKey, icon }) => ({ id, to, labelKey, icon }));
+  const more = shown.filter((item) => !tabs.some((tab) => tab.id === item.id)).map(({ id, to, labelKey, icon }) => ({ id, to, labelKey, icon }));
+  return { tabs, more };
+}
+
+/**
  * Returns filtered navigation items for a specific user role.
  * Role-Based UX Rule: Items without permission are HIDDEN completely from the user.
  */

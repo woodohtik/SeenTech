@@ -111,7 +111,7 @@ describe('the thobe to press', () => {
 
 // The update of 7 December: what is chosen shows around the thobe; no panel, no list, no part buttons under it.
 describe('what is chosen, around the small thobe', () => {
-  it.each([[358], [627]])('no room beside it (a box %ipx wide): one line under the thobe; a chip opens its part\'s window', (w) => {
+  it.each([[358], [571]])('no room beside it (a box %ipx wide): one line under the thobe; a chip opens its part\'s window', (w) => {
     const { container } = render(<Harness layoutWidth={w} initial={{ pocketShape: 'flap' }} />);
     expect(container.querySelector('[data-style-callouts="beside"]')).toBeNull();
     expect(container.querySelector('[data-callout-leads]')).toBeNull();
@@ -120,11 +120,11 @@ describe('what is chosen, around the small thobe', () => {
     expect(group('collarType')).toBeNull();
   });
 
-  it('room on both sides: a card for each chosen one with its dot and line on the thobe, and no line under it', () => {
-    const { container } = render(<Harness layoutWidth={628} initial={{ collarType: 'classic', pocketShape: 'flap' }} />);
+  it('room on both sides: a card for each chosen one, no dot or line on the thobe, and no line under it', () => {
+    const { container } = render(<Harness layoutWidth={572} initial={{ collarType: 'classic', pocketShape: 'flap' }} />);
     expect(container.querySelector('[data-callout-side="L"] [data-callout="collarType"]')).toBeTruthy();
     expect(container.querySelector('[data-callout-side="R"] [data-callout="pocketShape"]')).toBeTruthy();
-    expect(container.querySelectorAll('[data-callout-leads] [data-lead]')).toHaveLength(2);
+    expect(container.querySelector('[data-callout-leads], [data-lead], [data-callout-lines]')).toBeNull();
     expect(container.querySelector('[data-style-strip]')).toBeNull();
     fireEvent.click(container.querySelector('[data-callout="collarType"]')!);
     expect(group('collarTip')).toBeTruthy();

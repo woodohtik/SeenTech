@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import React, { useState } from 'react';
+import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useForm } from 'react-hook-form';
@@ -7,7 +7,6 @@ import { useForm } from 'react-hook-form';
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ i18n: { language: 'ar' }, t: (k: string, o?: Record<string, unknown>) => (o?.count !== undefined ? `${k}:${o.count}` : k) }),
 }));
-vi.mock('../../ui/VoiceMicButton', () => ({ VoiceMicButton: ({ onResult }: any) => <button type="button" onClick={() => onResult('كلام')}>mic</button> }));
 const field = { mounts: 0 };
 vi.mock('../OrderImagesField', () => ({
   OrderImagesField: ({ value }: { value: string[] }) => {
@@ -16,64 +15,67 @@ vi.mock('../OrderImagesField', () => ({
   },
 }));
 
-import { OrderExtraButtons, OrderImagesWindow, OrderNotesWindow } from './OrderExtras';
+import { OrderImagesWindow, OrderMoreMenu, OrderOccasionButton, addSpoken, INVOICE_NOTE_MAX } from './OrderExtras';
 import { OrderWindow } from './OrderWindow';
 
 afterEach(() => { cleanup(); document.body.innerHTML = ''; field.mounts = 0; });
 
-// seen-quick-start-and-no-scroll-order-task.md, phase 3 item 5 (question 5): the notes
-// and the photos are two small buttons that open a window.
-describe('the new order\'s notes and photos buttons', () => {
-  it('named buttons under the money card: how many photos, and that there are notes', () => {
+// seen-order-notes-photos-visible-task.md: the notes and the photos are on the page; a women's shop's occasion stays a button.
+describe('the occasion button', () => {
+  it('named under the card, an icon with its name in the top line; a dot once one is set', () => {
     const onOpen = vi.fn();
-    render(<OrderExtraButtons variant="row" hasNotes imageCount={2} onOpen={onOpen} />);
-    fireEvent.click(screen.getByRole('button', { name: 'common.notes: orders.fit.has_notes' }));
-    fireEvent.click(screen.getByRole('button', { name: 'orders.fit.images_count:2' }));
-    expect(onOpen.mock.calls.map((c) => c[0])).toEqual(['notes', 'images']);
-    expect(screen.queryByRole('button', { name: /orders\.fit\.occasion/ })).toBeNull();
-  });
-
-  it('icons in the top line on a phone, each with its name; the occasion joins them for a women\'s shop', () => {
-    const onOpen = vi.fn();
-    render(<OrderExtraButtons variant="icons" hasNotes={false} imageCount={0} occasion={{ set: false }} onOpen={onOpen} />);
-    const names = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
-    expect(names).toEqual(['orders.fit.occasion', 'common.notes', 'orders.fit.images']);
-    for (const b of screen.getAllByRole('button')) expect(b.getAttribute('aria-haspopup')).toBe('dialog');
+    const { rerender } = render(<OrderOccasionButton variant="row" set={false} onOpen={onOpen} />);
     fireEvent.click(screen.getByRole('button', { name: 'orders.fit.occasion' }));
-    expect(onOpen).toHaveBeenCalledWith('occasion');
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button').getAttribute('aria-haspopup')).toBe('dialog');
+    expect(screen.getByRole('button').querySelector('.rounded-full')).toBeNull();
+    rerender(<OrderOccasionButton variant="icons" set onOpen={onOpen} />);
+    expect(screen.getByRole('button').getAttribute('aria-label')).toBe('orders.fit.occasion');
+    expect(screen.getByRole('button').querySelector('.rounded-full')).toBeTruthy();
   });
 });
 
-describe('the new order\'s windows', () => {
-  function Notes() {
-    const { register, getValues, setValue } = useForm<any>({ defaultValues: { notes: '', isTest: false } });
-    const [open, setOpen] = useState(false);
+describe('the page\'s ⋯', () => {
+  function More() {
+    const { register, getValues } = useForm<any>({ defaultValues: { isTest: false } });
     return (
-      <div id="root">
-        <button onClick={() => setOpen(true)}>open</button>
-        <OrderNotesWindow open={open} onClose={() => setOpen(false)} register={register}
-          onVoice={(text) => setValue('notes', [getValues('notes'), text].filter(Boolean).join(' '))} />
+      <div>
+        <OrderMoreMenu register={register} />
         <button onClick={() => { document.getElementById('out')!.textContent = JSON.stringify(getValues()); }}>read</button>
         <pre id="out" />
       </div>
     );
   }
 
-  it('the notes are the order\'s own field: typed in the window, kept when it closes; the test-data box is marked', () => {
-    render(<Notes />);
-    // closed: in the page, hidden, and no dialog
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(document.getElementById('order-notes')).toBeTruthy();
-    fireEvent.click(screen.getByText('open'));
-    expect(screen.getByRole('dialog', { name: 'orders.general_notes' })).toBeTruthy();
-    fireEvent.change(document.getElementById('order-notes')!, { target: { value: 'بدون جيب' } });
-    fireEvent.click(screen.getByText('mic'));
+  it('«بيانات تجريبية» is in it, the whole menu marked a test tool; the box stays in the page while it is closed', () => {
+    render(<More />);
+    const menu = document.getElementById('order-more-menu')!;
+    expect(menu.hidden).toBe(true);
+    expect(document.getElementById('order-is-test')).toBeTruthy();
+    expect(document.querySelector('[data-order-more]')!.hasAttribute('data-test-tool')).toBe(true);
+    const more = screen.getByRole('button', { name: 'orders.notes_panel.more' });
+    fireEvent.click(more);
+    expect(menu.hidden).toBe(false);
+    expect(more.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(document.getElementById('order-is-test')!);
-    expect(document.getElementById('order-is-test')!.closest('[data-test-tool]')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'orders.fit.done' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(menu.hidden).toBe(true);
     fireEvent.click(screen.getByText('read'));
-    expect(JSON.parse(document.getElementById('out')!.textContent!)).toEqual({ notes: 'بدون جيب كلام', isTest: true });
+    expect(JSON.parse(document.getElementById('out')!.textContent!)).toEqual({ isTest: true });
+    // a press outside closes it too
+    fireEvent.click(more);
+    fireEvent.mouseDown(document.body);
+    expect(menu.hidden).toBe(true);
+  });
+});
+
+describe('the new order\'s windows', () => {
+  it('the spoken words: added after a space; the note on the invoice cut at 200', () => {
+    expect(INVOICE_NOTE_MAX).toBe(200);
+    expect(addSpoken('notes', 'بدون جيب', 'كلام')).toBe('بدون جيب كلام');
+    expect(addSpoken('notes', '', 'كلام')).toBe('كلام');
+    expect(addSpoken('invoiceNote', 'ن'.repeat(198), 'كلام')).toBe(`${'ن'.repeat(198)} ك`);
+    expect(addSpoken('notes', 'ن'.repeat(198), 'كلام')).toHaveLength(203);
   });
 
   it('the photos field stays alive while its window is closed (a photo may still be uploading)', () => {

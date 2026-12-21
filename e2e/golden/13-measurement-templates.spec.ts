@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { db } from './db';
 import { CUSTOMER, FABRIC, SHOP } from './fixtures';
 import { chooseOrderCustomer, signIn } from './helpers';
@@ -144,8 +144,8 @@ test('the shop\'s own measurements: the template, the three views, the order, th
   await page.getByRole('button', { name: 'اليوم' }).click();
   await orderForm.getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: new RegExp(FABRIC.name) }).first().click();
-  await orderForm.getByRole('spinbutton', { name: 'سعر القطعة' }).fill('200');
-  await orderForm.getByRole('button', { name: 'تأكيد وإنشاء الطلب' }).click();
+  await orderForm.getByRole('textbox', { name: 'سعر القطعة' }).fill('200');
+  await orderForm.getByRole('button', { name: 'حفظ الطلب' }).click();
   await expect(orderForm).toBeHidden({ timeout: 20_000 });
   // seen-remove-pos-mens-tailoring-task.md, phase 3: the summary with «طباعة الإيصال» now shows after any order;
   // «تم» goes back to the list. The one step this path gained.
@@ -180,21 +180,27 @@ test('the shop\'s own measurements: the template, the three views, the order, th
   expect(report.cut, 'nothing crosses the edge of a page').toEqual([]);
   expect(pdfSheets(file), 'one sheet of paper for each page').toBe(report.pages.length);
 
-  // 5. The same sheet from the order's row (phase 3, ق6): the ruler, «طباعة» and «PDF», on a computer and a phone.
+  // 5. The same sheet from the order's row (phase 3, ق6): on a computer the ruler, «طباعة» and «PDF»; on a phone
+  // the order's card, its sheet (seen-mobile-first-task.md: a card's actions are in its sheet).
   await page.keyboard.press('Escape');
   await expect(details).toBeHidden();
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: width > 1000 ? 1000 : 844 });
-    const ruler = page.getByRole('button', { name: 'ورقة المقاسات', exact: true }).filter({ visible: true }).first();
-    await ruler.click();
-    const menu = page.getByRole('menu', { name: 'ورقة المقاسات' });
-    await expect(menu.getByRole('menuitem')).toHaveText(['طباعة', 'PDF']);
-    const [fromRow] = await Promise.all([
-      page.waitForEvent('download', { timeout: 60_000 }),
-      menu.getByRole('menuitem', { name: 'PDF' }).click(),
-    ]);
+    let pdf: Locator;
+    if (width > 1000) {
+      await page.getByRole('button', { name: 'ورقة المقاسات', exact: true }).filter({ visible: true }).first().click();
+      const menu = page.getByRole('menu', { name: 'ورقة المقاسات' });
+      await expect(menu.getByRole('menuitem')).toHaveText(['طباعة', 'PDF']);
+      pdf = menu.getByRole('menuitem', { name: 'PDF' });
+    } else {
+      await page.locator('[data-list-card]').filter({ hasText: CUSTOMER.name }).first().getByRole('button', { name: CUSTOMER.name }).click({ timeout: 20_000 });
+      const sheet = page.getByRole('dialog');
+      await expect(sheet.getByRole('button', { name: 'ورقة المقاسات: طباعة' })).toBeVisible();
+      pdf = sheet.getByRole('button', { name: 'ورقة المقاسات: تحميل PDF' });
+    }
+    const [fromRow] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), pdf.click()]);
     expect(fromRow.suggestedFilename(), `the same file from the row at ${width}`).toBe(fileName);
-    await expect(menu).toBeHidden();
+    await expect(pdf).toBeHidden();
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
 });

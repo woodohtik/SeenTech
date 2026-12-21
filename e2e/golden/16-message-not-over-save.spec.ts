@@ -1,21 +1,21 @@
 import { expect, test } from '@playwright/test';
-import { chooseOrderCustomer, signIn } from './helpers';
+import { chooseOrderCustomer, openNewOrder, signIn } from './helpers';
 import { CUSTOMER } from './fixtures';
 
 // Golden path 16 (seen-full-live-audit-2026-12-02-task.md, T4): the message of
 // a failed save never covers the save button. It used to sit at the bottom of
-// the screen, on top of «تأكيد وإنشاء الطلب» (and of «إتمام الإعداد»): the
+// the screen, on top of «حفظ الطلب» (and of «إتمام الإعداد»): the
 // person had to wait for it to go before pressing again.
 
 for (const width of [390, 1280]) {
-  test(`${width}px: the "complete these fields" message does not cover «تأكيد وإنشاء الطلب»`, async ({ browser }) => {
+  test(`${width}px: the "complete these fields" message does not cover «حفظ الطلب»`, async ({ browser }) => {
     test.setTimeout(90_000);
     const page = await (await browser.newContext({ viewport: { width, height: 800 } })).newPage();
     await signIn(page, 'owner');
     await page.goto('/orders');
-    await page.getByText('إنشاء طلب جديد').first().click();
+    await openNewOrder(page);
     const form = await chooseOrderCustomer(page, CUSTOMER.name); // the customer first; the date, the cloth and the price are still missing
-    const save = form.getByRole('button', { name: 'تأكيد وإنشاء الطلب' });
+    const save = form.getByRole('button', { name: 'حفظ الطلب' });
     await save.scrollIntoViewIfNeeded();
     await save.click();
 

@@ -14,7 +14,9 @@ vi.mock('../../hooks/useSpeechRecognition', () => ({
 }));
 
 import { IconInput } from './IconInput';
+import { PasswordInput } from './PasswordInput';
 import { VoiceMicButton } from './VoiceMicButton';
+import { fireEvent } from '@testing-library/react';
 
 afterEach(cleanup);
 
@@ -66,5 +68,83 @@ describe('a field with the voice button at its end', () => {
     expect(mic.className).toContain('p-[13px]');
     expect(mic.className).toContain('rounded-full');
     expect(mic.hasAttribute('data-in-field')).toBe(false);
+  });
+});
+
+// seen-auth-page-polish-task.md: the sign-in and sign-up fields get their own look (appearance="auth"); every
+// other field in the system keeps its own.
+describe('the sign-in look (appearance="auth")', () => {
+  const box = (input: HTMLElement) => input.parentElement!;
+
+  it('is 48px with a 4px ring and a lift when focused, its label and icon in Seen\'s colour', () => {
+    render(<IconInput appearance="auth" label="البريد الإلكتروني" startIcon={User} />);
+    const input = screen.getByLabelText('البريد الإلكتروني');
+    const cls = box(input).className;
+    expect(cls).toContain('h-12');
+    expect(cls).toContain('rounded-2xl');
+    expect(cls).toContain('focus-within:ring-4');
+    expect(cls).toContain('focus-within:-translate-y-px');
+    expect(cls).not.toContain('h-[var(--size-button-height,42px)]');
+    expect(screen.getByText('البريد الإلكتروني').className).toContain('group-focus-within/field:text-brand');
+    // One frame: the box's ring, not the page's own focus shadow inside it too.
+    expect(input.className).toContain('focus-visible:shadow-none');
+    expect(input.className).toContain('focus:border-transparent!');
+  });
+
+  it('the default is as it was: the system\'s field height, a 2px ring, no lift', () => {
+    render(<IconInput label="الاسم" startIcon={User} />);
+    const cls = box(screen.getByLabelText('الاسم')).className;
+    expect(cls).toContain('h-[var(--size-button-height,42px)]');
+    expect(cls).toContain('focus-within:ring-2');
+    expect(cls).not.toContain('h-12');
+    expect(cls).not.toContain('-translate-y-px');
+    expect(screen.getByText('الاسم').className).not.toContain('group-focus-within/field:text-brand');
+  });
+
+  it('a right value shows a tick, hidden from screen readers; none before', () => {
+    const { rerender } = render(<IconInput appearance="auth" label="الجوال" valid={false} />);
+    expect(document.querySelector('[data-valid-mark]')!.getAttribute('data-on')).toBe('false');
+    rerender(<IconInput appearance="auth" label="الجوال" valid />);
+    const tick = document.querySelector('[data-valid-mark]')!;
+    expect(tick.getAttribute('data-on')).toBe('true');
+    expect(tick.getAttribute('aria-hidden')).toBe('true');
+    // Not on the default look, whatever is passed.
+    cleanup();
+    render(<IconInput label="الجوال" valid />);
+    expect(document.querySelector('[data-valid-mark]')).toBeNull();
+  });
+
+  it('a new shakeKey shakes the box once more; 0 does not', () => {
+    const { rerender } = render(<IconInput appearance="auth" label="الجوال" shakeKey={0} />);
+    expect(box(screen.getByLabelText('الجوال')).className).not.toContain('seen-shake');
+    rerender(<IconInput appearance="auth" label="الجوال" shakeKey={1} error="خطأ" />);
+    expect(box(screen.getByLabelText('الجوال')).className).toContain('seen-shake');
+    // Drawn again, so the animation runs again.
+    expect(box(screen.getByLabelText('الجوال')).getAttribute('data-shake')).toBe('1');
+  });
+
+  it('the password field takes the same look, and its eye turns when pressed', () => {
+    render(<PasswordInput appearance="auth" label="كلمة المرور" />);
+    expect(box(screen.getByLabelText('كلمة المرور')).className).toContain('h-12');
+    const eye = screen.getByRole('button', { name: 'common.show_password' });
+    expect(eye.className).not.toContain('[&>svg]:rotate-180');
+    fireEvent.click(eye);
+    expect(screen.getByRole('button', { name: 'common.hide_password' }).className).toContain('[&>svg]:rotate-180');
+  });
+});
+
+// seen-order-speed-number-fields-task.md, phase 3: a number in the same frame is a NumberField.
+describe('IconInput with a number', () => {
+  it('a NumberField inside the frame: text, decimal keyboard, empty for 0 with «0.00», ٧٥ is 75', () => {
+    const set = vi.fn();
+    render(<IconInput id="amt" label="المبلغ" number={{ kind: 'money', value: 0, onValueChange: set }} />);
+    const box = screen.getByLabelText('المبلغ') as HTMLInputElement;
+    expect(box.type).toBe('text');
+    expect(box.inputMode).toBe('decimal');
+    expect(box.value).toBe('');
+    expect(box.placeholder).toBe('0.00');
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: '٧٥' } });
+    expect(set).toHaveBeenLastCalledWith(75);
   });
 });

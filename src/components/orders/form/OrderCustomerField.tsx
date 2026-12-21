@@ -4,7 +4,7 @@ import { Building2, Search, UserPlus, UserRound, WifiOff, X } from 'lucide-react
 import { cn } from '../../../lib/utils';
 import QuickAddCustomerModal from './QuickAddCustomerModal';
 import { inputClass } from './formClasses';
-import { customerQueryPrefill, useOrderCustomerPick, type PickCustomer } from '../customerPickList';
+import { customerQueryPrefill, forgetPickList, useOrderCustomerPick, type PickCustomer } from '../customerPickList';
 
 export interface FieldCustomer { id: string; name: string; phone?: string | null; companyName?: string | null }
 
@@ -16,7 +16,7 @@ export interface FieldCustomer { id: string; name: string; phone?: string | null
  * one (customers.create); added, they are chosen. Chosen: the card, and (×) to choose
  * another -- the pieces stay. ↑↓ move, Enter chooses, Esc closes, Tab leaves.
  */
-export function OrderCustomerField({ tenantId, customer, pending, error, canAdd, autoFocus, onChange }: {
+export function OrderCustomerField({ tenantId, customer, pending, error, canAdd, autoFocus, onTopLine, onChange }: {
   tenantId: string;
   customer: FieldCustomer | null | undefined;
   /** A customer is named (the address) but not read yet. */
@@ -25,8 +25,10 @@ export function OrderCustomerField({ tenantId, customer, pending, error, canAdd,
   /** customers.create: «عميل جديد» in the list. */
   canAdd: boolean;
   autoFocus?: boolean;
-  /** The chosen customer's id; '' when cleared. */
-  onChange: (customerId: string) => void;
+  /** On the page's top line (seen-order-measure-inline-task.md): a box of its own, its error marked without a line under it. */
+  onTopLine?: boolean;
+  /** The chosen customer's id ('' when cleared), with the row it was chosen from: the card shows it at once. */
+  onChange: (customerId: string, row?: FieldCustomer & { measurements?: Record<string, any> | null }) => void;
 }) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
@@ -52,7 +54,7 @@ export function OrderCustomerField({ tenantId, customer, pending, error, canAdd,
   const choose = (option: PickCustomer | 'add') => {
     if (option === 'add') { setAdding(true); setOpen(false); return; }
     setOpen(false); setQuery('');
-    onChange(option.id);
+    onChange(option.id, option);
   };
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -76,7 +78,7 @@ export function OrderCustomerField({ tenantId, customer, pending, error, canAdd,
   const status = loading ? t('common.loading') : failed ? t('orders.pick.failed') : rows.length === 0 ? t(typed ? 'orders.pick.not_found' : 'orders.pick.empty') : null;
 
   return (
-    <div data-order-customer aria-invalid={error ? true : undefined} className={cn('relative min-w-0 rounded-xl', error && 'ring-2 ring-danger/40')}>
+    <div data-order-customer aria-invalid={error ? true : undefined} className={cn('relative min-w-0 rounded-xl', error && 'ring-2 ring-danger/40', onTopLine && (customer || pending) && 'border border-border bg-surface px-2')}>
       {customer || pending ? (
         <div role="group" aria-label={t('common.customer')} className="flex min-h-12 min-w-0 items-center gap-3">
           <div className="grid size-11 shrink-0 place-items-center rounded-full bg-brand/10 text-brand"><UserRound size={22} aria-hidden="true" /></div>
@@ -113,7 +115,7 @@ export function OrderCustomerField({ tenantId, customer, pending, error, canAdd,
             style={{ paddingInlineStart: '2.5rem' }} className={cn(inputClass, error && 'border-danger')} />
         </div>
       )}
-      {error && <p className="m-0 mt-1 text-sm font-bold text-danger">{error}</p>}
+      {error && <p className={onTopLine ? 'sr-only' : 'm-0 mt-1 text-sm font-bold text-danger'}>{error}</p>}
 
       {showList && (
         <div data-order-customer-list className="absolute inset-x-0 top-full z-40 mt-1 overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_12px_32px_rgba(14,42,66,0.18)]">
@@ -155,7 +157,12 @@ export function OrderCustomerField({ tenantId, customer, pending, error, canAdd,
           tenantId={tenantId}
           {...customerQueryPrefill(query)}
           onClose={() => setAdding(false)}
-          onAdded={(added) => { setAdding(false); setQuery(''); onChange(added.id); }}
+          onAdded={(added: any) => {
+            // A new customer: the list kept for «طلب جديد» is read again next time.
+            forgetPickList(tenantId);
+            setAdding(false); setQuery('');
+            onChange(added.id, { id: added.id, name: added.name, phone: added.phone, companyName: added.companyName ?? null, measurements: added.measurements ?? null });
+          }}
         />
       )}
     </div>

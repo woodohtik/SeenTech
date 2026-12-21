@@ -253,10 +253,10 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
 
   const paidTotals = { ...totals, paidAmount: order.paidAmount, remainingAmount: order.remainingAmount };
   const untaxedProps = { orderNumber: order.invoiceNumber || order.id.slice(0, 8), issueDate: order.issuedAt, paymentMethod: paymentMethodAr, paymentMethodEn,
-    seller: sellerInfo, customerName: buyerInfo.name, items: formattedItems, offers: order.offers, totals: paidTotals };
+    seller: sellerInfo, customerName: buyerInfo.name, items: formattedItems, offers: order.offers, totals: paidTotals, note: order.invoiceNote };
   const simplifiedProps = { invoiceNumber: order.invoiceNumber || order.id.slice(0, 8), issueDate: order.issuedAt, paymentMethod: paymentMethodAr, paymentMethodEn,
     seller: sellerInfo, customerName: buyerInfo.name, items: formattedItems, offers: order.offers, totals: paidTotals, qrCodeBase64,
-    orderId: order.orderId || order.id, hidePrintButton: true, branchName: order.branchName, sellerName: order.createdBy, vatRate: vatRate / 100 };
+    orderId: order.orderId || order.id, hidePrintButton: true, branchName: order.branchName, sellerName: order.createdBy, vatRate: vatRate / 100, note: order.invoiceNote };
 
   return (
     <div className={controls === 'none' ? 'relative flex w-full flex-col bg-white font-sans shadow-[0_6px_24px_rgba(14,42,66,0.16)]'
@@ -286,6 +286,7 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
               <Paperclip size={16} /> {t('tax_invoices.attach_pdf', 'إرفاق PDF أيضاً')}
             </button>
             <button
+              data-invoice-print
               onClick={handlePrint}
               className="flex-1 min-w-[90px] px-3 py-2.5 bg-content text-surface rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-content/90 transition-colors shadow-sm cursor-pointer text-sm"
             >
@@ -318,6 +319,7 @@ export function TaxInvoiceDocument({ order, tenant, onClose, controls = 'top', a
               orderId={order.orderId || order.id}
               hidePrintButton={true}
               vatRate={vatRate / 100}
+              note={order.invoiceNote}
             />
           ) : (
             <SimplifiedTaxInvoice {...simplifiedProps} />

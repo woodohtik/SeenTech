@@ -48,7 +48,7 @@ const SPACED_DIGITS: Record<string, number> = {
  * name, so a piece's measurements and preferences fit a screen with no scroll. The value itself is never small.
  */
 const SMALL_ON_PURPOSE: Record<string, number> = {
-  'src/components/measurements/compact/CompactFigure.tsx': 2, // a measurement's 96x48 box on the drawing: its number and name (phase 2: «الرقم والاسم بخط 12»)
+  'src/components/measurements/compact/CompactFigure.tsx': 3, // a measurement's box on the drawing: its number and name (phase 2: «الرقم والاسم بخط 12»), and the name in the small box's empty field (seen-figure-measures-on-thobe-task.md, item 2)
   'src/components/measurements/compact/PrefCards.tsx': 1, // a preference's card: its group's name over the choice (phase 3: «اسم المجموعة بخط صغير»)
 };
 
@@ -58,12 +58,19 @@ const SMALL_ON_PURPOSE: Record<string, number> = {
  */
 const KEPT_OFF_SCREEN = ['src/components/home/OwnerAttention.tsx'];
 
+/**
+ * The phone's shell is the window's (seen-mobile-first-task.md): under 1024px of window (isMobileShell, the
+ * sidebar's own line) the top bar, the bottom bar and the lists' cards; from it, the sidebar and the tables.
+ * What shows only with the one or the other follows the window too -- show or hide at lg, nothing else.
+ */
+const SHELL_SWITCH = /(?<=["'`\s])lg:(hidden|block)\b/g;
+
 describe('responsive guard', () => {
   it('content screens use the content-width variants, not the window ones', () => {
     const found: string[] = [];
     for (const file of contentFiles() as string[]) {
       read(file).split('\n').forEach((line, i) => {
-        if (/(?<=["'`\s:(])(sm|md|lg|xl|2xl):(?=[a-zA-Z[\-!@*])/.test(line)) found.push(`${file}:${i + 1}`);
+        if (/(?<=["'`\s:(])(sm|md|lg|xl|2xl):(?=[a-zA-Z[\-!@*])/.test(line.replace(SHELL_SWITCH, ''))) found.push(`${file}:${i + 1}`);
       });
     }
     expect(found, 'inside the content area, use main-640: main-720: main-900: main-1024: main-1280: (index.css)').toEqual([]);

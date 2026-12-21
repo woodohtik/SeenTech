@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fromMeters, type LengthUnit } from '../../utils/lengthSale';
+import { NumberField } from '../ui/NumberField';
 
 export default function LengthQuantityControl({
   meters, unit, metersPerRoll, onStep, onCommit,
@@ -42,18 +43,15 @@ export default function LengthQuantityControl({
     <div className="flex items-center gap-1.5">
       <div className="flex items-center gap-1 bg-surface-muted border border-border rounded-lg p-1">
         <button type="button" onClick={() => onStep(-1)} aria-label={t('pos.decrease_quantity')} className="w-11 h-11 flex items-center justify-center hover:bg-surface rounded transition-colors">-</button>
-        <input
-          type="text"
-          inputMode="decimal"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          // Typing 2.75 replaces the length, not adds to it (seen-open-verticals-task.md, wave 1).
-          onFocus={(e) => e.currentTarget.select()}
+        {/* A NumberField: the focus selects the length, so typing 2.75 replaces it (seen-open-verticals-task.md, wave 1). */}
+        <NumberField
+          kind="quantity"
+          value={draft === '' ? null : Number(draft)}
+          onValueChange={(n) => setDraft(n === null ? '' : String(n))}
           onBlur={() => commit()}
           onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
           aria-label={t('pos.length_quantity', 'الكمية')}
           className="w-20 h-11 text-center text-lg font-bold text-content bg-surface rounded outline-none focus:ring-2 focus:ring-brand/30 tabular-nums"
-          dir="ltr"
         />
         <button type="button" onClick={() => onStep(1)} aria-label={t('pos.increase_quantity')} className="w-11 h-11 flex items-center justify-center hover:bg-surface rounded transition-colors">+</button>
       </div>

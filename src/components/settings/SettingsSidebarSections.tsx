@@ -11,7 +11,7 @@ import { groupSettingsSections, useSettingsSections } from './settingsSections';
  * as the page (useSettingsSections), in three groups; the open one is marked and
  * kept in view inside the sidebar's own scroll.
  */
-export function SettingsSidebarSections({ onNavigate }: { onNavigate: () => void }) {
+export function SettingsSidebarSections({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation();
   const { sections } = useSettingsSections();
   const [params] = useSearchParams();

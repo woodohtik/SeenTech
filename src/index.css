@@ -616,6 +616,10 @@ html, body {
   max-width: 100%;
   overflow-x: hidden;
 }
+/* The sign-in page (seen-auth-page-polish-task.md): «hidden» makes <body> a scroll container that never
+   scrolls, so nothing inside it can stick -- the blue panel and the phone's top bar went up with the page.
+   «clip» hides the same overflow without one. Only there: elsewhere a sticky element would start sticking. */
+html:has([data-auth-page]), html:has([data-auth-page]) body { overflow-x: clip; }
 
 /* 3) أداة موحّدة لجعل الجداول العريضة قابلة للتمرير أفقياً على الشاشات الصغيرة
       (تُطبَّق على غلاف الجدول: <div class="seen-table-scroll"><table/></div>) */
@@ -956,6 +960,40 @@ html[lang="en"], html[data-lang="en"] {
 @keyframes seen-enter-slide { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
 .seen-enter-slide { animation: seen-enter-slide 0.3s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .seen-enter-slide { animation: none; } }
+/* The sign-in pages (seen-auth-page-polish-task.md): a wrong field shakes, the agreement's tick draws itself,
+   the main button shines on hover, and the form's parts come in one after another (40ms apart). Motion only
+   for whoever has not asked for less: with «تقليل الحركة» the colours stay and nothing moves -- a .seen-lift
+   element keeps its place on hover, focus and press. */
+@keyframes seen-shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes seen-rise-in { from { opacity: 0; transform: translateY(10px); } }
+.seen-shine { position: relative; overflow: hidden; isolation: isolate; }
+.seen-shine::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.25) 50%, transparent 70%); transform: translateX(120%); }
+[dir="ltr"] .seen-shine::after { transform: translateX(-120%); }
+[data-legal-box] path { stroke-dasharray: 24; stroke-dashoffset: 24; }
+.seen-link { background: linear-gradient(currentColor, currentColor) no-repeat right bottom 6px / 0 1.5px; }
+[dir="ltr"] .seen-link { background-position: left bottom 6px; }
+.seen-link:hover, .seen-link:focus-visible { background-size: 100% 1.5px; }
+input:checked + [data-legal-box] path { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .seen-shake { animation: seen-shake 0.32s; }
+  .seen-shine::after { opacity: 1; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .seen-shine:hover::after { transform: translateX(-120%); }
+  [dir="ltr"] .seen-shine:hover::after { transform: translateX(120%); }
+  [data-legal-box] path { transition: stroke-dashoffset 0.3s 0.05s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .seen-link { transition: background-size 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .seen-stagger > * { animation: seen-rise-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .seen-stagger > :nth-child(2) { animation-delay: 0.04s; }
+  .seen-stagger > :nth-child(3) { animation-delay: 0.08s; }
+  .seen-stagger > :nth-child(4) { animation-delay: 0.12s; }
+  .seen-stagger > :nth-child(5) { animation-delay: 0.16s; }
+  .seen-stagger > :nth-child(6) { animation-delay: 0.2s; }
+  .seen-stagger > :nth-child(7) { animation-delay: 0.24s; }
+  .seen-stagger > :nth-child(8) { animation-delay: 0.28s; }
+  .seen-stagger > :nth-child(n + 9) { animation-delay: 0.32s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seen-lift, .seen-lift:hover, .seen-lift:focus-within, .seen-lift:active { transform: none !important; transition-property: color, background-color, border-color, box-shadow, opacity !important; }
+}
 
 /* The test-data tools (lib/tenantRow.ts, setTestTools): only for a shop
    flagged for trials. Everything marked data-test-tool is hidden otherwise. */
@@ -994,8 +1032,6 @@ html:not(.seen-vat-off) [data-vat-off-only] {
     "qty  qty  price price price"
     "meas meas meas  tot   tot";
 }
-/* The button's arrow goes where its name would not fit beside it. */
-.order-row .order-row-next { display: none; }
 @container (min-width: 520px) {
   .order-row {
     gap: 0.5rem;
@@ -1003,17 +1039,12 @@ html:not(.seen-vat-off) [data-vat-off-only] {
     grid-template-columns: 1.5rem 10.5rem 9rem minmax(0, 1fr) minmax(4.5rem, auto) 2.75rem;
     grid-template-areas: "n type fab   fab  tot  del" "n qty  price meas meas meas";
   }
-  .order-row .order-row-next { display: block; }
 }
 @container (min-width: 860px) {
   .order-row {
     grid-template-columns: 1.5rem minmax(4.5rem, 0.6fr) minmax(6.5rem, 1fr) 10.5rem minmax(9rem, 0.9fr) minmax(9rem, 1.4fr) minmax(4.5rem, auto) 2.75rem;
     grid-template-areas: "n type fab qty price meas tot del";
   }
-  .order-row .order-row-next { display: none; }
-}
-@container (min-width: 1000px) {
-  .order-row .order-row-next { display: block; }
 }
 
 /* seen-full-live-test-2026-12-13-task.md, ت1: no number arrows over an amount (every amount field is inputMode="decimal"). */

@@ -6,12 +6,11 @@
  *                                                      (the customers page, «كرر الطلب», the till) and
  *                                                      the field itself (by replace: F5 keeps them, the
  *                                                      browser's back does not walk through each choice)
- *   …&customerId=<id>&line=<n>                         a piece's measurements and preferences (a step)
+ *   …&line=<n>                                         an old address of a piece's page: the order opens, that piece chosen
  *   state: { lines }  -- «كرر الطلب»'s lines to start from
  *
  * An old address with pick=1 («تغيير العميل» of the page before) opens the order, its customer chosen.
- * A piece's page is its own address, so the browser's back returns to the order, which stays loaded
- * under it; with no customer it does not open (the form says «اختر العميل أول»).
+ * The measurements and the preferences are on the order's own page (seen-order-measure-inline-task.md).
  *
  * The header's way back and Esc: one step back. «إلغاء» and a saved order's
  * «إغلاق»: out, to where the staff member came from. After a save: from the
@@ -65,16 +64,15 @@ export default function NewOrderPage({ tenantId }: { tenantId: string }) {
   const rooted = state.rooted !== undefined ? !!state.rooted : location.key !== 'default';
   const customerId = params.get('customerId') || '';
   const lineParam = params.get('line');
-  const line = customerId && lineParam !== null && /^\d+$/.test(lineParam) ? Number(lineParam) : null;
+  const line = lineParam !== null && /^\d+$/.test(lineParam) ? Number(lineParam) : null;
   const created = useRef<CreatedOrderHandoff | null>(null);
   // «طلب جديد» after a save: a new form, empty.
   const [formKey, setFormKey] = useState(0);
 
-  const address = useCallback((next: { customerId?: string; line?: number }) => {
+  const address = useCallback((next: { customerId?: string }) => {
     const q = new URLSearchParams();
     if (from) q.set('from', from);
     if (next.customerId) q.set('customerId', next.customerId);
-    if (next.line !== undefined) q.set('line', String(next.line));
     return `/orders/new?${q.toString()}`;
   }, [from]);
 
@@ -122,20 +120,10 @@ export default function NewOrderPage({ tenantId }: { tenantId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate, address, rooted, location.key]);
 
-  /** A piece's page opens as a step, and closes one step back (by a link: in place). */
-  const onMeasureLine = useCallback((index: number | null) => {
-    if (index !== null) {
-      if (customerId) navigate(address({ customerId, line: index }), { state: { ...state, steps: steps + 1, rooted } });
-    } else if (steps > 0) navigate(-1);
-    else navigate(address({ customerId }), { replace: true, state: { ...state, rooted } });
-    // The step's own state, read when it moves on.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [customerId, steps, rooted, address, navigate, location.key]);
-
   // A saved order leaves to the orders list, except the till's and «الوصول السريع»'s (see `leave`): the label says where.
   const backLabel = t(orderBackLabelKey(saved && from !== 'pos' && from !== 'start' ? 'orders' : from));
   return (
-    // The window's height (phases 3 and 4 of the no-scroll task): the order and a piece's page fill it.
+    // The window's height (phases 3 and 4 of the no-scroll task): the order fills it.
     <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col">
       <TailoringOrderForm
         key={formKey}
@@ -149,8 +137,7 @@ export default function NewOrderPage({ tenantId }: { tenantId: string }) {
         onCreated={onCreated}
         onNewOrder={newOrder}
         onCustomerChange={onCustomerChange}
-        measureLine={line}
-        onMeasureLine={onMeasureLine}
+        initialPiece={line}
       />
     </div>
   );

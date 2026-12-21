@@ -10,6 +10,7 @@ import { cn } from "../../lib/utils";
 import { SmartSelect } from "../ui/SmartSelect";
 import { useToast } from "../../contexts/ToastContext";
 import { useRouter } from "../../hooks/useRouter";
+import { NumberField } from '../ui/NumberField';
 
 const ManualConversionModal = ({ onClose, tenantId, item, branch: initialBranch, branches }: any) => {
   const router = useRouter();
@@ -202,14 +203,12 @@ const ManualConversionModal = ({ onClose, tenantId, item, branch: initialBranch,
                 ? t("inventory.qty_to_unroll", "عدد الطاقات المراد فكها")
                 : t("inventory.qty_to_bundle", "عدد الأمتار المراد تحويلها لطاقة")}
             </label>
-            <input
+            <NumberField
               id="manual-conversion-qty"
               required
-              type="number"
-              min="0.01"
-              step="any"
-              value={qty}
-              onChange={(e) => setQty(e.target.value ? Number(e.target.value) : "")}
+              kind="quantity"
+              value={qty === "" ? null : qty}
+              onValueChange={(n) => setQty(n === null ? "" : n)}
               placeholder={conversionAction === "unroll" ? t("inventory.example_unroll_qty") : t("inventory.example_bundle_qty")}
               className="w-full px-4 py-3 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-sm text-content"
             />

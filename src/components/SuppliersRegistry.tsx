@@ -22,7 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from '../contexts/ToastContext';
 import { AlertTriangle } from 'lucide-react';
 import { supplierAccountTotals, type SupplierAccountTotals } from '../utils/supplierAccount';
-import { SupplierStatusBadge } from './suppliers/SupplierStatusBadge';
+import { SupplierStatusBadge } from './suppliers/SupplierStatusBadge'; import { SupplierCards } from './suppliers/SupplierCards'; import { DesktopOnly } from './mobile/ShellOnly';
 
 interface SuppliersRegistryProps {
   suppliers: Supplier[];
@@ -95,10 +95,10 @@ export default function SuppliersRegistry({
   }, [suppliers, tenantId]);
 
   return (
-    <div className="bg-surface border border-border rounded-3xl shadow-sm overflow-hidden font-sans text-right" dir="rtl">
+    <div className="bg-surface border border-border rounded-3xl shadow-sm overflow-hidden font-sans text-right max-lg:overflow-visible max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none" dir="rtl">
       
       {/* Title bar */}
-      <div className="p-5 border-b border-danger/20 flex flex-col main-720:flex-row justify-between items-start main-720:items-center gap-3 bg-surface-muted/50">
+      <DesktopOnly><div className="max-lg:hidden p-5 border-b border-danger/20 flex flex-col main-720:flex-row justify-between items-start main-720:items-center gap-3 bg-surface-muted/50">
         <div>
           <h2 className="text-sm font-black text-content flex items-center gap-2">
             <span className="w-1.5 h-6 bg-danger rounded-full inline-block" />
@@ -106,14 +106,14 @@ export default function SuppliersRegistry({
           </h2>
           <p className="text-sm text-content-muted font-bold mt-1">{t('procurement.registry_subtitle', 'تتبع إجمالي المشتريات والمبالغ المسددة وأرصدة الذمم والديون القائمة')}</p>
         </div>
-      </div>
+      </div></DesktopOnly>
 
       {/* No suppliers: the empty state here, with no table header (ت19). */}
       {suppliers.length === 0 && empty}
 
       {/* Main Datatable & Mobile Cards */}
       {suppliers.length > 0 && <>
-      <div className="hidden main-900:block overflow-x-auto">
+      <div className="hidden lg:block overflow-x-auto">
         {/* Column titles may wrap and are short; the long names stay as tooltips.
             The table ran past its box at 1280 and cut the "statement" button
             (seen-merchant-trial-test-2026-11-26.md, phase 4). */}
@@ -253,113 +253,8 @@ export default function SuppliersRegistry({
         </table>
       </div>
 
-      {/* Mobile Card Layout */}
-      <div className="block main-900:hidden p-4 space-y-4">
-        {suppliers.map((supplier) => {
-          const supaId = supplier.id;
-          const { purchases: totalPurchases, paid: totalPaid, returned: totalReturned } = aggregates[supaId] || {
-            purchases: supplier.balance > 0 ? supplier.balance : 0, paid: 0, returned: 0,
-          };
-          const currentDue = supplier.balance;
-
-          return (
-            <div 
-              key={supplier.id} 
-              className="bg-surface-muted/50 rounded-2xl p-4 border border-border/60 space-y-3 flex flex-col"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-10 h-10 bg-surface rounded-xl border border-border flex items-center justify-center text-content-muted shrink-0">
-                    <Building size={16} />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="font-extrabold text-content text-sm line-clamp-2 break-words">{supplier.name}</h3>
-                    <p className="text-sm text-content-muted font-bold mt-0.5 truncate">
-                      {supplier.contactPerson && `${t('procurement.contact_person', 'الشخص المسؤول')}: ${supplier.contactPerson}`}
-                      {supplier.phone && <> | <bdi dir="ltr">{supplier.phone}</bdi></>}
-                    </p>
-                  </div>
-                </div>
-                <div className="shrink-0">
-                  <SupplierStatusBadge balance={currentDue} compact />
-                </div>
-              </div>
-
-              {/* Balances grid */}
-              {/* Two lines on a phone (purchases | paid, returned | balance) -- one line of four from 640. */}
-              <div className="grid grid-cols-2 main-640:grid-cols-4 gap-2 bg-surface p-2.5 rounded-xl border border-border/40 text-center">
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-sm text-content-muted font-bold">{t('procurement.purchases_label', 'المشتريات')}</span>
-                  <span
-                    className={cn("font-mono font-extrabold text-sm flex items-center justify-center gap-1", failedSupplierIds.has(supaId) ? "text-warning" : "text-content")}
-                    title={failedSupplierIds.has(supaId) ? t('procurement.supplier_aggregate_failed_tooltip', 'تعذّر حساب هذا الرقم — قد لا يكون دقيقاً') : undefined}
-                  >
-                    {failedSupplierIds.has(supaId) && <AlertTriangle size={11} />}
-                    <PriceDisplay amount={totalPurchases} />
-                  </span>
-                </div>
-                <div className="flex flex-col gap-0.5 border-r border-border">
-                  <span className="text-sm text-content-muted font-bold">{t('procurement.paid_label', 'المدفوع')}</span>
-                  <span className="font-mono font-extrabold text-sm text-content-muted">
-                    <PriceDisplay amount={totalPaid} />
-                  </span>
-                </div>
-                <div className="flex flex-col gap-0.5 border-t pt-1.5 main-640:border-t-0 main-640:pt-0 main-640:border-r border-border">
-                  <span className="text-sm text-content-muted font-bold">{t('procurement.col_total_returned', 'المرتجع')}</span>
-                  <span className="font-mono font-extrabold text-sm text-content-muted">
-                    <PriceDisplay amount={totalReturned} />
-                  </span>
-                </div>
-                <div className="flex flex-col gap-0.5 border-t pt-1.5 main-640:border-t-0 main-640:pt-0 border-r border-border">
-                  <span className="text-sm text-content-muted font-bold">{t('procurement.due_balance_label', 'الرصيد المستحق')}</span>
-                  <span className={cn(
-                    "font-mono font-black text-sm",
-                    currentDue > 0 ? "text-danger" : "text-success"
-                  )}>
-                    <PriceDisplay amount={currentDue} />
-                  </span>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <button
-                  onClick={() => onSelectLedger(supplier)}
-                  className="flex items-center justify-center gap-1.5 bg-surface-muted hover:bg-surface-muted text-content border border-border rounded-xl py-2 px-3 text-sm font-black transition-all cursor-pointer min-h-[44px]"
-                >
-                  <BookOpen size={13} className="text-danger shrink-0" />
-                  <span>{t('procurement.statement_of_account_short', 'كشف حساب')}</span>
-                </button>
-                <button
-                  onClick={() => onOpenPayout(supplier)}
-                  className="flex items-center justify-center gap-1.5 bg-content hover:bg-content/90 text-white rounded-xl py-2 px-3 text-sm font-black transition-all cursor-pointer shadow-sm min-h-[44px]"
-                >
-                  <DollarSign size={13} className="shrink-0" />
-                  <span>{t('procurement.payout_voucher', 'سند صرف')}</span>
-                </button>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 border-t border-border pt-2">
-                <button
-                  onClick={() => onEdit(supplier)}
-                  className="flex-1 max-w-[60px] flex items-center justify-center p-2 text-content-muted hover:text-content bg-surface border border-border rounded-xl transition-all cursor-pointer min-h-[38px]"
-                  title={t('procurement.edit_supplier', 'تعديل')}
-                >
-                  <Edit2 size={13} />
-                </button>
-                <button
-                  onClick={() => onDelete(supplier.id)}
-                  className="flex-1 max-w-[60px] flex items-center justify-center p-2 text-content-muted hover:text-danger bg-surface border border-border rounded-xl transition-all cursor-pointer min-h-[38px]"
-                  title={t('procurement.delete_supplier', 'حذف')}
-                >
-                  <Trash2 size={13} />
-                </button>
-              </div>
-            </div>
-          );
-        })}
-
-      </div>
+      {/* Under 1024: a card per supplier and its sheet (seen-mobile-first-task.md, phase 2). */}
+      <SupplierCards suppliers={suppliers} onSelectLedger={onSelectLedger} onOpenPayout={onOpenPayout} onEdit={onEdit} onDelete={onDelete} />
       </>}
     </div>
   );

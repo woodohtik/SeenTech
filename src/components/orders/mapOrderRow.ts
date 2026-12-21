@@ -34,6 +34,7 @@ export function mapOrderRow(o: any): Order {
     orderNumber: decoded.order_number ?? decoded.orderNumber,
     paymentMethod: decoded.payment_method ?? decoded.paymentMethod,
     trackingToken: decoded.tracking_token ?? decoded.trackingToken,
+    invoiceNote: decoded.invoice_note ?? decoded.invoiceNote, // seen-order-invoice-note-task.md
     kind: decoded.kind,
     fabricDeductedAt: decoded.fabric_deducted_at ?? decoded.fabricDeductedAt,
     componentsTakenAt: decoded.components_taken_at ?? decoded.componentsTakenAt,

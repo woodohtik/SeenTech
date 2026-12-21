@@ -40,9 +40,9 @@ test('a product with 4 variants: barcodes, a special price, the opening stock sh
   await page.getByRole('textbox', { name: /اسم المنتج/ }).fill(NAME);
   await page.getByRole('button', { name: 'توليد', exact: true }).click();
   await expect(page.getByPlaceholder(/أو اضغط «توليد»/)).toHaveValue(/^2\d{12}$/);
-  await page.getByRole('spinbutton', { name: /سعر الشراء/ }).fill('60');
-  await page.getByRole('spinbutton', { name: /سعر البيع/ }).fill('200');
-  await page.getByRole('spinbutton', { name: 'الرصيد الافتتاحي' }).fill('10');
+  await page.getByRole('textbox', { name: /سعر الشراء/ }).fill('60');
+  await page.getByRole('textbox', { name: /سعر البيع/ }).fill('200');
+  await page.getByRole('textbox', { name: 'الرصيد الافتتاحي' }).fill('10');
 
   // Colour x size.
   const nameBoxes = page.getByPlaceholder(/اسم السمة/);
@@ -57,7 +57,7 @@ test('a product with 4 variants: barcodes, a special price, the opening stock sh
   await page.getByRole('button', { name: 'توليد المتغيّرات' }).click();
 
   // No barcode field on the rows; each price starts at the product's.
-  const prices = page.getByRole('spinbutton', { name: 'السعر', exact: true });
+  const prices = page.getByRole('textbox', { name: 'السعر', exact: true });
   await expect(prices).toHaveCount(4);
   await expect(prices.first()).toHaveValue('200');
   // Black 56 gets its own price.
@@ -108,7 +108,7 @@ test("a purchase order starts at the product's cost, and confirming a new price 
   await page.getByRole('button', { name: /اختر السمة/ }).click();
   await page.getByRole('option').first().click();
 
-  const price = page.getByRole('spinbutton', { name: 'السعر / وحدة' });
+  const price = page.getByRole('textbox', { name: 'السعر / وحدة' });
   await expect(price, "the product's purchase price").toHaveValue('60');
   await price.fill('65');
   await expect(page.getByTestId('po-price-hint')).toContainText('60.00');

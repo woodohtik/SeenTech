@@ -5,8 +5,8 @@ import VisualMeasurements from '../VisualMeasurements';
 import ThobeFigureArt from './ThobeFigureArt';
 import StylePartDialog from './StylePartDialog';
 import { useStyleParts, ZoneMarks, ZoneShapes, type FigureStyleZones } from './ThobeStyleZones';
-import { CalloutLeads, chosenStyleGroups, StyleCalloutStage, StylePrefsStrip } from './StyleCallouts';
-import { CALLOUT, calloutsFit } from './styleCalloutLayout';
+import { chosenStyleGroups, StyleCalloutStage, StylePrefsStrip } from './StyleCallouts';
+import { calloutsFit } from './styleCalloutLayout';
 import { useElementWidth } from './useElementWidth';
 import { useStylePart } from './useStylePart';
 import { useStyleOptions } from '../../hooks/useStyleOptions';
@@ -16,7 +16,7 @@ import { styleEntries, type StyleGroupRow, type StyleOptionRow } from '../../con
  * The tailoring options from the thobe's shape (seen-thobe-tap-style-prefs-task.md):
  * a small thobe (no measurement boxes) drawn as chosen, its five parts to
  * press -- each opens its window (StylePartDialog) -- and what is chosen
- * around it: cards on both sides with arrows when its box has the room, one
+ * around it: cards on both sides when its box has the room, one
  * line under it when not (StyleCallouts). «عرض كل الخيارات» switches to the
  * whole list as before, and back. Saved in the same fields (onChange(key, value)).
  */
@@ -44,12 +44,11 @@ export default function StyleFigurePicker({ values, onChange, styleRows, styleGr
   const height = Math.round((width * 1000) / 880);
   const zones: FigureStyleZones = { parts, counts, values, active, panelId, onPick: open, markRef, styleRows, styleGroups };
   const chosen = readOnly ? [] : chosenStyleGroups(zones);
-  const beside = chosen.length > 0 && calloutsFit(boxWidth, width, CALLOUT.gutterSmall);
+  const beside = chosen.length > 0 && calloutsFit(boxWidth, width);
 
   const figure = (
     <div className="relative" dir="ltr" style={{ width, height }}>
       <ThobeFigureArt className="absolute inset-0 h-full w-full" styleValues={values}>
-        {beside && <CalloutLeads groups={chosen} scale={width / 880} />}
         {!readOnly && <ZoneShapes parts={parts} active={active} onPick={open} />}
       </ThobeFigureArt>
       {!readOnly && <ZoneMarks parts={parts} active={active} counts={counts} width={width} panelId={panelId} onPick={open} markRef={markRef} />}
@@ -70,7 +69,7 @@ export default function StyleFigurePicker({ values, onChange, styleRows, styleGr
         <VisualMeasurements values={values} onChange={onChange} readOnly={readOnly} styleRows={styleRows} styleGroups={styleGroups} saved={saved} />
       ) : (
         <div className="space-y-2">
-          {beside ? <StyleCalloutStage zones={zones} figureWidth={width} gutter={CALLOUT.gutterSmall}>{figure}</StyleCalloutStage> : <div className="mx-auto w-fit">{figure}</div>}
+          {beside ? <StyleCalloutStage zones={zones} figureWidth={width}>{figure}</StyleCalloutStage> : <div className="mx-auto w-fit">{figure}</div>}
           <StyleArtCaption values={values} styleRows={styleRows} styleGroups={styleGroups} />
           {!readOnly && !beside && <StylePrefsStrip zones={zones} hint={false} />}
         </div>

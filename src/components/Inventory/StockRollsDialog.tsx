@@ -11,6 +11,7 @@ import { effectiveVariantPrice } from '../../utils/variantRows';
 import { rollLabels, type StockRoll } from '../../utils/stockRolls';
 import { printLabels, readLabelSize } from '../../utils/labelPrint';
 import type { ProductVariant } from '../../types';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * A cloth's rolls (seen-open-verticals-task.md, wave 1, fabric stores items 2
@@ -119,7 +120,7 @@ export function StockRollsDialog({ item, currency, canEdit, onClose }: {
           <div className="flex flex-wrap items-end gap-3">
             <div className="space-y-1">
               <label htmlFor="roll-meters" className="block text-sm font-bold text-content">{t('inventory.rolls.length')}</label>
-              <input id="roll-meters" type="text" inputMode="decimal" dir="ltr" value={meters} onChange={(e) => setMeters(e.target.value)}
+              <NumberField id="roll-meters" kind="quantity" value={meters === '' ? null : Number(meters)} onValueChange={(n) => setMeters(n === null ? '' : String(n))}
                 className="w-28 h-12 px-3 rounded-xl border border-border bg-surface text-center font-bold text-content tabular-nums" />
             </div>
             {variants.length > 0 && (

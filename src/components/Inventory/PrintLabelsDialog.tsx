@@ -9,6 +9,7 @@ import { listVariants } from '../../services/variantService';
 import { LABEL_SIZES, MAX_LABELS, labelsFor, type LabelSize } from '../../utils/labels';
 import { printLabels, readLabelSize, saveLabelSize } from '../../utils/labelPrint';
 import type { ProductVariant } from '../../types';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * Labels for a product and its colours (seen-open-verticals-task.md, wave 1,
@@ -69,9 +70,9 @@ export function PrintLabelsDialog({ item, perMeter, currency, onClose }: {
         {rows.map((r) => (
           <div key={r.key} className="flex items-center gap-3 min-h-12 px-4 rounded-xl border border-border">
             <label htmlFor={`lbl-${r.key}`} className="flex-1 min-w-0 text-sm font-bold text-content truncate">{r.label}</label>
-            <input id={`lbl-${r.key}`} type="number" inputMode="numeric" min={0} max={MAX_LABELS} dir="ltr"
+            <NumberField id={`lbl-${r.key}`} kind="integer" min={0} max={MAX_LABELS}
               value={counts[r.key] ?? 0}
-              onChange={(e) => setCounts((c) => ({ ...c, [r.key]: Math.max(0, Math.min(MAX_LABELS, Math.floor(Number(e.target.value) || 0))) }))}
+              onValueChange={(n) => setCounts((c) => ({ ...c, [r.key]: Math.max(0, Math.min(MAX_LABELS, Math.floor(n ?? 0))) }))}
               className="w-20 h-10 px-2 rounded-lg border border-border bg-surface text-center font-bold text-content tabular-nums" />
           </div>
         ))}

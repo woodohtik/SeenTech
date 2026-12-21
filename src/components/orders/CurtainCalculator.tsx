@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Calculator } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { supabase } from '../../lib/supabase/client';
+import { NumberField } from '../ui/NumberField';
 import {
   CURTAIN_HEADINGS, DEFAULT_CURTAIN_HEMS, computeCurtain, headingFullness,
   type CurtainHeading, type CurtainHems, type CurtainInput, type CurtainLayerSpec,
@@ -60,11 +61,11 @@ export function CurtainCalculator({ index, value, hems, fabricWidthCm, onChange,
       <div className="grid grid-cols-2 main-720:grid-cols-4 gap-3">
         <div className="space-y-1">
           <label htmlFor={id('w')} className={label}>{t('orders.curtain.opening_width')}</label>
-          <input id={id('w')} type="number" inputMode="decimal" min={0} dir="ltr" value={v.openingWidthCm || ''} onChange={(e) => set({ openingWidthCm: Number(e.target.value) })} className={input} />
+          <NumberField id={id('w')} kind="quantity" min={0} value={v.openingWidthCm || null} onValueChange={(n) => set({ openingWidthCm: n ?? 0 })} className={input} />
         </div>
         <div className="space-y-1">
           <label htmlFor={id('h')} className={label}>{t('orders.curtain.height')}</label>
-          <input id={id('h')} type="number" inputMode="decimal" min={0} dir="ltr" value={v.heightCm || ''} onChange={(e) => set({ heightCm: Number(e.target.value) })} className={input} />
+          <NumberField id={id('h')} kind="quantity" min={0} value={v.heightCm || null} onValueChange={(n) => set({ heightCm: n ?? 0 })} className={input} />
         </div>
         <div className="space-y-1 col-span-2">
           <span className={label}>{t('orders.curtain.layers')}</span>
@@ -96,18 +97,18 @@ export function CurtainCalculator({ index, value, hems, fabricWidthCm, onChange,
               </div>
               <div className="space-y-1">
                 <label htmlFor={id(`fullness-${i}`)} className={label}>{t('orders.curtain.fullness')}</label>
-                <input id={id(`fullness-${i}`)} type="number" inputMode="decimal" min={1} max={4} step={0.1} dir="ltr" value={l.fullness || ''}
-                  onChange={(e) => setLayer(i, { fullness: Number(e.target.value) })} className={input} />
+                <NumberField id={id(`fullness-${i}`)} kind="quantity" min={1} max={4} decimals={1} value={l.fullness || null}
+                  onValueChange={(n) => setLayer(i, { fullness: n ?? 0 })} className={input} />
               </div>
               <div className="space-y-1">
                 <label htmlFor={id(`fw-${i}`)} className={label}>{t('orders.curtain.fabric_width')}</label>
-                <input id={id(`fw-${i}`)} type="number" inputMode="decimal" min={0} dir="ltr" value={l.fabricWidthCm || ''}
-                  onChange={(e) => setLayer(i, { fabricWidthCm: Number(e.target.value) })} className={input} />
+                <NumberField id={id(`fw-${i}`)} kind="quantity" min={0} value={l.fabricWidthCm || null}
+                  onValueChange={(n) => setLayer(i, { fabricWidthCm: n ?? 0 })} className={input} />
               </div>
               <div className="space-y-1">
                 <label htmlFor={id(`repeat-${i}`)} className={label}>{t('orders.curtain.repeat')}</label>
-                <input id={id(`repeat-${i}`)} type="number" inputMode="decimal" min={0} dir="ltr" value={l.patternRepeatCm || ''} placeholder="0"
-                  onChange={(e) => setLayer(i, { patternRepeatCm: Number(e.target.value) })} className={input} />
+                <NumberField id={id(`repeat-${i}`)} kind="quantity" min={0} value={l.patternRepeatCm || null}
+                  onValueChange={(n) => setLayer(i, { patternRepeatCm: n ?? 0 })} className={input} />
               </div>
             </div>
             {r ? (

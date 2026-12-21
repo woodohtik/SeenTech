@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // seen-live-audit-round4-2026-12-03-task.md, M7 (founder question 3, default):
@@ -24,7 +24,7 @@ import ShiftManager from './ShiftManager';
 
 afterEach(() => cleanup());
 
-const box = () => screen.getByRole('spinbutton', { name: 'shift_manager.opening_balance_label' }) as HTMLInputElement;
+const box = () => screen.getByLabelText('shift_manager.opening_balance_label') as HTMLInputElement;
 
 describe('the opening balance of a new shift', () => {
   it('suggests what the last closed shift counted in the drawer', async () => {
@@ -34,11 +34,22 @@ describe('the opening balance of a new shift', () => {
     await waitFor(() => expect(box().value).toBe('290'));
   });
 
-  it('stays 0 when there is no closed shift yet', async () => {
+  // seen-order-speed-number-fields-task.md, phase 3 (batch 2): a NumberField -- 0 is the grey placeholder, not a 0 to delete.
+  it('empty when there is no closed shift yet (0 is the placeholder)', async () => {
     lastClosed = null;
     render(<ShiftManager tenantId="t1" onShiftOpen={() => {}} />);
     await screen.findByRole('dialog');
     await new Promise((r) => setTimeout(r, 20));
-    expect(box().value).toBe('0');
+    expect(box().type).toBe('text');
+    expect(box().value).toBe('');
+  });
+
+  it('٥٠٠ typed is 500', async () => {
+    lastClosed = null;
+    render(<ShiftManager tenantId="t1" onShiftOpen={() => {}} />);
+    await screen.findByRole('dialog');
+    fireEvent.focus(box());
+    fireEvent.change(box(), { target: { value: '٥٠٠' } });
+    expect(box().value).toBe('500');
   });
 });

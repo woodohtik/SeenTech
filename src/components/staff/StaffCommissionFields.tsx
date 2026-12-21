@@ -1,6 +1,7 @@
 import React from 'react';
 import { useDirection } from '../../lib/direction';
 import { cn } from '../../lib/utils';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * A tailor's commission on the add-employee form
@@ -44,15 +45,11 @@ export function StaffCommissionFields({ value, onChange }: { value: StaffCommiss
         <span className="block text-sm font-bold text-content-muted px-1">
           {value.type === 'percentage' ? t('staff.commission_value_percentage') : t('staff.commission_value_fixed')}
         </span>
-        <input
-          type="number"
-          inputMode="decimal"
-          min={0}
+        <NumberField
+          kind={value.type === 'percentage' ? 'percent' : 'money'}
           max={value.type === 'percentage' ? 100 : undefined}
-          step="0.01"
-          dir="ltr"
-          value={value.value}
-          onChange={(e) => onChange({ ...value, value: e.target.value })}
+          value={value.value === '' ? null : Number(value.value)}
+          onValueChange={(n) => onChange({ ...value, value: n === null ? '' : String(n) })}
           className="w-full min-h-11 rounded-xl border border-border bg-surface px-3 text-content font-bold focus:outline-none focus:ring-2 focus:ring-brand"
           placeholder="0"
         />

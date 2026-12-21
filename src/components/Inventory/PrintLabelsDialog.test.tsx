@@ -49,4 +49,15 @@ describe('PrintLabelsDialog', () => {
     expect(size).toBe('40x25');
     expect(dir).toBe('rtl');
   });
+  // seen-order-speed-number-fields-task.md, phase 3 (batch 3): a NumberField -- text, and Arabic digits are numbers.
+  it('the count is a text field; ٣ typed is 3', async () => {
+    render(<PrintLabelsDialog item={{ id: 'i1', name: 'كتان', pricePerUnit: 30, barcode: '2000000000017' }} perMeter={false} currency="ر.س" onClose={() => {}} />);
+    await waitFor(() => expect(screen.getByText('inventory.labels.print:2')).toBeTruthy());
+    const box = screen.getByLabelText('أحمر') as HTMLInputElement;
+    expect(box.type).toBe('text');
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: '٣' } });
+    expect(box.value).toBe('3');
+    await waitFor(() => expect(screen.getByText('inventory.labels.print:4')).toBeTruthy());
+  });
 });

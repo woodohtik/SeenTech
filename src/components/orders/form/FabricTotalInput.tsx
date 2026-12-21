@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { NumberField } from '../../ui/NumberField';
 
 /**
- * The line's fabric total, editable. Keeps its own text while focused so a
- * half-typed decimal ("10.") is not rewritten under the cursor.
+ * The line's fabric total, editable: a NumberField (seen-order-speed-number-fields-task.md,
+ * phase 3), which keeps its own text while typing ("10." is not rewritten under the cursor).
+ * Cleared, nothing is committed.
  */
 function FabricTotalInput({
   id, value, onCommit,
@@ -12,22 +13,12 @@ function FabricTotalInput({
   value: number | null;
   onCommit: (value: number) => void;
 }) {
-  const [text, setText] = useState<string | null>(null);
   return (
-    <input
+    <NumberField
       id={id}
-      type="number"
-      min="0"
-      step="any"
-      inputMode="decimal"
-      value={text ?? (value === null ? '' : String(value))}
-      onFocus={() => setText(value === null ? '' : String(value))}
-      onChange={(e) => {
-        setText(e.target.value);
-        const parsed = parseFloat(e.target.value);
-        if (Number.isFinite(parsed) && parsed >= 0) onCommit(parsed);
-      }}
-      onBlur={() => setText(null)}
+      kind="quantity"
+      value={value}
+      onValueChange={(n) => { if (n !== null && n >= 0) onCommit(n); }}
       className="w-28 h-12 bg-surface border border-border rounded-xl px-3 text-sm font-black text-content outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
     />
   );

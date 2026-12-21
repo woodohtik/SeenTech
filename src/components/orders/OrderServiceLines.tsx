@@ -4,6 +4,7 @@ import { Plus, Trash2, Wrench } from 'lucide-react';
 import { supabase } from '../../lib/supabase/client';
 import { SmartSelect } from '../ui/SmartSelect';
 import { PriceDisplay } from '../PriceDisplay';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * Services on a tailoring order (seen-open-verticals-task.md, wave 1, shared
@@ -34,21 +35,21 @@ export function serviceLine(s: ShopService) {
   return { serviceId: s.id, garmentType: s.name, fabric: '', fabricId: '', quantity: 1, price: s.price, consumedMeters: 0, fabricManual: false, attributes: {} };
 }
 
-/** The «أضف خدمة» picker, beside «أضف قطعة». */
-export function AddServiceButton({ services, onAdd }: { services: ShopService[]; onAdd: (s: ShopService) => void }) {
+/** The «أضف خدمة» picker, beside «أضف قطعة». `short`: «+ خدمة», in the one-page order's line of pieces. */
+export function AddServiceButton({ services, onAdd, short }: { services: ShopService[]; onAdd: (s: ShopService) => void; short?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   if (services.length === 0) return null;
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)}
+      <button type="button" onClick={() => setOpen(true)} aria-label={short ? t('orders.add_service') : undefined}
         className="bg-surface-muted text-content px-4 py-2 rounded-xl text-sm font-black hover:bg-brand/10 transition-all flex items-center gap-2 min-h-11">
-        <Plus size={14} aria-hidden="true" /> {t('orders.add_service')}
+        <Plus size={14} aria-hidden="true" /> {t(short ? 'inventory.service_badge' : 'orders.add_service')}
       </button>
     );
   }
   return (
-    <div className="min-w-[14rem]">
+    <div data-service-pick="" className="min-w-[14rem]">
       <SmartSelect
         value=""
         label={t('orders.add_service')}
@@ -64,12 +65,13 @@ export function AddServiceButton({ services, onAdd }: { services: ShopService[];
  * A service line in the order's lines: its name, how many, its price, remove.
  * The same short row as a piece (form/OrderPieceRow), without fabric or measurements.
  */
-export function ServiceLineRow({ index, name, quantity, register, onQuantity, onRemove, canRemove, lineTotal }: {
+export function ServiceLineRow({ index, name, quantity, price, onQuantity, onPrice, onRemove, canRemove, lineTotal }: {
   index: number;
   name: string;
   quantity: number;
-  register: (path: any) => any;
+  price: number;
   onQuantity: (next: number) => void;
+  onPrice: (next: number) => void;
   onRemove: () => void;
   canRemove: boolean;
   lineTotal: number;
@@ -88,13 +90,13 @@ export function ServiceLineRow({ index, name, quantity, register, onQuantity, on
       </div>
       <div className="[grid-area:qty] min-w-0">
         <label htmlFor={`order-item-${index}-svc-qty`} className="sr-only">{t('orders.edit_quantity')}</label>
-        <input id={`order-item-${index}-svc-qty`} type="number" inputMode="numeric" min={1} dir="ltr" value={quantity}
-          onChange={(e) => onQuantity(Number(e.target.value))} className={field} />
+        <NumberField id={`order-item-${index}-svc-qty`} kind="integer" value={quantity}
+          onValueChange={(n) => { if (n !== null) onQuantity(n); }} className={field} />
       </div>
       <div className="[grid-area:price] min-w-0">
         <label htmlFor={`order-item-${index}-svc-price`} className="sr-only">{t('orders.piece_price')}</label>
-        <input id={`order-item-${index}-svc-price`} type="number" inputMode="decimal" min={0} step="0.01" dir="ltr"
-          {...register(`items.${index}.price`)} className={field} />
+        <NumberField id={`order-item-${index}-svc-price`} kind="money" min={0} value={price}
+          onValueChange={(n) => onPrice(n ?? 0)} className={field} />
       </div>
       <span className="[grid-area:meas]" />
       <p className="[grid-area:tot] m-0 flex h-12 items-center justify-end whitespace-nowrap text-sm font-black text-content"><PriceDisplay amount={lineTotal} /></p>

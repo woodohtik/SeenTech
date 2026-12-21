@@ -11,7 +11,7 @@ import { CurrencySymbol } from '../CurrencySymbol';
 import type { ProductTaxType } from '../../types';
 import { DEFAULT_THANK_YOU, allocateInvoiceLines, totalsFromLines, useInvoiceLayout, type InvoiceLayoutState } from '../../lib/invoiceLayout';
 import { invoiceOfferRows, type InvoiceOffer } from '../../lib/offers/invoiceOffers';
-import { InvoiceTitle } from './InvoiceTitle';
+import { InvoiceTitle } from './InvoiceTitle'; import { InvoiceOrderNote } from './InvoiceOrderNote';
 import { documentKind, isTaxKind } from '../../shared/documentKind';
 
 export interface SimplifiedInvoiceItem {
@@ -67,7 +67,7 @@ export interface SimplifiedTaxInvoiceProps {
   asReceipt?: boolean; // «طباعة إيصال»: the same sale as a receipt -- no tax title, no VAT number line, no QR (Q6).
   orderId?: string;
   onPrint?: () => void;
-  hidePrintButton?: boolean;
+  hidePrintButton?: boolean; note?: string; // note: the order's own for the customer (seen-order-invoice-note-task.md)
   branchName?: string;
   sellerName?: string;
   /** Each of these overrides the shop's layout (useInvoiceLayout); left out, the layout decides. */
@@ -88,7 +88,7 @@ export default function SimplifiedTaxInvoice({
   paymentMethod,
   paymentMethodEn = 'Cash',
   seller: rawSeller,
-  provisional = false, asReceipt = false,
+  provisional = false, asReceipt = false, note,
   customerName = 'عميل نقدي / Guest Customer',
   items,
   totals,
@@ -402,8 +402,7 @@ export default function SimplifiedTaxInvoice({
           </div>
         </div>
 
-        {/* Separator line between Totals and Payment Details */}
-        {/* Payment & Pieces Details */}
+        {/* Payment & Pieces Details, under a line after the totals */}
         <div className="space-y-0.5 border-b border-solid border-slate-300 pb-1 mb-1 text-[9px]">
           {/* Paid */}
           <div className="flex justify-between items-center gap-2 text-slate-800 font-bold">
@@ -430,7 +429,7 @@ export default function SimplifiedTaxInvoice({
           </div>
         </div>
 
-        {/* Separator line between Payment Method and QR Code */}
+        <InvoiceOrderNote note={note} variant="roll" />
         {/* ZATCA Compliant QR Code -- none on a provisional receipt (P3.2) or a receipt (M1) */}
         {isTaxKind(kind) && (
           <div className="flex flex-col items-center justify-center py-1 mb-1">

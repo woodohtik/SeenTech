@@ -12,7 +12,8 @@ import { Store, MapPin, Phone, CheckCircle2, Upload, X as CloseIcon, FileText, H
 import { motion } from 'motion/react';
 import { cn } from '../../../lib/utils';
 import { IconInput } from '../../ui/IconInput';
-import type { FieldErrors, UseFormHandleSubmit, UseFormRegister, UseFormSetValue } from 'react-hook-form';
+import { NumberFieldControl } from '../../ui/NumberFieldControl';
+import { type Control, type FieldErrors, type UseFormHandleSubmit, type UseFormRegister, type UseFormSetValue } from 'react-hook-form';
 import type { TFunction } from 'i18next';
 import type { VerticalCapabilities } from '../../../types/expansion';
 import type { SettingsFormValues } from './settingsForm';
@@ -28,6 +29,7 @@ interface SettingsProfileTabProps {
   t: TFunction<"translation", undefined>;
   isRtl: boolean;
   register: UseFormRegister<SettingsFormValues>;
+  control: Control<SettingsFormValues>;
   errors: FieldErrors<SettingsFormValues>;
   userEmail: string;
   setIsLocationPickerOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -41,7 +43,7 @@ interface SettingsProfileTabProps {
   isSubmitting: boolean;
 }
 
-export default function SettingsProfileTab({ handleSubmit, onSave, logoPreview, handleLogoChange, setLogoPreview, setValue, t, isRtl, register, errors, userEmail, setIsLocationPickerOpen, hasBodyMeasurements, verticalCapabilities, tenantId, verticalKey, estimatesFabric, saveSuccess, canEdit, isSubmitting }: SettingsProfileTabProps) {
+export default function SettingsProfileTab({ handleSubmit, onSave, logoPreview, handleLogoChange, setLogoPreview, setValue, t, isRtl, register, control, errors, userEmail, setIsLocationPickerOpen, hasBodyMeasurements, verticalCapabilities, tenantId, verticalKey, estimatesFabric, saveSuccess, canEdit, isSubmitting }: SettingsProfileTabProps) {
   const posOn = isPosOn(useVerticalConfig().modules);
   return (
     <div className="space-y-6 w-full">
@@ -265,15 +267,13 @@ export default function SettingsProfileTab({ handleSubmit, onSave, logoPreview, 
               <label htmlFor={`fabric-estimate-${field}`} className="block px-1 text-sm font-black text-content-muted">
                 {t(labelKey)}
               </label>
-              <input
+              <NumberFieldControl
                 id={`fabric-estimate-${field}`}
-                type="number"
-                step="any"
-                min="0"
-                inputMode="decimal"
-                dir="ltr"
+                control={control}
+                name={`fabricEstimate.${field}` as const}
+                kind="quantity"
+                keepZero
                 aria-invalid={!!(errors as any).fabricEstimate?.[field]}
-                {...register(`fabricEstimate.${field}` as const)}
                 className={cn(
                   "w-full h-12 px-3 rounded-xl border border-border bg-surface text-sm font-bold text-content focus:outline-none focus:ring-2 focus:ring-brand/30",
                   (errors as any).fabricEstimate?.[field] && "border-danger ring-2 ring-danger/30"

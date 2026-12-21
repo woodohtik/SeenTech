@@ -9,7 +9,7 @@ vi.mock('../lib/supabase/client', () => ({ supabase: { rpc: (...a: unknown[]) =>
 vi.mock('../lib/tenantRow', () => ({ readTenantRow: vi.fn() }));
 vi.mock('./useRealtimeSync', () => ({ useRealtimeSync: vi.fn() }));
 
-import { readSetupProgress } from './useSetupChecklist';
+import { checklistDone, readSetupProgress } from './useSetupChecklist';
 
 beforeEach(() => {
   rpc.mockReset();
@@ -36,4 +36,14 @@ test('any other error is reported, not read as "nothing done yet"', async () => 
   rpc.mockResolvedValue({ data: null, error: { code: '08006', message: 'network' } });
   await expect(readSetupProgress('t1')).rejects.toMatchObject({ code: '08006' });
   expect(from).not.toHaveBeenCalled();
+});
+
+// seen-customer-videos-task.md: a shop without the selling screen has four steps, not five. An order's
+// invoice made «أول عملية بيع» true, it was counted, and 4 of 4 hid the bar with the stock still missing.
+test('only the shop\'s own steps count: a sale is no step where there is no selling screen', () => {
+  const four = [{ id: 'shop_profile' }, { id: 'add_stock' }, { id: 'add_customer' }, { id: 'first_order' }];
+  const done = { shop_profile: true, add_stock: false, add_customer: true, first_order: true, first_sale: true };
+  expect(checklistDone(four, done)).toEqual({ completedCount: 3, isComplete: false });
+  expect(checklistDone(four, { ...done, add_stock: true })).toEqual({ completedCount: 4, isComplete: true });
+  expect(checklistDone([], done)).toEqual({ completedCount: 0, isComplete: false });
 });

@@ -54,17 +54,19 @@ test('one press comes back to it from any page: the button, and the logo', async
   await onStart(page);
 });
 
-test('on a phone: an icon in the top bar, always there', async ({ page }) => {
+// On a phone the quick start's place is the bottom bar's «جديد» (seen-mobile-first-task.md, ق3: «زر + ياخذ دوره»):
+// always there, 44px, and its sheet starts a new order.
+test('on a phone: «جديد» in the bottom bar, always there', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 750 });
   await signIn(page, 'owner');
   await page.goto('/orders');
-  const icon = page.getByTestId('quick-start-link-bar');
-  await expect(icon).toBeVisible({ timeout: 20_000 });
-  const box = (await icon.boundingBox())!;
+  const plus = page.getByRole('navigation', { name: 'التنقل' }).getByRole('button', { name: 'جديد' });
+  await expect(plus).toBeVisible({ timeout: 20_000 });
+  const box = (await plus.boundingBox())!;
   expect(Math.min(box.width, box.height), 'a 44px target').toBeGreaterThanOrEqual(44);
-  await icon.click();
-  await onStart(page);
-  await expect(icon).toHaveAttribute('aria-current', 'page');
+  await plus.click();
+  await page.getByRole('dialog', { name: 'جديد' }).getByRole('button', { name: /طلب جديد/ }).click();
+  await expect(page).toHaveURL(/\/orders\/new/, { timeout: 20_000 });
 });
 
 test('the digits 1 to 5 open a tool on this screen only, and not while typing', async ({ page }) => {
@@ -225,12 +227,11 @@ test('an owner who does not sew sees «شغلي» nowhere; given an order, or «
   if (error) throw new Error(`order seed: ${error.message}`);
   await page.reload();
   await expect(tabs.getByRole('link', { name: 'شغلي' })).toBeVisible({ timeout: 20_000 });
-  // Three tabs in one line on a phone, each 44px high.
+  // On a phone the tabs are the chips' row (seen-mobile-first-task.md): «شغلي» is in it, 44px high.
   await page.setViewportSize({ width: 390, height: 750 });
-  const boxes = await tabs.locator('> *').evaluateAll((els) => els.map((e) => { const b = e.getBoundingClientRect(); return { top: Math.round(b.top), height: b.height }; }));
-  expect(boxes).toHaveLength(3);
-  expect(new Set(boxes.map((b) => b.top)).size, 'one line').toBe(1);
-  for (const b of boxes) expect(b.height).toBeGreaterThanOrEqual(44);
+  const mine = page.locator('[data-chip-bar]').getByRole('link', { name: 'شغلي' });
+  await expect(mine).toBeVisible({ timeout: 10_000 });
+  expect((await mine.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await page.setViewportSize({ width: 1280, height: 720 });
   await tabs.getByRole('link', { name: 'شغلي' }).click();
   await expect(page).toHaveURL(/\/my-work$/);

@@ -38,4 +38,20 @@ describe('the saved order\'s invoice', () => {
     expect(res?.invoice.invoiceNumber).toBe('INV-162');
     expect(res?.invoice.branchName).toBe('الرئيسي');
   });
+
+  // seen-order-invoice-note-task.md: the note is the invoice's own copy, never the order's as it is now.
+  it('the note on the invoice is read from the invoice; an invoice from before has none', async () => {
+    waiting.length = 0; // the test before answered its own
+    rows.tax_invoices = { ...(rows.tax_invoices as object), notes: '__INVOICE_EXT_METADATA__:{"items":[],"invoice_note":"الاستلام بعد العيد"}' };
+    rows.orders = { ...(rows.orders as object), invoice_note: 'غيرها' };
+    const reading = fetchTaxInvoiceForOrder('t1', 'o1');
+    await vi.waitFor(() => expect(waiting.length).toBe(3));
+    waiting.splice(0).forEach((go) => go());
+    expect((await reading)?.invoice.invoiceNote).toBe('الاستلام بعد العيد');
+    rows.tax_invoices = { ...(rows.tax_invoices as object), notes: null };
+    const old = fetchTaxInvoiceForOrder('t1', 'o1');
+    await vi.waitFor(() => expect(waiting.length).toBe(3));
+    waiting.splice(0).forEach((go) => go());
+    expect((await old)?.invoice.invoiceNote).toBeUndefined();
+  });
 });

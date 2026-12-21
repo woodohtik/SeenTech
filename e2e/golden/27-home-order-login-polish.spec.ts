@@ -5,8 +5,8 @@ import { FIT_SIZES, expectNoPageScroll } from './fitGuard';
 import { BUSINESS_INFO } from '../../src/constants/businessInfo';
 
 // seen-home-order-login-polish-task.md, phase 7: what the task changed, measured on the screen itself.
-//   - a piece's row on the eight windows: the quantity's field 64px at least between two 44px buttons, the
-//     price's 112px at least without the riyal's mark, nothing of the row over another part or outside it,
+//   - a piece's card on the eight windows: the quantity between two 44px buttons, the price without the
+//     riyal's mark, a whole figure read in each, nothing of the card over another part or outside it,
 //     and the page still does not scroll;
 //   - the four ways to pay: each one line, its icon 8px at most from its name;
 //   - the voice button of «إضافة موظف»: inside the field's frame, a clear pixel on every side;
@@ -15,8 +15,10 @@ import { BUSINESS_INFO } from '../../src/constants/businessInfo';
 //     number and nothing of the business's details.
 // «الوصول السريع» with no empty cell on the eight windows is in 21-quick-start.spec.ts.
 const ORDER_URL = `/orders/new?from=orders&customerId=${CUSTOMER.id}`;
-const QTY_FIELD = 64;
-const PRICE_FIELD = 112;
+// The piece is a card in the 20rem column since seen-order-measure-inline-task.md (it was a row across the page): the
+// quantity and the price share its line, and what matters is that a whole figure is read in each.
+const QTY_FIELD = 40;
+const PRICE_FIELD = 56;
 const PRESS = 44;
 
 test('the sign-in pages: «يعمل بنظام سين» from the settings, one line of policies, no build number and no business details', async ({ page }) => {
@@ -108,7 +110,7 @@ type Row = {
   spills: number; outside: string[]; overlaps: string[];
 };
 const measureRow = (page: Page) => page.evaluate((): Row => {
-  const row = document.querySelector<HTMLElement>('[data-order-row]')!;
+  const row = document.querySelector<HTMLElement>('[data-order-piece-card]')!;
   const r = row.getBoundingClientRect();
   const qty = row.querySelector<HTMLInputElement>('input[id$="-qty"]')!;
   const price = row.querySelector<HTMLInputElement>('input[id$="-price"]')!;
@@ -160,7 +162,7 @@ test('a piece\'s row on the eight windows: room for the quantity and the price; 
     await page.setViewportSize({ width, height });
     await page.goto(ORDER_URL, { waitUntil: 'domcontentloaded' });
     const form = page.locator('[data-tailoring-order-form]');
-    await expect(form.locator('[data-order-row]').first(), size).toBeVisible({ timeout: 20_000 });
+    await expect(form.locator('[data-order-piece-card]').first(), size).toBeVisible({ timeout: 20_000 });
     await form.locator('#order-item-0-qty').fill('12');
     await form.locator('#order-item-0-price').fill('12500');
     await page.waitForTimeout(400);
@@ -172,7 +174,8 @@ test('a piece\'s row on the eight windows: room for the quantity and the price; 
     expect(row.steps, size).toHaveLength(2);
     for (const [w, h] of row.steps) {
       expect(w, `${size}: a quantity button is ${w}x${h}`).toBeGreaterThanOrEqual(PRESS);
-      expect(h, `${size}: a quantity button is ${w}x${h}`).toBeGreaterThanOrEqual(PRESS);
+      // As tall as its 44px box, inside the box's two 1px edges.
+      expect(h + 2, `${size}: a quantity button is ${w}x${h}`).toBeGreaterThanOrEqual(PRESS);
     }
     expect(row.spills, `${size}: the row holds more than its width`).toBeLessThanOrEqual(0);
     expect(row.outside, `${size}: parts of the row outside it`).toEqual([]);
@@ -191,7 +194,7 @@ test('a piece\'s row on the eight windows: room for the quantity and the price; 
     await expect(form.locator('[data-paid-with]'), size).toBeVisible();
     const pay = await measurePay(page);
     console.log(`[polish] ${size} payment: ${JSON.stringify(pay)}`);
-    expect(pay.map((p) => p.name), size).toEqual(['عند الاستلام', 'دفع جزئي', 'مدفوع', 'نقدي', 'شبكة']);
+    expect(pay.map((p) => p.name), size).toEqual(['عند الاستلام', 'دفع جزئي', 'مدفوع', 'نقدي', 'شبكة', 'نقدي + شبكة']);
     for (const p of pay) {
       expect(p.lines, `${size}: «${p.name}» is on ${p.lines} lines`).toBe(1);
       expect(p.inside, `${size}: «${p.name}» leaves its button`).toBe(true);
@@ -207,7 +210,7 @@ test('a piece\'s row on the eight windows: room for the quantity and the price; 
     // seen-full-live-test-2026-12-13-task.md, ت2 (the founder: «لازم سطرين»; it shared the state's line before).
     // Nothing else (phase 5, no new scroll).
     const side = await form.locator('[data-order-side]').evaluate((e: HTMLElement) => e.scrollHeight - e.clientHeight);
-    const notice = await form.locator('[data-order-side] [data-shift-notice]').evaluateAll((ns: HTMLElement[]) => ns.reduce((h, n) => h + n.getBoundingClientRect().height + 8, 0));
+    const notice = await form.locator('[data-shift-notice]').evaluateAll((ns: HTMLElement[]) => ns.reduce((h, n) => h + n.getBoundingClientRect().height + 8, 0));
     const paidWith = await form.locator('[data-paid-with]').evaluate((e: HTMLElement) => e.getBoundingClientRect().height + 6);
     console.log(`[polish] ${size} money column: scroll ${sideBefore} with nothing paid, ${side} with 100 paid; the shift notice ${notice}, «دفع بـ» ${paidWith}`);
     expect(side - Math.max(0, sideBefore), `${size}: the money's column grows with something paid (the shift notice ${notice}px, «دفع بـ» ${paidWith}px)`).toBeLessThanOrEqual(notice + paidWith + 1);

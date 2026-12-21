@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DialogFrame } from '../ui/DialogFrame';
 import type { CustomInput } from './measurementTemplateEditor';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * «مقاس جديد» (seen-measurement-templates-task.md, phase 2, item 4): the
@@ -46,8 +47,8 @@ export default function CustomMeasurementDialog({ onClose, onAdd, error }: {
         </div>
         <label className="block space-y-1 text-sm font-medium text-content">
           <span>{t('settings_page.measurement_templates.max_cm')}</span>
-          <input type="number" min={1} max={300} inputMode="numeric" dir="ltr" className={field} value={input.maxCm}
-            onChange={(e) => setInput({ ...input, maxCm: Number(e.target.value) })} />
+          <NumberField kind="integer" min={1} max={300} className={field} value={input.maxCm}
+            onValueChange={(n) => setInput({ ...input, maxCm: n ?? 0 })} />
         </label>
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
         <div className="flex gap-2 pt-1">

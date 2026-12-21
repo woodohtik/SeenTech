@@ -127,7 +127,7 @@ export default function Settings({ tenantId }: SettingsProps) {
   const canViewNotifications = hasPermission('settings.notifications');
   const [isLocationPickerOpen, setIsLocationPickerOpen] = useState(false);
 
-  const { register, handleSubmit, reset, setValue, watch, formState: { errors, isSubmitting } } = useForm({
+  const { register, control, handleSubmit, reset, setValue, watch, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(settingsSchema),
     shouldUnregister: false,
     defaultValues: {
@@ -561,7 +561,7 @@ export default function Settings({ tenantId }: SettingsProps) {
                   setValue={setValue}
                   t={t}
                   isRtl={isRtl}
-                  register={register}
+                  register={register} control={control}
                   errors={errors}
                   userEmail={userEmail}
                   setIsLocationPickerOpen={setIsLocationPickerOpen}
@@ -611,7 +611,7 @@ export default function Settings({ tenantId }: SettingsProps) {
                   isRtl={isRtl}
                   t={t}
                   taxEnabled={taxEnabled}
-                  register={register}
+                  register={register} control={control}
                   setValue={setValue}
                   errors={errors}
                   tailoringTaxType={tailoringTaxType}

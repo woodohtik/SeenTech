@@ -115,6 +115,17 @@ test('fit, with room under the field: the calendar opens under it, as everywhere
   spy.mockRestore();
 });
 
+// seen-order-measure-inline-task.md: at 390x750 the order's date had 436px between it and the bar, and the calendar is
+// 479px with six weeks: it opened under the field with its last row and «اليوم» behind the bar.
+test('fit, with less under the field than the calendar is tall: a window, not cut by the bar', () => {
+  lang.value = 'ar';
+  const spy = fieldAt(window.innerHeight - 88 - 436);
+  render(<DatePicker fit value="" onChange={() => {}} />);
+  fireEvent.click(screen.getByRole('button', { name: 'common.date_picker.select_date' }));
+  expect(screen.getByRole('dialog').getAttribute('aria-modal')).toBe('true');
+  spy.mockRestore();
+});
+
 test('without fit the calendar stays by its field, room or not', () => {
   lang.value = 'ar';
   const spy = fieldAt(window.innerHeight - 120);

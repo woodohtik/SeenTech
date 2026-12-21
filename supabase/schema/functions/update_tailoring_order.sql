@@ -23,6 +23,7 @@ DECLARE
   v_delivery    timestamptz;
   v_tailor      uuid;
   v_new_notes   text;
+  v_invoice_note text; -- seen-order-invoice-note-task.md
   v_tax_enabled boolean;
   v_tax_type    text;
   v_rate_pct    numeric;
@@ -130,6 +131,20 @@ BEGIN
     IF v_new_notes IS DISTINCT FROM v_order.notes THEN
       UPDATE public.orders SET notes = v_new_notes WHERE id = p_order_id;
       v_notes := v_notes || 'الملاحظات'::text;
+    END IF;
+  END IF;
+
+  -- seen-order-invoice-note-task.md: the note for the invoice. Once a tax invoice is issued it keeps
+  -- its own copy, so a different note is refused; the same note sent again is not a change.
+  IF v_changes ? 'invoice_note' THEN
+    v_invoice_note := NULLIF(btrim(COALESCE(v_changes->>'invoice_note', '')), '');
+    IF v_invoice_note IS DISTINCT FROM v_order.invoice_note THEN
+      IF EXISTS (SELECT 1 FROM public.tax_invoices
+                  WHERE tenant_id = v_tenant AND order_id = p_order_id AND status <> 'cancelled') THEN
+        RAISE EXCEPTION 'الفاتورة صدرت، الملاحظة ما تتغير' USING ERRCODE = '22023';
+      END IF;
+      UPDATE public.orders SET invoice_note = v_invoice_note WHERE id = p_order_id;
+      v_notes := v_notes || 'ملاحظة الفاتورة'::text;
     END IF;
   END IF;
 

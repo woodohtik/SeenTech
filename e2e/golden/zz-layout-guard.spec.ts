@@ -40,15 +40,21 @@ const ORDER_PAGE: Screen = {
 };
 // seen-order-one-page-customer-task.md: «طلب جديد» with no customer is the order itself, its
 // customer field's list open over it -- and the page still does not scroll; the short
-// «عميل جديد» window (from that list) with the organisation's fields open; a piece's own page.
+// «عميل جديد» window (from that list) with the organisation's fields open; a piece's preferences.
 const ORDER_PICK: Screen = { name: 'orders-new-empty', url: '/orders/new?from=orders', checks: orderPage };
 const QUICK_CUSTOMER: Screen = {
   name: 'modal-quick-customer', url: '/orders/new?from=orders',
   open: async (p) => { await p.getByRole('combobox', { name: 'العميل' }).click(); await p.getByRole('option', { name: 'عميل جديد', exact: true }).click(); await p.getByRole('checkbox', { name: /العميل مؤسسة أو شركة/ }).check(); },
 };
+/** The preferences' tab, where the page has tabs. */
+const openPrefs = async (p: Page) => {
+  const tab = p.locator('[data-order-tabs] [data-tab="prefs"], [data-order-measure] [data-measure-tabs] [data-tab="figure"]');
+  if (await tab.count()) await tab.first().click();
+};
 const ORDER_PIECE: Screen = {
-  name: 'orders-new-piece', url: ORDER_URL,
-  open: (p) => p.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click(),
+  name: 'orders-new-piece', url: ORDER_URL, checks: orderPage,
+  // seen-order-measure-inline-task.md: a piece's preferences are on the order's page, a tab of it under 900px.
+  open: async (p) => { await p.locator('[data-order-piece-card]').first().waitFor(); await openPrefs(p); },
 };
 
 // seen-customer-page-no-scroll-task.md: «إضافة عميل» is a page the window's height -- the
@@ -65,11 +71,8 @@ const customerTab = async (p: Page, key: 'measures' | 'figure') => {
 const ORDER_PART: Screen = {
   name: 'orders-new-neck', url: ORDER_URL,
   open: async (p) => {
-    await p.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click();
-    await p.locator('[data-order-line-page]').waitFor();
-    // Under 900px the thobe is its own tab, drawn once it is opened (seen-quick-start-and-no-scroll-order-task.md, phase 4).
-    const thobe = p.locator('[data-measure-tabs] [data-tab="figure"]');
-    if (await thobe.count()) await thobe.click();
+    await p.locator('[data-order-piece-card]').first().waitFor();
+    await openPrefs(p);
     await p.locator('[data-zone="neck"]').first().dispatchEvent('click');
   },
 };
@@ -205,7 +208,16 @@ function measure(width: number) {
   const heights: Record<string, number> = {};
   for (const c of ctrls) {
     if (c.tagName === 'TEXTAREA') continue;
-    const h = Math.round(c.getBoundingClientRect().height);
+    let h = Math.round(c.getBoundingClientRect().height);
+    // A field with its name or its buttons in one drawn box («السعر», «الكمية», «الخياط»): the box is the field.
+    for (let e = c.parentElement, up = 0; e && up < 5; e = e.parentElement, up++) {
+      const p = Math.round(e.getBoundingClientRect().height);
+      if (p > h + 2) break;
+      if (parseFloat(getComputedStyle(e).borderTopWidth) >= 1) { h = Math.max(h, p); break; }
+    }
+    // seen-order-measure-inline-task.md: on a computer the new order's column (the piece's card over the payment) has
+    // the approved mockup's 44 and 42px fields, which is how the page needs no scroll at 1366x657. Not on a phone.
+    if (innerWidth >= 900 && h >= 42 && c.closest('[data-order-side]')) continue;
     if (h !== 48) heights[h] = (heights[h] || 0) + 1;
   }
   if (Object.keys(heights).length) out.push({ level: 'fail', check: 'field-height', detail: `not 48: ${JSON.stringify(heights)}` });
@@ -304,37 +316,34 @@ async function underAssistant() {
 /**
  * The new-order page (seen-quick-start-and-no-scroll-order-task.md, phase 3; before it
  * seen-order-page-no-scroll-task.md): a page and not a window; the customer a line and each
- * piece with its «المقاسات والتفضيلات» (seen-order-flow-customer-first-task.md); the page the
- * window's height with only the list of pieces scrolling; the money whole on screen; the
- * button bar on the screen's bottom edge; and no field left under it by Tab.
+ * piece a button in one line with one card for the chosen one, the measurements and the
+ * preferences beside them (seen-order-measure-inline-task.md); the page the window's height and
+ * nothing scrolling; the money and the save whole on screen; on a phone the button bar on the
+ * screen's bottom edge; and no field left under it by Tab.
  */
 async function orderPage() {
   const out: Array<{ level: 'fail' | 'warn'; check: string; detail: string }> = [];
-  const steps = (document.documentElement.dataset.main || '').split(/\s+/);
   const form = document.querySelector('[data-tailoring-order-form]');
   if (!form) return [{ level: 'fail' as const, check: 'order-page', detail: 'no form' }];
   // A page, not a window (seen-order-page-look-saudi-names-task.md): the app's page header, no × and no dialog.
   const title = form.querySelector('h2')?.textContent?.trim();
   if (title !== 'طلب جديد') out.push({ level: 'fail', check: 'order-page-frame', detail: `h2 «${title ?? ''}»` });
   if (document.querySelector('[role=dialog]') || form.querySelector('button[aria-label="إغلاق"]')) out.push({ level: 'fail', check: 'order-page-frame', detail: 'a window or its × is shown' });
-  // seen-order-flow-customer-first-task.md, phase 3: the customer is a card, each piece has its
-  // «المقاسات والتفضيلات», and neither the measurements nor the options are spread on the order.
+  // The customer is chosen in its field; one card for the chosen piece; the measurements and the preferences on the page.
   if (!form.querySelector('[data-order-customer]')) out.push({ level: 'fail', check: 'order-customer-card', detail: 'no customer card' });
-  const pieces = form.querySelectorAll('[id^="order-item-"][id$="-type"]').length;
-  const pages = form.querySelectorAll('[id^="order-item-"][id$="-measure"]').length;
-  if (pages === 0 || pages !== pieces) out.push({ level: 'fail', check: 'order-piece-page', detail: `${pages} «المقاسات والتفضيلات» for ${pieces} pieces` });
-  if (form.querySelector('[data-order-measurements], [role=group][aria-labelledby^="style-group-"]')) out.push({ level: 'fail', check: 'order-piece-page', detail: 'the measurements or the options are still on the order' });
+  const cards = form.querySelectorAll('[data-order-piece-card]').length;
+  if (cards !== 1) out.push({ level: 'fail', check: 'order-piece-card', detail: `${cards} cards of a piece` });
+  if (!form.querySelector('[data-order-measure]')) out.push({ level: 'fail', check: 'order-measure', detail: 'no measurements and preferences on the order' });
 
   // seen-quick-start-and-no-scroll-order-task.md, phase 3: the page is the window's height and
-  // never scrolls -- only the list of pieces does. The money is whole on screen (beside the
-  // pieces from 900px, in its own tab under that), and the bar is on the screen's bottom edge.
+  // never scrolls. The money is whole on screen (under the piece's card from 900px, in its own
+  // tab under that); on a phone the bar is on the screen's bottom edge.
   const de = document.documentElement;
   if (de.scrollHeight > window.innerHeight + 1) out.push({ level: 'fail', check: 'order-page-fit', detail: `the page is ${de.scrollHeight} of ${window.innerHeight}` });
   const bar = form.querySelector('[data-order-actions]') as HTMLElement | null;
-  const save = [...(bar?.querySelectorAll('button[type=submit]') ?? [])][0] as HTMLElement | undefined;
+  const save = form.querySelector('[data-order-save]') as HTMLElement | null;
   const side = form.querySelector('[data-order-side]') as HTMLElement | null;
   const money = form.querySelector('[data-order-money]') as HTMLElement | null;
-  const rows = form.querySelector('[data-order-rows]') as HTMLElement | null;
   if (!save) out.push({ level: 'fail', check: 'order-actions', detail: 'no save button in the bar' });
   else {
     const r = save.getBoundingClientRect();
@@ -343,12 +352,11 @@ async function orderPage() {
       out.push({ level: 'fail', check: 'order-actions', detail: `the save button at ${Math.round(r.top)}-${Math.round(r.bottom)} of ${window.innerHeight}` });
     }
   }
-  if (bar) {
+  if (bar && window.innerWidth < 900) {
     const gap = window.innerHeight - bar.getBoundingClientRect().bottom;
     if (Math.abs(gap) > 1) out.push({ level: 'fail', check: 'order-save-bar', detail: `${Math.round(gap)}px under the bar` });
   }
-  if (!rows || !/(auto|scroll)/.test(getComputedStyle(rows).overflowY)) out.push({ level: 'fail', check: 'order-page-fit', detail: 'the list of pieces is not what scrolls' });
-  // The money column, where it shows (beside the pieces from 900px): whole, above the bar, with no scroll of its own.
+  // The money column, where it shows: whole, above the save, with no scroll of its own.
   if (side && side.clientHeight > 0) {
     if (side.scrollHeight > side.clientHeight + 1) out.push({ level: 'fail', check: 'order-money-side', detail: `the column is ${side.scrollHeight} of ${side.clientHeight}` });
     const m = money?.getBoundingClientRect();
@@ -357,8 +365,8 @@ async function orderPage() {
   } else if (window.innerWidth >= 900) {
     out.push({ level: 'fail', check: 'order-money-side', detail: 'no money column beside the pieces' });
   }
-  // Keyboard: a field reached with Tab is not left under the button bar (the list brings its own into view).
-  if (bar) {
+  // Keyboard: a field reached with Tab is not left under the phone's button bar.
+  if (bar && window.innerWidth < 900) {
     const fields = [...form.querySelectorAll('button, input, textarea, select')]
       // Only what Tab reaches: not the image inputs behind «تصوير» (tabindex -1).
       .filter((e) => !(e as HTMLButtonElement).disabled && (e as HTMLElement).offsetParent && !bar.contains(e) && (e as HTMLElement).tabIndex >= 0 && !e.closest('[aria-hidden="true"]')) as HTMLElement[];

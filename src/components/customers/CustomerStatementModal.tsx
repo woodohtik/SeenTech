@@ -3,7 +3,6 @@ import { useVerticalTerms } from '../../hooks/useVerticalTerms';
 import { useTranslation } from 'react-i18next';
 import DateTimeDisplay from '../DateTimeDisplay';
 import { History, ShoppingBag, ChevronDown, ChevronUp, X, FileText, AlertCircle, Printer, CreditCard } from 'lucide-react';
-import { supabase } from '../../lib/supabase/client';
 import { dbRefusalMessage } from '../../lib/appErrors';
 import { Customer, Order } from '../../types';
 import { motion } from 'motion/react';
@@ -17,19 +16,24 @@ import { cn } from '../../lib/utils';
 import { isRtlLang } from '../../lib/direction';
 import { getOpenShiftId } from '../../utils/shiftHelper';
 import { useShiftGate } from '../shift/useShiftGate';
+import { SettlePaymentMethods, type SettleMethod } from '../orders/SettlePaymentMethods';
+import { SplitPaymentFields } from '../orders/SplitPaymentFields';
+import { recordOrderPayment } from '../orders/recordOrderPayment';
+import { splitParts } from '../../utils/splitPayment';
+import { useStatementInvoice } from './useStatementInvoice';
 
 const CustomerStatementModal = ({
   customer,
   orders,
   onClose,
   onRefresh,
-  tenantId
+  tenantId, canViewInvoice = false
 }: {
   customer: Customer;
   orders: Order[];
   onClose: () => void;
   onRefresh: () => void;
-  tenantId: string;
+  tenantId: string; /** invoices.view: the paid order's invoice opens by itself. */ canViewInvoice?: boolean;
 }) => {
   const tv = useVerticalTerms();
   const { t, i18n } = useTranslation();
@@ -38,11 +42,15 @@ const CustomerStatementModal = ({
 
   const { currentStaff } = useStaff();
   const shiftGate = useShiftGate(tenantId);
+  const { showPaidInvoice, invoiceWindow } = useStatementInvoice(tenantId, canViewInvoice);
   const { error: toastError, success: toastSuccess } = useToast();
 
   const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
   const [payAmount, setPayAmount] = useState<number>(0);
-  const [payMethod, setPayMethod] = useState<'cash' | 'network' | 'cash_on_delivery'>('cash');
+  // What the rest is paid with: the same four as «استكمال الدفع» (seen-split-payment-task.md, phase 2 d).
+  const [payMethod, setPayMethod] = useState<SettleMethod>('cash');
+  const [payCash, setPayCash] = useState(0); // «نقدي + شبكة»: the cash part; the network is the rest
+  const paySplit = splitParts(payAmount, payCash);
   const [isPaying, setIsPaying] = useState(false);
 
   // Financial calculations
@@ -50,9 +58,7 @@ const CustomerStatementModal = ({
   const totalPaid = orders.reduce((sum, o) => sum + (Number(o.paidAmount) || 0), 0);
   const netBalance = orders.reduce((sum, o) => sum + (Number(o.remainingAmount) || 0), 0);
 
-  const handlePrint = () => {
-    window.print();
-  };
+  const handlePrint = () => window.print();
 
   const handlePaymentSubmit = async (order: Order) => {
     if (payAmount <= 0) return;
@@ -67,16 +73,9 @@ const CustomerStatementModal = ({
       // seen-status-fix-regressions-task.md item 5: attribute this cash to
       // the staff member's own open shift (if any), same as Orders.tsx/POS.tsx.
       const shiftId = await getOpenShiftId(tenantId, currentStaff?.id);
-      const { error } = await supabase.rpc('record_order_payment', {
-        p_operation_id: operationId,
-        p_order_id: order.id,
-        p_amount: payAmount,
-        p_method: payMethod,
-        p_shift_id: shiftId,
-        p_notes: t('orders.payment_note', { amount: payAmount, method: t(`common.payment_methods.${payMethod}`) })
-      });
-
-      if (error) throw error;
+      // One way: record_order_payment; cash + network: both parts in one call, or neither.
+      const { data: paid, parts } = await recordOrderPayment({ operationId, orderId: order.id, amount: payAmount, method: payMethod, cash: payCash, shiftId, t: t as any,
+        note: (m) => t('orders.payment_note', { amount: payAmount, method: t(`common.payment_methods.${m}`) }) });
 
       // Log action for audit trail
       try {
@@ -92,9 +91,9 @@ const CustomerStatementModal = ({
       }
 
       toastSuccess(t('orders.payment_success_toast'));
-      setPayingOrderId(null);
-      setPayAmount(0);
+      setPayingOrderId(null); setPayAmount(0);
       onRefresh();
+      showPaidInvoice(order, paid, parts);
     } catch (err) {
       console.error('Error updating payment:', err);
       // The server's own reason when it refuses on purpose (no open shift,
@@ -148,12 +147,9 @@ const CustomerStatementModal = ({
                 {/* Payment Amount Input */}
                 <IconInput
                   id={`pay-amount-${order.id}`}
-                  type="number"
-                  step="0.01"
-                  max={order.remainingAmount}
                   label={`${t('orders.pay_amount_now')} (${t('common.currency_word')})`}
-                  value={payAmount === 0 ? '' : payAmount}
-                  onChange={(e) => setPayAmount(e.target.value === '' ? 0 : Math.min(order.remainingAmount, Math.max(0, Number(e.target.value))))}
+                  // A NumberField (seen-order-speed-number-fields-task.md, phase 3): held to what is left on leaving it.
+                  number={{ kind: 'money', value: payAmount, min: 0, max: order.remainingAmount, onValueChange: (n) => setPayAmount(n ?? 0) }}
                 />
 
                 {/* Payment Method Selection */}
@@ -161,26 +157,9 @@ const CustomerStatementModal = ({
                   <label className="text-sm font-black text-content-muted uppercase">
                     {t('orders.payment_method')}
                   </label>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {[
-                      { id: 'cash', label: t('common.payment_methods.cash_short') },
-                      { id: 'network', label: t('common.payment_methods.network') },
-                      { id: 'cash_on_delivery', label: t('orders.payment_on_delivery_short') }
-                    ].map(m => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => setPayMethod(m.id as any)}
-                        className={cn(
-                          "p-2 rounded-lg border text-sm font-bold flex flex-col items-center gap-1 transition-all cursor-pointer",
-                          payMethod === m.id ? "bg-brand border-brand text-white shadow-sm" : "bg-surface-muted border-transparent text-content-muted hover:bg-border/20"
-                        )}
-                      >
-                        <span>{m.label}</span>
-                      </button>
-                    ))}
-                  </div>
+                  <SettlePaymentMethods method={payMethod} onMethod={setPayMethod} />
                 </div>
+                {payMethod === 'split' && <SplitPaymentFields amount={payAmount} cash={payCash} onCash={setPayCash} idPrefix={`statement-${order.id}`} autoFocus />}
 
                 {/* Buttons */}
                 <div className="flex gap-2 pt-1.5">
@@ -190,7 +169,9 @@ const CustomerStatementModal = ({
                     disabled={isPaying || payAmount <= 0}
                     className="flex-1 bg-success hover:bg-success/90 text-white py-2 rounded-xl font-bold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-1 cursor-pointer shadow-sm"
                   >
-                    {isPaying ? t('orders.processing') : t('orders.confirm_payment')}
+                    {isPaying ? t('orders.processing')
+                      : payMethod === 'split' && paySplit.cash > 0 && paySplit.network > 0 ? t('orders.split.confirm', { cash: paySplit.cash.toFixed(2), network: paySplit.network.toFixed(2) })
+                      : t('orders.confirm_payment')}
                   </button>
                   <button
                     type="button"
@@ -228,7 +209,7 @@ const CustomerStatementModal = ({
   );
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[150] flex items-end main-640:items-center justify-center p-0 main-640:p-6 overflow-y-auto print:absolute print:inset-0 print:z-[200] print:p-0 print:bg-white print:overflow-visible">
+    <div role="dialog" aria-modal="true" tabIndex={-1} className="outline-none fixed inset-0 z-[150] flex items-end main-640:items-center justify-center p-0 main-640:p-6 overflow-y-auto print:absolute print:inset-0 print:z-[200] print:p-0 print:bg-white print:overflow-visible">
       {/* Background Overlay */}
       <motion.div 
         initial={{ opacity: 0 }}
@@ -555,7 +536,7 @@ const CustomerStatementModal = ({
           </button>
         </div>
       </motion.div>
-      {shiftGate.window}
+      {shiftGate.window}{invoiceWindow}
     </div>
   );
 };

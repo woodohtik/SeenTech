@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { db } from './db';
 import { expectNoPageScroll } from './fitGuard';
 import { SHOP } from './fixtures';
-import { signIn } from './helpers';
+import { signIn, orderTab } from './helpers';
 
 // Golden path 17 (seen-customer-page-style-prefs-home-tab-task.md, phases 4
 // and 5; seen-customer-page-no-scroll-task.md, phase 3): «إضافة عميل» is a
@@ -83,18 +83,17 @@ test('the customer page: add with preferences, an order filled with them, cleare
   await page.goto(`/orders/new?from=customers&customerId=${added.id}`);
   const order = page.getByRole('region', { name: 'إنشاء طلب جديد' });
   await expect(order.getByText(`تم تعبئة تفضيلات ${NEW.name}`)).toBeVisible({ timeout: 15_000 });
-  // seen-order-flow-customer-first-task.md, phase 4: the piece's own page -- its thobe drawn with them,
+  // seen-order-measure-inline-task.md: the preferences are on the order's page -- the thobe drawn with them,
   // the neck pressed opens the neck's window, and the whole list is one press away.
-  await order.getByRole('button', { name: 'المقاسات والتفضيلات' }).first().click();
-  const piece = page.getByRole('region', { name: /^المقاسات والتفضيلات: / });
-  await expect(piece.getByText(NEW.name)).toBeVisible();
-  await expect(piece.locator('[data-collar="classic"]').first()).toBeAttached();
-  await piece.locator('[data-zone="neck"]').first().dispatchEvent('click');
+  await expect(order.getByRole('group', { name: 'العميل' })).toContainText(NEW.name);
+  await orderTab(order, 'prefs');
+  await expect(order.locator('[data-collar="classic"]').first()).toBeAttached();
+  await order.locator('[data-zone="neck"]').first().dispatchEvent('click');
   const lineNeck = page.getByRole('dialog', { name: 'تفضيلات الرقبة' });
   await expect(lineNeck.getByRole('button', { name: 'قلاب', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await lineNeck.getByRole('button', { name: 'تم', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await piece.getByRole('button', { name: 'عرض كل الخيارات' }).first().click();
+  await order.getByRole('button', { name: 'عرض كل الخيارات' }).first().click();
   // The whole list is a window now (seen-quick-start-and-no-scroll-order-task.md, phase 4).
   await expect(page.getByRole('dialog', { name: 'تفضيلات هذي القطعة' }).locator('button[aria-pressed="true"]').filter({ hasText: 'سعودي' }).first()).toBeVisible();
 

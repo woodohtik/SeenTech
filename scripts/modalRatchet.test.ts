@@ -15,7 +15,8 @@ import baseline from './modalRatchet.baseline.json';
  * (An ESLint rule was the task's wording; with 120 existing layers it would
  * have broken the warning ceiling -- this ratchet stops new ones the same way.)
  */
-const ALLOWED = new Set(['src/components/ui/DialogFrame.tsx', 'src/components/ui/Modal.tsx', 'src/components/Layout.tsx']);
+// mobile/Sheet.tsx: the phone's shared window (seen-mobile-first-task.md, rule 5), on Headless UI's Dialog -- role, focus, Esc.
+const ALLOWED = new Set(['src/components/ui/DialogFrame.tsx', 'src/components/ui/Modal.tsx', 'src/components/Layout.tsx', 'src/components/mobile/Sheet.tsx']);
 
 function count(): Record<string, number> {
   const out: Record<string, number> = {};

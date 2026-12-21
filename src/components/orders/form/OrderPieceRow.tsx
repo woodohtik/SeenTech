@@ -1,21 +1,20 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ListPlus, Minus, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { ListPlus, Minus, Plus, Trash2 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { CurrencySymbol } from '../../CurrencySymbol';
 import { PriceDisplay } from '../../PriceDisplay';
 import { SmartSelect } from '../../ui/SmartSelect';
-import { fabricFromContentUnit, fabricInContentUnit, type LineFabric } from '../../../utils/tailoringOrder';
-import type { ContentUnit } from '../../../utils/fabricUomConverter';
-import FabricTotalInput from './FabricTotalInput';
-import { OrderLineMeasureButton, type LineMeasureState } from './OrderLineMeasureButton';
+import { PieceFabricLine, type PieceFabric } from './OrderPieceParts';
 import { OrderWindow } from './OrderWindow';
+import { NumberField } from '../../ui/NumberField';
 
 /**
  * A piece of the new order as one short row instead of a card
  * (seen-quick-start-and-no-scroll-order-task.md, phase 3): its number, type,
- * fabric, quantity, price, «المقاسات والتفضيلات» with its state, its total and
- * the bin. One line when the LIST is 860px wide or more, two under that, four
+ * fabric, quantity, price, total and the bin. For the activities with neither body
+ * measurements nor preferences; the others have OrderPieceCard (seen-order-measure-inline-task.md).
+ * One line when the LIST is 860px wide or more, two under that, four
  * on a phone, under 520px (`.order-row` in index.css -- by the list's own
  * width, not the screen's). The quantity's field is never under 64px between
  * its two 44px buttons, nor the price's under 112px beside the riyal's mark
@@ -29,8 +28,6 @@ import { OrderWindow } from './OrderWindow';
 export const ROW_INPUT = 'h-12 w-full min-w-0 rounded-xl border border-border bg-surface px-2.5 text-sm font-semibold text-content outline-none focus:border-brand focus:ring-2 focus:ring-brand/20';
 // 44px, a finger's width (seen-home-order-login-polish-task.md, phase 2); the row's grid keeps 64px for the number between them.
 const STEP = 'grid w-11 shrink-0 place-items-center rounded-xl border border-border bg-surface text-content hover:border-brand/40 disabled:opacity-40';
-
-export type PieceFabric = LineFabric & { isExternal: boolean; hasFabric: boolean; contentUnit: ContentUnit };
 
 export interface OrderPieceRowProps {
   index: number;
@@ -55,8 +52,6 @@ export interface OrderPieceRowProps {
   fabricHint: string;
   /** The customer's own cloth outside men's tailoring: the price is labour only. */
   labourOnly?: boolean;
-  /** The piece's own page; left out where an activity has neither measurements nor preferences. */
-  measure?: { state: LineMeasureState; onOpen: () => void; forward: 'left' | 'right' };
   /** The activity's own fields for this piece, shown in the «تفاصيل» window; null: no such fields. */
   details?: React.ReactNode;
   /** How many of them are filled. */
@@ -67,16 +62,13 @@ export interface OrderPieceRowProps {
 
 export function OrderPieceRow({
   index, item, errors, register, setValue, pieceName, typePlaceholder, fabricOptions, fabricValue, onFabric,
-  fabric, showFabric, unit, fabricHint, labourOnly, measure, details, detailsFilled = 0, canRemove, onRemove,
+  fabric, showFabric, unit, fabricHint, labourOnly, details, detailsFilled = 0, canRemove, onRemove,
 }: OrderPieceRowProps) {
   const { t } = useTranslation();
-  const [fabricOpen, setFabricOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const quantity = Math.max(1, Math.floor(Number(item.quantity) || 1));
   const setQuantity = (next: number) =>
     setValue(`items.${index}.quantity`, Math.max(1, Math.floor(next) || 1), { shouldValidate: true, shouldDirty: true });
-  const inUnit = (meters: number) => fabricInContentUnit(meters, fabric.contentUnit);
-  const total = fabric.totalMeters === null ? null : inUnit(fabric.totalMeters);
   const id = (part: string) => `order-item-${index}-${part}`;
   const bad = 'border-danger ring-2 ring-danger';
 
@@ -95,15 +87,7 @@ export function OrderPieceRow({
         <SmartSelect value={fabricValue} onChange={onFabric} options={fabricOptions} placeholder={t('orders.choose_fabric')}
           className={cn('w-full rounded-xl bg-surface', errors?.fabric && 'ring-2 ring-danger')} />
         {showFabric && (
-          <button type="button" id={id('fabric-line')} onClick={() => setFabricOpen(true)} data-touch-ok data-order-fabric-line
-            aria-haspopup="dialog" aria-label={`${t('orders.fabric_total_label', { unit })}: ${total === null ? fabricHint : total.toFixed(2)}`}
-            className={cn('mt-1 flex min-h-7 w-full min-w-0 items-center gap-1.5 rounded-lg px-1 text-start text-sm font-medium hover:bg-brand/5',
-              total === null ? 'text-warning' : 'text-content-muted')}>
-            <span className="min-w-0 truncate">
-              {total === null ? t('orders.fit.fabric_needed') : t(fabric.isManual ? 'orders.fit.fabric_manual' : 'orders.fit.fabric_auto', { total: total.toFixed(2), unit })}
-            </span>
-            {!fabric.isExternal && <Pencil size={14} aria-hidden="true" className="shrink-0 text-brand" />}
-          </button>
+          <PieceFabricLine index={index} pieceName={pieceName} quantity={quantity} fabric={fabric} unit={unit} hint={fabricHint} setValue={setValue} className="mt-1 min-h-7 w-full" />
         )}
         {labourOnly && <p className="m-0 mt-1 px-1 text-sm font-medium text-content-muted" data-testid="labour-only-hint">{t('orders.labour_only_price')}</p>}
       </div>
@@ -113,12 +97,9 @@ export function OrderPieceRow({
           <Minus size={16} aria-hidden="true" />
         </button>
         <label htmlFor={id('qty')} className="sr-only">{t('orders.quantity_pieces')}</label>
-        <input id={id('qty')} type="number" min="1" step="1" inputMode="numeric" value={item.quantity ?? ''}
-          onChange={(e) => {
-            // Whole pieces only: anything after a decimal point is dropped.
-            const digits = e.target.value.replace(/[.,].*$/, '').replace(/\D/g, '');
-            setValue(`items.${index}.quantity`, digits === '' ? '' : Number(digits), { shouldValidate: true, shouldDirty: true });
-          }}
+        {/* Whole pieces only (NumberField drops what follows a decimal point); empty on leaving is one. */}
+        <NumberField id={id('qty')} kind="integer" value={item.quantity === '' ? null : item.quantity ?? null}
+          onValueChange={(n) => setValue(`items.${index}.quantity`, n === null ? '' : n, { shouldValidate: true, shouldDirty: true })}
           onBlur={() => setQuantity(Number(item.quantity))}
           aria-invalid={!!errors?.quantity}
           className={cn(ROW_INPUT, 'px-1 text-center font-black', errors?.quantity && bad)} />
@@ -129,17 +110,17 @@ export function OrderPieceRow({
 
       <div className="[grid-area:price] relative min-w-0">
         <label htmlFor={id('price')} className="sr-only">{t('orders.piece_price')}</label>
-        <input id={id('price')} type="number" min="0" step="any" inputMode="decimal" {...register(`items.${index}.price`)}
+        <NumberField id={id('price')} kind="money" min={0} value={item.price === '' ? null : Number(item.price ?? 0)}
+          onValueChange={(n) => setValue(`items.${index}.price`, n ?? 0, { shouldValidate: true, shouldDirty: true })}
           aria-invalid={!!errors?.price} className={cn(ROW_INPUT, 'pe-7', errors?.price && bad)} />
         <CurrencySymbol className="pointer-events-none absolute end-2.5 top-1/2 h-3.5 w-auto -translate-y-1/2 text-content-muted" />
       </div>
 
       <div className="[grid-area:meas] flex min-w-0 items-start gap-1.5 empty:hidden">
-        {measure && <OrderLineMeasureButton index={index} forward={measure.forward} onOpen={measure.onOpen} state={measure.state} />}
         {details && (
           <button type="button" id={id('details')} onClick={() => setDetailsOpen(true)} aria-haspopup="dialog" aria-invalid={!!errors?.attributes}
-            className={cn('flex h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 text-sm font-bold text-content hover:border-brand',
-              !measure && 'flex-1', errors?.attributes && bad)}>
+            className={cn('flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 text-sm font-bold text-content hover:border-brand',
+              errors?.attributes && bad)}>
             <ListPlus size={18} aria-hidden="true" className="shrink-0 text-brand" />
             <span className="truncate">{detailsFilled > 0 ? t('orders.fit.details_count', { count: detailsFilled }) : t('orders.fit.details')}</span>
           </button>
@@ -156,39 +137,6 @@ export function OrderPieceRow({
           <Trash2 size={18} aria-hidden="true" />
         </button>
       ) : <span className="[grid-area:del]" />}
-
-      <OrderWindow open={fabricOpen} onClose={() => setFabricOpen(false)} title={t('orders.fit.fabric_title', { piece: pieceName })} name="fabric">
-        <p className="m-0 text-sm font-bold text-content" role="status">
-          {fabric.perPieceMeters === null ? <span className="text-content-muted">{fabricHint}</span> : (
-            <>
-              {t('orders.fabric_line', { perPiece: inUnit(fabric.perPieceMeters).toFixed(2), count: quantity, total: inUnit(fabric.computedMeters ?? 0).toFixed(2), unit })}
-              {fabric.contentUnit === 'yard' && <span className="text-content-muted"> {t('orders.fabric_line_in_meters', { meters: (fabric.computedMeters ?? 0).toFixed(2) })}</span>}
-            </>
-          )}
-        </p>
-        {fabric.isExternal ? <p className="m-0 text-sm font-bold text-content-muted">{t('orders.fabric_external_note')}</p> : (
-        <div className="flex flex-wrap items-center gap-3">
-          <label htmlFor={id('fabric-total')} className="text-sm font-bold text-content-muted">{t('orders.fabric_total_label', { unit })}</label>
-          <FabricTotalInput id={id('fabric-total')} value={total}
-            onCommit={(value) => {
-              setValue(`items.${index}.consumedMeters`, fabricFromContentUnit(value, fabric.contentUnit), { shouldDirty: true });
-              setValue(`items.${index}.fabricManual`, true, { shouldDirty: true });
-            }} />
-          {fabric.isManual && (
-            <>
-              <span className="rounded-lg border border-warning/20 bg-[var(--seen-warning-bg)] px-2 py-1 text-sm font-black text-warning">{t('orders.fabric_manual_badge')}</span>
-              <button type="button" className="flex min-h-11 items-center gap-1 px-2 text-sm font-bold text-brand hover:underline"
-                onClick={() => {
-                  setValue(`items.${index}.fabricManual`, false, { shouldDirty: true });
-                  setValue(`items.${index}.consumedMeters`, 0);
-                }}>
-                <RotateCcw size={14} aria-hidden="true" /> {t('orders.fabric_reset')}
-              </button>
-            </>
-          )}
-        </div>
-        )}
-      </OrderWindow>
 
       {details && (
         <OrderWindow open={detailsOpen} onClose={() => setDetailsOpen(false)} title={t('orders.fit.details_title', { piece: pieceName })} wide name="details">

@@ -579,7 +579,7 @@ export interface TaxInvoice {
   status: 'valid' | 'cancelled';
   paidAmount?: number;
   remainingAmount?: number;
-  branchName?: string;
+  branchName?: string; invoiceNote?: string; // invoiceNote: the order's note for the customer, kept with this invoice (seen-order-invoice-note-task.md)
   /** The underlying order's tracking_token (orders table) -- for building a /track/:token WhatsApp link. */
   trackingToken?: string;
   offers?: { name: string; amount: number; licenseNo?: string | null }[]; // the order's promotional offers, from its snapshot (seen-promotional-offers-task.md)

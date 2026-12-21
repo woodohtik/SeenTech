@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase/client';
 import { handleError, OperationType } from '../lib/appErrors';
 import { Shift, Order, ShiftTotals } from '../types';
 import { cn } from '../lib/utils';
+import { NumberField } from './ui/NumberField';
 import { PriceDisplay } from './PriceDisplay';
 import { SignedAmount } from './SignedAmount';
 import ZReport from './ZReport';
@@ -339,14 +340,13 @@ export default function ShiftClosingModal({ shift, tenantId, onClose, onClosed }
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-black text-content-muted uppercase ml-1">{t('shift_closing.actual_cash_label')}</label>
-              <input 
-                type="number"
+              <label htmlFor="shift-actual-cash" className="text-sm font-black text-content-muted uppercase ml-1">{t('shift_closing.actual_cash_label')}</label>
+              <NumberField
+                id="shift-actual-cash"
+                kind="money" keepZero /* a drawer counted at 0 stays written */
                 required
-                min="0"
-                step="0.01"
-                value={actualCash}
-                onChange={(e) => setActualCash(e.target.value)}
+                value={actualCash === '' ? null : Number(actualCash)}
+                onValueChange={(n) => setActualCash(n === null ? '' : String(n))}
                 className="w-full px-4 py-2.5 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-bold text-base main-640:text-lg text-center text-content"
                 placeholder="0.00"
               />

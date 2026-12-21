@@ -30,9 +30,14 @@ export interface OrderImagesFieldProps {
    * is saved (the parent deletes it then) -- cancelling must not lose it.
    */
   deferDelete?: boolean;
+  /**
+   * On the order's page (seen-order-notes-photos-visible-task.md): one «إرفاق صورة» and a 44px picture
+   * for each photo with its ×, instead of the two buttons, the hint and the grid of the window.
+   */
+  strip?: boolean;
 }
 
-export function OrderImagesField({ tenantId, orderId, value, onChange, onBusyChange, onUploaded, deferDelete }: OrderImagesFieldProps) {
+export function OrderImagesField({ tenantId, orderId, value, onChange, onBusyChange, onUploaded, deferDelete, strip }: OrderImagesFieldProps) {
   const { t } = useDirection();
   const [pending, setPending] = useState<Pending[]>([]);
   const [links, setLinks] = useState<Record<string, string>>({});
@@ -103,17 +108,60 @@ export function OrderImagesField({ tenantId, orderId, value, onChange, onBusyCha
 
   const full = value.length + pending.length >= ORDER_IMAGES_MAX;
   const disabled = !online || full;
+  const pick = (e: React.ChangeEvent<HTMLInputElement>) => { addFiles(Array.from(e.target.files || [])); e.target.value = ''; };
+  const drop = {
+    onDragOver: (e: React.DragEvent) => { e.preventDefault(); },
+    onDrop: (e: React.DragEvent) => { e.preventDefault(); addFiles(Array.from(e.dataTransfer.files || [])); },
+    onPaste: (e: React.ClipboardEvent) => {
+      const files = Array.from(e.clipboardData?.files || []);
+      if (files.length) { e.preventDefault(); addFiles(files); }
+    },
+  };
+
+  if (strip) {
+    // The picker offers the camera on a phone; a photo still uploading shows turning, one that failed is pressed to try again.
+    const thumb = 'relative size-11 shrink-0 overflow-hidden rounded-[10px] border bg-surface-muted';
+    return (
+      <div className="min-w-0" {...drop}>
+        <div className="flex flex-wrap items-center gap-2 py-1 ps-1.5" data-order-photos="">
+          <button type="button" disabled={disabled} onClick={() => galleryRef.current?.click()}
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-border px-3 text-sm font-bold text-brand hover:border-brand disabled:opacity-50">
+            <Camera size={18} aria-hidden="true" />{t('orders.notes_panel.attach')}
+          </button>
+          <input ref={galleryRef} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-hidden="true" data-testid="order-images-input" onChange={pick} />
+          {value.map((img) => {
+            const src = isStoredOrderImagePath(img) ? links[img] : img;
+            return (
+              <span key={img} data-photo-thumb="" className={cn(thumb, 'overflow-visible border-border')}>
+                {src && <img src={src} alt="" className="size-full rounded-[10px] object-cover" referrerPolicy="no-referrer" />}
+                <button type="button" onClick={() => removeSaved(img)} aria-label={t('orders.images.remove')} data-touch-ok=""
+                  className="absolute -top-1 -start-1 grid size-5 place-items-center rounded-full border border-border bg-surface text-content shadow after:absolute after:-inset-3 after:content-['']">
+                  <X size={12} aria-hidden="true" />
+                </button>
+              </span>
+            );
+          })}
+          {pending.map((p) => (
+            <span key={p.key} data-photo-thumb="" className={cn(thumb, p.status === 'error' ? 'border-danger' : 'border-border')}>
+              <img src={p.preview} alt="" className="size-full object-cover opacity-60" />
+              {p.status === 'working' ? (
+                <span role="status" className="absolute inset-0 grid place-items-center">
+                  <Loader2 size={18} className="animate-spin text-brand" aria-hidden="true" /><span className="sr-only">{t('orders.images.uploading')}</span>
+                </span>
+              ) : (
+                <button type="button" onClick={() => void run(p)} aria-label={`${t('orders.images.retry')}: ${p.message ?? ''}`} title={p.message}
+                  className="absolute inset-0 grid place-items-center bg-danger/20 text-danger"><RotateCcw size={16} aria-hidden="true" /></button>
+              )}
+            </span>
+          ))}
+        </div>
+        {(notice || !online) && <p role="status" className="m-0 text-sm font-bold text-warning">{notice || t('orders.images.offline')}</p>}
+      </div>
+    );
+  }
 
   return (
-    <div
-      className="space-y-3"
-      onDragOver={(e) => { e.preventDefault(); }}
-      onDrop={(e) => { e.preventDefault(); addFiles(Array.from(e.dataTransfer.files || [])); }}
-      onPaste={(e) => {
-        const files = Array.from(e.clipboardData?.files || []);
-        if (files.length) { e.preventDefault(); addFiles(files); }
-      }}
-    >
+    <div className="space-y-3" {...drop}>
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={disabled} onClick={() => cameraRef.current?.click()}
           className="min-h-11 inline-flex items-center gap-2 px-4 rounded-xl bg-brand text-white font-bold text-sm disabled:opacity-50">
@@ -123,10 +171,8 @@ export function OrderImagesField({ tenantId, orderId, value, onChange, onBusyCha
           className="min-h-11 inline-flex items-center gap-2 px-4 rounded-xl border border-border bg-surface text-content font-bold text-sm disabled:opacity-50">
           <ImagePlus size={18} aria-hidden="true" />{t('orders.images.from_gallery')}
         </button>
-        <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden="true"
-          onChange={(e) => { addFiles(Array.from(e.target.files || [])); e.target.value = ''; }} />
-        <input ref={galleryRef} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-hidden="true" data-testid="order-images-input"
-          onChange={(e) => { addFiles(Array.from(e.target.files || [])); e.target.value = ''; }} />
+        <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={pick} />
+        <input ref={galleryRef} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-hidden="true" data-testid="order-images-input" onChange={pick} />
       </div>
       <p className="text-sm text-content-muted">
         {!online ? t('orders.images.offline') : t('orders.images.hint', { max: ORDER_IMAGES_MAX })}

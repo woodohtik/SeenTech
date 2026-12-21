@@ -58,14 +58,16 @@ test('tax on without a VAT number: the simplified tax invoice, the tax, the QR, 
 });
 
 // seen-full-live-test-2026-12-13-task.md, م1: the customer's link says every way it was paid, as the printed invoice does.
-test('paid 50 cash then 100 by card: the link says both, with their amounts', async () => {
+// seen-split-payment-task.md (the founder, 15 December): the ways' names only, «شبكة» printed «شبكة خارجية».
+test('paid 50 cash then 100 by card: the link says both ways, without amounts', async () => {
   answer({ storeName: 'مشغل', vatNumber: null, isTaxEnabled: true }, { invoiceNumber: 'INV-162', qr: null },
     { totalAmount: 150, vatAmount: 19.57, taxRatePercent: 15, payments: [{ method: 'cash', amount: 50 }, { method: 'network', amount: 100 }] });
   const { container } = render(<PublicInvoice />);
   await screen.findByText('فاتورة ضريبية مبسطة');
   const line = container.querySelector('[data-payment-line]');
-  expect(line?.textContent).toContain('common.payment_methods.cash 50.00 + common.payment_methods.network 100.00');
-  expect(line?.textContent).toContain('Cash 50.00 + Card 100.00');
+  expect(line?.textContent).toContain('common.payment_methods.cash + common.payment_methods.network_printed');
+  expect(line?.textContent).toContain('Cash + Card');
+  expect(line?.textContent).not.toMatch(/50\.00|100\.00/);
 });
 
 test('nothing paid yet: no payment line', async () => {

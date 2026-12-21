@@ -50,6 +50,17 @@ interface CompletionState {
   first_sale: boolean;
 }
 
+/**
+ * How far the shop's own steps are: only the items given count. A shop without the selling
+ * screen has four; its order's invoice made «أول عملية بيع» true, and counting it hid the
+ * bar with a step still left (seen-customer-videos-task.md).
+ */
+export function checklistDone(items: ReadonlyArray<{ id: string }>, completion: object): { completedCount: number; isComplete: boolean } {
+  const done = completion as Partial<Record<string, boolean>>;
+  const completedCount = items.filter((item) => done[item.id]).length;
+  return { completedCount, isComplete: items.length > 0 && completedCount >= items.length };
+}
+
 const EMPTY_COMPLETION: CompletionState = {
   shop_profile: false,
   add_stock: false,
@@ -140,9 +151,8 @@ export function useSetupChecklist(tenantId?: string | null, items: TourChecklist
     return last && !last.completed ? last : null;
   }, [visibleItems]);
 
-  const completedCount = useMemo(() => Object.values(completion).filter(Boolean).length, [completion]);
+  const { completedCount, isComplete } = useMemo(() => checklistDone(checklist, completion), [checklist, completion]);
   const totalCount = checklist.length;
-  const isComplete = totalCount > 0 && completedCount >= totalCount;
 
   return {
     completion,

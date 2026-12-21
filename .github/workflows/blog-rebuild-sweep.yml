@@ -52,3 +52,19 @@ jobs:
             echo "::error::blog-rebuild-sweep on ${{ matrix.host }} returned HTTP $status"
             exit 1
           fi
+      # seen-indexnow-task.md: tell Bing (and Yandex, Naver, Seznam) of the new and the changed pages.
+      # After the sweep and from the LIVE sitemap: a post that came due is sent on the first run after
+      # its build is out (15-30 min), never before it exists. Runs even when the sweep failed -- pages
+      # already live still go. Not a Vercel cron: the Hobby plan refuses anything more than daily.
+      - name: Send new and changed pages to IndexNow on ${{ matrix.host }}
+        if: ${{ !cancelled() }}
+        run: |
+          status=$(curl -sS -o response.json -w "%{http_code}" -X POST \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            https://${{ matrix.host }}/api/cron/indexnow)
+          echo "Response status: $status"
+          cat response.json; echo
+          if [ "$status" != "200" ]; then
+            echo "::error::indexnow on ${{ matrix.host }} returned HTTP $status"
+            exit 1
+          fi

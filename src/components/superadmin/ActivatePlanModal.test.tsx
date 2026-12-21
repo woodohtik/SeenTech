@@ -61,9 +61,17 @@ describe('ActivatePlanModal', () => {
     await waitFor(() => expect(onDone).toHaveBeenCalledWith({ planId: 'basic', subscriptionEndDate: '2027-12-10T00:00:00Z' }));
   });
 
-  it('a negative or empty amount is refused', async () => {
+  // seen-order-speed-number-fields-task.md, phase 3 (batch 5): a NumberField -- a minus cannot be typed (-5 is 5),
+  // Arabic digits are numbers, and an empty amount is still refused.
+  it('no minus (-5 is 5), ٨٠٠ is 800, and an empty amount is refused', async () => {
     open();
-    fireEvent.change(screen.getByLabelText(/activate\.amount/), { target: { value: '-5' } });
+    const amount = screen.getByLabelText(/activate\.amount/) as HTMLInputElement;
+    expect(amount.type).toBe('text');
+    fireEvent.change(amount, { target: { value: '-5' } });
+    expect(amount.value).toBe('5');
+    fireEvent.change(amount, { target: { value: '٨٠٠' } });
+    expect(amount.value).toBe('800');
+    fireEvent.change(amount, { target: { value: '' } });
     fireEvent.change(screen.getByLabelText(/activate\.reason/), { target: { value: 'سبب' } });
     fireEvent.click(screen.getByRole('button', { name: 'saas.console.activate.submit' }));
     expect(await screen.findByText('saas.console.activate.amount_invalid')).toBeTruthy();

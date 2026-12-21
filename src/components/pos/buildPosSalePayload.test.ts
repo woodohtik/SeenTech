@@ -149,3 +149,15 @@ describe('buildPosSalePayload', () => {
     expect(notes(p.p_invoice.notes).created_by).toBe('System');
   });
 });
+
+// seen-split-payment-task.md, phase 3: «نقدي + شبكة» at the till.
+describe('a sale paid in parts', () => {
+  it('sends both parts, and the way the till worked out', () => {
+    const p = buildPosSalePayload([thobe], walkIn, { ...cash, paymentMethod: 'network', paymentParts: [{ method: 'cash', amount: 40 }, { method: 'network', amount: 75 }] }, settings());
+    expect(p.p_order.payment_method).toBe('network');
+    expect((p.p_order as Record<string, unknown>).payment_parts).toEqual([{ method: 'cash', amount: 40 }, { method: 'network', amount: 75 }]);
+  });
+  it('one way: no payment_parts at all, as before', () => {
+    expect('payment_parts' in buildPosSalePayload([thobe], walkIn, cash, settings()).p_order).toBe(false);
+  });
+});

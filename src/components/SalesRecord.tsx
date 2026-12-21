@@ -26,11 +26,11 @@ import { useToast } from '../contexts/ToastContext';
 import WhatsAppPhoneModal from './ui/WhatsAppPhoneModal';
 import { formatSaudiPhone } from '../utils/phoneUtils';
 import { DatePicker } from './ui/DatePicker';
-import { Pagination } from './ui/Pagination';
+import { Pagination } from './ui/Pagination'; import { SalesRecordMobile } from './sales/SalesRecordMobile';
 import { riyadhMidnightIso, riyadhDayAfterIso } from '../services/financialSummaryService';
 import { isRtlLang } from '../lib/direction';
 import { useInvoiceLayout } from '../lib/invoiceLayout';
-import { customerDisplayName } from '../utils/fixedNames';
+import { customerDisplayName } from '../utils/fixedNames'; import { DesktopOnly } from './mobile/ShellOnly';
 
 const PAGE_SIZE = 20;
 
@@ -368,8 +368,9 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
   }
 
   return (
-    <div className="p-4 main-640:p-6 font-sans">
-      <div className="flex flex-col main-640:flex-row items-stretch main-640:items-center gap-3 mb-4">
+    <div className="p-4 main-640:p-6 font-sans max-lg:p-0!">
+      <SalesRecordMobile orders={orders} range={dateRange} onRange={setDateRange} onOpen={setSelectedOrder} canIssue={canIssue} onIssued={fetchOrders} />
+      <DesktopOnly><div className="flex flex-col main-640:flex-row items-stretch main-640:items-center gap-3 mb-4 max-lg:hidden">
         <div className="flex-1 main-640:flex-none main-640:min-w-[150px]">
           <DatePicker
             value={dateRange.start}
@@ -384,11 +385,11 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
             placeholder={t('common.to', 'إلى')}
           />
         </div>
-      </div>
+      </div></DesktopOnly>
 
-      <div className="bg-surface rounded-2xl border border-border shadow-sm overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-border shadow-sm overflow-hidden max-lg:mt-2 max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none">
         {/* Desktop View Table */}
-        <div className="hidden main-720:block overflow-x-auto whitespace-nowrap scrollbar-hide">
+        <div className="hidden lg:block overflow-x-auto whitespace-nowrap scrollbar-hide">
           <table className="w-full text-right min-w-max">
             <thead className="bg-surface-muted border-b border-border text-content-muted">
               <tr>
@@ -433,40 +434,6 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
           </table>
         </div>
 
-        {/* Mobile View Cards */}
-        <div className="main-720:hidden divide-y divide-border">
-          {orders.map(order => (
-            <div key={order.id} className="p-4 active:bg-surface-muted/50" onClick={() => setSelectedOrder(order)}>
-              <div className="flex justify-between items-start mb-2">
-                <div>
-                  <p className="text-sm font-bold text-content mb-1"><SaleNumber order={order} t={t} /></p>
-                  <p className="font-bold text-content leading-tight">{customerDisplayName(order.customerName, t)}</p>
-                </div>
-                <div className="text-left font-black text-brand">
-                  <PriceDisplay amount={order.totalAmount} />
-                </div>
-              </div>
-              <div className="flex justify-between items-center mt-3">
-                <div className="flex gap-2">
-                  <span className={cn(
-                    "px-2 py-0.5 rounded text-sm font-bold",
-                    saleStatusBadge(order, t).className
-                  )}>
-                    {saleStatusBadge(order, t).label}
-                  </span>
-                  <SaleTypeCell order={order} t={t} canIssue={canIssue} onIssued={fetchOrders} compact />
-                </div>
-                <DateTimeDisplay date={order.orderDate} showTime={true} size="xs" />
-              </div>
-            </div>
-          ))}
-          {orders.length === 0 && (
-            <div className="p-12 text-center text-content-muted">
-              <FileText className="mx-auto mb-4 opacity-20" size={48} />
-              <p>{t('pos.no_orders')}</p>
-            </div>
-          )}
-        </div>
         <div className="px-4 main-640:px-6">
           <Pagination page={page} pageSize={PAGE_SIZE} total={ordersTotal} onPageChange={setPage} />
         </div>
@@ -562,10 +529,10 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
               );
 
               const invNumber = selectedOrder.invoiceNumber || String(selectedOrder.orderNumber || selectedOrder.id.slice(0, 8));
-              const payLabel = (selectedOrder.paymentMethod as any) === 'network' || (selectedOrder.paymentMethod as any) === 'card' ? 'شبكة / بطاقة' : selectedOrder.paymentMethod === 'bank_transfer' ? 'تحويل بنكي' : selectedOrder.paymentMethod === 'partial' ? 'آجل / دفع جزئي' : selectedOrder.paymentMethod === 'cash_on_delivery' ? 'الدفع عند الاستلام' : 'نقدي';
+              const payLabel = (selectedOrder.paymentMethod as any) === 'network' || (selectedOrder.paymentMethod as any) === 'card' ? 'شبكة خارجية' : selectedOrder.paymentMethod === 'bank_transfer' ? 'تحويل بنكي' : selectedOrder.paymentMethod === 'partial' ? 'آجل / دفع جزئي' : selectedOrder.paymentMethod === 'cash_on_delivery' ? 'الدفع عند الاستلام' : 'نقدي';
               const simplifiedProps = { invoiceNumber: invNumber, issueDate: selectedOrder.orderDate, paymentMethod: payLabel, seller: sellerInfo,
                 customerName: selectedOrder.customerName || t('tax_invoices.walk_in_customer', 'عميل نقدي / Guest Customer'), items: formattedItems, offers: (selectedOrder as any).offers,
-                totals, qrCodeBase64, hidePrintButton: true, sellerName: selectedOrder.createdBy || t('common.system'), vatRate: vatRateFraction };
+                totals, qrCodeBase64, hidePrintButton: true, sellerName: selectedOrder.createdBy || t('common.system'), vatRate: vatRateFraction, note: (selectedOrder as any).invoice_note };
 
               return (<>
                 <div className="flex-1 overflow-auto p-4 main-640:p-8 flex justify-center bg-surface-muted print:bg-white print:p-2 print:px-3 print:overflow-visible print:max-h-none" id="sales-record-print-area">
@@ -583,7 +550,7 @@ export default function SalesRecord({ tenantId, shiftId, filterStatus }: { tenan
                       items={formattedItems} offers={(selectedOrder as any).offers}
                       totals={totals}
                       qrCodeBase64={qrCodeBase64}
-                      hidePrintButton={true}
+                      hidePrintButton={true} note={(selectedOrder as any).invoice_note}
                       vatRate={vatRateFraction}
                     />
                   ) : (

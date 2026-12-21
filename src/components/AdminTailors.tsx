@@ -1,81 +1,41 @@
 import React, { useState, useEffect } from 'react';
 import { downloadFile, exportTenantData, toCsv } from '../services/tenantExportService';
-import { 
-  CheckCircle, 
-  XCircle, 
-  Clock, 
-  UserCheck,
-  UserX,
-  Mail,
-  Phone,
+import {
+  CheckCircle,
+  XCircle,
+  Clock,
   Users,
-  ShoppingBag,
-  DollarSign,
   ShieldAlert,
-  ShieldCheck,
-  Activity,
   Calendar,
-  CreditCard,
-  ExternalLink,
-  MapPin,
-  FileText,
   BadgeCheck,
-  X,
-  TrendingUp,
-  History,
-  Search,
   Download,
-  Globe,
   Store,
   Ban,
-  Edit,
-  Crown,
   Filter,
-  Bot,
   Trash2,
   RotateCcw
 } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
-import { startSupportSession } from '../services/impersonationService';
-import { handleError, OperationType, getFriendlyErrorMessage } from '../lib/appErrors';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { TailorRequest, Tenant, Plan, Order } from '../types';
+import { useSearchParams } from 'react-router-dom';
+import { Tenant, Plan } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
-import { PriceDisplay } from './PriceDisplay';
 import { cn } from '../lib/utils';
-import { autoSeed } from '../services/seedService';
-import { IconInput } from './ui/IconInput';
 import { SmartSelect } from './ui/SmartSelect';
 import type { Vertical } from '../types/expansion';
 import { localizedVerticalName } from '../utils/verticalLabels';
 import { useAuth } from '../contexts/AuthContext';
 import { useConfirm } from '../contexts/ConfirmContext';
 import { useTranslation } from 'react-i18next';
-import { useDirection } from '../lib/direction';
-import { 
-  AreaChart, 
-  Area, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  Cell
-} from 'recharts';
 import { localeOf } from '../lib/direction';
 import i18n from '../i18n/config';
-import { getPlanName as getPlanNameShared, getSubscriptionInfo as getSubscriptionInfoShared, endsWithinDays } from '../utils/tenantSubscription';
+import { getPlanName as getPlanNameShared } from '../utils/tenantSubscription';
 import { useQueryClient } from '@tanstack/react-query';
 import { StatCard } from './ui/StatCard';
-import ActivatePlanModal from './superadmin/ActivatePlanModal';
 import SubscriberList from './superadmin/SubscriberList';
 import { ShopFilterBar } from './superadmin/ShopListParts';
-import { SubscriptionStateBadge, daysLeftText } from './superadmin/SubscriptionStateBadge';
-import { ADMIN_KEYS, useAdminPlans, useAdminTenants, useRefreshAdminData, useRevenueReport } from './superadmin/adminData';
+import { ADMIN_KEYS, useAdminPlans, useAdminTenants, useRevenueReport } from './superadmin/adminData';
 import { buildShopRows, filterShopRows, shopCounts, type ShopFilter } from './superadmin/shopRows';
-import { logAdminAction } from '../services/adminActionLog';
+import { filtersFromParams, filtersToParams, type ListFilters } from './superadmin/listFilters';
 import { ownMessageOr } from '../lib/userFacingError';
 
 /** A deleted shop's order photos, removed on the server (seen-order-images-upload-task.md, phase 5). */
@@ -87,24 +47,24 @@ async function removeShopOrderImages(tenantId: string): Promise<void> {
   }).catch(() => undefined);
 }
 
+/**
+ * «إدارة المشتركين»: the shops, their counts and the trash. A shop opens its own page,
+ * /admin/tailors/:id (seen-admin-tenant-page-task.md): the window, the drawer and their actions
+ * are there now, and the list's search and filters are in the link for the way back.
+ */
 export default function AdminTailors() {
   const { t } = useTranslation();
-  const { dir } = useDirection();
   const { dbUser } = useAuth();
   const userRole = dbUser?.role;
-  const { promptText, confirm } = useConfirm();
+  const { promptText } = useConfirm();
   const { i18n: i18nInst } = useTranslation();
   // seen-verticals-readiness-task.md Phase 7: the shops' activities.
   const [verticals, setVerticals] = useState<Vertical[]>([]);
-  const [verticalFilter, setVerticalFilter] = useState('all');
-  const [changingVertical, setChangingVertical] = useState(false);
   useEffect(() => {
     supabase.from('verticals').select('*').order('sort').then(({ data }) => setVerticals((data || []) as Vertical[]));
   }, []);
   const verticalName = (key?: string | null) =>
     localizedVerticalName(verticals.find((v) => v.key === (key || 'mens_tailoring')), i18nInst.language) || key || '';
-  const navigate = useNavigate();
-  const location = useLocation();
   const [tenants, setTenants] = useState<Tenant[]>([]);
   // seen-superadmin-audit-2026-12-10-task.md, phase 4: the shops, plans and
   // revenue report are the platform screens' shared reads (adminData.ts).
@@ -113,39 +73,18 @@ export default function AdminTailors() {
   const { data: adminPlans = [] } = useAdminPlans();
   const plans: Plan[] = adminPlans;
   const { data: revenueReport } = useRevenueReport();
-  const refreshAdmin = useRefreshAdminData();
-  const [activating, setActivating] = useState<Tenant | null>(null);
   useEffect(() => {
-    if (!tenantsData) return;
-    setTenants(tenantsData);
-    setPlatformStats((prev) => ({ ...prev, totalTenants: tenantsData.length }));
+    if (tenantsData) setTenants(tenantsData);
   }, [tenantsData]);
-  const [statusFilter, setStatusFilter] = useState('all');
-  // Seeded from the Super Admin header's quick-search box (SaaSLayout.tsx),
-  // which hands off here via navigate('/admin/tailors', { state: { search } }).
-  const [shopFilter, setShopFilter] = useState<ShopFilter>(() => ({
-    search: (location.state as { search?: string } | null)?.search || '',
-    hideTest: true,
-    unpaidOnly: false,
-  }));
-  const [loading, setLoading] = useState(false);
-  const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
-  const [updatingAssistantTenantId, setUpdatingAssistantTenantId] = useState<string | null>(null);
-  const [drawerTenant, setDrawerTenant] = useState<Tenant | null>(null);
-  const [drawerStats, setDrawerStats] = useState<{
-    lastLogin: string | null;
-    branchesCount: number;
-    paymentStatus: string;
-  } | null>(null);
-  const [tenantStats, setTenantStats] = useState<{
-    ordersData: { date: string, sales: number, count: number }[],
-    summary: { totalOrders: number, totalSales: number }
-  } | null>(null);
-  const [platformStats, setPlatformStats] = useState({
-    totalTenants: 0,
-    totalOrders: 0,
-    totalRevenue: 0
-  });
+
+  // The search and filters, in the link (?q=&status=&vertical=). The header's quick search
+  // (SaaSLayout.tsx) lands here with ?q= too.
+  const [params, setParams] = useSearchParams();
+  const filters = filtersFromParams(params);
+  const setFilters = (patch: Partial<ListFilters>) => setParams(filtersToParams({ ...filters, ...patch }), { replace: true });
+  const shopFilter: ShopFilter = { search: filters.search, hideTest: filters.hideTest, unpaidOnly: filters.unpaidOnly };
+  const statusFilter = filters.status;
+  const verticalFilter = filters.vertical;
 
   const [toast, setToast] = useState<{message: string, type: 'success'|'error'} | null>(null);
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
@@ -159,328 +98,18 @@ export default function AdminTailors() {
   // tab). "Delete" never calls a real DELETE directly; every FK referencing
   // tenants.id across the schema is ON DELETE CASCADE/SET NULL, so trash_tenant/
   // restore_tenant/permanently_delete_tenant (20261028000000_tenant_trash_bin.sql)
-  // are the only paths that ever touch this.
+  // are the only paths that ever touch this. Moving a shop to the trash is on its page now.
   const [trashViewOpen, setTrashViewOpen] = useState(false);
   const [deletingTenantId, setDeletingTenantId] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchGlobalStats = async () => {
-      try {
-        // seen-admin-reengineering-task.md بند 4 -- كان يجلب كل صف orders في
-        // كل المنصة بلا حد فقط ليجمع عمودين في المتصفح. get_platform_order_summary
-        // (migration 20261020000000) تحسب المجموع في قاعدة البيانات مباشرة.
-        const { data, error } = await supabase.rpc('get_platform_order_summary').single();
-        if (error) throw error;
-        if (data) {
-          setPlatformStats(prev => ({
-            ...prev,
-            totalOrders: Number((data as any).total_orders) || 0,
-            totalRevenue: Number((data as any).total_revenue) || 0
-          }));
-        }
-      } catch (error) {
-        handleError(error as any, OperationType.LIST, 'orders_global');
-      }
-    };
-
-    fetchGlobalStats();
-
-    // Listeners
     const tenantChannel = supabase.channel('tenants_changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'tenants' }, () => void qc.invalidateQueries({ queryKey: ADMIN_KEYS.tenants }))
       .subscribe();
-
     return () => {
       supabase.removeChannel(tenantChannel);
     };
   }, [qc]);
-
-  useEffect(() => {
-    if (selectedTenant) {
-      fetchTenantPerformance(selectedTenant.id);
-    } else {
-      setTenantStats(null);
-    }
-  }, [selectedTenant]);
-
-  const fetchTenantPerformance = async (tenantId: string) => {
-    // Fetch last 30 days orders
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-    const { data: orders, error } = await supabase
-      .from('orders')
-      .select('total_amount, order_date')
-      .eq('tenant_id', tenantId)
-      .gte('order_date', thirtyDaysAgo.toISOString())
-      .order('order_date', { ascending: true });
-
-    if (error) {
-      console.error('Error fetching tenant performance:', error);
-      return;
-    }
-
-    // Process data for charts
-    const dailyMap = new Map<string, { sales: number, count: number }>();
-    let totalSales = 0;
-
-    orders?.forEach(order => {
-      const date = new Date(order.order_date).toLocaleDateString(localeOf(i18n.language), { day: 'numeric', month: 'short' });
-      const current = dailyMap.get(date) || { sales: 0, count: 0 };
-      dailyMap.set(date, {
-        sales: current.sales + Number(order.total_amount),
-        count: current.count + 1
-      });
-      totalSales += Number(order.total_amount);
-    });
-
-    const ordersData = Array.from(dailyMap.entries()).map(([date, stats]) => ({
-      date,
-      sales: stats.sales,
-      count: stats.count
-    }));
-
-    setTenantStats({
-      ordersData,
-      summary: {
-        totalOrders: orders?.length || 0,
-        totalSales
-      }
-    });
-  };
-
-  const handleStealthLogin = async (tenantId: string) => {
-    try {
-      const logged = await startSupportSession(tenantId);
-      if (!logged) {
-        showToast(t('saas.tenants.stealth_audit_log_failed', 'تعذّر تسجيل عملية الدخول الخفي في سجل التدقيق -- لا يمكن المتابعة بلا سجل'), 'error');
-        return;
-      }
-
-      localStorage.setItem('impersonatedTenantId', tenantId);
-      localStorage.setItem('tenant_id', tenantId);
-      window.location.href = '/dashboard';
-    } catch (e) {
-      showToast(t('saas.tenants.stealth_login_error'), 'error');
-    }
-  };
-
-  const handleRequestAccess = async (tenantId: string) => {
-    try {
-      setLoading(true);
-      // P6 (SECURITY-11): the request lives in support_access_requests only;
-      // the shop's owner sees it and answers it there.
-      const { data: requestObj, error } = await supabase
-        .from('support_access_requests')
-        .insert({
-          tenant_id: tenantId,
-          saas_user_id: dbUser!.id,
-          saas_user_name: dbUser?.display_name || dbUser?.email || 'Support Representative',
-          status: 'pending',
-          requested_at: new Date().toISOString(),
-          expires_at: new Date(Date.now() + 15 * 60000).toISOString(), // 15 mins expiry
-        })
-        .select()
-        .single();
-      if (error || !requestObj) throw error || new Error('request not created');
-
-      showToast(t('saas.tenants.access_request_sent'), 'success');
-
-      const interval = setInterval(async () => {
-        const { data: checkData } = await supabase
-          .from('support_access_requests')
-          .select('status')
-          .eq('id', requestObj.id)
-          .single();
-        const currentStatus = checkData?.status || 'pending';
-        if (currentStatus === 'pending') return;
-
-        clearInterval(interval);
-        clearTimeout(expiry);
-        setLoading(false);
-        if (currentStatus === 'approved') {
-          const logged = await startSupportSession(tenantId, requestObj.id);
-          if (logged !== 'explicit') {
-            showToast(t('saas.tenants.stealth_audit_log_failed', 'تعذّر تسجيل عملية الدخول الخفي في سجل التدقيق -- لا يمكن المتابعة بلا سجل'), 'error');
-            return;
-          }
-          showToast(t('saas.tenants.access_approved'), 'success');
-          localStorage.setItem('impersonatedTenantId', tenantId);
-          localStorage.setItem('tenant_id', tenantId);
-          window.location.href = '/dashboard';
-        } else {
-          showToast(t('saas.tenants.access_rejected'), 'error');
-        }
-      }, 3000);
-
-      // Stop polling after 15 minutes
-      const expiry = setTimeout(() => {
-        clearInterval(interval);
-        setLoading(false);
-        showToast(t('saas.tenants.access_request_expired'), 'error');
-      }, 15 * 60000);
-    } catch (e) {
-      setLoading(false);
-      showToast(t('saas.tenants.access_request_error'), 'error');
-    }
-  };
-
-  const handleImpersonate = async (tenantId: string) => {
-    // Without the shop's approval this is recorded as what it is: stealth.
-    const logged = await startSupportSession(tenantId);
-    if (!logged) {
-      showToast(t('saas.tenants.stealth_audit_log_failed', 'تعذّر تسجيل عملية الدخول الخفي في سجل التدقيق -- لا يمكن المتابعة بلا سجل'), 'error');
-      return;
-    }
-    localStorage.setItem('impersonatedTenantId', tenantId);
-    localStorage.setItem('tenant_id', tenantId);
-    window.location.href = '/dashboard';
-  };
-
-  const changeTenantVertical = async (tenant: Tenant, next: string) => {
-    const current = (tenant as any).vertical || 'mens_tailoring';
-    if (next === current) return;
-    const ok = await confirm({
-      title: t('saas.tenants.vertical_change_title', 'تغيير نشاط المحل'),
-      description: t('saas.tenants.vertical_change_confirm', 'تغيير نشاط «{{shop}}» من «{{from}}» إلى «{{to}}»؟', { shop: tenant.name, from: verticalName(current), to: verticalName(next) }),
-    });
-    if (!ok) return;
-    setChangingVertical(true);
-    try {
-      const { error } = await supabase.rpc('admin_change_tenant_vertical' as any, { p_tenant_id: tenant.id, p_vertical: next });
-      if (error) {
-        showToast((error as any).hint === 'tenant_has_orders'
-          ? t('saas.tenants.vertical_change_has_orders', 'لا يمكن تغيير نشاط محل لديه طلبات.')
-          : (error.message || t('common.error')), 'error');
-        return;
-      }
-      setTenants((prev) => prev.map((x) => (x.id === tenant.id ? ({ ...x, vertical: next } as any) : x)));
-      setSelectedTenant((prev) => (prev && prev.id === tenant.id ? ({ ...prev, vertical: next } as any) : prev));
-      showToast(t('saas.tenants.vertical_changed', 'تم تغيير نشاط المحل'), 'success');
-    } finally {
-      setChangingVertical(false);
-    }
-  };
-
-  const openTenantDrawer = async (tenant: Tenant) => {
-    setDrawerTenant(tenant);
-    setDrawerStats(null); // Reset while loading
-    
-    try {
-      // Fetch branches count
-      const { count: branchesCount, error: branchesError } = await supabase
-        .from('branches')
-        .select('*', { count: 'exact', head: true })
-        .eq('tenant_id', tenant.id);
-        
-      if (branchesError) throw branchesError;
-
-      // Fetch last login from audit_logs or assume from updated_at / recent orders for MVP if auth log not accessible
-      const { data: recentOrder } = await supabase
-        .from('orders')
-        .select('created_at')
-        .eq('tenant_id', tenant.id)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      const info = getSubscriptionInfo(tenant);
-      
-      setDrawerStats({
-        lastLogin: recentOrder?.created_at || (tenant as any).updatedAt || null, 
-        branchesCount: branchesCount || 0,
-        paymentStatus: info.isTrial ? t('billing.plans.free.badge') : (tenant.status === 'active' ? t('saas.tenants.payment_paid_active') : t('saas.status_inactive'))
-      });
-      
-    } catch (e) {
-      console.error(e);
-      setDrawerStats({
-        lastLogin: (tenant as any).updatedAt || null,
-        branchesCount: 0,
-        paymentStatus: t('common.not_available')
-      });
-    }
-  };
-
-  const handleToggleStatus = async (tenant: Tenant) => {
-    if (dbUser?.role !== 'super_admin') {
-      showToast(t('saas.unauthorized_action'), 'error');
-      return;
-    }
-    const isActive = tenant.status === 'active' || tenant.status === 'onboarding';
-    const newStatus = isActive ? 'inactive' : 'active';
-    const msg = isActive 
-      ? t('saas.tenants.confirm_deactivate_account', { name: tenant.name })
-      : t('saas.tenants.confirm_activate_account', { name: tenant.name });
-
-    setConfirmDialog({
-      title: msg,
-      onConfirm: async () => {
-        setConfirmDialog(null);
-        setLoading(true);
-        try {
-          const { error } = await supabase
-            .from('tenants')
-            .update({ 
-              status: newStatus,
-              updated_at: new Date().toISOString()
-            })
-            .eq('id', tenant.id);
-          
-          if (error) throw error;
-
-          setTenants(prev => prev.map(t => t.id === tenant.id ? { ...t, status: newStatus as any } : t));
-          void logAdminAction('toggle_tenant_status', `${tenant.id} (${tenant.name}): ${tenant.status} -> ${newStatus}`);
-          
-          if (selectedTenant?.id === tenant.id) {
-            setSelectedTenant(prev => prev ? { ...prev, status: newStatus as any } : null);
-          }
-
-          showToast(isActive ? t('saas.tenants.account_deactivated') : t('saas.tenants.account_activated'), 'success');
-        } catch (error: any) {
-          console.error('Error updating status:', error);
-          showToast(t('saas.tenants.status_update_error', { details: getFriendlyErrorMessage(error) }), 'error');
-        } finally {
-          setLoading(false);
-        }
-      }
-    });
-  };
-
-  const handleDeleteTenant = async (tenant: Tenant) => {
-    if (userRole !== 'super_admin') {
-      showToast(t('saas.unauthorized_action'), 'error');
-      return;
-    }
-    const typed = await promptText({
-      title: t('saas.tenants.trash_confirm_title', 'نقل التاجر لسلة المهملات'),
-      description: t('saas.tenants.trash_confirm_desc', {
-        name: tenant.name,
-        defaultValue: `سينتقل "${tenant.name}" فوراً لسلة المهملات ويفقد كل وصول لنظامه. يمكنك استعادته لاحقاً من السلة. اكتب اسم التاجر بالضبط للتأكيد:`,
-      }),
-      placeholder: tenant.name,
-      confirmLabel: t('common.delete', 'حذف'),
-    });
-    if (typed === null) return;
-    if (typed !== tenant.name) {
-      showToast(t('saas.tenants.name_mismatch', 'الاسم المكتوب لا يطابق اسم التاجر بالضبط'), 'error');
-      return;
-    }
-    setDeletingTenantId(tenant.id);
-    try {
-      const { error } = await supabase.rpc('trash_tenant', { p_tenant_id: tenant.id, p_confirm_name: typed });
-      if (error) throw error;
-      const nowIso = new Date().toISOString();
-      setTenants(prev => prev.map(t2 => (t2.id === tenant.id ? { ...t2, trashedAt: nowIso } as Tenant : t2)));
-      showToast(t('saas.tenants.trashed_success', 'تم نقل التاجر لسلة المهملات'), 'success');
-      // trash_tenant logs it itself (saas_security_logs).
-    } catch (err) {
-      console.error('Error trashing tenant:', err);
-      showToast(t('saas.tenants.trash_failed', 'تعذّر نقل التاجر لسلة المهملات'), 'error');
-    } finally {
-      setDeletingTenantId(null);
-    }
-  };
 
   // P5 (PLATFORM-08): a shop's records, saved by the server and downloaded --
   // required before a permanent delete.
@@ -573,60 +202,8 @@ export default function AdminTailors() {
     }
   };
 
-  // Toggle the Smart Assistant on/off for a single subscriber, on top of the
-  // platform-wide toggle in Super Admin > AI Assistant Settings. tenants
-  // already has an "ALL" RLS policy scoped to app_is_super_admin() (same one
-  // handleToggleStatus above relies on), so a direct client write is fine.
-  const handleToggleAssistant = async (tenant: Tenant) => {
-    if (dbUser?.role !== 'super_admin') {
-      showToast(t('saas.unauthorized_action'), 'error');
-      return;
-    }
-    const nextEnabled = !(tenant.assistantEnabled !== false);
-    setUpdatingAssistantTenantId(tenant.id);
-    try {
-      const { error } = await supabase
-        .from('tenants')
-        .update({ assistant_enabled: nextEnabled })
-        .eq('id', tenant.id);
-      if (error) throw error;
-
-      setTenants(prev => prev.map(t => t.id === tenant.id ? { ...t, assistantEnabled: nextEnabled } : t));
-      void logAdminAction('toggle_tenant_assistant', `${tenant.id} (${tenant.name}): ${nextEnabled ? 'on' : 'off'}`);
-      if (selectedTenant?.id === tenant.id) {
-        setSelectedTenant(prev => prev ? { ...prev, assistantEnabled: nextEnabled } : null);
-      }
-      showToast(nextEnabled ? t('saas.tenants.assistant_enabled_success') : t('saas.tenants.assistant_disabled_success'), 'success');
-    } catch (error: any) {
-      console.error('Error updating assistant toggle:', error);
-      showToast(t('saas.tenants.assistant_toggle_failed'), 'error');
-    } finally {
-      setUpdatingAssistantTenantId(null);
-    }
-  };
-
-  const handleManualSeed = () => {
-    setConfirmDialog({
-      title: t('saas.tenants.confirm_seed_demo_data'),
-      onConfirm: async () => {
-        setConfirmDialog(null);
-        setLoading(true);
-        const success = await autoSeed();
-        setLoading(false);
-        if (success) {
-          showToast(t('saas.tenants.seed_success'), 'success');
-          setTimeout(() => window.location.reload(), 1500);
-        } else {
-          showToast(t('saas.tenants.seed_already_done'), 'error');
-        }
-      }
-    });
-  };
-
   const getPlanName = (planId: string) =>
     getPlanNameShared(plans, planId, t('saas.tenants.custom_plan'));
-
-  const getSubscriptionInfo = (tenant: Tenant) => getSubscriptionInfoShared(plans, tenant);
 
   // seen-superadmin-audit-2026-12-10-task.md, phase 2: the counts from each
   // shop's real state; test shops (is_test) are not counted.
@@ -669,10 +246,10 @@ export default function AdminTailors() {
           {/* Filters & Actions */}
           <div className="bg-surface p-5 rounded-2xl border border-border shadow-sm flex flex-col main-1280:flex-row justify-between items-start gap-4">
             <div className="flex-1 w-full min-w-0">
-              <ShopFilterBar filter={shopFilter} onChange={setShopFilter} unpaidCount={unpaidCount}>
+              <ShopFilterBar filter={shopFilter} onChange={(f) => setFilters({ search: f.search, hideTest: f.hideTest, unpaidOnly: f.unpaidOnly })} unpaidCount={unpaidCount}>
               <SmartSelect
                 value={statusFilter}
-                onChange={setStatusFilter}
+                onChange={(status) => setFilters({ status })}
                 startIcon={Filter}
                 className="w-auto min-w-[160px] rounded-xl"
                 options={[
@@ -684,7 +261,7 @@ export default function AdminTailors() {
               {/* By activity, with the number of shops on each (Phase 7). */}
               <SmartSelect
                 value={verticalFilter}
-                onChange={setVerticalFilter}
+                onChange={(vertical) => setFilters({ vertical })}
                 startIcon={Store}
                 className="w-auto min-w-[180px] rounded-xl"
                 options={[
@@ -775,467 +352,10 @@ export default function AdminTailors() {
             rows={visibleRows}
             planName={getPlanName}
             verticalName={verticalName}
-            deletingId={deletingTenantId}
-            onOpen={setSelectedTenant}
-            onDrawer={openTenantDrawer}
-            onToggleStatus={handleToggleStatus}
-            onTrash={handleDeleteTenant}
           />
           </>
           )}
         </motion.div>
-      )}
-
-      {/* Tenant Detail Modal */}
-      <AnimatePresence>
-        {selectedTenant && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedTenant(null)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-surface w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden relative z-10 border border-border flex flex-col max-h-[90vh]"
-            >
-              {/* Header */}
-              <div className="p-8 border-b border-border flex justify-between items-start bg-surface-muted/50">
-                <div className="flex gap-4">
-                  <div className="bg-brand/10 w-16 h-16 rounded-3xl flex items-center justify-center text-brand">
-                    <ShoppingBag size={32} />
-                  </div>
-                  <div>
-                    <h3 className="text-2xl font-bold text-content">{selectedTenant.name}</h3>
-                    <p className="text-content-muted flex items-center gap-1 mt-1">
-                      <BadgeCheck size={16} className="text-success" />
-                      {selectedTenant.customerId || t('saas.tenants.no_code')} • {getPlanName(selectedTenant.planId)}
-                    </p>
-                  </div>
-                </div>
-                <button 
-                  onClick={() => setSelectedTenant(null)}
-                  className="p-2 hover:bg-surface-muted rounded-full text-content-muted transition-colors"
-                >
-                  <X size={24} />
-                </button>
-              </div>
-
-              {/* Scrollable Content */}
-              <div className="overflow-y-auto flex-1 p-8 space-y-8 custom-scrollbar">
-
-                {/* The shop's activity -- the platform admin may change it while the
-                    shop has no orders (admin_change_tenant_vertical, logged). */}
-                <div className="flex flex-wrap items-center gap-3 bg-surface-muted p-4 rounded-2xl border border-border">
-                  <span className="text-sm font-bold text-content-muted">{t('saas.tenants.col_vertical', 'النشاط')}</span>
-                  <SmartSelect
-                    value={(selectedTenant as any).vertical || 'mens_tailoring'}
-                    disabled={changingVertical}
-                    onChange={(next) => void changeTenantVertical(selectedTenant, next)}
-                    className="w-auto min-w-[200px] rounded-xl"
-                    options={verticals.map((v) => ({ value: v.key, label: verticalName(v.key) }))}
-                  />
-                  <span className="text-sm text-content-muted font-bold">{t('saas.tenants.vertical_change_hint', 'يُسمح بالتغيير فقط لمحل بلا طلبات، ويُسجَّل في سجل التدقيق.')}</span>
-                </div>
-                
-                {/* Statistics Grid */}
-                <div className="grid grid-cols-1 main-720:grid-cols-3 gap-6">
-                  <div className="bg-surface-muted p-6 rounded-3xl border border-border">
-                    <p className="text-sm text-content-muted font-bold mb-1">{t('saas.tenants.total_sales_30d')}</p>
-                    <div className="text-2xl font-black text-content">
-                      <PriceDisplay amount={tenantStats?.summary.totalSales || 0} />
-                    </div>
-                  </div>
-                  <div className="bg-surface-muted p-6 rounded-3xl border border-border">
-                    <p className="text-sm text-content-muted font-bold mb-1">{t('saas.tenants.total_orders_30d')}</p>
-                    <div className="text-2xl font-black text-content">
-                      {t('saas.tenants.orders_value', { value: tenantStats?.summary.totalOrders || 0 })}
-                    </div>
-                  </div>
-                  <div className="bg-surface-muted p-6 rounded-3xl border border-border">
-                    <p className="text-sm text-content-muted font-bold mb-1">{t('saas.tenants.subscription_age')}</p>
-                    <div className="text-2xl font-black text-content">
-                      {t('saas.tenants.days_value', { days: Math.ceil((new Date().getTime() - new Date(selectedTenant.createdAt).getTime()) / (1000 * 60 * 60 * 24)) })}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Subscriptions Section */}
-                <div className="space-y-4">
-                  <h4 className="text-sm font-bold text-content-muted uppercase flex items-center gap-2">
-                    <CreditCard size={16} />
-                    {t('saas.tenants.subscription_details')}
-                  </h4>
-                  <div className="bg-surface-muted p-6 rounded-3xl border border-border relative overflow-hidden">
-                    {(() => {
-                      const info = getSubscriptionInfo(selectedTenant);
-                      return (
-                        <div className="flex flex-col main-720:flex-row gap-6 items-start main-720:items-center">
-                          <div className="flex-1 space-y-2 w-full">
-                            <div className="flex flex-wrap justify-between items-center gap-2">
-                              <SubscriptionStateBadge info={info} />
-                              <span className="text-sm font-black text-content">{daysLeftText(info, t)}</span>
-                            </div>
-                            <div className="h-3 w-full bg-border rounded-full overflow-hidden">
-                              <div className={`h-full ${info.isTrial ? 'bg-warning' : 'bg-success'}`} style={{ width: `${info.progress}%` }} />
-                            </div>
-                            <div className="flex flex-wrap justify-between items-center gap-2 text-sm text-content-muted font-bold">
-                              <span>{t('saas.tenants.join_date_value', { date: new Date(selectedTenant.createdAt).toLocaleDateString(localeOf(i18n.language)) })}</span>
-                              {info.expiryDate && <span>{t('saas.tenants.expected_expiry_value', { date: info.expiryDate.toLocaleDateString(localeOf(i18n.language)) })}</span>}
-                            </div>
-                          </div>
-                          {userRole === 'super_admin' && (
-                            <button
-                              type="button"
-                              onClick={() => setActivating(selectedTenant)}
-                              className="w-full main-720:w-56 min-h-12 bg-brand text-white rounded-2xl font-bold hover:bg-brand/90 flex items-center justify-center gap-2"
-                            >
-                              <CreditCard size={20} />
-                              {t('saas.console.activate.open')}
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })()}
-                  </div>
-                </div>
-
-                {/* Performance Charts */}
-                <div className="grid grid-cols-1 main-720:grid-cols-2 gap-6">
-                  <div className="space-y-4">
-                    <h4 className="text-sm font-bold text-content-muted uppercase flex items-center gap-2 px-2">
-                       <TrendingUp size={16} />
-                       {t('saas.tenants.daily_sales_volume')}
-                    </h4>
-                    <div className="bg-surface-muted p-4 rounded-3xl border border-border h-64">
-                      {tenantStats?.ordersData && tenantStats.ordersData.length > 0 ? (
-                        <ResponsiveContainer width="100%" height="100%">
-                          <AreaChart data={tenantStats.ordersData}>
-                            <defs>
-                              <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="var(--brand)" stopOpacity={0.1}/>
-                                <stop offset="95%" stopColor="var(--brand)" stopOpacity={0}/>
-                              </linearGradient>
-                            </defs>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(0,0,0,0.05)" />
-                            <XAxis 
-                              dataKey="date" 
-                              axisLine={false} 
-                              tickLine={false} 
-                              tick={{fontSize: 14, fill: 'var(--content-muted)'}}
-                            />
-                            <YAxis 
-                              axisLine={false} 
-                              tickLine={false} 
-                              tick={{fontSize: 14, fill: 'var(--content-muted)'}}
-                            />
-                            <Tooltip 
-                              contentStyle={{ borderRadius: '1rem', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
-                            />
-                            <Area 
-                              type="monotone" 
-                              dataKey="sales" 
-                              stroke="var(--brand)" 
-                              fillOpacity={1} 
-                              fill="url(#colorSales)" 
-                              strokeWidth={3}
-                            />
-                          </AreaChart>
-                        </ResponsiveContainer>
-                      ) : (
-                        <div className="h-full flex items-center justify-center text-content-muted text-sm italic border border-dashed border-border rounded-xl">
-                          {t('saas.tenants.no_sales_data')}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    <h4 className="text-sm font-bold text-content-muted uppercase flex items-center gap-2 px-2">
-                       <ShoppingBag size={16} />
-                       {t('saas.tenants.daily_orders_count')}
-                    </h4>
-                    <div className="bg-surface-muted p-4 rounded-3xl border border-border h-64">
-                      {tenantStats?.ordersData && tenantStats.ordersData.length > 0 ? (
-                        <ResponsiveContainer width="100%" height="100%">
-                          <BarChart data={tenantStats.ordersData}>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(0,0,0,0.05)" />
-                            <XAxis 
-                              dataKey="date" 
-                              axisLine={false} 
-                              tickLine={false} 
-                              tick={{fontSize: 14, fill: 'var(--content-muted)'}}
-                            />
-                            <YAxis 
-                              axisLine={false} 
-                              tickLine={false} 
-                              tick={{fontSize: 14, fill: 'var(--content-muted)'}}
-                            />
-                            <Tooltip 
-                              contentStyle={{ borderRadius: '1rem', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
-                            />
-                            <Bar dataKey="count" radius={[4, 4, 0, 0]}>
-                              {tenantStats.ordersData.map((_entry, index) => (
-                                <Cell key={`cell-${index}`} fill="var(--success)" fillOpacity={0.8} />
-                              ))}
-                            </Bar>
-                          </BarChart>
-                        </ResponsiveContainer>
-                      ) : (
-                        <div className="h-full flex items-center justify-center text-content-muted text-sm italic border border-dashed border-border rounded-xl">
-                          {t('saas.tenants.no_orders_data')}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 main-720:grid-cols-2 gap-6">
-                  {/* Contact Info */}
-                  <div className="space-y-4">
-                    <h4 className="text-sm font-bold text-content-muted uppercase flex items-center gap-2 px-2">
-                      <Mail size={16} />
-                      {t('saas.tenants.contact_info')}
-                    </h4>
-                    <div className="bg-surface-muted p-4 rounded-2xl border border-border space-y-3 shadow-inner">
-                      <div>
-                        <p className="text-sm text-content-muted font-bold">{t('common.email')}</p>
-                        <p className="text-sm font-medium text-content">{selectedTenant.ownerEmail}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-content-muted font-bold">{t('login.phone')}</p>
-                        <p className="text-sm font-medium text-content">{selectedTenant.phone}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-content-muted font-bold">{t('procurement.address')}</p>
-                        <p className="text-sm font-medium text-content">{selectedTenant.address || t('orders.not_specified')}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Business Info */}
-                  <div className="space-y-4">
-                    <h4 className="text-sm font-bold text-content-muted uppercase flex items-center gap-2 px-2">
-                      <FileText size={16} />
-                      {t('saas.tenants.licenses_and_taxes')}
-                    </h4>
-                    <div className="bg-surface-muted p-4 rounded-2xl border border-border space-y-3 shadow-inner">
-                      <div>
-                        <p className="text-sm text-content-muted font-bold">{t('saas.tenants.commercial_register')}</p>
-                        <p className="text-sm font-medium text-content">{selectedTenant.commercialRegister || t('common.not_available')}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-content-muted font-bold">{t('customers.trn')}</p>
-                        <p className="text-sm font-medium text-content">{selectedTenant.vatNumber || t('common.not_available')}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-content-muted font-bold">{t('saas.tenants.join_date')}</p>
-                        <p className="text-sm font-medium text-content">
-                          {new Date(selectedTenant.createdAt).toLocaleDateString(localeOf(i18n.language))}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between gap-4 bg-surface-muted p-4 rounded-2xl border border-border">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 bg-brand/10 text-brand rounded-xl flex items-center justify-center shrink-0">
-                      <Bot size={16} />
-                    </div>
-                    <div>
-                      <div className="text-sm font-black text-content">{t('saas.tenants.assistant_toggle_label')}</div>
-                      <div className="text-sm text-content-muted font-bold mt-0.5">{t('saas.tenants.assistant_toggle_desc')}</div>
-                    </div>
-                  </div>
-                  <label className={cn("relative inline-flex items-center shrink-0", updatingAssistantTenantId === selectedTenant.id ? "opacity-50 pointer-events-none" : "cursor-pointer")}>
-                    <input
-                      type="checkbox"
-                      className="sr-only peer"
-                      checked={selectedTenant.assistantEnabled !== false}
-                      onChange={() => handleToggleAssistant(selectedTenant)}
-                    />
-                    <div className="w-12 h-6 bg-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand"></div>
-                  </label>
-                </div>
-              </div>
-
-              {/* Footer */}
-              <div className="p-8 border-t border-border bg-surface-muted/30 flex gap-3">
-                <button 
-                  onClick={() => {
-                    navigate(`/admin/tailors/${selectedTenant.id}/analytics`);
-                  }}
-                  className="flex-1 bg-brand text-white font-bold py-4 rounded-2xl hover:bg-brand/90 transition-all flex items-center justify-center gap-2"
-                >
-                  <Activity size={20} />
-                  {t('saas.tenants.deep_analytics')}
-                </button>
-                {(() => {
-                  const isActive = selectedTenant.status === 'active' || selectedTenant.status === 'onboarding';
-                  return (
-                    <button 
-                      onClick={() => handleToggleStatus(selectedTenant)}
-                      className="flex-1 bg-surface border border-border text-content font-bold py-4 rounded-2xl hover:bg-surface-muted transition-all flex items-center justify-center gap-2"
-                    >
-                      {isActive ? <ShieldAlert size={20} className="text-danger" /> : <ShieldCheck size={20} className="text-success" />}
-                      {isActive ? t('saas.tenants.deactivate_account') : t('saas.tenants.activate_account')}
-                    </button>
-                  );
-                })()}
-                <button 
-                  onClick={() => setSelectedTenant(null)}
-                  className="flex-1 bg-surface-muted text-content-muted font-bold py-4 rounded-2xl hover:bg-border transition-all border border-border"
-                >
-                  {t('saas.tenants.close_details')}
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-      {/* Tenant Activity Drawer */}
-      <AnimatePresence>
-        {drawerTenant && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setDrawerTenant(null)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[90]"
-            />
-            <motion.div
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 bottom-0 w-full max-w-sm bg-surface shadow-2xl z-[100] border-l border-border flex flex-col"
-              dir={dir}
-            >
-              <div className="flex items-center justify-between p-6 border-b border-border bg-surface-muted/30">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-brand/10 text-brand rounded-xl flex items-center justify-center">
-                    <History size={20} />
-                  </div>
-                  <div>
-                    <h3 className="font-black text-content text-lg">{t('saas.tenants.activity_log_title')}</h3>
-                    <p className="text-sm text-content-muted font-bold mt-0.5">{drawerTenant.name}</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setDrawerTenant(null)}
-                  className="p-2 hover:bg-surface-muted rounded-full transition-colors text-content-muted"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-
-              <div className="p-6 flex-1 overflow-y-auto space-y-6">
-                {!drawerStats ? (
-                  <div className="flex items-center justify-center py-12">
-                    <Activity className="animate-spin text-brand" size={32} />
-                  </div>
-                ) : (
-                  <>
-                    <div className="bg-surface-muted/50 rounded-2xl p-5 border border-border">
-                      <div className="flex items-center gap-3 mb-4 text-brand">
-                        <Calendar size={18} />
-                        <h4 className="font-bold">{t('saas.tenants.registration_date')}</h4>
-                      </div>
-                      <p className="text-content font-black text-lg">
-                        {new Date(drawerTenant.createdAt).toLocaleDateString(localeOf(i18n.language), {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric'
-                        })}
-                      </p>
-                    </div>
-
-                    <div className="bg-surface-muted/50 rounded-2xl p-5 border border-border">
-                      <div className="flex items-center gap-3 mb-4 text-success">
-                        <Clock size={18} />
-                        <h4 className="font-bold">{t('saas.tenants.last_login_activity')}</h4>
-                      </div>
-                      <p className="text-content font-black text-lg">
-                        {drawerStats.lastLogin ? new Date(drawerStats.lastLogin).toLocaleDateString(localeOf(i18n.language), {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        }) : t('saas.tenants.no_record')}
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="bg-surface-muted/50 rounded-2xl p-4 border border-border h-full flex flex-col justify-center">
-                        <div className="flex items-center gap-2 mb-2 text-info">
-                          <Store size={16} />
-                          <h4 className="font-bold text-sm">{t('common.branches._')}</h4>
-                        </div>
-                        <p className="text-content font-black text-2xl mt-1">{drawerStats.branchesCount}</p>
-                      </div>
-
-                      <div className="bg-surface-muted/50 rounded-2xl p-4 border border-border h-full flex flex-col justify-center">
-                        <div className="flex items-center gap-2 mb-2 text-warning">
-                          <CreditCard size={16} />
-                          <h4 className="font-bold text-sm">{t('orders.payment_status')}</h4>
-                        </div>
-                        <p className="text-content font-bold text-sm mt-1">{drawerStats.paymentStatus}</p>
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
-              
-              <div className="p-6 border-t border-border bg-surface-muted/30 space-y-3">
-                <button
-                  onClick={() => handleRequestAccess(drawerTenant.id)}
-                  disabled={loading}
-                  className="w-full bg-brand text-white py-3.5 rounded-xl font-bold hover:bg-brand/90 transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/20 disabled:opacity-50"
-                >
-                  <Globe size={18} />
-                  {loading ? t('saas.tenants.requesting_access') : t('saas.tenants.request_support_access')}
-                </button>
-                
-                <button
-                  onClick={() => handleStealthLogin(drawerTenant.id)}
-                  disabled={loading || !(userRole === 'super_admin' || userRole === 'owner' as any || (dbUser as any)?.can_stealth_login === true || (dbUser as any)?.stealth_login_enabled === true)}
-                  className="w-full bg-slate-900 text-white py-3.5 rounded-xl font-bold hover:bg-black transition-all flex items-center justify-center gap-2 shadow-lg shadow-black/20 disabled:opacity-40 disabled:cursor-not-allowed"
-                  title={!(userRole === 'super_admin' || userRole === 'owner' as any || (dbUser as any)?.can_stealth_login === true || (dbUser as any)?.stealth_login_enabled === true) ? t('saas.tenants.stealth_login_permission_required') : ""}
-                >
-                  <ShieldAlert size={18} />
-                  {t('saas.tenants.stealth_login')}
-                  {!(userRole === 'super_admin' || userRole === 'owner' as any || (dbUser as any)?.can_stealth_login === true || (dbUser as any)?.stealth_login_enabled === true) && (
-                    <span className="text-sm bg-[var(--seen-danger-bg)] text-danger px-1.5 py-0.5 rounded ml-1">{t('saas.tenants.locked_badge')}</span>
-                  )}
-                </button>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
-      {activating && (
-        <ActivatePlanModal
-          isOpen
-          tenant={activating}
-          plans={adminPlans}
-          onClose={() => setActivating(null)}
-          onDone={({ planId, subscriptionEndDate }) => {
-            const updated = { ...activating, planId, ...(subscriptionEndDate ? { status: 'active' as const, subscription_status: 'active', is_trial: false, subscription_end_date: subscriptionEndDate } : {}) };
-            setTenants((prev) => prev.map((x) => (x.id === activating.id ? updated : x)));
-            if (selectedTenant?.id === activating.id) setSelectedTenant(updated);
-            setActivating(null);
-            showToast(t('saas.tenants.plan_updated'), 'success');
-            void refreshAdmin();
-          }}
-        />
       )}
 
       {/* Toast Notification */}

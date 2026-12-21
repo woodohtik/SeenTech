@@ -14,6 +14,7 @@ import { useRouter } from "../../hooks/useRouter";
 import { ContentUnit, contentToMeters, safeRound } from "../../utils/fabricUomConverter";
 import { needsRollContent, unitFieldsFromItem } from "./ProductFormFields";
 import { listVariants } from "../../services/variantService";
+import { NumberField } from '../ui/NumberField';
 
 const StockAdjustmentModal = ({ onClose, tenantId, item, branch: initialBranch, branches }: any) => {
   const router = useRouter();
@@ -261,14 +262,15 @@ const StockAdjustmentModal = ({ onClose, tenantId, item, branch: initialBranch, 
                   ))}
                 </div>
               )}
-              <input
+              {/* A NumberField: 0 is the grey placeholder, and a minus still takes stock out. */}
+              <NumberField
                 id="stock-adjust-quantity-add"
-                type="number"
-                step="any"
+                kind="quantity"
+                negative
                 required
                 autoFocus
                 value={addQuantity}
-                onChange={(e) => setAddQuantity(Number(e.target.value))}
+                onValueChange={(n) => setAddQuantity(n ?? 0)}
                 className="w-full px-4 py-3 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-success/20 focus:border-success font-black text-xl text-content"
               />
               {isMeterStock && addUnit === "roll" && (
@@ -277,14 +279,12 @@ const StockAdjustmentModal = ({ onClose, tenantId, item, branch: initialBranch, 
                     {t("inventory.roll_content_this_shipment")}
                   </label>
                   <div className="flex gap-2">
-                    <input
+                    <NumberField
                       id="stock-adjust-roll-content"
-                      type="number"
-                      step="any"
-                      min="0"
+                      kind="quantity"
                       required
-                      value={rollContent || ""}
-                      onChange={(e) => setRollContent(e.target.value === "" ? 0 : Number(e.target.value))}
+                      value={rollContent}
+                      onValueChange={(n) => setRollContent(n ?? 0)}
                       className="min-w-0 flex-1 px-4 py-2.5 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-success/20 focus:border-success font-bold text-content"
                     />
                     <div className="flex shrink-0 p-1 bg-surface border border-border rounded-xl">
@@ -327,14 +327,14 @@ const StockAdjustmentModal = ({ onClose, tenantId, item, branch: initialBranch, 
                 {t("inventory.new_total_stock")}
                 {` (${t(`inventory.unit_${isMeterStock ? "meter" : item.baseUnit || item.unit}`)})`}
               </label>
-              <input
+              <NumberField
                 id="stock-adjust-quantity-new"
-                type="number"
-                min="0"
+                kind="quantity"
+                keepZero
                 required
                 autoFocus
                 value={newQuantity}
-                onChange={(e) => setNewQuantity(Number(e.target.value))}
+                onValueChange={(n) => setNewQuantity(n ?? 0)}
                 className="w-full px-4 py-3 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-black text-xl text-content"
               />
             </div>

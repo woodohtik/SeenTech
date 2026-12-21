@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase/client';
 import { useToast } from '../../contexts/ToastContext';
 import { useCurtainHems } from '../orders/CurtainCalculator';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * The curtain calculator's hems, set by the shop (seen-open-verticals-task.md,
@@ -39,8 +40,8 @@ export function CurtainHemsSetting({ tenantId }: { tenantId: string }) {
         {(['top', 'bottom', 'side'] as const).map((k) => (
           <div key={k} className="flex items-center gap-3 min-h-12 px-4 rounded-xl border border-border bg-surface">
             <label htmlFor={`hem-${k}`} className="flex-1 text-sm font-bold text-content">{t(`settings.curtain_hem_${k}`)}</label>
-            <input id={`hem-${k}`} type="number" inputMode="decimal" min={0} max={100} dir="ltr" value={draft[k]}
-              onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value }))}
+            <NumberField id={`hem-${k}`} kind="quantity" max={100} value={draft[k] === '' ? null : Number(draft[k])}
+              onValueChange={(n) => setDraft((d) => ({ ...d, [k]: n === null ? '' : String(n) }))}
               className="w-20 h-10 px-2 rounded-lg border border-border bg-surface text-center font-bold text-content tabular-nums" />
             <span className="text-sm text-content-muted">{t('settings.cm')}</span>
           </div>

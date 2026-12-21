@@ -4,6 +4,7 @@ import { DialogFrame } from '../ui/DialogFrame';
 import { formatCurrency } from '../../lib/utils';
 import { draftFromTemplate, offerExample, OFFER_TEMPLATES, validateOffer, type OfferDraft, type OfferRule, type OfferTemplateKey } from '../../lib/offers/offerRules';
 import { OFFER_FIELD, OfferKindFields, ScopeFields } from './OfferKindFields';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * seen-promotional-offers-task.md, phase 6: a new offer (from a ready-made
@@ -92,8 +93,8 @@ export default function OfferDialog({ initial, branches, garmentTypes, categorie
             {pieces && (
               <label className={LABEL}>
                 <span>{t('settings_page.offers.max_uses')}</span>
-                <input type="number" inputMode="numeric" min="1" dir="ltr" className={OFFER_FIELD} placeholder={t('settings_page.offers.max_uses_none')}
-                  value={draft.rule.maxUses ?? ''} onChange={(e) => setRule({ maxUses: e.target.value === '' ? null : Number(e.target.value) })} />
+                <NumberField kind="integer" className={OFFER_FIELD} placeholder={t('settings_page.offers.max_uses_none')}
+                  value={draft.rule.maxUses ?? null} onValueChange={(n) => setRule({ maxUses: n })} />
               </label>
             )}
           </div>

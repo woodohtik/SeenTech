@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { DialogFrame } from '../ui/DialogFrame';
 import { supabase } from '../../lib/supabase/client';
 import { useToast } from '../../contexts/ToastContext';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * The end of a roll as a remnant (seen-open-verticals-task.md, wave 1, fabric
@@ -58,12 +59,12 @@ export function ConvertToRemnantDialog({ item, available, onClose, onDone }: {
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <label htmlFor="remnant-meters" className="block text-base font-bold text-content">{t('inventory.remnant.meters')}</label>
-          <input id="remnant-meters" type="text" inputMode="decimal" dir="ltr" value={meters} onChange={(e) => setMeters(e.target.value)}
+          <NumberField id="remnant-meters" kind="quantity" value={meters === '' ? null : Number(meters)} onValueChange={(n) => setMeters(n === null ? '' : String(n))}
             className="w-full h-12 px-4 rounded-xl border border-border bg-surface font-bold text-content tabular-nums outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand" />
         </div>
         <div className="space-y-2">
           <label htmlFor="remnant-price" className="block text-base font-bold text-content">{t('inventory.remnant.price')}</label>
-          <input id="remnant-price" type="text" inputMode="decimal" dir="ltr" value={price} onChange={(e) => setPrice(e.target.value)}
+          <NumberField id="remnant-price" kind="money" value={price === '' ? null : Number(price)} onValueChange={(n) => setPrice(n === null ? '' : String(n))}
             className="w-full h-12 px-4 rounded-xl border border-border bg-surface font-bold text-content tabular-nums outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand" />
         </div>
       </div>

@@ -12,6 +12,7 @@ import { BarcodeField } from "./BarcodeField";
 import { VariantImagePicker } from "./VariantImagePicker";
 import { generateInternalBarcode } from "../../lib/barcode";
 import { effectiveVariantPrice, priceOverrideFor } from "../../utils/variantRows";
+import { NumberField } from '../ui/NumberField';
 
 /**
  * seen-ux-fixes-batch-task.md item 10 -- lets a merchant define per-item
@@ -333,14 +334,12 @@ export default function ProductVariantsSection({ tenantId, itemId, branches, bas
               <label htmlFor="variant-edit-price" className="text-sm font-black text-content-muted px-1">
                 {t("inventory.variants.price")}
               </label>
-              <input
+              <NumberField
                 id="variant-edit-price"
-                type="number"
-                min="0"
-                step="0.01"
-                inputMode="decimal"
-                value={editForm.price}
-                onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
+                kind="money"
+                keepZero
+                value={editForm.price === "" ? null : Number(editForm.price)}
+                onValueChange={(n) => setEditForm({ ...editForm, price: n === null ? "" : String(n) })}
                 className="w-full px-4 py-2.5 bg-surface border border-border rounded-xl font-semibold text-content text-right outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
               />
               {Number(editForm.price) !== Number(basePrice) && (

@@ -125,9 +125,11 @@ describe('the way back', () => {
   it('it is not one of the sections: «الوصول السريع» is not in the menu\'s list', () => {
     expect(readFileSync('src/config/navigation.ts', 'utf8')).not.toMatch(/\/start|start\.title/);
     const layout = readFileSync('src/components/Layout.tsx', 'utf8');
-    // Above the sections' list, and in the phone's top bar; the logo opens the first page.
+    // Above the sections' list; the logo opens the first page. On the phone «+» in the bottom bar takes its place
+    // (seen-mobile-first-task.md, ق3): the same tools (mobile/CreateSheet reads quickTools).
     expect(layout).toMatch(/<QuickStartLink variant="sidebar"[^\n]*\/>\n\s*<nav /);
-    expect(layout).toContain('<QuickStartLink variant="bar" />');
+    expect(layout).not.toContain('<QuickStartLink variant="bar" />');
+    expect(readFileSync('src/components/mobile/CreateSheet.tsx', 'utf8')).toContain("from '../start/quickTools'");
     expect(layout).toMatch(/<Link to="\/" data-testid="sidebar-logo"/);
   });
 

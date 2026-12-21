@@ -52,7 +52,7 @@ test('the shift is closed with the drawer counted; counted matches expected', as
   // The expected cash, as the server works it out (sales in, refunds out).
   const { data: balance } = await db().rpc('get_shift_cash_balance', { p_shift_id: shiftId });
   const expected = Number((Array.isArray(balance) ? balance[0] : balance as any)?.total ?? 0);
-  await dialog.getByRole('spinbutton').fill(String(expected));
+  await dialog.getByRole('textbox', { name: 'صافي الكاش الفعلي بالدرج' }).fill(String(expected));
   await dialog.getByRole('button', { name: 'تأكيد وإغلاق الوردية' }).click();
 
   await expect.poll(async () => {

@@ -6,6 +6,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 vi.mock('motion/react', () => ({
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  useIsPresent: () => true,
   motion: { div: ({ children, initial: _i, animate: _a, exit: _e, ...rest }: any) => <div {...rest}>{children}</div> },
 }));
 

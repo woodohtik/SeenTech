@@ -39,3 +39,34 @@ it('the partner agrees to the terms and the referral programme\'s terms, and has
   expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/terms', '/terms#s-8', '/privacy']);
   expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
 });
+
+// seen-auth-page-polish-task.md: «قوة كلمة المرور» opens once typing starts; the agreement's box is drawn.
+it('the meter stays closed and silent until a password is typed', () => {
+  const { container, rerender } = render(<PasswordStrengthMeter password="" />);
+  const meter = container.firstElementChild!;
+  expect(meter.getAttribute('data-open')).toBe('false');
+  expect(meter.getAttribute('aria-hidden')).toBe('true');
+  rerender(<PasswordStrengthMeter password="a" />);
+  expect(container.firstElementChild!.getAttribute('data-open')).toBe('true');
+  expect(container.firstElementChild!.hasAttribute('aria-hidden')).toBe(false);
+});
+
+it('the agreement\'s box is drawn over a real checkbox: still a tab stop and named, ticked by a press', () => {
+  const onChange = vi.fn();
+  const { container } = render(<AcceptLegalCheckbox checked={false} onChange={onChange} />);
+  const input = screen.getByRole('checkbox') as HTMLInputElement;
+  // The real input, invisible over the drawn box: the keyboard, a screen reader and a pointer all reach it.
+  expect(input.className).toContain('opacity-0');
+  expect(input.tabIndex).not.toBe(-1);
+  expect(input.getAttribute('aria-hidden')).toBeNull();
+  expect(container.querySelector('[data-legal-box]')!.getAttribute('aria-hidden')).toBe('true');
+  fireEvent.click(input);
+  expect(onChange).toHaveBeenCalledWith(true);
+});
+
+it('the agreement shakes when the account is asked for without it', () => {
+  const { container, rerender } = render(<AcceptLegalCheckbox checked={false} onChange={() => {}} shakeKey={0} />);
+  expect(container.querySelector('label')!.className).not.toContain('seen-shake');
+  rerender(<AcceptLegalCheckbox checked={false} onChange={() => {}} shakeKey={2} />);
+  expect(container.querySelector('label')!.className).toContain('seen-shake');
+});

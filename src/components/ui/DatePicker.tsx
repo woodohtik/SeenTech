@@ -24,11 +24,13 @@ interface DatePickerProps {
   fit?: boolean;
 }
 
-/** Today on this device, as YYYY-MM-DD (the picker's own format). */
 /** The calendar's own height, and the room a form's button bar takes at the bottom of the screen. */
 const CALENDAR_HEIGHT = 400;
 const BAR_UNDER = 88;
+/** With six weeks (a month that starts late in its week) and the gap under its field: what a page that never scrolls must have for it. */
+const CALENDAR_SIX_WEEKS = 488;
 
+/** Today on this device, as YYYY-MM-DD (the picker's own format). */
 export function todayYmd(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -288,7 +290,7 @@ export function DatePicker({ value, onChange, id, className, placeholder, trigge
         onClick={() => {
           if (!isOpen && containerRef.current) {
             const below = window.innerHeight - containerRef.current.getBoundingClientRect().bottom - BAR_UNDER;
-            setInWindow(!!fit && below < CALENDAR_HEIGHT);
+            setInWindow(!!fit && below < CALENDAR_SIX_WEEKS);
           }
           setIsOpen(!isOpen);
           // Set current view month to the parsed value month when opening

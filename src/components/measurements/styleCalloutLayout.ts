@@ -11,17 +11,15 @@ export const CALLOUT = {
   gap: 6,
   /** The least width of a side's column of cards. */
   sideMin: 150,
-  /** Between the drawing and a column: the slanted line and the arrow's head. */
-  gutter: 28,
-  /** The same beside the small thobe: its points are close together, so the lines get more room to fan out. */
-  gutterSmall: 44,
+  /** Between the drawing and a column. */
+  gutter: 16,
 } as const;
 
 /** A side's column of `count` cards needs this height. */
 export const calloutsHeight = (count: number): number => (count > 0 ? count * CALLOUT.cardH + (count - 1) * CALLOUT.gap : 0);
 
 /** Whether a box `container` px wide has room for the cards on both sides of a drawing `figure` px wide. */
-export const calloutsFit = (container: number, figure: number, gutter: number = CALLOUT.gutter): boolean => container >= figure + 2 * (CALLOUT.sideMin + gutter);
+export const calloutsFit = (container: number, figure: number): boolean => container >= figure + 2 * (CALLOUT.sideMin + CALLOUT.gutter);
 
 /**
  * One side's cards, top to bottom in the order of their points (y: the
@@ -44,16 +42,4 @@ export function stackCallouts(items: readonly { key: string; y: number }[], heig
     limit = tops[i] - gap;
   }
   return sorted.map((item, i) => ({ key: item.key, top: tops[i] }));
-}
-
-/**
- * The line between the drawing and a card, in the gutter's own box (x: 0 at
- * its left, `g` at its right): from the point's height (y1) at
- * the drawing's edge, one slanted run to the card's middle (y2), then the
- * arrow's head, its tip at the card.
- */
-export function gutterLine(side: 'L' | 'R', y1: number, y2: number, g: number = CALLOUT.gutter): { line: string; head: string } {
-  return side === 'R'
-    ? { line: `M0,${y1} L${g - 16},${y2} L${g - 9},${y2}`, head: `M${g - 1},${y2} l-8,-4.5 v9 Z` }
-    : { line: `M${g},${y1} L16,${y2} L9,${y2}`, head: `M1,${y2} l8,-4.5 v9 Z` };
 }

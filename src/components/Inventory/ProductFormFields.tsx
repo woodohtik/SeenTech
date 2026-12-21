@@ -11,6 +11,7 @@ import ProductImageUploader from "./ProductImageUploader";
 import { ADD_NEW_CATEGORY_VALUE, useTenantCategoryPicker } from "../../hooks/useTenantCategoryPicker";
 import { ContentUnit } from "../../utils/fabricUomConverter";
 import { isFabricCategory, needsRollContent } from "../../utils/itemUnits";
+import { NumberField } from '../ui/NumberField';
 
 export { isFabricCategory, needsRollContent, resolveUnitColumns, unitFieldsFromItem } from "../../utils/itemUnits";
 
@@ -236,14 +237,13 @@ export default function ProductFormFields({
             <label htmlFor={`${idPrefix}-cost-price`} className="text-sm font-black text-content-muted uppercase mx-1 block">
               {t(isFabric ? "inventory.cost_price_per_meter" : "inventory.cost_price_label")}<span className="text-danger">*</span>
             </label>
-            <input
+            <NumberField
               id={`${idPrefix}-cost-price`}
-              type="number"
-              step="0.01"
+              kind="money"
               aria-invalid={fieldErrors.costPrice}
-              value={formData.costPrice || ""}
-              onChange={(e) => {
-                setFormData({ ...formData, costPrice: e.target.value === "" ? 0 : Number(e.target.value) });
+              value={formData.costPrice}
+              onValueChange={(n) => {
+                setFormData({ ...formData, costPrice: n ?? 0 });
                 if (fieldErrors.costPrice) setFieldErrors({ ...fieldErrors, costPrice: false });
               }}
               placeholder="0.00"
@@ -258,14 +258,13 @@ export default function ProductFormFields({
             <label htmlFor={`${idPrefix}-selling-price`} className="text-sm font-black text-content-muted uppercase mx-1 block">
               {t(isFabric ? "inventory.selling_price_per_meter" : "inventory.selling_price_label")}<span className="text-danger">*</span>
             </label>
-            <input
+            <NumberField
               id={`${idPrefix}-selling-price`}
-              type="number"
-              step="0.01"
+              kind="money"
               aria-invalid={fieldErrors.pricePerUnit}
-              value={formData.pricePerUnit || ""}
-              onChange={(e) => {
-                setFormData({ ...formData, pricePerUnit: e.target.value === "" ? 0 : Number(e.target.value) });
+              value={formData.pricePerUnit}
+              onValueChange={(n) => {
+                setFormData({ ...formData, pricePerUnit: n ?? 0 });
                 if (fieldErrors.pricePerUnit) setFieldErrors({ ...fieldErrors, pricePerUnit: false });
               }}
               placeholder="0.00"
@@ -303,14 +302,11 @@ export default function ProductFormFields({
               <label htmlFor={`${idPrefix}-wholesale-price`} className="text-sm font-black text-content-muted mx-1 block">
                 {t(isFabric ? "inventory.wholesale_price_per_meter" : "inventory.wholesale_price")}
               </label>
-              <input
+              <NumberField
                 id={`${idPrefix}-wholesale-price`}
-                type="number"
-                step="0.01"
-                min="0"
-                inputMode="decimal"
-                value={formData.wholesalePrice || ""}
-                onChange={(e) => setFormData({ ...formData, wholesalePrice: e.target.value === "" ? 0 : Number(e.target.value) })}
+                kind="money"
+                value={formData.wholesalePrice}
+                onValueChange={(n) => setFormData({ ...formData, wholesalePrice: n ?? 0 })}
                 placeholder={t("inventory.wholesale_price_hint")}
                 className="w-full h-12 px-5 bg-surface border border-border rounded-xl outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand font-semibold text-content text-right"
               />
@@ -454,16 +450,13 @@ export default function ProductFormFields({
                 {t("inventory.roll_content")}<span className="text-danger">*</span>
               </label>
               <div className="flex gap-2">
-                <input
+                <NumberField
                   id={`${idPrefix}-roll-content`}
-                  type="number"
-                  step="any"
-                  min="0"
-                  inputMode="decimal"
+                  kind="quantity"
                   aria-invalid={fieldErrors.rollContent}
-                  value={formData.rollContent || ""}
-                  onChange={(e) => {
-                    setFormData({ ...formData, rollContent: e.target.value === "" ? 0 : Number(e.target.value) });
+                  value={formData.rollContent}
+                  onValueChange={(n) => {
+                    setFormData({ ...formData, rollContent: n ?? 0 });
                     if (fieldErrors.rollContent) setFieldErrors({ ...fieldErrors, rollContent: false });
                   }}
                   placeholder="25"
@@ -495,12 +488,13 @@ export default function ProductFormFields({
             <label htmlFor={`${idPrefix}-min-threshold`} className="text-sm font-black text-content-muted uppercase mx-1 block">
               {t("inventory.min_threshold")}
             </label>
-            <input
+            <NumberField
               id={`${idPrefix}-min-threshold`}
-              type="number"
+              kind="quantity"
+              keepZero /* 0: no alert. Shown empty, `required` would stop the save with no word of why. */
               required
               value={formData.minThreshold}
-              onChange={(e) => setFormData({ ...formData, minThreshold: Number(e.target.value) })}
+              onValueChange={(n) => setFormData({ ...formData, minThreshold: n ?? 0 })}
               className="w-full h-12 px-5 bg-surface border border-border rounded-xl font-semibold text-content text-right outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand"
             />
           </div>
@@ -513,14 +507,11 @@ export default function ProductFormFields({
             <label htmlFor={`${idPrefix}-fabric-width`} className="text-sm font-black text-content-muted uppercase mx-1 block">
               {t("inventory.fabric_width_cm")}
             </label>
-            <input
+            <NumberField
               id={`${idPrefix}-fabric-width`}
-              type="number"
-              step="any"
-              min="0"
-              inputMode="decimal"
-              value={formData.fabricWidthCm || ""}
-              onChange={(e) => setFormData({ ...formData, fabricWidthCm: e.target.value === "" ? 0 : Number(e.target.value) })}
+              kind="quantity"
+              value={formData.fabricWidthCm}
+              onValueChange={(n) => setFormData({ ...formData, fabricWidthCm: n ?? 0 })}
               placeholder="150"
               aria-describedby={`${idPrefix}-fabric-width-hint`}
               className="w-full h-12 px-5 bg-surface border border-border rounded-xl font-semibold text-content text-right outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand"
@@ -553,13 +544,12 @@ export default function ProductFormFields({
               <label htmlFor={`${idPrefix}-initial-stock`} className="text-sm font-black text-content uppercase mx-1 block">
                 {t("inventory.initial_stock")}
               </label>
-              <input
+              <NumberField
                 id={`${idPrefix}-initial-stock`}
-                type="number"
-                min="0"
+                kind="quantity"
                 placeholder="0.00"
-                value={formData.openingBalance || ""}
-                onChange={(e) => setFormData({ ...formData, openingBalance: e.target.value === "" ? 0 : Number(e.target.value) })}
+                value={formData.openingBalance}
+                onValueChange={(n) => setFormData({ ...formData, openingBalance: n ?? 0 })}
                 className="w-full h-12 px-5 bg-surface border border-border rounded-xl font-semibold text-content text-right outline-none transition-all focus:ring-2 focus:ring-brand/20 focus:border-brand"
               />
               <p className="text-sm text-content-muted mx-1">{t("inventory.initial_stock_hint")}</p>

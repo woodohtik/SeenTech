@@ -18,6 +18,7 @@ import { printHtmlContent } from '../../utils/printManager';
 import { quoteHtml } from '../printing/quoteDocument';
 import { ApproveInShop, QuoteConvertBox, QuoteVisitBooked } from './QuoteNextSteps';
 import { defaultQuoteValidUntil, depositFor, netPrice, quoteLink, quoteOptionKeys, quoteOptionLines, quoteOptionTotals, quoteWhatsAppMessage } from '../../utils/quotes';
+import { NumberField } from '../ui/NumberField';
 
 export interface QuoteRow {
   id: string; quote_number: number; customer_id: string | null; customer_name: string; customer_phone: string | null;
@@ -219,7 +220,7 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
         </div>
         <div className="space-y-1">
           <label htmlFor="quote-deposit" className={label}>{t('quotes.deposit_percent')}</label>
-          <input id="quote-deposit" type="number" inputMode="decimal" min={0} max={100} dir="ltr" value={deposit} disabled={!editable} onChange={(e) => setDeposit(e.target.value)} className={input} />
+          <NumberField id="quote-deposit" kind="percent" keepZero min={0} max={100} value={deposit === '' ? null : Number(deposit)} disabled={!editable} onValueChange={(n) => setDeposit(n === null ? '' : String(n))} className={input} />
         </div>
         <div className="space-y-1">
           <span className={label}>{t('quotes.options')}</span>
@@ -280,26 +281,25 @@ export function QuoteEditor({ tenantId, quote, onClose, onSaved }: {
                 </div>
                 {l.fabric_id && <div className="space-y-1">
                   <label htmlFor={`ql-m-${i}`} className={label}>{t('quotes.meters')}</label>
-                  <input id={`ql-m-${i}`} type="number" inputMode="decimal" min={0} dir="ltr" value={l.consumed_meters || ''} disabled={!editable}
-                    onChange={(e) => setLine(i, { consumed_meters: Number(e.target.value) })} className={input} />
+                  <NumberField id={`ql-m-${i}`} kind="quantity" min={0} value={l.consumed_meters || null} disabled={!editable} onValueChange={(n) => setLine(i, { consumed_meters: n ?? 0 })} className={input} />
                 </div>}
               </>
             )}
             <div className="space-y-1">
               <label htmlFor={`ql-q-${i}`} className={label}>{t('orders.edit_quantity')}</label>
-              <input id={`ql-q-${i}`} type="number" inputMode="numeric" min={1} dir="ltr" value={l.quantity} disabled={!editable}
-                onChange={(e) => setLine(i, { quantity: Math.max(1, Math.floor(Number(e.target.value) || 1)) })} className={input} />
+              <NumberField id={`ql-q-${i}`} kind="integer" value={l.quantity} disabled={!editable}
+                onValueChange={(n) => { if (n !== null) setLine(i, { quantity: Math.max(1, Math.floor(n) || 1) }); }} className={input} />
             </div>
             <div className="space-y-1">
               <label htmlFor={`ql-p-${i}`} className={label}>{t('orders.piece_price')}</label>
-              <input id={`ql-p-${i}`} type="number" inputMode="decimal" min={0} dir="ltr" value={l.price} disabled={!editable}
-                onChange={(e) => setLine(i, { price: Math.max(0, Number(e.target.value) || 0) })} className={input} />
+              <NumberField id={`ql-p-${i}`} kind="money" min={0} value={l.price} disabled={!editable}
+                onValueChange={(n) => setLine(i, { price: n ?? 0 })} className={input} />
             </div>
             {showDiscount && (
               <div className="space-y-1">
                 <label htmlFor={`ql-d-${i}`} className={label}>{t('quotes.discount_percent')}</label>
-                <input id={`ql-d-${i}`} type="number" inputMode="decimal" min={0} max={100} dir="ltr" value={l.discount_percent || ''} placeholder="0" disabled={!editable}
-                  onChange={(e) => setLine(i, { discount_percent: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })} className={input} />
+                <NumberField id={`ql-d-${i}`} kind="percent" min={0} max={100} value={l.discount_percent || null} disabled={!editable}
+                  onValueChange={(n) => setLine(i, { discount_percent: Math.max(0, Math.min(100, n ?? 0)) })} className={input} />
               </div>
             )}
             {editable && lines.length > 1 && (

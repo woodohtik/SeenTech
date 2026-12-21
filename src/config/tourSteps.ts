@@ -63,10 +63,10 @@ export const TOUR_STEPS: TourStepDef[] = [
   {
     id: 'sidebar',
     element: '#tour-sidebar',
-    mobileElement: '#tour-mobile-menu-btn',
+    mobileElement: '#tour-mobile-tabbar', // the phone's bottom bar (seen-mobile-first-task.md)
     // Grid layout mode replaces the sidebar with a launcher grid on the home
     // screen, so that becomes the navigation anchor there.
-    fallbacks: ['#tour-mobile-menu-btn', '#tour-grid-launcher'],
+    fallbacks: ['#tour-mobile-tabbar', '#tour-grid-launcher'],
     side: 'right',
     align: 'start',
     icon: 'Compass',
@@ -255,8 +255,8 @@ export const TOUR_STEPS: TourStepDef[] = [
   {
     id: 'preferences',
     element: '#tour-user-menu',
-    mobileElement: '#tour-user-menu-mobile',
-    fallbacks: ['#tour-user-menu-mobile', '#tour-user-menu', '#tour-user-menu-grid'],
+    mobileElement: '#tour-mobile-more', // «المزيد» holds the preferences on the phone
+    fallbacks: ['#tour-mobile-more', '#tour-user-menu', '#tour-user-menu-grid'],
     side: 'bottom',
     align: 'start',
     icon: 'UserCircle',

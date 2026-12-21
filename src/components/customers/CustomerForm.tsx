@@ -2,7 +2,7 @@
  * «إضافة عميل جديد» and «تعديل بيانات العميل» (/customers/new,
  * /customers/:id/edit) -- seen-customer-page-no-scroll-task.md, phase 2: the
  * window's height, and nothing on it scrolls, not the page, not a box in it.
- * The frame of a piece's page (OrderLineMeasurePage):
+ * The frame of the order's fitted pages:
  *
  *  - The top line: the way back, the title (the name under it on a phone),
  *    the notes (a window, with «بيانات تجريبية»; a dot when there are some),
@@ -93,11 +93,11 @@ export default function CustomerForm({ tenantId, customer, onBack }: { tenantId:
   const stylePart = useStylePart();
   const panelId = useId();
   const styleDialogId = `${panelId}-style-part`;
-  const zones: FigureStyleZones | undefined = showPrefs && hasBodyMeasurements && styleState.parts.length > 0 ? {
-    ...styleState, values: watchMeasurements, active: stylePart.active, panelId: styleDialogId, onPick: stylePart.open, markRef: stylePart.markRef,
-  } : undefined;
   // A choice taken back is no value ('' would fail the three groups that take only their own values).
   const setStyle = (field: string, value: string) => setValue(`measurements.${field}` as any, (value || undefined) as any, { shouldDirty: true });
+  const zones: FigureStyleZones | undefined = showPrefs && hasBodyMeasurements && styleState.parts.length > 0 ? {
+    ...styleState, values: watchMeasurements, active: stylePart.active, panelId: styleDialogId, onPick: stylePart.open, markRef: stylePart.markRef, onChoose: setStyle,
+  } : undefined;
   const clearStyles = () => {
     const cleared = withoutStylePrefs(getValues('measurements') as Record<string, unknown>);
     Object.entries(cleared).forEach(([key, value]) => setValue(`measurements.${key}` as any, value as any, { shouldDirty: true }));

@@ -8,6 +8,7 @@ import { checkStockAvailability } from './inventoryService';
 import type { OrderHistory } from '../types';
 import { lineToServerItem, type TailoringTotals } from '../utils/tailoringOrder';
 import { notificationRecord } from '../utils/notificationText';
+import type { PaymentPart } from '../utils/splitPayment';
 
 /**
  * The one save path for a tailoring order. Every entry point (Orders, the
@@ -54,6 +55,8 @@ export interface CreateTailoringOrderInput {
   totals: TailoringTotals;
   paidAmount: number;
   paymentMethod: string;
+  /** The deposit in parts, cash + network (seen-split-payment-task.md); they add up to paidAmount. Absent: one way. */
+  paymentParts?: PaymentPart[];
   discountAmount: number;
   /** Offers taken off with «بدون عرض» (seen-promotional-offers-task.md, question 5). */
   excludedOffers?: string[];
@@ -63,8 +66,12 @@ export interface CreateTailoringOrderInput {
   isUrgent?: boolean;
   assignedTailorId?: string;
   notes?: string;
+  /** The customer's note on this order's invoice (seen-order-invoice-note-task.md); the server trims it, 200 at most. */
+  invoiceNote?: string;
   images?: string[];
   isTest?: boolean;
+  /** The customer's measurements are waiting in the offline queue: the order goes behind them, not ahead to the server. */
+  queueOnly?: boolean;
   /** Asked when the shop is short of a fabric; false cancels the save. */
   confirmShortage: (missingFabrics: string[]) => Promise<boolean>;
 }
@@ -86,6 +93,8 @@ export function markOrderSave(step: 'start' | 'checked' | 'created' | 'invoice_s
   try { performance.mark(`seen-order:${step}`); } catch { /* no performance API: nothing to time */ }
 }
 
+const QUEUE_ONLY = new Error('queue only');
+
 export async function createTailoringOrder(input: CreateTailoringOrderInput): Promise<CreateTailoringOrderResult> {
   const { tenantId, staff, customer } = input;
   const paidAmount = Math.max(0, Number(input.paidAmount) || 0);
@@ -105,6 +114,11 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
   }
 
   markOrderSave('checked');
+  const depositNote = i18n.t('orders.deposit_note', 'عربون عند إنشاء الطلب');
+  // A deposit in parts: each part its own payment and its own history line (record_order_payment_split).
+  const parts = input.paymentParts && input.paymentParts.length > 1 && paidAmount > 0
+    ? { payment_parts: input.paymentParts.map((p) => ({ ...p, note: i18n.t('orders.split.part_note', { note: depositNote, method: i18n.t(`common.payment_methods.${p.method}`), amount: p.amount.toFixed(2) }) })) }
+    : {};
   const payload = {
     p_operation_id: input.orderId,
     p_order: {
@@ -114,6 +128,7 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
       occasion_date: input.occasionDate || '',
       is_urgent: !!input.isUrgent,
       notes: input.notes || '',
+      invoice_note: input.invoiceNote || '',
       images: input.images || [],
       is_test: !!input.isTest,
       status: input.legacyStatus,
@@ -123,7 +138,8 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
       discount_amount: Math.max(0, Number(input.discountAmount) || 0),
       excluded_offers: input.excludedOffers ?? [],
       history_note: createdNote,
-      deposit_note: i18n.t('orders.deposit_note', 'عربون عند إنشاء الطلب'),
+      deposit_note: depositNote,
+      ...parts,
     },
     p_items: input.items.map(lineToServerItem),
   };
@@ -143,6 +159,7 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
   let order: Record<string, any>;
 
   try {
+    if (input.queueOnly) throw QUEUE_ONLY;
     // P3.3 / RELIABILITY-10: 15 seconds, then it is offline (the operation id makes the replay safe).
     const { data, error, status } = await supabase.rpc('create_tailoring_order', payload).abortSignal(AbortSignal.timeout(SALE_TIMEOUT_MS));
     if (error) throw Object.assign(error, { status });
@@ -155,7 +172,7 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
     }
     order = { ...(data?.order || {}), kind: 'tailoring', items: lines, history: [initialHistory] };
   } catch (rpcErr) {
-    if (!isNetworkFailure(rpcErr)) throw rpcErr;
+    if (rpcErr !== QUEUE_ONLY && !isNetworkFailure(rpcErr)) throw rpcErr;
     await enqueueTailoringOrder(input.orderId, payload);
     queuedOffline = true;
     // A local stand-in until the queue syncs: no order number yet, and the
@@ -178,7 +195,7 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
       remaining_amount: Math.round((input.totals.total - paidAmount) * 100) / 100,
       order_date: new Date().toISOString(),
       delivery_date: payload.p_order.delivery_date,
-      notes: payload.p_order.notes,
+      notes: payload.p_order.notes, invoice_note: payload.p_order.invoice_note || null,
       images: payload.p_order.images,
       assigned_tailor_id: input.assignedTailorId || null,
       is_test: payload.p_order.is_test,
