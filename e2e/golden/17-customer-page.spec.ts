@@ -105,6 +105,7 @@ test('the customer page: add with preferences, an order filled with them, cleare
   // The edit page counts them, beside the measurements, and still does not scroll; «مسح» and a save take them away.
   await page.goto(`/customers/${added.id}/edit`);
   await expect(page.getByRole('heading', { level: 2, name: 'تعديل بيانات العميل' })).toBeVisible({ timeout: 15_000 });
+  await views.getByRole('tab', { name: /^بيانات ورسم/ }).click();
   await expect(prefs.getByText('تفضيلات التفصيل (2)')).toBeVisible();
   await expectNoPageScroll(page, 'the edit page');
   await prefs.getByRole('button', { name: 'مسح', exact: true }).click();

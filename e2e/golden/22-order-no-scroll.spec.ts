@@ -240,8 +240,12 @@ test('every field of a piece reaches the save, through the windows and the page\
   const neck = page.getByRole('dialog', { name: 'تفضيلات الرقبة' });
   await neck.getByRole('button', { name: 'قلاب', exact: true }).click();
   await neck.getByRole('button', { name: 'تم', exact: true }).click();
-  await form.getByRole('textbox', { name: 'إضافات أخرى' }).fill('جيب جوال');
-  await form.getByRole('textbox', { name: 'التطريز' }).fill('على الصدر');
+  // «رسومي» with room around its thobe: the two extras are behind «+ إضافات وتطريز».
+  const extras = form.locator('[data-extras-button]');
+  if (await extras.count()) await extras.click();
+  await page.getByRole('textbox', { name: 'إضافات أخرى' }).fill('جيب جوال');
+  await page.getByRole('textbox', { name: 'التطريز' }).fill('على الصدر');
+  if (await extras.count()) await page.locator('[data-extras-box]').getByRole('button', { name: 'تم', exact: true }).click();
   await expectFits(page, 'everything filled in');
 
   await form.getByRole('button', { name: 'حفظ الطلب' }).click();

@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { createPortal } from 'react-dom';
 import { FigureTools } from './FigureTools';
 
 vi.mock('react-i18next', () => ({
@@ -81,5 +82,33 @@ describe('the preferences\' buttons in the measurements\' top line', () => {
     fireEvent.pointerDown(button());
     fireEvent.click(button());
     expect(box()).toBeNull();
+  });
+});
+
+// seen-order-inline-customer-task.md, item 3: «إضافات أخرى» has a camera, whose photos open in a window of their own
+// (on <body>, outside the box). Pressing in that window, or its Esc, is the window's: the box stays, and the photos with it.
+describe('a window opened from the box', () => {
+  function WithWindow() {
+    const [open, setOpen] = useState(false);
+    return (
+      <FigureTools extras={(
+        <>
+          <input aria-label="additions" />
+          <button type="button" onClick={() => setOpen(true)}>camera</button>
+          {open && createPortal(<div role="dialog" aria-label="photos"><button type="button">take</button></div>, document.body)}
+        </>
+      )} />
+    );
+  }
+  it('a press and an Esc in it leave the box open', () => {
+    render(<WithWindow />);
+    fireEvent.click(button());
+    fireEvent.click(screen.getByText('camera'));
+    fireEvent.pointerDown(screen.getByText('take'));
+    expect(box(), 'a press in the photos\' window').toBeTruthy();
+    fireEvent.keyDown(screen.getByText('take'), { key: 'Escape' });
+    expect(box(), 'its Esc').toBeTruthy();
+    fireEvent.pointerDown(document.body);
+    expect(box(), 'a press outside both still closes it').toBeNull();
   });
 });
