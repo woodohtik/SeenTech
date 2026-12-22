@@ -9,6 +9,7 @@ import { getPlanName, getSubscriptionInfo } from '../../../utils/tenantSubscript
 import { localeOf } from '../../../lib/direction';
 import { platformCan, whyNotKey } from '../../../shared/platformPermissions';
 import GuardedButton from './GuardedButton';
+import SetupStateBadge from './SetupStateBadge';
 import { toTenant, type TenantPageData } from './tenantPageData';
 import type { useTenantActions } from './useTenantActions';
 
@@ -47,6 +48,7 @@ export default function TenantHeader({ page, actions, verticalName, refresh }: T
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-2xl font-black text-content break-words">{tn.name}</h2>
             <SubscriptionStateBadge info={info} />
+            <SetupStateBadge tenantId={tn.id} />
             {tn.is_test && <span className="text-sm font-black px-2 py-0.5 rounded-full bg-surface-muted text-content-muted border border-border">{t('saas.tenant_page.test_shop')}</span>}
           </div>
           <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold text-content-muted">

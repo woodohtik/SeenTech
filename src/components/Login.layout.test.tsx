@@ -21,6 +21,8 @@ vi.mock('./LoginHeroDecor', () => ({ default: () => null }));
 vi.mock('./public/BusinessFooter', () => ({ default: () => <nav data-testid="legal-links" /> }));
 vi.mock('../services/referralService', () => ({ recordReferralOnSignup: vi.fn() }));
 vi.mock('../services/partnerReferralService', () => ({ recordReferralOnPartnerSignup: vi.fn() }));
+// seen-trial-skip-setup-task.md: the activity pills read the activity list (a read, not a send).
+vi.mock('../services/verticalService', () => ({ DEFAULT_VERTICAL: 'mens_tailoring', listVerticals: async () => [{ key: 'mens_tailoring', name_ar: 'خياطة رجالية', readiness: 'ready' }] }));
 
 import LoginPage from './auth/LoginPage';
 

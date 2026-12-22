@@ -23,6 +23,8 @@ import { AuthKindError, classifyAuthError, describeAuthError } from '../utils/au
 import { captureReferralCode } from '../lib/referralCode';
 import { recordPendingReferral } from '../lib/referralSignup';
 import { GoogleButton, OrDivider } from './auth/GoogleButton';
+import { createTrialShop, TRIAL_VERTICAL_UNSAVED_EVENT } from './auth/createTrialShop';
+import { VerticalPicker, initialVertical } from './auth/VerticalPicker';
 
 type ViewMode = 'login' | 'register' | 'forgot-password' | 'reset-sent';
 
@@ -63,6 +65,7 @@ export default function Login({ footer }: { footer?: React.ReactNode } = {}) {
   const [fullName, setFullName] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPhone, setRegPhone] = useState('');
+  const [vertical, setVertical] = useState(() => initialVertical(window.location.search));
   const [regPassword, setRegPassword] = useState('');
   // P5 (PLATFORM-01): signing up means agreeing to the terms and the privacy policy.
   const [acceptedLegal, setAcceptedLegal] = useState(false);
@@ -392,81 +395,17 @@ export default function Login({ footer }: { footer?: React.ReactNode } = {}) {
         });
         if (legalError) console.error('Failed to record the terms agreement:', legalError);
 
-        // Atomically create Tenant, Branch, and Initial Staff
-        // Step 1: Create Tenant
-        const { data: tenantData, error: tenantError } = await supabase
-          .from('tenants')
-          .insert({
-            name: fullName,
-            owner_email: regEmail,
-            owner_uid: user.id,
-            phone: formattedPhone,
-            status: 'active',
-            plan_id: 'free',
-            inventory_strategy: 'centralized'
-          })
-          .select('id')
-          .single();
-
-        if (tenantError) throw tenantError;
-        const tenantId = tenantData.id;
-
-        // The referral code kept since the link was opened (lib/referralCode.ts:
-        // the landing page's buttons, Google sign-up and browsing first all
-        // keep it -- seen-referral-program-fix-unify-task.md). Never waits
-        // on it: a failure keeps the code, reaches Sentry, and is tried again
-        // at the owner's next sign-in.
-        captureReferralCode(searchParams.toString());
-        void recordPendingReferral(tenantId);
-
-        // Step 2: Create initial Branch
-        const { data: branchData, error: branchError } = await supabase
-          .from('branches')
-          .insert({
-            tenant_id: tenantId,
-            name: t('common.branches.main_branch'),
-            location: t('login.main_area'),
-            phone: formattedPhone,
-            type: 'store',
-            is_main: true
-          })
-          .select('id')
-          .single();
-
-        if (branchError) throw branchError;
-        const branchId = branchData.id;
-
-        // Step 3: Create initial Staff (Owner Placeholder)
-        const { error: staffError } = await supabase
-          .from('staff')
-          .insert({
-            tenant_id: tenantId,
-            uid: user.id,
-            name: fullName,
-            email: regEmail,
-            phone: formattedPhone,
-            role: 'owner',
-            status: 'active',
-            branch_id: branchId,
-            must_change_pin: true
-          });
-
-        if (staffError) throw staffError;
-
-        const { error: requestInsertError } = await supabase
-          .from('tailor_requests')
-          .insert({
-            name: fullName,
-            phone: formattedPhone,
-            email: regEmail,
-            uid: user.id,
-            tenant_id: tenantId,
-            status: 'approved',
-            created_at: new Date().toISOString(),
-            onboarding_step: 1
-          });
-
-        if (requestInsertError) throw requestInsertError;
+        // The shop, its branch, its owner and the setup request (auth/createTrialShop.ts), then the
+        // activity chosen here (seen-trial-skip-setup-task.md). The referral code kept since the link
+        // was opened (lib/referralCode.ts -- seen-referral-program-fix-unify-task.md) is recorded
+        // against the shop without waiting: a failure keeps the code and is tried again later.
+        const { verticalSaved } = await createTrialShop(supabase, {
+          userId: user.id, fullName, email: regEmail, phone: formattedPhone, vertical,
+          branchName: t('common.branches.main_branch'), branchArea: t('login.main_area'),
+          onTenant: (tenantId) => { captureReferralCode(searchParams.toString()); void recordPendingReferral(tenantId); },
+        });
+        // Sign-up goes on; the setup screen asks for the activity, and this says why.
+        if (!verticalSaved) window.dispatchEvent(new Event(TRIAL_VERTICAL_UNSAVED_EVENT));
 
       } catch (err: any) {
         console.error('Registration/Tenant Creation Error:', err);
@@ -643,6 +582,8 @@ export default function Login({ footer }: { footer?: React.ReactNode } = {}) {
                   startIcon={Phone}
                   label={t('login.phone')}
                 />
+
+                <VerticalPicker value={vertical} onChange={setVertical} />
 
                 <div className="relative">
                   <IconInput

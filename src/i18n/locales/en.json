@@ -5436,7 +5436,9 @@
         "placeholder": "Write a note about the shop (seen by the Seen team only)",
         "add": "Add the note",
         "empty": "No notes"
-      }
+      },
+      "setup_complete": "Setup: complete",
+      "setup_incomplete": "Setup: incomplete"
     }
   },
   "sales": {
@@ -8132,5 +8134,22 @@
       "tracking": "Tracking link for the customer"
     },
     "sales_record": "Sales record"
+  },
+  "setup_pending": {
+    "title": "Finish setting up your account",
+    "desc_one": "Shop name and logo, address and tax. They appear on your invoices. 1 step left.",
+    "desc_other": "Shop name and logo, address and tax. They appear on your invoices. {{n}} steps left.",
+    "act": "Finish now",
+    "owner_finishes": "The shop owner finishes it from their account.",
+    "required_title": "Your subscription is active. Finish setting up your account",
+    "required_desc": "Shop name, address and tax are needed before you go on. They appear on every invoice.",
+    "required_act": "Start setup",
+    "later": "Later",
+    "before_pay": "After you subscribe, we will ask you to complete your shop details (name, address and tax)."
+  },
+  "signup_vertical": {
+    "label": "Your shop's activity",
+    "hint": "It decides the sections you see. To change it later, support changes it for you.",
+    "not_saved": "We could not save your shop's activity just now. You can choose it from «Finish now» when you finish setting up."
   }
 }

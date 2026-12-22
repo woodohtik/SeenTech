@@ -155,6 +155,8 @@ const SaaSLayout = React.lazy(() => import('./components/SaaSLayout'));
 import RoleGuard from './components/RoleGuard';
 import ProtectedRoute from './components/ProtectedRoute';
 import { HomeRedirect, HomeRedirectOutside } from './components/start/HomeRedirect';
+import { useSetupState } from './hooks/useSetupState';
+import { subscriptionLock } from './lib/setupGate';
 import AccessDenied from './components/AccessDenied';
 
 import AdminRoutes from './components/superadmin/AdminRoutes';
@@ -242,7 +244,7 @@ function AppContent() {
   const { dir, isRtl } = useDirection();
   const { currentStaff, setCurrentStaff } = useStaff();
   const {
-    user, isApproved, userRole, tenantId, onboardingStep, hasStaffWithPin, currentUserStaff, hasNoProfile, resolveError,
+    user, isApproved, userRole, tenantId, hasStaffWithPin, currentUserStaff, hasNoProfile, resolveError,
     loading, conflictUser, resolveConflict, rejectConflict, impersonationTenantId, logout: authLogout, refreshDbUser,
   } = useAuth();
   useAppShown(!loading && ((!!user && isApproved) || window.location.pathname !== '/'));
@@ -435,27 +437,13 @@ function AppContent() {
   // step) is now entirely owned by AuthContext (see resolveIdentity there) —
   // this used to be a second, duplicate Firebase onIdTokenChanged listener.
 
-  const onboardingCompletedLocal = localStorage.getItem('onboarding_completed') === 'true';
   /*
-   * hasNoProfile (لا صف staff/saas_users/tailor_requests بعد إعادة محاولات
-   * AuthContext) يعني أغلب الأحيان تسجيلاً ناجحاً لكن إعداد المتجر لم
-   * يكتمل بعد — نُوجّه مباشرة لصفحة التهيئة بدل عرض شاشة "تعذّر التحقق"
-   * (AccountIssueScreen، متغيّر no_profile) التي كانت تتطلّب من المستخدم
-   * الضغط على "إعادة المحاولة" أو "تسجيل الخروج" يدوياً بلا داعٍ.
-   *
-   * onboardingStep < 4 وحدها لا تكفي: حساب لديه tailor_requests معتمد
-   * (approved) بـonboarding_step = 4 لكن بلا أي متجر فعلي فعلاً (tenantId
-   * null -- السيناريو الذي يغطيه الشفاء الذاتي في Onboarding.tsx نفسه،
-   * "لا متجر مرتبط بهذا الحساب على الإطلاق") كان يمر من هذا الشرط دون أن
-   * يُوجَّه لصفحة التهيئة أبداً، فيدخل التطبيق الرئيسي بـtenantId فارغ إلى
-   * الأبد -- كل صفحة تعتمد عليه (الطلبات، المبيعات) تبقى عالقة في شاشة
-   * التحميل بلا نهاية. إضافة `!tenantId` هنا آمنة: هذا الفرع من
-   * AuthContext.resolveIdentity (قسم 4، "Onboarding request") هو المصدر
-   * الوحيد لـtenantId=null مع userRole='owner' -- أي حساب staff/tenant
-   * فعلي يُحسَم في قسم أسبق بـtenantId حقيقي، فلا يصل لهذا الشرط إطلاقاً.
+   * seen-trial-skip-setup-task.md (lib/setupGate.ts): the setup screen first for an account with no
+   * shop or no profile (as before -- see the history of this comment in git), and for a shop that
+   * subscribed to a paid plan with its setup unfinished. A shop on the free plan works with its
+   * setup pending: the «أكمل تهيئة حسابك» bar and /setup.
    */
-  const needsOnboarding = (user && isApproved && userRole === 'owner' && (!tenantId || (onboardingStep > 0 && onboardingStep < 4)))
-    || (user && hasNoProfile);
+  const { needsOnboarding, setupPending, subscribedSetup } = useSetupState();
   const isTenantOwner = userRole === 'owner' || userRole === 'admin';
   
   // Security Checks
@@ -467,57 +455,9 @@ function AppContent() {
   const isReferralPartner = userRole === 'referral_partner';
   const effectiveTenantId = (isSaaSStaff && impersonationTenantId) ? impersonationTenantId : tenantId;
 
-  // Trial & Subscription Expiry Checks
+  // Trial & Subscription Expiry Checks (lib/setupGate.ts subscriptionLock, unchanged).
   const tenant = (currentUserStaff as any)?.tenant;
-  const tenantCreatedAt = tenant?.created_at;
-  let isTrialExpired = false;
-  let isSubscriptionExpired = false;
-
-  if (user && !isSaaSStaff && tenant) {
-    const now = new Date();
-
-    // 1. Check if they are currently on an active trial (trial_ends_at is in the future)
-    const trialEndsAt = tenant.trial_ends_at ? new Date(tenant.trial_ends_at) : null;
-    const hasActiveTrial = trialEndsAt ? (trialEndsAt > now) : false;
-
-    // 2. Determine if the plan is free or trial
-    const planId = tenant.plan_id || '';
-    const isFreePlan = !planId || planId === 'free' || planId.includes('trial');
-
-    // 3. Paid-subscription lifecycle lives in subscription_status
-    // (trial/active/locked/purge_pending; the database's trial_lock_sweep and
-    // app_current_tenant_id set and read it) -- tenants has no subscription_end_date column at
-    // all (confirmed absent live, see
-    // 20260822090400_tenants_owner_update_and_plan_guard.sql), and
-    // tenant.status is a *different* column (tenant_status:
-    // active/inactive/pending) that never actually holds 'locked' or
-    // 'suspended'. A prior version of this check read both of those, so a
-    // paid tenant whose subscription_status the billing-enforcement sweep
-    // set to 'locked' was never actually locked out here -- always fell
-    // through to full access.
-    const hasActiveSubscription = !isFreePlan && tenant.subscription_status === 'active';
-    const isLockedOrPurging = tenant.subscription_status === 'locked' || tenant.subscription_status === 'purge_pending';
-
-    if (!hasActiveSubscription && !hasActiveTrial) {
-      if (isFreePlan) {
-        // Free plan: expired if trial_ends_at is past or 14-day limit from creation
-        if (trialEndsAt) {
-          if (trialEndsAt <= now) {
-            isTrialExpired = true;
-          }
-        } else if (tenantCreatedAt) {
-          const createdDate = new Date(tenantCreatedAt);
-          const diffTime = now.getTime() - createdDate.getTime();
-          const diffDays = diffTime / (1000 * 60 * 60 * 24);
-          if (diffDays > 14) {
-            isTrialExpired = true;
-          }
-        }
-      } else if (isLockedOrPurging) {
-        isSubscriptionExpired = true;
-      }
-    }
-  }
+  const { isTrialExpired, isSubscriptionExpired } = user && !isSaaSStaff && tenant ? subscriptionLock(tenant) : { isTrialExpired: false, isSubscriptionExpired: false };
 
   const effectiveRole = currentStaff?.role || userRole || 'tailor';
   const layoutModeKey = `layoutMode_${effectiveTenantId}_${currentStaff?.id || effectiveRole}`;
@@ -541,7 +481,7 @@ function AppContent() {
   }, [layoutModeKey]);
 
   // PIN Access Logic
-  const needsPinSetup = user && isApproved && !needsOnboarding && userRole === 'owner' && currentUserStaff?.mustChangePin === true && !isSaaSStaff && !!tenantId && tenantId !== 'null';
+  const needsPinSetup = user && isApproved && !needsOnboarding && !setupPending && userRole === 'owner' && currentUserStaff?.mustChangePin === true && !isSaaSStaff && !!tenantId && tenantId !== 'null';
   const showPinLogin = user && isApproved && !isSaaSStaff && !currentStaff && hasStaffWithPin && !needsPinSetup;
   const showForcePinSetup = false; // Retired in favor of automatic setup
 
@@ -722,7 +662,7 @@ function AppContent() {
             element={
               needsOnboarding ? (
                 <React.Suspense fallback={<MainSkeleton />}>
-                  <Onboarding onComplete={() => refreshDbUser()} />
+                  <Onboarding onComplete={() => refreshDbUser()} subscribed={subscribedSetup} />
                 </React.Suspense>
               ) : <Navigate to="/" />
             } 
@@ -777,6 +717,7 @@ function AppContent() {
                             <Routes>
                               <Route path="/" element={userRole === 'super_admin' && !impersonationTenantId ? <Navigate to="/admin/dashboard" /> : <HomeRedirect role={effectiveRole}><RouteBoundary><Dashboard tenantId={effectiveTenantId!} /></RouteBoundary></HomeRedirect>} />
                               <Route path="/start" element={<RouteBoundary><QuickStart tenantId={effectiveTenantId!} /></RouteBoundary>} />
+                              <Route path="/setup" element={setupPending && userRole === 'owner' ? <RouteBoundary><Onboarding mode="optional" onComplete={() => refreshDbUser()} /></RouteBoundary> : <Navigate to="/" replace />} />{/* seen-trial-skip-setup-task.md */}
                               <Route path="/dashboard" element={currentStaff?.role === 'tailor' ? <Navigate to="/my-work" replace /> : ( // the tailor has no home: «شغلي» (sign-in lands here)
                                 <RouteBoundary>
                                   <ProtectedRoute allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager']} permission="dashboard.view" userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>
@@ -898,6 +839,7 @@ function AppContent() {
                         <Routes>
                           <Route path="/" element={userRole === 'super_admin' && !impersonationTenantId ? <Navigate to="/admin/dashboard" /> : <HomeRedirect role={effectiveRole}><RouteBoundary><Dashboard tenantId={effectiveTenantId!} /></RouteBoundary></HomeRedirect>} />
                           <Route path="/start" element={<RouteBoundary><QuickStart tenantId={effectiveTenantId!} /></RouteBoundary>} />
+                          <Route path="/setup" element={setupPending && userRole === 'owner' ? <RouteBoundary><Onboarding mode="optional" onComplete={() => refreshDbUser()} /></RouteBoundary> : <Navigate to="/" replace />} />{/* seen-trial-skip-setup-task.md */}
                           <Route path="/dashboard" element={currentStaff?.role === 'tailor' ? <Navigate to="/my-work" replace /> : ( // the tailor has no home: «شغلي» (sign-in lands here)
                             <RouteBoundary>
                               <ProtectedRoute permission="dashboard.view" allowedRoles={['super_admin', 'tenant_admin', 'owner', 'admin', 'manager']} userRole={effectiveRole} staff={currentStaff} isImpersonating={!!impersonationTenantId}>

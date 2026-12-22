@@ -44,7 +44,12 @@ BEGIN
    LIMIT 1;
 
   IF v_tenant_id IS NOT NULL THEN
-    SELECT to_jsonb(t) INTO v_tenant FROM public.tenants t WHERE t.id = v_tenant_id;
+    -- seen-trial-skip-setup-task.md: the plan's price (free = 0) and whether the shop's setup is
+    -- unfinished, read here with the shop -- no second request.
+    SELECT to_jsonb(t) || jsonb_build_object('plan_price', p.price, 'setup_pending', public.app_shop_setup_pending(t.id))
+      INTO v_tenant
+      FROM public.tenants t LEFT JOIN public.plans p ON p.id = t.plan_id
+     WHERE t.id = v_tenant_id;
     BEGIN
       v_has_pin := EXISTS (SELECT 1 FROM public.staff_ids_with_pin_set(v_tenant_id));
     EXCEPTION WHEN OTHERS THEN
