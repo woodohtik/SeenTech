@@ -15,7 +15,10 @@ const unique = () => `${Date.now()}${Math.floor(Math.random() * 1000)}`;
 const SETUP_PIN = '4826';
 const bar = (page: Page) => page.locator('[data-setup-pending="trial"]');
 
-async function signUp(page: Page, email: string, ownerName: string) {
+// The shots go where CI uploads them on every run (artifact golden-screens, folder trial-setup).
+const SHOTS = 'golden-screens/trial-setup';
+
+async function signUp(page: Page, email: string, ownerName: string, shot?: string) {
   await page.addInitScript(() => { try { localStorage.setItem('hasSeenOnboarding', 'true'); } catch { /* none */ } });
   await page.goto('/login?view=register&vertical=mens_tailoring');
   await page.getByLabel(/^الاسم الكامل/).fill(ownerName);
@@ -28,6 +31,7 @@ async function signUp(page: Page, email: string, ownerName: string) {
   await page.getByLabel(/^البريد الإلكتروني/).fill(email);
   await page.getByLabel(/^كلمة المرور/).first().fill(TEST_PASSWORD);
   await page.getByRole('checkbox').check();
+  if (shot) await page.screenshot({ path: `${SHOTS}/${shot}`, fullPage: true });
   await page.getByRole('button', { name: 'إنشاء حساب' }).click();
 }
 
@@ -39,7 +43,7 @@ async function shopOf(email: string) {
 test('free plan: «الوصول السريع» first, the bar after the first order, the setup, then the PIN', async ({ page }) => {
   test.setTimeout(240_000);
   const email = `trial-${unique()}@golden.test`;
-  await signUp(page, email, 'ناصر صاحب المحل');
+  await signUp(page, email, 'ناصر صاحب المحل', '1-signup-activity.png');
 
   // No setup screen and no PIN: straight to «الوصول السريع».
   await expect(page).toHaveURL(/\/start$/, { timeout: 40_000 });
@@ -66,7 +70,7 @@ test('free plan: «الوصول السريع» first, the bar after the first or
   await expect(bar(page)).toBeVisible({ timeout: 40_000 });
   await expect(bar(page).getByText('أكمل تهيئة حسابك')).toBeVisible();
   await expect(bar(page).getByText(/باقي 3 خطوات/)).toBeVisible();
-  await page.screenshot({ path: 'test-results/38-trial-bar-desktop.png' });
+  await page.screenshot({ path: `${SHOTS}/2-trial-bar-desktop.png` });
 
   // «أكمل الآن»: the setup in the shell, filled with what the shop has, with «لاحقاً».
   await bar(page).getByRole('button', { name: 'أكمل الآن' }).click();
@@ -121,7 +125,7 @@ test('the bar on the phone: its button under the words, the whole width', async 
   const title = (await bar(page).getByText('أكمل تهيئة حسابك').boundingBox())!;
   expect(btn.y, 'the button under the words').toBeGreaterThan(title.y + title.height - 1);
   expect(btn.width, 'the whole width').toBeGreaterThan(box.width - 40);
-  await page.screenshot({ path: 'test-results/38-trial-bar-phone.png' });
+  await page.screenshot({ path: `${SHOTS}/3-trial-bar-phone.png` });
 });
 
 test('subscribed with the setup unfinished: the setup first, orange, no «لاحقاً»', async ({ page }) => {
@@ -146,5 +150,5 @@ test('subscribed with the setup unfinished: the setup first, orange, no «لاح
   // No other page.
   await page.goto('/orders');
   await expect(page.locator('#onboarding-shopName')).toBeVisible({ timeout: 40_000 });
-  await page.screenshot({ path: 'test-results/38-required-setup.png' });
+  await page.screenshot({ path: `${SHOTS}/4-required-setup.png` });
 });
