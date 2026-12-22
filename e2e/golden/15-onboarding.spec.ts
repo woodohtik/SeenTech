@@ -12,6 +12,7 @@ import { TEST_PASSWORD } from './fixtures';
 // owner keeps their own name (M3), a refresh keeps what was typed and the
 // step (M4), the fields of a row and the two footer buttons are 48 high
 // (T1, T2), and the screen is Seen's own (T12).
+// Since seen-trial-skip-setup-task.md the setup is reached from /setup (the shop works before it).
 
 test.use({ viewport: { width: 1280, height: 900 } });
 
@@ -28,6 +29,9 @@ async function signUp(page: Page, email: string, ownerName: string) {
   await page.getByLabel(/^كلمة المرور/).first().fill(TEST_PASSWORD);
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'إنشاء حساب' }).click();
+  // seen-trial-skip-setup-task.md: a free-plan shop opens on «الوصول السريع»; its setup is on /setup.
+  await expect(page).toHaveURL(/\/start$/, { timeout: 40_000 });
+  await page.goto('/setup');
   await expect(page.locator('#onboarding-shopName')).toBeVisible({ timeout: 40_000 });
 }
 
@@ -37,8 +41,9 @@ async function finishSetup(page: Page, shopName: string, vatNumber: string, city
   const next = page.getByRole('button', { name: 'الخطوة التالية' });
   const height = async (target: ReturnType<Page['locator']>) => Math.round((await target.boundingBox())!.height);
   if (opts.look) {
-    // T12: Seen's logo, not a second identity.
-    await expect(page.locator('img[src="/Logo.svg"]')).toBeVisible();
+    // T12: Seen's logo, not a second identity. The setup's own logo: /setup opens inside the app,
+    // so the sidebar's logo is on the page too (seen-trial-skip-setup-task.md).
+    await expect(page.locator('#tour-dashboard-container img[src="/Logo.svg"]')).toBeVisible();
     await expect(page.getByText('Seen System')).toHaveCount(0);
     // T1: the boxes of a row are the same height (they were 48 beside 54).
     const boxes = [

@@ -36,6 +36,7 @@ import { useToast } from '../contexts/ToastContext';
 import { printSubscriptionReceipt, subscriptionReceiptHtml, type SubscriptionPayment } from '../lib/subscriptionReceipt';
 import { exportTenantData } from '../services/tenantExportService';
 import { useAuth } from '../contexts/AuthContext';
+import SetupBeforePayNote from './setup/SetupBeforePayNote';
 import { SUPPORT_EMAIL } from '../constants/support';
 import { planNameText, planFeatureText } from '../utils/planText';
 import { isRtlLang, localeOf } from '../lib/direction';
@@ -436,9 +437,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
             {t('billing.pricing_eyebrow')}
           </span>
           <h3 className="text-2xl sm:text-3xl font-black text-content">{t('billing.pricing_title')}</h3>
-          <p className="text-sm text-content-muted font-bold">
-            {t('billing.pricing_desc')}
-          </p>
+          <p className="text-sm text-content-muted font-bold">{t('billing.pricing_desc')}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
@@ -688,6 +687,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
                 </div>
               </div>
 
+              <SetupBeforePayNote />{/* seen-trial-skip-setup-task.md: the setup comes after subscribing */}
               {/* Payment Method */}
               <div className="space-y-2">
                 <label className="text-sm font-black text-content uppercase block">{t('billing.modal_payment_method')}</label>

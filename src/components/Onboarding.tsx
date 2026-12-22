@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Coins, Globe, MapPin, Store, Phone, ArrowLeft, ArrowRight, Loader2, Upload, ShieldCheck, CheckCircle, ChevronDown, CheckCircle2, Image as ImageIcon, Check, LogOut } from 'lucide-react';
+import { Coins, Globe, MapPin, Store, Phone, ArrowLeft, ArrowRight, Loader2, Upload, ShieldCheck, ChevronDown, CheckCircle2, Image as ImageIcon, Check, LogOut } from 'lucide-react';
 import { Controller } from 'react-hook-form';
 import { SmartSelect } from './ui/SmartSelect';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { uploadImageToSupabase } from '../lib/supabase/storage';
 import { isAllowedImageFile } from '../lib/imageValidation';
 import { supabase } from '../lib/supabase/client';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { hashPin } from '../services/staffService';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -18,6 +18,11 @@ import { completeOnboarding, logSetupDone, vatNumberMissing } from '../services/
 import { clearOnboardingDraft, readOnboardingDraft, writeOnboardingDraft } from '../utils/onboardingDraft';
 import { Button } from './ui/Button';
 import { OnboardingMap } from './onboarding/OnboardingMap';
+import { OnboardingStepper } from './onboarding/OnboardingStepper';
+import { OnboardingVerticalField } from './onboarding/OnboardingVerticalField';
+import SetupPendingBar from './setup/SetupPendingBar';
+import { useShopHasOrders } from '../hooks/useShopHasOrders';
+import { TRIAL_VERTICAL_UNSAVED } from './auth/createTrialShop';
 import { cn } from '../lib/utils';
 import { analytics, AnalyticsEvent } from '../services/analyticsService';
 import { markSetup } from '../services/activationService';
@@ -29,19 +34,33 @@ type Step = 1 | 2 | 3;
 
 interface OnboardingProps {
   onComplete?: () => void;
+  /**
+   * seen-trial-skip-setup-task.md, phase 5: 'optional' is «أكمل الآن» (/setup, in the shell): filled
+   * with what the shop has, and «لاحقاً» goes back. 'required' is /onboarding, as before.
+   */
+  mode?: 'optional' | 'required';
+  /** Required because the shop subscribed to a paid plan: the orange bar on top. */
+  subscribed?: boolean;
 }
 
-export default function Onboarding({ onComplete }: OnboardingProps) {
+export default function Onboarding({ onComplete, mode = 'required', subscribed = false }: OnboardingProps) {
   const { t, i18n } = useTranslation();
   const { dir } = useDirection();
   const { success: showSuccess, handleError: handleGlobalError, error: showError } = useToast();
-  const { user: authUser, logout } = useAuth();
+  const { user: authUser, logout, currentUserStaff } = useAuth();
+  const shop = (currentUserStaff as { tenant?: { name?: string; phone?: string; vertical?: string } } | null)?.tenant;
+  const optional = mode === 'optional';
+  // The activity saved at sign-up is shown, not chosen (Login keeps it here when saving it failed);
+  // a shop with orders keeps its activity in any case.
+  const shopHasOrders = useShopHasOrders(optional ? (currentUserStaff as { tenant_id?: string } | null)?.tenant_id : null);
+  const verticalLocked = (optional && !localStorage.getItem(TRIAL_VERTICAL_UNSAVED)) || shopHasOrders;
   const [currentStep, setCurrentStep] = useState<Step>(1);
   const [loading, setLoading] = useState(false);
   const [verticals, setVerticals] = useState<Vertical[]>([]);
   // The vertical's starter kit, optional (seen-open-verticals-task.md, phase 5).
   const [starterKit, setStarterKit] = useState(true);
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Dynamic activity-type list — DB-driven (verticals table) instead of a
   // hardcoded 3-option enum, so a newly-added vertical (e.g. fabric_store)
@@ -66,9 +85,9 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
     mode: 'onChange',
     defaultValues: {
       customerId: `SN-${Math.floor(100000 + Math.random() * 900000)}`,
-      shopName: '',
-      phone: authUser?.phone || '',
-      vertical: DEFAULT_VERTICAL,
+      shopName: optional ? shop?.name || '' : '',
+      phone: (optional && shop?.phone) || authUser?.phone || '',
+      vertical: (optional && (localStorage.getItem(TRIAL_VERTICAL_UNSAVED) || shop?.vertical)) || DEFAULT_VERTICAL,
       taxNumber: '',
       taxStatus: 'registered' as const,
       address: '',
@@ -237,9 +256,10 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
       markSetup(tenantId).catch(() => {}); // Reforge: Setup Moment
       setupSaved.current = true;
       clearOnboardingDraft(user.id);
+      localStorage.removeItem(TRIAL_VERTICAL_UNSAVED);
 
       // The vertical's starter kit, if chosen: never blocks the sign-up (settings can add it later).
-      if (starterKit && data.vertical && data.vertical !== 'mens_tailoring') {
+      if (!verticalLocked && starterKit && data.vertical && data.vertical !== 'mens_tailoring') {
         try {
           await supabase.rpc('apply_vertical_starter');
         } catch (err) {
@@ -285,10 +305,17 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   };
 
   return (
-    <div className="min-h-screen bg-surface-muted flex flex-col items-center justify-center p-3 sm:p-6 md:p-8 font-sans" dir={dir}>
+    <div className={cn(optional ? "flex flex-col items-center p-0 sm:p-2" : "min-h-screen bg-surface-muted flex flex-col items-center justify-center p-3 sm:p-6 md:p-8", "font-sans")} dir={dir}>
+      {subscribed && <div className="w-full max-w-6xl mb-6 [&>section]:mx-0 [&>section]:mt-0"><SetupPendingBar kind="required" /></div>}
       {/* Container Expansion */}
       <div className="w-full max-w-6xl relative">
 
+        {optional ? (
+          <button type="button" onClick={() => (location.key !== 'default' ? navigate(-1) : navigate('/'))}
+            className={cn("absolute top-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold text-content-muted hover:text-content hover:bg-surface transition-all min-h-11", dir === 'rtl' ? "left-0" : "right-0")}>
+            {t('setup_pending.later')}
+          </button>
+        ) : (
         <button
           type="button"
           onClick={() => logout()}
@@ -300,6 +327,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
           <LogOut size={15} />
           {t('common.logout_from_account')}
         </button>
+        )}
 
         <div className="mb-14 sm:mb-16">
             {/* Logo/Branding Header */}
@@ -309,32 +337,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
             </div>
 
             {/* Form Stepper */}
-            <div className="flex items-center justify-between relative px-2">
-              <div className="absolute top-1/2 left-7 right-7 sm:left-9 sm:right-9 h-0.5 bg-border -translate-y-1/2 z-0" />
-              {steps.map((s, idx) => {
-                const Icon = s.icon;
-                const isActive = currentStep === s.id;
-                const isCompleted = (currentStep as number) > s.id;
- 
-                return (
-                  <div key={s.id} className="relative z-10 flex flex-col items-center group">
-                    <div className={cn(
-                      "w-10 h-10 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center transition-all duration-500 border-4 border-surface-muted",
-                      isActive ? "bg-brand text-white shadow-xl shadow-brand/30 scale-110" : 
-                      isCompleted ? "bg-success text-white" : "bg-white text-content-muted"
-                    )}>
-                      {isCompleted ? <CheckCircle size={18} className="sm:w-6 sm:h-6" /> : <Icon size={18} className="sm:w-6 sm:h-6" />}
-                    </div>
-                    <div className="absolute -bottom-8 sm:-bottom-10 whitespace-nowrap text-center">
-                      <p className={cn(
-                        "text-sm font-black uppercase transition-colors",
-                        isActive ? "text-brand" : "text-content-muted"
-                      )}>{s.title}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <OnboardingStepper steps={steps} current={currentStep} />
           </div>
  
         <AnimatePresence mode="wait">
@@ -408,43 +411,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                         {errors.phone && <p className="text-sm text-danger font-bold mt-1 ps-2">{errors.phone.message as string}</p>}
                       </div>
 
-                      <div className="md:col-span-2 space-y-2">
-                        <label className="text-sm font-bold text-content flex items-center gap-2">
-                          {t('onboarding.fields.activity_type')}
-                        </label>
-                        <Controller
-                          control={control}
-                          name="vertical"
-                          render={({ field }) => (
-                            <SmartSelect
-                              {...field}
-                              className="w-full bg-white border border-border focus-within:border-brand rounded-xl h-12 px-3 text-sm sm:text-base font-bold outline-none transition-all shadow-sm"
-                              // Only a ready vertical can be chosen (Phase 0 of
-                              // seen-verticals-readiness-task.md; the database
-                              // refuses the others too). A list from an older
-                              // database (no readiness) stays as it was.
-                              options={verticals.map((v) => {
-                                const open = !v.readiness || v.readiness === 'ready';
-                                return {
-                                  value: v.key,
-                                  label: i18n.language === 'ar' ? v.name_ar : (v.name_en || v.name_ar),
-                                  disabled: !open,
-                                  badge: open ? undefined : t('onboarding.vertical_coming_soon', 'قريباً'),
-                                };
-                              })}
-                            />
-                          )}
-                        />
-                        {watch('vertical') && watch('vertical') !== 'mens_tailoring' && (
-                          <label className="flex items-start gap-3 min-h-11 pt-2 cursor-pointer" data-testid="onboarding-starter-kit">
-                            <input type="checkbox" checked={starterKit} onChange={(e) => setStarterKit(e.target.checked)} className="w-5 h-5 mt-0.5 accent-brand shrink-0" />
-                            <span className="text-sm text-content">
-                              <span className="font-bold block">{t('onboarding.starter_kit')}</span>
-                              <span className="text-content-muted">{t('onboarding.starter_kit_hint')}</span>
-                            </span>
-                          </label>
-                        )}
-                      </div>
+                      <OnboardingVerticalField control={control} value={watch('vertical')} verticals={verticals} locked={verticalLocked} starterKit={starterKit} onStarterKit={setStarterKit} />
 
                       <div className="md:col-span-2 space-y-2">
                         <label className="text-sm font-bold text-content block">{t('onboarding.fields.logo')}</label>

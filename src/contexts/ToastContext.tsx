@@ -108,7 +108,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     // seen-whatsapp-templates-task.md: a number that cannot be a WhatsApp number.
     const onBadPhone = () => showToast('error', t('whatsapp.invalid_phone'));
     window.addEventListener('seen-whatsapp-invalid-phone', onBadPhone);
+    // seen-trial-skip-setup-task.md: sign-up could not save the shop's activity; the setup asks for it.
+    const onVerticalUnsaved = () => showToast('info', t('signup_vertical.not_saved'));
+    window.addEventListener('seen-trial-vertical-unsaved', onVerticalUnsaved);
     return () => {
+      window.removeEventListener('seen-trial-vertical-unsaved', onVerticalUnsaved);
       window.removeEventListener(APP_WRITE_ERROR_EVENT, onWriteError);
       window.removeEventListener('seen-whatsapp-disabled', onWhatsAppOff);
       window.removeEventListener('seen-whatsapp-invalid-phone', onBadPhone);

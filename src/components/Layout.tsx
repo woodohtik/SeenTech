@@ -3,7 +3,9 @@ import React from 'react';
 import { SkipLink } from './ui/SkipLink';
 import { useMeasuredSteps, useShellLayout } from '../hooks/useShellLayout';
 import { assistantWidthCss } from '../lib/shellLayout';
-import SubscriptionExpiryBanner from './SubscriptionExpiryBanner';
+import ShellTopBars from './setup/ShellTopBars';
+import { useSetupState } from '../hooks/useSetupState';
+import { useShopHasOrders } from '../hooks/useShopHasOrders';
 import { setShopWhatsAppSettings } from '../utils/whatsapp';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -50,7 +52,6 @@ const SeenAIFab = React.lazy(() => import('./SeenAIFab'));
 import ErrorBoundary from './ErrorBoundary';
 import { useConfirm } from '../contexts/ConfirmContext';
 const OnboardingTour = React.lazy(() => import('./OnboardingTour'));
-import SetupChecklistBar from './SetupChecklistBar';
 import NewOrderAlert from './NewOrderAlert';
 
 
@@ -222,6 +223,9 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
   .filter(item => isActingAsSaaS || isNavItemShown(item, canNav, verticalModules, activeVertical, seesAll));
   usePageTitle(pageTitle(location.pathname, navItems, t, i18n.language)); // the tab's title, page by page (seen-full-live-test-2026-12-13-task.md, ت15)
   const canViewBilling = hasPermission('settings.billing');
+  // seen-trial-skip-setup-task.md: the tour does not open by itself while the setup is unfinished, or before the first order.
+  const shopHasOrders = useShopHasOrders(isActingAsSaaS ? null : tenantId);
+  const tourHeld = useSetupState().setupPending || !shopHasOrders;
 
   // Stable identities for the guided tour, so its internal memoization holds
   // instead of rebuilding the step list on every Layout render.
@@ -449,13 +453,8 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
           "flex-1 flex flex-col overflow-x-hidden max-lg:overflow-x-clip", // clip, not hidden, on the phone: hidden made it a scroll box, and the lists' sticky chips counted from it
           isFitPage(location.pathname) && "min-h-0 overflow-y-hidden"
         )}>
-        {!orderFocus && !isActingAsSaaS && !impersonationTenantId && currentStaff?.has_seen_onboarding && (
-          <SetupChecklistBar tenantId={tenantId} hasPermission={tourHasPermission} />
-        )}
-        {/* P5 (PLATFORM-02): warn before the subscription ends and during the grace days. */}
-        {!orderFocus && !isActingAsSaaS && !impersonationTenantId && canViewBilling && (
-          <SubscriptionExpiryBanner tenantId={tenantId} />
-        )}
+        {/* The setup bar or the quick-start bar, and the subscription warning (setup/ShellTopBars). */}
+        <ShellTopBars tenantId={tenantId} hidden={orderFocus || isActingAsSaaS || !!impersonationTenantId} showChecklist={!!currentStaff?.has_seen_onboarding} canViewBilling={canViewBilling} hasPermission={tourHasPermission} />
 
         <main
           ref={mainRef}
@@ -555,7 +554,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
         tenantLogo={tenantLogo}
         hasPermission={tourHasPermission}
         navRoutes={tourNavRoutes}
-        ready={!permissionsLoading && !isActingAsSaaS}
+        ready={!permissionsLoading && !isActingAsSaaS && !tourHeld}
         hasSeenOnboardingDb={currentStaff?.has_seen_onboarding}
       />
       </React.Suspense>

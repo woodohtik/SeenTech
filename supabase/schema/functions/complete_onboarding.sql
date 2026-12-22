@@ -23,6 +23,8 @@ DECLARE
   v_branch_name text := COALESCE(NULLIF(btrim(p->>'mainBranchName'), ''), 'الفرع الرئيسي');
   v_tenant     uuid;
   v_branch     uuid;
+  v_old_vertical text;
+  v_old_modules  jsonb;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'not signed in' USING ERRCODE = '28000';
@@ -41,6 +43,8 @@ BEGIN
     SET email = EXCLUDED.email, display_name = EXCLUDED.display_name, phone = EXCLUDED.phone;
 
   SELECT id INTO v_tenant FROM public.tenants WHERE owner_uid = v_uid ORDER BY created_at LIMIT 1;
+  -- seen-trial-skip-setup-task.md: the activity and modules before this save (sign-up may have set them).
+  SELECT vertical, enabled_modules INTO v_old_vertical, v_old_modules FROM public.tenants WHERE id = v_tenant;
 
   -- An account that reached the setup screen with no shop behind it: the
   -- shop, its branch and its owner are created here, as sign-up would have.
@@ -70,7 +74,14 @@ BEGIN
   END IF;
   -- seen-remove-pos-mens-tailoring-task.md, phase 5: the modules a shop starts with follow
   -- its activity (a men's tailoring shop starts without the selling screen). First setup only.
-  PERFORM public.app_apply_starting_modules();
+  -- seen-trial-skip-setup-task.md: only when the activity changes in this save, or the modules were never
+  -- worked out (a new shop, or still the column's default) -- a shop on the free plan works before its
+  -- setup, and the modules its owner chose meanwhile are kept.
+  IF v_old_vertical IS DISTINCT FROM COALESCE(NULLIF(p->>'vertical', ''), 'mens_tailoring')
+     OR v_old_modules IS NULL
+     OR v_old_modules = '["pos", "orders", "inventory", "invoicing", "customers"]'::jsonb THEN
+    PERFORM public.app_apply_starting_modules();
+  END IF;
 
   SELECT id INTO v_branch FROM public.branches WHERE tenant_id = v_tenant AND is_main LIMIT 1;
   IF v_branch IS NULL THEN
