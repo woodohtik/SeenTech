@@ -8152,6 +8152,51 @@
     "hint": "It decides the sections you see. To change it later, support changes it for you.",
     "not_saved": "We could not save your shop's activity just now. You can choose it from «Finish now» when you finish setting up."
   },
+  "guide": {
+    "first_order": {
+      "label": "First order guide",
+      "step_of": "Step {{n}} of {{total}}",
+      "skip": "Skip the guide",
+      "next": "Next",
+      "skipped": "You can bring it back from Help → First order guide",
+      "menu": "First order guide",
+      "menu_desc": "Walks you step by step until your first order is saved",
+      "steps": {
+        "new_order": {
+          "title": "Start here",
+          "line": "Tap «New order» to make your first order."
+        },
+        "customer": {
+          "title": "Who is the customer?",
+          "line": "Type their name or mobile. If they are new, choose «New customer» and enter their name and mobile."
+        },
+        "piece": {
+          "title": "What are you making?",
+          "line": "Choose the piece and the fabric. If the customer brought the fabric, choose «{{external}}»."
+        },
+        "measure": {
+          "title": "Measurements",
+          "line": "Enter the customer's measurements. They are kept for their next orders."
+        },
+        "price": {
+          "title": "What is the price?",
+          "line": "The piece's price, and the quantity if there is more than one."
+        },
+        "when": {
+          "title": "When is delivery?",
+          "line": "Choose the day you will deliver the order."
+        },
+        "money": {
+          "title": "Payment",
+          "line": "Enter what you received now (the deposit) and how it was paid. It can be zero."
+        },
+        "save": {
+          "title": "Save the order",
+          "line": "Tap «Save order», and you are done."
+        }
+      }
+    }
+  },
   "celebrate": {
     "first_customer": {
       "title": "Congrats! You added your first customer",

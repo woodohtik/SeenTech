@@ -12,6 +12,7 @@ import { planDaysLeft } from '../planDaysLeft';
 import { showHeaderTrialBadge } from '../headerTrialBadge';
 import type { MobileNavItem } from '../../config/navigation';
 import { Sheet, SheetItem, SheetRule } from './Sheet';
+import FirstOrderGuideMenuItem from '../guide/FirstOrderGuideMenuItem';
 
 interface MoreSheetProps {
   open: boolean;
@@ -105,6 +106,7 @@ export function MoreSheet({ open, onClose, tenantId, shopName, sections, person,
       <SheetItem icon={<Compass size={18} />} onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('start_onboarding_tour')); }}>
         {t('settings_page.appearance.restart_tour')}
       </SheetItem>
+      <FirstOrderGuideMenuItem variant="sheet" onDone={onClose} />
       <SheetItem icon={<UserRound size={18} />} onClick={person.to ? () => go(person.to as string) : undefined}>
         <span className="block">{t('mobile.account')}</span>
         <span className="block text-sm font-bold text-content-muted">{person.name} · {person.role}</span>

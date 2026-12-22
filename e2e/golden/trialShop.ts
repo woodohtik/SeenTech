@@ -25,3 +25,11 @@ export async function signUpTrial(page: Page, email: string, ownerName: string):
   const { data } = await db().from('tenants').select('id').eq('owner_email', email).single();
   return data!;
 }
+
+/** «دليل أول طلب» shows for a new shop on «الوصول السريع»; a path about something else skips it (seen-first-order-guide-task.md). */
+export async function skipFirstOrderGuide(page: Page): Promise<void> {
+  const guide = page.locator('[data-first-order-guide]');
+  await expect(guide).toHaveAttribute('data-first-order-guide', 'new_order', { timeout: 20_000 });
+  await guide.getByRole('button', { name: 'تخطي الدليل' }).click();
+  await expect(guide).toHaveCount(0);
+}

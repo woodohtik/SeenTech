@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { db } from './db';
 import { chooseOrderCustomer, orderTab } from './helpers';
-import { signUpTrial, trialEmail } from './trialShop';
+import { signUpTrial, skipFirstOrderGuide, trialEmail } from './trialShop';
 
 // Golden path 39 (seen-first-time-celebrations-task.md): a new shop's first customer shows «مبروك! أضفت أول
 // عميل» with «طلب جديد»; that opens the order, and its save shows «مبروك! أول طلب في سين». Once per shop:
@@ -38,6 +38,7 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     test.setTimeout(240_000);
     const page = await (await browser.newContext({ viewport: { width, height } })).newPage();
     const shop = await signUpTrial(page, trialEmail(`celebrate-${label}`), 'سعد صاحب المحل');
+    await skipFirstOrderGuide(page); // the guide with «مبروك» is 40-first-order-guide
 
     await addCustomer(page, 'أول عميل', '0501112233');
     await expect(card(page)).toHaveAttribute('data-celebration', 'first_customer', { timeout: 20_000 });
