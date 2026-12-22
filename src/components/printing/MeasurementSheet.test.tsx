@@ -52,6 +52,22 @@ it('the filled sheet draws the order\'s options on the thobe; neither sheet has 
   expect(blank.querySelector('[data-sheet-thobe] [data-zone], [data-sheet-thobe] [data-mark]')).toBeNull();
 });
 
+// seen-order-inline-customer-task.md, item 15: the additions' photos in their card, beside what was written; a card for photos alone.
+it('the additions\' card shows their photos, and is there for photos alone', () => {
+  const make = (extras: string[]) => buildMeasurementSheet({
+    kind: 'filled', set: 'thobe', template: resolveMeasurementTemplate([], 'thobe'), groups: resolveStyleOptions([]),
+    values: { length: 140 }, unit: 'cm', extras, extraPhotos: ['https://x/1', 'https://x/2'],
+    dicts: { ar, second: en }, secondLang: 'en', shopName: 'محل', logoUrl: null, customerName: 'أحمد', orderNumber: 7, date: new Date('2026-11-30'),
+  });
+  const { container, unmount } = render(<MeasurementSheet data={make(['جيب'])} />);
+  const card = container.querySelector('[data-sheet-extras]')!;
+  expect(card.textContent).toContain('جيب');
+  expect([...card.querySelectorAll('img')].map((i) => i.getAttribute('src'))).toEqual(['https://x/1', 'https://x/2']);
+  unmount();
+  const alone = render(<MeasurementSheet data={make([])} />).container.querySelector('[data-sheet-extras]')!;
+  expect(alone.querySelectorAll('img')).toHaveLength(2);
+});
+
 // seen-order-sheet-untaxed-invoice-task.md, questions 3 and 4.
 it('filled: a card per chosen option (its drawing, the group, the option), on the list\'s page before the notes', () => {
   const data = buildMeasurementSheet({

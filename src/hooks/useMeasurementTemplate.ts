@@ -18,8 +18,8 @@ export interface MeasurementViewSettings {
 }
 
 export const DEFAULT_VIEW_SETTINGS: MeasurementViewSettings = {
-  // Question 2: «بيانات ورسم» -- today's screen.
-  defaultView: 'data_drawing',
+  // seen-order-inline-customer-task.md, item 4: «رسومي» (it was «بيانات ورسم»).
+  defaultView: 'figure',
   enabledViews: [...TEMPLATE_VIEWS],
   sheetLanguage: 'en',
 };

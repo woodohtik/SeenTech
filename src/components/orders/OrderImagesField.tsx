@@ -35,9 +35,11 @@ export interface OrderImagesFieldProps {
    * for each photo with its ×, instead of the two buttons, the hint and the grid of the window.
    */
   strip?: boolean;
+  /** How many it takes (a piece's «إضافات أخرى»: 3, seen-order-inline-customer-task.md); the order's photos: 6. */
+  max?: number;
 }
 
-export function OrderImagesField({ tenantId, orderId, value, onChange, onBusyChange, onUploaded, deferDelete, strip }: OrderImagesFieldProps) {
+export function OrderImagesField({ tenantId, orderId, value, onChange, onBusyChange, onUploaded, deferDelete, strip, max = ORDER_IMAGES_MAX }: OrderImagesFieldProps) {
   const { t } = useDirection();
   const [pending, setPending] = useState<Pending[]>([]);
   const [links, setLinks] = useState<Record<string, string>>({});
@@ -91,8 +93,8 @@ export function OrderImagesField({ tenantId, orderId, value, onChange, onBusyCha
     setNotice('');
     if (!online) { setNotice(t('orders.images.offline')); return; }
     const images = files.filter((f) => f.type.startsWith('image/') || /\.(hei[cf]|jpe?g|png|webp|gif)$/i.test(f.name));
-    const room = ORDER_IMAGES_MAX - valueRef.current.length - pending.length;
-    if (images.length > room) setNotice(t('orders.images.too_many', { max: ORDER_IMAGES_MAX }));
+    const room = max - valueRef.current.length - pending.length;
+    if (images.length > room) setNotice(t('orders.images.too_many', { max }));
     const items = images.slice(0, Math.max(0, room)).map((file) => ({
       key: globalThis.crypto.randomUUID(), file, preview: URL.createObjectURL(file), status: 'working' as const,
     }));
@@ -106,7 +108,7 @@ export function OrderImagesField({ tenantId, orderId, value, onChange, onBusyCha
     if (!deferDelete && isStoredOrderImagePath(path)) void deleteOrderImage(path).catch(() => undefined);
   };
 
-  const full = value.length + pending.length >= ORDER_IMAGES_MAX;
+  const full = value.length + pending.length >= max;
   const disabled = !online || full;
   const pick = (e: React.ChangeEvent<HTMLInputElement>) => { addFiles(Array.from(e.target.files || [])); e.target.value = ''; };
   const drop = {
@@ -175,7 +177,7 @@ export function OrderImagesField({ tenantId, orderId, value, onChange, onBusyCha
         <input ref={galleryRef} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-hidden="true" data-testid="order-images-input" onChange={pick} />
       </div>
       <p className="text-sm text-content-muted">
-        {!online ? t('orders.images.offline') : t('orders.images.hint', { max: ORDER_IMAGES_MAX })}
+        {!online ? t('orders.images.offline') : t('orders.images.hint', { max })}
       </p>
       {notice && <p role="status" className="text-sm font-bold text-warning">{notice}</p>}
 

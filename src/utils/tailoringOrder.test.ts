@@ -118,6 +118,13 @@ describe('a line to and from order_items', () => {
     });
   });
 
+  // seen-order-inline-customer-task.md, item 14: the photos of «إضافات أخرى» ride in the piece's attributes, both ways.
+  it('the additions\' photos are sent in attributes and read back', () => {
+    const photos = ['t/o/1.webp', 't/o/2.webp'];
+    expect(lineToServerItem({ ...line, attributes: { additions_images: photos } }).attributes).toMatchObject({ additions_images: photos });
+    expect(orderItemRowToLine({ id: 'r', attributes: { additions_images: photos } }).attributes).toEqual({ additions_images: photos });
+  });
+
   it('never sends a fractional or empty piece count', () => {
     expect(lineToServerItem({ ...line, quantity: 2.9 }).quantity).toBe(2);
     expect(lineToServerItem({ ...line, quantity: '' }).quantity).toBe(1);

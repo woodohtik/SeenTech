@@ -129,25 +129,29 @@ test.afterAll(async () => {
 
 // A usual thobe length in the test shop's unit (inches): nothing to ask about.
 const LENGTH = '57';
-test('a new customer from the short window, a new tailor from the list, two pieces with their own preferences', async ({ page }) => {
+test('a new customer in the order\'s own box, a new tailor from the list, two pieces with their own preferences', async ({ page }) => {
   test.setTimeout(150_000);
   listPathStartedAt = new Date().toISOString();
   await signIn(page, 'owner');
   await page.goto('/orders');
   await openNewOrder(page);
-  // The customer in the order's field: «أضف "…" كعميل جديد» first in its list, filled with the name typed. No measurements in it.
+  // The customer in the order's field: «أضف "…" كعميل جديد» first in its list. Chosen, the box itself takes the new
+  // customer, the name typed already in it -- no window (seen-order-inline-customer-task.md, item 1). No measurements in it.
   await page.getByRole('combobox', { name: 'العميل' }).fill(NEW_CUSTOMER.name);
   await page.getByRole('option', { name: `أضف "${NEW_CUSTOMER.name}" كعميل جديد` }).click();
-  const quick = page.getByRole('dialog', { name: 'عميل جديد' });
-  await expect(quick.getByLabel('الاسم')).toHaveValue(NEW_CUSTOMER.name);
-  await expect(quick.getByLabel('اسم المنشأة'), 'the organisation\'s fields only when it is ticked').toHaveCount(0);
-  await quick.getByLabel('رقم الجوال').fill(NEW_CUSTOMER.phone);
-  await quick.getByRole('button', { name: 'حفظ والمتابعة للطلب' }).click();
+  const quick = page.getByRole('group', { name: 'عميل جديد' });
+  await expect(page.getByRole('dialog'), 'no window').toHaveCount(0);
+  await expect(quick.getByRole('textbox', { name: 'الاسم' })).toHaveValue(NEW_CUSTOMER.name);
+  await expect(page.getByLabel('اسم المنشأة'), 'the organisation\'s fields only on «مؤسسة؟»').toHaveCount(0);
+  await quick.getByRole('textbox', { name: 'رقم الجوال' }).fill(NEW_CUSTOMER.phone);
+  await quick.getByRole('textbox', { name: 'رقم الجوال' }).press('Enter');
   await expect(quick).toBeHidden({ timeout: 20_000 });
   // Saved: straight on to the order, the customer on its card.
   const form = page.getByRole('region', { name: 'إنشاء طلب جديد' });
   await expect(form.getByRole('group', { name: 'العميل' }), 'the new customer is the order\'s').toContainText(NEW_CUSTOMER.name, { timeout: 20_000 });
   await orderTab(form, 'measures');
+  // Item 4: the measurements open on «رسومي».
+  await expect(form.locator('[data-measure-views]').getByRole('tab', { name: /^رسومي/ }), 'the measurements open on «رسومي»').toHaveAttribute('aria-selected', 'true');
   await expect(form.locator('[data-measure-fields] #mfit-length'), 'their measurements are here to type, none in yet').toHaveValue('');
 
   // The tailor: «إضافة خياط», the first row of its list (no link above it).

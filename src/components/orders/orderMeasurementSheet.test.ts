@@ -20,6 +20,16 @@ describe('orderSheetPieces', () => {
     ]);
   });
 
+  // seen-order-inline-customer-task.md, item 15: the photos of «إضافات أخرى» go with their piece (three at most).
+  it('a piece\'s photos of its additions go with it', () => {
+    const pieces = orderSheetPieces(order([
+      { garmentType: 'ثوب', quantity: 1, price: 100, measurements: { length: 140 }, additions: 'جيب', attributes: { additions_images: ['t/o/1.webp', 't/o/2.webp', 't/o/3.webp', 't/o/4.webp', 7] } as any },
+      { garmentType: 'ثوب', quantity: 1, price: 100, measurements: { length: 141 }, attributes: { additions_images: 'x' } },
+    ]), null);
+    expect(pieces[0]).toEqual({ values: { length: 140 }, name: 'ثوب', extras: ['جيب'], photos: ['t/o/1.webp', 't/o/2.webp', 't/o/3.webp'] });
+    expect(pieces[1]).not.toHaveProperty('photos');
+  });
+
   it('a line with options but no measurements of its own takes the order\'s', () => {
     expect(orderSheetPieces(order([{ garmentType: 'ثوب', quantity: 1, price: 100, closureType: 'snaps' }]), { length: 140, fieldNotes: { length: 'قصير' } }))
       .toEqual([{ values: { length: 140, fieldNotes: { length: 'قصير' }, closureType: 'snaps' }, name: 'ثوب', extras: [] }]);

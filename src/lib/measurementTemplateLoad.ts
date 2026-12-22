@@ -29,7 +29,7 @@ export async function loadMeasurementTemplate(tenantId: string, setKey: Measurem
   return {
     rows: (fields.data || []) as TemplateRow[],
     settings: {
-      defaultView: s?.default_view && TEMPLATE_VIEWS.includes(s.default_view) ? s.default_view : 'data_drawing',
+      defaultView: s?.default_view && TEMPLATE_VIEWS.includes(s.default_view) ? s.default_view : 'figure',
       enabledViews: enabledViews.length ? enabledViews : [...TEMPLATE_VIEWS],
       sheetLanguage: s?.sheet_language === 'ur' ? 'ur' : 'en',
     } as { defaultView: TemplateView; enabledViews: TemplateView[]; sheetLanguage: 'en' | 'ur' },

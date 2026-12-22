@@ -1,5 +1,6 @@
 import React from 'react';
 import { supabase } from '../../lib/supabase/client';
+import { getOrderImageUrls } from '../../lib/orderImages';
 import {
   buildMeasurementSheet, sheetFileName, lookup, type MeasurementSheetData, type MeasurementSheetInput,
 } from './measurementSheetData';
@@ -20,8 +21,8 @@ import {
  */
 type Dict = Record<string, unknown>;
 
-/** One piece of an order: its measurements and options, its name, its extras and embroidery. */
-export interface SheetPieceInput { values: object | null | undefined; name: string; extras?: readonly string[] }
+/** One piece of an order: its measurements and options, its name, its extras and embroidery, its additions' photos (paths). */
+export interface SheetPieceInput { values: object | null | undefined; name: string; extras?: readonly string[]; photos?: readonly string[] }
 
 export interface SheetExportInput extends Omit<MeasurementSheetInput, 'dicts' | 'shopName' | 'logoUrl' | 'date' | 'piece' | 'extras'> {
   mode: 'pdf' | 'print';
@@ -37,6 +38,8 @@ export interface SheetExportDeps {
   renderPages: (data: MeasurementSheetData, margin: number) => Promise<string[]>;
   savePdf: (pages: string[], fileName: string) => Promise<void>;
   print: (html: string, title: string) => Promise<void>;
+  /** Links for the pieces' photos (the order's private folder); one that fails is left out. */
+  photoLinks?: (paths: string[]) => Promise<Record<string, string>>;
 }
 
 /** The page's own margin, on paper and in the PDF alike. */
@@ -139,7 +142,9 @@ async function print(html: string, title: string) {
   await printHtmlContent(html, { paperSize: 'A4', skipRawDevice: true, title, pageMarginMm: 0 });
 }
 
-const DEFAULT_DEPS: SheetExportDeps = { loadDicts, loadShop, renderPages, savePdf, print };
+const photoLinks = (paths: string[]) => getOrderImageUrls(paths).catch(() => ({} as Record<string, string>));
+
+const DEFAULT_DEPS: SheetExportDeps = { loadDicts, loadShop, renderPages, savePdf, print, photoLinks };
 
 /**
  * Each picture exactly one A4 sheet (printed with no margin of the print
@@ -159,7 +164,7 @@ export function sheetPrintHtml(pages: readonly string[]): string {
 
 /** A stable text of a piece, to find the identical ones. */
 const pieceKey = (p: SheetPieceInput) => JSON.stringify(p.values ?? {}, (_k, v) => (v && typeof v === 'object' && !Array.isArray(v)
-  ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, (v as Record<string, unknown>)[k]])) : v)) + JSON.stringify(p.extras ?? []);
+  ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, (v as Record<string, unknown>)[k]])) : v)) + JSON.stringify(p.extras ?? []) + JSON.stringify(p.photos ?? []);
 
 /** The pieces with the same measurements, options, notes and extras together, in order of their first piece. */
 export function groupIdenticalPieces(pieces: readonly SheetPieceInput[]): { numbers: number[]; piece: SheetPieceInput }[] {
@@ -177,9 +182,12 @@ export async function exportMeasurementSheet(input: SheetExportInput, deps: Shee
   const [dicts, shop] = await Promise.all([deps.loadDicts(input.secondLang), deps.loadShop(input.tenantId)]);
   const { pieces, ...rest } = input;
   const date = new Date();
+  const paths = [...new Set((pieces ?? []).flatMap((p) => p.photos ?? []))];
+  const links = paths.length && deps.photoLinks ? await deps.photoLinks(paths) : {};
   const sheets: MeasurementSheetData[] = pieces && pieces.length > 0
     ? groupIdenticalPieces(pieces).map(({ numbers, piece }) => buildMeasurementSheet({
       ...rest, values: piece.values, extras: piece.extras, dicts, shopName: shop.name, logoUrl: shop.logoUrl, date,
+      extraPhotos: (piece.photos ?? []).map((p) => links[p]).filter(Boolean),
       piece: pieces.length > 1 ? { numbers, total: pieces.length, name: piece.name } : null,
     }))
     : [buildMeasurementSheet({ ...rest, dicts, shopName: shop.name, logoUrl: shop.logoUrl, date })];

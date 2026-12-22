@@ -2,9 +2,9 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Building2, Search, UserPlus, UserRound, WifiOff, X } from 'lucide-react';
 import { cn } from '../../../lib/utils';
-import QuickAddCustomerModal from './QuickAddCustomerModal';
+import { InlineNewCustomer } from './InlineNewCustomer';
 import { inputClass } from './formClasses';
-import { customerQueryPrefill, forgetPickList, useOrderCustomerPick, type PickCustomer } from '../customerPickList';
+import { forgetPickList, useOrderCustomerPick, type PickCustomer } from '../customerPickList';
 
 export interface FieldCustomer { id: string; name: string; phone?: string | null; companyName?: string | null }
 
@@ -13,7 +13,8 @@ export interface FieldCustomer { id: string; name: string; phone?: string | null
  * phase 1): a combobox in the page's top strip. Typed: a name or a mobile; the list
  * (useOrderCustomerPick: the newest dealings first, the device's list offline) opens
  * over the page without moving it. «عميل جديد» is its first item for whoever may add
- * one (customers.create); added, they are chosen. Chosen: the card, and (×) to choose
+ * one (customers.create): the box itself becomes the new customer's fields, no window
+ * (InlineNewCustomer, seen-order-inline-customer-task.md); added, they are chosen. Chosen: the card, and (×) to choose
  * another -- the pieces stay. ↑↓ move, Enter chooses, Esc closes, Tab leaves.
  */
 export function OrderCustomerField({ tenantId, customer, pending, error, canAdd, autoFocus, onTopLine, onChange }: {
@@ -47,8 +48,8 @@ export function OrderCustomerField({ tenantId, customer, pending, error, canAdd,
 
   // (×): the search takes the card's place, with the cursor in it.
   useEffect(() => {
-    if (!customer && refocus.current) { refocus.current = false; input.current?.focus(); }
-  }, [customer]);
+    if (!customer && !adding && refocus.current) { refocus.current = false; input.current?.focus(); }
+  }, [customer, adding]);
   useEffect(() => { setActive(-1); }, [query, rows.length]);
 
   const choose = (option: PickCustomer | 'add') => {
@@ -101,6 +102,19 @@ export function OrderCustomerField({ tenantId, customer, pending, error, canAdd,
             </button>
           )}
         </div>
+      ) : adding ? (
+        <InlineNewCustomer
+          tenantId={tenantId}
+          query={query}
+          onCancel={() => { refocus.current = true; setAdding(false); }}
+          onPick={(found) => { setAdding(false); setQuery(''); onChange(found.id, found); }}
+          onAdded={(added: any) => {
+            // A new customer: the list kept for «طلب جديد» is read again next time.
+            forgetPickList(tenantId);
+            setAdding(false); setQuery('');
+            onChange(added.id, { id: added.id, name: added.name, phone: added.phone, companyName: added.companyName ?? null, measurements: added.measurements ?? null });
+          }}
+        />
       ) : (
         <div className="relative">
           <Search size={18} aria-hidden="true" className="pointer-events-none absolute top-1/2 -translate-y-1/2 start-3 text-content-muted" />
@@ -152,19 +166,6 @@ export function OrderCustomerField({ tenantId, customer, pending, error, canAdd,
         </div>
       )}
 
-      {adding && (
-        <QuickAddCustomerModal
-          tenantId={tenantId}
-          {...customerQueryPrefill(query)}
-          onClose={() => setAdding(false)}
-          onAdded={(added: any) => {
-            // A new customer: the list kept for «طلب جديد» is read again next time.
-            forgetPickList(tenantId);
-            setAdding(false); setQuery('');
-            onChange(added.id, { id: added.id, name: added.name, phone: added.phone, companyName: added.companyName ?? null, measurements: added.measurements ?? null });
-          }}
-        />
-      )}
     </div>
   );
 }

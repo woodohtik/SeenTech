@@ -3001,6 +3001,13 @@
       "empty": "ما فيه عملاء. أضف أول عميل.",
       "failed": "ما قدرنا نحمّل العملاء. تأكد من الإنترنت وحاول مرة ثانية."
     },
+    "inline_customer": {
+      "add": "إضافة",
+      "cancel": "إلغاء العميل الجديد",
+      "org": "مؤسسة؟",
+      "phone_taken": "الجوال موجود لعميل ثاني: {{name}}",
+      "choose": "اختره"
+    },
     "quick_customer": {
       "title": "عميل جديد",
       "hint_order": "الاسم ورقم الجوال يكفون. المقاسات تتعبّى مع الطلب.",
@@ -3030,6 +3037,12 @@
     "new_order_title": "طلب جديد",
     "fit": {
       "tab_pieces": "القطع",
+      "additions_photo_attach": "إرفاق صورة للإضافة",
+      "additions_photos": "صور الإضافات",
+      "additions_photos_open": "صور الإضافات ({{n}})",
+      "remove_piece": "حذف {{name}}",
+      "piece_removed": "انحذف {{name}}",
+      "undo": "تراجع",
       "tab_pay": "التسليم والدفع",
       "save_order": "حفظ الطلب",
       "tab_pay_short": "الدفع",

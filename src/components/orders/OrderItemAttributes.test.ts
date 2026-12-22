@@ -34,6 +34,12 @@ describe('a line\'s specs', () => {
     expect(attributeEntries({ quantityUnit: 'piece', fabricManual: false, fabricPerPieceMeters: 0 }, mens, 'ar')).toEqual([]);
     expect(lineSpecsText(null, mens, 'ar')).toBe('');
   });
+
+  // seen-order-inline-customer-task.md, question 15: the additions' photos are for the tailor -- never on the invoice.
+  test('the photos of «إضافات أخرى» are not in an invoice line\'s specs', () => {
+    const mens = [f('collar_type', 'select', 'نوع الياقة', { vertical_key: 'mens_tailoring', options: ['كلاسيكي'] })];
+    expect(lineSpecsText({ quantityUnit: 'piece', additions_images: ['t/o/1.webp'] }, mens, 'ar')).toBe('');
+  });
 });
 
 describe('an invoice\'s lines get the order lines\' specs', () => {

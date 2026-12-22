@@ -236,3 +236,26 @@ describe('who sees what', () => {
     expect(document.querySelector('[data-order-measure-wait]')!.textContent).toBe('common.loading');
   });
 });
+
+// seen-order-inline-customer-task.md, item 3: the camera is inside «إضافات أخرى» only; its photos are the chosen piece's.
+vi.mock('./AdditionsPhotos', () => ({
+  AdditionsPhotos: (p: any) => <span data-testid="additions-photos" data-value={p.value.join(',')} data-order={p.orderId}><button type="button" onClick={() => p.onChange([...p.value, 'new'])}>add-photo</button></span>,
+}));
+describe('a photo for «إضافات أخرى»', () => {
+  const photos = { tenantId: 't1', orderId: 'o1', onChange: vi.fn(), onBusyChange: vi.fn(), onUploaded: vi.fn() };
+  it('inside the additions\' field, with the piece\'s photos; none in the embroidery\'s', () => {
+    show({ photos, startLine: { additions: 'جيب', attributes: { additions_images: ['a', 'b'] } } });
+    const camera = screen.getByTestId('additions-photos');
+    expect(camera.parentElement!.contains(screen.getByLabelText('orders.other_additions'))).toBe(true);
+    expect(camera.parentElement!.contains(screen.getByLabelText('orders.embroidery_label'))).toBe(false);
+    expect([camera.dataset.value, camera.dataset.order]).toEqual(['a,b', 'o1']);
+    expect(screen.getAllByTestId('additions-photos')).toHaveLength(1);
+    press('add-photo');
+    expect(photos.onChange).toHaveBeenCalledWith(['a', 'b', 'new']);
+  });
+
+  it('left out (a piece\'s own page): no camera', () => {
+    show();
+    expect(screen.queryByTestId('additions-photos')).toBeNull();
+  });
+});

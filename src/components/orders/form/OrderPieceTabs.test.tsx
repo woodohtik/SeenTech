@@ -3,7 +3,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: Record<string, unknown>) => (o?.count !== undefined ? `${k}:${o.count}` : k), i18n: { language: 'ar' } }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: Record<string, unknown>) => (o?.count !== undefined ? `${k}:${o.count}` : o?.name !== undefined ? `${k}:${o.name}` : k), i18n: { language: 'ar' } }) }));
 
 import { OrderPieceTabs, piecesInLine, type PieceTab } from './OrderPieceTabs';
 
@@ -15,6 +15,40 @@ const show = (over: Partial<React.ComponentProps<typeof OrderPieceTabs>> = {}) =
   return { onSelect, onAdd };
 };
 const buttons = () => [...document.querySelectorAll<HTMLElement>('[data-order-piece]')];
+
+// seen-order-inline-customer-task.md, item 2: the bin is on the chosen piece's button, not on its card.
+describe('the chosen piece\'s bin', () => {
+  const bins = () => screen.queryAllByRole('button', { name: /^orders\.fit\.remove_piece/ });
+  it('on the chosen piece only, named after it; it removes that piece', () => {
+    const onRemove = vi.fn();
+    show({ selected: 1, canRemove: true, onRemove });
+    expect(bins()).toHaveLength(1);
+    expect(bins()[0].getAttribute('aria-label')).toBe('orders.fit.remove_piece:ثوب 2');
+    expect(bins()[0].closest('[data-order-piece-tab]')!.contains(buttons()[1])).toBe(true);
+    fireEvent.click(bins()[0]);
+    expect(onRemove).toHaveBeenCalledWith(1);
+    expect(buttons()[1].getAttribute('aria-pressed'), 'the bin does not choose').toBe('true');
+  });
+
+  it('none with a single piece (canRemove false), and none where nothing is removed (the phone\'s «التفضيلات»)', () => {
+    show({ pieces: [piece(1)], canRemove: false, onRemove: vi.fn() });
+    expect(bins()).toHaveLength(0);
+    cleanup();
+    show({ canRemove: true });
+    expect(bins()).toHaveLength(0);
+  });
+
+  it('the chosen button is wider by the bin; the others keep their width', () => {
+    show({ canRemove: true, onRemove: vi.fn() });
+    expect(buttons()[0].style.width).toBe('128px');
+    expect(buttons()[1].style.width).toBe('96px');
+  });
+
+  it('the line counts the bin: three that fit without it do not fit with it', () => {
+    expect(piecesInLine(3, 3 * 96 + 2 * 8, 0)).toEqual([0, 1, 2]);
+    expect(piecesInLine(3, 3 * 96 + 2 * 8, 0, 32)).toEqual([0, 1]);
+  });
+});
 
 // seen-order-measure-inline-task.md, phase 2 (ج): the order's pieces are buttons in one line.
 describe('the pieces as buttons in one line', () => {
@@ -64,7 +98,7 @@ describe('the pieces as buttons in one line', () => {
     it('the services\' list, open in the line, takes the pieces\' place until it closes', () => {
       const spy = sized(323, () => 290);
       show({ pieces: [piece(1)], children: <div data-service-pick="">list</div> });
-      expect(buttons()[0].parentElement!.className).toContain('hidden');
+      expect(buttons()[0].closest('[role="group"]')!.className).toContain('hidden');
       spy.mockRestore();
     });
   });

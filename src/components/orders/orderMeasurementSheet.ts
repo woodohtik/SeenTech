@@ -1,6 +1,7 @@
 import { STYLE_GROUPS, isUnsetStyleValue } from '../../constants/styleOptions';
 import type { Order } from '../../types';
 import type { SheetPieceInput } from '../printing/measurementSheetExport';
+import { additionsImages } from './additionsImages';
 
 /**
  * An order's pieces for its measurement sheet (seen-order-sheet-untaxed-invoice-task.md,
@@ -8,7 +9,8 @@ import type { SheetPieceInput } from '../printing/measurementSheetExport';
  * orders list: a piece per tailored line -- its own measurements (or the
  * order's when it kept none), its tailoring options, its name, its extras
  * and embroidery. No tailored line: the order's measurements as one piece.
- * Nothing to measure: no piece (the list's button is dimmed).
+ * Nothing to measure: no piece (the list's button is dimmed). A piece's photos of
+ * its «إضافات أخرى» go with it (seen-order-inline-customer-task.md, item 15).
  *
  * `orderValues`: the measurements the order shows (Orders.tsx, orderMeasurements).
  */
@@ -35,10 +37,12 @@ export function orderSheetPieces(order: Order, orderValues: object | null | unde
     const own = hasKeys(line.measurements) ? line.measurements : null;
     const options = lineOptions(line);
     if (!own && Object.keys(options).length === 0) continue;
+    const photos = additionsImages(line);
     pieces.push({
       values: { ...(own ?? fallback ?? {}), ...options },
       name: text(line.garmentType) || text(line.name),
       extras: [text(line.additions), text(line.embroidery)].filter(Boolean),
+      ...(photos.length ? { photos } : {}),
     });
   }
   if (pieces.length === 0 && fallback) pieces.push({ values: fallback, name: '', extras: [] });

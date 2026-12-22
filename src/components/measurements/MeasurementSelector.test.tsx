@@ -38,11 +38,12 @@ function Harness({ views, readOnly, onValues }: { views?: TemplateView[]; readOn
 const valueField = (name: string) => screen.getAllByRole('textbox', { name }).find((el) => el.getAttribute('inputmode') === 'decimal') as HTMLInputElement;
 
 describe('MeasurementSelector views', () => {
-  it('opens on «بيانات ورسم» (today\'s screen) and offers the three', () => {
+  // seen-order-inline-customer-task.md, item 4: «رسومي» is the default (it was «بيانات ورسم»).
+  it('opens on «رسومي» and offers the three', () => {
     render(<Harness />);
     const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['measurements.view_data', 'measurements.view_figure', 'measurements.view_data_drawing(measurements.default_view_mark)']);
-    expect(screen.getByRole('tab', { name: /^measurements.view_data_drawing/ }).getAttribute('aria-selected')).toBe('true');
+    expect(tabs.map((t) => t.textContent)).toEqual(['measurements.view_data', 'measurements.view_figure(measurements.default_view_mark)', 'measurements.view_data_drawing']);
+    expect(screen.getByRole('tab', { name: /^measurements.view_figure/ }).getAttribute('aria-selected')).toBe('true');
   });
 
   it('a value typed in one view is there in the others', () => {
@@ -69,12 +70,12 @@ describe('MeasurementSelector views', () => {
     fireEvent.click(screen.getByRole('tab', { name: /measurements.view_data$/ }));
     cleanup();
     view();
-    expect(screen.getByRole('tab', { name: /measurements.view_data_drawing/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: /measurements.view_figure/ }).getAttribute('aria-selected')).toBe('true');
   });
 
   it('the default tab says so in words', () => {
     render(<Harness />);
-    expect(screen.getByRole('tab', { name: /measurements.view_data_drawing/ }).textContent).toContain('measurements.default_view_mark');
+    expect(screen.getByRole('tab', { name: /measurements.view_figure/ }).textContent).toContain('measurements.default_view_mark');
   });
 
   it('one view only (the customer\'s link): no tabs', () => {
@@ -83,9 +84,11 @@ describe('MeasurementSelector views', () => {
     expect(document.querySelector('[data-measurement-view="data"]')).toBeTruthy();
   });
 
-  it('read only: today\'s screen, no tabs', () => {
+  it('read only: «بيانات ورسم» still (the default is «رسومي»), no tabs', () => {
     render(<Harness readOnly />);
     expect(screen.queryByRole('tab')).toBeNull();
+    // «بيانات» and «رسومي» mark themselves; «بيانات ورسم» is the one without a mark.
+    expect(document.querySelector('[data-measurement-view]')).toBeNull();
   });
 });
 

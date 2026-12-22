@@ -113,10 +113,11 @@ test('the shop\'s own measurements: the template, the three views, the order, th
   const form = page.locator('form[data-customer-form]');
   // At 1440 the measurements share the width with the preferences: about
   // 609px, under the 640 the figure needs for its boxes (it shows its phone
-  // layout there). The side panel folded, they have the page's width.
+  // layout there). The side panel folded, they have the page's width. (The page opens on «رسومي», its
+  // preferences around the thobe and no side panel: «بيانات» first, seen-order-inline-customer-task.md.)
+  await form.getByRole('tab', { name: 'بيانات', exact: true }).click();
   await form.getByRole('button', { name: 'طي لليسار' }).click();
   await expect(form.getByRole('button', { name: 'فتح التفضيلات والملاحظات' })).toBeVisible();
-  await form.getByRole('tab', { name: 'بيانات', exact: true }).click();
   await form.getByRole('textbox', { name: LIBRARY, exact: true }).fill('24');
   await form.getByRole('textbox', { name: OWN, exact: true }).fill('5');
   await form.getByRole('tab', { name: 'رسومي' }).click();

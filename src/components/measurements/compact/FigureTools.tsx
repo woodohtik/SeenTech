@@ -64,8 +64,10 @@ function ExtrasBox({ anchor, onClose, children }: { anchor: HTMLElement; onClose
   useEffect(() => {
     const outside = (e: PointerEvent) => {
       const target = e.target as Node;
-      // A press on the button itself is the button's (it closes the box).
-      if (box.current && !box.current.contains(target) && !anchor.contains(target)) close.current();
+      // A press on the button itself is the button's (it closes the box); one in a window opened from the box
+      // («إضافات أخرى»'s photos, seen-order-inline-customer-task.md) is that window's.
+      const elsewhere = (target as Element).closest?.('[role="dialog"]');
+      if (box.current && !box.current.contains(target) && !anchor.contains(target) && !(elsewhere && elsewhere !== box.current)) close.current();
     };
     document.addEventListener('pointerdown', outside, true);
     return () => document.removeEventListener('pointerdown', outside, true);
@@ -78,7 +80,8 @@ function ExtrasBox({ anchor, onClose, children }: { anchor: HTMLElement; onClose
       style={{ left: at.left, top: at.top, width: WIDTH }}
       onKeyDown={(e) => {
         // Esc closes the box only; the page under it stays (it goes back on Esc with nothing open).
-        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); }
+        // An Esc in a window opened from the box reaches here through React's tree: it is that window's.
+        if (e.key === 'Escape' && box.current?.contains(e.target as Node)) { e.preventDefault(); e.stopPropagation(); onClose(); }
       }}>
       {children}
       <button type="button" onClick={onClose} className="min-h-11 self-end rounded-xl bg-brand px-5 text-sm font-bold text-white hover:bg-brand/90">

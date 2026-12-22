@@ -90,6 +90,12 @@ vi.mock('./VoiceMeasurementWizard', () => ({ default: () => null }));
 vi.mock('./measurements/MakeDefaultView', () => ({ MakeDefaultView: () => null }));
 vi.mock('./staff/QuickAddTailor', () => ({ QuickAddTailor: () => null }));
 vi.mock('./orders/OrderImagesField', () => ({ OrderImagesField: (p: any) => <button type="button" onClick={() => p.onChange([...p.value, 't1/o/x.jpg'])}>add-photo</button> }));
+const additionsBusy = vi.fn();
+vi.mock('./orders/form/AdditionsPhotos', () => ({
+  AdditionsPhotos: (p: any) => (
+    <button type="button" data-order={p.orderId} onClick={() => { additionsBusy(p.onBusyChange); p.onUploaded(`t1/o/add-${p.value.length}.webp`); p.onChange([...p.value, `t1/o/add-${p.value.length}.webp`]); }}>add-additions-photo</button>
+  ),
+}));
 vi.mock('./ui/keepFocusAboveBar', () => ({ scrollToPageTop: () => undefined }));
 vi.mock('./orders/form/OrderSavedSummary', () => ({ default: () => <p>saved-summary</p> }));
 vi.mock('./orders/form/OrderPieceTabs', async (original) => {
@@ -183,6 +189,18 @@ describe('the order, the measurements and the preferences in one page', () => {
     expect(create.mock.calls[0][0]).toMatchObject({ invoiceNote: 'الاستلام بعد العيد', notes: 'الكبك مزدوج', images: ['t1/o/x.jpg'] });
   });
 
+  // seen-order-inline-customer-task.md, item 3: a photo of «إضافات أخرى» is the chosen piece's, saved in its attributes.
+  it('a photo of «إضافات أخرى» goes with its piece', async () => {
+    await open();
+    await fill();
+    fireEvent.click(screen.getByText('add-additions-photo'));
+    expect(screen.getByText('add-additions-photo').getAttribute('data-order'), 'the order\'s own folder').toBeTruthy();
+    expect(typeof additionsBusy.mock.calls[0][0], 'the order waits for it too').toBe('function');
+    await save();
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    expect(create.mock.calls[0][0].items[0].attributes.additions_images).toEqual(['t1/o/add-0.webp']);
+  });
+
   it('measurements left as they were are not written to the customer', async () => {
     await open();
     await fill();
@@ -265,9 +283,18 @@ describe('the pieces', () => {
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'orders.add_tailoring' })); });
     expect(pieces()).toHaveLength(2);
     expect(pieces()[1].getAttribute('aria-pressed')).toBe('true');
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'common.delete' })); });
+    // seen-order-inline-customer-task.md, item 2: the bin is on the chosen piece's button; «تراجع» brings it back.
+    expect(screen.queryByRole('button', { name: 'common.delete' }), 'no bin on the card').toBeNull();
+    await act(async () => { fireEvent.change(screen.getByLabelText('orders.other_additions'), { target: { value: 'جيب داخلي' } }); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'orders.fit.remove_piece' })); });
     expect(pieces()).toHaveLength(1);
     expect(pieces()[0].getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('orders.fit.piece_removed')).toBeTruthy();
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'orders.fit.undo' })); });
+    expect(pieces()).toHaveLength(2);
+    expect(pieces()[1].getAttribute('aria-pressed'), 'back in its place, chosen').toBe('true');
+    expect((screen.getByLabelText('orders.other_additions') as HTMLInputElement).value, 'with what it had').toBe('جيب داخلي');
+    expect(screen.queryByText('orders.fit.piece_removed')).toBeNull();
   });
 
   it('a service has no preferences; the measurements stay', async () => {

@@ -36,7 +36,7 @@ const chunk = <T,>(items: T[], size: number): T[][] => Array.from({ length: Math
 function selectedBlocks(data: MeasurementSheetData): SheetBlock[] {
   if (data.kind !== 'filled') return [];
   const cards: React.ReactNode[] = data.groups.map((g) => <ChosenCard key={g.key} group={g} />);
-  if (data.extras.length > 0) cards.push(<ExtrasCard key="extras" data={data} />);
+  if (data.extras.length > 0 || data.extraPhotos.length > 0) cards.push(<ExtrasCard key="extras" data={data} />);
   return chunk(cards, 3).map((row, i) => ({
     id: `sel-${i}`,
     node: (

@@ -13,7 +13,7 @@ describe('a new customer has no style preferences until someone chooses', () => 
   });
 
   it('both customer forms start from it, with no style value of their own', () => {
-    for (const file of ['src/components/customers/customerFormData.ts', 'src/components/orders/form/QuickAddCustomerModal.tsx']) {
+    for (const file of ['src/components/customers/customerFormData.ts', 'src/components/orders/form/useQuickCustomer.ts']) {
       const src = readFileSync(file, 'utf8');
       expect(src, file).toContain('...NEW_CUSTOMER_STYLE');
       expect(src, file).not.toMatch(/collarType: 'classic'|cuffType: 'square'|pocketType: 'hidden'|chestStyle: 'plain'|shoulderStyle: 'plain'/);

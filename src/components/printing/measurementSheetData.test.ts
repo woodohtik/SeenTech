@@ -107,6 +107,13 @@ describe('the chosen options only (filled)', () => {
     expect(buildMeasurementSheet({ ...base, kind: 'filled', template, groups, values: {} }).piece).toBeNull();
     expect(buildMeasurementSheet({ ...base, kind: 'blank', template, groups, extras: ['x'] }).extras).toEqual([]);
   });
+
+  // seen-order-inline-customer-task.md, item 15: the photos of «إضافات أخرى» on a filled sheet only.
+  it('the additions\' photos: on a filled sheet, none on a blank one', () => {
+    expect(buildMeasurementSheet({ ...base, kind: 'filled', template, groups, values: {}, extraPhotos: ['https://x/1', 'https://x/2'] }).extraPhotos).toEqual(['https://x/1', 'https://x/2']);
+    expect(buildMeasurementSheet({ ...base, kind: 'filled', template, groups, values: {} }).extraPhotos).toEqual([]);
+    expect(buildMeasurementSheet({ ...base, kind: 'blank', template, groups, extraPhotos: ['https://x/1'] }).extraPhotos).toEqual([]);
+  });
 });
 
 describe('lookup and the file name', () => {
