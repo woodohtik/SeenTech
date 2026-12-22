@@ -9,6 +9,8 @@ const SOURCE = fs.readFileSync(path.join(__dirname, 'leads-sheet.gs'), 'utf8');
 const ID = 'a9100000-0000-4000-8000-0000000000a1';
 const ID2 = 'a9100000-0000-4000-8000-0000000000a2';
 
+const asNumber = (x: string) => (/^\d+$/.test(x) ? String(Number(x)) : x);
+
 function google(secret: string | null = 'k') {
   const sheets = new Map<string, { rows: string[][]; frozen: number; rtl: boolean }>();
   const sheetApi = (name: string) => {
@@ -16,10 +18,11 @@ function google(secret: string | null = 'k') {
     const api: any = {
       getMaxRows: () => 1000,
       getLastRow: () => s.rows.length,
-      getRange: (r: number, c: number, nr: number, nc: number) => ({
-        setNumberFormat: () => api.getRange(r, c, nr, nc),
-        setFontWeight: () => api.getRange(r, c, nr, nc),
-        setValues: (v: string[][]) => { v.forEach((row, i) => { s.rows[r - 1 + i] = row.slice(0, nc); }); return api.getRange(r, c, nr, nc); },
+      getRange: (r: number, c: number, nr: number, nc: number, text = false) => ({
+        // As Google does: a value that looks like a number loses its leading zero unless its own range is text («@»).
+        setNumberFormat: (f: string) => api.getRange(r, c, nr, nc, text || f === '@'),
+        setFontWeight: () => api.getRange(r, c, nr, nc, text),
+        setValues: (v: string[][]) => { v.forEach((row, i) => { s.rows[r - 1 + i] = row.slice(0, nc).map((x) => (text ? x : asNumber(x))); }); return api.getRange(r, c, nr, nc, text); },
         createTextFinder: (text: string) => ({
           matchEntireCell: () => ({ findNext: () => {
             for (let i = r - 1; i < r - 1 + nr; i++) if (s.rows[i]?.[c - 1] === text) return { getRow: () => i + 1 };
@@ -27,7 +30,8 @@ function google(secret: string | null = 'k') {
           } }),
         }),
       }),
-      appendRow: (row: string[]) => { s.rows.push(row); },
+      // Google's appendRow turns 0550000123 into 550000123, whatever the cells' format (the 23 December test).
+      appendRow: (row: string[]) => { s.rows.push(row.map(asNumber)); },
       deleteRow: (n: number) => { s.rows.splice(n - 1, 1); },
       setFrozenRows: (n: number) => { s.frozen = n; },
       setRightToLeft: (v: boolean) => { s.rtl = v; },
@@ -100,6 +104,15 @@ describe('leads-sheet.gs', () => {
     const g = google();
     g.post({ secret: 'k', action: 'upsert', lead: lead(ID, { name: '=HYPERLINK("http://x","y")', city: '+966', activity: '-1', interest: '@a' }) });
     expect(g.rows()[1].slice(3, 8)).toEqual(['\'=HYPERLINK("http://x","y")', '0551234567', '\'+966', '\'-1', '\'@a']);
+  });
+
+  it('the mobile stays as typed, its 0 kept, in a new row and in an update (the 23 December test on staging)', () => {
+    const g = google();
+    g.post({ secret: 'k', action: 'upsert', lead: lead(ID, { phone: '0550000123' }) });
+    expect(g.rows()[1][4]).toBe('0550000123');
+    g.post({ secret: 'k', action: 'upsert', lead: lead(ID, { phone: '0550000999' }) });
+    expect(g.rows()[1][4]).toBe('0550000999');
+    expect(SOURCE, 'no appendRow: it drops the 0').not.toMatch(/\.appendRow\(/);
   });
 
   it('holds no secret', () => {
