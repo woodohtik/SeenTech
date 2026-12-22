@@ -216,3 +216,16 @@ test('the writer is «فريق محتوى سين», linked to «عن سين», i
   expect(html).toContain('<span>كتابة: <a href="/about" rel="author">فريق محتوى سين</a></span>');
   expect(ld(html).find((d) => d['@type'] === 'Article').author).toEqual({ '@type': 'Organization', name: 'فريق محتوى سين', url: 'https://www.seentech.io/about' });
 });
+
+// seen-seo-fixes-2026-12-22-task.md, item 2: no title in the browser over 60 characters because of the blog's name.
+test('a short title keeps « | مدونة سين»; a title that would pass 60 characters with it goes alone', () => {
+  const short = renderArticlePage(baseArticle, parsed, [baseArticle]);
+  expect(short).toContain('<title>كيف تتابع الطلبات؟ | مدونة سين</title>');
+  const longTitle = 'برنامج نقطة بيع لمحلات الخياطة: وش تحتاج فعلاً قبل ما تشتري واحد';
+  expect(`${longTitle} | مدونة سين`.length).toBeGreaterThan(60);
+  const long = { ...baseArticle, frontmatter: { ...baseArticle.frontmatter, title: longTitle } };
+  const html = renderArticlePage(long, parsed, [long]);
+  expect(html).toContain(`<title>${longTitle}</title>`);
+  expect(html).toContain(`<meta property="og:title" content="${longTitle}">`);
+  expect(html, 'the article\'s own heading as it was').toContain(longTitle);
+});

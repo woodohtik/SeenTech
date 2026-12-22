@@ -36,6 +36,16 @@ describe('the pages of the men\'s shop do not promise the selling screen', () =>
   });
 });
 
+describe('the three men\'s tailoring software pages (seen-seo-fixes-2026-12-22-task.md, item 1)', () => {
+  it('no «نقطة بيع» or «نقطة البيع»: the payment and invoices of the order, as on the home page', () => {
+    for (const name of ['mens-tailoring-software', 'tailoring-software-riyadh', 'tailoring-software-jeddah']) {
+      expect(page(name), name).not.toMatch(/نقطة ال?بيع/);
+    }
+    expect(page('mens-tailoring-software')).toContain('- **الدفع والفواتير ومخزون الأقمشة:** العربون والمتبقي والفاتورة من نفس الطلب، والمشتريات والموردين في نفس المكان.');
+    for (const city of ['riyadh', 'jeddah']) expect(page(`tailoring-software-${city}`)).toContain('- الدفع والفواتير من نفس الطلب، ومخزون الأقمشة، وأجور الخياطين.');
+  });
+});
+
 describe('the two waiting pages are as they were: their activity did not change', () => {
   it('the women\'s workshop and the curtains pages still name the selling screen', () => {
     expect(page('womens-tailoring-software')).toContain('- نفس نقطة البيع وفوترة زاتكا اللي في سين اليوم.');
