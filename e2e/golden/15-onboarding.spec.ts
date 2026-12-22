@@ -41,8 +41,9 @@ async function finishSetup(page: Page, shopName: string, vatNumber: string, city
   const next = page.getByRole('button', { name: 'الخطوة التالية' });
   const height = async (target: ReturnType<Page['locator']>) => Math.round((await target.boundingBox())!.height);
   if (opts.look) {
-    // T12: Seen's logo, not a second identity.
-    await expect(page.locator('img[src="/Logo.svg"]')).toBeVisible();
+    // T12: Seen's logo, not a second identity. The setup's own logo: /setup opens inside the app,
+    // so the sidebar's logo is on the page too (seen-trial-skip-setup-task.md).
+    await expect(page.locator('#tour-dashboard-container img[src="/Logo.svg"]')).toBeVisible();
     await expect(page.getByText('Seen System')).toHaveCount(0);
     // T1: the boxes of a row are the same height (they were 48 beside 54).
     const boxes = [
