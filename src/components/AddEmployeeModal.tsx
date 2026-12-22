@@ -21,6 +21,7 @@ import { staffRoleForSave } from '../services/permissionService';
 import { UserFacingError } from '../lib/userFacingError';
 import { StaffCommissionFields, type StaffCommissionValue } from './staff/StaffCommissionFields';
 import { isTailorRole } from './staff/isTailorRole';
+import { celebrate } from './celebrate/celebrate';
 
 const phoneRegex = /^(\+?\d{1,3}[- ]?)?\d{10}$/;
 
@@ -178,6 +179,7 @@ export default function AddEmployeeModal({
         return;
       }
 
+      void celebrate('first_employee'); // «مبروك» the shop's first (seen-first-time-celebrations-task.md)
       reset();
       setEnablePin(false);
       setCommission({ type: 'percentage', value: '' });

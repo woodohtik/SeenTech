@@ -7,6 +7,9 @@ vi.mock('../lib/supabase/client', () => ({ supabase: { rpc: (...a: unknown[]) =>
 const logEmployeeAction = vi.fn();
 vi.mock('./employeeAuditService', () => ({ logEmployeeAction: (...a: unknown[]) => logEmployeeAction(...a) }));
 
+const celebrate = vi.fn(async (..._a: unknown[]) => null);
+vi.mock('../components/celebrate/celebrate', () => ({ celebrate: (...a: unknown[]) => celebrate(...a) }));
+
 import { completeOnboarding, logSetupDone, onboardingPayload, vatNumberMissing } from './onboardingService';
 
 const form = {
@@ -17,7 +20,7 @@ const form = {
 
 // seen-full-live-audit-2026-12-02-task.md: H1 point 6, M1, M2.
 describe('the setup screen saves in one call', () => {
-  beforeEach(() => rpc.mockReset());
+  beforeEach(() => { rpc.mockReset(); celebrate.mockClear(); });
 
   it('sends the whole setup to public.complete_onboarding and returns the shop', async () => {
     rpc.mockResolvedValue({ data: 'shop-1', error: null });
@@ -38,6 +41,13 @@ describe('the setup screen saves in one call', () => {
   it('a failed save throws the database error as it is (its code kept for the message)', async () => {
     rpc.mockResolvedValue({ data: null, error: { code: '23505', message: 'duplicate key value' } });
     await expect(completeOnboarding(form, 'x')).rejects.toMatchObject({ code: '23505' });
+    expect(celebrate).not.toHaveBeenCalled();
+  });
+
+  it('saved: «حسابك جاهز» asked (seen-first-time-celebrations-task.md); the server says if it is the first time', async () => {
+    rpc.mockResolvedValue({ data: 'shop-1', error: null });
+    await completeOnboarding(form, 'x');
+    expect(celebrate).toHaveBeenCalledWith('setup_done');
   });
 
   it('M1: registered for VAT without a 15-digit number is missing its number', () => {

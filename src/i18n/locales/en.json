@@ -8151,5 +8151,54 @@
     "label": "Your shop's activity",
     "hint": "It decides the sections you see. To change it later, support changes it for you.",
     "not_saved": "We could not save your shop's activity just now. You can choose it from «Finish now» when you finish setting up."
+  },
+  "celebrate": {
+    "first_customer": {
+      "title": "Congrats! You added your first customer",
+      "line": "Next step: create their first order."
+    },
+    "first_fabric": {
+      "title": "Congrats! You added your first fabric",
+      "line": "It shows up in the order when you choose the fabric, and you can see how much is left in stock."
+    },
+    "first_order": {
+      "title": "Congrats! Your first order in Seen",
+      "line": "Follow it from «Orders» until you deliver it."
+    },
+    "first_payment": {
+      "title": "Your first payment received!",
+      "line": "Everything you receive is counted in the cash register and reports."
+    },
+    "first_delivery": {
+      "title": "Congrats! You delivered your first order",
+      "line": "You finished your first full cycle: order, preparation, delivery."
+    },
+    "first_employee": {
+      "title": "You added your first employee",
+      "line": "They sign in with their PIN on the same device and see what you allow."
+    },
+    "first_sale": {
+      "title": "Your first sale!",
+      "line": "Its invoice is issued and saved in the sales log."
+    },
+    "setup_done": {
+      "title": "Your account is ready",
+      "line": "Your invoices now carry your shop's name and address."
+    },
+    "orders_10": {
+      "title": "Ten orders! Your shop is on track",
+      "line": "Keep going; all your numbers are in «Reports»."
+    },
+    "orders_100": {
+      "title": "A hundred orders!",
+      "line": "Thank you for being with Seen."
+    },
+    "act": {
+      "new_order": "New order",
+      "view_order": "View order",
+      "reports": "Reports"
+    },
+    "later": "Later",
+    "close": "Close"
   }
 }

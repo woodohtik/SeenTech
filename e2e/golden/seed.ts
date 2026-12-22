@@ -93,6 +93,15 @@ VALUES (${q(admin.user.id)}, ${q(SUPER_ADMIN.email)}, ${q(SUPER_ADMIN.name)}, ${
 ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, display_name = EXCLUDED.display_name;
 INSERT INTO public.saas_users (uid, name, email, role, is_active) VALUES (${q(admin.user.id)}, ${q(SUPER_ADMIN.name)}, ${q(SUPER_ADMIN.email)}, 'super_admin', true)
 ON CONFLICT (uid) DO UPDATE SET role = 'super_admin', is_active = true;
+-- seen-first-time-celebrations-task.md: the seeded shops are shops of long standing -- their «مبروك» were seen
+-- (as the migration does for today's shops), so no card covers the pages the other paths press on.
+-- 39-celebrations signs up a shop of its own.
+INSERT INTO public.tenant_milestones (tenant_id, key)
+SELECT t.id, k.key FROM public.tenants t
+ CROSS JOIN unnest(ARRAY['first_customer', 'first_fabric', 'first_order', 'first_payment', 'first_delivery',
+                         'first_employee', 'first_sale', 'setup_done', 'orders_10', 'orders_100']) AS k(key)
+ WHERE t.id IN (${[SHOP.tenantId, NOPOS.tenantId, ...VERTICAL_SHOPS.map((v) => v.tenantId)].map(q).join(', ')})
+ON CONFLICT DO NOTHING;
 END
 $seed$;
 `);

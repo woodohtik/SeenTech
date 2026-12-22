@@ -25,6 +25,7 @@ import ProductFormFields, { isFabricCategory, needsRollContent, resolveUnitColum
 import { createVariant } from "../../services/variantService";
 import VariantAttributeBuilder, { type GeneratedRow } from "./VariantAttributeBuilder";
 import { generateSKU } from './generateSKU';
+import { celebrateStockItem } from '../celebrate/celebrate';
 
 const AddItemModal = ({ onClose, tenantId, branches }: any) => {
   const router = useRouter();
@@ -235,14 +236,10 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
         barcode: formData.barcode?.trim() || await generateInternalBarcode(),
         quantity: defaultQty,
         images: formData.mainImage ? [{ url: formData.mainImage }] : [],
-        collar_type:
-          formData.category === "ready_made" ? formData.collarType : undefined,
-        cuff_type:
-          formData.category === "ready_made" ? formData.cuffType : undefined,
-        pocket_type:
-          formData.category === "ready_made" ? formData.pocketType : undefined,
-        chest_style:
-          formData.category === "ready_made" ? formData.chestStyle : undefined,
+        collar_type: formData.category === "ready_made" ? formData.collarType : undefined,
+        cuff_type: formData.category === "ready_made" ? formData.cuffType : undefined,
+        pocket_type: formData.category === "ready_made" ? formData.pocketType : undefined,
+        chest_style: formData.category === "ready_made" ? formData.chestStyle : undefined,
         show_in_pos: formData.showInPos,
         supplier_id: formData.supplierId || null,
         opening_balance: defaultQty,
@@ -256,6 +253,7 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
         .select()
         .single();
       if (itemError) throw itemError;
+      void celebrateStockItem(item); // «مبروك» for the shop's first fabric (seen-first-time-celebrations-task.md)
 
       const mainBranch = branches.find((b: any) => b.is_main) || branches[0];
       const branchInventoryInserts = branches.map((branch: Branch) => {

@@ -14,6 +14,7 @@ import { encodeOrderRow } from '../../utils/orderHistoryHelper';
 import { notifyOrderStatusChange } from '../../utils/orderNotify';
 import { getOrderStatusDisplay } from '../orderStatusConfig';
 import { legacyOrderStatusFor } from '../../services/verticalService';
+import { celebrate } from '../celebrate/celebrate';
 
 /*
  * seen-split-large-files-task.md, wave D: an order's stage moves, moved out
@@ -252,6 +253,7 @@ export function useOrderStatusUpdate({
           : await supabase.rpc('update_order_status', statusArgs);
 
       if (error) throw error;
+      if (statusArgs.p_status === 'delivered') void celebrate('first_delivery'); // seen-first-time-celebrations-task.md
 
       if (components?.saveAsDefault) {
         const types = garmentTypesOf(order.items);
@@ -366,6 +368,7 @@ export function useOrderStatusUpdate({
       });
 
       if (error) throw error;
+      void celebrate('first_delivery'); // «مبروك» the shop's first delivery (seen-first-time-celebrations-task.md)
 
       // Realtime local update
       const delivered = (o: Order): Order => (o.id === id ? { ...o, status, history: updatedHistory } as Order : o);

@@ -13,7 +13,6 @@ import {
   ChevronRight,
   Check,
   Sparkles,
-  PartyPopper,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { tourChecklist } from '../config/tourSteps';
@@ -54,36 +53,15 @@ export default function SetupChecklistBar({ tenantId, hasPermission }: SetupChec
     [hasPermission, posOn]
   );
 
-  const { completion, visibleItems, activeItem, completedCount, totalCount, isComplete, loading } = useSetupChecklist(
+  const { visibleItems, activeItem, completedCount, totalCount, isComplete, loading } = useSetupChecklist(
     tenantId,
     checklist
   );
 
   const [expanded, setExpanded] = React.useState(false);
 
-  // Celebrate a step completing wherever the user happens to be in the app —
-  // detected as a false->true transition, not just "is done", so it fires
-  // once per completion instead of on every render/page load.
-  const [justCompleted, setJustCompleted] = React.useState<typeof checklist[number] | null>(null);
-  const prevCompletionRef = React.useRef<typeof completion | null>(null);
-  const hasLoadedOnceRef = React.useRef(false);
-
-  React.useEffect(() => {
-    if (loading) return;
-    if (!hasLoadedOnceRef.current) {
-      // Baseline from the first successful fetch — nothing to celebrate yet.
-      hasLoadedOnceRef.current = true;
-      prevCompletionRef.current = completion;
-      return;
-    }
-    const prev = prevCompletionRef.current;
-    prevCompletionRef.current = completion;
-    if (!prev) return;
-    const newlyDone = checklist.find(
-      (item) => !prev[item.id as keyof typeof completion] && completion[item.id as keyof typeof completion]
-    );
-    if (newlyDone) setJustCompleted(newlyDone);
-  }, [completion, loading, checklist]);
+  // A step done is said by the «مبروك» card right after its save (components/celebrate,
+  // seen-first-time-celebrations-task.md, question 8): no second window here.
 
   const showBar = !loading && !isComplete && !!tenantId && totalCount > 0;
   const progressPercentage = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
@@ -168,59 +146,6 @@ export default function SetupChecklistBar({ tenantId, hasPermission }: SetupChec
         </div>
       )}
 
-      <AnimatePresence>
-        {justCompleted && (
-          <div
-            className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
-            dir={isRtl ? 'rtl' : 'ltr'}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 16 }}
-              className="w-full max-w-sm bg-surface rounded-3xl border border-border shadow-2xl p-7 text-center"
-            >
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-brand/10 text-brand flex items-center justify-center mb-4">
-                <PartyPopper size={30} />
-              </div>
-              <h3 className="text-lg font-black text-content mb-1.5">
-                {t('setup_bar.step_done_title')}
-              </h3>
-              <p className="text-sm text-content-muted font-medium mb-6">
-                {t(`tour.finish.checklist.${justCompleted.id}.title`, justCompleted.id)}
-              </p>
-              <div className="flex flex-col gap-2">
-                {activeItem ? (
-                  <button
-                    onClick={() => {
-                      setJustCompleted(null);
-                      navigate(activeItem.route);
-                    }}
-                    className="w-full px-5 py-3 rounded-2xl font-black text-sm bg-brand text-white hover:bg-brand/90 shadow-lg shadow-brand/20 transition-all active:scale-[0.98]"
-                  >
-                    {t('setup_bar.next_step')}
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => setJustCompleted(null)}
-                    className="w-full px-5 py-3 rounded-2xl font-black text-sm bg-brand text-white hover:bg-brand/90 shadow-lg shadow-brand/20 transition-all active:scale-[0.98]"
-                  >
-                    {t('setup_bar.all_done')}
-                  </button>
-                )}
-                {activeItem && (
-                  <button
-                    onClick={() => setJustCompleted(null)}
-                    className="w-full px-5 py-2.5 rounded-2xl font-bold text-sm text-content-muted hover:bg-surface-muted transition-colors"
-                  >
-                    {t('setup_bar.later')}
-                  </button>
-                )}
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </>
   );
 }

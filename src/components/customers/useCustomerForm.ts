@@ -17,6 +17,7 @@ import { useSafeMutation } from '../../hooks/useSafeMutation';
 import { logEmployeeAction } from '../../services/employeeAuditService';
 import { customerSaveData, customerToFormValues, NEW_CUSTOMER_FORM_VALUES } from './customerFormData';
 import type { Customer } from '../../types';
+import { celebrate } from '../celebrate/celebrate';
 
 export function useCustomerForm({ tenantId, customer, onSaved }: { tenantId: string; customer: Customer | null; onSaved: () => void }) {
   const { t } = useTranslation();
@@ -42,6 +43,7 @@ export function useCustomerForm({ tenantId, customer, onSaved }: { tenantId: str
       } else {
         const { error } = await supabase.from('customers').insert(customerData);
         if (error) throw error;
+        void celebrate('first_customer'); // «مبروك» the shop's first time (seen-first-time-celebrations-task.md)
       }
     },
     {

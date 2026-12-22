@@ -26,6 +26,7 @@ vi.mock('../supabase/client', () => {
     },
   };
 });
+vi.mock('../../components/celebrate/celebrate', () => ({ celebrate: async () => null })); // its own test: outboxCelebrate
 vi.mock('./connectivity', () => ({ checkConnectivityNow: async () => true, onConnectivityChange: () => () => {} }));
 const logged = vi.hoisted(() => [] as any[]);
 vi.mock('../logger', () => ({ logError: (_e: any, ctx: any) => logged.push(ctx) }));

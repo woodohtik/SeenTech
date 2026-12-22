@@ -28,6 +28,7 @@ vi.mock('../../lib/supabase/client', () => ({
     },
   },
 }));
+vi.mock('../celebrate/celebrate', () => ({ celebrate: async () => null })); // its own test: pos/debtSettle.celebrate
 vi.mock('../../contexts/StaffContext', () => ({ useStaff: () => ({ currentStaff: { id: 's1', name: 'موظف' } }) }));
 vi.mock('../../hooks/usePermissions', () => ({ usePermissions: () => ({ hasPermission: (p: string) => state.permissions.includes(p), loading: false }) }));
 vi.mock('../../contexts/ConfirmContext', () => ({ useConfirm: () => ({ confirm: async () => state.confirmed }) }));

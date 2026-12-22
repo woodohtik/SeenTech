@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabase/client';
 import type { DebtOrderSummary } from './debtOrderSummary';
+import { celebrate } from '../celebrate/celebrate';
 
 /**
  * A customer's debt, one function for the two places that settle it: the
@@ -41,5 +42,6 @@ export async function payDebtOrder(orderId: string, amount: number, shiftId: str
     p_shift_id: shiftId,
   });
   if (error) throw error;
+  void celebrate('first_payment'); // «مبروك» if it is the shop's first (seen-first-time-celebrations-task.md)
   return { paidAmount: Number(result.paid_amount), remainingAmount: Number(result.remaining_amount) };
 }
