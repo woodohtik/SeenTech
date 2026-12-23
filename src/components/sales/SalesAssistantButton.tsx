@@ -28,7 +28,7 @@ export default function SalesAssistantButton() {
         aria-haspopup="dialog"
         title={t('ai.launcher')}
         // Salem's own button (seen-assistant-salem-chat-task.md, item 13): his picture, his name from 1024px.
-        className="h-10 min-w-10 inline-flex items-center justify-center gap-2 rounded-full bg-[#0B5A7A] ps-1 pe-1 main-1024:pe-3.5 text-sm font-semibold text-white shadow-sm hover:brightness-110 cursor-pointer"
+        className="h-10 min-w-10 inline-flex items-center justify-center gap-2 !rounded-full bg-[#0B5A7A] ps-1 pe-1 main-1024:pe-3.5 text-sm font-semibold text-white shadow-sm hover:brightness-110 cursor-pointer"
       >
         <SalemAvatar size={32} ring />
         <span aria-hidden="true" className="hidden main-1024:inline">{t('ai.short_name')}</span>

@@ -92,7 +92,7 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
           aria-haspopup="dialog"
           // «اسأل سالم» with Salem's picture, in Seen's dark blue (seen-assistant-salem-chat-task.md,
           // item 13). From 1024px only: under it ✦ in the phone's top bar opens the chat.
-          className="h-[52px] inline-flex items-center gap-2.5 rounded-full bg-[#0B5A7A] ps-2 pe-4 text-[15px] font-semibold text-white shadow-[0_6px_18px_rgba(14,42,66,.25)] hover:brightness-110"
+          className="h-[52px] inline-flex items-center gap-2.5 !rounded-full bg-[#0B5A7A] ps-2 pe-4 text-[15px] font-semibold text-white shadow-[0_6px_18px_rgba(14,42,66,.25)] hover:brightness-110"
         >
           <SalemAvatar size={36} ring />
           <span>{t('ai.launcher')}</span>
