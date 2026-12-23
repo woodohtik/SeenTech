@@ -5,7 +5,7 @@ import { signUpTrial, trialEmail } from './trialShop';
 // through the order -- a new customer («مبروك! أضفت أول عميل», and the guide goes on), the piece with the customer's
 // fabric, the measurements («التالي»: this shop requires none), the price, the date, the payment («التالي»), «حفظ
 // الطلب» -- to «مبروك! أول طلب في سين», and the guide is gone, also on the next visit. Each step moves on when it
-// is done, not before; on the phone the guide opens the step's tab and its card is at the bottom.
+// is done, not before; on the phone the guide opens the step's tab and its card is at the bottom, above the tab bar.
 // Shots in golden-screens/first-order-guide (artifact golden-screens).
 
 const SHOTS = 'golden-screens/first-order-guide';
@@ -34,8 +34,11 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await expect(guide(page).getByRole('button', { name: 'التالي' })).toHaveCount(0);
     expect(await noSideScroll(page), `${label}: nothing sideways`).toBe(true);
     if (phone) {
+      // At the bottom, just above the tab bar (z-40), which would cover «تخطي الدليل».
       const card = (await guide(page).boundingBox())!;
-      expect(card.y + card.height, 'phone: the card at the bottom').toBeGreaterThan(height - 40);
+      const bar = (await page.locator('[data-mobile-tabbar]').boundingBox())!;
+      expect(card.y + card.height, 'phone: the card above the tab bar').toBeLessThanOrEqual(bar.y + 1);
+      expect(card.y + card.height, 'phone: the card at the bottom').toBeGreaterThan(bar.y - 40);
       expect(card.width, 'phone: the screen\'s width').toBeGreaterThan(width - 30);
     }
     await page.screenshot({ path: `${SHOTS}/${label}-1-new-order.png` });
