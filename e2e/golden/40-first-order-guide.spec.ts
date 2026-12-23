@@ -93,8 +93,11 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await atStep(page, 'save', 8);
     await expect(guide(page).getByRole('button', { name: 'التالي' })).toHaveCount(0);
     if (phone) {
-      const [card, save] = [(await guide(page).boundingBox())!, (await page.locator('[data-order-save]').first().boundingBox())!];
-      expect(card.y + card.height, 'the card does not cover «حفظ الطلب»').toBeLessThanOrEqual(save.y);
+      // Once it has settled: the card glides (200ms) from the bottom to the top for this step.
+      await expect(async () => {
+        const [card, save] = [(await guide(page).boundingBox())!, (await page.locator('[data-order-save]').first().boundingBox())!];
+        expect(card.y + card.height, 'the card does not cover «حفظ الطلب»').toBeLessThanOrEqual(save.y);
+      }).toPass({ timeout: 5_000 });
     }
     await page.screenshot({ path: `${SHOTS}/${label}-5-save.png` });
     await page.locator('[data-order-save]').first().click();
