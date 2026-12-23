@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../lib/utils';
-import { placeCard, type Box } from './guidePlacement';
+import { freeArea, placeCard, type Box } from './guidePlacement';
 
 /** The first one drawn on screen (a phone's other tab is hidden; a computer may have two «حفظ الطلب»). */
 function findTarget(selector: string): HTMLElement | null {
@@ -14,6 +14,8 @@ const boxOf = (el: Element | null): Box | null => {
   return { top: Math.round(r.top), left: Math.round(r.left), width: Math.round(r.width), height: Math.round(r.height) };
 };
 const same = (a: Box | null, b: Box | null) => JSON.stringify(a) === JSON.stringify(b);
+/** The shell's parts over the card (z 40): the sidebar, the phone's top bar and tab bar. */
+const CHROME = '[data-tour="sidebar"], [data-mobile-topbar], [data-mobile-tabbar]';
 
 /**
  * The guide's frame and its card's place (seen-first-order-guide-task.md, question 3): a blue frame around the
@@ -26,6 +28,7 @@ export default function GuideFrame({ target, stepKey, reduced, children }: { tar
   const [place, setPlace] = useState<Box | null>(null);
   const [cardSize, setCardSize] = useState({ width: 360, height: 150 });
   const [avoidTop, setAvoidTop] = useState(0);
+  const [chrome, setChrome] = useState<Box[]>([]);
   const [view, setView] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -39,6 +42,8 @@ export default function GuideFrame({ target, stepKey, reduced, children }: { tar
       const party = document.querySelector('[data-celebration]');
       const bottom = party ? Math.round(party.getBoundingClientRect().bottom) : 0;
       setAvoidTop((now) => (now === bottom ? now : bottom));
+      const parts = [...document.querySelectorAll(CHROME)].filter((el) => el.getClientRects().length > 0).map((el) => boxOf(el)!);
+      setChrome((now) => (JSON.stringify(now) === JSON.stringify(parts) ? now : parts));
       setView((now) => (now.width === window.innerWidth && now.height === window.innerHeight ? now : { width: window.innerWidth, height: window.innerHeight }));
     };
     look();
@@ -63,7 +68,7 @@ export default function GuideFrame({ target, stepKey, reduced, children }: { tar
     return () => watcher.disconnect();
   }, []);
 
-  const spot = placeCard(place, cardSize, view, avoidTop);
+  const spot = placeCard(place, cardSize, view, avoidTop, freeArea(view, chrome));
   const glide = !reduced && 'transition-[top,left,width,height] duration-200 ease-out';
   return createPortal(
     <>
