@@ -28,12 +28,21 @@ async function sweepBlog(force: boolean) {
   const { runBlogSweep } = await import("../blogSweep.ts");
   const { getBranchHeadMessage } = await import("../blogGitHub.ts");
   const { touchRebuildMarker } = await import("../blogDeployHook.ts");
-  const { data: lastSweepSetting } = await supabaseAdmin
-    .from('saas_settings')
-    .select('value')
-    .eq('key', 'blog_last_rebuild_sweep_at')
-    .maybeSingle();
-  const lastSweepAt = typeof lastSweepSetting?.value === 'string' ? new Date(lastSweepSetting.value) : new Date(0);
+  // Read after the claim (seen-cron-timers-to-database-task.md): a sweep right after one that built sees it.
+  const lastSweepAt = async () => {
+    const { data: lastSweepSetting } = await supabaseAdmin
+      .from('saas_settings')
+      .select('value')
+      .eq('key', 'blog_last_rebuild_sweep_at')
+      .maybeSingle();
+    return typeof lastSweepSetting?.value === 'string' ? new Date(lastSweepSetting.value) : new Date(0);
+  };
+  // GitHub's backup timer and the database's in the same minute: one sweep, the other answers «busy».
+  const claim = async () => {
+    const { data, error } = await supabaseAdmin.rpc('app_claim_blog_sweep');
+    if (error) throw error;
+    return data === true;
+  };
   const now = new Date();
   // seen-blog-github-token-task.md, phase 3: all three steps read or write GitHub. A failure was a
   // generic 500 that nobody saw; now it goes to Sentry with its code once a day, and is kept for
@@ -44,7 +53,7 @@ async function sweepBlog(force: boolean) {
     result = await runBlogSweep({
       headMessage: getBranchHeadMessage,
       articles: fetchAllArticles,
-      lastSweepAt, now, force,
+      lastSweepAt, now, force, claim,
       rebuild: touchRebuildMarker,
     });
   } catch (err) {
@@ -157,7 +166,11 @@ export function registerCronRoutes(app: express.Express) {
     const { cronProblems } = await import('../cronHealth.ts');
     const { data, error } = await supabaseAdmin.rpc('saas_cron_health');
     if (error) return internalError(res, "Error in GET /api/cron/platform-health:", error);
-    const problems = cronProblems(data as any);
+    // seen-cron-timers-to-database-task.md: what the routes answered the database's calls (pg_net).
+    const { httpProblems } = await import('../cronHealth.ts');
+    const { data: failures, error: failuresError } = await supabaseAdmin.rpc('app_cron_http_failures');
+    if (failuresError) return internalError(res, "Error in GET /api/cron/platform-health (calls):", failuresError);
+    const problems = [...cronProblems(data as any), ...httpProblems(failures as any)];
     if (problems.length > 0) logger.error({ problems }, '[cron/platform-health] scheduled jobs need attention');
     res.json({ ok: problems.length === 0, problems, jobs: ((data as any)?.jobs || []).length });
   }));

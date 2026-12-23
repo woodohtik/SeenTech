@@ -34,3 +34,21 @@ export function cronProblems(health: CronHealth, now: Date = new Date()): string
   }
   return problems;
 }
+
+/** A row of app_cron_http_failures(): an answer pg_net kept that was not 200 (it keeps them for 6 hours). */
+export type CronHttpFailure = { id: number; status_code: number | null; error_msg: string | null; created: string };
+
+const SHOWN_FAILURES = 5;
+
+/**
+ * seen-cron-timers-to-database-task.md: pg_cron calls the blog's sweep and the ZATCA queue with pg_net, and its
+ * job succeeds as soon as the request is queued. Whether the route answered 200 is only in pg_net's answers.
+ */
+export function httpProblems(failures: CronHttpFailure[] | null | undefined): string[] {
+  const rows = failures || [];
+  const lines = rows.slice(0, SHOWN_FAILURES).map((f) => f.status_code == null
+    ? `a scheduled call to a route did not answer: ${f.error_msg || 'no answer'} (${f.created})`
+    : `a scheduled call to a route answered ${f.status_code} (${f.created})`);
+  if (rows.length > SHOWN_FAILURES) lines.push(`and ${rows.length - SHOWN_FAILURES} more scheduled calls that failed in the last 6 hours`);
+  return lines;
+}

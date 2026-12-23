@@ -1,5 +1,10 @@
 name: ZATCA queue
 
+# seen-cron-timers-to-database-task.md: the main timer is now in the database (pg_cron job seen_zatca_queue,
+# 20270310000000_cron_timers_to_database.sql). GitHub ran this schedule once every 12 to 22 hours, not every
+# 5 minutes; this workflow stays as a backup and for a run by hand. Both may call in the same minute: a row is claimed
+# (FOR UPDATE SKIP LOCKED) before it is sent, so each invoice once.
+#
 # seen-readiness-fixes-task.md P2.4: sends the invoices and credit notes due
 # in public.zatca_submissions, from the server, every few minutes. Vercel
 # cron is limited to once a day on this plan (see blog-rebuild-sweep.yml), so
