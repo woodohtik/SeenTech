@@ -50,6 +50,8 @@ const SPACED_DIGITS: Record<string, number> = {
 const SMALL_ON_PURPOSE: Record<string, number> = {
   'src/components/measurements/compact/CompactFigure.tsx': 3, // a measurement's box on the drawing: its number and name (phase 2: «الرقم والاسم بخط 12»), and the name in the small box's empty field (seen-figure-measures-on-thobe-task.md, item 2)
   'src/components/measurements/compact/PrefCards.tsx': 1, // a preference's card: its group's name over the choice (phase 3: «اسم المجموعة بخط صغير»)
+  'src/components/assistant/chat/Bubble.tsx': 1, // the time inside a chat bubble (seen-assistant-salem-chat-task.md, item 1: «الوقت 11px»)
+  'src/components/assistant/chat/DayDivider.tsx': 1, // «اليوم» between the days of a chat (item 1: «فاصل اليوم 12.5px»)
 };
 
 /**

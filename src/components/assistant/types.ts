@@ -9,7 +9,7 @@ export interface ChatMessage {
   toolResults?: ToolResult[];
   /** Tools that failed while this reply was being written (the stream's tool-error parts). */
   toolErrors?: string[];
-  /** When the reply finished, for "from your shop's data · 3:42". Absent while streaming. */
+  /** When the question was sent, or the reply finished: the bubble's time. Absent while a reply streams. */
   at?: number;
   /** The reply's own id, for rating it. Absent on replies kept from before ratings existed. */
   id?: string;

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { AssistantMark } from '../assistant/parts';
+import { SalemAvatar } from '../assistant/chat/SalemAvatar';
 import { useAssistantControl } from '../assistant/AssistantControlContext';
 import { usePosCartOnScreen } from '../../lib/posCartOnScreen';
 
@@ -27,9 +27,10 @@ export default function SalesAssistantButton() {
         aria-controls="seen-assistant-panel"
         aria-haspopup="dialog"
         title={t('ai.launcher')}
-        className="h-10 min-w-10 inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-2.5 text-sm font-black text-white shadow-sm hover:bg-brand/90 cursor-pointer"
+        // Salem's own button (seen-assistant-salem-chat-task.md, item 13): his picture, his name from 1024px.
+        className="h-10 min-w-10 inline-flex items-center justify-center gap-2 rounded-full bg-[#0B5A7A] ps-1 pe-1 main-1024:pe-3.5 text-sm font-semibold text-white shadow-sm hover:brightness-110 cursor-pointer"
       >
-        <AssistantMark size={22} />
+        <SalemAvatar size={32} ring />
         <span aria-hidden="true" className="hidden main-1024:inline">{t('ai.short_name')}</span>
       </button>
     </div>

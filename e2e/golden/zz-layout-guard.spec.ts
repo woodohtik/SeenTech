@@ -271,11 +271,12 @@ async function underAssistant() {
   const fab = document.querySelector('[data-ai-fab]');
   if (!fab || getComputedStyle(fab).display === 'none') return out;
   // CI's test shop has the assistant off: its frame is there, empty. A stand-in of
-  // the real button's size takes its place, so the room is measured all the same.
+  // the real button's size takes its place, so the room is measured all the same:
+  // «اسأل سالم», Salem's picture and name in a pill (seen-assistant-salem-chat-task.md, item 13).
   let standIn: HTMLElement | null = null;
   if (!fab.getBoundingClientRect().width) {
     standIn = document.createElement('div');
-    standIn.className = 'w-12 h-12 lg:w-14 lg:h-14';
+    standIn.style.cssText = 'width:150px;height:52px';
     fab.appendChild(standIn);
   }
   const f = fab.getBoundingClientRect();

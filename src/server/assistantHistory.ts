@@ -138,11 +138,12 @@ export async function readConversation(db: any, owner: HistoryOwner, conversatio
     messages: (rows || []).map((m: any) => ({
       role: m.role,
       content: m.content,
+      // Both sides: the chat shows each bubble's time (seen-assistant-salem-chat-task.md).
+      at: new Date(m.created_at).getTime(),
       ...(m.role === 'assistant' ? {
         toolResults: Array.isArray(m.tool_results) ? m.tool_results : [],
         ...(m.tool_errors?.length ? { toolErrors: m.tool_errors } : {}),
         ...(m.reply_id ? { id: m.reply_id } : {}),
-        at: new Date(m.created_at).getTime(),
       } : {}),
     })),
   };

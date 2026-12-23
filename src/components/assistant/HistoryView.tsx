@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, LoaderCircle, Trash2 } from 'lucide-react';
+import { LoaderCircle, Trash2 } from 'lucide-react';
 import { localeOf } from '../../lib/direction';
 import { cn } from '../../lib/utils';
 import { useConfirm } from '../../contexts/ConfirmContext';
@@ -79,7 +79,9 @@ export function HistoryView({ currentId, onList, onOpen, onDelete, onDone }: His
   };
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 pt-4 pb-4 flex flex-col gap-3">
+    // A list of conversations, as the chat apps show them (seen-assistant-salem-chat-task.md, item 11):
+    // one line each, the first question and the last time.
+    <div className="flex-1 min-h-0 overflow-y-auto bg-[var(--sc-tile,var(--surface))] text-[var(--sc-ink,var(--content))] px-4 sm:px-5 pt-4 pb-4 flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <h3 className="m-0 text-base font-bold text-content">{t('ai.history_title')}</h3>
         <button
@@ -113,13 +115,13 @@ export function HistoryView({ currentId, onList, onOpen, onDelete, onDone }: His
       {items && items.length === 0 && <p className="m-0 text-[15px] text-content-muted">{t('ai.history_empty')}</p>}
 
       {items && items.length > 0 && (
-        <ul className="m-0 p-0 list-none flex flex-col gap-2">
+        <ul className="m-0 p-0 list-none flex flex-col">
           {items.map((item) => (
             <li
               key={item.id}
               className={cn(
-                'flex items-center gap-1 rounded-[12px] border',
-                item.id === currentId ? 'border-brand bg-brand/5' : 'border-border'
+                'flex items-center gap-1 border-b border-[var(--sc-line,var(--border))]',
+                item.id === currentId && 'bg-[var(--sc-profile,var(--surface-muted))]'
               )}
             >
               <button
@@ -127,15 +129,11 @@ export function HistoryView({ currentId, onList, onOpen, onDelete, onDone }: His
                 onClick={() => void open(item.id)}
                 disabled={busyId !== null}
                 aria-current={item.id === currentId ? 'true' : undefined}
-                className="flex-1 min-w-0 min-h-12 flex items-center gap-2 ps-4 py-2 text-start rounded-[12px] hover:bg-surface-muted disabled:opacity-60"
+                className="flex-1 min-w-0 min-h-[60px] flex items-center gap-3 ps-1 py-2 text-start hover:bg-black/5 disabled:opacity-60"
               >
-                <span className="flex-1 min-w-0 flex flex-col">
-                  <span className="text-[15px] font-semibold text-content truncate">{item.title}</span>
-                  <span className="text-sm text-content-muted tabular-nums">{when(item.updatedAt)}</span>
-                </span>
-                {busyId === item.id
-                  ? <LoaderCircle size={20} className="shrink-0 animate-spin motion-reduce:animate-none text-content-muted" aria-hidden="true" />
-                  : <ChevronLeft size={20} className="shrink-0 text-content-muted ltr:-scale-x-100" aria-hidden="true" />}
+                <span className="flex-1 min-w-0 text-[16px] truncate">{item.title}</span>
+                <span className="shrink-0 text-sm text-[var(--sc-muted,var(--content-muted))] tabular-nums">{when(item.updatedAt)}</span>
+                {busyId === item.id && <LoaderCircle size={20} className="shrink-0 animate-spin motion-reduce:animate-none text-content-muted" aria-hidden="true" />}
               </button>
               <IconButton
                 size={44}

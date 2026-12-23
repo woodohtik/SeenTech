@@ -258,7 +258,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
   const sendMessage = useCallback((text: string): boolean => {
     const trimmed = text.trim();
     if (!trimmed || isSending) return false;
-    const nextMessages: ChatMessage[] = [...messages, { role: 'user', content: trimmed }];
+    const nextMessages: ChatMessage[] = [...messages, { role: 'user', content: trimmed, at: Date.now() }];
     setMessages(nextMessages);
     void performRequest(nextMessages);
     return true;

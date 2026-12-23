@@ -7,6 +7,11 @@ const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDat
 /** A value from a tool result (ISO date or date-time) as a Date, or null. */
 export function toDate(value: unknown): Date | null {
   if (!value) return null;
+  // A time in milliseconds (a chat message's own time) or a Date as they are.
+  if (typeof value === 'number' || value instanceof Date) {
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
   // A bare YYYY-MM-DD is a calendar day, not midnight UTC.
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
   const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(String(value));

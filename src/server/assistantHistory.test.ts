@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conversationTitle, isConversationId, isReplyId, needsStoring } from './assistantHistory';
+import { conversationTitle, isConversationId, isReplyId, needsStoring, readConversation } from './assistantHistory';
 
 describe('isConversationId', () => {
   it('accepts a UUID and nothing else', () => {
@@ -37,5 +37,25 @@ describe('needsStoring', () => {
     expect(needsStoring(null, 'سؤال')).toBe(true);
     expect(needsStoring({ role: 'assistant', content: 'رد' }, 'سؤال')).toBe(true);
     expect(needsStoring({ role: 'user', content: 'سؤال آخر' }, 'سؤال')).toBe(true);
+  });
+});
+
+describe('readConversation', () => {
+  // seen-assistant-salem-chat-task.md: a reopened conversation shows each bubble's time -- yours as well as Salem's.
+  it('every message carries its time', async () => {
+    const chain = (result: unknown) => {
+      const q: any = { select: () => q, eq: () => q, gte: () => q, order: () => q, limit: async () => result, maybeSingle: async () => result };
+      return q;
+    };
+    const db = {
+      from: (table: string) => table === 'assistant_conversations'
+        ? chain({ data: { id: 'c1', title: 'س', updated_at: '2026-12-24T09:00:00Z' }, error: null })
+        : chain({ data: [
+          { role: 'user', content: 'كم بعنا؟', created_at: '2026-12-24T09:41:00Z' },
+          { role: 'assistant', content: 'بعتوا 2,340.', tool_results: [], reply_id: 'r1', created_at: '2026-12-24T09:42:00Z' },
+        ], error: null }),
+    };
+    const conv = await readConversation(db, { userId: 'u', tenantId: 't' }, 'c1');
+    expect(conv!.messages.map((m: any) => m.at)).toEqual([Date.parse('2026-12-24T09:41:00Z'), Date.parse('2026-12-24T09:42:00Z')]);
   });
 });

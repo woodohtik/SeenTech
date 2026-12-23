@@ -3,7 +3,7 @@ import { authenticate, authorize } from "../middleware/authMiddleware.ts";
 import { logger } from "../logger.ts";
 import { internalError } from '../http';
 import { registerAssistantStatusRoute } from './assistantStatus';
-import { ASSISTANT_PERSONA_AND_KNOWLEDGE, streamAssistantReply, endTurnWithError } from '../assistantReply';
+import { ASSISTANT_PERSONA_AND_KNOWLEDGE, SALEM_ERRORS, streamAssistantReply, endTurnWithError } from '../assistantReply';
 import { createTurnTimer } from '../assistantTimings';
 import { loadAssistantSettings, loadProviderCandidates, loadVerticalContext, beginAssistantTurn, clearAssistantTurnCache, loadAi, loadAssistantTools, logProviderFallback } from '../assistantTurn';
 import { flushToolCalls } from '../assistantToolGuard';
@@ -393,7 +393,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
         return res.status(500).json({ error: "Assistant settings unavailable" });
       }
       if (!settings.is_enabled) {
-        return res.status(403).json({ error: 'assistant_disabled', message: 'مساعد سين الذكي معطّل حالياً.' });
+        return res.status(403).json({ error: 'assistant_disabled', message: SALEM_ERRORS.disabled });
       }
 
       // The shop's switch, the owner's consent for this provider, and the day's
@@ -411,14 +411,14 @@ export function registerAssistantChatRoutes(app: express.Express) {
       // تعطيل خاص بهذا المشترك (منفصل عن المفتاح العام أعلاه) -- طبقة حماية
       // ثانية على مستوى الخادم، لا تكتفِ بما يعرضه GET status للواجهة فقط.
       if (turn.assistantEnabled === false) {
-        return res.status(403).json({ error: 'assistant_disabled', message: 'مساعد سين الذكي معطّل لحسابكم حالياً.' });
+        return res.status(403).json({ error: 'assistant_disabled', message: SALEM_ERRORS.disabledForShop });
       }
       // Decision 15: nothing goes to a provider before the shop's owner has turned the assistant on.
       if (!turn.optedIn) {
-        return res.status(403).json({ error: 'assistant_opt_in_required', message: 'المساعد الذكي مقفل حتى يفعّله صاحب المحل.' });
+        return res.status(403).json({ error: 'assistant_opt_in_required', message: SALEM_ERRORS.optInRequired });
       }
       if (settings.daily_message_limit > 0 && turn.messageCount !== null && turn.messageCount > settings.daily_message_limit) {
-        return res.status(429).json({ error: 'daily_limit_reached', message: 'تم الوصول للحد الأقصى من الرسائل اليوم.' });
+        return res.status(429).json({ error: 'daily_limit_reached', message: SALEM_ERRORS.dailyLimit });
       }
 
       const { messages, userName, page, conversationId, replyId } = req.body || {};
@@ -441,7 +441,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
       });
 
       if (candidates.length === 0) {
-        return res.status(503).json({ error: 'assistant_not_configured', message: 'لم يتم إعداد مساعد سين الذكي بعد.' });
+        return res.status(503).json({ error: 'assistant_not_configured', message: SALEM_ERRORS.notConfigured });
       }
 
       const { streamText, stepCountIs } = await loadAi();
@@ -506,7 +506,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
       }
     } catch (err: any) {
       logger.error({ err }, "Error in POST /api/chat");
-      endTurnWithError(res, 'حدث خطأ أثناء التواصل مع المساعد، حاول مرة أخرى.');
+      endTurnWithError(res, SALEM_ERRORS.friendly);
     }
   });
 }

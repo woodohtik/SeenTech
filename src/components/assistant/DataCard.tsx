@@ -9,7 +9,7 @@ import { CurrencySymbol } from '../CurrencySymbol';
 import { CatalogIcon } from './parts';
 import { TOOLS, openRouteFor, type AssistantAccess, type IconKey, type PageKey } from './catalog';
 import { rangeScope, relativeDay, type RelativeDay } from './formatters';
-import { DeniedCard, GuidedTourCard } from './NoticeCards';
+import { DeniedCard } from './NoticeCards';
 
 // ---- small building blocks -------------------------------------------------
 
@@ -58,8 +58,8 @@ function CardFrame({
   const { t } = useTranslation();
   const hasFooter = Boolean(footerText || footerAction || route);
   return (
-    <section className="border border-border rounded-[12px] overflow-hidden bg-surface text-[15px] leading-[1.65] text-content">
-      <header className="flex items-center justify-between gap-2 px-4 py-3 border-b border-surface-muted">
+    <section className="rounded-[6px] overflow-hidden border-s-4 border-[var(--sc-accent,var(--brand))] bg-[var(--sc-card,var(--surface))] text-[15px] leading-[1.65] text-[var(--sc-ink,var(--content))]">
+      <header className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[var(--sc-line,var(--surface-muted))]">
         <h4 className="m-0 flex items-center gap-2 font-sans text-[15px] font-semibold min-w-0">
           <CatalogIcon name={icon} size={20} className="shrink-0 text-content-muted" />
           <span className="truncate">{title}</span>
@@ -72,7 +72,7 @@ function CardFrame({
       </header>
       {children}
       {hasFooter && (
-        <footer className="flex items-center justify-between gap-2 ps-2 pe-2 py-1 border-t border-surface-muted">
+        <footer className="flex items-center justify-between gap-2 ps-2 pe-2 py-1 border-t border-[var(--sc-line,var(--surface-muted))]">
           <div className="min-w-0">
             {footerAction ?? (footerText && <span className="ps-2 text-sm text-content-muted">{footerText}</span>)}
           </div>
@@ -127,7 +127,7 @@ interface RowData {
 
 function Row({ title, subtitle, end }: Omit<RowData, 'key'>) {
   return (
-    <li className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-surface-muted last:border-b-0">
+    <li className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-[var(--sc-line,var(--surface-muted))] last:border-b-0">
       <div className="min-w-0 flex flex-col">
         <span className="font-semibold leading-normal truncate">{title}</span>
         {subtitle && <span className="text-sm leading-normal text-content-muted tabular-nums">{subtitle}</span>}
@@ -271,7 +271,7 @@ export function ToolResultCard({ name, result, access, onNavigate, onStartTour }
     ))}</>;
   }
   if (result.denied) return <DeniedCard message={result.message} />;
-  if (name === 'guidedTour') return <GuidedTourCard topic={result.topic} action={result.action} onStartTour={onStartTour} />;
+  if (name === 'guidedTour') return null; // buttons under the bubble now (chat/QuickReplies.tsx TourReplies)
 
   const meta = TOOLS[name];
   if (!meta) return null;

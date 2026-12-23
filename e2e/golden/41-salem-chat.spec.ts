@@ -1,0 +1,126 @@
+import { expect, test, type Page, type Route } from '@playwright/test';
+import { signUpTrial, skipFirstOrderGuide, trialEmail } from './trialShop';
+
+// Golden path 41 (seen-assistant-salem-chat-task.md, phase 4): Salem's chat in a new shop. Open «اسأل سالم» (on the
+// phone ✦ in the top bar: the whole screen); the yellow note, then the welcome bubble with the shop owner's name;
+// a suggested question -- your bubble on one side with ✓, Salem «يكتب…», his reply on the other side with the sales
+// card inside the bubble, ✓✓; then a question that ends in «وريني وين», which takes you to «العملاء». His profile
+// from his name, and back. The phone's back button closes the chat.
+// CI's test shop has the assistant off and no provider: the status and the replies are drawn here (the same lines
+// /api/chat streams), so what is checked is the chat itself, not a model. Shots in golden-screens/salem-chat.
+
+const SHOTS = 'golden-screens/salem-chat';
+const STATUS = { isEnabled: true, remaining: 18, dailyLimit: 30, optedIn: true, canOptIn: true, provider: 'openai' };
+
+function reply(question: string): string {
+  const lines = question.includes('عميل')
+    ? [
+      { t: 'status', name: 'guidedTour' },
+      { t: 'text', v: 'سهلة: من «العملاء» اضغط «عميل جديد».' },
+      { t: 'tool', name: 'guidedTour', result: { topic: 'add_customer', action: 'offer' } },
+    ]
+    : [
+      { t: 'status', name: 'getSalesSummary' },
+      { t: 'tool', name: 'getSalesSummary', result: { totalSales: 2340, invoiceCount: 7, appliedStartDate: '2026-12-24', appliedEndDate: '2026-12-24' } },
+      { t: 'text', v: 'بعتوا اليوم 2,340 ريال من 7 طلبات.' },
+    ];
+  return lines.map((l) => JSON.stringify(l)).join('\n') + '\n';
+}
+
+async function drawSalem(page: Page) {
+  await page.route('**/api/assistant-settings/status', (route: Route) => route.fulfill({ json: STATUS }));
+  await page.route('**/api/assistant/conversations**', (route: Route) => route.fulfill({ json: { conversations: [] } }));
+  await page.route('**/api/chat', async (route: Route) => {
+    const body = route.request().postDataJSON() as { messages: Array<{ role: string; content: string }> };
+    const question = body.messages.filter((m) => m.role === 'user').at(-1)?.content || '';
+    // A moment before the reply, so «يكتب…» is there to see.
+    await new Promise((r) => setTimeout(r, 600));
+    await route.fulfill({ status: 200, contentType: 'application/x-ndjson', body: reply(question) });
+  });
+}
+
+const chat = (page: Page) => page.getByRole('dialog', { name: 'سالم' });
+const bubbles = (page: Page) => chat(page).locator('[data-bubble]');
+const launcher = (page: Page, phone: boolean) => (phone
+  ? page.locator('[data-mobile-topbar]').getByRole('button', { name: 'اسأل سالم' })
+  : page.getByRole('button', { name: 'اسأل سالم' }));
+
+for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844]] as const) {
+  test(`${label}: سالم -- a suggested question, the card in his bubble, «وريني وين»`, async ({ browser }) => {
+    test.setTimeout(240_000);
+    const phone = label === 'phone';
+    const page = await (await browser.newContext({ viewport: { width, height } })).newPage();
+    await drawSalem(page);
+    await signUpTrial(page, trialEmail(`salem-${label}`), 'فهد صاحب المحل');
+    await skipFirstOrderGuide(page);
+
+    // Open: «اسأل سالم» on a computer, ✦ in the top bar on a phone.
+    await launcher(page, phone).click();
+    await expect(chat(page)).toBeVisible();
+    const box = (await chat(page).boundingBox())!;
+    if (phone) {
+      await expect(chat(page)).toHaveAttribute('data-full-screen', '');
+      expect(box.width, 'phone: the whole width').toBeGreaterThanOrEqual(width - 1);
+      expect(box.height, 'phone: the whole height').toBeGreaterThanOrEqual(height - 1);
+    } else {
+      await expect(chat(page)).not.toHaveAttribute('data-full-screen', '');
+      expect(box.x + box.width, 'desktop: at the side, where it was').toBeLessThan(width * 0.5);
+    }
+
+    // The header: his name, «متصل»; the yellow note first, then the welcome with the owner's name.
+    const header = chat(page).getByRole('button', { name: 'معلومات سالم' });
+    await expect(header).toContainText('سالم');
+    await expect(header).toContainText('متصل');
+    await expect(chat(page).locator('[data-system-chip]').first()).toContainText('سالم يقرا بيانات محلك بس');
+    await expect(bubbles(page).first()).toContainText('هلا فهد صاحب المحل، معك سالم.');
+    await page.screenshot({ path: `${SHOTS}/${label}-1-open.png` });
+
+    // A suggested question.
+    await chat(page).locator('[data-quick-replies="chips"]').getByRole('button', { name: 'كم بعنا اليوم؟' }).click();
+    const mine = chat(page).locator('[data-bubble="me"]').last();
+    await expect(mine).toContainText('كم بعنا اليوم؟');
+    await expect(header).toContainText('يكتب…');
+    const salem = chat(page).locator('[data-bubble="salem"]').last();
+    await expect(salem).toContainText('بعتوا اليوم 2,340 ريال من 7 طلبات.', { timeout: 20_000 });
+    await expect(salem.locator('section'), 'the card inside his bubble').toBeVisible();
+    await expect(mine.locator('[data-ticks]')).toHaveAttribute('data-ticks', 'read');
+    await expect(header).toContainText('متصل');
+    // Yours on one side, his on the other.
+    const [m, s] = [(await mine.boundingBox())!, (await salem.boundingBox())!];
+    expect(Math.abs((m.x + m.width / 2) - (s.x + s.width / 2)), `${label}: the two sides`).toBeGreaterThan(20);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: nothing sideways`).toBe(true);
+    await page.screenshot({ path: `${SHOTS}/${label}-2-card.png` });
+
+    // His profile from his name, and back.
+    await header.click();
+    await expect(chat(page).getByRole('heading', { name: 'سالم' })).toBeFocused();
+    await expect(chat(page)).toContainText('مساعد ذكي في سين');
+    await expect(chat(page)).toContainText('باقي لك 18 رسالة اليوم.');
+    await page.screenshot({ path: `${SHOTS}/${label}-3-profile.png` });
+    await chat(page).getByRole('button', { name: 'ارجع للمحادثة' }).click();
+    await expect(header).toBeFocused();
+
+    // A question that ends in «وريني وين».
+    await chat(page).getByRole('textbox').fill('كيف أضيف عميل جديد؟');
+    await chat(page).getByRole('button', { name: 'إرسال' }).click();
+    const tour = chat(page).locator('[data-quick-replies="buttons"]').last();
+    await expect(tour.getByRole('button', { name: 'وريني وين' })).toBeVisible({ timeout: 20_000 });
+    await page.screenshot({ path: `${SHOTS}/${label}-4-tour.png` });
+    await tour.getByRole('button', { name: 'وريني وين' }).click();
+    await expect(page).toHaveURL(/\/customers/, { timeout: 20_000 });
+    await page.screenshot({ path: `${SHOTS}/${label}-5-customers.png` });
+    // The tour's card covers the page while it shows: closed with its own ×.
+    const tourClose = page.locator('.driver-popover-close-btn');
+    if (await tourClose.isVisible().catch(() => false)) await tourClose.click();
+    await expect(page.locator('body.driver-active')).toHaveCount(0);
+
+    if (phone) {
+      // The phone's back button closes the chat, as it closes any open chat, and stays on «العملاء».
+      await launcher(page, phone).click();
+      await expect(chat(page)).toBeVisible();
+      await page.goBack();
+      await expect(chat(page)).toHaveCount(0);
+      await expect(page).toHaveURL(/\/customers/);
+    }
+  });
+}
