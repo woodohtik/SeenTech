@@ -34,12 +34,15 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await expect(guide(page).getByRole('button', { name: 'التالي' })).toHaveCount(0);
     expect(await noSideScroll(page), `${label}: nothing sideways`).toBe(true);
     if (phone) {
-      // At the bottom, just above the tab bar (z-40), which would cover «تخطي الدليل».
-      const card = (await guide(page).boundingBox())!;
-      const bar = (await page.locator('[data-mobile-tabbar]').boundingBox())!;
-      expect(card.y + card.height, 'phone: the card above the tab bar').toBeLessThanOrEqual(bar.y + 1);
-      expect(card.y + card.height, 'phone: the card at the bottom').toBeGreaterThan(bar.y - 40);
-      expect(card.width, 'phone: the screen\'s width').toBeGreaterThan(width - 30);
+      // At the bottom, just above the tab bar (z-40), which would cover «تخطي الدليل». Read once it has settled:
+      // the card glides (200ms) when its place changes.
+      await expect(async () => {
+        const card = (await guide(page).boundingBox())!;
+        const bar = (await page.locator('[data-mobile-tabbar]').boundingBox())!;
+        expect(card.y + card.height, 'phone: the card above the tab bar').toBeLessThanOrEqual(bar.y + 1);
+        expect(card.y + card.height, 'phone: the card at the bottom').toBeGreaterThan(bar.y - 40);
+        expect(card.width, 'phone: the screen\'s width').toBeGreaterThan(width - 30);
+      }).toPass({ timeout: 5_000 });
     }
     await page.screenshot({ path: `${SHOTS}/${label}-1-new-order.png` });
     await page.locator('[data-tool="new_order"]').first().click();
