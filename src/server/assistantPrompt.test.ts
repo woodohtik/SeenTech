@@ -25,6 +25,14 @@ describe('the assistant\'s instructions', () => {
     expect(fixed).toContain('ارفق الملف مرة ثانية');
   });
 
+  // seen-salem-chat-round2-task.md, phase 1-b item 5: the data shows under Salem's sentence by itself.
+  it('one short sentence before the data; no names, details or «بطاقة»', () => {
+    const fixed = buildAssistantInstructions(base)[0].content as string;
+    expect(fixed).toContain('اكتب جملة وحدة قصيرة تمهّد للبيانات. البيانات نفسها تطلع تحتها تلقائياً، فلا تعيد الأسماء ولا التفاصيل، ولا تقول «بطاقة».');
+    expect(fixed).not.toContain('قبل البطاقة');
+    expect(fixed).not.toContain('في البطاقة');
+  });
+
   it('the fixed part is the same for every person, page and day', () => {
     const a = buildAssistantInstructions(base, new Date('2026-12-13T09:00:00Z'));
     const b = buildAssistantInstructions({ ...base, userName: 'نورة', role: 'owner', page: 'home', verticalContext: '' }, new Date('2026-12-20T09:00:00Z'));

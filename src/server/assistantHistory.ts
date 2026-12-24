@@ -45,7 +45,11 @@ export interface HistoryOwner {
  * Opens (or finds) the conversation and stores the question. Returns false,
  * without writing, when the id belongs to someone else.
  */
-export async function storeQuestion(db: any, owner: HistoryOwner, conversationId: string, question: string): Promise<boolean> {
+export async function storeQuestion(
+  db: any, owner: HistoryOwner, conversationId: string, question: string,
+  /** The message replied to (seen-salem-chat-round2-task.md, phase 3), already checked by parseQuote. */
+  quote: { role: 'user' | 'assistant'; text: string } | null = null,
+): Promise<boolean> {
   const { data: existing, error } = await db
     .from('assistant_conversations')
     .select('id, tenant_id, user_id')
@@ -74,7 +78,7 @@ export async function storeQuestion(db: any, owner: HistoryOwner, conversationId
     .maybeSingle();
   if (needsStoring(last, question)) {
     const { error: msgErr } = await db.from('assistant_messages').insert({
-      conversation_id: conversationId, role: 'user', content: question.slice(0, 20000),
+      conversation_id: conversationId, role: 'user', content: question.slice(0, 20000), quote,
     });
     if (msgErr) throw msgErr;
   }
@@ -99,18 +103,40 @@ export async function storeReply(db: any, conversationId: string, reply: StoredR
 
 const cutoff = () => new Date(Date.now() - HISTORY_DAYS * 86_400_000).toISOString();
 
-/** This person's conversations from the last 30 days, newest first. */
+/** A message for the list (seen-salem-chat-round2-task.md, phase 4): no Markdown, one line, 120 characters. */
+export function plainPreview(markdown: string): string {
+  const text = markdown
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\*\*|__|`/g, '')
+    .replace(/^\s*(#{1,6}\s+|[-*•]\s+|\d+[.)]\s+)/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text.length > 120 ? `${text.slice(0, 119)}…` : text;
+}
+
+function lastMessageOf(rows: any[] | undefined) {
+  const m = rows?.[0];
+  if (!m) return undefined;
+  const text = plainPreview(m.content || '');
+  // A reply that is only data: the page names it by its tool's title.
+  const tool = !text && Array.isArray(m.tool_results) ? m.tool_results.find((r: any) => r?.name && r.name !== 'guidedTour')?.name : undefined;
+  return { role: m.role, text, ...(tool ? { tool } : {}) };
+}
+
+/** This person's conversations from the last 30 days, newest first, each with its last message (same query). */
 export async function listConversations(db: any, owner: HistoryOwner) {
   const { data, error } = await db
     .from('assistant_conversations')
-    .select('id, title, updated_at')
+    .select('id, title, updated_at, assistant_messages(role, content, tool_results)')
     .eq('user_id', owner.userId)
     .eq('tenant_id', owner.tenantId)
     .gte('updated_at', cutoff())
     .order('updated_at', { ascending: false })
+    .order('id', { referencedTable: 'assistant_messages', ascending: false })
+    .limit(1, { referencedTable: 'assistant_messages' })
     .limit(50);
   if (error) throw error;
-  return (data || []).map((c: any) => ({ id: c.id, title: c.title, updatedAt: c.updated_at }));
+  return (data || []).map((c: any) => ({ id: c.id, title: c.title, updatedAt: c.updated_at, lastMessage: lastMessageOf(c.assistant_messages) }));
 }
 
 /** One of this person's conversations with its messages, or null if it is not theirs (or gone). */
@@ -127,7 +153,7 @@ export async function readConversation(db: any, owner: HistoryOwner, conversatio
   if (!conv) return null;
   const { data: rows, error: msgErr } = await db
     .from('assistant_messages')
-    .select('role, content, tool_results, tool_errors, reply_id, created_at')
+    .select('role, content, tool_results, tool_errors, reply_id, quote, created_at')
     .eq('conversation_id', conversationId)
     .order('id', { ascending: true })
     .limit(400);
@@ -144,7 +170,7 @@ export async function readConversation(db: any, owner: HistoryOwner, conversatio
         toolResults: Array.isArray(m.tool_results) ? m.tool_results : [],
         ...(m.tool_errors?.length ? { toolErrors: m.tool_errors } : {}),
         ...(m.reply_id ? { id: m.reply_id } : {}),
-      } : {}),
+      } : (m.quote ? { quote: m.quote } : {})),
     })),
   };
 }

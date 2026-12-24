@@ -33,9 +33,10 @@ describe('سالم: the persona', () => {
     expect(p).toContain('action="start"');
   });
 
-  it('the tool rules: the same rules, the summary in the dialect, and the error line', () => {
+  it('the tool rules: the same rules, one short sentence before the data, and the error line', () => {
     const [fixed] = buildAssistantInstructions({ persona: 'P', platformText: 'X', userName: '', role: 'owner', page: 'home', verticalContext: '' });
-    expect(fixed.content).toContain('لخّص النتائج باللهجة، بجملة أو جملتين قبل البطاقة.');
+    // seen-salem-chat-round2-task.md, item 5: one short sentence; the data shows under it by itself.
+    expect(fixed.content).toContain('اكتب جملة وحدة قصيرة تمهّد للبيانات.');
     expect(fixed.content).toContain('ما قدرت أجيب البيانات الحين، جرّب مرة ثانية.');
     expect(fixed.content).toContain('أدواتك قراءة فقط');
     expect(fixed.content).toContain('لأدوار الإدارة');

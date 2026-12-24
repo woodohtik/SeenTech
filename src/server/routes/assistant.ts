@@ -423,7 +423,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
         return res.status(429).json({ error: 'daily_limit_reached', message: SALEM_ERRORS.dailyLimit });
       }
 
-      const { messages, userName, page, conversationId, replyId } = req.body || {};
+      const { messages, userName, page, conversationId, replyId, quote: rawQuote } = req.body || {};
       if (!Array.isArray(messages) || messages.length === 0) {
         return res.status(400).json({ error: "Missing 'messages'" });
       }
@@ -454,17 +454,17 @@ export function registerAssistantChatRoutes(app: express.Express) {
         .slice(-MAX_HISTORY_MESSAGES)
         .map((m: any) => ({ role: m.role === 'assistant' ? 'assistant' as const : 'user' as const, content: String(m.content || '') }));
 
-      // seen-ai-assistant-redesign-task.md 2-4: keep the conversation for this
-      // person. A failure here never stops the answer -- history is a
-      // convenience, the reply is the point.
+      // seen-ai-assistant-redesign-task.md 2-4: keep the conversation for this person. A failure
+      // here never stops the answer -- history is a convenience, the reply is the point.
       const history = await import('../assistantHistory.ts');
+      const quoting = await import('../assistantQuote.ts'); const quote = quoting.parseQuote(rawQuote);
       const lastQuestion = [...conversationMessages].reverse().find((m) => m.role === 'user')?.content || '';
       // seen-assistant-speed-task.md, phase 2: the question is stored while the
       // model works; the reply waits for it (storeReply needs its row).
       const questionStored: Promise<string | null> = (async () => {
         if (!history.isConversationId(conversationId) || !lastQuestion || !req.user?.uid) return null;
         try {
-          const owned = await history.storeQuestion(supabaseAdmin, assistantHistoryOwner(req), conversationId, lastQuestion);
+          const owned = await history.storeQuestion(supabaseAdmin, assistantHistoryOwner(req), conversationId, lastQuestion, quote);
           if (!owned) logger.warn({ tenantId }, '[assistant-history] conversation id belongs to someone else; not stored');
           return owned ? conversationId : null;
         } catch (historyErr) {
@@ -485,7 +485,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
         (model, maxOutputTokensOverride) => streamText({
           model,
           instructions,
-          messages: conversationMessages,
+          messages: quoting.withQuote(conversationMessages, quote), // round 2: the quote before the question, as context
           temperature: settings.temperature,
           maxOutputTokens: maxOutputTokensOverride ?? replyTokenLimit(settings.max_tokens, lastQuestion),
           tools,

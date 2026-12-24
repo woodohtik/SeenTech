@@ -45,7 +45,7 @@ export function buildInventoryDraftTools(ctx: AssistantToolContext, z: any, tool
   };
 
   const draftInventoryItem = tool({
-    description: 'جهّز مسودة صنف جديد للمخزون (قماش أو منتج) من وصف الموظف، وتحقق منها. ما تحفظ شي: الموظف يحفظ من زر «احفظ» في البطاقة. ترجع missing (الإلزامي الناقص)، وduplicates (أصناف بنفس الاسم أو SKU أو الباركود)، وsupplier.',
+    description: 'جهّز مسودة صنف جديد للمخزون (قماش أو منتج) من وصف الموظف، وتحقق منها. ما تحفظ شي: الموظف يحفظ من زر «احفظ» تحت المسودة. ترجع missing (الإلزامي الناقص)، وduplicates (أصناف بنفس الاسم أو SKU أو الباركود)، وsupplier.',
     inputSchema: z.object({
       name: z.string().optional().describe('اسم الصنف'),
       kind: z.enum(['fabric', 'product']).optional().describe('fabric: قماش، product: منتج جاهز'),
@@ -85,7 +85,7 @@ export function buildInventoryDraftTools(ctx: AssistantToolContext, z: any, tool
   });
 
   const draftInventoryImport = tool({
-    description: 'بعد ملخص ملف إكسل من الموظف: ربط الأعمدة اللي ما انعرفت، والقيم الافتراضية للناقص، وتخطي الأسطر الغلط. الأسطر نفسها في متصفح الموظف، وهو اللي يطبّق هذا ويعرض البطاقة. ما تحفظ شي.',
+    description: 'بعد ملخص ملف إكسل من الموظف: ربط الأعمدة اللي ما انعرفت، والقيم الافتراضية للناقص، وتخطي الأسطر الغلط. الأسطر نفسها في متصفح الموظف، وهو اللي يطبّق هذا ويعرض المسودة. ما تحفظ شي.',
     inputSchema: z.object({
       fileId: z.string().describe('رقم الملف من أول سطر في الملخص'),
       columnOverrides: z.record(z.string(), z.enum(IMPORT_FIELDS)).describe('عنوان العمود في الملف ← الحقل، أو description، أو ignore'),
