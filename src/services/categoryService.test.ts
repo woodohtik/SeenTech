@@ -12,6 +12,12 @@ vi.mock('../lib/supabase/client', () => {
     insert: (rows: Record<string, unknown>[]) => ({
       select: async () => {
         if (db.insertError) return { data: null, error: db.insertError };
+        // Like PostgREST: one insert has the columns of all its rows, and a row without one of them sends
+        // null -- tenant_categories.measure_kind is NOT NULL, so the whole insert is refused.
+        const columns = new Set(rows.flatMap((r) => Object.keys(r)));
+        if (rows.some((r) => [...columns].some((c) => !(c in r)))) {
+          return { data: null, error: { code: '23502', message: 'null value in column "measure_kind" violates not-null constraint' } };
+        }
         db.rows.push(...rows);
         return { data: rows, error: null };
       },
@@ -45,6 +51,16 @@ describe('a shop\'s inventory categories', () => {
     db.rows.push({ tenant_id: SHOP, scope: 'supplier', category_key: 'fabric', label_ar: 'أقمشة', display_order: 0, is_custom: false });
     const got = await listCategories(SHOP, 'inventory', LEGACY_INVENTORY_CATEGORY_SEED);
     expect(got).toHaveLength(LEGACY_INVENTORY_CATEGORY_SEED.length);
+  });
+
+  // seen-salem-actions-inventory-task.md (golden 42 on CI): only «أقمشة» has a measure_kind in the standard
+  // list, so the insert sent null for the rest and a new men's tailoring shop never got its categories.
+  it('every standard row carries a measure_kind: fabric by length, the rest counted', async () => {
+    const got = await listCategories(SHOP, 'inventory', LEGACY_INVENTORY_CATEGORY_SEED);
+    expect(logError).not.toHaveBeenCalled();
+    expect(Object.fromEntries(got.map((c) => [c.category_key, (c as { measure_kind?: string }).measure_kind]))).toMatchObject({
+      fabric: 'length', ready_made: 'count', thread: 'count',
+    });
   });
 
   it('a failed seeding is reported, not swallowed', async () => {
