@@ -49,11 +49,12 @@ async function drawSalem(page: Page, asked: string[]) {
   });
 }
 
-/** 30 rows: 28 and 29 without a price, 30 with 29's SKU -- 27 to add. */
+/** 30 rows: 27 and 28 without a price, 30 with 29's SKU (both priced, so 30 is a duplicate in the file) -- 27 to add.
+ *  A row without a price is refused before its SKU is counted: the duplicate needs two good rows. */
 function thirtyRows(): Buffer {
   const lines = ['الاسم,سعر البيع,التصنيف,SKU'];
   for (let i = 1; i <= 30; i++) {
-    lines.push(`ثوب تجربة ${i},${i === 28 || i === 29 ? '' : 100 + i},جاهز,${i >= 29 ? '55500' : ''}`);
+    lines.push(`ثوب تجربة ${i},${i === 27 || i === 28 ? '' : 100 + i},جاهز,${i >= 29 ? '55500' : ''}`);
   }
   return Buffer.from(lines.join('\n'), 'utf8');
 }
@@ -124,8 +125,8 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     const search = page.getByPlaceholder(/البحث في المخزون/).filter({ visible: true }).first();
     await search.fill(FABRIC);
     await expect(page.getByText(FABRIC).first()).toBeVisible({ timeout: 20_000 });
-    await search.fill('ثوب تجربة 27');
-    await expect(page.getByText('ثوب تجربة 27').first()).toBeVisible({ timeout: 20_000 });
+    await search.fill('ثوب تجربة 29');
+    await expect(page.getByText('ثوب تجربة 29').first()).toBeVisible({ timeout: 20_000 });
     await page.screenshot({ path: `${SHOTS}/${label}-5-inventory.png` });
   });
 }
