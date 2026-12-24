@@ -7,25 +7,20 @@ import { openingBaseQuantity } from '../../utils/openingBalance';
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Plus, X } from "lucide-react";
 import { supabase } from "../../lib/supabase/client";
-import { Branch } from "../../types";
 import { useStaff } from "../../contexts/StaffContext";
 import { useTranslation } from "react-i18next";
 import { useDirection } from "../../lib/direction";
 import { motion } from "motion/react";
 import { cn } from "../../lib/utils";
 import { useToast } from "../../contexts/ToastContext";
-import { encodeInventoryDescription } from "../../utils/b2bHelper";
 import { useRouter } from "../../hooks/useRouter";
-import { ContentUnit } from "../../utils/fabricUomConverter";
 import { useVerticalConfig } from "../../hooks/useVerticalConfig";
-import { mapCategoryKeyToLegacyCategory } from "../../services/verticalService";
 import { useTenantCategoryPicker } from "../../hooks/useTenantCategoryPicker";
 import { LEGACY_INVENTORY_CATEGORY_SEED } from "../../services/categoryService";
-import ProductFormFields, { isFabricCategory, needsRollContent, resolveUnitColumns } from "./ProductFormFields";
+import ProductFormFields, { needsRollContent } from "./ProductFormFields";
 import { createVariant } from "../../services/variantService";
 import VariantAttributeBuilder, { type GeneratedRow } from "./VariantAttributeBuilder";
-import { generateSKU } from './generateSKU';
-import { celebrateStockItem } from '../celebrate/celebrate';
+import { createInventoryItem, defaultItemForm } from '../../services/inventoryCreate';
 
 const AddItemModal = ({ onClose, tenantId, branches }: any) => {
   const router = useRouter();
@@ -53,34 +48,7 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
   // balance goes on the variants -- the same for each (default) or shared.
   const [variantOpening, setVariantOpening] = useState<VariantOpeningState>({ mode: 'same', pinned: {} });
   const isAddItem = true;
-  const [formData, setFormData] = useState({
-    name: "",
-    category: "fabric",
-    unit: "roll",
-    conversionRate: 1,
-    rollContent: 0,
-    contentUnit: "yard" as ContentUnit,
-    fabricWidthCm: 0,
-    minThreshold: 0, // M4 (round 2): no shortage alarm until the shop sets a minimum
-    pricePerUnit: 0,
-    costPrice: 0,
-    wholesalePrice: 0,
-    isService: false,
-    addsToUrgent: false,
-    trackRolls: false,
-    description: "",
-    sku: "",
-    barcode: "",
-    collarType: "",
-    cuffType: "",
-    pocketType: "",
-    chestStyle: "",
-    taxType: "exclusive" as "inclusive" | "exclusive" | "exempt",
-    mainImage: "",
-    showInPos: true,
-    supplierId: "",
-    openingBalance: 0,
-  });
+  const [formData, setFormData] = useState(defaultItemForm);
 
   useEffect(() => {
     const fetchSuppliers = async () => {
@@ -208,98 +176,10 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
 
     setSubmitting(true);
     try {
-      // seen-fields-categories-referral-task.md #3 -- الرصيد الافتتاحي حُذف
-      // من نموذج الإضافة؛ كل منتج جديد يُنشأ برصيد صفر، والرصيد الحقيقي
-      // يُدخَل لاحقاً من أمر الشراء (addNewItemInline أدناه، أو شاشة
-      // المخزون للتعديل اليدوي).
-      const defaultQty = 0;
-      const sanitizedSku = formData.sku ? formData.sku.replace(/\D/g, '') : generateSKU();
-      const itemData: any = {
-        name: formData.name,
-        // category (enum قديم) يجب أن تبقى دومًا قيمة صالحة له حتى لأنشطة
-        // جديدة لا وجود لفئتها هناك؛ category_key هو المصدر الفعلي الجديد.
-        category: mapCategoryKeyToLegacyCategory(formData.category),
-        category_key: formData.category,
-        unit: formData.unit,
-        ...resolveUnitColumns(formData),
-        fabric_width_cm: isFabricCategory(formData.category) && formData.fabricWidthCm > 0 ? formData.fabricWidthCm : null,
-        min_threshold: formData.minThreshold,
-        price_per_unit: formData.pricePerUnit,
-        // A fabric store's wholesale price; none = NULL (seen-open-verticals-task.md, wave 1).
-        wholesale_price: Number((formData as any).wholesalePrice) > 0 ? Number((formData as any).wholesalePrice) : null,
-        is_service: !!(formData as any).isService,
-        adds_to_urgent: !!(formData as any).isService && !!(formData as any).addsToUrgent,
-        track_rolls: !(formData as any).isService && !!(formData as any).trackRolls,
-        description: encodeInventoryDescription(formData.costPrice, formData.taxType, formData.description),
-        sku: sanitizedSku,
-        // An EAN-13 the shop does not use yet (lib/barcode.ts), not ten random digits.
-        barcode: formData.barcode?.trim() || await generateInternalBarcode(),
-        quantity: defaultQty,
-        images: formData.mainImage ? [{ url: formData.mainImage }] : [],
-        collar_type: formData.category === "ready_made" ? formData.collarType : undefined,
-        cuff_type: formData.category === "ready_made" ? formData.cuffType : undefined,
-        pocket_type: formData.category === "ready_made" ? formData.pocketType : undefined,
-        chest_style: formData.category === "ready_made" ? formData.chestStyle : undefined,
-        show_in_pos: formData.showInPos,
-        supplier_id: formData.supplierId || null,
-        opening_balance: defaultQty,
-        tenant_id: tenantId,
-        updated_at: new Date().toISOString(),
-      };
-
-      const { data: item, error: itemError } = await supabase
-        .from("inventory_items")
-        .insert(itemData)
-        .select()
-        .single();
-      if (itemError) throw itemError;
-      void celebrateStockItem(item); // «مبروك» for the shop's first fabric (seen-first-time-celebrations-task.md)
-
-      const mainBranch = branches.find((b: any) => b.is_main) || branches[0];
-      const branchInventoryInserts = branches.map((branch: Branch) => {
-        const initialQty =
-          branch.id === mainBranch?.id ? defaultQty : 0;
-        return {
-          branch_id: branch.id,
-          item_id: item.id,
-          quantity: initialQty,
-          tenant_id: tenantId,
-          updated_at: new Date().toISOString(),
-        };
-      });
-
-      const { error: branchError } = await supabase
-        .from("branch_inventory")
-        .insert(branchInventoryInserts);
-      if (branchError) throw branchError;
-
-      // Log initial stock addition if any
-      if (defaultQty > 0 && mainBranch) {
-        await supabase.from("stock_ledger").insert({
-          item_id: item.id,
-          branch_id: mainBranch.id,
-          type: "addition",
-          previous_quantity: 0,
-          new_quantity: defaultQty,
-          change: defaultQty,
-          staff_id: currentStaff?.id || "",
-          staff_name: currentStaff?.name || "Staff",
-          tenant_id: tenantId,
-          created_at: new Date().toISOString(),
-        });
-      }
-
-      // The opening quantity, as a stock movement "opening balance" (once per
-      // item). A product with variants gets it per variant, below, after the
-      // variants exist -- not on the product, where the POS could not sell it.
-      const openingQty = openingBaseQuantity(Number(formData.openingBalance) || 0, formData as any);
       const openingOnVariants = productMode === "advanced" && variantRowsToSave.length > 0;
-      if (openingQty > 0 && mainBranch && !openingOnVariants) {
-        const { error: openingError } = await supabase.rpc('record_opening_balance', {
-          p_item_id: item.id, p_branch_id: mainBranch.id, p_quantity: openingQty,
-        });
-        if (openingError) toastError(t('inventory.opening_balance_not_saved'));
-      }
+      const { item, openingSaved } = await createInventoryItem(supabase, formData, { tenantId, branches, currentStaff, openingOnVariants });
+      if (!openingSaved) toastError(t('inventory.opening_balance_not_saved'));
+      const mainBranch = branches.find((b: any) => b.is_main) || branches[0];
 
       router.refresh();
 
