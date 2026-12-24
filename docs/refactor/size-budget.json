@@ -46,7 +46,6 @@
   "src/server/assistantTools.ts": 435,
   "src/components/SubscriptionRequestsAdminManager.tsx": 534,
   "src/components/AdminBlogEditor.tsx": 387,
-  "src/components/assistant/DataCard.tsx": 480,
   "src/components/ZReport.tsx": 484,
   "src/lib/offline/outbox.ts": 488,
   "src/components/PaymentVoucherModal.tsx": 492,

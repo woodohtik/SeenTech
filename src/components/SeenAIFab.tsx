@@ -10,6 +10,7 @@ import { isAssistantAdminRole, pageKeyForPath, type AssistantAccess } from './as
 import { useAssistantChat } from './assistant/useAssistantChat';
 import { showsAssistantLauncher, useAssistantStatus } from './assistant/useAssistantStatus';
 import { AssistantOptInNotice } from './assistant/AssistantOptIn';
+import type { ChatMessage } from './assistant/types';
 
 interface SeenAIFabProps {
   /**
@@ -70,8 +71,8 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
   }, [chat.isSending, refresh]);
   useEffect(() => { if (isOpen) refresh(); }, [isOpen, refresh]);
 
-  const send = useCallback((text?: string) => {
-    if (chat.sendMessage(text ?? input) && text === undefined) setInput('');
+  const send = useCallback((text?: string, extra?: Pick<ChatMessage, 'quote'>) => {
+    if (chat.sendMessage(text ?? input, extra) && text === undefined) setInput('');
   }, [chat, input]);
 
   // Locked until the shop's owner turns it on (decision 15): the owner sees the

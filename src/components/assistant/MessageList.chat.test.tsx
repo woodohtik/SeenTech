@@ -90,14 +90,18 @@ describe('the conversation as a chat', () => {
     expect(screen.getByRole('status', { name: 'ai.thinking' })).toHaveAttribute('data-typing');
   });
 
-  it('the data card sits inside Salem\'s bubble', () => {
+  it('round 2, item 10: the data is lines inside Salem\'s bubble (no card), and the page button under it', () => {
     const messages: ChatMessage[] = [
       { role: 'user', content: 'كم بعنا اليوم؟', at: t0 },
       { role: 'assistant', id: 'r1', content: 'بعتوا اليوم 2,340 ريال.', at: t0, toolResults: [{ name: 'getSalesSummary', result: { totalSales: 2340, totalRevenueCollected: 2340, date: '2026-12-24' } }] },
     ];
     const { container } = draw({ messages });
     const reply = bubbles(container).at(-1)!;
-    expect(reply.querySelector('section')).not.toBeNull();
+    expect(reply.querySelector('[data-tool-message="getSalesSummary"]')).not.toBeNull();
+    expect(reply.querySelector('section, h4')).toBeNull();
+    const under = container.querySelector('[data-quick-replies="buttons"]');
+    expect(under).not.toBeNull();
+    expect(reply.contains(under)).toBe(false);
   });
 
   it('«وريني وين» and «لا، تمام» under Salem\'s bubble start the same guided tour', () => {

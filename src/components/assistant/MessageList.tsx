@@ -1,128 +1,36 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Copy, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { localeOf } from '../../lib/direction';
-import { cn } from '../../lib/utils';
-import { IconButton, Markdown } from './parts';
-import { ToolResultCard } from './DataCard';
+import { Markdown } from './parts';
 import { TOOLS, followUpsFor, progressKeyFor, suggestionsFor, type AssistantAccess } from './catalog';
 import { clockTime, relativeDay } from './formatters';
-import { markdownToPlainText } from './markdown';
 import type { ChatMessage, ChatNotice, ChatProgress } from './types';
 import { Bubble } from './chat/Bubble';
 import { DayDivider } from './chat/DayDivider';
 import { SystemChip } from './chat/SystemChip';
 import { QuickReplies, TourReplies } from './chat/QuickReplies';
-import { AttachmentChip, InventoryActionCard, isInventoryActionTool, type CardOutcomeHandler } from './inventory/InventoryActionCard';
-
-function CopyButton({ text }: { text: string }) {
-  const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<number | null>(null);
-  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      if (timer.current) window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // No clipboard access (an insecure origin, or a denied permission): nothing to show.
-    }
-  };
-
-  return (
-    <IconButton size={44} label={copied ? t('ai.copied') : t('ai.copy_answer')} onClick={copy} className="text-[var(--sc-muted)]">
-      {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-    </IconButton>
-  );
-}
-
-export type RateReply = (messageId: string, rating: 'up' | 'down', comment?: string | null) => Promise<boolean>;
-
-/** "Useful / not useful" under Salem's latest reply. */
-function RatingButtons({ message, onRate }: { message: ChatMessage; onRate: RateReply }) {
-  const { t } = useTranslation();
-  const rating = message.rating;
-  return (
-    <>
-      <IconButton
-        size={44}
-        label={t('ai.rate_up')}
-        aria-pressed={rating === 'up'}
-        onClick={() => { if (rating !== 'up') void onRate(message.id!, 'up'); }}
-        className={cn('text-[var(--sc-muted)]', rating === 'up' && 'text-success hover:text-success')}
-      >
-        <ThumbsUp size={18} aria-hidden="true" fill={rating === 'up' ? 'currentColor' : 'none'} />
-      </IconButton>
-      <IconButton
-        size={44}
-        label={t('ai.rate_down')}
-        aria-pressed={rating === 'down'}
-        onClick={() => { if (rating !== 'down') void onRate(message.id!, 'down'); }}
-        className={cn('text-[var(--sc-muted)]', rating === 'down' && 'text-danger hover:text-danger')}
-      >
-        <ThumbsDown size={18} aria-hidden="true" fill={rating === 'down' ? 'currentColor' : 'none'} />
-      </IconButton>
-    </>
-  );
-}
-
-/** The optional "what went wrong?" after "not useful". */
-function RatingComment({ message, onRate, onClose }: { message: ChatMessage; onRate: RateReply; onClose: (id: string) => void }) {
-  const { t } = useTranslation();
-  const [text, setText] = useState('');
-  const [sending, setSending] = useState(false);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => { inputRef.current?.focus(); }, []);
-
-  const send = async () => {
-    if (!text.trim()) return;
-    setSending(true);
-    await onRate(message.id!, 'down', text.trim());
-    setSending(false);
-  };
-
-  return (
-    <div className="self-start w-[min(80%,360px)] mt-[2px] rounded-[7.5px] bg-[var(--sc-in)] shadow-[var(--sc-shadow)] p-3 flex flex-col gap-2">
-      <label htmlFor={`rate-${message.id}`} className="text-sm font-semibold">{t('ai.rate_down_question')}</label>
-      <textarea
-        id={`rate-${message.id}`}
-        ref={inputRef}
-        rows={2}
-        maxLength={500}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder={t('ai.rate_down_placeholder')}
-        className="w-full min-h-0 resize-none !rounded-[10px] border border-[var(--sc-line)] bg-[var(--sc-field)] px-3 py-2 text-[16px] leading-[1.5] text-[var(--sc-ink)] placeholder:text-[var(--sc-muted)] focus:border-[var(--sc-accent)] focus:outline-none"
-      />
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={send}
-          disabled={!text.trim() || sending}
-          className="min-h-11 px-4 !rounded-full bg-[var(--sc-head)] text-white text-sm font-semibold hover:brightness-110 disabled:opacity-50"
-        >
-          {t('ai.rate_send')}
-        </button>
-        <button
-          type="button"
-          onClick={() => onClose(message.id!)}
-          className="min-h-11 px-3 !rounded-full text-sm font-semibold text-[var(--sc-muted)] hover:bg-black/5"
-        >
-          {t('ai.rate_skip')}
-        </button>
-      </div>
-    </div>
-  );
-}
+import { ToolMessage } from './chat/ToolMessage';
+import { PageButtons } from './chat/PageButtons';
+import { isDataTool, replyPlainText } from './chat/replyText';
+import { CopyButton, RatingButtons, RatingComment, type RateReply } from './chat/ReplyActions';
+export type { RateReply } from './chat/ReplyActions';
+import { cn } from '../../lib/utils';
+import { useMessageActions, type ReplyTarget } from './chat/useMessageActions';
+import { UserMessage } from './chat/UserMessage';
+import { findQuoted } from './chat/ReplyBar';
+import { ScrollDownButton, useScrollDown } from './chat/ScrollDown';
+import { InventoryActionCard, isInventoryActionTool, type CardOutcomeHandler } from './inventory/InventoryActionCard';
 
 // seen-assistant-speed-task.md, phase 5: a finished reply keeps its object,
 // so while the next one streams it is not drawn again.
 const AssistantReply = React.memo(function AssistantReply({
-  message, first, isStreaming, showActions, access, onNavigate, onStartTour, onRate, onCloseRating, onCardOutcome,
+  message, index, first, isStreaming, showActions, access, onNavigate, onStartTour, onRate, onCloseRating, onCardOutcome, onReply, entering, highlight,
 }: {
+  index: number;
+  onReply?: (target: ReplyTarget) => void;
+  highlight?: string;
+  /** Round 2, item 8: a reply that arrived now slides in; a reopened one does not. */
+  entering?: boolean;
   message: ChatMessage;
   first: boolean;
   isStreaming: boolean;
@@ -137,11 +45,14 @@ const AssistantReply = React.memo(function AssistantReply({
 }) {
   const { t, i18n } = useTranslation();
   const results = message.toolResults || [];
-  const cards = results.filter((r) => r.name !== 'guidedTour');
+  const data = results.filter((r) => isDataTool(r.name));
+  const actions = results.filter((r) => isInventoryActionTool(r.name));
+  const cards = [...data, ...actions];
   const tours = results.filter((r) => r.name === 'guidedTour' && r.result?.topic && !r.result?.denied);
   const errors = message.toolErrors || [];
-  const hasShopData = cards.some((r) => r.result && !r.result.denied && !isInventoryActionTool(r.name));
+  const hasShopData = data.some((r) => r.result && !r.result.denied);
   const isDone = !isStreaming && typeof message.at === 'number';
+  const menu = useMessageActions({ enabled: isDone, side: 'salem', text: () => replyPlainText(message, t, localeOf(i18n.language)), onReply });
   // The empty reply the stream starts with: «يكتب…» shows until its first words.
   if (!message.content && cards.length === 0 && errors.length === 0 && tours.length === 0) return null;
 
@@ -152,17 +63,21 @@ const AssistantReply = React.memo(function AssistantReply({
         first={first}
         time={typeof message.at === 'number' ? clockTime(message.at, localeOf(i18n.language)) : undefined}
         note={isDone && hasShopData ? t('ai.from_your_data') : undefined}
-        className={cards.length ? 'w-[80%]' : undefined}
+        className={cn(actions.length && 'w-[80%]', entering && 'sc-enter')}
+        ref={menu.bubbleRef}
+        data-msg-index={index}
+        corner={menu.corner}
+        {...menu.bubbleProps}
       >
-        {message.content && <Markdown source={message.content} onNavigate={onNavigate} className="text-[15px] leading-[20px] text-[var(--sc-ink)] gap-1.5" />}
-        {cards.length > 0 && (
-          <div className="mt-1 -mx-[3px] flex flex-col gap-1">
-            {cards.map((tr, i) => (isInventoryActionTool(tr.name)
-              ? <InventoryActionCard key={i} messageId={message.id} toolIndex={results.indexOf(tr)} tool={tr} onCardOutcome={onCardOutcome} onNavigate={onNavigate} />
-              : <ToolResultCard key={i} name={tr.name} result={tr.result} access={access} onNavigate={onNavigate} onStartTour={onStartTour} />
-            ))}
-          </div>
-        )}
+        {menu.menu}
+        {message.content && <Markdown source={message.content} highlight={highlight} onNavigate={onNavigate} className="text-[15px] leading-[20px] text-[var(--sc-ink)] gap-1.5" />}
+        {/* Round 2, item 10: the data as lines in the same bubble, not cards. */}
+        {data.map((tr, i) => (
+          <div key={`d-${i}`} className={message.content || i > 0 ? 'mt-[1.2em]' : undefined}><ToolMessage name={tr.name} result={tr.result} highlight={highlight} /></div>
+        ))}
+        {actions.map((tr, i) => (
+          <div key={`a-${i}`} className="mt-1"><InventoryActionCard messageId={message.id} toolIndex={results.indexOf(tr)} tool={tr} onCardOutcome={onCardOutcome} onNavigate={onNavigate} /></div>
+        ))}
         {errors.map((toolName, i) => (
           <p key={`err-${i}`} className="m-0 mt-1 text-sm leading-[18px] text-[var(--sc-muted)]">
             {TOOLS[toolName] ? t('ai.tool_error', { what: t(TOOLS[toolName].titleKey) }) : t('ai.tool_error_generic')}
@@ -170,6 +85,7 @@ const AssistantReply = React.memo(function AssistantReply({
         ))}
       </Bubble>
 
+      {isDone && <PageButtons results={data} access={access} onNavigate={onNavigate} />}
       {tours.map((tr, i) => (
         <TourReplies key={`tour-${i}`} topic={tr.result.topic} action={tr.result.action} onStartTour={onStartTour} />
       ))}
@@ -177,7 +93,7 @@ const AssistantReply = React.memo(function AssistantReply({
       {isDone && showActions && message.id && (
         <div className="self-start flex items-center -ms-2">
           <RatingButtons message={message} onRate={onRate} />
-          {message.content && <CopyButton text={markdownToPlainText(message.content)} />}
+          {(message.content || data.length > 0) && <CopyButton text={replyPlainText(message, t, localeOf(i18n.language))} />}
         </div>
       )}
       {isDone && message.id && message.rating === 'down' && !message.ratingClosed && (
@@ -212,6 +128,10 @@ export interface MessageListProps {
   limitMessage?: string | null;
   /** «باقي لك 3 رسائل اليوم», when few remain. */
   remainingNote?: string | null;
+  /** Round 2, item 3: reply to a message (swipe or the menu). */
+  onReply?: (target: ReplyTarget) => void;
+  /** Round 2, item 6: the words searched for, and which match is the current one. */
+  search?: { query: string; at: number };
 }
 
 /**
@@ -221,7 +141,7 @@ export interface MessageListProps {
  */
 export function MessageList({
   messages, isSending, progress, notice, access, onAsk, onRetry, onNavigate, onStartTour, onRate, onCloseRating,
-  onCardOutcome, userName, pathname = '/', limitMessage, remainingNote,
+  onCardOutcome, userName, pathname = '/', limitMessage, remainingNote, onReply, search,
 }: MessageListProps) {
   const { t, i18n } = useTranslation();
   const locale = localeOf(i18n.language);
@@ -232,6 +152,34 @@ export function MessageList({
   const programmaticRef = useRef(false);
   // The welcome is this conversation's first message: its time is when the conversation began.
   const [openedAt] = useState(() => Date.now());
+  // Round 2, item 8: only messages that arrive while the chat is open slide in -- not a reopened
+  // conversation. A new or reopened conversation (fewer messages, or another first one) resets it.
+  const baseline = useRef({ count: messages.length, first: messages[0] });
+  if (messages.length < baseline.current.count || (baseline.current.first && messages[0] !== baseline.current.first)) {
+    baseline.current = { count: messages.length, first: messages[0] };
+  }
+  if (!baseline.current.first && messages[0]) baseline.current.first = messages[0];
+  // Each message's plain text, only when a quote needs its original (not on every streamed piece).
+  const plain = useMemo(() => (messages.some((m) => m.quote) ? messages.map((m) => ({ role: m.role, text: replyPlainText(m, t, locale) })) : []), [messages, t, locale]);
+  const finished = messages.filter((m) => m.role === 'assistant' && typeof m.at === 'number').length;
+  const down = useScrollDown(scrollerRef, finished);
+  const highlight = search?.query.trim() || undefined;
+  const jumpTo = (i: number) => {
+    const el = scrollerRef.current?.querySelector<HTMLElement>(`[data-msg-index="${i}"]`);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center' });
+    el.setAttribute('data-flash', '');
+    window.setTimeout(() => el.removeAttribute('data-flash'), 1200);
+  };
+  // The current match: marked and brought into view.
+  useEffect(() => {
+    const marks = Array.from(scrollerRef.current?.querySelectorAll<HTMLElement>('mark[data-hit]') ?? []);
+    marks.forEach((m) => m.removeAttribute('data-current'));
+    if (!highlight || marks.length === 0) return;
+    const current = marks[Math.min(search?.at ?? 0, marks.length - 1)];
+    current.setAttribute('data-current', '');
+    current.scrollIntoView?.({ block: 'center' });
+  }, [highlight, search?.at, messages]);
 
   const lastUserIndex = messages.reduce((acc, m, i) => (m.role === 'user' ? i : acc), -1);
   const userCount = messages.filter((m) => m.role === 'user').length;
@@ -256,6 +204,7 @@ export function MessageList({
 
   const handleScroll = () => {
     const el = scrollerRef.current;
+    down.measure();
     if (!el || programmaticRef.current) return;
     followRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
   };
@@ -291,18 +240,21 @@ export function MessageList({
     lastSide = m.role;
     if (m.role === 'user') {
       const read = messages.slice(i + 1).some((x) => x.role === 'assistant' && (x.content || x.toolResults?.length || x.toolErrors?.length));
+      const quoted = m.quote ? findQuoted(plain, i, m.quote) : -1;
       rows.push(
-        <Bubble
+        <UserMessage
           key={i}
-          ref={i === lastUserIndex ? lastUserRef : undefined}
-          from="me"
+          message={m}
+          index={i}
           first={first}
+          scrollRef={i === lastUserIndex ? lastUserRef : undefined}
           time={typeof m.at === 'number' ? clockTime(m.at, locale) : undefined}
-          ticks={read ? 'read' : 'sent'}
-          className="whitespace-pre-wrap scroll-mt-5"
-        >
-          {m.attachment ? <AttachmentChip attachment={m.attachment} /> : m.content}
-        </Bubble>
+          read={read}
+          entering={i >= baseline.current.count}
+          onReply={onReply}
+          onJump={quoted >= 0 ? () => jumpTo(quoted) : undefined}
+          highlight={highlight}
+        />
       );
       return;
     }
@@ -310,7 +262,11 @@ export function MessageList({
       <AssistantReply
         key={i}
         message={m}
+        index={i}
         first={first}
+        entering={i >= baseline.current.count}
+        onReply={onReply}
+        highlight={highlight}
         isStreaming={isSending && i === messages.length - 1}
         showActions={i === lastReplyIndex}
         access={access}
@@ -324,6 +280,7 @@ export function MessageList({
   });
 
   return (
+    <div className="relative flex-1 min-h-0 flex flex-col">
     <div
       ref={scrollerRef}
       onScroll={handleScroll}
@@ -375,6 +332,8 @@ export function MessageList({
           items={followUps.map((q) => ({ key: q.id, label: t(q.shortKey || q.textKey), onClick: () => onAsk(t(q.textKey)) }))}
         />
       )}
+    </div>
+    {down.away && <ScrollDownButton unseen={down.unseen} onClick={() => { followRef.current = true; down.toEnd(); }} />}
     </div>
   );
 }

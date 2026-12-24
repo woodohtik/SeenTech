@@ -1,6 +1,7 @@
 /**
- * The frame of Salem's inventory cards (seen-salem-actions-inventory-task.md, phase 3): the same look as
- * the data cards (DataCard's CardFrame), with a row of buttons or the outcome under it.
+ * Salem's inventory drafts inside his bubble (seen-salem-actions-inventory-task.md, phase 3). Round 2
+ * (seen-salem-chat-round2-task.md, item 10): no card -- no frame, title box or icon; a bold line, the
+ * fields as lines, and the buttons (or the outcome) under them.
  */
 import React from 'react';
 import { Link } from 'react-router-dom';
@@ -9,23 +10,20 @@ import { cn } from '../../../lib/utils';
 import { isRtlLang } from '../../../lib/direction';
 import { CurrencySymbol } from '../../CurrencySymbol';
 
-export function ActionFrame({ icon, title, children, footer }: { icon: React.ReactNode; title: string; children: React.ReactNode; footer: React.ReactNode }) {
+export function ActionFrame({ title, children, footer }: { icon?: React.ReactNode; title: string; children: React.ReactNode; footer: React.ReactNode }) {
   return (
-    <section className="rounded-[6px] overflow-hidden border-s-4 border-[var(--sc-accent,var(--brand))] bg-[var(--sc-card,var(--surface))] text-[15px] leading-[1.65] text-[var(--sc-ink,var(--content))]">
-      <header className="flex items-center gap-2 px-4 py-3 border-b border-[var(--sc-line,var(--surface-muted))]">
-        <span className="shrink-0 text-content-muted" aria-hidden="true">{icon}</span>
-        <h4 className="m-0 font-sans text-[15px] font-semibold truncate">{title}</h4>
-      </header>
+    <div data-inventory-draft="" className="flex flex-col text-[15px] leading-[20px] text-[var(--sc-ink,var(--content))]">
+      <strong className="block font-semibold">{title}</strong>
       {children}
-      <footer className="flex flex-wrap items-center gap-2 px-3 py-2 border-t border-[var(--sc-line,var(--surface-muted))]">{footer}</footer>
-    </section>
+      <div className="flex flex-wrap items-center gap-2 pt-1">{footer}</div>
+    </div>
   );
 }
 
 /** Label and value rows; an empty value is not shown. */
 export function Fields({ rows }: { rows: Array<[string, React.ReactNode]> }) {
   return (
-    <dl className="m-0 px-4 py-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+    <dl className="m-0 py-1 grid grid-cols-[auto_1fr] gap-x-3">
       {rows.map(([label, value]) => (
         <React.Fragment key={label}>
           <dt className="text-sm text-[var(--sc-muted,var(--content-muted))]">{label}</dt>

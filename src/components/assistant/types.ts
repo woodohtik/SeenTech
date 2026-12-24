@@ -31,6 +31,8 @@ export interface ChatMessage {
   ratingClosed?: boolean;
   /** A spreadsheet the employee attached: the bubble shows it; `content` is its summary for Salem. */
   attachment?: { name: string; size: number };
+  /** Yours only: the message you replied to (seen-salem-chat-round2-task.md, item 3), at most 300 characters. */
+  quote?: { role: 'user' | 'assistant'; text: string };
 }
 
 /**
@@ -53,4 +55,6 @@ export interface ConversationSummary {
   id: string;
   title: string;
   updatedAt: string;
+  /** The last message (seen-salem-chat-round2-task.md, phase 4): 120 characters, no Markdown; `tool` when it is only data. */
+  lastMessage?: { role: 'user' | 'assistant'; text: string; tool?: string };
 }

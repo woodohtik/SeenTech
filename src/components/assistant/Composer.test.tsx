@@ -63,3 +63,17 @@ describe('the message box', () => {
     expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', 'ai.input_placeholder_limit');
   });
 });
+
+// seen-salem-chat-round2-task.md, item 11: the box grows with the text up to five lines, then scrolls.
+describe('the box\'s height', () => {
+  const sized = (scrollHeight: number) => {
+    const ref = React.createRef<HTMLTextAreaElement>();
+    const spy = vi.spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get').mockReturnValue(scrollHeight);
+    const css = vi.spyOn(window, 'getComputedStyle').mockReturnValue({ lineHeight: '22px' } as CSSStyleDeclaration);
+    render(<Composer {...props({ value: 'سطر', inputRef: ref })} />);
+    spy.mockRestore(); css.mockRestore();
+    return ref.current!.style.height;
+  };
+  it('three lines: as tall as its text', () => { expect(sized(66)).toBe('66px'); });
+  it('eight lines: five, then it scrolls', () => { expect(sized(176)).toBe('110px'); });
+});

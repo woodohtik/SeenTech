@@ -103,7 +103,7 @@ export function SalemProfile(props: SalemProfileProps) {
 
       <div className="flex flex-col items-center px-3">
         <SalemAvatar size={120} />
-        <h2 ref={headingRef} tabIndex={-1} className="m-0 mt-4 font-sans text-[24px] leading-[32px] font-normal outline-none">
+        <h2 ref={headingRef} tabIndex={-1} className="m-0 mt-4 text-[24px] leading-[32px] font-normal outline-none">
           {t('ai.name')}
         </h2>
         <p className="m-0 text-[16px] leading-[24px] text-[var(--sc-muted)]">{t('ai.profile_subtitle')}</p>

@@ -125,7 +125,7 @@ export function InventoryImportCard({ result, outcome, onOutcome, onNavigate }: 
               <table className="w-full text-sm">
                 <tbody>
                   {valid.slice(0, SHOWN_ROWS).map((r) => (
-                    <tr key={r.rowNumber} className="border-t border-[var(--sc-line,var(--surface-muted))] first:border-t-0">
+                    <tr key={r.rowNumber}>
                       <td className="py-1 pe-3">{r.resolved!.name}</td>
                       <td className="py-1 text-end"><Amount value={r.resolved!.price} /></td>
                     </tr>

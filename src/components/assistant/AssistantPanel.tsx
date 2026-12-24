@@ -15,6 +15,9 @@ import { ChatHeader } from './chat/ChatHeader';
 import { SalemProfile } from './chat/SalemProfile';
 import { wallpaperStyle } from './chat/chatWallpaper';
 import { AttachButton } from './inventory/AttachButton';
+import { ReplyBar } from './chat/ReplyBar';
+import { ChatSearchBar, useChatSearch } from './chat/ChatSearchBar';
+import type { ReplyTarget } from './chat/useMessageActions';
 import type { CardOutcomeHandler } from './inventory/InventoryActionCard';
 import './chat/salem.css';
 
@@ -52,7 +55,8 @@ export interface AssistantPanelProps {
   notice: ChatNotice | null;
   input: string;
   onInputChange: (value: string) => void;
-  onSend: (text?: string) => void;
+  /** extra.quote: the message being replied to (seen-salem-chat-round2-task.md, item 3). */
+  onSend: (text?: string, extra?: Pick<ChatMessage, 'quote'>) => void;
   onStop: () => void;
   onRetry: () => void;
   onNewConversation: () => void;
@@ -104,6 +108,21 @@ export function AssistantPanel(props: AssistantPanelProps) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const returnToProfileButton = useRef(false);
+  // Round 2: the message being replied to, and the search in this conversation.
+  const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null);
+  const search = useChatSearch(messages);
+  const startReply = useCallback((target: ReplyTarget) => { setReplyTo(target); inputRef.current?.focus(); }, []);
+  useEffect(() => { setReplyTo(null); search.close(); }, [conversationId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Escape and the phone's back button close the innermost first: a menu, the search, the reply, then the chat.
+  const layers = useRef({ search, replyTo });
+  layers.current = { search, replyTo };
+  const closeLayer = useCallback((): boolean => {
+    const menu = panelRef.current?.querySelector('[data-chat-menu]');
+    if (menu) { menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return true; }
+    if (layers.current.search.open) { layers.current.search.close(); inputRef.current?.focus(); return true; }
+    if (layers.current.replyTo) { setReplyTo(null); inputRef.current?.focus(); return true; }
+    return false;
+  }, []);
 
   // Focus goes into the message box when the chat opens, and back to it from the list.
   useEffect(() => {
@@ -128,7 +147,10 @@ export function AssistantPanel(props: AssistantPanelProps) {
     if (!fullScreen) return;
     alive.current = true;
     if (!window.history.state?.[BACK_MARK]) window.history.pushState({ ...window.history.state, [BACK_MARK]: true }, '');
-    const onPop = () => { steppedBack.current = true; onClose(); };
+    const onPop = () => {
+      if (closeLayer()) { window.history.pushState({ ...window.history.state, [BACK_MARK]: true }, ''); return; }
+      steppedBack.current = true; onClose();
+    };
     window.addEventListener('popstate', onPop);
     return () => {
       alive.current = false;
@@ -140,7 +162,7 @@ export function AssistantPanel(props: AssistantPanelProps) {
         }
       }, 0);
     };
-  }, [fullScreen, onClose]);
+  }, [fullScreen, onClose, closeLayer]);
 
   const close = useCallback(() => {
     // Our own history entry goes with the chat; the popstate that follows closes nothing more.
@@ -159,6 +181,7 @@ export function AssistantPanel(props: AssistantPanelProps) {
         if (!isModal && panelRef.current && !panelRef.current.contains(e.target as Node)) return;
         e.stopPropagation();
         if (view !== 'chat') { returnToProfileButton.current = view === 'profile'; setView('chat'); return; }
+        if (closeLayer()) return;
         close();
         return;
       }
@@ -175,7 +198,7 @@ export function AssistantPanel(props: AssistantPanelProps) {
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [isModal, close, view]);
+  }, [isModal, close, view, closeLayer]);
 
   // Following a link while the chat covers the page: close it, so the page shows. Docked, it stays.
   const handleNavigate = useCallback(() => { if (isModal) onClose(); }, [isModal, onClose]); // stable: the reply list is memoized
@@ -223,7 +246,7 @@ export function AssistantPanel(props: AssistantPanelProps) {
         transition={transition}
         style={fullScreen ? undefined : { width, maxWidth: '100vw' }}
         className={cn(
-          'flex flex-col font-sans bg-[var(--sc-chat)]',
+          'flex flex-col bg-[var(--sc-chat)]',
           fullScreen
             ? 'absolute inset-0 w-full h-[100dvh]'
             : cn('h-full border-s border-border', mode === 'overlay' && 'absolute inset-y-0 end-0 shadow-[0_12px_32px_rgba(14,42,66,.16),0_2px_6px_rgba(14,42,66,.08)]')
@@ -243,7 +266,8 @@ export function AssistantPanel(props: AssistantPanelProps) {
           />
         ) : (
           <>
-            <ChatHeader
+            {search.open && view === 'chat' ? <ChatSearchBar search={{ ...search, close: () => { search.close(); inputRef.current?.focus(); } }} /> : <ChatHeader
+              onSearch={() => { setView('chat'); search.start(); }}
               phone={fullScreen}
               typing={isSending}
               onClose={close}
@@ -256,7 +280,7 @@ export function AssistantPanel(props: AssistantPanelProps) {
               canExpand={wide}
               expanded={expanded}
               onToggleExpanded={onToggleExpanded}
-            />
+            />}
 
             {view === 'history' ? (
               <HistoryView
@@ -286,11 +310,18 @@ export function AssistantPanel(props: AssistantPanelProps) {
                   pathname={pathname}
                   limitMessage={limitMessage}
                   remainingNote={remainingNote}
+                  onReply={limitMessage ? undefined : startReply}
+                  search={search.open ? { query: search.query, at: search.at } : undefined}
                 />
+                {replyTo && <ReplyBar target={replyTo} onCancel={() => { setReplyTo(null); inputRef.current?.focus(); }} />}
                 <Composer
                   value={input}
                   onChange={onInputChange}
-                  onSend={() => onSend()}
+                  onSend={() => {
+                    if (!input.trim() || isSending) return;
+                    onSend(undefined, replyTo ? { quote: replyTo } : undefined);
+                    setReplyTo(null);
+                  }}
                   onStop={onStop}
                   isSending={isSending}
                   limitMessage={limitMessage}

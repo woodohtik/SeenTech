@@ -21,6 +21,15 @@
   --sc-line: #E9EDEF;
   --sc-danger: #D12C3F;
   --sc-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+  /* Round 2: the quote's ground, the search's marks (dark text on them in both modes), the hover. */
+  --sc-quote: rgba(11, 20, 26, 0.05);
+  --sc-mark: #FFE58F;
+  --sc-mark-now: #FFB020;
+  --sc-mark-ink: #111B21;
+  --sc-hover: rgba(11, 20, 26, 0.05);
+  /* Round 2, item 1: the device's own font, like the chat apps. */
+  --sc-font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
+  font-family: var(--sc-font);
   color: var(--sc-ink);
 }
 
@@ -42,6 +51,8 @@
   --sc-line: #222D34;
   --sc-danger: #F15C6D;
   --sc-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.3);
+  --sc-quote: rgba(255, 255, 255, 0.07);
+  --sc-hover: rgba(255, 255, 255, 0.08);
 }
 
 /* The pattern: 240px, repeated (chatWallpaper.ts gives both pictures to the element). */
@@ -93,4 +104,17 @@
 [data-typing] i:nth-child(3) { animation-delay: 0.3s; }
 @media (prefers-reduced-motion: reduce) {
   [data-typing] i { animation: none; }
+}
+
+/* Round 2, item 8: a message that arrives slides 10px up as it fades in, once -- not a reopened
+   conversation, not each piece of a streaming reply, and not with reduced motion. */
+@keyframes sc-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+[data-salem] .sc-enter { animation: sc-enter 180ms ease-out; }
+/* The message a quote points to, for a moment after it is shown. */
+[data-salem] [data-flash] { box-shadow: 0 0 0 3px var(--sc-accent); transition: box-shadow 0.3s; }
+@media (prefers-reduced-motion: reduce) {
+  [data-salem] .sc-enter { animation: none; }
 }

@@ -144,8 +144,8 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
           userName,
           userRole,
           page,
-          conversationId: conversationIdRef.current,
-          replyId,
+          conversationId: conversationIdRef.current, replyId,
+          quote: requestMessages[requestMessages.length - 1]?.quote, // round 2, item 3
         }),
         signal: controller.signal,
       });
@@ -252,7 +252,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
   }, [userName, userRole, page, t, onTourRequested]);
 
   /** Sends a new question. Returns false when there is nothing to send or a reply is still coming. */
-  const sendMessage = useCallback((text: string, extra?: Pick<ChatMessage, 'attachment'>): boolean => {
+  const sendMessage = useCallback((text: string, extra?: Pick<ChatMessage, 'attachment' | 'quote'>): boolean => {
     const trimmed = text.trim();
     if (!trimmed || isSending) return false;
     const nextMessages: ChatMessage[] = [...messages, { role: 'user', content: trimmed, at: Date.now(), ...extra }];
