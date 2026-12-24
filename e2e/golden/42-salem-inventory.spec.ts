@@ -124,9 +124,10 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     if (phone) await page.locator('[data-mobile-topbar]').getByRole('button', { name: 'بحث' }).click();
     const search = page.getByPlaceholder(/البحث في المخزون/).filter({ visible: true }).first();
     await search.fill(FABRIC);
-    await expect(page.getByText(FABRIC).first()).toBeVisible({ timeout: 20_000 });
+    // «المخزون» keeps a hidden copy of the list for the other width: only what is shown counts.
+    await expect(page.getByText(FABRIC).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
     await search.fill('ثوب تجربة 29');
-    await expect(page.getByText('ثوب تجربة 29').first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('ثوب تجربة 29').filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
     await page.screenshot({ path: `${SHOTS}/${label}-5-inventory.png` });
   });
 }
