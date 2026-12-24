@@ -12,7 +12,7 @@ import { openingBaseQuantity } from '../utils/openingBalance';
 import { encodeInventoryDescription } from '../utils/b2bHelper';
 import type { ContentUnit } from '../utils/fabricUomConverter';
 import { mapCategoryKeyToLegacyCategory } from './verticalService';
-import { isFabricCategory, resolveUnitColumns } from '../components/Inventory/ProductFormFields';
+import { isFabricCategory, resolveUnitColumns } from '../utils/itemUnits'; // the same functions ProductFormFields re-exports
 import { generateSKU } from '../components/Inventory/generateSKU';
 import { celebrateStockItem } from '../components/celebrate/celebrate';
 

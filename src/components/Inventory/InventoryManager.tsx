@@ -47,7 +47,7 @@ import { LEGACY_INVENTORY_CATEGORY_SEED } from "../../services/categoryService";
 // vertical -- seen-verticals-readiness-task.md Phase 1).
 import { isLengthItem } from "../../utils/itemUnits";
 import { listVariantsForTenant } from "../../services/variantService";
-import AddItemModal from './AddItemModal';
+import AddItemModal from './AddItemModal'; import { useSalemEdit } from './salemEdit';
 import StockTransferModal from './StockTransferModal';
 import StockAdjustmentModal from './StockAdjustmentModal';
 import ManualConversionModal from './ManualConversionModal';
@@ -102,7 +102,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [isBulkDeleteConfirm, setIsBulkDeleteConfirm] = useState(false);
 
-  const [showAddModal, setShowAddModal] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false); const salemEdit = useSalemEdit(); // Salem's «عدّل»: the add screen, filled
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const [showTransferModal, setShowTransferModal] = useState(false);
@@ -571,11 +571,11 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
 
       {/* Modals Placeholder */}
       <AnimatePresence>
-        {showAddModal && (
+        {(showAddModal || salemEdit.edit) && (
           <AddItemModal
-            onClose={() => setShowAddModal(false)}
+            onClose={() => { setShowAddModal(false); salemEdit.clear(); }}
             tenantId={tenantId}
-            branches={branches}
+            branches={branches} initialForm={salemEdit.edit?.form} onSaved={salemEdit.edit?.onSaved}
           />
         )}
         {rollsItem && (

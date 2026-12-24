@@ -2,7 +2,7 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import ar from '../../../i18n/locales/ar.json';
@@ -28,11 +28,9 @@ const toastError = vi.fn();
 vi.mock('../../../contexts/ToastContext', () => ({ useToast: () => ({ handleError, error: toastError, success: vi.fn() }) }));
 const reportCardOutcome = vi.fn();
 vi.mock('./reportOutcome', () => ({ reportCardOutcome: (...a: unknown[]) => reportCardOutcome(...a) }));
-vi.mock('../../Inventory/AddItemModal', () => ({
-  default: (p: any) => <div data-testid="add-form">{p.initialForm?.name}|{p.initialForm?.pricePerUnit}|{p.initialForm?.category}</div>,
-}));
 
 import { InventoryDraftCard } from './InventoryDraftCard';
+import { useSalemEdit } from '../../Inventory/salemEdit';
 
 beforeAll(async () => {
   await i18n.use(initReactI18next).init({ lng: 'ar', resources: { ar: { translation: ar } }, interpolation: { escapeValue: false } });
@@ -94,10 +92,27 @@ describe('InventoryDraftCard', () => {
     expect((button(ar.ai.inventory.save) as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it('«عدّل» opens the add form filled with the draft', async () => {
-    show();
+  it('«عدّل» goes to «المخزون», which opens its add screen filled with the draft; its save ends the card', async () => {
+    function InventoryScreen() {
+      const { edit } = useSalemEdit();
+      return <button type="button" data-testid="add-form" onClick={() => edit?.onSaved({ id: 'i2' })}>{edit?.form.name}|{edit?.form.pricePerUnit}|{edit?.form.category}</button>;
+    }
+    const onOutcome = vi.fn();
+    render(
+      <MemoryRouter initialEntries={['/orders']}>
+        <Routes>
+          <Route path="/orders" element={<InventoryDraftCard result={ready as any} onOutcome={onOutcome} />} />
+          <Route path="/inventory" element={<InventoryScreen />} />
+        </Routes>
+      </MemoryRouter>,
+    );
     fireEvent.click(button(ar.ai.inventory.edit));
-    expect((await screen.findByTestId('add-form')).textContent).toBe('ياباني أبيض|45|fabric');
+    const form = await screen.findByTestId('add-form');
+    expect(form.textContent).toBe('ياباني أبيض|45|fabric');
+    expect(createInventoryItem).not.toHaveBeenCalled();
+    fireEvent.click(form);
+    expect(onOutcome).toHaveBeenCalledWith({ status: 'saved', note: 'انحفظ بعد التعديل: ياباني أبيض' });
+    expect(reportCardOutcome).toHaveBeenCalledWith({ tool: 'draftInventoryItem', status: 'saved', itemId: 'i2' });
   });
 
   it('«إلغاء»: the outcome is said, nothing saved', () => {

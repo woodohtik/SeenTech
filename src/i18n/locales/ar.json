@@ -255,7 +255,7 @@
       "tax_exclusive": "غير شامل",
       "tax_exempt": "معفى",
       "min": "حد التنبيه",
-      "sku": "SKU",
+      "sku": "الرقم المخزني (SKU)",
       "barcode": "الباركود",
       "auto": "تلقائي",
       "supplier": "المورد",

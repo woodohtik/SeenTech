@@ -4,12 +4,13 @@
  * «عدّل» opens the add screen filled with the draft.
  */
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PackagePlus } from 'lucide-react';
 import { supabase } from '../../../lib/supabase/client';
 import { createInventoryItem } from '../../../services/inventoryCreate';
 import { useToast } from '../../../contexts/ToastContext';
-import AddItemModal from '../../Inventory/AddItemModal';
+import { startSalemEdit } from '../../Inventory/salemEdit';
 import type { InventoryDraft } from '../../../shared/inventoryDraft';
 import type { CardOutcome } from '../types';
 import { useInventoryActionContext } from './useInventoryActionContext';
@@ -31,7 +32,7 @@ export function InventoryDraftCard({ result, outcome, restored, onOutcome, onNav
   const ctx = useInventoryActionContext();
   const { handleError, error: toastError } = useToast();
   const [saving, setSaving] = useState(false);
-  const [editing, setEditing] = useState<null | { branches: any[] }>(null);
+  const navigate = useNavigate();
   const [done, setDone] = useState<CardOutcome | undefined>(undefined);
   const draft = result?.draft;
   if (!result?.ready || !draft) return null;
@@ -56,8 +57,11 @@ export function InventoryDraftCard({ result, outcome, restored, onOutcome, onNav
       setSaving(false);
     }
   };
-  const edit = async () => {
-    try { setEditing({ branches: await ctx.loadBranches() }); } catch (err) { handleError(err, t('inventory.add_failed')); }
+  // «عدّل»: the inventory screen opens its own add screen with the draft (it belongs in the content area).
+  const edit = () => {
+    startSalemEdit({ form: draftToItemForm(draft, ctx.categories), onSaved: (item) => finish({ status: 'saved', note: `انحفظ بعد التعديل: ${draft.name}` }, item?.id) });
+    onNavigate?.();
+    navigate('/inventory');
   };
 
   const unitText = (unit: string) => t(`inventory.units.${unit}`, { defaultValue: t(`units.${unit}`, unit) });
@@ -81,40 +85,29 @@ export function InventoryDraftCard({ result, outcome, restored, onOutcome, onNav
   ];
 
   return (
-    <>
-      <ActionFrame
-        icon={<PackagePlus size={20} />}
-        title={t('ai.inventory.title')}
-        footer={end?.status === 'saved' ? (
-          <>
-            <ActionButton primary disabled>{t('ai.inventory.save')}</ActionButton>
-            <SavedLine text={t('ai.inventory.saved')} onNavigate={onNavigate} />
-          </>
-        ) : end?.status === 'cancelled' ? (
-          <span className="px-2 text-[var(--sc-muted,var(--content-muted))]" role="status">{t('ai.inventory.cancelled')}</span>
-        ) : restored ? (
-          <span className="px-2 text-sm text-[var(--sc-muted,var(--content-muted))]">{t('ai.inventory.old_draft')}</span>
-        ) : (
-          <>
-            <ActionButton primary onClick={save} disabled={saving} aria-busy={saving}>{saving ? t('ai.inventory.saving') : t('ai.inventory.save')}</ActionButton>
-            <ActionButton onClick={edit} disabled={saving}>{t('ai.inventory.edit')}</ActionButton>
-            <ActionButton onClick={() => finish({ status: 'cancelled', note: `ألغى الموظف المسودة: ${draft.name}` })} disabled={saving} className="ms-auto">
-              {t('ai.inventory.cancel')}
-            </ActionButton>
-          </>
-        )}
-      >
-        <Fields rows={rows.filter(([, v]) => v !== null && v !== '')} />
-      </ActionFrame>
-      {editing && (
-        <AddItemModal
-          tenantId={ctx.tenantId}
-          branches={editing.branches}
-          initialForm={draftToItemForm(draft, ctx.categories)}
-          onSaved={(item: any) => finish({ status: 'saved', note: `انحفظ بعد التعديل: ${draft.name}` }, item?.id)}
-          onClose={() => setEditing(null)}
-        />
+    <ActionFrame
+      icon={<PackagePlus size={20} />}
+      title={t('ai.inventory.title')}
+      footer={end?.status === 'saved' ? (
+        <>
+          <ActionButton primary disabled>{t('ai.inventory.save')}</ActionButton>
+          <SavedLine text={t('ai.inventory.saved')} onNavigate={onNavigate} />
+        </>
+      ) : end?.status === 'cancelled' ? (
+        <span className="px-2 text-[var(--sc-muted,var(--content-muted))]" role="status">{t('ai.inventory.cancelled')}</span>
+      ) : restored ? (
+        <span className="px-2 text-sm text-[var(--sc-muted,var(--content-muted))]">{t('ai.inventory.old_draft')}</span>
+      ) : (
+        <>
+          <ActionButton primary onClick={save} disabled={saving} aria-busy={saving}>{saving ? t('ai.inventory.saving') : t('ai.inventory.save')}</ActionButton>
+          <ActionButton onClick={edit} disabled={saving}>{t('ai.inventory.edit')}</ActionButton>
+          <ActionButton onClick={() => finish({ status: 'cancelled', note: `ألغى الموظف المسودة: ${draft.name}` })} disabled={saving} className="ms-auto">
+            {t('ai.inventory.cancel')}
+          </ActionButton>
+        </>
       )}
-    </>
+    >
+      <Fields rows={rows.filter(([, v]) => v !== null && v !== '')} />
+    </ActionFrame>
   );
 }

@@ -40,7 +40,7 @@ export function AttachmentChip({ attachment }: { attachment: NonNullable<ChatMes
       <FileSpreadsheet size={28} className="shrink-0 text-success" aria-hidden="true" />
       <span className="flex flex-col min-w-0">
         <span className="font-medium truncate" dir="auto">{attachment.name}</span>
-        <span className="text-xs text-[var(--sc-muted)]">{size}</span>
+        <span className="text-sm text-[var(--sc-muted)]">{size}</span>
       </span>
     </span>
   );
