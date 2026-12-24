@@ -78,8 +78,9 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     // A question, and Salem's answer with its data as lines.
     await chat(page).getByRole('textbox').fill('وش الطلبات المتأخرة؟');
     await chat(page).getByRole('button', { name: 'إرسال' }).click();
-    const salem = chat(page).locator('[data-bubble="salem"]').last();
-    await expect(salem).toContainText('عندك طلبين متأخرين.', { timeout: 20_000 });
+    // His answer, found by its words: after the next reply, «last» would be another bubble.
+    const salem = chat(page).locator('[data-bubble="salem"]').filter({ hasText: 'عندك طلبين متأخرين.' });
+    await expect(salem).toHaveCount(1, { timeout: 20_000 });
     await expect(salem.locator('[data-tool-message]')).toContainText('أحمد');
 
     // Reply to it: the arrow and «رد» on a computer, a swipe left on a phone.
