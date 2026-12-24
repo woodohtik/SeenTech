@@ -86,8 +86,9 @@ export async function listCategories(
     label_ar: c.label_ar,
     display_order: i,
     is_custom: false,
-    // Only sent when known, so an older database (no column) still accepts the insert.
-    ...(c.measure_kind ? { measure_kind: c.measure_kind } : {}),
+    // On every row: one insert has the columns of all its rows, so a row without it sent null and the
+    // NOT NULL column refused the whole list. An older database (no column) is handled just below.
+    measure_kind: c.measure_kind || 'count',
   }));
   let { data: inserted, error: insertError } = await supabase
     .from('tenant_categories')
