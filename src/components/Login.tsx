@@ -25,6 +25,7 @@ import { recordPendingReferral } from '../lib/referralSignup';
 import { GoogleButton, OrDivider } from './auth/GoogleButton';
 import { createTrialShop, TRIAL_VERTICAL_UNSAVED_EVENT } from './auth/createTrialShop';
 import { VerticalPicker, initialVertical } from './auth/VerticalPicker';
+import { linkLegacyIdentity, upsertUserRow } from '../lib/legacyRelink';
 
 type ViewMode = 'login' | 'register' | 'forgot-password' | 'reset-sent';
 
@@ -139,19 +140,11 @@ export default function Login({ footer }: { footer?: React.ReactNode } = {}) {
       const email = nextUser.email || '';
       const displayName = nextUser.user_metadata?.full_name || nextUser.user_metadata?.name || '';
 
-      // SECURITY: super_admin/SaaS-staff status is never granted here from
-      // an email match — it's resolved below purely from existing
-      // saas_users/staff/tenant rows, exactly like any other account.
-      const { error: gUserError } = await supabase.from('users').upsert({
-        id: uid,
-        email,
-        display_name: displayName || 'Owner',
-        phone: nextUser.phone || ''
-      });
-
-      if (gUserError && (gUserError.message?.includes('row-level security') || gUserError.code === '42501')) {
-        throw new AuthKindError('account_setup');
-      }
+      // An old account's rows (the sign-in system before Supabase) are moved to this one first
+      // (lib/legacyRelink). SECURITY: super_admin/SaaS-staff status is never granted from an email
+      // match -- an old admin is only reported (legacy_admin), and resolved from saas_users below.
+      const linked = await linkLegacyIdentity();
+      await upsertUserRow(nextUser, displayName);
 
       const [tenantRes, requestRes, staffRes, saasRes] = await Promise.all([
         supabase.from('tenants').select('*').eq('owner_email', email).maybeSingle(),
@@ -172,7 +165,8 @@ export default function Login({ footer }: { footer?: React.ReactNode } = {}) {
 
       const hasAccount = tenantRes.data || requestRes.data || staffRes.data;
 
-      if (hasAccount) {
+      // An old platform admin and nothing else: the contact screen (App), never sign-up.
+      if (hasAccount || linked?.legacy_admin) {
         localStorage.removeItem('is_registering');
         (window as any).refreshAuthData?.();
         navigate('/', { replace: true });
@@ -272,6 +266,7 @@ export default function Login({ footer }: { footer?: React.ReactNode } = {}) {
         const { error: signInErr } = await supabase.auth.signInWithPassword({ email: loginId, password });
         if (signInErr) throw signInErr;
       }
+      await linkLegacyIdentity();
 
       if (rememberMe) {
         localStorage.setItem('rememberedUser', loginId);
