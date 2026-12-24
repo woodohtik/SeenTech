@@ -3,6 +3,7 @@ import { authenticate, authorize } from "../middleware/authMiddleware.ts";
 import { logger } from "../logger.ts";
 import { internalError } from '../http';
 import { registerAssistantStatusRoute } from './assistantStatus';
+import { registerAssistantCardOutcomeRoute } from './assistantCardOutcome';
 import { ASSISTANT_PERSONA_AND_KNOWLEDGE, SALEM_ERRORS, streamAssistantReply, endTurnWithError } from '../assistantReply';
 import { createTurnTimer } from '../assistantTimings';
 import { loadAssistantSettings, loadProviderCandidates, loadVerticalContext, beginAssistantTurn, clearAssistantTurnCache, loadAi, loadAssistantTools, logProviderFallback } from '../assistantTurn';
@@ -156,6 +157,7 @@ export function registerAssistantSettingsRoutes(app: express.Express) {
   });
   // "Is the assistant on for this shop, and has its owner turned it on?" -- routes/assistantStatus.ts.
   registerAssistantStatusRoute(app);
+  registerAssistantCardOutcomeRoute(app); // Salem's draft cards: saved or cancelled, into the tool-call log
   app.get("/api/super-admin/assistant-settings", authenticate, authorize(['super_admin']), async (req: any, res) => {
     try {
       const { supabaseAdmin } = await import("../supabase-admin.ts");
@@ -445,10 +447,8 @@ export function registerAssistantChatRoutes(app: express.Express) {
       }
 
       const { streamText, stepCountIs } = await loadAi();
-      // seen-ai-assistant-zatca-cr-task.md #3: حد دفاعي على الخادم نفسه، بصرف
-      // النظر عمّا يرسله العميل -- SeenAIFab.tsx يقتطع لآخر MAX_HISTORY_MESSAGES
-      // (20) قبل الإرسال أصلاً، لكن هذا يبقى السد الفعلي ضد أي عميل آخر (أو
-      // نسخة قديمة مخزَّنة محلياً) يرسل سجلاً كاملاً بلا قطع.
+      // seen-ai-assistant-zatca-cr-task.md #3: the server's own limit, whatever the client sends (the
+      // page already keeps the last 20; this stops any other client or an old cached page).
       const MAX_HISTORY_MESSAGES = 20;
       const conversationMessages: Array<{ role: 'assistant' | 'user'; content: string }> = messages
         .slice(-MAX_HISTORY_MESSAGES)

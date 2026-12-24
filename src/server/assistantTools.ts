@@ -2,19 +2,16 @@ import { supabaseAdmin } from './supabase-admin.ts';
 import { clampDateRange, sanitizeForOrFilter } from './assistantToolInput.ts';
 import { assistantBranchScope, branchMatch } from './assistantBranch.ts';
 import { hasOperationalPermission, logToolCall, type AssistantToolContext } from './assistantToolGuard.ts';
+import { buildInventoryDraftTools } from './assistantInventoryDraft.ts';
 import { DENIED_ROLE_MESSAGE, TODAY_SUMMARY_DESCRIPTION, lowStockAlerts, pendingOrders, salesSummary, todaySummary } from './assistantTodaySummary.ts';
 
-// ملاحظة بناء: 'ai' و'zod' كلاهما حزمتان ESM-only فقط (package.json: "type":
-// "module"). هذا الملف يُحزَّم ضمن server.ts بصيغة CJS عبر esbuild
-// (--format=cjs)، وأي import ثابت من حزمة ESM يتحوّل تلقائياً إلى require()
-// عند البناء — وrequire() لا يستطيع تحميل وحدات ESM إطلاقاً (ERR_REQUIRE_ESM
-// وقت التشغيل، وليس وقت البناء). لذا استيراد ديناميكي إلزامي هنا، حتى لو
-// كانت الدالة نفسها تُستورَد ديناميكياً من server.ts — الاستيراد الساكن
-// المتداخل داخل ملف مُجمَّع يتحوّل لـ require() بغض النظر عن كيفية استيراد
-// الملف نفسه من الخارج.
+// ملاحظة بناء: 'ai' و'zod' حزمتان ESM-only، وهذا الملف يُحزَّم ضمن server.ts بصيغة CJS
+// (esbuild --format=cjs)، فأي import ثابت منهما يصير require() ويفشل وقت التشغيل
+// (ERR_REQUIRE_ESM). لذا الاستيراد الديناميكي إلزامي هنا، حتى لو الملف نفسه يُستورَد ديناميكياً.
 
 // أدوات بيانات "مساعد سين الذكي" — قراءة فقط (Read-Only)، بلا أي أداة
-// Insert/Update/Delete على الإطلاق.
+// Insert/Update/Delete على الإطلاق. ومسودات المخزون (assistantInventoryDraft.ts) كذلك: تجهّز وتتحقق
+// بس، والحفظ من بطاقة المتصفح بجلسة الموظف.
 //
 // tenantId/userRole يأتيان حصراً من ctx الممرَّر لـ buildAssistantTools(ctx)
 // من server.ts (المبني من جلسة المستخدم الموثّقة عبر authenticate middleware)
@@ -431,5 +428,6 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
     comparePeriods,
     getCustomerStats,
     guidedTour,
+    ...buildInventoryDraftTools(ctx, z, tool),
   };
 }

@@ -22,7 +22,7 @@ import { createVariant } from "../../services/variantService";
 import VariantAttributeBuilder, { type GeneratedRow } from "./VariantAttributeBuilder";
 import { createInventoryItem, defaultItemForm } from '../../services/inventoryCreate';
 
-const AddItemModal = ({ onClose, tenantId, branches }: any) => {
+const AddItemModal = ({ onClose, tenantId, branches, initialForm, onSaved }: any) => { // initialForm/onSaved: Salem's «عدّل»
   const router = useRouter();
   const { t } = useTranslation();
   const { dir } = useDirection();
@@ -47,8 +47,7 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
   // seen-product-variants-barcode-po-price-task.md, phase 3: how the opening
   // balance goes on the variants -- the same for each (default) or shared.
   const [variantOpening, setVariantOpening] = useState<VariantOpeningState>({ mode: 'same', pinned: {} });
-  const isAddItem = true;
-  const [formData, setFormData] = useState(defaultItemForm);
+  const [formData, setFormData] = useState(() => (initialForm as ReturnType<typeof defaultItemForm> | undefined) ?? defaultItemForm());
 
   useEffect(() => {
     const fetchSuppliers = async () => {
@@ -228,7 +227,7 @@ const AddItemModal = ({ onClose, tenantId, branches }: any) => {
         toastSuccess(t("inventory.add_success", "Product added successfully"));
       }
 
-      onClose();
+      onSaved?.(item); onClose();
     } catch (error) {
       setSubmitting(false);
       handleError(error as any, t("inventory.add_failed", "Failed to add product"));

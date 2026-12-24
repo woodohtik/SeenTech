@@ -1,20 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ChatMessage, ChatNotice, ChatProgress, ConversationSummary, ToolResult } from './types';
+import type { CardOutcome, ChatMessage, ChatNotice, ChatProgress, ConversationSummary, ToolResult } from './types';
 import { refusalNotice } from './chatRefusal';
 import { getAuthHeader } from './useAssistantStatus';
 import { newReplyId, newConversationId, chatStorageKey } from './chatIds';
 import { startTurnMarks } from './turnMarks';
 import { createFrameBatch } from './frameBatch';
+import { requestContent, withOutcome } from './inventory/outcomes';
 
-// seen-ai-assistant-zatca-cr-task.md #1: مهلة زمنية قصوى لطلب الدردشة --
-// بدونها، أي تعلّق في الخادم (مزوّد لا يرجع خطأ صريح) يُبقي الواجهة في وضع
-// الانتظار للأبد بلا أي وسيلة خروج غير تحديث الصفحة بالكامل.
+// seen-ai-assistant-zatca-cr-task.md #1: a request never waits forever (a provider that hangs).
 const REQUEST_TIMEOUT_MS = 40_000;
 
-// #3: يُرسَل آخر هذا العدد من الرسائل فقط مع كل طلب، لا السجل كاملاً --
-// يحد استهلاك التوكنات/التكلفة مع طول المحادثة بدل أن يكبر بلا حدود. السجل
-// المعروض محلياً للمستخدم يبقى كاملاً، هذا يحد فقط ما يُرسَل فعلياً للخادم.
+// #3: only the last 20 messages go with each request (the cost); the chat on screen keeps them all.
 const MAX_HISTORY_MESSAGES = 20;
 
 export { newReplyId, newConversationId } from './chatIds';
@@ -143,7 +140,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
         headers: { 'Content-Type': 'application/json', ...authHeader },
         body: JSON.stringify({
           // Only what the server reads; the local-only fields stay here.
-          messages: requestMessages.slice(-MAX_HISTORY_MESSAGES).map(({ role, content, toolResults }) => ({ role, content, toolResults })),
+          messages: requestMessages.slice(-MAX_HISTORY_MESSAGES).map((m) => ({ role: m.role, content: requestContent(m), toolResults: m.toolResults })),
           userName,
           userRole,
           page,
@@ -192,7 +189,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
             } else if (part.t === 'tool') {
               marks.firstCard();
               afterTool = true;
-              toolResultsAcc.push({ name: part.name, result: part.result });
+              toolResultsAcc.push({ name: part.name, result: part.result, live: true });
               if (part.name === 'guidedTour' && part.result?.action === 'start' && part.result?.topic) {
                 pendingTourTopicRef.current = part.result.topic;
               }
@@ -255,10 +252,10 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
   }, [userName, userRole, page, t, onTourRequested]);
 
   /** Sends a new question. Returns false when there is nothing to send or a reply is still coming. */
-  const sendMessage = useCallback((text: string): boolean => {
+  const sendMessage = useCallback((text: string, extra?: Pick<ChatMessage, 'attachment'>): boolean => {
     const trimmed = text.trim();
     if (!trimmed || isSending) return false;
-    const nextMessages: ChatMessage[] = [...messages, { role: 'user', content: trimmed, at: Date.now() }];
+    const nextMessages: ChatMessage[] = [...messages, { role: 'user', content: trimmed, at: Date.now(), ...extra }];
     setMessages(nextMessages);
     void performRequest(nextMessages);
     return true;
@@ -325,6 +322,9 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
     }
   }, [messages, page]);
 
+  /** A Salem draft card was saved or cancelled (seen-salem-actions-inventory-task.md, phase 3). */
+  const recordOutcome = useCallback((id: string, i: number, o: CardOutcome) => setMessages((prev) => withOutcome(prev, id, i, o)), []);
+
   /** Closes the "what went wrong?" box without a comment. */
   const closeRating = useCallback((messageId: string) => {
     setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, ratingClosed: true } : m)));
@@ -362,6 +362,6 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
 
   return {
     messages, isSending, progress, notice, announcement, sendMessage, cancel, retry, startNewConversation, rate, closeRating,
-    conversationId, listConversations, openConversation, deleteConversation,
+    conversationId, listConversations, openConversation, deleteConversation, recordOutcome,
   };
 }

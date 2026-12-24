@@ -13,6 +13,7 @@ import { Bubble } from './chat/Bubble';
 import { DayDivider } from './chat/DayDivider';
 import { SystemChip } from './chat/SystemChip';
 import { QuickReplies, TourReplies } from './chat/QuickReplies';
+import { AttachmentChip, InventoryActionCard, isInventoryActionTool, type CardOutcomeHandler } from './inventory/InventoryActionCard';
 
 function CopyButton({ text }: { text: string }) {
   const { t } = useTranslation();
@@ -120,7 +121,7 @@ function RatingComment({ message, onRate, onClose }: { message: ChatMessage; onR
 // seen-assistant-speed-task.md, phase 5: a finished reply keeps its object,
 // so while the next one streams it is not drawn again.
 const AssistantReply = React.memo(function AssistantReply({
-  message, first, isStreaming, showActions, access, onNavigate, onStartTour, onRate, onCloseRating,
+  message, first, isStreaming, showActions, access, onNavigate, onStartTour, onRate, onCloseRating, onCardOutcome,
 }: {
   message: ChatMessage;
   first: boolean;
@@ -132,13 +133,14 @@ const AssistantReply = React.memo(function AssistantReply({
   onStartTour: (topic: string) => void;
   onRate: RateReply;
   onCloseRating: (id: string) => void;
+  onCardOutcome?: CardOutcomeHandler;
 }) {
   const { t, i18n } = useTranslation();
   const results = message.toolResults || [];
   const cards = results.filter((r) => r.name !== 'guidedTour');
   const tours = results.filter((r) => r.name === 'guidedTour' && r.result?.topic && !r.result?.denied);
   const errors = message.toolErrors || [];
-  const hasShopData = cards.some((r) => r.result && !r.result.denied);
+  const hasShopData = cards.some((r) => r.result && !r.result.denied && !isInventoryActionTool(r.name));
   const isDone = !isStreaming && typeof message.at === 'number';
   // The empty reply the stream starts with: «يكتب…» shows until its first words.
   if (!message.content && cards.length === 0 && errors.length === 0 && tours.length === 0) return null;
@@ -155,8 +157,9 @@ const AssistantReply = React.memo(function AssistantReply({
         {message.content && <Markdown source={message.content} onNavigate={onNavigate} className="text-[15px] leading-[20px] text-[var(--sc-ink)] gap-1.5" />}
         {cards.length > 0 && (
           <div className="mt-1 -mx-[3px] flex flex-col gap-1">
-            {cards.map((tr, i) => (
-              <ToolResultCard key={i} name={tr.name} result={tr.result} access={access} onNavigate={onNavigate} onStartTour={onStartTour} />
+            {cards.map((tr, i) => (isInventoryActionTool(tr.name)
+              ? <InventoryActionCard key={i} messageId={message.id} toolIndex={results.indexOf(tr)} tool={tr} onCardOutcome={onCardOutcome} onNavigate={onNavigate} />
+              : <ToolResultCard key={i} name={tr.name} result={tr.result} access={access} onNavigate={onNavigate} onStartTour={onStartTour} />
             ))}
           </div>
         )}
@@ -199,6 +202,8 @@ export interface MessageListProps {
   onStartTour: (topic: string) => void;
   onRate: RateReply;
   onCloseRating: (id: string) => void;
+  /** A Salem draft card was saved or cancelled (seen-salem-actions-inventory-task.md). */
+  onCardOutcome?: CardOutcomeHandler;
   /** For Salem's welcome: «هلا {{الاسم}}». */
   userName?: string;
   /** The page open behind the chat, for the welcome's suggestions. */
@@ -216,7 +221,7 @@ export interface MessageListProps {
  */
 export function MessageList({
   messages, isSending, progress, notice, access, onAsk, onRetry, onNavigate, onStartTour, onRate, onCloseRating,
-  userName, pathname = '/', limitMessage, remainingNote,
+  onCardOutcome, userName, pathname = '/', limitMessage, remainingNote,
 }: MessageListProps) {
   const { t, i18n } = useTranslation();
   const locale = localeOf(i18n.language);
@@ -296,7 +301,7 @@ export function MessageList({
           ticks={read ? 'read' : 'sent'}
           className="whitespace-pre-wrap scroll-mt-5"
         >
-          {m.content}
+          {m.attachment ? <AttachmentChip attachment={m.attachment} /> : m.content}
         </Bubble>
       );
       return;
@@ -313,6 +318,7 @@ export function MessageList({
         onStartTour={onStartTour}
         onRate={onRate}
         onCloseRating={onCloseRating}
+        onCardOutcome={onCardOutcome}
       />
     );
   });

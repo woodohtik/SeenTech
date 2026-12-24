@@ -133,6 +133,8 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
             onListConversations={chat.listConversations}
             onOpenConversation={chat.openConversation}
             onDeleteConversation={chat.deleteConversation}
+            onCardOutcome={chat.recordOutcome}
+            onSendAttachment={chat.sendMessage}
           />
         )}
       </AnimatePresence>

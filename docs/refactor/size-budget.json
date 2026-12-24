@@ -57,7 +57,7 @@
   "src/components/CreditNotes.tsx": 416,
   "src/components/ShiftClosingModal.tsx": 411,
   "src/components/quotes/QuoteEditor.tsx": 375,
-  "src/components/Inventory/AddItemModal.tsx": 373,
+  "src/components/Inventory/AddItemModal.tsx": 372,
   "src/components/customers/CustomerStatementModal.tsx": 544,
   "src/server/routes/assistant.ts": 512,
   "src/server/routes/public.ts": 470,

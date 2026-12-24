@@ -11,6 +11,8 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 vi.mock('../../contexts/ConfirmContext', () => ({ useConfirm: () => ({ confirm: vi.fn(async () => true) }) }));
+// The paperclip reads the shop's data; here only whether it shows (seen-salem-actions-inventory-task.md, phase 4).
+vi.mock('./inventory/AttachButton', () => ({ AttachButton: () => <button type="button">attach-file</button> }));
 
 import { AssistantPanel, type AssistantPanelProps } from './AssistantPanel';
 
@@ -121,5 +123,16 @@ describe('Salem on a phone', () => {
     draw(props());
     expect(screen.getByRole('dialog')).not.toHaveAttribute('data-full-screen');
     expect(screen.getByRole('button', { name: 'ai.close' })).toBeInTheDocument();
+  });
+});
+
+describe('the paperclip (seen-salem-actions-inventory-task.md, phase 4)', () => {
+  it('shown only to someone with inventory.create', () => {
+    const onSendAttachment = vi.fn();
+    const { unmount } = draw(props({ onSendAttachment, access: { isAdmin: false, can: (p) => p === 'inventory.create' } }));
+    expect(screen.getByRole('button', { name: 'attach-file' })).toBeInTheDocument();
+    unmount();
+    draw(props({ onSendAttachment, access: { isAdmin: true, can: () => false } }));
+    expect(screen.queryByRole('button', { name: 'attach-file' })).toBeNull();
   });
 });

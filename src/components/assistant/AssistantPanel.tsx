@@ -14,6 +14,8 @@ import { assistantWidthCss } from '../../lib/shellLayout';
 import { ChatHeader } from './chat/ChatHeader';
 import { SalemProfile } from './chat/SalemProfile';
 import { wallpaperStyle } from './chat/chatWallpaper';
+import { AttachButton } from './inventory/AttachButton';
+import type { CardOutcomeHandler } from './inventory/InventoryActionCard';
 import './chat/salem.css';
 
 /** Subscribes to a media query; false where matchMedia does not exist. */
@@ -63,6 +65,9 @@ export interface AssistantPanelProps {
   onListConversations: () => Promise<ConversationSummary[]>;
   onOpenConversation: (id: string) => Promise<void>;
   onDeleteConversation: (id: string) => Promise<void>;
+  /** seen-salem-actions-inventory-task.md: a draft card's outcome, and sending an attached file's summary. */
+  onCardOutcome?: CardOutcomeHandler;
+  onSendAttachment?: (summary: string, extra: Pick<ChatMessage, 'attachment'>) => boolean | void;
   /** Kept for the shell's props; the conversation itself is the live region now. */
   announcement?: string;
 }
@@ -84,8 +89,10 @@ export function AssistantPanel(props: AssistantPanelProps) {
   const {
     mode, onClose, expanded, onToggleExpanded, userName, pathname, access, messages, isSending, progress, notice,
     input, onInputChange, onSend, onStop, onRetry, onNewConversation, onStartTour, remainingToday, onRate, onCloseRating,
-    conversationId, onListConversations, onOpenConversation, onDeleteConversation,
+    conversationId, onListConversations, onOpenConversation, onDeleteConversation, onCardOutcome, onSendAttachment,
   } = props;
+  // Phase 4: the paperclip only for someone allowed to add items (inventory.create).
+  const canAttach = Boolean(onSendAttachment) && access.can('inventory.create');
   const [view, setView] = useState<'chat' | 'history' | 'profile'>('chat');
   const { t } = useTranslation();
   const { dir, isRtl } = useDirection();
@@ -274,6 +281,7 @@ export function AssistantPanel(props: AssistantPanelProps) {
                   onStartTour={onStartTour}
                   onRate={onRate}
                   onCloseRating={onCloseRating}
+                  onCardOutcome={onCardOutcome}
                   userName={userName}
                   pathname={pathname}
                   limitMessage={limitMessage}
@@ -287,6 +295,7 @@ export function AssistantPanel(props: AssistantPanelProps) {
                   isSending={isSending}
                   limitMessage={limitMessage}
                   inputRef={inputRef}
+                  attach={canAttach && onSendAttachment ? <AttachButton onSend={onSendAttachment} disabled={isSending} /> : undefined}
                 />
               </div>
             )}

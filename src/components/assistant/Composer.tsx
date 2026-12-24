@@ -16,6 +16,8 @@ export interface ComposerProps {
   /** Set when today's message limit is reached: typing stops (the list says why). */
   limitMessage?: string | null;
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
+  /** The paperclip, for someone allowed to add items (seen-salem-actions-inventory-task.md, phase 4). */
+  attach?: React.ReactNode;
 }
 
 const ROUND = 'shrink-0 w-12 h-12 !rounded-full inline-flex items-center justify-center bg-[var(--sc-head)] text-white hover:brightness-110 transition-[filter]';
@@ -27,7 +29,7 @@ const ROUND = 'shrink-0 w-12 h-12 !rounded-full inline-flex items-center justify
  * text, stop while Salem answers. Typing stays possible while a reply is coming (only
  * sending waits), so the field never loses focus between questions.
  */
-export function Composer({ value, onChange, onSend, onStop, isSending, limitMessage, inputRef }: ComposerProps) {
+export function Composer({ value, onChange, onSend, onStop, isSending, limitMessage, inputRef, attach }: ComposerProps) {
   const { t } = useTranslation();
   const inputId = useId();
   const isLimited = Boolean(limitMessage);
@@ -83,6 +85,7 @@ export function Composer({ value, onChange, onSend, onStop, isSending, limitMess
           placeholder={t(isLimited ? 'ai.input_placeholder_limit' : 'ai.input_placeholder')}
           className="flex-1 min-w-0 min-h-0 max-h-[132px] [field-sizing:content] overflow-y-auto !rounded-none resize-none bg-transparent border-0 p-0 py-[13px] text-[16px] leading-[22px] text-[var(--sc-ink)] placeholder:text-[var(--sc-muted)] outline-none focus:ring-0 focus:outline-none disabled:cursor-not-allowed"
         />
+        {!isLimited && attach}
       </div>
 
       {isSending ? (

@@ -1,6 +1,18 @@
 export interface ToolResult {
   name: string;
   result: any;
+  /** Arrived in this page (not reopened from history): only then can a Salem draft card still save. */
+  live?: boolean;
+  /** What the employee did with a Salem draft card (seen-salem-actions-inventory-task.md, phase 3). */
+  outcome?: CardOutcome;
+}
+
+/** A draft card's end: saved or cancelled, and the line Salem reads about it on the next question. */
+export interface CardOutcome {
+  status: 'saved' | 'cancelled';
+  note: string;
+  count?: number;
+  failures?: Array<{ rowNumber: number; name: string; reason: string }>;
 }
 
 export interface ChatMessage {
@@ -17,6 +29,8 @@ export interface ChatMessage {
   rating?: 'up' | 'down';
   /** Set once a "not useful" comment was sent or skipped, so the box closes. */
   ratingClosed?: boolean;
+  /** A spreadsheet the employee attached: the bubble shows it; `content` is its summary for Salem. */
+  attachment?: { name: string; size: number };
 }
 
 /**
