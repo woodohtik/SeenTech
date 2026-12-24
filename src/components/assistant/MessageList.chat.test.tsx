@@ -104,12 +104,12 @@ describe('the conversation as a chat', () => {
     const onStartTour = vi.fn();
     const messages: ChatMessage[] = [
       { role: 'user', content: 'كيف أضيف عميل؟', at: t0 },
-      { role: 'assistant', id: 'r1', content: 'سهلة: من «العملاء» اضغط «عميل جديد».', at: t0, toolResults: [{ name: 'guidedTour', result: { topic: 'add_customer', action: 'offer' } }] },
+      { role: 'assistant', id: 'r1', content: 'سهلة: من «العملاء» اضغط «عميل جديد».', at: t0, toolResults: [{ name: 'guidedTour', result: { topic: 'customers_add', action: 'offer' } }] },
     ];
     const { container } = draw({ messages, onStartTour });
     const replies = container.querySelector('[data-quick-replies="buttons"]')!;
     expect(bubbles(container).at(-1)!.contains(replies)).toBe(false);
     fireEvent.click(within(replies as HTMLElement).getByRole('button', { name: 'ai.guided_tour_yes' }));
-    expect(onStartTour).toHaveBeenCalledWith('add_customer');
+    expect(onStartTour).toHaveBeenCalledWith('customers_add');
   });
 });

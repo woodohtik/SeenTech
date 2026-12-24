@@ -17,7 +17,7 @@ function reply(question: string): string {
     ? [
       { t: 'status', name: 'guidedTour' },
       { t: 'text', v: 'سهلة: من «العملاء» اضغط «عميل جديد».' },
-      { t: 'tool', name: 'guidedTour', result: { topic: 'add_customer', action: 'offer' } },
+      { t: 'tool', name: 'guidedTour', result: { topic: 'customers_add', action: 'offer' } },
     ]
     : [
       { t: 'status', name: 'getSalesSummary' },
@@ -53,6 +53,9 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await drawSalem(page);
     await signUpTrial(page, trialEmail(`salem-${label}`), 'فهد صاحب المحل');
     await skipFirstOrderGuide(page);
+    // «الطلبات»: a page the button is never hidden on (it is on «الوصول السريع» and the form pages).
+    await page.goto('/orders');
+    await expect(page.getByRole('navigation').first()).toBeVisible();
 
     // Open: «اسأل سالم» on a computer, ✦ in the top bar on a phone.
     await launcher(page, phone).click();

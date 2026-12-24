@@ -21,23 +21,23 @@ describe('quick replies', () => {
 
   it('«وريني وين» runs the same guided tour as today\'s card', () => {
     const onStartTour = vi.fn();
-    render(<TourReplies topic="add_customer" action="offer" onStartTour={onStartTour} />);
+    render(<TourReplies topic="customers_add" action="offer" onStartTour={onStartTour} />);
     expect(screen.getByRole('group', { name: 'ai.guided_tour_question' })).toHaveAttribute('data-quick-replies', 'buttons');
     fireEvent.click(screen.getByRole('button', { name: 'ai.guided_tour_yes' }));
-    expect(onStartTour).toHaveBeenCalledWith('add_customer');
+    expect(onStartTour).toHaveBeenCalledWith('customers_add');
     expect(screen.getByRole('status')).toHaveTextContent('ai.guided_tour_starting');
   });
 
   it('«لا، تمام» puts the offer away', () => {
     const onStartTour = vi.fn();
-    render(<TourReplies topic="add_customer" action="offer" onStartTour={onStartTour} />);
+    render(<TourReplies topic="customers_add" action="offer" onStartTour={onStartTour} />);
     fireEvent.click(screen.getByRole('button', { name: 'ai.guided_tour_no' }));
     expect(screen.queryByRole('button', { name: 'ai.guided_tour_yes' })).toBeNull();
     expect(onStartTour).not.toHaveBeenCalled();
   });
 
   it('a tour already started in words: «يلا، تابعني…», no buttons', () => {
-    render(<TourReplies topic="add_customer" action="start" onStartTour={vi.fn()} />);
+    render(<TourReplies topic="customers_add" action="start" onStartTour={vi.fn()} />);
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByRole('status')).toHaveTextContent('ai.guided_tour_starting');
   });
