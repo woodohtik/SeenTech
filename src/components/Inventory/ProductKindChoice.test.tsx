@@ -22,6 +22,7 @@ describe('a new product: fabric or piece', () => {
   it('the add form shows the choice, and a new product has no minimum stock until the shop sets one', () => {
     const src = readFileSync('src/components/Inventory/AddItemModal.tsx', 'utf8');
     expect(src).toContain('<ProductKindChoice');
-    expect(src).toMatch(/minThreshold: 0,/);
+    // The empty form moved to the shared save (seen-salem-actions-inventory-task.md, phase 1).
+    expect(readFileSync('src/services/inventoryCreate.ts', 'utf8')).toMatch(/minThreshold: 0,/);
   });
 });

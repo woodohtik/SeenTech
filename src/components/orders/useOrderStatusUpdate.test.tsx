@@ -16,6 +16,8 @@ vi.mock('../../lib/supabase/client', () => ({ supabase: { rpc } }));
 vi.mock('../../utils/orderNotify', () => ({ notifyOrderStatusChange: notify }));
 vi.mock('../../services/analyticsService', () => ({ analytics: { track }, AnalyticsEvent: { ORDER_DELIVERED: 'order_delivered' } }));
 vi.mock('../../services/garmentComponentsService', () => ({ saveGarmentComponentDefaults: vi.fn(() => Promise.resolve()) }));
+const celebrate = vi.hoisted(() => vi.fn(async () => null));
+vi.mock('../celebrate/celebrate', () => ({ celebrate }));
 vi.mock('../../lib/appErrors', async (orig) => ({ ...(await orig<typeof import('../../lib/appErrors')>()), handleFirestoreError: firestoreError }));
 
 import { useOrderStatusUpdate, type OrderStatusUpdateDeps } from './useOrderStatusUpdate';
@@ -204,6 +206,25 @@ describe('useOrderStatusUpdate: delivery', () => {
     expect(d2.setIsConfirmDeliveryOpen).toHaveBeenCalledWith(false);
     expect(d2.setPendingStatusUpdate).toHaveBeenCalledWith(null);
     expect(d2.toastSuccess).toHaveBeenCalledWith('orders.order_delivered_success');
+  });
+
+  it('delivered: «مبروك» asked for the first delivery; refused: not (seen-first-time-celebrations-task.md)', async () => {
+    const o = order({ status: 'ready' });
+    const d = deps({ orders: [o], pendingStatusUpdate: { id: 'o1', status: 'delivered' } });
+    const { result } = renderHook(() => useOrderStatusUpdate(d));
+    await act(() => result.current.confirmDelivery());
+    expect(celebrate).toHaveBeenCalledWith('first_delivery');
+    celebrate.mockClear();
+    rpc.mockResolvedValue({ error: { message: 'no' } });
+    await act(() => result.current.confirmDelivery());
+    expect(celebrate).not.toHaveBeenCalled();
+  });
+
+  it('a move to another stage: no «مبروك»', async () => {
+    const d = deps();
+    const { result } = renderHook(() => useOrderStatusUpdate(d));
+    await act(() => result.current.updateStatus('o1', 'ready'));
+    expect(celebrate).not.toHaveBeenCalled();
   });
 
   it('confirmDelivery with nothing pending does nothing', async () => {

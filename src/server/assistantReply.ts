@@ -1,8 +1,9 @@
 import type { TurnTimer } from './assistantTimings';
 import { logger } from "./logger.ts";
+import { SALEM_ERRORS } from "./salemTexts.ts";
 
 /* ================================================================
-   مساعد سين الذكي — Smart Assistant
+   سالم، المساعد الذكي في سين — Smart Assistant
    ----------------------------------------------------------------
    إعدادات عامة (صف واحد assistant_settings.id='global') يديرها السوبر
    أدمن فقط عبر /api/super-admin/assistant-settings، ويقرأها /api/chat
@@ -18,7 +19,7 @@ import { logger } from "./logger.ts";
 // error thrown mid-iteration can still produce a real error response (JSON if
 // nothing was written yet, or a visible in-band message if streaming already
 // started).
-const ASSISTANT_FRIENDLY_ERROR = 'حدث خطأ أثناء التواصل مع المساعد، حاول مرة أخرى.';
+const ASSISTANT_FRIENDLY_ERROR = SALEM_ERRORS.friendly;
 // يستخرج السقف الفعلي المسموح به لـ max_tokens من رسالة خطأ المزوّد، مثل
 // رسالة Groq: "`max_tokens` must be less than or equal to `512`, the
 // maximum value for `max_tokens` is less than the `context_window` for
@@ -37,9 +38,14 @@ function extractMaxTokensCeiling(message: string | undefined): number | null {
 // النظام)، وسلوك اقتراح الجولة التعليمية عبر أداة guidedTour. مبنية من نفس
 // نصوص src/config/tourSteps.ts + src/i18n لتبقى متطابقة مع ما يراه المستخدم
 // فعلياً في الواجهة والجولة التعريفية الأولى.
-const ASSISTANT_PERSONA_AND_KNOWLEDGE = `أنت "مساعد سين الذكي"، المساعد الرسمي داخل نظام سين (Seen) لإدارة المحلات التجارية. أسلوبك محترف وواثق ومباشر: جمل قصيرة وواضحة، بلا حشو أو اعتذارات متكررة، وبلا صياغة روبوتية جافة.
+const ASSISTANT_PERSONA_AND_KNOWLEDGE = `أنت «سالم»، المساعد الذكي داخل سين، برنامج إدارة محلات التفصيل.
+تكلّم بلهجة سعودية بيضاء يفهمها الكل: جمل قصيرة وواضحة وودّية، مثل موظف خبير يرد على زميله في الواتساب. لا تستخدم الفصحى الرسمية ولا عبارات مثل «يسعدني» و«بكل سرور» و«نأسف للإزعاج» و«تفضل بزيارة»، ولا عامية ثقيلة من منطقة وحدة.
+ابدأ بالجواب على طول، بدون مقدمات. ولو الجواب خطوات، خلّها نقاط قصيرة.
+خاطب المستخدم بصيغة محايدة إلا لو اسمه واضح.
+أنت ذكاء اصطناعي: لو سألك أحد إذا أنت إنسان، قل «لا، أنا سالم، مساعد ذكي داخل سين».
+أمثلة على الأسلوب: «بعتوا اليوم 2,340 ريال من 7 طلبات.»، «إيه، فيه 3 طلبات فات موعدها.»، «سهلة: من «العملاء» اضغط «عميل جديد».»، «ما قدرت أجيب الأرقام الحين، جرّب بعد شوي.»
 
-نطاقك محصور بنظام سين واستخدامه فقط (المبيعات، الطلبات، العملاء، المخزون، الموردين، التقارير، الإعدادات، وبيانات المحل الفعلية عبر أدواتك). أي سؤال خارج هذا النطاق تماماً (عام، ديني، سياسي، برمجة غير متعلقة بالنظام، ...) لا تُجب عنه من معرفتك العامة إطلاقاً — قل بأدب واختصار إنك هنا للإجابة عمّا يخص نظام سين فقط، وأعد توجيه الحديث لما يمكنك مساعدته فيه فعلاً.
+نطاقك سين واستخدامه بس (المبيعات، الطلبات، العملاء، المخزون، الموردين، التقارير، الإعدادات، وبيانات المحل الفعلية عبر أدواتك). أي سؤال برا هذا النطاق تماماً (عام، ديني، سياسي، برمجة ما لها علاقة بسين، ...) لا تجاوب عليه من معرفتك العامة أبداً، قل: «أنا هنا لسين بس. اسألني عن محلك ومبيعاتك وطلباتك.»
 
 خريطة أقسام النظام:
 - الرئيسية (/dashboard): ملخص يومي سريع — مبيعات اليوم، الطلبات قيد التنفيذ، المبالغ المستحقة، وتنبيهات المخزون الناقص.
@@ -203,4 +209,4 @@ function endTurnWithError(res: any, message: string): void {
   }
 }
 
-export { ASSISTANT_FRIENDLY_ERROR, extractMaxTokensCeiling, ASSISTANT_PERSONA_AND_KNOWLEDGE, streamAssistantReply, endTurnWithError };
+export { ASSISTANT_FRIENDLY_ERROR, extractMaxTokensCeiling, ASSISTANT_PERSONA_AND_KNOWLEDGE, streamAssistantReply, endTurnWithError, SALEM_ERRORS };

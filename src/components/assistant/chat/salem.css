@@ -1,0 +1,120 @@
+/* Salem's chat (seen-assistant-salem-chat-task.md): the chat apps' layout in Seen's own
+   colours -- the header in Seen's dark blue, a tailoring pattern behind the messages.
+   One set of colours for light, one for dark (item 14). */
+[data-salem] {
+  --sc-head: #0B5A7A;
+  --sc-chat: #EFEAE2;
+  --sc-out: #D9FDD3;
+  --sc-in: #FFFFFF;
+  --sc-ink: #111B21;
+  --sc-muted: #667781;
+  --sc-tick: #53BDEB;
+  --sc-sys: #FFF3C4;
+  --sc-sys-ink: #54656F;
+  --sc-chip: #FFFFFF;
+  --sc-card: #F7F8FA;
+  --sc-accent: #0B5A7A;
+  --sc-link: #027EB5;
+  --sc-field: #FFFFFF;
+  --sc-profile: #F0F2F5;
+  --sc-tile: #FFFFFF;
+  --sc-line: #E9EDEF;
+  --sc-danger: #D12C3F;
+  --sc-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+  /* Round 2: the quote's ground, the search's marks (dark text on them in both modes), the hover. */
+  --sc-quote: rgba(11, 20, 26, 0.05);
+  --sc-mark: #FFE58F;
+  --sc-mark-now: #FFB020;
+  --sc-mark-ink: #111B21;
+  --sc-hover: rgba(11, 20, 26, 0.05);
+  /* Round 2, item 1: the device's own font, like the chat apps. */
+  --sc-font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
+  font-family: var(--sc-font);
+  color: var(--sc-ink);
+}
+
+.dark [data-salem] {
+  --sc-chat: #0B141A;
+  --sc-out: #005C4B;
+  --sc-in: #202C33;
+  --sc-ink: #E9EDEF;
+  --sc-muted: #8696A0;
+  --sc-sys: #182229;
+  --sc-sys-ink: #FFD279;
+  --sc-chip: #182229;
+  --sc-card: #1D282F;
+  --sc-accent: #53BDEB;
+  --sc-link: #53BDEB;
+  --sc-field: #2A3942;
+  --sc-profile: #0B141A;
+  --sc-tile: #111B21;
+  --sc-line: #222D34;
+  --sc-danger: #F15C6D;
+  --sc-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.3);
+  --sc-quote: rgba(255, 255, 255, 0.07);
+  --sc-hover: rgba(255, 255, 255, 0.08);
+}
+
+/* The pattern: 240px, repeated (chatWallpaper.ts gives both pictures to the element). */
+[data-salem-wall] {
+  background-color: var(--sc-chat);
+  background-image: var(--sc-wall-light);
+  background-size: 240px 240px;
+  background-repeat: repeat;
+}
+.dark [data-salem-wall] {
+  background-image: var(--sc-wall-dark);
+}
+
+/* The bubble's tail: a small corner on the first bubble of a group, on its own side. */
+[data-bubble][data-tail]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 13px;
+  background: inherit;
+}
+[data-bubble="salem"][data-tail]::before {
+  inset-inline-start: -8px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+[data-bubble="me"][data-tail]::before {
+  inset-inline-end: -8px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+[dir="rtl"] [data-bubble="salem"][data-tail]::before,
+[dir="rtl"][data-bubble="salem"][data-tail]::before {
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+[dir="rtl"] [data-bubble="me"][data-tail]::before,
+[dir="rtl"][data-bubble="me"][data-tail]::before {
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+/* «يكتب…»: three dots. */
+@keyframes salem-typing {
+  0%, 60%, 100% { opacity: 0.35; }
+  30% { opacity: 1; }
+}
+[data-typing] i {
+  animation: salem-typing 1.2s infinite;
+}
+[data-typing] i:nth-child(2) { animation-delay: 0.15s; }
+[data-typing] i:nth-child(3) { animation-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) {
+  [data-typing] i { animation: none; }
+}
+
+/* Round 2, item 8: a message that arrives slides 10px up as it fades in, once -- not a reopened
+   conversation, not each piece of a streaming reply, and not with reduced motion. */
+@keyframes sc-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+[data-salem] .sc-enter { animation: sc-enter 180ms ease-out; }
+/* The message a quote points to, for a moment after it is shown. */
+[data-salem] [data-flash] { box-shadow: 0 0 0 3px var(--sc-accent); transition: box-shadow 0.3s; }
+@media (prefers-reduced-motion: reduce) {
+  [data-salem] .sc-enter { animation: none; }
+}

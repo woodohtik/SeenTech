@@ -67,6 +67,7 @@ import { OrderNotesPanel } from './orders/form/OrderNotesPanel';
 import { OrderWindow } from './orders/form/OrderWindow';
 import { OrderTailorField, OrderTailorWindow } from './orders/form/OrderTailorField';
 import { useRequiredMeasurements } from './measurements/useRequiredMeasurements';
+import { useFirstOrderGuideForm } from './guide/useFirstOrderGuideForm';
 
 /**
  * The one form for a new tailoring order. Orders, the customer buttons and POS
@@ -223,8 +224,7 @@ function TailoringOrderFormBody({
   const tall = useMediaQuery('(min-height: 920px)');
   const [tab, setTab] = useState<OrderTab>('pieces');
   const [picked, setPicked] = useState(initialPiece ?? 0);
-  const formId = useId();
-  const formRef = useRef<HTMLFormElement>(null);
+  const formId = useId(); const formRef = useRef<HTMLFormElement>(null);
   const [occasionOpen, setOccasionOpen] = useState(false);
   const rowsRef = useRef<HTMLDivElement>(null);
   const dropUploads = useCallback(() => {
@@ -297,6 +297,7 @@ function TailoringOrderFormBody({
   });
   // The piece whose card is open; its preferences are on the page once its customer's are in its line.
   const at = Math.max(0, Math.min(picked, fields.length - 1));
+  useFirstOrderGuideForm({ customer: !!selectedCustomer, line: watchItems[0], measures: activeMeasurements, shown: hasBodyMeasurements, set: capabilities.body_measurements, missing: requiredMeasurements.missing, date: watch('deliveryDate' as any), saved: !!savedOrder, setTab }); // «دليل أول طلب»
   const measureReady = !selectedCustomer ? (watchCustomerId && orderCustomer.looking ? 'loading' : 'none') : orderCustomer.measured && stylePrefill.settled ? 'ready' : 'loading';
   // A preference changed by hand (what the customer's own filled in does not count): leaving asks first.
   const [styled, setStyled] = useState(false);
@@ -604,7 +605,7 @@ function TailoringOrderFormBody({
   );
   const when = (
     <>
-      <div className="min-w-0 space-y-1" aria-invalid={!!errors.deliveryDate}>
+      <div className="min-w-0 space-y-1" data-order-date="" aria-invalid={!!errors.deliveryDate}>
         <label className={stripLabelClass}>{t('orders.expected_delivery_date')}</label>
         {deliveryDate(false)}
         {deliveryError}
@@ -615,7 +616,7 @@ function TailoringOrderFormBody({
   );
   const topWhen = (
     <>
-      <TopLineField className={wide ? 'w-[clamp(10.5rem,17vw,16rem)] shrink-0' : 'flex-1'} label={t('orders.fit.delivery_short')} bad={!!errors.deliveryDate}>{deliveryDate(true)}{deliveryError}</TopLineField>
+      <TopLineField date className={wide ? 'w-[clamp(10.5rem,17vw,16rem)] shrink-0' : 'flex-1'} label={t('orders.fit.delivery_short')} bad={!!errors.deliveryDate}>{deliveryDate(true)}{deliveryError}</TopLineField>
       <div className={wide ? 'w-[clamp(9.5rem,15vw,14rem)] shrink-0' : 'flex-1'}>{tailorField(true)}</div>
     </>
   );

@@ -12,6 +12,27 @@ import { buildAssistantInstructions, replyTokenLimit, NORMAL_REPLY_TOKENS } from
 const base = { persona: 'PERSONA', platformText: 'PLATFORM', userName: 'سالم', role: 'cashier', page: 'orders', verticalContext: 'نشاط: خياطة رجالية' };
 
 describe('the assistant\'s instructions', () => {
+  // seen-salem-actions-inventory-task.md, phase 2 item 3: adding an item is a draft the employee saves.
+  it('the inventory draft rules, and never «انضاف» before the employee saves', () => {
+    const fixed = buildAssistantInstructions(base)[0].content as string;
+    expect(fixed).toContain('draftInventoryItem');
+    expect(fixed).toContain('اسأل عنها كلها بسؤال واحد قصير');
+    expect(fixed).toContain('لا تقول انضاف أو انحفظ أبداً');
+    expect(fixed).toContain('جهزته لك، راجعه واضغط احفظ');
+    expect(fixed).toContain('لو فيه تكرار، اسأل قبل المسودة');
+    expect(fixed).toContain('المنتج بمقاسات أو ألوان، والتعديل، والحذف، والكميات');
+    expect(fixed).toContain('draftInventoryImport');
+    expect(fixed).toContain('ارفق الملف مرة ثانية');
+  });
+
+  // seen-salem-chat-round2-task.md, phase 1-b item 5: the data shows under Salem's sentence by itself.
+  it('one short sentence before the data; no names, details or «بطاقة»', () => {
+    const fixed = buildAssistantInstructions(base)[0].content as string;
+    expect(fixed).toContain('اكتب جملة وحدة قصيرة تمهّد للبيانات. البيانات نفسها تطلع تحتها تلقائياً، فلا تعيد الأسماء ولا التفاصيل، ولا تقول «بطاقة».');
+    expect(fixed).not.toContain('قبل البطاقة');
+    expect(fixed).not.toContain('في البطاقة');
+  });
+
   it('the fixed part is the same for every person, page and day', () => {
     const a = buildAssistantInstructions(base, new Date('2026-12-13T09:00:00Z'));
     const b = buildAssistantInstructions({ ...base, userName: 'نورة', role: 'owner', page: 'home', verticalContext: '' }, new Date('2026-12-20T09:00:00Z'));

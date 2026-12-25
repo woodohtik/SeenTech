@@ -10,7 +10,10 @@ export function startTargetedTour(topic: string) {
   window.dispatchEvent(new CustomEvent(TARGETED_TOUR_EVENT, { detail: { topic } }));
 }
 
-/** The guided tour is on the screen now (driver.js marks the page while it runs): help clips stay away from it. */
+/**
+ * A guide is on the screen now -- the old tour (driver.js marks the page while it runs), or «دليل أول طلب»
+ * (seen-first-order-guide-task.md, FirstOrderGuide marks it): help clips stay away from it.
+ */
 export function isTourRunning(): boolean {
-  return typeof document !== 'undefined' && document.body.classList.contains('driver-active');
+  return typeof document !== 'undefined' && (document.body.classList.contains('driver-active') || document.body.hasAttribute('data-guide-running'));
 }

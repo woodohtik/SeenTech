@@ -52,6 +52,8 @@ vi.mock('../measurements/compact/CompactMeasurements', () => ({
     <div data-testid="measurements"><button type="button" onClick={() => p.onChange({ ...p.values, chest: 30 })}>set-chest-odd</button></div>
   ),
 }));
+const celebrate = vi.fn(async (..._a: unknown[]) => null);
+vi.mock('../celebrate/celebrate', () => ({ celebrate: (...a: unknown[]) => celebrate(...a) }));
 vi.mock('../../services/employeeAuditService', () => ({ logEmployeeAction: async () => {} }));
 vi.mock('../../contexts/ToastContext', () => ({
   useToast: () => ({ formError: vi.fn(), error: vi.fn(), success: vi.fn(), warning: vi.fn(), handleError: vi.fn() }),
@@ -117,6 +119,22 @@ describe('the customer page, the window\'s height', () => {
     expect(row).toMatchObject({ name: 'عميل جديد' });
     for (const key of STYLE_PREF_KEYS) expect(row.measurements, key).not.toHaveProperty(key);
     await waitFor(() => expect(onBack).toHaveBeenCalled());
+  });
+
+  it('a new customer saved: «مبروك» asked for the first customer (seen-first-time-celebrations-task.md)', async () => {
+    celebrate.mockClear();
+    page();
+    fill();
+    await save();
+    await waitFor(() => expect(celebrate).toHaveBeenCalledWith('first_customer'));
+  });
+
+  it('editing a customer: no «مبروك»', async () => {
+    celebrate.mockClear();
+    page({ id: 'c1', name: 'قديم', phone: '0551234567', measurements: {}, styles: {} });
+    await save();
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
+    expect(celebrate).not.toHaveBeenCalled();
   });
 
   it('«قلاب» and «سعودي» chosen in «عرض كل الخيارات» are saved', async () => {

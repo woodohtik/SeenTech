@@ -15,9 +15,9 @@ import { IconInput } from './ui/IconInput';
 import { cn } from '../lib/utils';
 import SaaSAssistantFeedback from './SaaSAssistantFeedback';
 import { NumberField } from './ui/NumberField';
+import { PLATFORM_TEXT_DEFAULT as DEFAULT_SYSTEM_PROMPT } from './assistant/salemTone';
+import { PlatformTextWarning } from './assistant/PlatformTextWarning';
 
-const DEFAULT_SYSTEM_PROMPT =
-  'أنت مساعد سين الذكي، نظام نقاط بيع لإدارة المحلات التجارية. مهمتك مساعدة صاحب المحل أو الكاشير بأسلوب ودود ومهني، الإجابة باختصار، وتوجيههم لكيفية إنشاء فواتير أو جرد المخزون.';
 
 interface ProviderStatus {
   providerKey: string;
@@ -568,6 +568,7 @@ export default function SaaSAssistantSettings() {
                   {t('saas.assistant_settings.prompt_reset_default')}
                 </button>
               </div>
+              <PlatformTextWarning text={systemPrompt} onUpdate={() => setSystemPrompt(DEFAULT_SYSTEM_PROMPT)} />
               <textarea
                 value={systemPrompt}
                 onChange={(e) => setSystemPrompt(e.target.value)}

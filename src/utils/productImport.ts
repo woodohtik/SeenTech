@@ -61,6 +61,8 @@ export interface ProductImportRow {
     costPrice: number;
     taxType: 'inclusive' | 'exclusive' | 'exempt';
     minThreshold: number;
+    /** Salem's import only (a column the employee chose to keep in the description); '' otherwise. */
+    description?: string;
   };
 }
 
@@ -120,7 +122,7 @@ export async function writeProductImportRows(
           conversion_rate: resolved.conversionRate,
           min_threshold: resolved.minThreshold,
           price_per_unit: resolved.price,
-          description: encodeInventoryDescription(resolved.costPrice, resolved.taxType, ''),
+          description: encodeInventoryDescription(resolved.costPrice, resolved.taxType, resolved.description || ''),
           sku: resolved.sku,
           barcode: resolved.barcode,
           quantity: 0,

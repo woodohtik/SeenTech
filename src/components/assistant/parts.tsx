@@ -1,20 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  BarChart3, Boxes, ClipboardList, Compass, Receipt, Scale, Sparkles, Trophy, Truck, Users, Wallet,
+  BarChart3, Boxes, ClipboardList, Compass, Receipt, Scale, Trophy, Truck, Users, Wallet,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { parseMarkdown, type Inline } from './markdown';
+import { Highlighted } from './chat/Highlighted';
 import type { IconKey } from './catalog';
-
-/**
- * The assistant's mark. A plain star for now: public/Logo.svg is a bitmap
- * inside an SVG and cannot be tinted. Swap this one component when a vector
- * of the Seen glyph exists.
- */
-export function AssistantMark({ size = 22, className }: { size?: number; className?: string }) {
-  return <Sparkles size={size} className={className} aria-hidden="true" />;
-}
 
 const ICONS: Record<IconKey, React.ComponentType<{ size?: number; className?: string }>> = {
   orders: ClipboardList,
@@ -59,15 +51,15 @@ export const IconButton = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAt
   );
 });
 
-function renderInline(nodes: Inline[], onNavigate?: () => void): React.ReactNode {
+function renderInline(nodes: Inline[], onNavigate?: () => void, highlight?: string): React.ReactNode {
   return nodes.map((node, i) => {
-    if (node.type === 'text') return <React.Fragment key={i}>{node.text}</React.Fragment>;
+    if (node.type === 'text') return <React.Fragment key={i}><Highlighted text={node.text} query={highlight} /></React.Fragment>;
     if (node.type === 'strong') {
-      return <strong key={i} className="font-semibold">{renderInline(node.children, onNavigate)}</strong>;
+      return <strong key={i} className="font-semibold">{renderInline(node.children, onNavigate, highlight)}</strong>;
     }
     return (
       <Link key={i} to={node.href} onClick={onNavigate} className="font-semibold text-brand underline underline-offset-4">
-        {renderInline(node.children, onNavigate)}
+        {renderInline(node.children, onNavigate, highlight)}
       </Link>
     );
   });
@@ -78,23 +70,23 @@ function renderInline(nodes: Inline[], onNavigate?: () => void): React.ReactNode
  * pages inside the app. Built as React elements from parsed data; no HTML
  * string is ever set.
  */
-export function Markdown({ source, onNavigate }: { source: string; onNavigate?: () => void }) {
+export function Markdown({ source, onNavigate, className, highlight }: { source: string; onNavigate?: () => void; className?: string; highlight?: string }) {
   const blocks = React.useMemo(() => parseMarkdown(source), [source]);
   return (
-    <div className="flex flex-col gap-2 text-[15px] leading-[1.65] text-content break-words">
+    <div className={cn("flex flex-col gap-2 text-[15px] leading-[1.65] text-content break-words", className)}>
       {blocks.map((block, i) => {
         if (block.type === 'list') {
           const Tag = block.ordered ? 'ol' : 'ul';
           return (
             <Tag key={i} start={block.ordered && block.start !== 1 ? block.start : undefined} className={cn("m-0 ps-6 flex flex-col gap-0.5", block.ordered ? "list-decimal" : "list-disc")}>
-              {block.items.map((item, j) => <li key={j}>{renderInline(item, onNavigate)}</li>)}
+              {block.items.map((item, j) => <li key={j}>{renderInline(item, onNavigate, highlight)}</li>)}
             </Tag>
           );
         }
         if (block.type === 'heading') {
-          return <p key={i} className="m-0 font-semibold">{renderInline(block.children, onNavigate)}</p>;
+          return <p key={i} className="m-0 font-semibold">{renderInline(block.children, onNavigate, highlight)}</p>;
         }
-        return <p key={i} className="m-0 whitespace-pre-line">{renderInline(block.children, onNavigate)}</p>;
+        return <p key={i} className="m-0 whitespace-pre-line">{renderInline(block.children, onNavigate, highlight)}</p>;
       })}
     </div>
   );

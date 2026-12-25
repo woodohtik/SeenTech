@@ -3,7 +3,8 @@ import { authenticate, authorize } from "../middleware/authMiddleware.ts";
 import { logger } from "../logger.ts";
 import { internalError } from '../http';
 import { registerAssistantStatusRoute } from './assistantStatus';
-import { ASSISTANT_PERSONA_AND_KNOWLEDGE, streamAssistantReply, endTurnWithError } from '../assistantReply';
+import { registerAssistantCardOutcomeRoute } from './assistantCardOutcome';
+import { ASSISTANT_PERSONA_AND_KNOWLEDGE, SALEM_ERRORS, streamAssistantReply, endTurnWithError } from '../assistantReply';
 import { createTurnTimer } from '../assistantTimings';
 import { loadAssistantSettings, loadProviderCandidates, loadVerticalContext, beginAssistantTurn, clearAssistantTurnCache, loadAi, loadAssistantTools, logProviderFallback } from '../assistantTurn';
 import { flushToolCalls } from '../assistantToolGuard';
@@ -156,6 +157,7 @@ export function registerAssistantSettingsRoutes(app: express.Express) {
   });
   // "Is the assistant on for this shop, and has its owner turned it on?" -- routes/assistantStatus.ts.
   registerAssistantStatusRoute(app);
+  registerAssistantCardOutcomeRoute(app); // Salem's draft cards: saved or cancelled, into the tool-call log
   app.get("/api/super-admin/assistant-settings", authenticate, authorize(['super_admin']), async (req: any, res) => {
     try {
       const { supabaseAdmin } = await import("../supabase-admin.ts");
@@ -393,7 +395,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
         return res.status(500).json({ error: "Assistant settings unavailable" });
       }
       if (!settings.is_enabled) {
-        return res.status(403).json({ error: 'assistant_disabled', message: 'مساعد سين الذكي معطّل حالياً.' });
+        return res.status(403).json({ error: 'assistant_disabled', message: SALEM_ERRORS.disabled });
       }
 
       // The shop's switch, the owner's consent for this provider, and the day's
@@ -411,17 +413,17 @@ export function registerAssistantChatRoutes(app: express.Express) {
       // تعطيل خاص بهذا المشترك (منفصل عن المفتاح العام أعلاه) -- طبقة حماية
       // ثانية على مستوى الخادم، لا تكتفِ بما يعرضه GET status للواجهة فقط.
       if (turn.assistantEnabled === false) {
-        return res.status(403).json({ error: 'assistant_disabled', message: 'مساعد سين الذكي معطّل لحسابكم حالياً.' });
+        return res.status(403).json({ error: 'assistant_disabled', message: SALEM_ERRORS.disabledForShop });
       }
       // Decision 15: nothing goes to a provider before the shop's owner has turned the assistant on.
       if (!turn.optedIn) {
-        return res.status(403).json({ error: 'assistant_opt_in_required', message: 'المساعد الذكي مقفل حتى يفعّله صاحب المحل.' });
+        return res.status(403).json({ error: 'assistant_opt_in_required', message: SALEM_ERRORS.optInRequired });
       }
       if (settings.daily_message_limit > 0 && turn.messageCount !== null && turn.messageCount > settings.daily_message_limit) {
-        return res.status(429).json({ error: 'daily_limit_reached', message: 'تم الوصول للحد الأقصى من الرسائل اليوم.' });
+        return res.status(429).json({ error: 'daily_limit_reached', message: SALEM_ERRORS.dailyLimit });
       }
 
-      const { messages, userName, page, conversationId, replyId } = req.body || {};
+      const { messages, userName, page, conversationId, replyId, quote: rawQuote } = req.body || {};
       if (!Array.isArray(messages) || messages.length === 0) {
         return res.status(400).json({ error: "Missing 'messages'" });
       }
@@ -441,30 +443,28 @@ export function registerAssistantChatRoutes(app: express.Express) {
       });
 
       if (candidates.length === 0) {
-        return res.status(503).json({ error: 'assistant_not_configured', message: 'لم يتم إعداد مساعد سين الذكي بعد.' });
+        return res.status(503).json({ error: 'assistant_not_configured', message: SALEM_ERRORS.notConfigured });
       }
 
       const { streamText, stepCountIs } = await loadAi();
-      // seen-ai-assistant-zatca-cr-task.md #3: حد دفاعي على الخادم نفسه، بصرف
-      // النظر عمّا يرسله العميل -- SeenAIFab.tsx يقتطع لآخر MAX_HISTORY_MESSAGES
-      // (20) قبل الإرسال أصلاً، لكن هذا يبقى السد الفعلي ضد أي عميل آخر (أو
-      // نسخة قديمة مخزَّنة محلياً) يرسل سجلاً كاملاً بلا قطع.
+      // seen-ai-assistant-zatca-cr-task.md #3: the server's own limit, whatever the client sends (the
+      // page already keeps the last 20; this stops any other client or an old cached page).
       const MAX_HISTORY_MESSAGES = 20;
       const conversationMessages: Array<{ role: 'assistant' | 'user'; content: string }> = messages
         .slice(-MAX_HISTORY_MESSAGES)
         .map((m: any) => ({ role: m.role === 'assistant' ? 'assistant' as const : 'user' as const, content: String(m.content || '') }));
 
-      // seen-ai-assistant-redesign-task.md 2-4: keep the conversation for this
-      // person. A failure here never stops the answer -- history is a
-      // convenience, the reply is the point.
+      // seen-ai-assistant-redesign-task.md 2-4: keep the conversation for this person. A failure
+      // here never stops the answer -- history is a convenience, the reply is the point.
       const history = await import('../assistantHistory.ts');
+      const quoting = await import('../assistantQuote.ts'); const quote = quoting.parseQuote(rawQuote);
       const lastQuestion = [...conversationMessages].reverse().find((m) => m.role === 'user')?.content || '';
       // seen-assistant-speed-task.md, phase 2: the question is stored while the
       // model works; the reply waits for it (storeReply needs its row).
       const questionStored: Promise<string | null> = (async () => {
         if (!history.isConversationId(conversationId) || !lastQuestion || !req.user?.uid) return null;
         try {
-          const owned = await history.storeQuestion(supabaseAdmin, assistantHistoryOwner(req), conversationId, lastQuestion);
+          const owned = await history.storeQuestion(supabaseAdmin, assistantHistoryOwner(req), conversationId, lastQuestion, quote);
           if (!owned) logger.warn({ tenantId }, '[assistant-history] conversation id belongs to someone else; not stored');
           return owned ? conversationId : null;
         } catch (historyErr) {
@@ -485,7 +485,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
         (model, maxOutputTokensOverride) => streamText({
           model,
           instructions,
-          messages: conversationMessages,
+          messages: quoting.withQuote(conversationMessages, quote), // round 2: the quote before the question, as context
           temperature: settings.temperature,
           maxOutputTokens: maxOutputTokensOverride ?? replyTokenLimit(settings.max_tokens, lastQuestion),
           tools,
@@ -506,7 +506,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
       }
     } catch (err: any) {
       logger.error({ err }, "Error in POST /api/chat");
-      endTurnWithError(res, 'حدث خطأ أثناء التواصل مع المساعد، حاول مرة أخرى.');
+      endTurnWithError(res, SALEM_ERRORS.friendly);
     }
   });
 }

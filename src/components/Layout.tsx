@@ -52,7 +52,7 @@ const SeenAIFab = React.lazy(() => import('./SeenAIFab'));
 import ErrorBoundary from './ErrorBoundary';
 import { useConfirm } from '../contexts/ConfirmContext';
 const OnboardingTour = React.lazy(() => import('./OnboardingTour'));
-import NewOrderAlert from './NewOrderAlert';
+import ShellOverlays from './shell/ShellOverlays'; // the new-order alert and the «مبروك» card
 
 
 
@@ -562,9 +562,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
       {tenantId && <React.Suspense fallback={null}><SupportConsentModal tenantId={tenantId} /></React.Suspense>}
       {tenantId && !isActingAsSaaS && <React.Suspense fallback={null}><LegalReacceptGate tenantId={tenantId} staffId={currentStaff?.id} /></React.Suspense>}
 
-      {tenantId && !isActingAsSaaS && (
-        <NewOrderAlert tenantId={tenantId} enabled={hasPermission('orders.view')} currentStaffId={currentStaff?.id} />
-      )}
+      <ShellOverlays tenantId={tenantId} isActingAsSaaS={isActingAsSaaS} currentStaffId={currentStaff?.id} hasPermission={hasPermission} />
     </div>
     </HelpClipHost>
   );

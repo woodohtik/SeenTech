@@ -16,9 +16,12 @@ vi.mock('../../../lib/supabase/client', () => ({
   },
 }));
 
+const celebrate = vi.fn(async (..._a: unknown[]) => null);
+vi.mock('../../celebrate/celebrate', () => ({ celebrate: (...a: unknown[]) => celebrate(...a) }));
+
 import QuickAddCustomerModal from './QuickAddCustomerModal';
 
-afterEach(() => { cleanup(); inserted.mockClear(); Object.values(toast).forEach((f) => f.mockClear()); });
+afterEach(() => { cleanup(); inserted.mockClear(); celebrate.mockClear(); Object.values(toast).forEach((f) => f.mockClear()); });
 const show = (props: Partial<React.ComponentProps<typeof QuickAddCustomerModal>> = {}) => {
   const onAdded = vi.fn(); const onClose = vi.fn();
   render(<QuickAddCustomerModal tenantId="t1" onAdded={onAdded} onClose={onClose} {...props} />);
@@ -45,6 +48,15 @@ describe('«عميل جديد»: the short window', () => {
   it('starts from what was typed in the search', () => {
     show({ initialName: 'سلمان العتيبي' });
     expect((screen.getByLabelText(/orders\.quick_customer\.name/) as HTMLInputElement).value).toBe('سلمان العتيبي');
+  });
+
+  it('saved: «مبروك» asked for the first customer (seen-first-time-celebrations-task.md)', async () => {
+    celebrate.mockClear();
+    show();
+    type('orders\\.quick_customer\\.name', 'فهد العتيبي');
+    type('orders\\.quick_customer\\.phone', '0509876543');
+    save();
+    await waitFor(() => expect(celebrate).toHaveBeenCalledWith('first_customer'));
   });
 
   it('a person: saved with the name and the mobile alone, then handed on', async () => {
@@ -103,6 +115,7 @@ describe('«عميل جديد»: the short window', () => {
     save();
     await waitFor(() => expect(toast.formError).toHaveBeenCalled());
     expect(inserted).not.toHaveBeenCalled();
+    expect(celebrate).not.toHaveBeenCalled(); // not saved: no «مبروك»
   });
 
   it('from «الرئيسية» the button saves the customer only', () => {

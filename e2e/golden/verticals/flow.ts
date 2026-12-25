@@ -123,7 +123,9 @@ export function verticalPath(shop: VerticalShop): void {
         if (await materials.isVisible().catch(() => false)) await materials.getByRole('button', { name: /نقل الطلب/ }).click();
         await expect.poll(statusKey, { timeout: 20_000, message: 'ready' }).toBe(readyKey);
         // "Tell the customer it's ready?" -- not now; then back to the order.
-        const readyPrompt = page.getByRole('dialog').filter({ hasText: 'الطلب جاهز' });
+        // By its name (OrderReadyPrompt's title), not by text inside: the order's own dialog can hold
+        // «الطلب جاهز» too, and its hidden «إغلاق» was waited on for 2.5 minutes (staging run 51690723987).
+        const readyPrompt = page.getByRole('dialog', { name: 'الطلب جاهز', exact: true });
         if (await readyPrompt.waitFor({ timeout: 8_000 }).then(() => true, () => false)) {
           await readyPrompt.getByRole('button', { name: 'إغلاق' }).click();
           await readyPrompt.waitFor({ state: 'hidden', timeout: 8_000 });

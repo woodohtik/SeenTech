@@ -43,9 +43,11 @@ function doPost(e) {
     if (body.action === 'upsert') {
       var values = FIELDS.map(function (f) { return asText_(lead[f]); });
       if (row) {
-        sheet.getRange(row, 1, 1, FIELDS.length).setValues([values]);
+        sheet.getRange(row, 1, 1, FIELDS.length).setNumberFormat('@').setValues([values]);
       } else {
-        sheet.appendRow(values);
+        // appendRow turns 0550000000 into 550000000: write the row as text instead.
+        var next = sheet.getLastRow() + 1;
+        sheet.getRange(next, 1, 1, FIELDS.length).setNumberFormat('@').setValues([values]);
       }
     } else if (row) {
       sheet.deleteRow(row);

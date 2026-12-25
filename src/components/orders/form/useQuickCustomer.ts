@@ -10,6 +10,7 @@ import { useToast } from '../../../contexts/ToastContext';
 import { formatSaudiPhone } from '../../../utils/phoneUtils';
 import { NEW_CUSTOMER_STYLE } from '../../../utils/newCustomerDefaults';
 import { withStylePrefsKept } from '../../../utils/customerStylePrefs';
+import { celebrate } from '../../celebrate/celebrate';
 
 /** A customer already on the mobile typed (the inline «عميل جديد»): offered to choose instead. */
 export interface TakenCustomer { id: string; name: string; phone: string; companyName: string | null; measurements: Record<string, any> | null }
@@ -95,6 +96,7 @@ export function useQuickCustomer({ tenantId, initialName = '', initialPhone = ''
       }
       const { data: row, error } = await supabase.from('customers').insert(customerData).select().single();
       if (error) throw error;
+      void celebrate('first_customer'); // «مبروك» the shop's first time (seen-first-time-celebrations-task.md)
       toastSuccess(t('orders.customer_added_success'));
       onAdded({
         ...row,

@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabase/client';
 import { partsToSend, type PaymentPart } from '../../utils/splitPayment';
+import { celebrate } from '../celebrate/celebrate';
 
 type T = (key: string, options?: Record<string, unknown>) => string;
 
@@ -40,6 +41,7 @@ export async function recordOrderPayment(i: RecordOrderPaymentInput): Promise<{ 
       ...complete,
     });
     if (error) throw error;
+    void celebrate(i.completeStatus ? ['first_payment', 'first_delivery'] : ['first_payment']);
     return { data, parts };
   }
   const [only] = parts;
@@ -53,5 +55,7 @@ export async function recordOrderPayment(i: RecordOrderPaymentInput): Promise<{ 
     ...complete,
   });
   if (error) throw error;
+  // «مبروك» the shop's first payment, and its first delivery when this one delivers (seen-first-time-celebrations-task.md).
+  void celebrate(i.completeStatus ? ['first_payment', 'first_delivery'] : ['first_payment']);
   return { data, parts };
 }

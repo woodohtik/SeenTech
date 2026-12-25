@@ -1,5 +1,10 @@
 name: Blog rebuild sweep
 
+# seen-cron-timers-to-database-task.md: the main timer is now in the database (pg_cron job seen_blog_rebuild_sweep,
+# 20270310000000_cron_timers_to_database.sql). GitHub ran this schedule once every 12 to 22 hours, not every
+# 15 minutes; this workflow stays as a backup and for a run by hand. Both may call in the same minute: the sweep takes
+# app_claim_blog_sweep first and the other answers «busy», so one build.
+#
 # Vercel's own Cron Jobs feature can't run this: the project is on the
 # Hobby plan, which rejects any cron more frequent than once a day at
 # DEPLOY TIME -- it previously blocked staging's entire deployment

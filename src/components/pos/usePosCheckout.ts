@@ -18,6 +18,7 @@ import type { InvoiceData } from '../printing/InvoiceReceipt';
 import { isAutoPrintOn } from './autoPrint';
 import { buildPosSalePayload } from './buildPosSalePayload';
 import type { usePosOffers } from './usePosOffers';
+import { celebrate } from '../celebrate/celebrate';
 
 /*
  * seen-split-large-files-task.md, wave D: the till's checkout, moved out of
@@ -345,6 +346,8 @@ export function usePosCheckout({
           : '';
       }
 
+      // «مبروك» the shop's first sale (seen-first-time-celebrations-task.md); a queued one, when it syncs.
+      if (!queuedOffline) void celebrate(['first_sale', 'first_payment']);
       const newOrder = { id: operationId };
       // Only available when the sale actually reached the server (not
       // queued offline) -- create_pos_sale returns the order's real

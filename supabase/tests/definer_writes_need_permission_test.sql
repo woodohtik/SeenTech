@@ -30,7 +30,8 @@ INSERT INTO allowed VALUES
   ('accept_partner_legal_terms', 'the referral partner''s own consent, by auth.uid()'),
   ('register_referral_partner', 'creates the caller''s own partner account, once, by auth.uid()'),
   ('ensure_partner_referral_code', 'the caller''s own active partner account, by auth.uid()'),
-  ('request_partner_withdrawal', 'the caller''s own partner wallet, by auth.uid()');
+  ('request_partner_withdrawal', 'the caller''s own partner wallet, by auth.uid()'),
+  ('claim_milestone', 'the caller''s own shop only (app_current_tenant_id(); NULL for a super admin), once per key, and only what app_milestone_reached finds on the shop''s own data (20270309000000, seen-first-time-celebrations-task.md)');
 
 -- 1. The check sees a function that writes for anyone (planted here, rolled back).
 CREATE FUNCTION public.zz_writes_for_anyone(p_tenant uuid) RETURNS void

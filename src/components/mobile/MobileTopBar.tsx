@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowRight, Play, Search, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { isFormPage } from '../../lib/formPages';
-import { AssistantMark } from '../assistant/parts';
+import { SalemAvatar } from '../assistant/chat/SalemAvatar';
 import { useHelpClipHost } from '../help/helpClipContext';
 import { useMobileSearchSlot } from './useMobileSearch';
 
@@ -86,7 +86,7 @@ export function MobileTopBar({ title, onAssistant, top = 0 }: MobileTopBarProps)
         )}
         {onAssistant && !open && (
           <button type="button" onClick={onAssistant} aria-label={t('ai.launcher')} aria-haspopup="dialog" className={cn(ICON_BUTTON, 'text-brand')}>
-            <AssistantMark size={22} />
+            <SalemAvatar size={30} />
           </button>
         )}
       </div>

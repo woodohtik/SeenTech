@@ -19,6 +19,7 @@ import { setShowTechnicalErrors } from '../lib/userFacingError';
 import { getDeviceSessionId } from '../utils/session';
 import { getIsOnline } from '../lib/offline/connectivity';
 import { cacheIdentitySnapshot, getCachedIdentitySnapshot } from '../lib/offline/identityCache';
+import { relinkIfLegacy, requestIssue } from '../lib/legacyRelink';
 import { fetchSessionIdentity, STAFF_IDENTITY_COLUMNS } from '../lib/sessionIdentity';
 import { primeTenantRow } from '../lib/tenantRow';
 import { setInvoiceLayoutTenant } from '../lib/invoiceLayout';
@@ -69,6 +70,8 @@ interface ResolvedAppState {
      * to whatever appState happened to be left over from before the call.
      */
     resolveError: string | null;
+    /** Not a new customer: an old platform admin, or a shop set up and not found (AccountIssueScreen). */
+    accountIssue?: 'legacy_admin' | 'setup_done_no_shop' | null;
 }
 
 const INITIAL_APP_STATE: ResolvedAppState = {
@@ -205,19 +208,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const uid = user.id;
         const email = user.email?.toLowerCase().trim() || '';
 
-        /* --------------------------------------------------------------
-           seen-offline-sync-architecture-task.md Phase 5: a genuinely
-           persisted session (persistSession: true) restores from
-           localStorage synchronously even while offline, so `user` above
-           is real -- but every lookup below needs the network. Without
-           this, reloading the app mid-outage got stuck behind `loading`
-           forever instead of getting back to a usable POS screen. Display
-           only: setAppState below is the exact same call a real resolution
-           makes, so nothing downstream can tell the difference, but every
-           write this session performs still goes through the same
-           server-side RLS check it always did regardless of what's
-           sitting here locally.
-           -------------------------------------------------------------- */
+        /* seen-offline-sync-architecture-task.md Phase 5: a persisted session restores offline,
+           so `user` is real, but every lookup below needs the network -- reloading mid-outage
+           was stuck behind `loading`. Display only (the same setAppState a real resolution
+           makes); every write still goes through the server's RLS check. */
         if (!getIsOnline()) {
             const cached = getCachedIdentitySnapshot(uid);
             if (cached) {
@@ -267,8 +261,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Phase 3: one request for every identity row (get_session_identity),
         // instead of five in a row. Its rows feed the same decisions below.
         let identity: Awaited<ReturnType<typeof fetchSessionIdentity>>;
+        let legacyAdmin = false;
         try {
             identity = await fetchSessionIdentity(uid);
+            // No row of its own: maybe an old account's rows to link first (once a session).
+            ({ identity, legacyAdmin } = await relinkIfLegacy(uid, identity, () => fetchSessionIdentity(uid)));
         } catch (error: any) {
             if (shownFromCache) {
                 // Keep the cached view rather than replace a working screen
@@ -539,8 +536,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
 
             if (request) {
-                const approved = request.status === 'approved';
+                const issue = requestIssue(request);
+                const approved = request.status === 'approved' && !issue;
                 setAppState({
+                    accountIssue: issue,
                     isApproved: approved,
                     userRole: 'owner' as UserRole,
                     tenantId: null,
@@ -553,19 +552,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 if (approved) localStorage.setItem('setup_complete', 'true');
             } else {
                 /*
-                 * لا صف staff، لا saas_users، لا tailor_requests -- لكن هذا
-                 * يحدث فعلياً بعد تسجيل جديد ناجح تماماً: Login.tsx يُنشئ صف
-                 * tailor_requests هذا مباشرة قبل استدعاء resolveIdentity،
-                 * وأحياناً لا يكون مرئياً فوراً لاستعلام PostgREST التالي
-                 * (قد يمر عبر اتصال Postgres مُجمَّع pooled مختلف عن الذي
-                 * نفّذ الإدراج). كانت هذه الحالة تظهر خطأً "لم يكتمل إعداد
-                 * المتجر" لكل تسجيل جديد تقريباً رغم نجاحه فعلياً. نعيد
-                 * المحاولة بضع مرات قصيرة أولاً — بلا أي نافذة ظاهرة، مجرد
-                 * استعلام إضافي صامت أثناء شاشة التحميل — قبل الاستنتاج أن
-                 * التسجيل فشل فعلاً.
+                 * No staff, saas_users or tailor_requests row -- yet this happens right after a
+                 * good sign-up: Login.tsx writes the request just before, and the next PostgREST
+                 * read may not see it yet (another pooled connection). A few short silent retries
+                 * first, during the loading screen, before concluding the sign-up failed.
+                 * An old platform admin (legacy_admin) has nothing to wait for.
                  */
                 let foundOnRetry: any = null;
-                for (let attempt = 0; attempt < 3 && !foundOnRetry; attempt++) {
+                for (let attempt = 0; attempt < 3 && !foundOnRetry && !legacyAdmin; attempt++) {
                     await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
                     const { data: retryRequest } = await supabase
                         .from('tailor_requests')
@@ -599,8 +593,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                         onboardingStep: 1,
                         hasStaffWithPin: false,
                         currentUserStaff: null,
-                        hasNoProfile: true,
+                        hasNoProfile: !legacyAdmin,
                         resolveError: null,
+                        accountIssue: legacyAdmin ? 'legacy_admin' : null,
                     });
                 }
             }

@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase/client';
 import { formatSaudiPhone } from '../utils/phoneUtils';
 import { logEmployeeAction } from './employeeAuditService';
+import { celebrate } from '../components/celebrate/celebrate';
 
 /**
  * The setup screen's save (seen-full-live-audit-2026-12-02-task.md, H1 point
@@ -48,6 +49,7 @@ export async function completeOnboarding(data: OnboardingForm, mainBranchName: s
   const { data: tenantId, error } = await supabase.rpc('complete_onboarding', { p: onboardingPayload(data, mainBranchName) });
   if (error) throw error;
   if (!tenantId) throw new Error('complete_onboarding returned no shop');
+  void celebrate('setup_done'); // «حسابك جاهز», shown once the app is on screen (seen-first-time-celebrations-task.md)
   return tenantId as string;
 }
 

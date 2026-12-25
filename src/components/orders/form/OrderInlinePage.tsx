@@ -164,11 +164,11 @@ export function OrderInlineNote({ missing, notice, meters, filled }: {
 }
 
 /** A field on the page's first line: a 48px box with its name inside it (the delivery, the tailor). */
-export function TopLineField({ label, title, named, bad, children, className }: { label: string; title?: string; /** Its name shows on a phone too (a value that does not say what it is). */ named?: boolean; bad?: boolean; children: React.ReactNode; className?: string }) {
+export function TopLineField({ label, title, named, bad, date, children, className }: { label: string; title?: string; /** «دليل أول طلب» points at the delivery date here. */ date?: boolean; /** Its name shows on a phone too (a value that does not say what it is). */ named?: boolean; bad?: boolean; children: React.ReactNode; className?: string }) {
   // In a phone's short «الدفع» (inside the page) 44px; the page's first line is outside it and keeps 48.
   const { compact } = useOrderFit();
   return (
-    <div aria-invalid={bad || undefined} title={title}
+    <div aria-invalid={bad || undefined} title={title} data-order-date={date ? '' : undefined}
       className={cn(ORDER_FIT_CARD, 'flex min-w-0 items-center rounded-xl! shadow-none! focus-within:border-brand', compact ? 'h-11' : 'h-[48px]', bad && 'border-danger ring-2 ring-danger', className)}>
       <span className={cn('shrink-0 ps-3 text-sm font-semibold text-content-muted', named ? 'min-[900px]:max-[1199px]:sr-only' : 'max-[1199px]:sr-only')}>{label}</span>
       <div className="min-w-0 flex-1">{children}</div>

@@ -9,6 +9,7 @@ import type { OrderHistory } from '../types';
 import { lineToServerItem, type TailoringTotals } from '../utils/tailoringOrder';
 import { notificationRecord } from '../utils/notificationText';
 import type { PaymentPart } from '../utils/splitPayment';
+import { celebrate } from '../components/celebrate/celebrate';
 
 /**
  * The one save path for a tailoring order. Every entry point (Orders, the
@@ -206,6 +207,8 @@ export async function createTailoringOrder(input: CreateTailoringOrderInput): Pr
 
   if (!queuedOffline) {
     void notifyNewOrderForStaff(order.id);
+    // «مبروك» once the server has it (seen-first-time-celebrations-task.md); a queued one, when it syncs.
+    void celebrate(['first_order', 'orders_10', 'orders_100', ...(paidAmount > 0 && !depositSkipped ? ['first_payment' as const] : [])], { orderId: order.id });
     // Not waited on (س1): the order is saved; the bell's note follows.
     void (async () => { try {
       await supabase.from('notifications').insert({

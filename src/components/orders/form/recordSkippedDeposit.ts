@@ -3,6 +3,7 @@ import { supabase } from '../../../lib/supabase/client';
 import { SHIFT_CASH_CHANGED_EVENT } from '../../../services/tailoringOrderService';
 import { sentPaymentMethod } from '../../../utils/paymentStatus';
 import { depositParts, type PaymentPart } from '../../../utils/splitPayment';
+import { celebrate } from '../../celebrate/celebrate';
 
 /** A new order's deposit left out for want of an open shift: what was typed, kept to record later. */
 export interface SkippedDeposit {
@@ -44,5 +45,6 @@ export async function recordSkippedDeposit(orderId: string, deposit: SkippedDepo
   });
   if (error) throw error;
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(SHIFT_CASH_CHANGED_EVENT));
+  void celebrate('first_payment'); // «مبروك» if it is the shop's first (seen-first-time-celebrations-task.md)
   return { paidAmount: Number(data?.paid_amount), remainingAmount: Number(data?.remaining_amount) };
 }

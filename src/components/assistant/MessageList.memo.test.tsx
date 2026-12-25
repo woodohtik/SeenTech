@@ -6,9 +6,10 @@ import { cleanup, render } from '@testing-library/react';
 // seen-assistant-speed-task.md, phase 5 item 2: while a reply streams, the
 // replies before it are not drawn again.
 const cardRenders = vi.hoisted(() => [] as string[]);
-vi.mock('./DataCard', () => ({
-  ToolResultCard: ({ name }: { name: string }) => { cardRenders.push(name); return <div>{name}</div>; },
+vi.mock('./chat/ToolMessage', () => ({
+  ToolMessage: ({ name }: { name: string }) => { cardRenders.push(name); return <div>{name}</div>; },
 }));
+vi.mock('./chat/PageButtons', () => ({ PageButtons: () => null }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'ar' } }) }));
 
 import { MessageList } from './MessageList';

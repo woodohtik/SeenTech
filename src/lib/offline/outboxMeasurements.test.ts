@@ -18,6 +18,7 @@ vi.mock('../supabase/client', () => ({
     },
   },
 }));
+vi.mock('../../components/celebrate/celebrate', () => ({ celebrate: async () => null })); // its own test: outboxCelebrate
 vi.mock('./connectivity', () => ({ checkConnectivityNow: async () => true, onConnectivityChange: () => () => {} }));
 vi.mock('../logger', () => ({ logError: vi.fn() }));
 

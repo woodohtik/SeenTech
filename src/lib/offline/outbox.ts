@@ -7,6 +7,7 @@ import { getActorStaffId, OFFLINE_ACTOR_HEADER } from '../actingSession';
 import { logError } from '../logger';
 import { registerUnsavedWork } from '../unsavedWork';
 import { notificationRecord } from '../../utils/notificationText';
+import { celebrate } from '../../components/celebrate/celebrate';
 
 /**
  * The outbox queue (seen-offline-sync-architecture-task.md Phase 3).
@@ -258,10 +259,12 @@ async function syncEntry(entry: OutboxEntry): Promise<'synced' | 'failed'> {
       const payload = entry.payload as { p_operation_id: string; p_order: unknown; p_items: unknown; p_invoice: unknown };
       const { error, status } = await withActor(supabase.rpc('create_pos_sale', payload), entry).abortSignal(AbortSignal.timeout(SALE_TIMEOUT_MS * 2));
       if (error) throw withStatus(error, status);
+      void celebrate(['first_sale', 'first_payment']); // «مبروك» when it reaches the server (seen-first-time-celebrations-task.md)
     } else if (entry.type === 'tailoring_order') {
       const payload = entry.payload as { p_operation_id: string; p_order: unknown; p_items: unknown };
       const { data, error, status } = await withActor(supabase.rpc('create_tailoring_order', payload), entry).abortSignal(AbortSignal.timeout(SALE_TIMEOUT_MS * 2));
       if (error) throw withStatus(error, status);
+      void celebrate(['first_order', 'orders_10', 'orders_100', 'first_payment'], { orderId: data?.order?.id }); // the server checks each
       // The staff member took a deposit while offline, but by the time this
       // synced they had no open shift, so the server saved the order without
       // it. Nobody is looking at a form now: leave a notification on the shop.

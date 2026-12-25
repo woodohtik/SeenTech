@@ -960,6 +960,11 @@ html[lang="en"], html[data-lang="en"] {
 @keyframes seen-enter-slide { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
 .seen-enter-slide { animation: seen-enter-slide 0.3s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .seen-enter-slide { animation: none; } }
+/* «مبروك» (seen-first-time-celebrations-task.md): a few paper bits fall once across the card. None with
+   «تقليل الحركة» (the card does not draw them then). */
+@keyframes seen-confetti { 0% { opacity: 0; transform: translateY(-8px) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(110px) rotate(260deg); } }
+.seen-confetti { animation: seen-confetti 1.6s ease-in both; }
+@media (prefers-reduced-motion: reduce) { .seen-confetti { animation: none; display: none; } }
 /* The sign-in pages (seen-auth-page-polish-task.md): a wrong field shakes, the agreement's tick draws itself,
    the main button shines on hover, and the form's parts come in one after another (40ms apart). Motion only
    for whoever has not asked for less: with «تقليل الحركة» the colours stay and nothing moves -- a .seen-lift

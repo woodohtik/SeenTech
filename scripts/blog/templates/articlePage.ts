@@ -93,7 +93,9 @@ export function renderArticlePage(article: LoadedArticle, parsed: ParsedArticle,
   const category = getCategory(article.frontmatter.cluster);
   const title = escapeHtml(article.frontmatter.title);
   const metaDescription = escapeHtml(article.frontmatter.metaDescription);
-  const pageTitle = `${title} | مدونة سين`;
+  // The browser's title stays within 60 characters (seen-seo-fixes-2026-12-22-task.md, item 2): the blog's name
+  // goes when it would pass them, counted on the title as it reads. The article's own heading does not change.
+  const pageTitle = `${article.frontmatter.title} | مدونة سين`.length > 60 ? title : `${title} | مدونة سين`;
 
   const articleJsonLd = buildArticleJsonLd(article);
   const faqJsonLd = buildFaqJsonLd(parsed.faq);

@@ -49,7 +49,7 @@ function Quantity({ id, value, onValue, onBlur, onStep, quantity, bad }: {
 function Price({ id, value, onValue, bad }: { id: string; value: number | null; onValue: (n: number | null) => void; bad?: boolean }) {
   const { t } = useTranslation();
   return (
-    <div className={cn('flex h-[48px] min-[900px]:h-[44px] min-w-0 items-center rounded-xl border border-border bg-surface pe-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20', bad && BAD)}>
+    <div data-order-price="" className={cn('flex h-[48px] min-[900px]:h-[44px] min-w-0 items-center rounded-xl border border-border bg-surface pe-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20', bad && BAD)}>
       <span aria-hidden="true" className="shrink-0 ps-2.5 text-sm font-semibold text-content-muted">{t('orders.fit.price')}</span>
       <NumberField id={id} aria-label={t('orders.piece_price')} kind="money" min={0} value={value} onValueChange={onValue} aria-invalid={!!bad}
         className="h-full min-h-0 w-full min-w-0 flex-1 bg-transparent px-1 text-center text-base font-black text-content outline-none focus-visible:shadow-none" />
