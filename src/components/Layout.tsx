@@ -562,7 +562,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
       {tenantId && <React.Suspense fallback={null}><SupportConsentModal tenantId={tenantId} /></React.Suspense>}
       {tenantId && !isActingAsSaaS && <React.Suspense fallback={null}><LegalReacceptGate tenantId={tenantId} staffId={currentStaff?.id} /></React.Suspense>}
 
-      <ShellOverlays tenantId={tenantId} isActingAsSaaS={isActingAsSaaS} currentStaffId={currentStaff?.id} hasPermission={hasPermission} />
+      <ShellOverlays tenantId={tenantId} isActingAsSaaS={isActingAsSaaS} currentStaffId={currentStaff?.id} hasPermission={hasPermission} assistantOpen={assistantOpen && shell.assistant !== 'closed'} />
     </div>
     </HelpClipHost>
   );

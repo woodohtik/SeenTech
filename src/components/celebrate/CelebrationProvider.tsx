@@ -9,14 +9,17 @@ import { milestoneAction, milestoneRank } from './milestones';
 interface Props {
   tenantId: string | null | undefined;
   hasPermission: (p: PermissionKey) => boolean;
+  /** Salem's panel is open: the card waits and shows, with its full 8 seconds, once the panel closes. */
+  held?: boolean;
 }
 
 /**
  * Shows the «مبروك» that celebrate() claimed (seen-first-time-celebrations-task.md, phase 2). One card
  * at a time: a lesser one arriving while a card shows was claimed and stays quiet (question 5); a
- * greater one takes its place. Mounted in the app's frame (Layout).
+ * greater one takes its place. Mounted in the app's frame (Layout). While Salem's panel is open the card
+ * waits (on the phone it covered the panel after Salem added the first fabric).
  */
-export default function CelebrationProvider({ tenantId, hasPermission }: Props) {
+export default function CelebrationProvider({ tenantId, hasPermission, held = false }: Props) {
   const [current, setCurrent] = useState<Celebration | null>(null);
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -26,7 +29,7 @@ export default function CelebrationProvider({ tenantId, hasPermission }: Props) 
     setCurrent((shown) => (shown && milestoneRank(shown.key) <= milestoneRank(next.key) ? shown : next));
   }), []);
 
-  if (!current) return null;
+  if (!current || held) return null;
   const action = milestoneAction(current.key, current.ctx, { pathname, shopHasOrders, hasPermission });
   return (
     <CelebrationCard

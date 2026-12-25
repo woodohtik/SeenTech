@@ -15,13 +15,17 @@ import { celebrate, resetCelebrations } from './celebrate';
 
 function Where() { return <span data-testid="where">{useLocation().pathname + useLocation().search}</span>; }
 
-function show(path: string, hasPermission: (p: string) => boolean = () => true) {
-  return render(
+function tree(path: string, hasPermission: (p: string) => boolean, held?: boolean) {
+  return (
     <MemoryRouter initialEntries={[path]}>
-      <CelebrationProvider tenantId="t-1" hasPermission={hasPermission} />
+      <CelebrationProvider tenantId="t-1" hasPermission={hasPermission} held={held} />
       <Routes><Route path="*" element={<Where />} /></Routes>
-    </MemoryRouter>,
+    </MemoryRouter>
   );
+}
+
+function show(path: string, hasPermission: (p: string) => boolean = () => true, held?: boolean) {
+  return render(tree(path, hasPermission, held));
 }
 
 describe('CelebrationProvider (seen-first-time-celebrations-task.md, phase 2)', () => {
@@ -77,5 +81,15 @@ describe('CelebrationProvider (seen-first-time-celebrations-task.md, phase 2)', 
     await act(async () => { await celebrate('first_customer'); });
     expect(screen.getByRole('status')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'celebrate.act.new_order' })).toBeNull();
+  });
+
+  it("Salem's panel open: the card waits, and shows once the panel closes", async () => {
+    rpc.mockResolvedValue({ data: true, error: null });
+    const always = () => true;
+    const view = show('/inventory', always, true);
+    await act(async () => { await celebrate('first_fabric'); });
+    expect(screen.queryByRole('status')).toBeNull();
+    view.rerender(tree('/inventory', always, false));
+    expect(screen.getByRole('status').getAttribute('data-celebration')).toBe('first_fabric');
   });
 });
