@@ -102,6 +102,9 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await expect(salem()).toContainText('انضاف ✓', { timeout: 20_000 });
     await expect(salem().getByRole('button', { name: 'احفظ' })).toBeDisabled();
     await page.screenshot({ path: `${SHOTS}/${label}-2-saved.png` });
+    // The first fabric's «مبروك» (seen-celebrations) opens over the panel: «لاحقاً», so the next shots show the cards.
+    const later = page.getByRole('button', { name: 'لاحقاً' });
+    if (await later.isVisible().catch(() => false)) await later.click();
 
     // 2. The file: the bubble shows its name; Salem got the summary with 5 rows, not all 30.
     await chat(page).locator('[data-attach-input]').setInputFiles({ name: 'أصناف-تجربة.csv', mimeType: 'text/csv', buffer: thirtyRows() });
@@ -112,6 +115,7 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     expect(summary).toContain('ثوب تجربة 5');
     expect(summary, 'only the first 5 rows go to Salem').not.toContain('ثوب تجربة 6');
     expect(asked.some((q) => q.includes('ثوب تجربة 20')), 'the rows never leave the page').toBe(false);
+    await add.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${SHOTS}/${label}-3-import.png` });
     await add.click();
     await expect(salem()).toContainText('انضاف 27 صنف ✓', { timeout: 60_000 });
