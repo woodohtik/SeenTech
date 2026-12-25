@@ -13,6 +13,7 @@ vi.mock('../../hooks/usePermissions', () => ({ usePermissions: () => ({ hasPermi
 
 import FirstOrderGuideMenuItem from './FirstOrderGuideMenuItem';
 import { readGuideState, writeGuideState } from './guideState';
+import { setShowcaseShop } from '../../lib/showcaseShop';
 
 function Where() { return <span data-testid="where">{useLocation().pathname}</span>; }
 const show = (variant: 'menu' | 'sheet', onDone = vi.fn()) => render(
@@ -33,6 +34,16 @@ describe('«دليل أول طلب» in the help menu (seen-first-order-guide-ta
     expect(readGuideState('t-1', 's-1')).toEqual({ step: 0, status: 'running', forced: true });
     expect(screen.getByTestId('where').textContent).toBe('/start');
     expect(onDone).toHaveBeenCalled();
+  });
+
+  it('«محل عرض» (seen-showcase-shop-task.md): not offered', () => {
+    setShowcaseShop(true);
+    try {
+      show('menu');
+      expect(screen.queryByRole('button', { name: /guide.first_order.menu/ })).toBeNull();
+    } finally {
+      setShowcaseShop(false);
+    }
   });
 
   it('the phone\'s «المزيد» has it too', () => {

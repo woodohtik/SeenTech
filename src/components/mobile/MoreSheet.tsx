@@ -5,6 +5,7 @@ import { Compass, Globe, Lock, LogOut, Moon, Play, Sun, UserRound } from 'lucide
 import { cn } from '../../lib/utils';
 import { changeAppLanguage } from '../../lib/direction';
 import { readTenantRow } from '../../lib/tenantRow';
+import { useShowcaseShop } from '../../lib/showcaseShop';
 import { useTheme } from '../../contexts/ThemeContext';
 import { Icon } from '../ui/Icon';
 import { useHelpClipHost } from '../help/helpClipContext';
@@ -50,7 +51,8 @@ export function MoreSheet({ open, onClose, tenantId, shopName, sections, person,
   }, [open, tenantId]);
 
   const go = (to: string) => { onClose(); navigate(to); };
-  const badge = plan.days !== null && showHeaderTrialBadge(plan.days, plan.isTrial)
+  const showcase = useShowcaseShop(); // «محل عرض» (seen-showcase-shop-task.md): no days left
+  const badge = !showcase && plan.days !== null && showHeaderTrialBadge(plan.days, plan.isTrial)
     ? (plan.isTrial ? t('subscription.trial_days_left', { days: plan.days }) : t('subscription.subscription_days_left', { days: plan.days }))
     : null;
 

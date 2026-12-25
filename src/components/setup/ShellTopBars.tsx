@@ -6,6 +6,7 @@ import SetupPendingBar from './SetupPendingBar';
 import { useSetupState } from '../../hooks/useSetupState';
 import { useShopHasOrders } from '../../hooks/useShopHasOrders';
 import { useAuth } from '../../contexts/AuthContext';
+import { useShowcaseShop } from '../../lib/showcaseShop';
 
 const SEES_SETUP_BAR = new Set(['owner', 'admin', 'manager']);
 
@@ -30,7 +31,8 @@ export default function ShellTopBars({ tenantId, hidden, showChecklist, canViewB
   // Steps left of the three (step 4 = done); a manager does not see the owner's step.
   const steps = isOwner && onboardingStep >= 1 && onboardingStep <= 3 ? 4 - onboardingStep : 3;
   const hasOrders = useShopHasOrders(setupPending ? tenantId : null);
-  if (hidden) return null;
+  const showcase = useShowcaseShop(); // «محل عرض» (seen-showcase-shop-task.md): none of these bars
+  if (hidden || showcase) return null;
   return (
     <>
       {setupPending ? (

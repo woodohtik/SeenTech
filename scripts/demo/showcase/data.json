@@ -1,0 +1,4440 @@
+{
+ "fabrics": [
+  {
+   "sku": "FAB-101",
+   "name": "قطن ياباني أبيض ناصع",
+   "image": "fabrics/fab-101.webp",
+   "sell": 55,
+   "cost": 34,
+   "thobe_price": 210,
+   "min": 60,
+   "used": 162.5,
+   "purchases": [
+    166,
+    91,
+    75.5
+   ],
+   "left": 170.0,
+   "category": "cotton"
+  },
+  {
+   "sku": "FAB-102",
+   "name": "قطن ياباني أبيض سكري",
+   "image": "fabrics/fab-102.webp",
+   "sell": 55,
+   "cost": 34,
+   "thobe_price": 210,
+   "min": 60,
+   "used": 123.5,
+   "purchases": [
+    119,
+    66,
+    53.5
+   ],
+   "left": 115.0,
+   "category": "cotton"
+  },
+  {
+   "sku": "FAB-103",
+   "name": "تترون أبيض مخطط ناعم",
+   "image": "fabrics/fab-103.webp",
+   "sell": 42,
+   "cost": 24,
+   "thobe_price": 170,
+   "min": 50,
+   "used": 117.0,
+   "purchases": [
+    68,
+    45,
+    22.0
+   ],
+   "left": 18.0,
+   "category": "cotton"
+  },
+  {
+   "sku": "FAB-104",
+   "name": "بوبلين أبيض خفيف",
+   "image": "fabrics/fab-104.webp",
+   "sell": 38,
+   "cost": 21,
+   "thobe_price": 160,
+   "min": 50,
+   "used": 55.25,
+   "purchases": [
+    70,
+    36,
+    34.25
+   ],
+   "left": 85.0,
+   "category": "cotton"
+  },
+  {
+   "sku": "FAB-105",
+   "name": "قطن مخلوط بيج",
+   "image": "fabrics/fab-105.webp",
+   "sell": 48,
+   "cost": 28,
+   "thobe_price": 190,
+   "min": 40,
+   "used": 52.0,
+   "purchases": [
+    64,
+    33,
+    30.0
+   ],
+   "left": 75.0,
+   "category": "cotton"
+  },
+  {
+   "sku": "FAB-106",
+   "name": "قطن رمادي فاتح",
+   "image": "fabrics/fab-106.webp",
+   "sell": 48,
+   "cost": 28,
+   "thobe_price": 190,
+   "min": 40,
+   "used": 58.5,
+   "purchases": [
+    74,
+    38,
+    36.5
+   ],
+   "left": 90.0,
+   "category": "cotton"
+  },
+  {
+   "sku": "FAB-107",
+   "name": "كتان سماوي",
+   "image": "fabrics/fab-107.webp",
+   "sell": 62,
+   "cost": 39,
+   "thobe_price": 240,
+   "min": 30,
+   "used": 35.75,
+   "purchases": [
+    48,
+    25,
+    22.75
+   ],
+   "left": 60.0,
+   "category": "cotton"
+  },
+  {
+   "sku": "FAB-201",
+   "name": "صوف شتوي كحلي",
+   "image": "fabrics/fab-201.webp",
+   "sell": 95,
+   "cost": 60,
+   "thobe_price": 340,
+   "min": 40,
+   "used": 58.5,
+   "purchases": [
+    74,
+    38,
+    36.5
+   ],
+   "left": 90.0,
+   "category": "winter"
+  },
+  {
+   "sku": "FAB-202",
+   "name": "صوف شتوي رمادي غامق",
+   "image": "fabrics/fab-202.webp",
+   "sell": 95,
+   "cost": 60,
+   "thobe_price": 340,
+   "min": 40,
+   "used": 39.0,
+   "purchases": [
+    70,
+    34,
+    35.0
+   ],
+   "left": 100.0,
+   "category": "winter"
+  },
+  {
+   "sku": "FAB-203",
+   "name": "صوف شتوي بني",
+   "image": "fabrics/fab-203.webp",
+   "sell": 90,
+   "cost": 57,
+   "thobe_price": 330,
+   "min": 30,
+   "used": 19.5,
+   "purchases": [
+    14,
+    9,
+    6.0
+   ],
+   "left": 9.5,
+   "category": "winter"
+  },
+  {
+   "sku": "FAB-204",
+   "name": "كشمير مخلوط أسود",
+   "image": "fabrics/fab-204.webp",
+   "sell": 140,
+   "cost": 92,
+   "thobe_price": 490,
+   "min": 20,
+   "used": 55.25,
+   "purchases": [
+    70,
+    36,
+    34.25
+   ],
+   "left": 85.0,
+   "category": "winter"
+  },
+  {
+   "sku": "FAB-205",
+   "name": "صوف مخطط زيتي",
+   "image": "fabrics/fab-205.webp",
+   "sell": 92,
+   "cost": 58,
+   "thobe_price": 330,
+   "min": 20,
+   "used": 0,
+   "purchases": [
+    22,
+    9,
+    14.0
+   ],
+   "left": 45.0,
+   "category": "winter"
+  }
+ ],
+ "customers": [
+  {
+   "name": "محمد الحربي",
+   "phone": "0500000001",
+   "measurements": {
+    "length": 136,
+    "shoulder": 42.7,
+    "sleeve": 56.9,
+    "chest": 100,
+    "neck": 38,
+    "handWidth": 17,
+    "midSleeveWidth": 22,
+    "cuffLength": 6.5,
+    "bottomWidth": 122
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "angled",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": true
+  },
+  {
+   "name": "عبدالرحمن القحطاني",
+   "phone": "0500000002",
+   "measurements": {
+    "length": 137,
+    "shoulder": 42.0,
+    "sleeve": 57.4,
+    "chest": 124,
+    "neck": 41,
+    "handWidth": 17,
+    "midSleeveWidth": 21,
+    "cuffLength": 6.5,
+    "bottomWidth": 130
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin",
+    "cuffType": "angled",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": true
+  },
+  {
+   "name": "فهد المطيري",
+   "phone": "0500000003",
+   "measurements": {
+    "length": 144,
+    "shoulder": 44.6,
+    "sleeve": 60.3,
+    "chest": 110,
+    "neck": 40,
+    "handWidth": 17.5,
+    "midSleeveWidth": 20,
+    "cuffLength": 7,
+    "bottomWidth": 120
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "square",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": true,
+   "note": "يستلم بعد العصر دايماً"
+  },
+  {
+   "name": "خالد الزهراني",
+   "phone": "0500000004",
+   "measurements": {
+    "length": 156,
+    "shoulder": 48.9,
+    "sleeve": 65.2,
+    "chest": 118,
+    "neck": 42,
+    "handWidth": 16.5,
+    "midSleeveWidth": 20.5,
+    "cuffLength": 6.5,
+    "bottomWidth": 128
+   },
+   "preferences": {
+    "cuttingType": "emirati",
+    "collarType": "classic",
+    "cuffType": "round",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": true
+  },
+  {
+   "name": "سعود الغامدي",
+   "phone": "0500000005",
+   "measurements": {
+    "length": 151,
+    "shoulder": 46.8,
+    "sleeve": 62.2,
+    "chest": 102,
+    "neck": 42,
+    "handWidth": 16,
+    "midSleeveWidth": 22,
+    "cuffLength": 6,
+    "bottomWidth": 120
+   },
+   "preferences": {
+    "cuttingType": "qatari",
+    "collarType": "classic",
+    "cuffType": "square",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": true
+  },
+  {
+   "name": "تركي الشهري",
+   "phone": "0500000006",
+   "measurements": {
+    "length": 141,
+    "shoulder": 43.7,
+    "sleeve": 59.0,
+    "chest": 110,
+    "neck": 43,
+    "handWidth": 16.5,
+    "midSleeveWidth": 22,
+    "cuffLength": 7,
+    "bottomWidth": 130
+   },
+   "preferences": {
+    "cuttingType": "qatari",
+    "collarType": "classic",
+    "cuffType": "round",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": true
+  },
+  {
+   "name": "ناصر العنزي",
+   "phone": "0500000007",
+   "measurements": {
+    "length": 142,
+    "shoulder": 43.5,
+    "sleeve": 58.4,
+    "chest": 104,
+    "neck": 38,
+    "handWidth": 17,
+    "midSleeveWidth": 20.5,
+    "cuffLength": 6.5,
+    "bottomWidth": 134
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin",
+    "cuffType": "angled",
+    "pocketType": "hidden",
+    "chestStyle": "pleated"
+   },
+   "vip": true
+  },
+  {
+   "name": "بدر السبيعي",
+   "phone": "0500000008",
+   "measurements": {
+    "length": 154,
+    "shoulder": 47.7,
+    "sleeve": 63.9,
+    "chest": 114,
+    "neck": 40,
+    "handWidth": 16,
+    "midSleeveWidth": 21,
+    "cuffLength": 6,
+    "bottomWidth": 134
+   },
+   "preferences": {
+    "cuttingType": "emirati",
+    "collarType": "mandarin2",
+    "cuffType": "square",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": true,
+   "note": "يفضّل الكم أوسع شوي"
+  },
+  {
+   "name": "عبدالعزيز الرشيدي",
+   "phone": "0500000009",
+   "measurements": {
+    "length": 152,
+    "shoulder": 46.6,
+    "sleeve": 62.6,
+    "chest": 110,
+    "neck": 39,
+    "handWidth": 17,
+    "midSleeveWidth": 20.5,
+    "cuffLength": 7,
+    "bottomWidth": 124
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin",
+    "cuffType": "square",
+    "pocketType": "hidden",
+    "chestStyle": "pleated"
+   },
+   "vip": true
+  },
+  {
+   "name": "يوسف المالكي",
+   "phone": "0500000010",
+   "measurements": {
+    "length": 143,
+    "shoulder": 44.3,
+    "sleeve": 58.8,
+    "chest": 106,
+    "neck": 39,
+    "handWidth": 16,
+    "midSleeveWidth": 20,
+    "cuffLength": 6,
+    "bottomWidth": 132
+   },
+   "preferences": {
+    "cuttingType": "emirati",
+    "collarType": "mandarin2",
+    "cuffType": "square",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": true
+  },
+  {
+   "name": "ماجد الأحمدي",
+   "phone": "0500000011",
+   "measurements": {
+    "length": 139,
+    "shoulder": 43.1,
+    "sleeve": 58.2,
+    "chest": 102,
+    "neck": 38,
+    "handWidth": 16.5,
+    "midSleeveWidth": 21,
+    "cuffLength": 6.5,
+    "bottomWidth": 116
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin",
+    "cuffType": "round",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "إبراهيم الثقفي",
+   "phone": "0500000012",
+   "measurements": {
+    "length": 146,
+    "shoulder": 45.3,
+    "sleeve": 60.1,
+    "chest": 100,
+    "neck": 37,
+    "handWidth": 17.5,
+    "midSleeveWidth": 20.5,
+    "cuffLength": 6.5,
+    "bottomWidth": 122
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin",
+    "cuffType": "angled",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "سلمان البقمي",
+   "phone": "0500000013",
+   "measurements": {
+    "length": 135,
+    "shoulder": 41.9,
+    "sleeve": 56.5,
+    "chest": 112,
+    "neck": 44,
+    "handWidth": 17.5,
+    "midSleeveWidth": 21,
+    "cuffLength": 6.5,
+    "bottomWidth": 124
+   },
+   "preferences": {
+    "cuttingType": "qatari",
+    "collarType": "mandarin",
+    "cuffType": "angled",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "راشد الهاجري",
+   "phone": "0500000014",
+   "measurements": {
+    "length": 137,
+    "shoulder": 42.5,
+    "sleeve": 56.4,
+    "chest": 116,
+    "neck": 43,
+    "handWidth": 16,
+    "midSleeveWidth": 21,
+    "cuffLength": 7,
+    "bottomWidth": 126
+   },
+   "preferences": {
+    "cuttingType": "qatari",
+    "collarType": "classic",
+    "cuffType": "angled",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "مشاري الخالدي",
+   "phone": "0500000015",
+   "measurements": {
+    "length": 143,
+    "shoulder": 44.8,
+    "sleeve": 58.8,
+    "chest": 118,
+    "neck": 38,
+    "handWidth": 16.5,
+    "midSleeveWidth": 20.5,
+    "cuffLength": 6,
+    "bottomWidth": 118
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "square",
+    "pocketType": "visible",
+    "chestStyle": "pleated"
+   },
+   "vip": false,
+   "note": "يطلب نفس قماش آخر ثوب"
+  },
+  {
+   "name": "أحمد باوزير",
+   "phone": "0500000016",
+   "measurements": {
+    "length": 141,
+    "shoulder": 43.7,
+    "sleeve": 58.0,
+    "chest": 118,
+    "neck": 42,
+    "handWidth": 16.5,
+    "midSleeveWidth": 20.5,
+    "cuffLength": 6,
+    "bottomWidth": 124
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "square",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "عمر بامحمد",
+   "phone": "0500000017",
+   "measurements": {
+    "length": 143,
+    "shoulder": 44.8,
+    "sleeve": 59.3,
+    "chest": 110,
+    "neck": 39,
+    "handWidth": 16,
+    "midSleeveWidth": 20.5,
+    "cuffLength": 6,
+    "bottomWidth": 132
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin2",
+    "cuffType": "square",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "حسن الصيعري",
+   "phone": "0500000018",
+   "measurements": {
+    "length": 147,
+    "shoulder": 45.1,
+    "sleeve": 60.5,
+    "chest": 114,
+    "neck": 38,
+    "handWidth": 17,
+    "midSleeveWidth": 20,
+    "cuffLength": 6,
+    "bottomWidth": 118
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin",
+    "cuffType": "angled",
+    "pocketType": "visible",
+    "chestStyle": "pleated"
+   },
+   "vip": false
+  },
+  {
+   "name": "زياد الجهني",
+   "phone": "0500000019",
+   "measurements": {
+    "length": 138,
+    "shoulder": 42.8,
+    "sleeve": 56.8,
+    "chest": 112,
+    "neck": 38,
+    "handWidth": 16,
+    "midSleeveWidth": 22,
+    "cuffLength": 6,
+    "bottomWidth": 134
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin2",
+    "cuffType": "round",
+    "pocketType": "visible",
+    "chestStyle": "pleated"
+   },
+   "vip": false
+  },
+  {
+   "name": "نواف البلوي",
+   "phone": "0500000020",
+   "measurements": {
+    "length": 152,
+    "shoulder": 46.6,
+    "sleeve": 63.1,
+    "chest": 100,
+    "neck": 38,
+    "handWidth": 16,
+    "midSleeveWidth": 20.5,
+    "cuffLength": 6.5,
+    "bottomWidth": 120
+   },
+   "preferences": {
+    "cuttingType": "kuwaiti",
+    "collarType": "classic",
+    "cuffType": "round",
+    "pocketType": "hidden",
+    "chestStyle": "pleated"
+   },
+   "vip": false
+  },
+  {
+   "name": "وليد العمري",
+   "phone": "0500000021",
+   "measurements": {
+    "length": 139,
+    "shoulder": 42.6,
+    "sleeve": 57.7,
+    "chest": 110,
+    "neck": 42,
+    "handWidth": 17,
+    "midSleeveWidth": 21,
+    "cuffLength": 7,
+    "bottomWidth": 128
+   },
+   "preferences": {
+    "cuttingType": "qatari",
+    "collarType": "mandarin2",
+    "cuffType": "square",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "طلال الشمراني",
+   "phone": "0500000022",
+   "measurements": {
+    "length": 137,
+    "shoulder": 42.5,
+    "sleeve": 56.9,
+    "chest": 106,
+    "neck": 37,
+    "handWidth": 16.5,
+    "midSleeveWidth": 20,
+    "cuffLength": 6,
+    "bottomWidth": 124
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "round",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "هاني السلمي",
+   "phone": "0500000023",
+   "measurements": {
+    "length": 142,
+    "shoulder": 44.5,
+    "sleeve": 58.4,
+    "chest": 116,
+    "neck": 43,
+    "handWidth": 16,
+    "midSleeveWidth": 20.5,
+    "cuffLength": 7,
+    "bottomWidth": 124
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "angled",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "رائد الحازمي",
+   "phone": "0500000024",
+   "measurements": {
+    "length": 137,
+    "shoulder": 42.5,
+    "sleeve": 57.4,
+    "chest": 98,
+    "neck": 37,
+    "handWidth": 16,
+    "midSleeveWidth": 21,
+    "cuffLength": 6,
+    "bottomWidth": 120
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin",
+    "cuffType": "round",
+    "pocketType": "hidden",
+    "chestStyle": "pleated"
+   },
+   "vip": false
+  },
+  {
+   "name": "أنس الصاعدي",
+   "phone": "0500000025",
+   "measurements": {
+    "length": 152,
+    "shoulder": 47.1,
+    "sleeve": 63.6,
+    "chest": 106,
+    "neck": 39,
+    "handWidth": 16,
+    "midSleeveWidth": 22,
+    "cuffLength": 6,
+    "bottomWidth": 118
+   },
+   "preferences": {
+    "cuttingType": "emirati",
+    "collarType": "classic",
+    "cuffType": "square",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "باسم المولد",
+   "phone": "0500000026",
+   "measurements": {
+    "length": 134,
+    "shoulder": 42.0,
+    "sleeve": 55.6,
+    "chest": 104,
+    "neck": 43,
+    "handWidth": 17,
+    "midSleeveWidth": 21,
+    "cuffLength": 6.5,
+    "bottomWidth": 124
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "angled",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "عادل الفيفي",
+   "phone": "0500000027",
+   "measurements": {
+    "length": 134,
+    "shoulder": 41.0,
+    "sleeve": 56.1,
+    "chest": 98,
+    "neck": 37,
+    "handWidth": 16,
+    "midSleeveWidth": 21,
+    "cuffLength": 7,
+    "bottomWidth": 130
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "angled",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "سامي عسيري",
+   "phone": "0500000028",
+   "measurements": {
+    "length": 144,
+    "shoulder": 45.1,
+    "sleeve": 59.3,
+    "chest": 120,
+    "neck": 44,
+    "handWidth": 16,
+    "midSleeveWidth": 20,
+    "cuffLength": 7,
+    "bottomWidth": 122
+   },
+   "preferences": {
+    "cuttingType": "qatari",
+    "collarType": "classic",
+    "cuffType": "angled",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "جابر النجراني",
+   "phone": "0500000029",
+   "measurements": {
+    "length": 143,
+    "shoulder": 44.3,
+    "sleeve": 59.8,
+    "chest": 106,
+    "neck": 40,
+    "handWidth": 17,
+    "midSleeveWidth": 20,
+    "cuffLength": 7,
+    "bottomWidth": 122
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "angled",
+    "pocketType": "hidden",
+    "chestStyle": "pleated"
+   },
+   "vip": false
+  },
+  {
+   "name": "حمد المري",
+   "phone": "0500000030",
+   "measurements": {
+    "length": 148,
+    "shoulder": 46.4,
+    "sleeve": 61.9,
+    "chest": 100,
+    "neck": 38,
+    "handWidth": 16.5,
+    "midSleeveWidth": 20.5,
+    "cuffLength": 6,
+    "bottomWidth": 120
+   },
+   "preferences": {
+    "cuttingType": "kuwaiti",
+    "collarType": "classic",
+    "cuffType": "angled",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "علي الشريف",
+   "phone": "0500000031",
+   "measurements": {
+    "length": 137,
+    "shoulder": 42.5,
+    "sleeve": 56.4,
+    "chest": 100,
+    "neck": 42,
+    "handWidth": 17.5,
+    "midSleeveWidth": 22,
+    "cuffLength": 6.5,
+    "bottomWidth": 134
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin",
+    "cuffType": "square",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "ياسر الجابري",
+   "phone": "0500000032",
+   "measurements": {
+    "length": 134,
+    "shoulder": 41.5,
+    "sleeve": 55.1,
+    "chest": 116,
+    "neck": 42,
+    "handWidth": 16,
+    "midSleeveWidth": 22,
+    "cuffLength": 6.5,
+    "bottomWidth": 132
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "round",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "مازن الردادي",
+   "phone": "0500000033",
+   "measurements": {
+    "length": 142,
+    "shoulder": 44.0,
+    "sleeve": 58.4,
+    "chest": 104,
+    "neck": 40,
+    "handWidth": 17.5,
+    "midSleeveWidth": 22,
+    "cuffLength": 6.5,
+    "bottomWidth": 128
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin2",
+    "cuffType": "square",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "فارس الرويلي",
+   "phone": "0500000034",
+   "measurements": {
+    "length": 136,
+    "shoulder": 41.7,
+    "sleeve": 56.4,
+    "chest": 118,
+    "neck": 38,
+    "handWidth": 16.5,
+    "midSleeveWidth": 20,
+    "cuffLength": 6,
+    "bottomWidth": 128
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin",
+    "cuffType": "square",
+    "pocketType": "visible",
+    "chestStyle": "pleated"
+   },
+   "vip": false
+  },
+  {
+   "name": "صالح الحميد",
+   "phone": "0500000035",
+   "measurements": {
+    "length": 148,
+    "shoulder": 45.4,
+    "sleeve": 61.4,
+    "chest": 110,
+    "neck": 43,
+    "handWidth": 17,
+    "midSleeveWidth": 20.5,
+    "cuffLength": 7,
+    "bottomWidth": 116
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "angled",
+    "pocketType": "hidden",
+    "chestStyle": "pleated"
+   },
+   "vip": false
+  },
+  {
+   "name": "عبدالإله العريفج",
+   "phone": "0500000036",
+   "measurements": {
+    "length": 146,
+    "shoulder": 45.3,
+    "sleeve": 61.1,
+    "chest": 122,
+    "neck": 44,
+    "handWidth": 16.5,
+    "midSleeveWidth": 20,
+    "cuffLength": 6.5,
+    "bottomWidth": 118
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "round",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "معاذ الفريح",
+   "phone": "0500000037",
+   "measurements": {
+    "length": 154,
+    "shoulder": 48.2,
+    "sleeve": 63.9,
+    "chest": 98,
+    "neck": 44,
+    "handWidth": 17,
+    "midSleeveWidth": 22,
+    "cuffLength": 7,
+    "bottomWidth": 118
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "round",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "بندر الوادعي",
+   "phone": "0500000038",
+   "measurements": {
+    "length": 150,
+    "shoulder": 46.0,
+    "sleeve": 62.2,
+    "chest": 106,
+    "neck": 43,
+    "handWidth": 17,
+    "midSleeveWidth": 20.5,
+    "cuffLength": 6.5,
+    "bottomWidth": 128
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "square",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "حاتم الصبحي",
+   "phone": "0500000039",
+   "measurements": {
+    "length": 150,
+    "shoulder": 46.5,
+    "sleeve": 61.8,
+    "chest": 122,
+    "neck": 43,
+    "handWidth": 16,
+    "midSleeveWidth": 20.5,
+    "cuffLength": 6.5,
+    "bottomWidth": 130
+   },
+   "preferences": {
+    "cuttingType": "emirati",
+    "collarType": "mandarin",
+    "cuffType": "square",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "منصور الدغيلبي",
+   "phone": "0500000040",
+   "measurements": {
+    "length": 156,
+    "shoulder": 47.9,
+    "sleeve": 64.2,
+    "chest": 116,
+    "neck": 43,
+    "handWidth": 17.5,
+    "midSleeveWidth": 22,
+    "cuffLength": 6.5,
+    "bottomWidth": 116
+   },
+   "preferences": {
+    "cuttingType": "emirati",
+    "collarType": "mandarin",
+    "cuffType": "round",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "أيمن الخطيب",
+   "phone": "0500000041",
+   "measurements": {
+    "length": 134,
+    "shoulder": 41.0,
+    "sleeve": 56.1,
+    "chest": 100,
+    "neck": 44,
+    "handWidth": 16,
+    "midSleeveWidth": 21,
+    "cuffLength": 7,
+    "bottomWidth": 126
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin2",
+    "cuffType": "square",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "فيصل العوفي",
+   "phone": "0500000042",
+   "measurements": {
+    "length": 141,
+    "shoulder": 44.2,
+    "sleeve": 59.0,
+    "chest": 124,
+    "neck": 44,
+    "handWidth": 16,
+    "midSleeveWidth": 21,
+    "cuffLength": 6.5,
+    "bottomWidth": 126
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin2",
+    "cuffType": "round",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "رياض السهلي",
+   "phone": "0500000043",
+   "measurements": {
+    "length": 136,
+    "shoulder": 42.7,
+    "sleeve": 55.9,
+    "chest": 102,
+    "neck": 42,
+    "handWidth": 17,
+    "midSleeveWidth": 22,
+    "cuffLength": 7,
+    "bottomWidth": 134
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "square",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "نايف الشراري",
+   "phone": "0500000044",
+   "measurements": {
+    "length": 141,
+    "shoulder": 44.2,
+    "sleeve": 58.0,
+    "chest": 106,
+    "neck": 40,
+    "handWidth": 16,
+    "midSleeveWidth": 22,
+    "cuffLength": 6.5,
+    "bottomWidth": 130
+   },
+   "preferences": {
+    "cuttingType": "kuwaiti",
+    "collarType": "classic",
+    "cuffType": "square",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "عبدالمجيد اللحياني",
+   "phone": "0500000045",
+   "measurements": {
+    "length": 150,
+    "shoulder": 46.5,
+    "sleeve": 62.8,
+    "chest": 100,
+    "neck": 42,
+    "handWidth": 17.5,
+    "midSleeveWidth": 20,
+    "cuffLength": 7,
+    "bottomWidth": 132
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin",
+    "cuffType": "square",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "مهند الأنصاري",
+   "phone": "0500000046",
+   "measurements": {
+    "length": 137,
+    "shoulder": 42.0,
+    "sleeve": 56.9,
+    "chest": 122,
+    "neck": 43,
+    "handWidth": 17,
+    "midSleeveWidth": 21,
+    "cuffLength": 7,
+    "bottomWidth": 130
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "mandarin",
+    "cuffType": "square",
+    "pocketType": "visible",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "ثامر الحويطي",
+   "phone": "0500000047",
+   "measurements": {
+    "length": 154,
+    "shoulder": 48.2,
+    "sleeve": 63.9,
+    "chest": 124,
+    "neck": 40,
+    "handWidth": 16,
+    "midSleeveWidth": 20.5,
+    "cuffLength": 6.5,
+    "bottomWidth": 128
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "angled",
+    "pocketType": "hidden",
+    "chestStyle": "plain"
+   },
+   "vip": false
+  },
+  {
+   "name": "لؤي الكثيري",
+   "phone": "0500000048",
+   "measurements": {
+    "length": 147,
+    "shoulder": 45.6,
+    "sleeve": 61.5,
+    "chest": 102,
+    "neck": 44,
+    "handWidth": 16.5,
+    "midSleeveWidth": 20.5,
+    "cuffLength": 6.5,
+    "bottomWidth": 124
+   },
+   "preferences": {
+    "cuttingType": "saudi",
+    "collarType": "classic",
+    "cuffType": "round",
+    "pocketType": "hidden",
+    "chestStyle": "pleated"
+   },
+   "vip": false
+  }
+ ],
+ "orders": [
+  {
+   "day": 90,
+   "due": 83,
+   "stage": "cancelled",
+   "customer": 9,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    }
+   ],
+   "total": 420,
+   "deposit": 210,
+   "method": "cash",
+   "final_method": "cash",
+   "n": 1
+  },
+  {
+   "day": 90,
+   "due": 83,
+   "stage": "delivered",
+   "customer": 26,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 2,
+     "price": 170,
+     "meters": 6.5
+    }
+   ],
+   "total": 340,
+   "done": 83,
+   "deposit": 340,
+   "method": "network",
+   "final_method": "network",
+   "n": 2
+  },
+  {
+   "day": 89,
+   "due": 82,
+   "stage": "delivered",
+   "customer": 0,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 1,
+     "price": 160,
+     "meters": 3.25
+    }
+   ],
+   "total": 160,
+   "done": 83,
+   "deposit": 80,
+   "method": "network",
+   "final_method": "cash",
+   "n": 3
+  },
+  {
+   "day": 89,
+   "due": 83,
+   "stage": "delivered",
+   "customer": 42,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    }
+   ],
+   "total": 170,
+   "done": 84,
+   "deposit": 80,
+   "method": "network",
+   "final_method": "cash",
+   "n": 4
+  },
+  {
+   "day": 86,
+   "due": 80,
+   "stage": "delivered",
+   "customer": 5,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-204",
+     "qty": 1,
+     "price": 490,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    }
+   ],
+   "total": 660,
+   "done": 78,
+   "deposit": 660,
+   "method": "cash",
+   "final_method": "network",
+   "n": 5
+  },
+  {
+   "day": 86,
+   "due": 81,
+   "stage": "delivered",
+   "customer": 47,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-106",
+     "qty": 1,
+     "price": 190,
+     "meters": 3.25
+    }
+   ],
+   "total": 190,
+   "done": 81,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "network",
+   "n": 6
+  },
+  {
+   "day": 85,
+   "due": 79,
+   "stage": "delivered",
+   "customer": 46,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-107",
+     "qty": 2,
+     "price": 240,
+     "meters": 6.5
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-202",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 1030,
+   "done": 79,
+   "deposit": 1030,
+   "method": "cash",
+   "final_method": "network",
+   "n": 7
+  },
+  {
+   "day": 84,
+   "due": 78,
+   "stage": "delivered",
+   "customer": 47,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 420,
+   "done": 78,
+   "deposit": 100,
+   "method": "cash",
+   "final_method": "network",
+   "n": 8
+  },
+  {
+   "day": 84,
+   "due": 78,
+   "stage": "delivered",
+   "customer": 36,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 78,
+   "deposit": 100,
+   "method": "cash",
+   "final_method": "network",
+   "n": 9
+  },
+  {
+   "day": 83,
+   "due": 77,
+   "stage": "delivered",
+   "customer": 5,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 77,
+   "deposit": 210,
+   "method": "network",
+   "final_method": "cash",
+   "n": 10
+  },
+  {
+   "day": 83,
+   "due": 77,
+   "stage": "delivered",
+   "customer": 13,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-105",
+     "qty": 1,
+     "price": 190,
+     "meters": 3.25
+    }
+   ],
+   "total": 400,
+   "done": 78,
+   "deposit": 200,
+   "method": "cash",
+   "final_method": "network",
+   "n": 11
+  },
+  {
+   "day": 82,
+   "due": 75,
+   "stage": "delivered",
+   "customer": 33,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    }
+   ],
+   "total": 170,
+   "done": 75,
+   "deposit": 170,
+   "method": "network",
+   "final_method": "network",
+   "n": 12
+  },
+  {
+   "day": 81,
+   "due": 74,
+   "stage": "delivered",
+   "customer": 9,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-204",
+     "qty": 2,
+     "price": 490,
+     "meters": 6.5
+    }
+   ],
+   "total": 1150,
+   "done": 74,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "network",
+   "n": 13
+  },
+  {
+   "day": 80,
+   "due": 75,
+   "stage": "delivered",
+   "customer": 4,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    }
+   ],
+   "total": 170,
+   "done": 75,
+   "deposit": 170,
+   "method": "network",
+   "final_method": "cash",
+   "n": 14
+  },
+  {
+   "day": 78,
+   "due": 72,
+   "stage": "delivered",
+   "customer": 36,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 72,
+   "deposit": 210,
+   "method": "cash",
+   "final_method": "network",
+   "n": 15
+  },
+  {
+   "day": 77,
+   "due": 70,
+   "stage": "delivered",
+   "customer": 9,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 70,
+   "deposit": 100,
+   "method": "cash",
+   "final_method": "network",
+   "n": 16
+  },
+  {
+   "day": 76,
+   "due": 70,
+   "stage": "delivered",
+   "customer": 2,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 1,
+     "price": 160,
+     "meters": 3.25
+    }
+   ],
+   "total": 160,
+   "done": 71,
+   "deposit": 80,
+   "method": "network",
+   "final_method": "network",
+   "n": 17
+  },
+  {
+   "day": 75,
+   "due": 68,
+   "stage": "delivered",
+   "customer": 40,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 1,
+     "price": 160,
+     "meters": 3.25
+    }
+   ],
+   "total": 160,
+   "done": 68,
+   "deposit": 80,
+   "method": "cash",
+   "final_method": "network",
+   "n": 18
+  },
+  {
+   "day": 75,
+   "due": 68,
+   "stage": "delivered",
+   "customer": 6,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    }
+   ],
+   "total": 170,
+   "done": 68,
+   "deposit": 80,
+   "method": "network",
+   "final_method": "cash",
+   "n": 19
+  },
+  {
+   "day": 75,
+   "due": 70,
+   "stage": "delivered",
+   "customer": 8,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-204",
+     "qty": 1,
+     "price": 490,
+     "meters": 3.25
+    }
+   ],
+   "total": 490,
+   "done": 70,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "network",
+   "n": 20
+  },
+  {
+   "day": 73,
+   "due": 68,
+   "stage": "delivered",
+   "customer": 34,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-204",
+     "qty": 2,
+     "price": 490,
+     "meters": 6.5
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-107",
+     "qty": 1,
+     "price": 240,
+     "meters": 3.25
+    }
+   ],
+   "total": 1220,
+   "done": 68,
+   "deposit": 610,
+   "method": "network",
+   "final_method": "cash",
+   "n": 21
+  },
+  {
+   "day": 72,
+   "due": 65,
+   "stage": "delivered",
+   "customer": 0,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    }
+   ],
+   "total": 590,
+   "done": 65,
+   "deposit": 300,
+   "method": "network",
+   "final_method": "cash",
+   "n": 22
+  },
+  {
+   "day": 72,
+   "due": 65,
+   "stage": "delivered",
+   "customer": 3,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 1,
+     "price": 160,
+     "meters": 3.25
+    }
+   ],
+   "total": 160,
+   "done": 65,
+   "deposit": 80,
+   "method": "network",
+   "final_method": "network",
+   "n": 23
+  },
+  {
+   "day": 69,
+   "due": 62,
+   "stage": "delivered",
+   "customer": 1,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-203",
+     "qty": 1,
+     "price": 330,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 3,
+     "price": 210,
+     "meters": 9.75
+    }
+   ],
+   "total": 960,
+   "done": 62,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "network",
+   "n": 24
+  },
+  {
+   "day": 67,
+   "due": 61,
+   "stage": "delivered",
+   "customer": 5,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-202",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    }
+   ],
+   "total": 340,
+   "done": 62,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "cash",
+   "n": 25
+  },
+  {
+   "day": 66,
+   "due": 59,
+   "stage": "delivered",
+   "customer": 4,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 1,
+     "price": 160,
+     "meters": 3.25
+    }
+   ],
+   "total": 160,
+   "done": 59,
+   "deposit": 80,
+   "method": "cash",
+   "final_method": "network",
+   "n": 26
+  },
+  {
+   "day": 65,
+   "due": 58,
+   "stage": "delivered",
+   "customer": 32,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 2,
+     "price": 170,
+     "meters": 6.5
+    }
+   ],
+   "total": 340,
+   "done": 59,
+   "deposit": 170,
+   "method": "cash",
+   "final_method": "network",
+   "n": 27
+  },
+  {
+   "day": 63,
+   "due": 57,
+   "stage": "delivered",
+   "customer": 9,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 57,
+   "deposit": 210,
+   "method": "network",
+   "final_method": "cash",
+   "n": 28
+  },
+  {
+   "day": 63,
+   "due": 58,
+   "stage": "delivered",
+   "customer": 30,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 59,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "network",
+   "n": 29
+  },
+  {
+   "day": 62,
+   "due": 55,
+   "stage": "delivered",
+   "customer": 9,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 380,
+   "done": 55,
+   "deposit": 100,
+   "method": "cash",
+   "final_method": "network",
+   "n": 30
+  },
+  {
+   "day": 62,
+   "due": 57,
+   "stage": "delivered",
+   "customer": 0,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 1,
+     "price": 160,
+     "meters": 3.25
+    }
+   ],
+   "total": 160,
+   "done": 57,
+   "deposit": 80,
+   "method": "network",
+   "final_method": "network",
+   "n": 31
+  },
+  {
+   "day": 61,
+   "due": 54,
+   "stage": "delivered",
+   "customer": 1,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-105",
+     "qty": 1,
+     "price": 190,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-107",
+     "qty": 1,
+     "price": 240,
+     "meters": 3.25
+    }
+   ],
+   "total": 430,
+   "done": 55,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "network",
+   "n": 32
+  },
+  {
+   "day": 61,
+   "due": 54,
+   "stage": "delivered",
+   "customer": 36,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-105",
+     "qty": 2,
+     "price": 190,
+     "meters": 6.5
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 2,
+     "price": 170,
+     "meters": 6.5
+    }
+   ],
+   "total": 720,
+   "done": 55,
+   "deposit": 360,
+   "method": "network",
+   "final_method": "cash",
+   "n": 33
+  },
+  {
+   "day": 61,
+   "due": 55,
+   "stage": "delivered",
+   "customer": 29,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    }
+   ],
+   "total": 170,
+   "done": 55,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "network",
+   "n": 34
+  },
+  {
+   "day": 60,
+   "due": 53,
+   "stage": "delivered",
+   "customer": 8,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    }
+   ],
+   "total": 420,
+   "done": 53,
+   "deposit": 210,
+   "method": "network",
+   "final_method": "network",
+   "n": 35
+  },
+  {
+   "day": 60,
+   "due": 55,
+   "stage": "delivered",
+   "customer": 4,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-202",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    }
+   ],
+   "total": 760,
+   "done": 55,
+   "deposit": 380,
+   "method": "network",
+   "final_method": "cash",
+   "n": 36
+  },
+  {
+   "day": 59,
+   "due": 52,
+   "stage": "delivered",
+   "customer": 18,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-106",
+     "qty": 2,
+     "price": 190,
+     "meters": 6.5
+    }
+   ],
+   "total": 380,
+   "done": 52,
+   "deposit": 190,
+   "method": "network",
+   "final_method": "cash",
+   "n": 37
+  },
+  {
+   "day": 57,
+   "due": 50,
+   "stage": "delivered",
+   "customer": 4,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    }
+   ],
+   "total": 420,
+   "done": 50,
+   "deposit": 100,
+   "method": "cash",
+   "final_method": "cash",
+   "n": 38
+  },
+  {
+   "day": 57,
+   "due": 52,
+   "stage": "delivered",
+   "customer": 15,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 1,
+     "price": 160,
+     "meters": 3.25
+    }
+   ],
+   "total": 160,
+   "done": 52,
+   "deposit": 160,
+   "method": "cash",
+   "final_method": "network",
+   "n": 39
+  },
+  {
+   "day": 54,
+   "due": 48,
+   "stage": "delivered",
+   "customer": 11,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 49,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "network",
+   "n": 40
+  },
+  {
+   "day": 54,
+   "due": 48,
+   "stage": "delivered",
+   "customer": 29,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-202",
+     "qty": 2,
+     "price": 340,
+     "meters": 6.5
+    }
+   ],
+   "total": 680,
+   "done": 48,
+   "deposit": 340,
+   "method": "network",
+   "final_method": "cash",
+   "n": 41
+  },
+  {
+   "day": 53,
+   "due": 47,
+   "stage": "delivered",
+   "customer": 5,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-201",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    }
+   ],
+   "total": 340,
+   "done": 48,
+   "deposit": 170,
+   "method": "network",
+   "final_method": "network",
+   "n": 42
+  },
+  {
+   "day": 53,
+   "due": 47,
+   "stage": "delivered",
+   "customer": 31,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-105",
+     "qty": 2,
+     "price": 190,
+     "meters": 6.5
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-106",
+     "qty": 1,
+     "price": 190,
+     "meters": 3.25
+    }
+   ],
+   "total": 570,
+   "done": 47,
+   "deposit": 280,
+   "method": "network",
+   "final_method": "network",
+   "n": 43
+  },
+  {
+   "day": 53,
+   "due": 48,
+   "stage": "delivered",
+   "customer": 17,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    }
+   ],
+   "total": 170,
+   "done": 48,
+   "deposit": 80,
+   "method": "cash",
+   "final_method": "cash",
+   "n": 44
+  },
+  {
+   "day": 52,
+   "due": 45,
+   "stage": "delivered",
+   "customer": 5,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 1,
+     "price": 160,
+     "meters": 3.25
+    }
+   ],
+   "total": 160,
+   "done": 45,
+   "deposit": 80,
+   "method": "cash",
+   "final_method": "network",
+   "n": 45
+  },
+  {
+   "day": 50,
+   "due": 45,
+   "stage": "delivered",
+   "customer": 10,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    }
+   ],
+   "total": 420,
+   "done": 45,
+   "deposit": 210,
+   "method": "network",
+   "final_method": "network",
+   "n": 46
+  },
+  {
+   "day": 49,
+   "due": 43,
+   "stage": "delivered",
+   "customer": 7,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-105",
+     "qty": 1,
+     "price": 190,
+     "meters": 3.25
+    }
+   ],
+   "total": 190,
+   "done": 44,
+   "deposit": 190,
+   "method": "network",
+   "final_method": "network",
+   "n": 47
+  },
+  {
+   "day": 49,
+   "due": 44,
+   "stage": "cancelled",
+   "customer": 3,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-105",
+     "qty": 1,
+     "price": 190,
+     "meters": 3.25
+    }
+   ],
+   "total": 400,
+   "deposit": 200,
+   "method": "network",
+   "final_method": "network",
+   "n": 48
+  },
+  {
+   "day": 49,
+   "due": 44,
+   "stage": "delivered",
+   "customer": 3,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-106",
+     "qty": 3,
+     "price": 190,
+     "meters": 9.75
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 780,
+   "done": 45,
+   "deposit": 390,
+   "method": "cash",
+   "final_method": "network",
+   "n": 49
+  },
+  {
+   "day": 49,
+   "due": 44,
+   "stage": "delivered",
+   "customer": 3,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 44,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "cash",
+   "n": 50
+  },
+  {
+   "day": 48,
+   "due": 41,
+   "stage": "delivered",
+   "customer": 7,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 630,
+   "done": 41,
+   "deposit": 320,
+   "method": "network",
+   "final_method": "network",
+   "n": 51
+  },
+  {
+   "day": 48,
+   "due": 43,
+   "stage": "delivered",
+   "customer": 41,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    }
+   ],
+   "total": 420,
+   "done": 43,
+   "deposit": 420,
+   "method": "network",
+   "final_method": "network",
+   "n": 52
+  },
+  {
+   "day": 47,
+   "due": 40,
+   "stage": "delivered",
+   "customer": 24,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    }
+   ],
+   "total": 420,
+   "done": 40,
+   "deposit": 210,
+   "method": "network",
+   "final_method": "network",
+   "n": 53
+  },
+  {
+   "day": 46,
+   "due": 39,
+   "stage": "delivered",
+   "customer": 2,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-106",
+     "qty": 1,
+     "price": 190,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    }
+   ],
+   "total": 610,
+   "done": 39,
+   "deposit": 300,
+   "method": "network",
+   "final_method": "cash",
+   "n": 54
+  },
+  {
+   "day": 46,
+   "due": 39,
+   "stage": "delivered",
+   "customer": 6,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 380,
+   "done": 39,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "cash",
+   "n": 55
+  },
+  {
+   "day": 44,
+   "due": 37,
+   "stage": "delivered",
+   "customer": 35,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 2,
+     "price": 170,
+     "meters": 6.5
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 1,
+     "price": 160,
+     "meters": 3.25
+    }
+   ],
+   "total": 710,
+   "done": 38,
+   "deposit": 710,
+   "method": "cash",
+   "final_method": "network",
+   "n": 56
+  },
+  {
+   "day": 44,
+   "due": 39,
+   "stage": "delivered",
+   "customer": 6,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 1,
+     "price": 160,
+     "meters": 3.25
+    }
+   ],
+   "total": 160,
+   "done": 39,
+   "deposit": 160,
+   "method": "network",
+   "final_method": "network",
+   "n": 57
+  },
+  {
+   "day": 44,
+   "due": 39,
+   "stage": "delivered",
+   "customer": 23,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-201",
+     "qty": 2,
+     "price": 340,
+     "meters": 6.5
+    }
+   ],
+   "total": 1100,
+   "done": 40,
+   "deposit": 550,
+   "method": "cash",
+   "final_method": "network",
+   "n": 58
+  },
+  {
+   "day": 43,
+   "due": 36,
+   "stage": "delivered",
+   "customer": 6,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 36,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "network",
+   "n": 59
+  },
+  {
+   "day": 43,
+   "due": 37,
+   "stage": "delivered",
+   "customer": 1,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-201",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    }
+   ],
+   "total": 930,
+   "done": 37,
+   "deposit": 930,
+   "method": "cash",
+   "final_method": "network",
+   "n": 60
+  },
+  {
+   "day": 42,
+   "due": 35,
+   "stage": "delivered",
+   "customer": 3,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-204",
+     "qty": 2,
+     "price": 490,
+     "meters": 6.5
+    }
+   ],
+   "total": 1190,
+   "done": 35,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "cash",
+   "n": 61
+  },
+  {
+   "day": 42,
+   "due": 35,
+   "stage": "delivered",
+   "customer": 7,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 35,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "network",
+   "n": 62
+  },
+  {
+   "day": 42,
+   "due": 36,
+   "stage": "delivered",
+   "customer": 7,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-203",
+     "qty": 1,
+     "price": 330,
+     "meters": 3.25
+    }
+   ],
+   "total": 330,
+   "done": 36,
+   "deposit": 100,
+   "method": "cash",
+   "final_method": "network",
+   "n": 63
+  },
+  {
+   "day": 41,
+   "due": 34,
+   "stage": "delivered",
+   "customer": 20,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-202",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    }
+   ],
+   "total": 760,
+   "done": 34,
+   "deposit": 760,
+   "method": "network",
+   "final_method": "cash",
+   "n": 64
+  },
+  {
+   "day": 41,
+   "due": 34,
+   "stage": "delivered",
+   "customer": 14,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    }
+   ],
+   "total": 170,
+   "done": 34,
+   "deposit": 80,
+   "method": "network",
+   "final_method": "network",
+   "n": 65
+  },
+  {
+   "day": 41,
+   "due": 34,
+   "stage": "delivered",
+   "customer": 4,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 34,
+   "deposit": 100,
+   "method": "cash",
+   "final_method": "cash",
+   "n": 66
+  },
+  {
+   "day": 39,
+   "due": 32,
+   "stage": "delivered",
+   "customer": 1,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    }
+   ],
+   "total": 170,
+   "done": 33,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "network",
+   "n": 67
+  },
+  {
+   "day": 39,
+   "due": 32,
+   "stage": "delivered",
+   "customer": 2,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 2,
+     "price": 170,
+     "meters": 6.5
+    }
+   ],
+   "total": 340,
+   "done": 32,
+   "deposit": 170,
+   "method": "network",
+   "final_method": "cash",
+   "n": 68
+  },
+  {
+   "day": 39,
+   "due": 34,
+   "stage": "delivered",
+   "customer": 12,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 2,
+     "price": 170,
+     "meters": 6.5
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    }
+   ],
+   "total": 760,
+   "done": 34,
+   "deposit": 760,
+   "method": "network",
+   "final_method": "cash",
+   "n": 69
+  },
+  {
+   "day": 37,
+   "due": 31,
+   "stage": "delivered",
+   "customer": 28,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-107",
+     "qty": 2,
+     "price": 240,
+     "meters": 6.5
+    }
+   ],
+   "total": 480,
+   "done": 31,
+   "deposit": 480,
+   "method": "cash",
+   "final_method": "network",
+   "n": 70
+  },
+  {
+   "day": 35,
+   "due": 30,
+   "stage": "delivered",
+   "customer": 46,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-105",
+     "qty": 1,
+     "price": 190,
+     "meters": 3.25
+    }
+   ],
+   "total": 190,
+   "done": 31,
+   "deposit": 190,
+   "method": "network",
+   "final_method": "cash",
+   "n": 71
+  },
+  {
+   "day": 34,
+   "due": 29,
+   "stage": "delivered",
+   "customer": 6,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 30,
+   "deposit": 210,
+   "method": "network",
+   "final_method": "cash",
+   "n": 72
+  },
+  {
+   "day": 32,
+   "due": 25,
+   "stage": "delivered",
+   "customer": 28,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 1,
+     "price": 160,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-201",
+     "qty": 2,
+     "price": 340,
+     "meters": 6.5
+    }
+   ],
+   "total": 840,
+   "done": 25,
+   "deposit": 840,
+   "method": "network",
+   "final_method": "network",
+   "n": 73
+  },
+  {
+   "day": 32,
+   "due": 25,
+   "stage": "delivered",
+   "customer": 6,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-105",
+     "qty": 2,
+     "price": 190,
+     "meters": 6.5
+    }
+   ],
+   "total": 380,
+   "done": 25,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "cash",
+   "n": 74
+  },
+  {
+   "day": 32,
+   "due": 26,
+   "stage": "delivered",
+   "customer": 9,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 26,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "cash",
+   "n": 75
+  },
+  {
+   "day": 31,
+   "due": 24,
+   "stage": "delivered",
+   "customer": 4,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 24,
+   "deposit": 100,
+   "method": "cash",
+   "final_method": "network",
+   "n": 76
+  },
+  {
+   "day": 31,
+   "due": 26,
+   "stage": "delivered",
+   "customer": 35,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-106",
+     "qty": 2,
+     "price": 190,
+     "meters": 6.5
+    }
+   ],
+   "total": 380,
+   "done": 27,
+   "deposit": 380,
+   "method": "cash",
+   "final_method": "cash",
+   "n": 77
+  },
+  {
+   "day": 30,
+   "due": 23,
+   "stage": "delivered",
+   "customer": 35,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-201",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-106",
+     "qty": 1,
+     "price": 190,
+     "meters": 3.25
+    }
+   ],
+   "total": 530,
+   "done": 23,
+   "deposit": 260,
+   "method": "network",
+   "final_method": "network",
+   "n": 78
+  },
+  {
+   "day": 30,
+   "due": 25,
+   "stage": "delivered",
+   "customer": 5,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-201",
+     "qty": 2,
+     "price": 340,
+     "meters": 6.5
+    }
+   ],
+   "total": 680,
+   "done": 25,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "network",
+   "n": 79
+  },
+  {
+   "day": 29,
+   "due": 22,
+   "stage": "delivered",
+   "customer": 4,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-105",
+     "qty": 1,
+     "price": 190,
+     "meters": 3.25
+    }
+   ],
+   "total": 190,
+   "done": 21,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "cash",
+   "n": 80
+  },
+  {
+   "day": 29,
+   "due": 22,
+   "stage": "delivered",
+   "customer": 23,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-204",
+     "qty": 2,
+     "price": 490,
+     "meters": 6.5
+    }
+   ],
+   "total": 980,
+   "done": 23,
+   "deposit": 980,
+   "method": "network",
+   "final_method": "network",
+   "n": 81
+  },
+  {
+   "day": 28,
+   "due": 22,
+   "stage": "delivered",
+   "customer": 6,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-105",
+     "qty": 2,
+     "price": 190,
+     "meters": 6.5
+    }
+   ],
+   "total": 800,
+   "done": 23,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "cash",
+   "n": 82
+  },
+  {
+   "day": 28,
+   "due": 23,
+   "stage": "delivered",
+   "customer": 5,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-107",
+     "qty": 1,
+     "price": 240,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 450,
+   "done": 23,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "network",
+   "n": 83
+  },
+  {
+   "day": 27,
+   "due": 21,
+   "stage": "delivered",
+   "customer": 6,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 21,
+   "deposit": 210,
+   "method": "cash",
+   "final_method": "network",
+   "n": 84
+  },
+  {
+   "day": 27,
+   "due": 22,
+   "stage": "delivered",
+   "customer": 1,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 3,
+     "price": 210,
+     "meters": 9.75
+    }
+   ],
+   "total": 630,
+   "done": 22,
+   "deposit": 320,
+   "method": "network",
+   "final_method": "cash",
+   "n": 85
+  },
+  {
+   "day": 26,
+   "due": 21,
+   "stage": "delivered",
+   "customer": 41,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 21,
+   "deposit": 100,
+   "method": "cash",
+   "final_method": "cash",
+   "n": 86
+  },
+  {
+   "day": 26,
+   "due": 21,
+   "stage": "delivered",
+   "customer": 5,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-106",
+     "qty": 1,
+     "price": 190,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    }
+   ],
+   "total": 610,
+   "done": 21,
+   "deposit": 300,
+   "method": "network",
+   "final_method": "network",
+   "n": 87
+  },
+  {
+   "day": 24,
+   "due": 19,
+   "stage": "delivered",
+   "customer": 9,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-204",
+     "qty": 2,
+     "price": 490,
+     "meters": 6.5
+    }
+   ],
+   "total": 1360,
+   "done": 19,
+   "deposit": 680,
+   "method": "cash",
+   "final_method": "network",
+   "n": 88
+  },
+  {
+   "day": 23,
+   "due": 17,
+   "stage": "delivered",
+   "customer": 46,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-106",
+     "qty": 2,
+     "price": 190,
+     "meters": 6.5
+    }
+   ],
+   "total": 380,
+   "done": 17,
+   "deposit": 380,
+   "method": "cash",
+   "final_method": "cash",
+   "n": 89
+  },
+  {
+   "day": 22,
+   "due": 15,
+   "stage": "delivered",
+   "customer": 0,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 2,
+     "price": 170,
+     "meters": 6.5
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-203",
+     "qty": 1,
+     "price": 330,
+     "meters": 3.25
+    }
+   ],
+   "total": 670,
+   "done": 15,
+   "deposit": 340,
+   "method": "network",
+   "final_method": "network",
+   "n": 90
+  },
+  {
+   "day": 22,
+   "due": 16,
+   "stage": "delivered",
+   "customer": 39,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-204",
+     "qty": 3,
+     "price": 490,
+     "meters": 9.75
+    }
+   ],
+   "total": 1470,
+   "done": 17,
+   "deposit": 740,
+   "method": "cash",
+   "final_method": "network",
+   "n": 91
+  },
+  {
+   "day": 22,
+   "due": 16,
+   "stage": "delivered",
+   "customer": 17,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-204",
+     "qty": 1,
+     "price": 490,
+     "meters": 3.25
+    }
+   ],
+   "total": 490,
+   "done": 16,
+   "deposit": 100,
+   "method": "cash",
+   "final_method": "network",
+   "n": 92
+  },
+  {
+   "day": 21,
+   "due": 14,
+   "stage": "delivered",
+   "customer": 3,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 1,
+     "price": 160,
+     "meters": 3.25
+    }
+   ],
+   "total": 160,
+   "done": 14,
+   "deposit": 160,
+   "method": "cash",
+   "final_method": "cash",
+   "n": 93
+  },
+  {
+   "day": 20,
+   "due": 15,
+   "stage": "delivered",
+   "customer": 47,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-202",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    }
+   ],
+   "total": 340,
+   "done": 15,
+   "deposit": 170,
+   "method": "network",
+   "final_method": "cash",
+   "n": 94
+  },
+  {
+   "day": 19,
+   "due": 12,
+   "stage": "delivered",
+   "customer": 31,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-201",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    }
+   ],
+   "total": 340,
+   "done": 12,
+   "deposit": 170,
+   "method": "cash",
+   "final_method": "network",
+   "n": 95
+  },
+  {
+   "day": 19,
+   "due": 12,
+   "stage": "delivered",
+   "customer": 3,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-202",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-107",
+     "qty": 2,
+     "price": 240,
+     "meters": 6.5
+    }
+   ],
+   "total": 820,
+   "done": 13,
+   "deposit": 820,
+   "method": "cash",
+   "final_method": "network",
+   "n": 96
+  },
+  {
+   "day": 18,
+   "due": 11,
+   "stage": "delivered",
+   "customer": 6,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 1,
+     "price": 160,
+     "meters": 3.25
+    }
+   ],
+   "total": 160,
+   "done": 11,
+   "deposit": 100,
+   "method": "cash",
+   "final_method": "cash",
+   "n": 97
+  },
+  {
+   "day": 18,
+   "due": 13,
+   "stage": "delivered",
+   "customer": 7,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-201",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 550,
+   "done": 13,
+   "deposit": 280,
+   "method": "cash",
+   "final_method": "cash",
+   "n": 98
+  },
+  {
+   "day": 16,
+   "due": 10,
+   "stage": "delivered",
+   "customer": 8,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 11,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "cash",
+   "n": 99
+  },
+  {
+   "day": 14,
+   "due": 8,
+   "stage": "delivered",
+   "customer": 17,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 420,
+   "done": 8,
+   "deposit": 210,
+   "method": "cash",
+   "final_method": "cash",
+   "n": 100
+  },
+  {
+   "day": 13,
+   "due": 8,
+   "stage": "delivered",
+   "customer": 22,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-107",
+     "qty": 1,
+     "price": 240,
+     "meters": 3.25
+    }
+   ],
+   "total": 240,
+   "done": 9,
+   "deposit": 100,
+   "method": "cash",
+   "final_method": "network",
+   "n": 101
+  },
+  {
+   "day": 12,
+   "due": 5,
+   "stage": "delivered",
+   "customer": 20,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-201",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 550,
+   "done": 5,
+   "deposit": 550,
+   "method": "cash",
+   "final_method": "cash",
+   "n": 102
+  },
+  {
+   "day": 12,
+   "due": 5,
+   "stage": "delivered",
+   "customer": 1,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 2,
+     "price": 170,
+     "meters": 6.5
+    }
+   ],
+   "total": 340,
+   "done": 6,
+   "deposit": 170,
+   "method": "cash",
+   "final_method": "network",
+   "n": 103
+  },
+  {
+   "day": 12,
+   "due": 6,
+   "stage": "delivered",
+   "customer": 8,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-204",
+     "qty": 1,
+     "price": 490,
+     "meters": 3.25
+    }
+   ],
+   "total": 490,
+   "done": 6,
+   "deposit": 490,
+   "method": "network",
+   "final_method": "cash",
+   "n": 104
+  },
+  {
+   "day": 11,
+   "due": 4,
+   "stage": "delivered",
+   "customer": 37,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-201",
+     "qty": 2,
+     "price": 340,
+     "meters": 6.5
+    }
+   ],
+   "total": 680,
+   "done": 4,
+   "deposit": 680,
+   "method": "network",
+   "final_method": "network",
+   "n": 105
+  },
+  {
+   "day": 10,
+   "due": 4,
+   "stage": "delivered",
+   "customer": 5,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-202",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    }
+   ],
+   "total": 340,
+   "done": 4,
+   "deposit": 170,
+   "method": "network",
+   "final_method": "network",
+   "n": 106
+  },
+  {
+   "day": 10,
+   "due": 4,
+   "stage": "delivered",
+   "customer": 33,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-107",
+     "qty": 1,
+     "price": 240,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    }
+   ],
+   "total": 410,
+   "done": 4,
+   "deposit": 200,
+   "method": "cash",
+   "final_method": "cash",
+   "n": 107
+  },
+  {
+   "day": 9,
+   "due": 2,
+   "stage": "delivered",
+   "customer": 38,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "done": 3,
+   "deposit": 100,
+   "method": "network",
+   "final_method": "network",
+   "n": 108
+  },
+  {
+   "day": 9,
+   "due": 4,
+   "stage": "delivered",
+   "customer": 9,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-106",
+     "qty": 2,
+     "price": 190,
+     "meters": 6.5
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    }
+   ],
+   "total": 550,
+   "done": 4,
+   "deposit": 550,
+   "method": "network",
+   "final_method": "network",
+   "n": 109
+  },
+  {
+   "day": 9,
+   "due": 4,
+   "stage": "delivered",
+   "customer": 44,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    }
+   ],
+   "total": 420,
+   "done": 5,
+   "deposit": 420,
+   "method": "network",
+   "final_method": "cash",
+   "n": 110
+  },
+  {
+   "day": 9,
+   "due": 4,
+   "stage": "ready",
+   "customer": 2,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-106",
+     "qty": 1,
+     "price": 190,
+     "meters": 3.25
+    }
+   ],
+   "total": 190,
+   "deposit": 100,
+   "method": "network",
+   "n": 111
+  },
+  {
+   "day": 8,
+   "due": 1,
+   "stage": "sewing",
+   "customer": 5,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-203",
+     "qty": 2,
+     "price": 330,
+     "meters": 6.5
+    }
+   ],
+   "total": 830,
+   "deposit": 100,
+   "method": "network",
+   "n": 112
+  },
+  {
+   "day": 8,
+   "due": 1,
+   "stage": "ready",
+   "customer": 0,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-105",
+     "qty": 3,
+     "price": 190,
+     "meters": 9.75
+    }
+   ],
+   "total": 570,
+   "deposit": 280,
+   "method": "cash",
+   "n": 113
+  },
+  {
+   "day": 7,
+   "due": -1,
+   "stage": "ready",
+   "customer": 4,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-201",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    }
+   ],
+   "total": 550,
+   "deposit": 100,
+   "method": "network",
+   "n": 114
+  },
+  {
+   "day": 7,
+   "due": 0,
+   "stage": "ironing_packaging",
+   "customer": 40,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "deposit": 100,
+   "method": "network",
+   "n": 115
+  },
+  {
+   "day": 7,
+   "due": 0,
+   "stage": "ready",
+   "customer": 1,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "deposit": 100,
+   "method": "network",
+   "n": 116
+  },
+  {
+   "day": 6,
+   "due": -1,
+   "stage": "sewing",
+   "customer": 0,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "deposit": 100,
+   "method": "network",
+   "n": 117
+  },
+  {
+   "day": 6,
+   "due": -1,
+   "stage": "ironing_packaging",
+   "customer": 45,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    }
+   ],
+   "total": 420,
+   "deposit": 210,
+   "method": "network",
+   "n": 118
+  },
+  {
+   "day": 6,
+   "due": 0,
+   "stage": "embroidery",
+   "customer": 9,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "deposit": 100,
+   "method": "network",
+   "n": 119
+  },
+  {
+   "day": 6,
+   "due": 0,
+   "stage": "ready",
+   "customer": 4,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "deposit": 100,
+   "method": "cash",
+   "n": 120
+  },
+  {
+   "day": 5,
+   "due": -2,
+   "stage": "sewing",
+   "customer": 12,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-202",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    }
+   ],
+   "total": 340,
+   "deposit": 340,
+   "method": "cash",
+   "n": 121
+  },
+  {
+   "day": 5,
+   "due": -1,
+   "stage": "sewing",
+   "customer": 4,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-202",
+     "qty": 2,
+     "price": 340,
+     "meters": 6.5
+    }
+   ],
+   "total": 680,
+   "deposit": 100,
+   "method": "network",
+   "n": 122
+  },
+  {
+   "day": 5,
+   "due": -1,
+   "stage": "embroidery",
+   "customer": 35,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-201",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    }
+   ],
+   "total": 340,
+   "deposit": 170,
+   "method": "cash",
+   "n": 123
+  },
+  {
+   "day": 4,
+   "due": -2,
+   "stage": "cutting",
+   "customer": 6,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-203",
+     "qty": 1,
+     "price": 330,
+     "meters": 3.25
+    }
+   ],
+   "total": 500,
+   "deposit": 100,
+   "method": "network",
+   "n": 124
+  },
+  {
+   "day": 4,
+   "due": -2,
+   "stage": "sewing",
+   "customer": 14,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-201",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    }
+   ],
+   "total": 340,
+   "deposit": 340,
+   "method": "network",
+   "n": 125
+  },
+  {
+   "day": 3,
+   "due": -4,
+   "stage": "cutting",
+   "customer": 1,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-103",
+     "qty": 1,
+     "price": 170,
+     "meters": 3.25
+    }
+   ],
+   "total": 170,
+   "deposit": 100,
+   "method": "network",
+   "n": 126
+  },
+  {
+   "day": 3,
+   "due": -3,
+   "stage": "cutting",
+   "customer": 43,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-106",
+     "qty": 1,
+     "price": 190,
+     "meters": 3.25
+    }
+   ],
+   "total": 400,
+   "deposit": 100,
+   "method": "network",
+   "n": 127
+  },
+  {
+   "day": 2,
+   "due": -6,
+   "stage": "measurements_taken",
+   "customer": 3,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 1,
+     "price": 160,
+     "meters": 3.25
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 370,
+   "deposit": 370,
+   "method": "network",
+   "n": 128
+  },
+  {
+   "day": 2,
+   "due": -4,
+   "stage": "cutting",
+   "customer": 40,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 1,
+     "price": 160,
+     "meters": 3.25
+    }
+   ],
+   "total": 160,
+   "deposit": 80,
+   "method": "network",
+   "n": 129
+  },
+  {
+   "day": 1,
+   "due": -6,
+   "stage": "measurements_taken",
+   "customer": 9,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-104",
+     "qty": 2,
+     "price": 160,
+     "meters": 6.5
+    }
+   ],
+   "total": 320,
+   "deposit": 160,
+   "method": "network",
+   "n": 130
+  },
+  {
+   "day": 1,
+   "due": -5,
+   "stage": "measurements_taken",
+   "customer": 8,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-102",
+     "qty": 1,
+     "price": 210,
+     "meters": 3.25
+    }
+   ],
+   "total": 210,
+   "deposit": 210,
+   "method": "cash",
+   "n": 131
+  },
+  {
+   "day": 0,
+   "due": -7,
+   "stage": "measurements_taken",
+   "customer": 39,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 3,
+     "price": 210,
+     "meters": 9.75
+    }
+   ],
+   "total": 630,
+   "deposit": 320,
+   "method": "network",
+   "n": 132
+  },
+  {
+   "day": 0,
+   "due": -6,
+   "stage": "measurements_taken",
+   "customer": 0,
+   "pieces": [
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-101",
+     "qty": 2,
+     "price": 210,
+     "meters": 6.5
+    },
+    {
+     "garment": "ثوب",
+     "fabric": "FAB-201",
+     "qty": 1,
+     "price": 340,
+     "meters": 3.25
+    }
+   ],
+   "total": 760,
+   "deposit": 380,
+   "method": "cash",
+   "hero": true,
+   "note": "يبي الكحلي قبل نهاية الأسبوع",
+   "n": 133
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "مؤسسة النسيج الذهبي",
+   "phone": "0500000091"
+  },
+  {
+   "name": "أقمشة الواحة للتوريد",
+   "phone": "0500000092"
+  },
+  {
+   "name": "مستلزمات الخياط",
+   "phone": "0500000093"
+  }
+ ],
+ "staff": {
+  "manager": "عبدالله السالم",
+  "branch_manager": "سعد الناصر",
+  "cashier": "مؤيد الحسن",
+  "accountant": "هشام الصالح",
+  "warehouse_manager": "كريم عبدالله",
+  "tailor": "محمد إقبال"
+ },
+ "purchase_days": [
+  92,
+  59,
+  29
+ ],
+ "pending_po": {
+  "day": 1,
+  "supplier": 0,
+  "lines": [
+   {
+    "sku": "FAB-103",
+    "meters": 120
+   },
+   {
+    "sku": "FAB-203",
+    "meters": 80
+   }
+  ]
+ },
+ "offer": {
+  "name": "فصّل ثوبين والثالث مجاني",
+  "days_before": 10
+ }
+}

@@ -31,7 +31,7 @@ BEGIN
       'subscription_status', t.subscription_status, 'trial_started_at', t.trial_started_at,
       'trial_ends_at', t.trial_ends_at, 'subscription_end_date', t.subscription_end_date,
       'locked_at', t.locked_at, 'purge_at', t.purge_at, 'trashed_at', t.trashed_at, 'is_trial', t.is_trial,
-      'is_test', t.is_test, 'vertical', t.vertical, 'enabled_modules', t.enabled_modules,
+      'is_test', t.is_test, 'is_showcase', t.is_showcase, 'vertical', t.vertical, 'enabled_modules', t.enabled_modules,
       'assistant_enabled', t.assistant_enabled, 'is_tax_enabled', t.is_tax_enabled, 'logo_url', t.logo_url,
       'referral_code', t.referral_code, 'measurement_unit', t.measurement_unit, 'created_at', t.created_at),
     'counts', jsonb_build_object(

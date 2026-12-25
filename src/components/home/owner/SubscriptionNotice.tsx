@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { motion } from 'motion/react';
 import { AlertTriangle, ExternalLink } from 'lucide-react';
 import { readTenantRow } from '../../../lib/tenantRow';
+import { useShowcaseShop } from '../../../lib/showcaseShop';
 import { SUPPORT_EMAIL } from '../../../constants/support';
 
 const DAY_MS = 1000 * 60 * 60 * 24;
@@ -31,7 +32,8 @@ export function subscriptionDaysLeft(row: { plan_id?: string | null; subscriptio
 export function SubscriptionNotice({ tenantId }: { tenantId: string }) {
   const { t } = useTranslation();
   const tenant = useQuery({ queryKey: ['home_tenant_row', tenantId], enabled: !!tenantId, staleTime: 5 * 60_000, queryFn: async () => (await readTenantRow(tenantId)).data });
-  if (!tenant.data) return null;
+  const showcase = useShowcaseShop(); // «محل عرض» (seen-showcase-shop-task.md): no days left
+  if (!tenant.data || showcase) return null;
   const { isTrial, days } = subscriptionDaysLeft(tenant.data as any);
   if (days === null || days >= 3) return null;
   return (

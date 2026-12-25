@@ -16,6 +16,7 @@ vi.mock('../SetupChecklistBar', () => ({ default: () => <div data-testid="checkl
 vi.mock('../SubscriptionExpiryBanner', () => ({ default: () => <div data-testid="expiry" /> }));
 
 import ShellTopBars from './ShellTopBars';
+import { setShowcaseShop } from '../../lib/showcaseShop';
 
 function Where() {
   return <div data-testid="where">{useLocation().pathname}</div>;
@@ -71,6 +72,21 @@ describe('ShellTopBars (seen-trial-skip-setup-task.md, phase 4)', () => {
     show();
     expect(document.querySelector('[data-setup-pending]')).toBeNull();
     expect(screen.getByTestId('checklist')).toBeTruthy();
+  });
+
+  it('«محل عرض» (seen-showcase-shop-task.md): no setup bar, no quick start, no subscription warning', () => {
+    setShowcaseShop(true);
+    try {
+      show();
+      expect(document.querySelector('[data-setup-pending]')).toBeNull();
+      expect(screen.queryByTestId('checklist')).toBeNull();
+      expect(screen.queryByTestId('expiry')).toBeNull();
+      state.setupPending = false;
+      show();
+      expect(screen.queryByTestId('checklist')).toBeNull();
+    } finally {
+      setShowcaseShop(false);
+    }
   });
 
   it('hidden (the order page, the super admin): nothing', () => {

@@ -5398,7 +5398,8 @@
         "national_address": "National address",
         "vertical": "Activity",
         "assistant_enabled": "Smart assistant",
-        "is_test": "Test shop (not counted in figures)"
+        "is_test": "Test shop (not counted in figures)",
+        "is_showcase": "Showcase shop (hides the trial and test tools)"
       },
       "data": {
         "contact": "Contact details",

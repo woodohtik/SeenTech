@@ -4,7 +4,7 @@
   "fieldGroups": {
     "edit_profile": ["name", "phone", "city", "address"],
     "edit_legal": ["vat_number", "commercial_register", "national_address"],
-    "edit_platform": ["assistant_enabled", "is_test"]
+    "edit_platform": ["assistant_enabled", "is_test", "is_showcase"]
   },
   "caps": {
     "super_admin": ["edit_profile", "edit_legal", "edit_platform", "note", "support_login", "billing", "disable", "trash", "export", "vertical"],

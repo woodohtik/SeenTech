@@ -5,6 +5,7 @@ import CelebrationProvider from '../celebrate/CelebrationProvider';
 import FirstOrderGuide from '../guide/FirstOrderGuide';
 import { useStaff } from '../../contexts/StaffContext';
 import { useSetupState } from '../../hooks/useSetupState';
+import { useShowcaseShop } from '../../lib/showcaseShop';
 
 interface Props {
   tenantId: string | null | undefined;
@@ -24,12 +25,13 @@ interface Props {
 export default function ShellOverlays({ tenantId, isActingAsSaaS, currentStaffId, hasPermission, assistantOpen = false }: Props) {
   const { currentStaff } = useStaff();
   const { needsOnboarding } = useSetupState(); // a subscribed shop's required setup first (guide, question 2)
+  const showcase = useShowcaseShop(); // «محل عرض»: no «مبروك» and no guide (seen-showcase-shop-task.md)
   if (!tenantId || isActingAsSaaS) return null;
   return (
     <>
       <NewOrderAlert tenantId={tenantId} enabled={hasPermission('orders.view')} currentStaffId={currentStaffId} />
-      <CelebrationProvider tenantId={tenantId} hasPermission={hasPermission} held={assistantOpen} />
-      {currentStaff && !needsOnboarding && <FirstOrderGuide tenantId={tenantId} staffId={currentStaff.id} role={currentStaff.role} />}
+      {!showcase && <CelebrationProvider tenantId={tenantId} hasPermission={hasPermission} held={assistantOpen} />}
+      {currentStaff && !needsOnboarding && !showcase && <FirstOrderGuide tenantId={tenantId} staffId={currentStaff.id} role={currentStaff.role} />}
     </>
   );
 }

@@ -30,6 +30,7 @@ export interface TenantRow {
   trashed_at?: string | null;
   is_trial?: boolean | null;
   is_test?: boolean | null;
+  is_showcase?: boolean | null;
   vertical?: string | null;
   assistant_enabled?: boolean | null;
   is_tax_enabled?: boolean | null;

@@ -56,7 +56,7 @@ const data = (role: string, fields: string[]) => ({
   orders_by_status: [],
   usage: { orders: 0, invoices: 0, whatsapp: null, assistant: 0, stock_moves: 0 },
 });
-const ALL = ['name', 'phone', 'city', 'address', 'vat_number', 'commercial_register', 'national_address', 'assistant_enabled', 'is_test'];
+const ALL = ['name', 'phone', 'city', 'address', 'vat_number', 'commercial_register', 'national_address', 'assistant_enabled', 'is_test', 'is_showcase'];
 
 const open = (url: string) =>
   render(
@@ -114,6 +114,19 @@ describe('the shop\'s page', () => {
     open('/admin/tailors/t1?tab=data');
     expect(screen.getAllByRole('button', { name: /saas.tenant_page.edit/ })).toHaveLength(4);
     expect(screen.getByText('saas.tenant_page.why.owner_email')).toBeTruthy();
+  });
+
+  it('«محل عرض» (seen-showcase-shop-task.md): under «محل تجريبي», for a test shop only', () => {
+    ready('super_admin', ALL);
+    open('/admin/tailors/t1?tab=data');
+    const sw = screen.getByRole('switch', { name: 'saas.tenant_page.fields.is_showcase' }) as HTMLInputElement;
+    expect(sw.checked).toBe(false);
+    expect(sw.disabled).toBe(false);
+    cleanup();
+    const real = data('super_admin', ALL);
+    page.mockReturnValue({ data: { ...real, tenant: { ...real.tenant, is_test: false } }, isLoading: false, isError: false, refetch });
+    open('/admin/tailors/t1?tab=data');
+    expect(screen.queryByRole('switch', { name: 'saas.tenant_page.fields.is_showcase' })).toBeNull();
   });
 
   it('switching tabs writes the tab into the link', () => {

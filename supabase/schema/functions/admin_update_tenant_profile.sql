@@ -67,6 +67,13 @@ BEGIN
   IF p_patch ? 'is_test' AND jsonb_typeof(p_patch -> 'is_test') <> 'boolean' THEN
     RAISE EXCEPTION 'قيمة «محل تجريبي» غير صحيحة' USING ERRCODE = '22023';
   END IF;
+  IF p_patch ? 'is_showcase' AND jsonb_typeof(p_patch -> 'is_showcase') <> 'boolean' THEN
+    RAISE EXCEPTION 'قيمة «محل عرض» غير صحيحة' USING ERRCODE = '22023';
+  END IF;
+  IF coalesce((p_patch ->> 'is_showcase')::boolean, false)
+     AND NOT (CASE WHEN p_patch ? 'is_test' THEN (p_patch ->> 'is_test')::boolean ELSE coalesce(v_old.is_test, false) END) THEN
+    RAISE EXCEPTION '«محل عرض» لمحل تجريبي بس: علّمه «محل تجريبي» أول' USING ERRCODE = '22023';
+  END IF;
 
   UPDATE tenants SET
     name = CASE WHEN p_patch ? 'name' THEN btrim(p_patch ->> 'name') ELSE name END,
@@ -78,6 +85,8 @@ BEGIN
     national_address = CASE WHEN p_patch ? 'national_address' THEN nullif(p_patch -> 'national_address', 'null'::jsonb) ELSE national_address END,
     assistant_enabled = CASE WHEN p_patch ? 'assistant_enabled' THEN (p_patch ->> 'assistant_enabled')::boolean ELSE assistant_enabled END,
     is_test = CASE WHEN p_patch ? 'is_test' THEN (p_patch ->> 'is_test')::boolean ELSE is_test END,
+    is_showcase = CASE WHEN p_patch ? 'is_test' AND NOT (p_patch ->> 'is_test')::boolean THEN false
+                       WHEN p_patch ? 'is_showcase' THEN (p_patch ->> 'is_showcase')::boolean ELSE is_showcase END,
     updated_at = now()
   WHERE id = p_tenant_id
   RETURNING * INTO v_new;

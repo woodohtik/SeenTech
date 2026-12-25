@@ -12,12 +12,13 @@ let gate = { needsOnboarding: false };
 vi.mock('../../hooks/useSetupState', () => ({ useSetupState: () => gate }));
 
 import ShellOverlays from './ShellOverlays';
+import { setShowcaseShop } from '../../lib/showcaseShop';
 
 const show = (props: Partial<React.ComponentProps<typeof ShellOverlays>> = {}) =>
   render(<ShellOverlays tenantId="t-1" isActingAsSaaS={false} currentStaffId="s-1" hasPermission={() => true} {...props} />);
 
 describe('ShellOverlays', () => {
-  afterEach(() => { cleanup(); staff = { id: 's-1', role: 'owner' }; gate = { needsOnboarding: false }; });
+  afterEach(() => { cleanup(); staff = { id: 's-1', role: 'owner' }; gate = { needsOnboarding: false }; setShowcaseShop(false); });
 
   it('the shop\'s staff member: the alert, «مبروك», and «دليل أول طلب» with who they are (seen-first-order-guide-task.md)', () => {
     show();
@@ -34,6 +35,14 @@ describe('ShellOverlays', () => {
   it('a subscribed shop on its required setup: the guide waits until it is done (question 2)', () => {
     gate = { needsOnboarding: true };
     show();
+    expect(screen.queryByTestId('guide')).toBeNull();
+  });
+
+  it('«محل عرض» (seen-showcase-shop-task.md): the alert stays; no «مبروك» and no guide', () => {
+    setShowcaseShop(true);
+    show();
+    expect(screen.getByTestId('alert')).toBeTruthy();
+    expect(screen.queryByTestId('party')).toBeNull();
     expect(screen.queryByTestId('guide')).toBeNull();
   });
 

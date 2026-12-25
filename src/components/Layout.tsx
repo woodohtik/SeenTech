@@ -27,7 +27,7 @@ import OfflineBanner from './OfflineBanner';
 const OfflineStatusIndicator = React.lazy(() => import('./OfflineStatusIndicator'));
 import UpdateAvailableBanner from './UpdateAvailableBanner';
 import { supabase } from '../lib/supabase/client';
-import { readTenantRow, setTestTools, setVatOff } from '../lib/tenantRow';
+import { readTenantRow, applyShopFlags } from '../lib/tenantRow';
 import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isFocusPage } from '../lib/formPages'; import { QuickStartLink, QuickStartSectionsLabel } from './start/QuickStartLink'; import { pageTitle, usePageTitle } from '../lib/pageTitle'; import { SettingsSidebarSections } from './settings/SettingsSidebarSections'; import { SidebarNavItem } from './layout/SidebarNavItem'; import { HelpClipHost } from './help/HelpClipHost';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
@@ -131,7 +131,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
             setShopWhatsAppSettings(data.whatsapp_settings, data.name || '');
             setTenantLogo(data.logo_url || null);
             setTenantName(data.name || t('common.tailor_system'));
-            setTestTools(data.is_test === true); setVatOff(data.is_tax_enabled === false); // lib/tenantRow.ts: what only some shops see
+            applyShopFlags(data); // lib/tenantRow.ts: what only some shops see (test tools, «محل عرض», VAT off)
             // Load layout preference
             const savedMode = localStorage.getItem(`layoutMode_${tenantId}_${currentStaff?.id || role}`);
             if (savedMode) {

@@ -9,6 +9,7 @@ import { Calendar } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { PageHeader } from './ui/PageHeader';
 import { useReferralRetry } from '../hooks/useReferralRetry';
+import { useShowcaseShop } from '../lib/showcaseShop';
 
 interface HeaderProps {
   tenantId: string;
@@ -87,7 +88,8 @@ export default function Header({ tenantId, title, subtitle, children }: HeaderPr
   }, [tenantId]);
 
   // Not while the expiry banner above says the same (phase 4).
-  const badge = trialDays !== null && showHeaderTrialBadge(trialDays, isTrialPlan) ? (
+  const showcase = useShowcaseShop(); // «محل عرض» (seen-showcase-shop-task.md): no days left
+  const badge = !showcase && trialDays !== null && showHeaderTrialBadge(trialDays, isTrialPlan) ? (
     <span className={cn(
       "inline-flex shrink-0 select-none items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-sm font-bold",
       trialDays <= 3
