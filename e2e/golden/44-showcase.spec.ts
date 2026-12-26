@@ -11,6 +11,9 @@ import { loadData } from '../../scripts/demo/showcase/plan';
 // tracking page. On every page: nothing says it is a trial or a demo, no trial counter, no test-data tools.
 // The shots go to golden-screens/showcase (CI's artifact); the founder's copy is docs/founder/showcase/.
 
+// Each press waits 20 s at most, so a step that cannot happen says which one, not the test's whole time.
+test.use({ actionTimeout: 20_000 });
+
 const SHOTS = 'golden-screens/showcase';
 const data = loadData();
 const hero = data.orders.find((o) => o.n === 133)!;
@@ -28,7 +31,8 @@ async function looksReal(page: Page, where: string) {
 }
 
 async function shot(page: Page, label: string, n: number, name: string) {
-  await page.waitForLoadState('networkidle').catch(() => { /* a page that keeps a connection open */ });
+  // The app keeps a live connection open, so the network is never idle: a short, bounded settle instead.
+  await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => { /* still talking: take it as it is */ });
   await page.screenshot({ path: `${SHOTS}/${label}-${String(n).padStart(2, '0')}-${name}.png`, fullPage: label === 'desktop' });
 }
 
