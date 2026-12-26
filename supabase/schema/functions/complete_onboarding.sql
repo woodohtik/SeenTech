@@ -82,6 +82,13 @@ BEGIN
      OR v_old_modules = '["pos", "orders", "inventory", "invoicing", "customers"]'::jsonb THEN
     PERFORM public.app_apply_starting_modules();
   END IF;
+  -- A shop that becomes a women's workshop in its setup, before its first order, measures in centimetres
+  -- (the founder, 2026-12-27). A shop already of that activity keeps the unit it has.
+  IF COALESCE(NULLIF(p->>'vertical', ''), 'mens_tailoring') = 'womens_tailoring'
+     AND v_old_vertical IS DISTINCT FROM 'womens_tailoring'
+     AND NOT EXISTS (SELECT 1 FROM public.orders WHERE tenant_id = v_tenant) THEN
+    UPDATE public.tenants SET measurement_unit = 'cm' WHERE id = v_tenant;
+  END IF;
 
   SELECT id INTO v_branch FROM public.branches WHERE tenant_id = v_tenant AND is_main LIMIT 1;
   IF v_branch IS NULL THEN

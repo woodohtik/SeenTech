@@ -3,9 +3,10 @@
 --     starter kit; no PIN yet; the setup stays unfinished (onboarding_step unchanged). Once only.
 --   * complete_onboarding works the modules out again only when the activity changes in that save.
 --   * get_session_identity: the shop's plan price, and whether its setup is unfinished.
+--   * A new women's workshop measures in centimetres (the founder, 2026-12-27); every other shop keeps the column's inch.
 --   Here:  npx tsx scripts/db/pgtap-linked.ts supabase/tests/start_trial_shop_test.sql
 BEGIN;
-SELECT plan(26);
+SELECT plan(30);
 
 -- The test decides which activities are open (rolled back with the rest).
 UPDATE public.verticals SET readiness = 'ready' WHERE key = 'womens_tailoring';
@@ -65,6 +66,8 @@ RESET ROLE;
 SELECT is((SELECT vertical FROM public.tenants WHERE id = 'a7700000-0000-4000-8000-000000000001'), 'womens_tailoring', 'the shop has its activity');
 SELECT is((SELECT enabled_modules FROM public.tenants WHERE id = 'a7700000-0000-4000-8000-000000000001'),
   public.app_starting_modules('womens_tailoring'), 'and the modules of that activity');
+SELECT is((SELECT measurement_unit FROM public.tenants WHERE id = 'a7700000-0000-4000-8000-000000000001'), 'cm',
+  'a new women''s workshop measures in centimetres');
 SELECT is((SELECT must_change_pin FROM public.staff WHERE id = 'c7700000-0000-4000-8000-000000000001'), false, 'no PIN asked yet');
 SELECT is((SELECT onboarding_step FROM public.tailor_requests WHERE uid = 'd7700000-0000-4000-8000-000000000001')::int, 1,
   'the setup stays unfinished');
@@ -86,6 +89,7 @@ SELECT throws_ok($$ SELECT public.start_trial_shop('womens_tailoring', false) $$
 RESET ROLE;
 SELECT is((SELECT vertical FROM public.tenants WHERE id = 'a7700000-0000-4000-8000-000000000001'), 'womens_tailoring', 'A kept its activity');
 SELECT is((SELECT vertical FROM public.tenants WHERE id = 'a7700000-0000-4000-8000-000000000002'), 'mens_tailoring', 'B kept its activity');
+SELECT is((SELECT measurement_unit FROM public.tenants WHERE id = 'a7700000-0000-4000-8000-000000000002'), 'inch', 'and its unit');
 
 -- The identity: the plan's price, and whether the shop's setup is unfinished -- for its manager too.
 SET LOCAL ROLE authenticated;
@@ -114,6 +118,10 @@ SELECT is((SELECT enabled_modules FROM public.tenants WHERE id = 'a7700000-0000-
   'C keeps the modules it chose before');
 SELECT is((SELECT enabled_modules FROM public.tenants WHERE id = 'a7700000-0000-4000-8000-000000000004'),
   public.app_starting_modules('womens_tailoring'), 'D starts with its new activity''s modules');
+SELECT is((SELECT measurement_unit FROM public.tenants WHERE id = 'a7700000-0000-4000-8000-000000000004'), 'cm',
+  'D, a women''s workshop from its setup, measures in centimetres');
+SELECT is((SELECT measurement_unit FROM public.tenants WHERE id = 'a7700000-0000-4000-8000-000000000003'), 'inch',
+  'C, a men''s shop, keeps the inch');
 SELECT is((SELECT enabled_modules FROM public.tenants WHERE id = 'a7700000-0000-4000-8000-000000000007'),
   public.app_starting_modules('mens_tailoring'), 'E''s default modules are worked out from its activity, as before');
 

@@ -87,8 +87,9 @@ test('a women\'s workshop signs up from the sign-up screen and hands over its fi
 
   // 2. «الوصول السريع», the shop a women's workshop.
   await expect(page).toHaveURL(/\/start$/, { timeout: 40_000 });
-  const { data: shop } = await db().from('tenants').select('id, vertical').eq('owner_email', email).single();
+  const { data: shop } = await db().from('tenants').select('id, vertical, measurement_unit').eq('owner_email', email).single();
   expect(shop?.vertical, 'the shop is a women\'s workshop').toBe('womens_tailoring');
+  expect(shop?.measurement_unit, 'a new women\'s workshop measures in centimetres').toBe('cm');
   await atStep(page, 'new_order');
   found.push(...await mensWords('الوصول السريع', page.locator('body')));
   await page.screenshot({ path: `${SHOTS}/2-start.png` });
@@ -117,12 +118,12 @@ test('a women\'s workshop signs up from the sign-up screen and hands over its fi
 
   // 5. The measurements: the women's, not the thobe's.
   await atStep(page, 'measure');
-  // A new shop measures in inches: 92 and 100 (centimetres) would stop the save at «مقاسين غير معتادة».
-  await expect(page.getByText('الوحدة: إنش').filter({ visible: true }).first()).toBeVisible();
+  // A new women's workshop measures in centimetres (the founder, 2026-12-27): 92 and 100 go in as they are.
+  await expect(page.getByText('الوحدة: سم').filter({ visible: true }).first()).toBeVisible({ timeout: 10_000 });
   const chest = page.getByLabel('الصدر (دوران)', { exact: true }).filter({ visible: true }).first();
   const hips = page.getByLabel('الأرداف (الورك)', { exact: true }).filter({ visible: true }).first();
-  await chest.fill('36');
-  await hips.fill('40');
+  await chest.fill('92');
+  await hips.fill('100');
   await expect(chest).not.toHaveAttribute('aria-invalid', 'true');
   await expect(hips).not.toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByLabel('طول الكبك', { exact: true }).filter({ visible: true })).toHaveCount(0);
