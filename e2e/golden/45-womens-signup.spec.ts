@@ -117,9 +117,14 @@ test('a women\'s workshop signs up from the sign-up screen and hands over its fi
 
   // 5. The measurements: the women's, not the thobe's.
   await atStep(page, 'measure');
+  // A new shop measures in inches: 92 and 100 (centimetres) would stop the save at «مقاسين غير معتادة».
+  await expect(page.getByText('الوحدة: إنش').filter({ visible: true }).first()).toBeVisible();
   const chest = page.getByLabel('الصدر (دوران)', { exact: true }).filter({ visible: true }).first();
-  await chest.fill('92');
-  await page.getByLabel('الأرداف (الورك)', { exact: true }).filter({ visible: true }).first().fill('100');
+  const hips = page.getByLabel('الأرداف (الورك)', { exact: true }).filter({ visible: true }).first();
+  await chest.fill('36');
+  await hips.fill('40');
+  await expect(chest).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(hips).not.toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByLabel('طول الكبك', { exact: true }).filter({ visible: true })).toHaveCount(0);
   found.push(...await mensWords('المقاسات', form));
   await page.screenshot({ path: `${SHOTS}/4-measurements.png` });
