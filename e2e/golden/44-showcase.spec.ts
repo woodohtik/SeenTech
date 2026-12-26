@@ -94,9 +94,15 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await looksReal(page, 'customers');
     await shot(page, label, 5, 'customers');
 
-    // 5. The stock: the cloths' pictures, and the two under their minimum.
+    // 5. The stock: the cloths (with their pictures on a wide screen -- the phone's list, InventoryMobile.tsx,
+    // draws no pictures), and the two under their minimum.
     await page.goto('/inventory');
-    await expect(page.locator('img[src*="/assets/showcase/"]').filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+    if (phone) {
+      const anyCloth = new RegExp(data.fabrics.map((f) => f.name).join('|'));
+      await expect(page.getByText(anyCloth).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+    } else {
+      await expect(page.locator('img[src*="/assets/showcase/"]').filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+    }
     await looksReal(page, 'inventory');
     await shot(page, label, 6, 'inventory');
 
