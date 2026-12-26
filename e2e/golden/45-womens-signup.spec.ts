@@ -39,9 +39,12 @@ async function past(page: Page, key: string) {
   }
 }
 
+/** The chosen piece's card: a women's workshop takes body measurements, so its order is the one-page form, one card at a time. */
+const card = (form: Locator, index: number) => form.locator(`[data-order-piece-card="${index}"]`).filter({ visible: true });
+
 /** A piece's type (نوع القطعة), from its «تفاصيل» window. */
-async function pieceType(page: Page, form: Locator, row: number, type: string) {
-  await form.locator(`[data-order-row="${row}"]`).filter({ visible: true }).first().getByRole('button', { name: /تفاصيل/ }).click();
+async function pieceType(page: Page, form: Locator, index: number, type: string) {
+  await card(form, index).getByRole('button', { name: /تفاصيل/ }).click();
   const window = page.getByRole('dialog').last();
   const field = window.getByRole('group', { name: 'نوع القطعة' });
   await field.getByRole('button').first().click();
@@ -132,11 +135,11 @@ test('a women\'s workshop signs up from the sign-up screen and hands over its fi
   // 7. A second piece: an evening dress.
   await atStep(page, 'money');
   await form.getByRole('button', { name: 'تفصيل جديد' }).first().click();
-  await expect(form.locator('[data-order-row="1"]').filter({ visible: true })).toHaveCount(1, { timeout: 10_000 });
-  await form.locator('[data-order-row="1"]').filter({ visible: true }).getByRole('button', { name: 'اختر قماش...' }).click();
+  await expect(card(form, 1)).toHaveCount(1, { timeout: 10_000 });
+  await card(form, 1).getByRole('button', { name: 'اختر قماش...' }).click();
   await page.getByRole('option', { name: /قماش العميل/ }).first().click();
   await pieceType(page, form, 1, 'فستان سهرة');
-  await form.locator('[data-order-row="1"]').filter({ visible: true }).getByRole('textbox', { name: 'سعر القطعة' }).fill('450');
+  await card(form, 1).getByRole('textbox', { name: 'سعر القطعة' }).fill('450');
 
   // 8. A deposit, then «حفظ الطلب» (the shift opened from the order when the money asks for it).
   await form.getByRole('textbox', { name: 'المدفوع الآن' }).fill('300');
