@@ -53,10 +53,11 @@ test('sitemap gives the index and the article a lastmod from the article\'s publ
   const sitemapXml = readFileSync(path.join(outDir, 'sitemap.xml'), 'utf8');
   expect(sitemapXml).toContain('<url><loc>https://www.seentech.io/blog/sample-article</loc><lastmod>2026-11-03</lastmod></url>');
   expect(sitemapXml).toContain('<url><loc>https://www.seentech.io/blog/</loc><lastmod>2026-11-03</lastmod></url>');
-  // seen-seo-home-landing-pages-task.md, phase 2: the home page and the six pages.
-  for (const page of ['', 'mens-tailoring-software', 'zatca-e-invoicing', 'tailoring-software-riyadh', 'tailoring-software-jeddah', 'womens-tailoring-software', 'curtains-upholstery-software']) {
+  // seen-seo-home-landing-pages-task.md, phase 2: the home page and the pages (the curtains page is gone: seen-clothing-direction-task.md).
+  for (const page of ['', 'mens-tailoring-software', 'zatca-e-invoicing', 'tailoring-software-riyadh', 'tailoring-software-jeddah', 'womens-tailoring-software']) {
     expect(sitemapXml).toContain(`<loc>https://www.seentech.io/${page}</loc>`);
   }
+  expect(sitemapXml).not.toContain('curtains');
   expect(sitemapXml).toContain('<url><loc>https://www.seentech.io/blog/category/orders</loc><lastmod>2026-11-03</lastmod></url>');
   // seen-legal-final-decisions-2026-12-07.md, phase 1: the four policies, dated by their version.
   // seen-leads-sheet-crm-task.md (Q5): the privacy policy moved alone, on 10 December.

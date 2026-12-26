@@ -45,20 +45,20 @@ describe('index.html with the home page written into it', () => {
   // read from the file a crawler gets -- no script has run on this document.
   test('the SEO text did not move with the design: the H1, the four H2 in their order, the five questions, the price, the six pages', () => {
     const landing = doc.getElementById('seen-landing')!;
-    expect([...landing.querySelectorAll('h1')].map((h) => h.textContent)).toEqual(['نظام إدارة محلات الخياطة والتفصيل في السعودية']);
+    expect([...landing.querySelectorAll('h1')].map((h) => h.textContent)).toEqual(['نظام إدارة محلات الملابس والخياطة في السعودية']);
     expect(landing.querySelector('h1 .grad')!.textContent).toBe('في السعودية');
     expect(landing.querySelector('.hero .sub')!.textContent).toBe('كل طلب بمقاسه وتفصيله وموعده ومرحلته، يشوفه صاحب المحل والكاشير والخياط.');
     const h2 = [...landing.querySelectorAll('h2')].map((h) => h.textContent);
     // Eight, no more: the SEO four, and the four the old design brought back.
-    expect(h2).toEqual(['وين يضيع الشغل في محل الخياطة؟', 'ايش يسوي سين في محلك؟', 'الأنشطة التجارية التي نخدمها', 'مش مجرد نظام، مبني لمحلك', 'كيف نبدأ معك؟', 'كم سعر سين؟', 'بياناتك خط أحمر', 'أسئلة شائعة']);
+    expect(h2).toEqual(['وين يضيع الشغل في محل الخياطة؟', 'ايش يسوي سين في محلك؟', 'الأنشطة التجارية التي نخدمها', 'مو مجرد نظام، مبني لمحلك', 'كيف نبدأ معك؟', 'كم سعر سين؟', 'بياناتك خط أحمر', 'أسئلة شائعة']);
     expect(landing.querySelector('.midcta h2, #demo h2')).toBeNull();
     expect([...landing.querySelectorAll('#faq details summary')].slice(0, 5).map((q) => q.textContent))
-      .toEqual(['هل سين مربوط بزاتكا؟', 'مين يجهز النظام في المحل؟', 'هل أقدر أجرب قبل ما أدفع؟', 'وين تشتغلون؟', 'هل بياناتي محفوظة؟']);
+      .toEqual(['هل سين مربوط بزاتكا؟', 'كيف يكون التدريب؟', 'هل أقدر أجرب قبل ما أدفع؟', 'وين تشتغلون؟', 'هل بياناتي محفوظة؟']);
     expect(landing.querySelector('#pricing .price-lead')!.textContent).toBe(home.page.sections[3].body);
     expect(landing.querySelector('#pricing .price-lead')!.textContent).toContain(`${SITE_PRICE_SAR} ريال بالسنة`);
     expect(landing.querySelector('#pricing .amount')!.textContent).toBe(`${SITE_PRICE_SAR} ريال بالسنة`);
     const links = [...landing.querySelectorAll('a[data-page]')].map((a) => decodeURI(a.getAttribute('href')!));
-    for (const key of ['mens', 'zatca', 'riyadh', 'jeddah', 'womens', 'curtains', 'pricing', 'about'] as const) expect(links, key).toContain(SITE_PAGES[key].path);
+    for (const key of ['mens', 'zatca', 'riyadh', 'jeddah', 'womens', 'pricing', 'about'] as const) expect(links, key).toContain(SITE_PAGES[key].path);
     // Every sentence of the four sections is on the page.
     for (const section of home.page.sections) for (const line of section.body.split('\n').filter(Boolean)) {
       const sentence = line.replace(/^- \*\*.+?:\*\* /, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
@@ -82,7 +82,7 @@ describe('index.html with the home page written into it', () => {
     expect(text('.midcta .midcta-title')).toEqual([h.midcta]);
     expect(text('#why .f h3')).toEqual(h.why.items.map((i) => i.title));
     expect(text('#why .f p')).toEqual(h.why.items.map((i) => i.text));
-    expect(text('#how .step h3')).toEqual(['تجربة 14 يوم على طلبات محلك', 'نجهز النظام في المحل', 'نتابع معك']);
+    expect(text('#how .step h3')).toEqual(['تجربة 14 يوم على طلبات محلك', 'ندربك أونلاين', 'نتابع معك']);
     expect(text('#pricing .price-card li')).toEqual(h.pricing.points);
     expect(text('#pricing .first')).toEqual([h.pricing.badge]);
     expect(landing.querySelector('#pricing .fine a')!.getAttribute('href')).toBe(SITE_PAGES.pricing.path);
@@ -120,18 +120,19 @@ describe('index.html with the home page written into it', () => {
     expect(block.querySelector('a[href="https://wa.me/966539997274"]')).not.toBeNull();
   });
 
-  test('the five kinds of work: one open with its page, two with their waiting lists, two with no link', () => {
+  // seen-clothing-direction-task.md, phase 3: women's tailoring is open; ready-made clothes replaced the curtains card.
+  test('the five kinds of work: two open with their pages, three coming with no link', () => {
     const landing = doc.getElementById('seen-landing')!;
     const cards = [...landing.querySelectorAll('#industries .icard')];
     expect(cards.map((c) => [c.querySelector('.ititle')!.textContent, c.querySelector('.chip')!.textContent, c.getAttribute('href') && decodeURI(c.getAttribute('href')!), c.querySelector('.icap b')?.textContent ?? null])).toEqual([
       ['خياطة رجالية', 'متاح الآن', SITE_PAGES.mens.path, 'تفاصيل البرنامج'],
-      ['خياطة نسائية', 'قريباً', SITE_PAGES.womens.path, 'سجل اهتمامك'],
-      ['أثاث وتنجيد وستائر', 'قريباً', SITE_PAGES.curtains.path, 'سجل اهتمامك'],
+      ['خياطة نسائية', 'متاح الآن', SITE_PAGES.womens.path, 'تفاصيل البرنامج'],
+      ['ملابس جاهزة', 'قريباً', null, null],
       ['محلات الأقمشة', 'قريباً', null, null],
       ['ملابس متخصصة', 'قريباً', null, null],
     ]);
     // A card that leads somewhere is a real page load; one that does not is not a link.
-    expect(cards.map((c) => [c.tagName, c.hasAttribute('data-page')])).toEqual([['A', true], ['A', true], ['A', true], ['DIV', false], ['DIV', false]]);
+    expect(cards.map((c) => [c.tagName, c.hasAttribute('data-page')])).toEqual([['A', true], ['A', true], ['DIV', false], ['DIV', false], ['DIV', false]]);
     for (const img of landing.querySelectorAll('#industries img')) {
       expect([img.getAttribute('loading'), img.getAttribute('width'), img.getAttribute('height')]).toEqual(['lazy', '520', '340']);
       expect(readFileSync(`public${img.getAttribute('src')}`).length).toBeLessThan(80_000);

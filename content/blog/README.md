@@ -29,7 +29,7 @@ old_slugs:          # روابط المقالة القديمة، كل واحد �
 
 ### المحاور الثمانية الثابتة (`cluster`)
 
-`management`، `orders`، `measurements`، `software`، `season`، `e-invoicing`، `womens`، `curtains`.
+`management`، `orders`، `measurements`، `software`، `season`، `e-invoicing`، `womens`.
 أي قيمة غير هذه تُوقِف البناء بخطأ يسمّي الملف.
 
 ## جسم المقالة (Markdown)

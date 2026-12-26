@@ -30,7 +30,7 @@ const REGISTER = '/login?view=register';
 const H1_ACCENT = 'في السعودية';
 
 /** The landing form's activities: the values POST /api/leads accepts (src/server/leads.ts ACTIVITY). */
-const ACTIVITIES = ['خياطة رجالية', 'خياطة نسائية', 'كنب وستائر', 'محل أقمشة', 'ملابس متخصصة'];
+const ACTIVITIES = ['خياطة رجالية', 'خياطة نسائية', 'محل أقمشة', 'ملابس متخصصة'];
 
 function demoForm(): string {
   return `<section class="sec surface-2" id="demo">

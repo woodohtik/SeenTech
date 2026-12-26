@@ -11,8 +11,8 @@ describe('parseLead', () => {
   });
 
   it('a demo request from the landing page takes its activity as written there', () => {
-    const r = parseLead({ kind: 'landing_demo', name: 'محل', phone: '0551234567', activity: 'كنب وستائر' });
-    expect(r).toMatchObject({ ok: true, lead: { source: 'landing_demo', status: 'new', business_type: 'curtains', city: null, interest: null } });
+    const r = parseLead({ kind: 'landing_demo', name: 'محل', phone: '0551234567', activity: 'خياطة نسائية' });
+    expect(r).toMatchObject({ ok: true, lead: { source: 'landing_demo', status: 'new', business_type: 'womens', city: null, interest: null } });
     expect(parseLead({ kind: 'landing_demo', name: 'Shop', phone: '0551234567', activity: "Men's Tailoring" })).toMatchObject({ ok: true, lead: { business_type: 'mens' } });
   });
 
@@ -26,6 +26,14 @@ describe('parseLead', () => {
   ])('refuses %s', (_label, change) => {
     const r = parseLead({ kind: 'waitlist_womens', name: 'مشغل ريم', phone: '0551234567', city: 'جدة', interest: 'abayas', ...change });
     expect(r.ok).toBe(false);
+  });
+
+  // seen-clothing-direction-task.md, phase 2: curtains and upholstery are no longer offered -- no new request for them.
+  // The ones already in (business_type 'curtains', source waitlist_curtains) keep their names in the inbox and the sheet.
+  it('no new curtains request: neither the waiting list nor «كنب وستائر» on the landing form', () => {
+    expect(parseLead({ kind: 'waitlist_curtains', name: 'محل الستائر', phone: '0551234567', city: 'الرياض', interest: 'curtains' }).ok).toBe(false);
+    expect(parseLead({ kind: 'landing_demo', name: 'محل', phone: '0551234567', activity: 'كنب وستائر' }).ok).toBe(false);
+    expect(parseLead({ kind: 'landing_demo', name: 'Shop', phone: '0551234567', activity: 'Sofa & Curtains' }).ok).toBe(false);
   });
 
   it('a filled hidden field is a bot: no row, but no hint either', () => {

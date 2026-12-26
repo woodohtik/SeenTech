@@ -11,7 +11,7 @@ describe('the pages of the men\'s shop do not promise the selling screen', () =>
   it('the home page: payment and invoices, with the cloth stock', () => {
     const home = page('home');
     expect(home).not.toContain(POS);
-    expect(home).toContain('ومراحل التفصيل والدفع والفواتير، وفوترة زاتكا مربوطة ومجربة.');
+    expect(home).toContain('الطلبات والمقاسات والمخزون والدفع والفواتير، وفوترة زاتكا مربوطة ومجربة.');
     expect(home).toContain('- **الدفع والفواتير ومخزون الأقمشة:** العربون والمتبقي والفاتورة من نفس الطلب، والمشتريات والموردين في نفس المكان.');
   });
 
@@ -46,9 +46,8 @@ describe('the three men\'s tailoring software pages (seen-seo-fixes-2026-12-22-t
   });
 });
 
-describe('the two waiting pages are as they were: their activity did not change', () => {
-  it('the women\'s workshop and the curtains pages still name the selling screen', () => {
+describe('the women\'s page: its activity did not change, it still names the selling screen', () => {
+  it('the women\'s workshop page still names the selling screen', () => {
     expect(page('womens-tailoring-software')).toContain('- نفس نقطة البيع وفوترة زاتكا اللي في سين اليوم.');
-    expect(page('curtains-upholstery-software')).toContain('- نقطة البيع وفوترة زاتكا.');
   });
 });

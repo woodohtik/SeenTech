@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { BUSINESS_INFO } from './businessInfo';
-import { identityLine, identitySentence, postalAddress, siteHost, socialProfileUrls } from './businessIdentity';
+import { identityLine, identitySentence, postalAddress, sameAsUrls, siteHost, socialProfileUrls } from './businessIdentity';
 
 // seen-geo-visibility-task.md, phase 1: who Seen is, said the same way to every
 // reader -- a search engine, an AI assistant, a visitor. One company has the
 // same name in Arabic; ours is told apart by its city and its unified number.
 describe('who Seen is, in one line', () => {
   it('the sentence llms.txt and «عن سين» open with: the site, the company, its city, its unified number', () => {
-    expect(identitySentence()).toBe('سين (seentech.io) نظام لإدارة محلات تفصيل الثياب في السعودية، من شركة سين تكنولوجي في جدة، الرقم الوطني الموحد 7055324813.');
+    // seen-clothing-direction-task.md, phase 3: clothing shops, made to measure and ready-made.
+    expect(identitySentence()).toBe('سين (seentech.io) نظام لإدارة محلات الملابس في السعودية، تفصيل وجاهز، من شركة سين تكنولوجي في جدة، الرقم الوطني الموحد 7055324813.');
   });
 
   it('the structured data\'s description', () => {
-    expect(identityLine()).toBe('نظام سعودي لإدارة محلات تفصيل الثياب، من شركة سين تكنولوجي في جدة');
+    expect(identityLine()).toBe('نظام سعودي لإدارة محلات الملابس، تفصيل وجاهز، من شركة سين تكنولوجي في جدة');
   });
 
   it('both are built from businessInfo.ts: the legal name, the city, the number and the site are not typed again', () => {
@@ -25,8 +26,11 @@ describe('who Seen is, in one line', () => {
 });
 
 describe('the official accounts', () => {
-  it('only the account the founder has sent is written: X', () => {
-    expect(socialProfileUrls()).toEqual(['https://x.com/getseentech']);
+  // The founder sent LinkedIn and Crunchbase on 26 December (seen-clothing-direction-task.md, phase 3): LinkedIn is an
+  // account with an icon under the pages; Crunchbase is a listing, in sameAs only.
+  it('only the accounts the founder has sent are written: X and LinkedIn under the pages, Crunchbase in sameAs only', () => {
+    expect(socialProfileUrls()).toEqual(['https://x.com/getseentech', 'https://www.linkedin.com/company/getseentech']);
+    expect(sameAsUrls()).toEqual(['https://x.com/getseentech', 'https://www.linkedin.com/company/getseentech', 'https://www.crunchbase.com/organization/seen-seentech-io']);
   });
 
   it('each is an https address, written once, with a name to read out', () => {
@@ -41,6 +45,7 @@ describe('the official accounts', () => {
 
   it('with no account there is nothing to list', () => {
     expect(socialProfileUrls({ ...BUSINESS_INFO, socialProfiles: [] })).toEqual([]);
+    expect(sameAsUrls({ ...BUSINESS_INFO, socialProfiles: [], otherProfiles: [] })).toEqual([]);
   });
 });
 

@@ -207,7 +207,7 @@ describe('the routes', () => {
   test("the list is the site's pages, no more", async () => {
     const res = reply();
     await listSitePages({}, res);
-    expect(res.body.pages.map((p: { key: string }) => p.key)).toEqual(['home', 'mens', 'zatca', 'riyadh', 'jeddah', 'womens', 'curtains', 'pricing', 'about']);
+    expect(res.body.pages.map((p: { key: string }) => p.key)).toEqual(['home', 'mens', 'zatca', 'riyadh', 'jeddah', 'womens', 'pricing', 'about']);
     expect(res.body.writesAllowed).toBe(true);
   });
 
@@ -278,7 +278,8 @@ describe('the routes', () => {
     await previewSitePage({ params: { key: 'womens' }, body: fields }, res);
     expect(res.code).toBe(200);
     expect(res.body.html).toContain('<h1>عنوان من المعاينة</h1>');
-    expect(res.body.html).toContain('data-lead-kind="waitlist_womens"');
+    // seen-clothing-direction-task.md, phase 3: the women's page is a landing page; «ابدأ الآن» signs up a women's workshop.
+    expect(res.body.html).toContain('login?view=register&amp;vertical=womens_tailoring');
     expect(res.body.problems).toEqual(['عبارة «على مدار الساعة» ممنوعة في صفحات الموقع، غيّر الصياغة']);
     expect(update).not.toHaveBeenCalled();
 

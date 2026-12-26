@@ -64,11 +64,16 @@ export const SITE_STYLE = `.site-page .lede{font-size:20px;color:var(--ink-2);ma
  * The pages of a kind of work (seen-site-chrome-unify-task.md, decision 3): their header marks «لمن سين».
  * The price and «عن سين» mark no tab. (The links to every page are the footer's: src/site/siteChrome.ts.)
  */
-const ACTIVITY_PAGES = new Set<SitePageKey>(['mens', 'womens', 'curtains', 'zatca', 'riyadh', 'jeddah']);
+const ACTIVITY_PAGES = new Set<SitePageKey>(['mens', 'womens', 'zatca', 'riyadh', 'jeddah']);
 
-export function renderFaqSection(faq: RenderedSitePage['faq']): string {
+/** «ابدأ الآن»: the sign-up screen, with the page's activity chosen when it names one (the women's page). */
+export function signupHref(page: { signupVertical?: string }): string {
+  return page.signupVertical ? `${SIGNUP_URL}&amp;vertical=${page.signupVertical}` : SIGNUP_URL;
+}
+
+export function renderFaqSection(faq: RenderedSitePage['faq'], href: string = SIGNUP_URL): string {
   const items = faq.map((f) => {
-    const button = f.cta ? `<p><a class="btn btn-cta btn-sm" href="${SIGNUP_URL}" data-track="cta_faq">ابدأ الآن</a></p>` : '';
+    const button = f.cta ? `<p><a class="btn btn-cta btn-sm" href="${href}" data-track="cta_faq">ابدأ الآن</a></p>` : '';
     return `<details><summary>${escapeHtml(f.q)}</summary><p>${f.aHtml}</p>${button}</details>`;
   });
   return `<section id="faq" aria-labelledby="faq-h"><h2 id="faq-h">أسئلة شائعة</h2><div class="faq">${items.join('')}</div></section>`;
@@ -128,7 +133,7 @@ ${renderSiteHeader({ current: ACTIVITY_PAGES.has(r.key) ? 'activity' : 'other' }
   <article class="prose">
     ${sections}
     ${parts.middle}
-    ${renderFaqSection(r.faq)}
+    ${renderFaqSection(r.faq, signupHref(page))}
     ${source}
   </article>
 </div>

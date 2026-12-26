@@ -16,6 +16,8 @@ export interface IdentityInfo {
   alternateNames: readonly string[];
   postal: { street: string; postalCode: string; countryCode: string };
   socialProfiles: readonly SocialProfile[];
+  /** Listings in sameAs only (Crunchbase). */
+  otherProfiles?: readonly string[];
 }
 
 /** seentech.io: the site's address as a visitor types it. */
@@ -23,14 +25,17 @@ export const siteHost = (info: IdentityInfo = BUSINESS_INFO): string => new URL(
 
 /** The structured data's description of the company: one line. */
 export const identityLine = (info: IdentityInfo = BUSINESS_INFO): string =>
-  `نظام سعودي لإدارة محلات تفصيل الثياب، من ${info.legalName.ar} في ${info.city.ar}`;
+  `نظام سعودي لإدارة محلات الملابس، تفصيل وجاهز، من ${info.legalName.ar} في ${info.city.ar}`;
 
 /** The sentence llms.txt and «عن سين» open with. */
 export const identitySentence = (info: IdentityInfo = BUSINESS_INFO): string =>
-  `${info.siteName} (${siteHost(info)}) نظام لإدارة محلات تفصيل الثياب في السعودية، من ${info.legalName.ar} في ${info.city.ar}، الرقم الوطني الموحد ${info.unifiedNumber}.`;
+  `${info.siteName} (${siteHost(info)}) نظام لإدارة محلات الملابس في السعودية، تفصيل وجاهز، من ${info.legalName.ar} في ${info.city.ar}، الرقم الوطني الموحد ${info.unifiedNumber}.`;
 
 /** The official accounts' addresses, in the order they are shown. */
 export const socialProfileUrls = (info: IdentityInfo = BUSINESS_INFO): string[] => info.socialProfiles.map((p) => p.url);
+
+/** The structured data's sameAs: the accounts, then the listings (Crunchbase). */
+export const sameAsUrls = (info: IdentityInfo = BUSINESS_INFO): string[] => [...socialProfileUrls(info), ...(info.otherProfiles ?? [])];
 
 /** The national address as schema.org's PostalAddress. */
 export const postalAddress = (info: IdentityInfo = BUSINESS_INFO) => ({

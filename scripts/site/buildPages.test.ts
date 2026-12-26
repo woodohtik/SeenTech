@@ -62,16 +62,20 @@ describe('the six static pages', () => {
     return later.then((b) => expect(b.pages.find((p) => p.key === 'zatca')!.html.match(/class="card-link"/g)).toHaveLength(3));
   });
 
-  it('a waiting page: «سجل اهتمامك» form with its kinds of work, consent line and privacy link', () => {
+  // seen-clothing-direction-task.md, phase 3: women's tailoring is open, so its page is a landing page -- «ابدأ الآن»
+  // opens the sign-up screen with women's tailoring chosen; no waiting list, no «limited number».
+  it('the women\'s page is a landing page: «ابدأ الآن» signs up a women\'s workshop', () => {
     const doc = html('womens');
-    expect(doc).toContain('<form class="site-form" data-lead-kind="waitlist_womens" novalidate>');
-    for (const [value, label] of [['abayas', 'عبايات'], ['dresses', 'فساتين'], ['both', 'الاثنين']]) expect(doc).toContain(`<option value="${value}">${label}</option>`);
-    expect(doc).toContain('سجلنا اهتمامك، ونبلغك أول ما تنفتح النسخة.');
-    // The founder's words (the final texts' section 6), whole.
-    expect(doc).toContain('بإرسال النموذج توافق أن نتواصل معك على جوالك بخصوص طلبك. بياناتك تُستخدم لهذا الغرض فقط. <a href="/privacy">سياسة الخصوصية</a>');
-    expect(doc).toContain('<script src="/assets/lead-form.js" defer></script>');
-    expect(doc).toMatch(/<a class="btn btn-cta" href="#register"[^>]*>سجل اهتمامك<\/a>/);
-    expect(html('curtains')).toContain('data-lead-kind="waitlist_curtains"');
+    const signup = 'https://www.seentech.io/login?view=register&amp;vertical=womens_tailoring';
+    expect(doc).toContain(`<a class="btn btn-cta" href="${signup}" data-track="cta_page">ابدأ الآن</a>`);
+    expect(doc).toContain(`<a class="btn btn-cta" href="${signup}" data-track="cta_page_end">ابدأ الآن</a>`);
+    expect(doc).toContain('<title>نظام المشاغل النسائية: عبايات وفساتين | سين</title>');
+    expect(doc).not.toContain('<form class="site-form"');
+    expect(doc).not.toContain('lead-form.js');
+    for (const word of ['سجل اهتمامك', 'عدد محدود', 'نجرّبها', 'تنفتح للكل']) expect(doc, word).not.toContain(word);
+    expect(doc).toContain('999');
+    // The other landing pages keep the plain sign-up link.
+    expect(html('mens')).toContain('href="https://www.seentech.io/login?view=register" data-track="cta_page"');
   });
 
   it('every page links the other pages and the blog in its footer', () => {

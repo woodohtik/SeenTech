@@ -6,6 +6,8 @@ import DynamicOrderItemFields from './DynamicOrderItemFields';
 import type { FieldSchema } from '../../../types/expansion';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'ar' } }) }));
+// The select's list (headlessui) watches its button's size when it closes; jsdom has no ResizeObserver.
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
 // seen-clothing-direction-task.md, phase 1: a women's piece's own fields (نوع القطعة، نوع العباية ...) carry their
 // labels' names, so a screen reader -- and the golden path that orders an abaya and a dress -- finds each one.

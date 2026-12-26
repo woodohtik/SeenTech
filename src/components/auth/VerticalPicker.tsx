@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils';
 import { DEFAULT_VERTICAL, listVerticals } from '../../services/verticalService';
 import type { Vertical } from '../../types/expansion';
+import { offeredVerticals } from '../../lib/signupVerticals';
 
 /** The activity the sign-up link names (`?vertical=`), else the default. */
 export function initialVertical(search: string): string {
@@ -24,7 +25,7 @@ export function VerticalPicker({ value, onChange }: { value: string; onChange: (
   useEffect(() => {
     let live = true;
     listVerticals()
-      .then((list) => { if (live) setVerticals(list); })
+      .then((list) => { if (live) setVerticals(offeredVerticals(list)); }) // furniture is not offered (seen-clothing-direction-task.md)
       .catch((err) => console.error('Failed to load verticals list:', err));
     return () => { live = false; };
   }, []);

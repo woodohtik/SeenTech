@@ -17,7 +17,7 @@ const redirects = vercelRedirects(table);
  * sources here have one shape -- literal parts, a group of the written forms, and "(/?)".
  */
 function compiled(source: string): RegExp {
-  const shape = /^((?:\/blog)?)\/\(([^()]+)\)\(\/\?\)$/.exec(source);
+  const shape = /^((?:\/blog(?:\/category)?)?)\/\(([^()]+)\)\(\/\?\)$/.exec(source);
   if (!shape) throw new Error(`a source of another shape: ${source}`);
   return new RegExp(`^${shape[1].replace(/\//g, '\\/')}(?:\\/(${shape[2]}))(?:(\\/?))$`);
 }
@@ -25,27 +25,37 @@ const patterns = redirects.map((r) => ({ ...r, pattern: compiled(r.source) }));
 const answers = (requestPath: string) => patterns.filter((r) => r.pattern.test(requestPath)).map((r) => r.destination);
 const encoded = (address: string) => address.split('/').map(encodeURIComponent).join('/');
 
+// seen-clothing-direction-task.md, phase 2: curtains and upholstery leave the site. Their page goes home and their
+// ten articles (never published) and their category go to the blog, each in one 301 -- the old Arabic addresses too.
+const CURTAIN_ARTICLES = [
+  'arabic-majlis-order-stages', 'curtain-measurement-fields-on-site', 'curtain-order-stages', 'curtains-before-ramadan-season',
+  'curtains-upholstery-shop-management-guide', 'dont-measure-curtains-from-photos', 'linking-fabric-samples-to-orders',
+  'recording-sofa-upholstery-orders', 'scheduling-installation-appointments', 'upholstery-curtain-shops-saudi-2026-data',
+];
+const REMOVED = new Set(['/curtains-upholstery-software', '/blog/category/curtains', ...CURTAIN_ARTICLES.map((s) => `/blog/${s}`)]);
+
 describe('the address table (content/url-map.json)', () => {
   test('the eight pages have the addresses the founder settled', () => {
-    expect(map.filter((row) => !row.old.startsWith('/blog/'))).toEqual([
+    expect(map.filter((row) => !row.old.startsWith('/blog/') && !REMOVED.has(row.old))).toEqual([
       { old: '/برنامج-محل-خياطة-رجالي', new: '/mens-tailoring-software' },
       { old: '/فاتورة-زاتكا-لمحل-الخياطة', new: '/zatca-e-invoicing' },
       { old: '/برنامج-خياط-الرياض', new: '/tailoring-software-riyadh' },
       { old: '/برنامج-خياط-جدة', new: '/tailoring-software-jeddah' },
       { old: '/نظام-مشغل-نسائي', new: '/womens-tailoring-software' },
-      { old: '/برنامج-ستائر-وتنجيد', new: '/curtains-upholstery-software' },
+      // seen-clothing-direction-task.md: the curtains page is gone, its old address goes home in one step.
+      { old: '/برنامج-ستائر-وتنجيد', new: '/' },
       { old: '/الأسعار', new: '/pricing' },
       { old: '/عن-سين', new: '/about' },
     ]);
-    expect(new Set(Object.values(SITE_PAGES).map((p) => p.path))).toEqual(new Set(['/', ...map.filter((row) => !row.old.startsWith('/blog/')).map((row) => row.new)]));
+    expect(new Set(Object.values(SITE_PAGES).map((p) => p.path))).toEqual(new Set(['/', ...map.filter((row) => !row.old.startsWith('/blog/') && !REMOVED.has(row.old)).map((row) => row.new)]));
   });
 
   // An article written after the move has an English address from its first day: no row and no old address.
   const moved = articles.filter((a) => a.oldSlugs.length > 0);
 
-  test('the seventy articles that moved are in it, once, and every new address is a page or an article of today', () => {
-    expect(moved.length).toBeGreaterThanOrEqual(70);
-    const live = new Set([...Object.values(SITE_PAGES).map((p) => p.path), ...articles.map((a) => `/blog/${a.slug}`)]);
+  test('the articles that moved are in it (sixty since the ten curtain ones went), once, and every new address is a page or an article of today', () => {
+    expect(moved.length).toBeGreaterThanOrEqual(60);
+    const live = new Set(['/blog/', ...Object.values(SITE_PAGES).map((p) => p.path), ...articles.map((a) => `/blog/${a.slug}`)]);
     for (const row of map) expect(live.has(row.new), `${row.old} -> ${row.new}`).toBe(true);
     for (const article of moved) expect(map.some((row) => row.new === `/blog/${article.slug}`), article.slug).toBe(true);
     expect(new Set(map.map((row) => row.old)).size).toBe(map.length);
@@ -59,10 +69,29 @@ describe('the address table (content/url-map.json)', () => {
   });
 });
 
+describe('curtains and upholstery are gone, their addresses lead on in one step', () => {
+  test('the page goes home; its old Arabic address too, not through the English one', () => {
+    expect(answers('/curtains-upholstery-software')).toEqual(['/']);
+    expect(answers('/curtains-upholstery-software/')).toEqual(['/']);
+    expect(answers(encoded('/برنامج-ستائر-وتنجيد'))).toEqual(['/']);
+    expect(Object.values(SITE_PAGES).map((p) => p.path)).not.toContain('/curtains-upholstery-software');
+  });
+
+  test('the ten articles and their category go to the blog; their old Arabic addresses too', () => {
+    for (const slug of CURTAIN_ARTICLES) {
+      expect(articles.some((a) => a.slug === slug), `${slug} is deleted`).toBe(false);
+      expect(answers(`/blog/${slug}`), slug).toEqual(['/blog/']);
+    }
+    expect(answers('/blog/category/curtains')).toEqual(['/blog/']);
+    expect(map.filter((row) => /ستائر|ستارة|ستاره|تنجيد|كنب|مجالس/.test(row.old)).every((row) => row.new === '/blog/' || row.new === '/'), 'no old curtain address leads to a page that is gone').toBe(true);
+    expect(map.some((row) => row.new.includes('curtain') || row.new.includes('upholster'))).toBe(false);
+  });
+});
+
 describe('the content after the move', () => {
   test('every article and page file has an English name: 3 to 6 words for the articles that moved', () => {
     for (const { slug } of articles) expect(slug, slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-    for (const row of map.filter((r) => r.new.startsWith('/blog/'))) {
+    for (const row of map.filter((r) => r.new.startsWith('/blog/') && r.new !== '/blog/')) {
       const words = row.new.slice('/blog/'.length).split('-').length;
       expect(words, row.new).toBeGreaterThanOrEqual(3);
       expect(words, row.new).toBeLessThanOrEqual(6);
@@ -137,7 +166,7 @@ describe('vercel.json', () => {
     for (const r of redirects) {
       expect(r.statusCode).toBe(301);
       expect(r).not.toHaveProperty('permanent');
-      expect(r.destination).toMatch(/^(\/[a-z0-9-]+)+$/);
+      expect(r.destination).toMatch(/^(?:(\/[a-z0-9-]+)+|\/|\/blog\/)$/);
       expect(r.source.length, r.source).toBeLessThan(4096);
     }
   });

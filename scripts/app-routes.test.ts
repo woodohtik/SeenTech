@@ -88,7 +88,8 @@ describe('the installed app (PWA)', () => {
     expect(literal, 'the page rule\'s list of what is not the app').not.toBeNull();
     const notTheApp = new RegExp(literal![1], 'i');
     const pages = Object.values(SITE_PAGES).filter((p) => p.kind !== 'home').map((p) => p.path);
-    expect(pages).toHaveLength(8);
+    // seen-clothing-direction-task.md: the curtains page is gone.
+    expect(pages).toHaveLength(7);
     for (const page of pages) for (const address of [page, `${page}/`]) expect(notTheApp.test(address), address).toBe(true);
     for (const address of ['/blog/', '/blog/how-to-measure-a-thobe', '/sitemap.xml', '/robots.txt', '/api/leads', encodeURI('/الأسعار'), encodeURI('/blog/منصة-سين-ايش-هي-ولمين').toLowerCase()]) {
       expect(notTheApp.test(address), address).toBe(true);

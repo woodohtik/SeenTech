@@ -17,12 +17,14 @@ const problems = (change: (p: ReturnType<typeof home>) => void) => {
 describe('content/pages/home.md', () => {
   it('the SEO text did not move: the H1, the opening line, the four headings in their order, the five questions', () => {
     const p = home();
-    expect(p.h1).toBe('نظام إدارة محلات الخياطة والتفصيل في السعودية');
+    // seen-clothing-direction-task.md, phases 3 and 4: clothing shops, made to measure and ready-made; training online.
+    expect(p.h1).toBe('نظام إدارة محلات الملابس والخياطة في السعودية');
+    expect(p.title).toBe('نظام إدارة محلات الملابس والخياطة | سين');
     expect(p.subtitle).toBe('كل طلب بمقاسه وتفصيله وموعده ومرحلته، يشوفه صاحب المحل والكاشير والخياط.');
     expect(p.sections.map((s) => s.heading)).toEqual(['وين يضيع الشغل في محل الخياطة؟', 'ايش يسوي سين في محلك؟', 'كيف نبدأ معك؟', 'كم سعر سين؟']);
-    expect(p.faq.slice(0, 5).map((f) => f.q)).toEqual(['هل سين مربوط بزاتكا؟', 'مين يجهز النظام في المحل؟', 'هل أقدر أجرب قبل ما أدفع؟', 'وين تشتغلون؟', 'هل بياناتي محفوظة؟']);
+    expect(p.faq.slice(0, 5).map((f) => f.q)).toEqual(['هل سين مربوط بزاتكا؟', 'كيف يكون التدريب؟', 'هل أقدر أجرب قبل ما أدفع؟', 'وين تشتغلون؟', 'هل بياناتي محفوظة؟']);
     expect(p.faq[5].q).toBe('أنا ما أفهم بالأنظمة، صعب علي؟');
-    expect(p.sections[3].body).toBe('اشتراك سنوي يشمل ربط زاتكا والتجهيز في المحل والتدريب. السعر 999 ريال بالسنة لأول 10 محلات، واللي يشترك يثبت سعره.');
+    expect(p.sections[3].body).toBe('اشتراك سنوي يشمل ربط زاتكا والتجهيز والتدريب أونلاين. السعر 999 ريال بالسنة لأول 10 محلات، واللي يشترك يثبت سعره.');
   });
 
   it('every sentence the sections had is still in them: the points only took a title', () => {
@@ -32,22 +34,22 @@ describe('content/pages/home.md', () => {
       'ورقة مقاس تتبدل، والثوب ينقص على مقاس زبون ثاني.', 'ثوب ينعاد، والمحل يدفع القماش مرتين.',
       'موعد تسليم محد تابعه، لين يتصل الزبون ويسأل «ثوبي جاهز؟».', 'الموظفين تركوا النظام القديم، ورجع الكل للدفتر.',
       'تنكتب مرة وحدة، وتطلع له في الطلب الجاي.', '[مراحل الطلب من القص للتسليم](/mens-tailoring-software)', '[فوترة زاتكا المرحلة الثانية](/zatca-e-invoicing)',
-      'تجربة 14 يوم على طلبات محلك', 'فريق سين يجهز النظام في المحل، ويدخل الطلبات المفتوحة، ويدرب الموظفين في أول 3 أيام', 'في اليوم 7 و14 و30. وبعد الدفع لك ضمان استرجاع 30 يوم.',
+      'تجربة 14 يوم على طلبات محلك', 'نساعدك تجهز النظام وتدخل طلباتك المفتوحة، ونزورك إذا احتجت.', 'في اليوم 7 و14 و30. وبعد الدفع لك ضمان استرجاع 30 يوم.',
     ]) expect(text).toContain(sentence);
     expect(p.sections.slice(0, 3).map((s) => sectionItems(s.body)!.length)).toEqual([4, 6, 3]);
     expect(sectionItems(p.sections[0].body)!.map((i) => i.title)).toEqual(['ورقة المقاس تتبدل', 'الثوب ينعاد', 'الموعد محد تابعه', 'الرجوع للدفتر']);
-    expect(sectionItems(p.sections[2].body)!.map((i) => i.title)).toEqual(['تجربة 14 يوم على طلبات محلك', 'نجهز النظام في المحل', 'نتابع معك']);
+    expect(sectionItems(p.sections[2].body)!.map((i) => i.title)).toEqual(['تجربة 14 يوم على طلبات محلك', 'ندربك أونلاين', 'نتابع معك']);
   });
 
   it('the sections that came back have their text, as many of each as the design shows', () => {
     const h = home().home!;
     expect(h.slogan).toBe('من الفوضى إلى الوضوح');
-    expect(h.facts.map((f) => f.value)).toEqual(['14 يوم', '999 ريال', '3 أيام', '30 يوم']);
+    expect(h.facts.map((f) => f.value)).toEqual(['14 يوم', '999 ريال', 'أونلاين', '30 يوم']);
     expect(h.industries.items.map((i) => [i.name, i.status, i.link])).toEqual([
-      ['خياطة رجالية', 'available', '/mens-tailoring-software'], ['خياطة نسائية', 'soon', '/womens-tailoring-software'], ['أثاث وتنجيد وستائر', 'soon', '/curtains-upholstery-software'],
+      ['خياطة رجالية', 'available', '/mens-tailoring-software'], ['خياطة نسائية', 'available', '/womens-tailoring-software'], ['ملابس جاهزة', 'soon', undefined],
       ['محلات الأقمشة', 'soon', undefined], ['ملابس متخصصة', 'soon', undefined],
     ]);
-    expect(h.why.items.map((i) => i.title)).toEqual(['متخصص للتفصيل', 'تابع من جوالك', 'عربي وبسيط', 'مربوط مع زاتكا', 'نجهزه في محلك', 'مبني بالشراكة معك']);
+    expect(h.why.items.map((i) => i.title)).toEqual(['متخصص للتفصيل', 'تابع من جوالك', 'عربي وبسيط', 'مربوط مع زاتكا', 'ندربك أونلاين', 'مبني بالشراكة معك']);
     expect(h.security.badges.map((b) => b.title)).toEqual(['اتصال مشفّر', 'بيانات معزولة', 'مربوط مع زاتكا', 'صلاحيات لكل موظف']);
     expect([h.facts.length, h.industries.items.length, h.why.items.length, h.security.badges.length, h.pricing.points.length])
       .toEqual([HOME_COUNTS.facts, HOME_COUNTS.industries, HOME_COUNTS.why, HOME_COUNTS.badges, HOME_COUNTS.points]);

@@ -177,7 +177,7 @@ export default defineConfig(({mode}) => {
                 // function is written into the worker as text, so it cannot read
                 // the table itself), and %D8-%DB, an address that starts with an
                 // Arabic letter: one of their old addresses, on its way to a 301.
-                && !/^\/(api\/|blog(\/|$)|sitemap\.xml$|robots\.txt$|%D[89AB]|(?:pricing|about|mens-tailoring-software|womens-tailoring-software|zatca-e-invoicing|tailoring-software-riyadh|tailoring-software-jeddah|curtains-upholstery-software)\/?$)/i.test(url.pathname),
+                && !/^\/(api\/|blog(\/|$)|sitemap\.xml$|robots\.txt$|%D[89AB]|(?:pricing|about|mens-tailoring-software|womens-tailoring-software|zatca-e-invoicing|tailoring-software-riyadh|tailoring-software-jeddah)\/?$)/i.test(url.pathname),
               // NetworkFirst only because Workbox allows the 3-second timeout
               // with it; the plugin below stores no page, so after the
               // timeout the answer is the precached index.html.

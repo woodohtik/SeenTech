@@ -16,8 +16,7 @@ export const SITE_PAGES = {
   zatca: { path: '/zatca-e-invoicing', name: 'فاتورة زاتكا لمحل الخياطة', kind: 'landing' },
   riyadh: { path: '/tailoring-software-riyadh', name: 'برنامج خياط الرياض', kind: 'landing' },
   jeddah: { path: '/tailoring-software-jeddah', name: 'برنامج خياط جدة', kind: 'landing' },
-  womens: { path: '/womens-tailoring-software', name: 'نظام مشغل نسائي', kind: 'waitlist' },
-  curtains: { path: '/curtains-upholstery-software', name: 'برنامج ستائر وتنجيد', kind: 'waitlist' },
+  womens: { path: '/womens-tailoring-software', name: 'نظام مشغل نسائي', kind: 'landing' },
   // seen-aeo-ai-search-task.md, phase 2: the price and the company, as text a crawler reads.
   pricing: { path: '/pricing', name: 'الأسعار', kind: 'landing' },
   about: { path: '/about', name: 'عن سين', kind: 'landing' },
@@ -31,7 +30,6 @@ export const CLUSTER_PAGE: Record<string, SitePageKey> = {
   'e-invoicing': 'zatca',
   software: 'home', season: 'home',
   womens: 'womens',
-  curtains: 'curtains',
 };
 
 /** The box under an article's intro; empty for a category with no page. */

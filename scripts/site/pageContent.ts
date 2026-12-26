@@ -20,6 +20,8 @@ export interface SitePageContent {
   file: string; path: string; kind: SitePageKind; keyword: string;
   title: string; description: string; h1: string;
   subtitle?: string; intro?: string; cta: string; price?: number;
+  /** The activity «ابدأ الآن» signs up (`?vertical=`), e.g. womens_tailoring (seen-clothing-direction-task.md). */
+  signupVertical?: string;
   source?: { label: string; url: string };
   form?: SiteForm;
   /** The home page's own fields (scripts/site/homeContent.ts); no other page has them. */
@@ -64,6 +66,7 @@ export function parseSitePage(file: string, raw: string): SitePageContent {
   if (str(data.subtitle)) page.subtitle = str(data.subtitle);
   if (str(data.intro)) page.intro = str(data.intro);
   if (typeof data.price === 'number') page.price = data.price;
+  if (/^[a-z_]{2,40}$/.test(str(data.signup_vertical))) page.signupVertical = str(data.signup_vertical);
   if (data.source && typeof data.source === 'object') page.source = { label: str(data.source.label), url: str(data.source.url) };
   const home = parseHome(data);
   if (home) page.home = home;
@@ -84,6 +87,7 @@ export function serializeSitePage(p: SitePageContent): string {
   if (p.intro) head.intro = p.intro;
   head.cta = p.cta;
   if (p.price !== undefined) head.price = p.price;
+  if (p.signupVertical) head.signup_vertical = p.signupVertical;
   if (p.home) Object.assign(head, serializeHome(p.home));
   if (p.source) head.source = p.source;
   if (p.form) head.form = p.form;
@@ -132,7 +136,7 @@ export function checkSitePage(p: SitePageContent, articleSlugs: ReadonlySet<stri
   }
   if (p.kind === 'waitlist') {
     const allowed = p.form ? (WAITLIST_INTEREST as Record<string, readonly string[]>)[p.form.kind] : undefined;
-    if (!p.form || !allowed) problems.push('a waiting page needs its form (kind: waitlist_womens or waitlist_curtains)');
+    if (!p.form || !allowed) problems.push('a waiting page needs its form (kind: waitlist_womens)');
     else {
       if (Object.keys(p.form.interests).sort().join() !== [...allowed].sort().join()) problems.push(`form interests must be exactly: ${allowed.join(', ')}`);
       if (!p.form.heading || !p.form.success || !p.form.consent) problems.push('form needs heading, success and consent');

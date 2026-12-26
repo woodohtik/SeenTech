@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BUSINESS_INFO } from '../../src/constants/businessInfo';
-import { identityLine, identitySentence, postalAddress, socialProfileUrls } from '../../src/constants/businessIdentity';
+import { identityLine, identitySentence, postalAddress, sameAsUrls, socialProfileUrls } from '../../src/constants/businessIdentity';
 import { loadArticles } from '../blog/frontmatter';
 import { renderSiteFooter } from '../../src/site/siteChrome';
 import { renderSitePages } from './buildPages';
@@ -16,7 +16,7 @@ import { renderHomeLanding } from './templates/homePage';
 // to every engine -- in the structured data, in llms.txt, on «عن سين» and
 // under every page -- and all of it comes from src/constants/businessInfo.ts.
 const NOW = new Date('2026-12-09T09:00:00Z');
-const NONE = { ...BUSINESS_INFO, socialProfiles: [] };
+const NONE = { ...BUSINESS_INFO, socialProfiles: [], otherProfiles: [] };
 
 /** The accounts a piece of HTML links as the company's own (rel="me"). */
 const meLinks = (html: string): string[] => [...html.matchAll(/<a href="([^"]+)"[^>]*\srel="me noopener"/g)].map((m) => m[1]);
@@ -31,7 +31,7 @@ describe('the Organization in the structured data', () => {
       name: 'سين',
       legalName: 'شركة سين تكنولوجي',
       alternateName: ['Seen', 'سين لإدارة محلات الخياطة'],
-      description: 'نظام سعودي لإدارة محلات تفصيل الثياب، من شركة سين تكنولوجي في جدة',
+      description: 'نظام سعودي لإدارة محلات الملابس، تفصيل وجاهز، من شركة سين تكنولوجي في جدة',
       url: 'https://www.seentech.io/',
       logo: 'https://www.seentech.io/icon-512.png',
       email: 'info@seentech.io',
@@ -44,7 +44,7 @@ describe('the Organization in the structured data', () => {
         addressCountry: 'SA',
       },
       areaServed: 'SA',
-      sameAs: ['https://x.com/getseentech'],
+      sameAs: ['https://x.com/getseentech', 'https://www.linkedin.com/company/getseentech', 'https://www.crunchbase.com/organization/seen-seentech-io'],
     });
   });
 
@@ -56,10 +56,10 @@ describe('the Organization in the structured data', () => {
     expect(org.email).toBe(BUSINESS_INFO.email);
     expect(org.identifier.value).toBe(BUSINESS_INFO.unifiedNumber);
     expect(org.address).toEqual(postalAddress());
-    expect(org.sameAs).toEqual(socialProfileUrls());
+    expect(org.sameAs).toEqual(sameAsUrls());
     const other = buildOrganizationJsonLd({ ...BUSINESS_INFO, unifiedNumber: '7000000000', socialProfiles: [{ key: 'x', name: 'X', url: 'https://x.com/other' }] }) as Record<string, any>;
     expect(other.identifier.value).toBe('7000000000');
-    expect(other.sameAs).toEqual(['https://x.com/other']);
+    expect(other.sameAs).toEqual(['https://x.com/other', 'https://www.crunchbase.com/organization/seen-seentech-io']);
   });
 
   it('with no account there is no sameAs at all, not an empty list', () => {
@@ -76,10 +76,11 @@ describe('the Organization in the structured data', () => {
 });
 
 describe('the official accounts under every page', () => {
-  it('are the same list three times: businessInfo.ts, the structured data, the footer', () => {
+  it('are the same list three times: businessInfo.ts, the structured data, the footer (Crunchbase in sameAs only)', () => {
     const footer = meLinks(renderBusinessBlock());
     expect(footer).toEqual(socialProfileUrls());
-    expect(footer).toEqual((buildOrganizationJsonLd() as { sameAs: string[] }).sameAs);
+    expect([...footer, 'https://www.crunchbase.com/organization/seen-seentech-io']).toEqual((buildOrganizationJsonLd() as { sameAs: string[] }).sameAs);
+    expect(footer).not.toContain('https://www.crunchbase.com/organization/seen-seentech-io');
     expect(footer).toEqual(BUSINESS_INFO.socialProfiles.map((p) => p.url));
     expect(footer.length).toBeGreaterThan(0);
   });

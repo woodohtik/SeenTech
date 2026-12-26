@@ -2165,7 +2165,7 @@
     "verifying_pin": "Verifying...",
     "vertical_clothing": "Clothing",
     "vertical_tailoring": "Tailoring",
-    "vertical_upholstery": "Upholstery",
+    "vertical_womens": "Abayas and dresses",
     "welcome_back": "Welcome Back",
     "pin_locked_offline": "Too many attempts. Wait {{minutes}} minutes and try again.",
     "pin_offline_no_match": "No internet connection, and the PIN entered does not match the last successful sign-in on this device.",
