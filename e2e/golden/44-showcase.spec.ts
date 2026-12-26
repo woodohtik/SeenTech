@@ -87,14 +87,16 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await page.keyboard.press('Escape');
 
     // 4. The customers.
+    // 20 to a page (48 in all): the page shows the shop's own customers, whichever come first.
     await page.goto('/customers');
-    await expect(seen(page, heroCustomer)).toBeVisible({ timeout: 30_000 });
+    const anyCustomer = new RegExp(data.customers.map((c) => c.name).join('|'));
+    await expect(page.getByText(anyCustomer).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
     await looksReal(page, 'customers');
     await shot(page, label, 5, 'customers');
 
     // 5. The stock: the cloths' pictures, and the two under their minimum.
     await page.goto('/inventory');
-    await expect(page.locator('img[src*="/assets/showcase/"]').first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('img[src*="/assets/showcase/"]').filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
     await looksReal(page, 'inventory');
     await shot(page, label, 6, 'inventory');
 
