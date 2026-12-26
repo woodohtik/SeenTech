@@ -16,6 +16,7 @@ import { NOPOS_PEOPLE, noPosShopSql } from './nopos/seedSql';
 import { VERTICAL_SHOPS } from './verticals/shops';
 import { PRIVACY_VERSION, TERMS_VERSION } from '../../src/legal/legalVersions';
 import { verticalShopsSql } from './verticals/seedSql';
+import { SHOWCASE, showcaseFillSql, showcaseShopSql } from './showcase/seedSql';
 
 const q = (v: string | number | boolean | null) =>
   v === null ? 'NULL' : typeof v === 'string' ? `'${v.replace(/'/g, "''")}'` : String(v);
@@ -59,6 +60,14 @@ async function main() {
     noPosUid[person.email] = created.user.id;
   }
 
+  // seen-showcase-shop-task.md, phase 5: «سين للخياطة», the shop shown to customers, for 44-showcase.
+  const showcaseUid: Record<string, string> = {};
+  for (const person of SHOWCASE.people) {
+    const { data: created, error } = await sb.auth.admin.createUser({ email: person.email, password: TEST_PASSWORD, email_confirm: true, user_metadata: { full_name: person.name } });
+    if (error || !created.user) throw new Error(`user ${person.email}: ${JSON.stringify(error)}`);
+    showcaseUid[person.email] = created.user.id;
+  }
+
   // seen-superadmin-audit-2026-12-10-task.md, phase 5: the platform's admin, for 29-superadmin.
   const { data: admin, error: adminError } = await sb.auth.admin.createUser({ email: SUPER_ADMIN.email, password: TEST_PASSWORD, email_confirm: true, user_metadata: { full_name: SUPER_ADMIN.name } });
   if (adminError || !admin.user) throw new Error(`user ${SUPER_ADMIN.email}: ${JSON.stringify(adminError)}`);
@@ -88,6 +97,7 @@ INSERT INTO public.branch_inventory (tenant_id, branch_id, item_id, quantity) VA
   (${q(SHOP.tenantId)}, ${q(SHOP.branchId)}, ${q(PRODUCT.id)}, ${PRODUCT.stock});
 ${verticalShopsSql(ownerUid)}
 ${noPosShopSql(noPosUid)}
+${showcaseShopSql(showcaseUid)}
 INSERT INTO public.users (id, email, display_name, terms_version, privacy_version, legal_accepted_at)
 VALUES (${q(admin.user.id)}, ${q(SUPER_ADMIN.email)}, ${q(SUPER_ADMIN.name)}, ${q(TERMS_VERSION)}, ${q(PRIVACY_VERSION)}, now())
 ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, display_name = EXCLUDED.display_name;
@@ -106,6 +116,9 @@ END
 $seed$;
 `);
 
+  // The showcase shop filled by the script's own SQL, as `--profile showcase` does (its own transaction).
+  runSql(showcaseFillSql());
+
   // The seed is checked, not assumed.
   const { data: staff, error } = await sb.from('staff').select('id').eq('tenant_id', SHOP.tenantId);
   if (error || staff?.length !== keys.length) throw new Error(`seed did not take: ${JSON.stringify(error ?? staff)}`);
@@ -115,6 +128,9 @@ $seed$;
   const { data: noPosStaff } = await sb.from('staff').select('id').eq('tenant_id', NOPOS.tenantId);
   if (noPosStaff?.length !== NOPOS_PEOPLE.length) throw new Error(`the second men's shop did not take: ${noPosStaff?.length}`);
   console.log(`seeded ${NOPOS.name}: ${NOPOS_PEOPLE.length} staff`);
+  const { count: showcaseOrders } = await sb.from('orders').select('id', { count: 'exact', head: true }).eq('tenant_id', SHOWCASE.tenantId);
+  if (showcaseOrders !== 133) throw new Error(`the showcase shop did not take: ${showcaseOrders} orders`);
+  console.log(`seeded ${SHOWCASE.name}: 133 orders`);
   const { data: saas } = await sb.from('saas_users').select('uid').eq('email', SUPER_ADMIN.email);
   if (saas?.length !== 1) throw new Error(`the platform admin did not take: ${saas?.length}`);
   console.log(`seeded ${SHOP.name}: ${keys.length} staff, 1 customer, ${FABRIC.stock} m of ${FABRIC.name}, ${PRODUCT.stock} × ${PRODUCT.name}`);

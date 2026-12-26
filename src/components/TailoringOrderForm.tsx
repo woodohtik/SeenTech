@@ -391,7 +391,7 @@ function TailoringOrderFormBody({
   // ---- per-line fabric ----
   const fabricOptions = useMemo(() => [ // T9: «اختر قماش...» is the field's hint, not a choice with a tick
     ...fabrics.map((item) => ({
-      value: item.id,
+      value: item.id, image: item.images?.[0]?.url ?? (typeof item.images?.[0] === 'string' ? item.images[0] : undefined), // its picture, if it has one
       // Without a readable branch balance, show the name alone rather than a stale number.
       label: branchStock ? `${item.name} (${formatItemStock(item, branchStock[item.id] ?? 0)})` : item.name,
     })),
