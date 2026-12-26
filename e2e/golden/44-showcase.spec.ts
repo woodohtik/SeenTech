@@ -22,6 +22,9 @@ const owner = SHOWCASE.people[0];
 /** Words a customer must never read in this shop. */
 const TRIAL_WORDS = /ديمو|تجريبي|تجريبية|تجربة|الفترة التجريبية|\bdemo\b/i;
 
+/** The name where it is on screen (a page keeps a hidden copy for the other width's layout). */
+const seen = (page: Page, text: string) => page.getByText(text).filter({ visible: true }).first();
+
 async function looksReal(page: Page, where: string) {
   await expect(page.locator('html'), `${where}: the shop is «محل عرض»`).toHaveClass(/seen-showcase/);
   await expect(page.locator('html'), `${where}: no test-data tools`).not.toHaveClass(/seen-test-tools/);
@@ -59,11 +62,11 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
 
     // 2. The orders, and the hero order: three pieces of two cloths.
     await page.goto('/orders');
-    await expect(page.getByText(heroCustomer).first()).toBeVisible({ timeout: 30_000 });
+    await expect(seen(page, heroCustomer)).toBeVisible({ timeout: 30_000 });
     await looksReal(page, 'orders');
     await shot(page, label, 2, 'orders');
     await openOrderDetails(page, 133, heroCustomer);
-    await expect(page.getByText(heroCustomer).last()).toBeVisible({ timeout: 20_000 });
+    await expect(seen(page, heroCustomer)).toBeVisible({ timeout: 20_000 });
     await looksReal(page, 'order 133');
     await shot(page, label, 3, 'order-133');
 
@@ -82,7 +85,7 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
 
     // 4. The customers.
     await page.goto('/customers');
-    await expect(page.getByText(heroCustomer).first()).toBeVisible({ timeout: 30_000 });
+    await expect(seen(page, heroCustomer)).toBeVisible({ timeout: 30_000 });
     await looksReal(page, 'customers');
     await shot(page, label, 5, 'customers');
 
