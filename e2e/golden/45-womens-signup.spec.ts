@@ -104,11 +104,11 @@ test('a women\'s workshop signs up from the sign-up screen and hands over its fi
   found.push(...await mensWords('مبروك أول عميل', party(page)));
   await party(page).getByRole('button', { name: 'لاحقاً' }).click();
 
-  // 4. The first piece: the customer's fabric, an abaya.
+  // 4. The first piece: the customer's fabric («قماش العميل»: «قماش خارجي» is the thobe shops' word), an abaya.
   await atStep(page, 'piece');
   found.push(...await mensWords('دليل أول طلب', guide(page)));
   await form.getByRole('button', { name: 'اختر قماش...' }).first().click();
-  await page.getByRole('option', { name: /قماش خارجي/ }).first().click();
+  await page.getByRole('option', { name: /قماش العميل/ }).first().click();
   await pieceType(page, form, 0, 'عباية');
   await page.screenshot({ path: `${SHOTS}/3-abaya.png` });
 
@@ -134,7 +134,7 @@ test('a women\'s workshop signs up from the sign-up screen and hands over its fi
   await form.getByRole('button', { name: 'تفصيل جديد' }).first().click();
   await expect(form.locator('[data-order-row="1"]').filter({ visible: true })).toHaveCount(1, { timeout: 10_000 });
   await form.locator('[data-order-row="1"]').filter({ visible: true }).getByRole('button', { name: 'اختر قماش...' }).click();
-  await page.getByRole('option', { name: /قماش خارجي/ }).first().click();
+  await page.getByRole('option', { name: /قماش العميل/ }).first().click();
   await pieceType(page, form, 1, 'فستان سهرة');
   await form.locator('[data-order-row="1"]').filter({ visible: true }).getByRole('textbox', { name: 'سعر القطعة' }).fill('450');
 

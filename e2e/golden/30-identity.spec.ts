@@ -5,7 +5,12 @@ import { expect, test } from '@playwright/test';
 // official accounts, the same everywhere -- and /login with a description and an H1 of its own.
 const UNIFIED = '7055324813';
 const X = 'https://x.com/getseentech';
-const SENTENCE = `سين (seentech.io) نظام لإدارة محلات تفصيل الثياب في السعودية، من شركة سين تكنولوجي في جدة، الرقم الوطني الموحد ${UNIFIED}.`;
+// seen-clothing-direction-task.md: clothing shops, made to measure and ready-made; LinkedIn is an
+// account under the page, Crunchbase only one of the structured data's sameAs.
+const LINKEDIN = 'https://www.linkedin.com/company/getseentech';
+const CRUNCHBASE = 'https://www.crunchbase.com/organization/seen-seentech-io';
+const ACCOUNTS = [X, LINKEDIN];
+const SENTENCE = `سين (seentech.io) نظام لإدارة محلات الملابس في السعودية، تفصيل وجاهز، من شركة سين تكنولوجي في جدة، الرقم الوطني الموحد ${UNIFIED}.`;
 const LOGIN_DESCRIPTION = 'دخول أصحاب المحلات وموظفينهم إلى نظام سين لإدارة محلات الخياطة';
 
 const jsonLd = (html: string): Array<Record<string, any>> =>
@@ -23,40 +28,43 @@ test('the home page and «عن سين» name the company in their structured dat
     expect(org.address).toMatchObject({ '@type': 'PostalAddress', addressLocality: 'جدة', postalCode: '22252', addressCountry: 'SA' });
     expect(org.address.streetAddress).toContain('3261');
     expect(org.areaServed).toBe('SA');
-    expect(org.sameAs).toEqual([X]);
-    // The icons under the page are the structured data's accounts, one for one.
-    expect(meLinks(html), address).toEqual(org.sameAs);
+    expect(org.sameAs).toEqual([...ACCOUNTS, CRUNCHBASE]);
+    // The icons under the page are the structured data's accounts, in its order.
+    expect(meLinks(html), address).toEqual(ACCOUNTS);
   }
 });
 
 test('the blog and an article carry the same accounts under them', async ({ request }) => {
   for (const address of ['/blog/', '/blog/how-to-measure-a-thobe', '/pricing']) {
-    expect(meLinks(await (await request.get(address)).text()), address).toEqual([X]);
+    expect(meLinks(await (await request.get(address)).text()), address).toEqual(ACCOUNTS);
   }
 });
 
-test('the account under the page is a link a finger can press', async ({ page }) => {
+test('the accounts under the page are links a finger can press', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/about');
-  const link = page.locator('.biz-social a');
-  await expect(link).toHaveCount(1);
-  await expect(link).toHaveAttribute('href', X);
-  await expect(link).toHaveAttribute('aria-label', 'سين في X');
-  const box = (await link.boundingBox())!;
-  expect(box.width).toBeGreaterThanOrEqual(44);
-  expect(box.height).toBeGreaterThanOrEqual(44);
+  const links = page.locator('.biz-social a');
+  await expect(links).toHaveCount(2);
+  for (const [i, [href, name]] of [[X, 'سين في X'], [LINKEDIN, 'سين في LinkedIn']].entries()) {
+    await expect(links.nth(i)).toHaveAttribute('href', href);
+    await expect(links.nth(i)).toHaveAttribute('aria-label', name);
+    const box = (await links.nth(i).boundingBox())!;
+    expect(box.width, name).toBeGreaterThanOrEqual(44);
+    expect(box.height, name).toBeGreaterThanOrEqual(44);
+  }
   // On the home page too, in the middle of the footer like the lines above it (it has its own styles).
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
-  const home = (await page.locator('#seen-landing .biz-social a').boundingBox())!;
-  expect(Math.abs(home.x + home.width / 2 - 640)).toBeLessThan(40);
-  expect(home.width).toBeGreaterThanOrEqual(44);
+  const icons = await page.locator('#seen-landing .biz-social a').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [r.left, r.right, r.width]; }));
+  expect(icons).toHaveLength(2);
+  expect(Math.abs((Math.min(...icons.map((b) => b[0])) + Math.max(...icons.map((b) => b[1]))) / 2 - 640)).toBeLessThan(40);
+  for (const b of icons) expect(b[2]).toBeGreaterThanOrEqual(44);
 });
 
 test('llms.txt and «عن سين» open with who Seen is', async ({ request, page }) => {
   const txt = await (await request.get('/llms.txt')).text();
   expect(txt.split('\n').slice(0, 3)).toEqual(['# سين', '', `> ${SENTENCE}`]);
-  expect(txt).toContain(`## روابط\n\n- [سين في X](${X})`);
+  expect(txt).toContain(`## روابط\n\n- [سين في X](${X})\n- [سين في LinkedIn](${LINKEDIN})`);
   await page.goto('/about');
   await expect(page.locator('p.lede')).toContainText(SENTENCE);
 });
@@ -93,7 +101,7 @@ test('whoever opens /login and goes to the home page without a reload gets the h
   await page.evaluate(() => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); });
   await expect(page.locator('#seen-landing h1')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('#seen-landing section').first()).toBeVisible();
-  await expect(page).toHaveTitle(/نظام إدارة محلات الخياطة/);
+  await expect(page).toHaveTitle(/نظام إدارة محلات الملابس والخياطة/);
   await expect(page).toHaveURL(/\/$/);
 });
 

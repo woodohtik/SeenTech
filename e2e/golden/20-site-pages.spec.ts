@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { db } from './db';
 import { signIn } from './helpers';
 
 // Golden path 20 (seen-seo-home-landing-pages-task.md, phases 2 and 4): the
@@ -8,24 +7,19 @@ import { signIn } from './helpers';
 // «سجل اهتمامك» lands in public.leads and only then says so. Phase 3: "/"
 // answers with the home page's text before any JavaScript; a visitor sees it
 // without an iframe; someone signed in never sees it, not for one frame.
-const HOME_H1 = 'نظام إدارة محلات الخياطة والتفصيل في السعودية';
+// seen-clothing-direction-task.md: clothing shops, made to measure and ready-made; the
+// women's page is a landing page with its own sign-up, and the curtains page is gone.
+const HOME_H1 = 'نظام إدارة محلات الملابس والخياطة في السعودية';
 const PAGES = [
   ['/mens-tailoring-software', 'برنامج محل خياطة رجالي يمسك الطلب من المقاس لين التسليم'],
   ['/zatca-e-invoicing', 'فاتورة زاتكا لمحل الخياطة من نفس طلب الثوب'],
-  ['/tailoring-software-riyadh', 'برنامج لمحلات الخياطة في الرياض، ونجهزه في محلك'],
+  ['/tailoring-software-riyadh', 'برنامج لمحلات الخياطة في الرياض'],
   ['/tailoring-software-jeddah', 'برنامج لمحلات الخياطة في جدة، من شركة من جدة'],
-  ['/womens-tailoring-software', 'نظام للمشاغل النسائية من سين: سجل اهتمامك'],
-  ['/curtains-upholstery-software', 'برنامج لمحلات الستائر والتنجيد من سين: سجل اهتمامك'],
+  ['/womens-tailoring-software', 'نظام للمشاغل النسائية: عبايات وفساتين'],
   // seen-aeo-ai-search-task.md, phase 2.
   ['/pricing', 'كم سعر سين لمحل الخياطة؟'],
   ['/about', 'عن سين'],
 ] as const;
-
-const phone = () => `05${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`;
-const sent: string[] = [];
-test.afterAll(async () => {
-  if (sent.length) await db().from('leads').delete().in('phone', sent);
-});
 
 test('each page opens at its Arabic address, encoded or not, with one H1 and no app shell', async ({ page, request }) => {
   for (const [path, h1] of PAGES) {
@@ -49,6 +43,7 @@ test('for crawlers: llms.txt and robots.txt are plain text, and a missing file i
   expect(text.startsWith('# سين\n')).toBe(true);
   for (const [path] of PAGES) expect(text, path).toContain(`](https://www.seentech.io${path})`);
   expect(text).toMatch(/\]\(https:\/\/www\.seentech\.io\/blog\/[^)]+\): \S/);
+  expect(text).not.toMatch(/ستائر|تنجيد|curtains/);
   const robots = await request.get('/robots.txt');
   expect(robots.headers()['content-type']).toMatch(/^text\/plain/);
   expect(await robots.text()).toBe('User-agent: *\nDisallow: /\n');
@@ -79,20 +74,18 @@ test('a landing page: «ابدأ الآن» opens the sign-up screen, and the ar
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(PAGES[0][1]);
 });
 
-test('a waiting page: the sign-up is saved with its city and kind of work, then the page says so', async ({ page }) => {
-  const mobile = phone();
-  sent.push(mobile);
+test("the women's page is a landing page: «ابدأ الآن» opens the sign-up on women's tailoring, and no waiting list is left", async ({ page, request }) => {
   await page.goto('/womens-tailoring-software');
-  await page.getByLabel('اسم المحل').fill('مشغل الفحص الذهبي');
-  await page.getByLabel('الجوال').fill(mobile);
-  await page.getByLabel('المدينة').fill('جدة');
-  await page.getByLabel('نوع الشغل').selectOption('dresses');
-  const success = page.getByText('سجلنا اهتمامك، ونبلغك أول ما تنفتح النسخة.');
-  await expect(success).toBeHidden();
-  await page.locator('form[data-lead-kind] button[type=submit]').click();
-  await expect(success).toBeVisible({ timeout: 20_000 });
-  const { data } = await db().from('leads').select('source, status, city, interest').eq('phone', mobile);
-  expect(data).toEqual([{ source: 'waitlist_womens', status: 'waitlist', city: 'جدة', interest: 'dresses' }]);
+  await expect(page.locator('form[data-lead-kind]')).toHaveCount(0);
+  await expect(page.getByText('سجل اهتمامك')).toHaveCount(0);
+  await expect(page.locator('a[data-track="cta_page"]')).toHaveAttribute('href', /\/login\?view=register&vertical=womens_tailoring$/);
+  await expect(page.getByText('999').first()).toBeVisible();
+  // The curtains page's old address goes home, in one step.
+  for (const form of ['/curtains-upholstery-software', '/curtains-upholstery-software/']) {
+    const res = await request.get(form, { maxRedirects: 0 });
+    expect(res.status(), form).toBe(301);
+    expect(res.headers().location, form).toBe('/');
+  }
 });
 
 test('"/" without JavaScript: one H1 with the new text, the four sections, the questions, the price, the structured data', async ({ request }) => {
@@ -104,16 +97,16 @@ test('"/" without JavaScript: one H1 with the new text, the four sections, the q
   expect(html.match(/<h1>(.*?)<\/h1>/)![1].replace(/<[^>]+>/g, '')).toBe(HOME_H1);
   const h2 = [...html.matchAll(/<h2>(.*?)<\/h2>/g)].map((m) => m[1]);
   // seen-landing-restore-design-task.md: the SEO four in their order, and the four the old design brought back. Eight, no more.
-  expect(h2).toEqual(['وين يضيع الشغل في محل الخياطة؟', 'ايش يسوي سين في محلك؟', 'الأنشطة التجارية التي نخدمها', 'مش مجرد نظام، مبني لمحلك', 'كيف نبدأ معك؟', 'كم سعر سين؟', 'بياناتك خط أحمر', 'أسئلة شائعة']);
+  expect(h2).toEqual(['وين يضيع الشغل في محل الخياطة؟', 'ايش يسوي سين في محلك؟', 'الأنشطة التجارية التي نخدمها', 'مو مجرد نظام، مبني لمحلك', 'كيف نبدأ معك؟', 'كم سعر سين؟', 'بياناتك خط أحمر', 'أسئلة شائعة']);
   const questions = [...html.matchAll(/<details class="q"><summary>(.*?)<\/summary>/g)].map((m) => m[1]);
-  expect(questions).toEqual(['هل سين مربوط بزاتكا؟', 'مين يجهز النظام في المحل؟', 'هل أقدر أجرب قبل ما أدفع؟', 'وين تشتغلون؟', 'هل بياناتي محفوظة؟', 'أنا ما أفهم بالأنظمة، صعب علي؟']);
+  expect(questions).toEqual(['هل سين مربوط بزاتكا؟', 'كيف يكون التدريب؟', 'هل أقدر أجرب قبل ما أدفع؟', 'وين تشتغلون؟', 'هل بياناتي محفوظة؟', 'أنا ما أفهم بالأنظمة، صعب علي؟']);
   expect(html).toContain('السعر 999 ريال بالسنة لأول 10 محلات');
   for (const [address] of PAGES) expect(html, address).toContain(`href="${address}" data-page`);
   expect(html).toContain('<link rel="canonical" href="https://www.seentech.io/" />');
   const data = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   expect(data.map((d) => d['@type'])).toEqual(['Organization', 'SoftwareApplication', 'FAQPage']);
   expect(data[2].mainEntity.map((q: { name: string }) => q.name)).toEqual(questions);
-  for (const old of ['معتمد من زاتكا', 'على مدار الساعة', 'نسخ احتياطي', '24/7', 'متوافق مع PDPL', 'تشفير كامل', 'متوافق مع زاتكا', 'جاهز لزاتكا', 'seen.sa', 'سين لتقنية المعلومات', '<iframe']) expect(html).not.toContain(old);
+  for (const old of ['معتمد من زاتكا', 'على مدار الساعة', 'نسخ احتياطي', '24/7', 'متوافق مع PDPL', 'تشفير كامل', 'متوافق مع زاتكا', 'جاهز لزاتكا', 'seen.sa', 'سين لتقنية المعلومات', '<iframe', 'ستائر', 'تنجيد', 'كنب', 'نجيك']) expect(html).not.toContain(old);
 });
 
 test("a visitor: the home page shows without an iframe, stays through the app's start, and its links work", async ({ page }) => {
