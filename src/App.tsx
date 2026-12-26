@@ -13,7 +13,7 @@ import {
 // -- كل مستخدم مسجّل دخول (حتى الكاشير) كان يُحمِّل LandingPage.html المضمّن
 // (~74KB) ضمن حزمته الرئيسية بلا أي استفادة منه إطلاقاً.
 const OrderTracking = React.lazy(() => import('./components/public/OrderTracking'));
-const CustomerMeasurementsForm = React.lazy(() => import('./components/public/CustomerMeasurementsForm'));
+const MeasurementsTokenPage = React.lazy(() => import('./components/public/MeasurementsTokenPage'));
 const LandingPage = React.lazy(() => import('./components/LandingPage'));
 const PartnerLogin = React.lazy(() => import('./components/public/PartnerLogin'));
 // seen-readiness-fixes-task.md P5 (PLATFORM-01): the privacy policy and the terms of use.
@@ -57,7 +57,7 @@ const MeasurementsRoute = () => {
   const { token } = useParams();
   return (
     <React.Suspense fallback={<PageSkeleton />}>
-      <CustomerMeasurementsForm token={token || ''} />
+      <MeasurementsTokenPage token={token || ''} />
     </React.Suspense>
   );
 };
