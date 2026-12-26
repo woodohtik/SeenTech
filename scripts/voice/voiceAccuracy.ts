@@ -71,3 +71,14 @@ export function parseSentences(file: string): Sentence[] {
       return { n: i + 1, text: text.trim(), keys: keys.split(/[,،]/).map((k) => k.trim()).filter(Boolean) };
     });
 }
+
+/**
+ * Each sentence scored against its own text, before anything is sent: a key word the sentence does not have
+ * (a «الخميس» where it says «للخميس») would fail even a perfect transcript. The ones that fail, by number.
+ */
+export function sentencesThatFailThemselves(sentences: Sentence[]): Array<{ n: number; missing: string[] }> {
+  return sentences
+    .map((s) => ({ n: s.n, scored: scoreSentence(s, s.text) }))
+    .filter((r) => !r.scored.pass)
+    .map((r) => ({ n: r.n, missing: r.scored.missing }));
+}
