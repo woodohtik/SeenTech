@@ -2668,6 +2668,7 @@
     "customer_added_success": "تمت إضافة العميل بنجاح",
     "customer_has_dues": "العميل لديه مستحقات معلقة. اضغط لعرض التفاصيل",
     "customer_measurements": "مقاسات العميل (الثوب)",
+    "customer_measurements_womens": "مقاسات العميلة",
     "customer_measurements_auto": "مقاسات العميل (آلي)",
     "customer_name_phone_invalid": "يرجى كتابة اسم العميل ورقم الهاتف بشكل صحيح",
     "customer_name_phone_required": "يرجى كتابة الاسم الكامل ورقم الهاتف بشكل صحيح",

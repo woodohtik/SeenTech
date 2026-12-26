@@ -14,7 +14,7 @@ describe('the platform text\'s tone', () => {
   });
 
   it('the new default, in the dialect, is not', () => {
-    expect(PLATFORM_TEXT_DEFAULT).toBe('سين برنامج لإدارة محلات التفصيل (رجالي ونسائي وستائر وتنجيد). ساعد صاحب المحل والموظفين بإجابات قصيرة باللهجة، ودلّهم على مكان كل شي في النظام.');
+    expect(PLATFORM_TEXT_DEFAULT).toBe('سين برنامج لإدارة محلات الملابس، تفصيل وجاهز (رجالي ونسائي). ساعد صاحب المحل والموظفين بإجابات قصيرة باللهجة، ودلّهم على مكان كل شي في النظام.');
     expect(soundsFormal(PLATFORM_TEXT_DEFAULT)).toBe(false);
     expect(soundsFormal('')).toBe(false);
   });

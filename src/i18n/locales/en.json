@@ -2658,6 +2658,7 @@
     "customer_added_success": "Customer added successfully",
     "customer_has_dues": "This customer has outstanding dues. Tap to view details",
     "customer_measurements": "Customer Measurements (Thobe)",
+    "customer_measurements_womens": "Customer measurements",
     "customer_measurements_auto": "Customer Measurements (Auto)",
     "customer_name_phone_invalid": "Enter the customer name and phone number correctly",
     "customer_name_phone_required": "Enter the full name and phone number correctly",

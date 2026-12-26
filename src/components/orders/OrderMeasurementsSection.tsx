@@ -24,7 +24,8 @@ export default function OrderMeasurementsSection({ t, orderMeasurements, order, 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-black text-content-muted uppercase flex items-center gap-2">
           <Ruler size={14} />
-          {t('orders.customer_measurements')}
+          {/* A women's order is not a thobe's (seen-clothing-direction-task.md, phase 1). */}
+          {t(capabilities.body_measurements === 'womens' ? 'orders.customer_measurements_womens' : 'orders.customer_measurements')}
         </h3>
         {/* The sheet with the order's measurements (seen-measurement-templates-task.md, phase 6). */}
         {/* An order's pieces each on its sheet, the same as the orders list's ruler (seen-order-sheet-untaxed-invoice-task.md, phase 3). */}
