@@ -75,7 +75,10 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await openNewOrder(page);
     const form = await chooseOrderCustomer(page, heroCustomer);
     await orderTab(form, 'pieces');
-    await form.getByRole('button', { name: 'اختر قماش...' }).first().click();
+    // Over 10 cloths the list is a search box (SmartSelect's combobox): opened as a person does, the arrow key.
+    const fabricField = form.getByPlaceholder('اختر قماش...').first();
+    await fabricField.click();
+    if (!(await page.getByRole('option').first().isVisible())) await fabricField.press('ArrowDown');
     const pictured = page.getByRole('option').locator('img[src*="/assets/showcase/"]');
     await expect(pictured.first()).toBeVisible({ timeout: 20_000 });
     expect(await pictured.count(), 'the cloths have their pictures in the order').toBeGreaterThanOrEqual(10);

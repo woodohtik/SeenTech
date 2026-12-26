@@ -3,7 +3,7 @@
 --   CI:    supabase test db
 --   Here:  npx tsx scripts/db/pgtap-linked.ts supabase/tests/showcase_shop_seed_test.sql   (staging, rolled back)
 BEGIN;
-SELECT plan(25);
+SELECT plan(26);
 
 SET LOCAL session_replication_role = replica;
 INSERT INTO auth.users (id, email) VALUES ('5e100001-0000-4000-8000-000000000000', 'show-1-0@example.invalid'), ('5e100001-0000-4000-8000-000000000001', 'show-1-1@example.invalid'), ('5e100001-0000-4000-8000-000000000002', 'show-1-2@example.invalid'), ('5e100001-0000-4000-8000-000000000003', 'show-1-3@example.invalid'), ('5e100001-0000-4000-8000-000000000004', 'show-1-4@example.invalid'), ('5e100001-0000-4000-8000-000000000005', 'show-1-5@example.invalid'), ('5e100001-0000-4000-8000-000000000006', 'show-1-6@example.invalid');
@@ -51,7 +51,7 @@ DECLARE
   v_shop record; v_today date := (now() AT TIME ZONE 'Asia/Riyadh')::date;
   u_owner uuid; u_mgr uuid; u_bm uuid; u_cash uuid; u_wh uuid; s_tail uuid; b_main uuid; b_two uuid;
   v_who uuid; v_o jsonb; v_c jsonb; v_cust uuid; v_order uuid; v_items jsonb; v_p jsonb; v_res jsonb; v_rem numeric;
-  v_shift_c uuid; v_shift_b uuid; v_shift_m uuid; v_shift uuid; v_expected numeric; v_offer uuid; k int; j int;
+  v_end timestamptz; v_open timestamptz; v_shift_c uuid; v_shift_b uuid; v_shift_m uuid; v_shift uuid; v_expected numeric; v_offer uuid; k int; j int;
 BEGIN
   -- The shop again, inside the transaction: nothing is written unless it is a showcase shop.
   SELECT id, is_test, is_showcase, vertical, owner_uid INTO v_shop FROM public.tenants WHERE id = v_t FOR UPDATE;
@@ -172,9 +172,17 @@ BEGIN
     v_i := v_i + 1;
     v_d := (v_e->>0)::int;
     v_kind := v_e->>2;
-    -- The event's own time: its day at 4 pm and its minute; today's never after now.
-    v_at := ((v_today - v_d)::timestamp + interval '16 hours' + (v_e->>1)::int * interval '1 minute') AT TIME ZONE 'Asia/Riyadh';
-    IF v_at > now() - (v_n - v_i + 1) * interval '20 seconds' THEN v_at := now() - (v_n - v_i + 1) * interval '20 seconds'; END IF;
+    -- The event's own time: its day at 4 pm and its minute (to 10 pm). Today's, never after now: spread over
+    -- the day so far, from 4 pm when the run is in the evening, from 9 am when it is earlier (a demo in the
+    -- morning shows the morning's orders, not a minute of them just before the run).
+    IF v_d > 0 THEN
+      v_at := ((v_today - v_d)::timestamp + interval '16 hours' + (v_e->>1)::int * interval '1 minute') AT TIME ZONE 'Asia/Riyadh';
+    ELSE
+      v_end := least(now() - (v_n - v_i + 1) * interval '20 seconds', (v_today::timestamp + interval '22 hours') AT TIME ZONE 'Asia/Riyadh');
+      v_open := (v_today::timestamp + CASE WHEN now() > (v_today::timestamp + interval '17 hours') AT TIME ZONE 'Asia/Riyadh'
+                                           THEN interval '16 hours' ELSE interval '9 hours' END) AT TIME ZONE 'Asia/Riyadh';
+      v_at := CASE WHEN v_end > v_open THEN v_open + ((v_e->>1)::int / 361.0) * (v_end - v_open) ELSE v_end END;
+    END IF;
 
     IF v_kind = 'open' THEN
       v_who := CASE v_e->>3 WHEN 'c' THEN u_cash WHEN 'b' THEN u_bm ELSE u_mgr END;
@@ -476,7 +484,7 @@ DECLARE
   v_shop record; v_today date := (now() AT TIME ZONE 'Asia/Riyadh')::date;
   u_owner uuid; u_mgr uuid; u_bm uuid; u_cash uuid; u_wh uuid; s_tail uuid; b_main uuid; b_two uuid;
   v_who uuid; v_o jsonb; v_c jsonb; v_cust uuid; v_order uuid; v_items jsonb; v_p jsonb; v_res jsonb; v_rem numeric;
-  v_shift_c uuid; v_shift_b uuid; v_shift_m uuid; v_shift uuid; v_expected numeric; v_offer uuid; k int; j int;
+  v_end timestamptz; v_open timestamptz; v_shift_c uuid; v_shift_b uuid; v_shift_m uuid; v_shift uuid; v_expected numeric; v_offer uuid; k int; j int;
 BEGIN
   -- The shop again, inside the transaction: nothing is written unless it is a showcase shop.
   SELECT id, is_test, is_showcase, vertical, owner_uid INTO v_shop FROM public.tenants WHERE id = v_t FOR UPDATE;
@@ -597,9 +605,17 @@ BEGIN
     v_i := v_i + 1;
     v_d := (v_e->>0)::int;
     v_kind := v_e->>2;
-    -- The event's own time: its day at 4 pm and its minute; today's never after now.
-    v_at := ((v_today - v_d)::timestamp + interval '16 hours' + (v_e->>1)::int * interval '1 minute') AT TIME ZONE 'Asia/Riyadh';
-    IF v_at > now() - (v_n - v_i + 1) * interval '20 seconds' THEN v_at := now() - (v_n - v_i + 1) * interval '20 seconds'; END IF;
+    -- The event's own time: its day at 4 pm and its minute (to 10 pm). Today's, never after now: spread over
+    -- the day so far, from 4 pm when the run is in the evening, from 9 am when it is earlier (a demo in the
+    -- morning shows the morning's orders, not a minute of them just before the run).
+    IF v_d > 0 THEN
+      v_at := ((v_today - v_d)::timestamp + interval '16 hours' + (v_e->>1)::int * interval '1 minute') AT TIME ZONE 'Asia/Riyadh';
+    ELSE
+      v_end := least(now() - (v_n - v_i + 1) * interval '20 seconds', (v_today::timestamp + interval '22 hours') AT TIME ZONE 'Asia/Riyadh');
+      v_open := (v_today::timestamp + CASE WHEN now() > (v_today::timestamp + interval '17 hours') AT TIME ZONE 'Asia/Riyadh'
+                                           THEN interval '16 hours' ELSE interval '9 hours' END) AT TIME ZONE 'Asia/Riyadh';
+      v_at := CASE WHEN v_end > v_open THEN v_open + ((v_e->>1)::int / 361.0) * (v_end - v_open) ELSE v_end END;
+    END IF;
 
     IF v_kind = 'open' THEN
       v_who := CASE v_e->>3 WHEN 'c' THEN u_cash WHEN 'b' THEN u_bm ELSE u_mgr END;
@@ -1159,7 +1175,7 @@ DECLARE
   v_shop record; v_today date := (now() AT TIME ZONE 'Asia/Riyadh')::date;
   u_owner uuid; u_mgr uuid; u_bm uuid; u_cash uuid; u_wh uuid; s_tail uuid; b_main uuid; b_two uuid;
   v_who uuid; v_o jsonb; v_c jsonb; v_cust uuid; v_order uuid; v_items jsonb; v_p jsonb; v_res jsonb; v_rem numeric;
-  v_shift_c uuid; v_shift_b uuid; v_shift_m uuid; v_shift uuid; v_expected numeric; v_offer uuid; k int; j int;
+  v_end timestamptz; v_open timestamptz; v_shift_c uuid; v_shift_b uuid; v_shift_m uuid; v_shift uuid; v_expected numeric; v_offer uuid; k int; j int;
 BEGIN
   -- The shop again, inside the transaction: nothing is written unless it is a showcase shop.
   SELECT id, is_test, is_showcase, vertical, owner_uid INTO v_shop FROM public.tenants WHERE id = v_t FOR UPDATE;
@@ -1226,9 +1242,17 @@ BEGIN
     v_i := v_i + 1;
     v_d := (v_e->>0)::int;
     v_kind := v_e->>2;
-    -- The event's own time: its day at 4 pm and its minute; today's never after now.
-    v_at := ((v_today - v_d)::timestamp + interval '16 hours' + (v_e->>1)::int * interval '1 minute') AT TIME ZONE 'Asia/Riyadh';
-    IF v_at > now() - (v_n - v_i + 1) * interval '20 seconds' THEN v_at := now() - (v_n - v_i + 1) * interval '20 seconds'; END IF;
+    -- The event's own time: its day at 4 pm and its minute (to 10 pm). Today's, never after now: spread over
+    -- the day so far, from 4 pm when the run is in the evening, from 9 am when it is earlier (a demo in the
+    -- morning shows the morning's orders, not a minute of them just before the run).
+    IF v_d > 0 THEN
+      v_at := ((v_today - v_d)::timestamp + interval '16 hours' + (v_e->>1)::int * interval '1 minute') AT TIME ZONE 'Asia/Riyadh';
+    ELSE
+      v_end := least(now() - (v_n - v_i + 1) * interval '20 seconds', (v_today::timestamp + interval '22 hours') AT TIME ZONE 'Asia/Riyadh');
+      v_open := (v_today::timestamp + CASE WHEN now() > (v_today::timestamp + interval '17 hours') AT TIME ZONE 'Asia/Riyadh'
+                                           THEN interval '16 hours' ELSE interval '9 hours' END) AT TIME ZONE 'Asia/Riyadh';
+      v_at := CASE WHEN v_end > v_open THEN v_open + ((v_e->>1)::int / 361.0) * (v_end - v_open) ELSE v_end END;
+    END IF;
 
     IF v_kind = 'open' THEN
       v_who := CASE v_e->>3 WHEN 'c' THEN u_cash WHEN 'b' THEN u_bm ELSE u_mgr END;
@@ -1529,6 +1553,8 @@ SELECT is((SELECT count(*)::int FROM public.orders WHERE tenant_id = '5e000000-0
 SELECT is((SELECT count(*)::int FROM public.orders WHERE tenant_id = '5e000000-0000-4000-8000-000000000001' AND extract(isodow FROM order_date AT TIME ZONE 'Asia/Riyadh') = 5 AND (order_date AT TIME ZONE 'Asia/Riyadh')::date < (now() AT TIME ZONE 'Asia/Riyadh')::date), 0, 'no order on a past Friday');
 
 SELECT is((SELECT count(*)::int FROM public.orders WHERE tenant_id = '5e000000-0000-4000-8000-000000000001' AND ((order_date AT TIME ZONE 'Asia/Riyadh')::time < '16:00' OR (order_date AT TIME ZONE 'Asia/Riyadh')::time > '22:00') AND (order_date AT TIME ZONE 'Asia/Riyadh')::date < (now() AT TIME ZONE 'Asia/Riyadh')::date), 0, 'every past order between 4 pm and 10 pm');
+
+SELECT is((SELECT count(*)::int FROM public.orders WHERE tenant_id = '5e000000-0000-4000-8000-000000000001' AND (order_date AT TIME ZONE 'Asia/Riyadh')::date = (now() AT TIME ZONE 'Asia/Riyadh')::date AND (order_date AT TIME ZONE 'Asia/Riyadh')::time < '09:00' AND (now() AT TIME ZONE 'Asia/Riyadh')::time > '09:30'), 0, 'today''s orders over the day so far, not in the minute before the run');
 
 SELECT is((SELECT count(*)::int FROM public.tax_invoices i WHERE i.tenant_id = '5e000000-0000-4000-8000-000000000001' AND i.qr_payload IS DISTINCT FROM public.zatca_qr_payload((SELECT name FROM public.tenants WHERE id = '5e000000-0000-4000-8000-000000000001'), '300000000000003', i.issued_at, (SELECT o.total_amount::text FROM public.orders o WHERE o.id = i.order_id), (SELECT o.tax_amount::text FROM public.orders o WHERE o.id = i.order_id))), 0, 'every invoice''s QR carries the invoice''s own time');
 
