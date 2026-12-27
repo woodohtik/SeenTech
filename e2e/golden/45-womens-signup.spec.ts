@@ -87,7 +87,7 @@ test('a women\'s workshop signs up from the sign-up screen and hands over its fi
 
   // 2. «الوصول السريع», the shop a women's workshop.
   await expect(page).toHaveURL(/\/start$/, { timeout: 40_000 });
-  const { data: shop } = await db().from('tenants').select('id, vertical, measurement_unit').eq('owner_email', email).single();
+  const { data: shop } = await db().from('tenants').select('id, name, vertical, measurement_unit').eq('owner_email', email).single();
   expect(shop?.vertical, 'the shop is a women\'s workshop').toBe('womens_tailoring');
   expect(shop?.measurement_unit, 'a new women\'s workshop measures in centimetres').toBe('cm');
   await atStep(page, 'new_order');
@@ -195,7 +195,8 @@ test('a women\'s workshop signs up from the sign-up screen and hands over its fi
   // 12. The tracking page, as the customer opens it.
   const customer = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await customer.goto(`/track/${order!.tracking_token}`);
-  await expect(customer.getByText('أم سارة').first()).toBeVisible({ timeout: 30_000 });
+  // The tracking page names the shop, not the customer (OrderTracking.tsx shows shop_name only).
+  await expect(customer.getByRole('heading', { name: shop!.name })).toBeVisible({ timeout: 30_000 });
   found.push(...await mensWords('التتبع', customer.locator('body')));
   await customer.screenshot({ path: `${SHOTS}/10-tracking.png` });
   await customer.context().close();

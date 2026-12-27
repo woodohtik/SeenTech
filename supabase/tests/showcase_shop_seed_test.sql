@@ -1562,7 +1562,7 @@ SELECT ok((SELECT count(*)::int FROM public.tax_invoices WHERE tenant_id = '5e00
 
 SELECT is((SELECT count(*)::int FROM public.orders WHERE tenant_id = '5e000000-0000-4000-8000-000000000001' AND status_key = 'delivered' AND public.dashboard_order_completed_at(notes) IS NULL), 0, 'every delivered order has the time it was done, for the turnaround');
 
-SELECT is((SELECT count(*)::int FROM public.shifts WHERE tenant_id = '5e000000-0000-4000-8000-000000000001' AND status = 'open'), 2, 'today''s tills open (the main branch and «فرع النسيم»)');
+SELECT ok((SELECT count(*)::int FROM public.shifts WHERE tenant_id = '5e000000-0000-4000-8000-000000000001' AND status = 'open' AND branch_id = '5e300001-0000-4000-8000-000000000001') = 1 AND (SELECT count(*)::int FROM public.shifts WHERE tenant_id = '5e000000-0000-4000-8000-000000000001' AND status = 'open' AND (start_time AT TIME ZONE 'Asia/Riyadh')::date < (now() AT TIME ZONE 'Asia/Riyadh')::date) = 0, 'today''s till open at the main branch, and no till of an earlier day left open');
 
 SELECT is((SELECT count(*)::int FROM (SELECT discrepancy FROM public.shifts WHERE tenant_id = '5e000000-0000-4000-8000-000000000001' AND status = 'closed' AND staff_id = '5e200001-0000-4000-8000-000000000003' ORDER BY start_time DESC LIMIT 10) s WHERE discrepancy <> 0), 2, 'two of the cashier''s last ten tills a little out');
 

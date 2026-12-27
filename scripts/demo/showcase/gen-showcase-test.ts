@@ -79,7 +79,9 @@ export function showcaseTestSql(): string {
     `SELECT is(${count(`public.tax_invoices i WHERE i.${D} AND i.qr_payload IS DISTINCT FROM public.zatca_qr_payload((SELECT name FROM public.tenants WHERE id = '${SHOW}'), '300000000000003', i.issued_at, (SELECT o.total_amount::text FROM public.orders o WHERE o.id = i.order_id), (SELECT o.tax_amount::text FROM public.orders o WHERE o.id = i.order_id))`)}, 0, 'every invoice''s QR carries the invoice''s own time');`,
     `SELECT ok(${count(`public.tax_invoices WHERE ${D} AND issued_at < now() - interval '60 days'`)} > 0, 'and the old invoices keep their old dates');`,
     `SELECT is(${count(`public.orders WHERE ${D} AND status_key = 'delivered' AND public.dashboard_order_completed_at(notes) IS NULL`)}, 0, 'every delivered order has the time it was done, for the turnaround');`,
-    `SELECT is(${count(`public.shifts WHERE ${D} AND status = 'open'`)}, 2, 'today''s tills open (the main branch and «فرع النسيم»)');`,
+    // «وردية اليوم مفتوحة» (seen-showcase-shop-task.md, 8): a till opens on a day with money at it, so «فرع النسيم»'s
+    // is open today only when today has money there (on a Saturday, Friday's orders move to today) -- not every day.
+    `SELECT ok(${count(`public.shifts WHERE ${D} AND status = 'open' AND branch_id = '${bid(1, 1)}'`)} = 1 AND ${count(`public.shifts WHERE ${D} AND status = 'open' AND (start_time AT TIME ZONE 'Asia/Riyadh')::date < (now() AT TIME ZONE 'Asia/Riyadh')::date`)} = 0, 'today''s till open at the main branch, and no till of an earlier day left open');`,
     `SELECT is(${count(`(SELECT discrepancy FROM public.shifts WHERE ${D} AND status = 'closed' AND staff_id = '${sid(1, 3)}' ORDER BY start_time DESC LIMIT 10) s WHERE discrepancy <> 0`)}, 2, 'two of the cashier''s last ten tills a little out');`,
     `SELECT is(${count(`public.purchase_orders WHERE ${D} AND status = 'draft'`)}, 1, 'the purchase order for the two short cloths, waiting');`,
     `SELECT is(${count(`public.order_items i JOIN public.orders o ON o.id = i.order_id WHERE o.${D} AND o.order_number = 133`)}, 3, 'the hero order: 3 pieces');`,
