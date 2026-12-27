@@ -9,6 +9,7 @@ import { isRtlLang, localeOf } from '../../../lib/direction';
 import { getUnitLabel } from '../../../utils/fabricUomConverter';
 import { CurrencySymbol } from '../../CurrencySymbol';
 import { Highlighted } from './Highlighted';
+import { TimeSpace } from './Bubble';
 import { SHOWN_ITEMS, formatAmount, startsWithComma, toolSections, type Line, type Seg, type ToolSection } from './toolText';
 
 function Amount({ value }: { value: number }) {
@@ -23,17 +24,18 @@ function Amount({ value }: { value: number }) {
 
 const Segs = ({ segs, q }: { segs: Seg[]; q?: string }) => <>{segs.map((s, i) => (typeof s === 'string' ? <Highlighted key={i} text={s} query={q} /> : <Amount key={i} value={s.money} />))}</>;
 
-function LineView({ line, q }: { line: Line; q?: string }) {
+function LineView({ line, q, end }: { line: Line; q?: string; end?: React.ReactNode }) {
   return (
     <span className="block">
       {line.strong && <strong className="font-semibold"><Segs segs={line.strong} q={q} /></strong>}
       {line.strong && line.text && !startsWithComma(line.text) && ' '}
       {line.text && <Segs segs={line.text} q={q} />}
+      {end}
     </span>
   );
 }
 
-function SectionView({ section, q }: { section: ToolSection; q?: string }) {
+function SectionView({ section, q, timeSpace }: { section: ToolSection; q?: string; timeSpace?: boolean }) {
   const { t } = useTranslation();
   const [shownAll, setAll] = useState(false);
   // A search that finds something in the hidden items opens them.
@@ -43,8 +45,13 @@ function SectionView({ section, q }: { section: ToolSection; q?: string }) {
   return (
     <div className="flex flex-col gap-[1.2em]">
       {section.title && <strong className="block font-semibold"><Highlighted text={section.title} query={q} /></strong>}
-      {section.empty ? <p className="m-0"><Highlighted text={section.empty} query={q} /></p> : shown.map((block, i) => (
-        <p key={i} className="m-0">{block.map((line, j) => <LineView key={j} line={line} q={q} />)}</p>
+      {section.empty ? <p className="m-0"><Highlighted text={section.empty} query={q} />{timeSpace && <TimeSpace />}</p> : shown.map((block, i) => (
+        <p key={i} className="m-0">
+          {/* Inside the last line (each line is a block of its own), so the time sits at that line's end. */}
+          {block.map((line, j) => (
+            <LineView key={j} line={line} q={q} end={timeSpace && (all || hidden <= 0) && i === shown.length - 1 && j === block.length - 1 ? <TimeSpace /> : undefined} />
+          ))}
+        </p>
       ))}
       {!all && hidden > 0 && (
         <p className="m-0">
@@ -52,19 +59,20 @@ function SectionView({ section, q }: { section: ToolSection; q?: string }) {
           <button type="button" onClick={() => setAll(true)} className="text-[var(--sc-link)] font-semibold underline-offset-2 hover:underline">
             {t('ai.show_all')}
           </button>
+          {timeSpace && <TimeSpace />}
         </p>
       )}
     </div>
   );
 }
 
-export function ToolMessage({ name, result, highlight }: { name: string; result: any; highlight?: string }) {
+export function ToolMessage({ name, result, highlight, timeSpace }: { name: string; result: any; highlight?: string; timeSpace?: boolean }) {
   const { t, i18n } = useTranslation();
   const sections = toolSections(name, result, { t, locale: localeOf(i18n.language), unitLabel: (u) => getUnitLabel(u, i18n.language) });
   if (sections.length === 0) return null;
   return (
     <div data-tool-message={name} className="flex flex-col gap-[1.2em] text-[15px] leading-[20px] text-[var(--sc-ink)]">
-      {sections.map((s, i) => <SectionView key={i} section={s} q={highlight} />)}
+      {sections.map((s, i) => <SectionView key={i} section={s} q={highlight} timeSpace={timeSpace && i === sections.length - 1} />)}
     </div>
   );
 }

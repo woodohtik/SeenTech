@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { signUpTrial, skipFirstOrderGuide, trialEmail } from './trialShop';
+import { bubbleTimeProblems } from './bubbleEdges';
 
 // Golden path 41 (seen-assistant-salem-chat-task.md, phase 4): Salem's chat in a new shop. Open «اسأل سالم» (on the
 // phone ✦ in the top bar: the whole screen); the yellow note, then the welcome bubble with the shop owner's name;
@@ -97,6 +98,17 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     expect(Math.abs((m.x + m.width / 2) - (s.x + s.width / 2)), `${label}: the two sides`).toBeGreaterThan(20);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: nothing sideways`).toBe(true);
     await page.screenshot({ path: `${SHOTS}/${label}-2-card.png` });
+    // seen-salem-chat-buttons-task.md, phase 1: in every bubble the time is 4px or more inside and on no word --
+    // the welcome, your question, his reply with its data lines; light and dark; and at 320 on the phone.
+    expect(await bubbleTimeProblems(chat(page)), `${label}: the times`).toEqual([]);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    expect(await bubbleTimeProblems(chat(page)), `${label} dark: the times`).toEqual([]);
+    await page.emulateMedia({ colorScheme: 'light' });
+    if (phone) {
+      await page.setViewportSize({ width: 320, height });
+      expect(await bubbleTimeProblems(chat(page)), '320: the times').toEqual([]);
+      await page.setViewportSize({ width, height });
+    }
 
     // His profile from his name, and back.
     await header.click();

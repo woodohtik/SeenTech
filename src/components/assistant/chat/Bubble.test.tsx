@@ -5,7 +5,10 @@ import { cleanup, render, screen } from '@testing-library/react';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'ar' } }) }));
 
-import { Bubble } from './Bubble';
+import { Bubble, TimeSpace } from './Bubble';
+import { Markdown } from '../parts';
+import { MemoryRouter } from 'react-router-dom';
+import { ToolMessage } from './ToolMessage';
 
 afterEach(cleanup);
 
@@ -48,5 +51,56 @@ describe('a chat bubble', () => {
       expect(bubble.className, c).toContain(c);
     }
     expect(bubble.querySelector('[data-bubble-time]')!.className).toContain('text-[11px]');
+  });
+
+  // seen-salem-chat-buttons-task.md, phase 1: the time no longer floats (it went 2px out of the bubble on a line of
+  // its own); it sits in the corner and the last line of text keeps its room.
+  it('the time in the corner: 4px from the bottom, 8px from the end, never selected', () => {
+    const { container } = render(<Bubble from="salem" first time="9:42 ص">نص<TimeSpace /></Bubble>);
+    const time = container.querySelector('[data-bubble-time]')!;
+    for (const c of ['absolute', 'bottom-[4px]', 'end-[8px]', 'select-none']) expect(time.className, c).toContain(c);
+    expect(time.className).not.toContain('float-end');
+  });
+
+  it('the room on the last line: the time\'s own width + 8px, hidden, no text', () => {
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 61.2 } as DOMRect);
+    const { container } = render(<Bubble from="me" first time="9:42 ص" ticks="read">نص<TimeSpace /></Bubble>);
+    const space = container.querySelector<HTMLElement>('[data-time-space]')!;
+    expect(space.style.width).toBe('70px');
+    expect(space.getAttribute('aria-hidden')).toBe('true');
+    expect(space.textContent).toBe('');
+    expect(space.className).toContain('select-none');
+    rect.mockRestore();
+  });
+
+  it('no room outside a bubble, nor in one without a time', () => {
+    const { container, rerender } = render(<TimeSpace />);
+    expect(container.querySelector('[data-time-space]')).toBeNull();
+    rerender(<Bubble from="salem" first>نص<TimeSpace /></Bubble>);
+    expect(container.querySelector('[data-time-space]')).toBeNull();
+  });
+
+  it('a bubble with nothing to put the room on keeps 18px under it', () => {
+    const { container } = render(<Bubble from="me" first time="9:42 ص"><div>ملف</div></Bubble>);
+    expect(container.querySelector('[data-bubble]')!.className).toContain('[&:not(:has([data-time-space]))]:pb-[26px]');
+  });
+
+  it('in Salem\'s text: the last paragraph only; a list last keeps none', () => {
+    const { container, rerender } = render(<MemoryRouter><Bubble from="salem" first time="9:42"><Markdown source={'أول\n\nآخر'} timeSpace /></Bubble></MemoryRouter>);
+    const ps = container.querySelectorAll('p');
+    expect(ps[0].querySelector('[data-time-space]')).toBeNull();
+    expect(ps[1].lastElementChild).toHaveAttribute('data-time-space');
+    rerender(<MemoryRouter><Bubble from="salem" first time="9:42"><Markdown source={'قائمة:\n\n- أ\n- ب'} timeSpace /></Bubble></MemoryRouter>);
+    expect(container.querySelector('[data-time-space]')).toBeNull();
+  });
+
+  it('in the data lines: inside the last line itself', () => {
+    const { container } = render(
+      <Bubble from="salem" first time="9:42"><ToolMessage name="getSalesSummary" result={{ totalSales: 2340, invoiceCount: 7 }} timeSpace /></Bubble>,
+    );
+    const spaces = container.querySelectorAll('[data-time-space]');
+    expect(spaces).toHaveLength(1);
+    const lines = container.querySelectorAll('[data-tool-message] span.block');
+    expect(lines[lines.length - 1].lastElementChild).toBe(spaces[0]);
   });
 });

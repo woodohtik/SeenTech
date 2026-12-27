@@ -5,7 +5,7 @@ import { Markdown } from './parts';
 import { TOOLS, followUpsFor, progressKeyFor, suggestionsFor, type AssistantAccess } from './catalog';
 import { clockTime, relativeDay } from './formatters';
 import type { ChatMessage, ChatNotice, ChatProgress } from './types';
-import { Bubble } from './chat/Bubble';
+import { Bubble, TimeSpace } from './chat/Bubble';
 import { DayDivider } from './chat/DayDivider';
 import { SystemChip } from './chat/SystemChip';
 import { QuickReplies, TourReplies } from './chat/QuickReplies';
@@ -55,6 +55,8 @@ const AssistantReply = React.memo(function AssistantReply({
   const menu = useMessageActions({ enabled: isDone, side: 'salem', text: () => replyPlainText(message, t, localeOf(i18n.language)), onReply });
   // The empty reply the stream starts with: «يكتب…» shows until its first words.
   if (!message.content && cards.length === 0 && errors.length === 0 && tours.length === 0) return null;
+  // Which part ends the bubble: the time's room goes on its last line (Bubble.tsx, TimeSpace).
+  const lastPart = errors.length ? 'errors' : actions.length ? 'actions' : data.length ? 'data' : 'content';
 
   return (
     <>
@@ -70,10 +72,10 @@ const AssistantReply = React.memo(function AssistantReply({
         {...menu.bubbleProps}
       >
         {menu.menu}
-        {message.content && <Markdown source={message.content} highlight={highlight} onNavigate={onNavigate} className="text-[15px] leading-[20px] text-[var(--sc-ink)] gap-1.5" />}
+        {message.content && <Markdown source={message.content} highlight={highlight} onNavigate={onNavigate} timeSpace={lastPart === 'content'} className="text-[15px] leading-[20px] text-[var(--sc-ink)] gap-1.5" />}
         {/* Round 2, item 10: the data as lines in the same bubble, not cards. */}
         {data.map((tr, i) => (
-          <div key={`d-${i}`} className={message.content || i > 0 ? 'mt-[1.2em]' : undefined}><ToolMessage name={tr.name} result={tr.result} highlight={highlight} /></div>
+          <div key={`d-${i}`} className={message.content || i > 0 ? 'mt-[1.2em]' : undefined}><ToolMessage name={tr.name} result={tr.result} highlight={highlight} timeSpace={lastPart === 'data' && i === data.length - 1} /></div>
         ))}
         {actions.map((tr, i) => (
           <div key={`a-${i}`} className="mt-1"><InventoryActionCard messageId={message.id} toolIndex={results.indexOf(tr)} tool={tr} onCardOutcome={onCardOutcome} onNavigate={onNavigate} /></div>
@@ -81,6 +83,7 @@ const AssistantReply = React.memo(function AssistantReply({
         {errors.map((toolName, i) => (
           <p key={`err-${i}`} className="m-0 mt-1 text-sm leading-[18px] text-[var(--sc-muted)]">
             {TOOLS[toolName] ? t('ai.tool_error', { what: t(TOOLS[toolName].titleKey) }) : t('ai.tool_error_generic')}
+            {i === errors.length - 1 && <TimeSpace />}
           </p>
         ))}
       </Bubble>
@@ -295,6 +298,7 @@ export function MessageList({
       <SystemChip>{t('ai.disclaimer')}</SystemChip>
       <Bubble from="salem" first time={clockTime(firstAt, locale)}>
         {name ? t('ai.welcome_greeting', { name }) : t('ai.welcome_greeting_plain')}
+        <TimeSpace />
       </Bubble>
       {suggestions.length > 0 && (
         <QuickReplies
