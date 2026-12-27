@@ -24,7 +24,7 @@ export interface ProviderCandidate { providerKey: string; modelName: string; api
 
 const settingsCache = createTtlCache<any>(ASSISTANT_CACHE_MS);
 const candidatesCache = createTtlCache<ProviderCandidate[]>(ASSISTANT_CACHE_MS);
-const verticalCache = createTtlCache<{ nameAr: string | undefined; stages: any[] }>(ASSISTANT_CACHE_MS);
+const verticalCache = createTtlCache<{ nameAr: string | undefined; stages: any[]; capabilities: any }>(ASSISTANT_CACHE_MS);
 
 export function clearAssistantTurnCache(): void {
   settingsCache.clear();
