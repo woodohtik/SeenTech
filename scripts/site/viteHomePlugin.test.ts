@@ -121,18 +121,19 @@ describe('index.html with the home page written into it', () => {
   });
 
   // seen-clothing-direction-task.md, phase 3: women's tailoring is open; ready-made clothes replaced the curtains card.
-  test('the five kinds of work: two open with their pages, three coming with no link', () => {
+  // seen-ready-made-vertical-task.md, phase 3: ready-made clothes open too.
+  test('the five kinds of work: three open with their pages, two coming with no link', () => {
     const landing = doc.getElementById('seen-landing')!;
     const cards = [...landing.querySelectorAll('#industries .icard')];
     expect(cards.map((c) => [c.querySelector('.ititle')!.textContent, c.querySelector('.chip')!.textContent, c.getAttribute('href') && decodeURI(c.getAttribute('href')!), c.querySelector('.icap b')?.textContent ?? null])).toEqual([
       ['خياطة رجالية', 'متاح الآن', SITE_PAGES.mens.path, 'تفاصيل البرنامج'],
       ['خياطة نسائية', 'متاح الآن', SITE_PAGES.womens.path, 'تفاصيل البرنامج'],
-      ['ملابس جاهزة', 'قريباً', null, null],
+      ['ملابس جاهزة', 'متاح الآن', SITE_PAGES.readyMade.path, 'تفاصيل البرنامج'],
       ['محلات الأقمشة', 'قريباً', null, null],
       ['ملابس متخصصة', 'قريباً', null, null],
     ]);
     // A card that leads somewhere is a real page load; one that does not is not a link.
-    expect(cards.map((c) => [c.tagName, c.hasAttribute('data-page')])).toEqual([['A', true], ['A', true], ['DIV', false], ['DIV', false], ['DIV', false]]);
+    expect(cards.map((c) => [c.tagName, c.hasAttribute('data-page')])).toEqual([['A', true], ['A', true], ['A', true], ['DIV', false], ['DIV', false]]);
     for (const img of landing.querySelectorAll('#industries img')) {
       expect([img.getAttribute('loading'), img.getAttribute('width'), img.getAttribute('height')]).toEqual(['lazy', '520', '340']);
       expect(readFileSync(`public${img.getAttribute('src')}`).length).toBeLessThan(80_000);

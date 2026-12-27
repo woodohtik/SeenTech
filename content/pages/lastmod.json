@@ -1,7 +1,7 @@
 {
   "home.md": {
-    "sha256": "948dde357ff53e40d05a8ced41648bf82d5e2e0e261a66f4246ed2a217cd23b2",
-    "lastmod": "2026-12-26"
+    "sha256": "f295c36828c2fdb161f82e5dde999a40d7fc16db5ac6298c980854d7ad5f9037",
+    "lastmod": "2026-12-27"
   },
   "mens-tailoring-software.md": {
     "sha256": "551d6ea77031d8ee95265dce1eb72593c54404783d50808cee2514dd2dac7b2b",
@@ -20,8 +20,12 @@
     "lastmod": "2026-12-26"
   },
   "womens-tailoring-software.md": {
-    "sha256": "e97b453c116fb5765e11780a3bed7a584ed08826dd8c51238e46b3e14ba5c19a",
-    "lastmod": "2026-12-26"
+    "sha256": "dd6299d34cd510e44f533dd2d21145454c41cdfb4893dba94f185758d44c3738",
+    "lastmod": "2026-12-27"
+  },
+  "ready-made-clothing-software.md": {
+    "sha256": "54a978be345b822eb0eb0f23d5db7e0db6a390cbac9885ff4c4c60ff9a34b4e3",
+    "lastmod": "2026-12-27"
   },
   "pricing.md": {
     "sha256": "04b81853e9e9e87fff946bfd393bd2d77734719cfd946ac424dbd7f39aad2741",

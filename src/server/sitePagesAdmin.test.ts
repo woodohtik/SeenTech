@@ -207,7 +207,7 @@ describe('the routes', () => {
   test("the list is the site's pages, no more", async () => {
     const res = reply();
     await listSitePages({}, res);
-    expect(res.body.pages.map((p: { key: string }) => p.key)).toEqual(['home', 'mens', 'zatca', 'riyadh', 'jeddah', 'womens', 'pricing', 'about']);
+    expect(res.body.pages.map((p: { key: string }) => p.key)).toEqual(['home', 'mens', 'zatca', 'riyadh', 'jeddah', 'womens', 'readyMade', 'pricing', 'about']);
     expect(res.body.writesAllowed).toBe(true);
   });
 

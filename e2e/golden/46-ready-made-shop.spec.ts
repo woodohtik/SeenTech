@@ -12,8 +12,7 @@ import { findWord } from './verticals/flow';
 // pieces back on their own size and colour -> the shift closed. Then the same shop on a 390 phone. On every screen
 // on the way: nothing of made-to-measure work. Shots in golden-screens/ready-made (artifact golden-screens).
 //
-// The activity starts «قريباً» (its migration, 20270317000000); on this throw-away database it is opened here, as
-// its ready step will, and closed again after.
+// The activity started «قريباً» (20270317000000) and opened once this path was green (20270317000002).
 
 test.use({ actionTimeout: 20_000 });
 test.describe.configure({ mode: 'serial' });
@@ -45,15 +44,17 @@ async function variantStock(): Promise<Record<string, number>> {
   return Object.fromEntries((rows || []).map((r) => [nameOf.get(r.variant_id) ?? r.variant_id, Number(r.quantity)]));
 }
 
-const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+/** The POS with a shift open, as the other activities' path does it (verticals/flow.ts): the shift's window comes by
+ * itself or with «بيع جديد», and is confirmed either way. */
+async function openPosShift(page: Page) {
+  const openShift = page.getByRole('button', { name: 'تأكيد وفتح الوردية' });
+  await page.getByRole('button', { name: 'نقطة البيع (POS)' }).first().click();
+  await openShift.waitFor({ timeout: 8_000 }).catch(() => page.getByRole('button', { name: 'بيع جديد' }).click());
+  await openShift.click();
+  await expect(openShift).toBeHidden({ timeout: 15_000 });
+}
 
-test.beforeAll(async () => {
-  const { error } = await db().from('verticals').update({ readiness: 'ready' }).eq('key', 'ready_made');
-  if (error) throw new Error(`open ready_made: ${error.message}`);
-});
-test.afterAll(async () => {
-  await db().from('verticals').update({ readiness: 'coming_soon' }).eq('key', 'ready_made');
-});
+const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test('a ready-made shop signs up, adds a product in sizes and colours, sells it, takes it back and closes the shift', async ({ browser }) => {
   test.setTimeout(420_000);
@@ -121,9 +122,7 @@ test('a ready-made shop signs up, adds a product in sizes and colours, sells it,
 
   // 5. A shift, and a sale of M black and L navy, by cash and card.
   await page.goto('/sales');
-  await page.getByRole('button', { name: 'نقطة البيع (POS)' }).first().click();
-  const openShift = page.getByRole('button', { name: 'تأكيد وفتح الوردية' });
-  await openShift.waitFor({ timeout: 8_000 }).then(() => openShift.click(), () => page.getByRole('button', { name: 'بيع جديد' }).click().catch(() => {}));
+  await openPosShift(page);
   const search = page.getByPlaceholder('ابحث عن منتج أو باركود...');
   await expect(search).toBeVisible();
   for (const variant of ['M - أسود', 'L - كحلي']) {
@@ -207,9 +206,7 @@ test('the same shop on a 390 phone: its tools, its product screen and the POS fi
   await page.screenshot({ path: `${SHOTS}/390-add-product.png` });
 
   await page.goto('/sales');
-  await page.getByRole('button', { name: 'نقطة البيع (POS)' }).first().click();
-  const openShift = page.getByRole('button', { name: 'تأكيد وفتح الوردية' });
-  await openShift.waitFor({ timeout: 8_000 }).then(() => openShift.click(), () => {});
+  await openPosShift(page);
   const search = page.getByPlaceholder('ابحث عن منتج أو باركود...');
   await expect(search).toBeVisible({ timeout: 20_000 });
   await search.fill(PRODUCT);

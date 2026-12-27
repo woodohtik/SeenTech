@@ -47,7 +47,8 @@ describe('the address table (content/url-map.json)', () => {
       { old: '/الأسعار', new: '/pricing' },
       { old: '/عن-سين', new: '/about' },
     ]);
-    expect(new Set(Object.values(SITE_PAGES).map((p) => p.path))).toEqual(new Set(['/', ...map.filter((row) => !row.old.startsWith('/blog/') && !REMOVED.has(row.old)).map((row) => row.new)]));
+    // The ready-made page was born with its English address: it has no old one (seen-ready-made-vertical-task.md).
+    expect(new Set(Object.values(SITE_PAGES).map((p) => p.path))).toEqual(new Set(['/', SITE_PAGES.readyMade.path, ...map.filter((row) => !row.old.startsWith('/blog/') && !REMOVED.has(row.old)).map((row) => row.new)]));
   });
 
   // An article written after the move has an English address from its first day: no row and no old address.

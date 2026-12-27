@@ -46,7 +46,7 @@ describe('content/pages/home.md', () => {
     expect(h.slogan).toBe('من الفوضى إلى الوضوح');
     expect(h.facts.map((f) => f.value)).toEqual(['14 يوم', '999 ريال', 'أونلاين', '30 يوم']);
     expect(h.industries.items.map((i) => [i.name, i.status, i.link])).toEqual([
-      ['خياطة رجالية', 'available', '/mens-tailoring-software'], ['خياطة نسائية', 'available', '/womens-tailoring-software'], ['ملابس جاهزة', 'soon', undefined],
+      ['خياطة رجالية', 'available', '/mens-tailoring-software'], ['خياطة نسائية', 'available', '/womens-tailoring-software'], ['ملابس جاهزة', 'available', '/ready-made-clothing-software'],
       ['محلات الأقمشة', 'soon', undefined], ['ملابس متخصصة', 'soon', undefined],
     ]);
     expect(h.why.items.map((i) => i.title)).toEqual(['متخصص للتفصيل', 'تابع من جوالك', 'عربي وبسيط', 'مربوط مع زاتكا', 'ندربك أونلاين', 'مبني بالشراكة معك']);

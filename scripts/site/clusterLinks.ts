@@ -17,6 +17,8 @@ export const SITE_PAGES = {
   riyadh: { path: '/tailoring-software-riyadh', name: 'برنامج خياط الرياض', kind: 'landing' },
   jeddah: { path: '/tailoring-software-jeddah', name: 'برنامج خياط جدة', kind: 'landing' },
   womens: { path: '/womens-tailoring-software', name: 'نظام مشغل نسائي', kind: 'landing' },
+  // seen-ready-made-vertical-task.md, phase 3: opens with the activity's flip to ready.
+  readyMade: { path: '/ready-made-clothing-software', name: 'برنامج محل ملابس جاهزة', kind: 'landing' },
   // seen-aeo-ai-search-task.md, phase 2: the price and the company, as text a crawler reads.
   pricing: { path: '/pricing', name: 'الأسعار', kind: 'landing' },
   about: { path: '/about', name: 'عن سين', kind: 'landing' },

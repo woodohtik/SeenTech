@@ -1,6 +1,6 @@
 -- seen-ready-made-vertical-task.md, phase 1: «ملابس جاهزة» (ready_made) -- a shop that sells ready-made
 -- thobes, abayas, dresses and men's accessories from the POS, with no orders, measurements or stages of work.
---   1. the vertical (coming_soon), its capabilities, third at sign-up;
+--   1. the vertical (ready since 20270317000002, after golden 46), its capabilities, third at sign-up;
 --   2. its stock categories, each counted by the piece and tied to a right inventory_category value;
 --   3. its stages, as a fabric store's, without cutting;
 --   4. its starting modules, without orders; the other activities' unchanged;
@@ -12,7 +12,7 @@ BEGIN;
 SELECT plan(17);
 
 -- 1. The vertical.
-SELECT is((SELECT readiness FROM public.verticals WHERE key = 'ready_made'), 'coming_soon', 'ready_made starts as «قريباً»');
+SELECT is((SELECT readiness FROM public.verticals WHERE key = 'ready_made'), 'ready', 'ready_made is open for sign-up (golden 46 green)');
 SELECT is((SELECT name_ar || ' / ' || name_en || ' / ' || name_ur FROM public.verticals WHERE key = 'ready_made' AND is_active),
   'ملابس جاهزة / Ready-made Clothing / ریڈی میڈ کپڑے', 'its name in Arabic, English and Urdu');
 SELECT is((SELECT capabilities FROM public.verticals WHERE key = 'ready_made'),
