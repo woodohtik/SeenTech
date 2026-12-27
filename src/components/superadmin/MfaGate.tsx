@@ -4,6 +4,7 @@ import { ShieldAlert } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import TwoFactorSetup from '../TwoFactorSetup';
 import { localeOf } from '../../lib/direction';
+import { MfaBackButton } from './MfaBackButton';
 
 /**
  * Two-step verification for the platform's accounts
@@ -36,7 +37,9 @@ export function MfaBanner({ requiredFrom }: { requiredFrom: Date | null }) {
 export function MfaRequired() {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen bg-surface-muted flex items-center justify-center p-4" data-mfa-required="">
+    <div className="relative min-h-screen bg-surface-muted flex items-center justify-center p-4 pt-20" data-mfa-required="">
+      {/* The page had no way out: «رجوع» to the sign-in page (seen-admin-mfa-back-task.md). */}
+      <MfaBackButton />
       <div className="w-full max-w-xl space-y-4">
         <div className="bg-surface rounded-2xl border border-border p-6">
           <h1 className="text-2xl font-black text-content flex items-center gap-2">
