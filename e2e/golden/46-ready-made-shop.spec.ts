@@ -52,6 +52,11 @@ async function openPosShift(page: Page) {
   await openShift.waitFor({ timeout: 8_000 }).catch(() => page.getByRole('button', { name: 'بيع جديد' }).click());
   await openShift.click();
   await expect(openShift).toBeHidden({ timeout: 15_000 });
+  // Run 52158503496: a window was still over the POS 20s after the shift's button went (its leave, or a slow or
+  // failed open showing its own words). Wait for none, and if one stays, the failure says what it says.
+  const left = page.locator('#headlessui-portal-root [role="dialog"]');
+  await expect.poll(async () => ((await left.count()) ? (await left.first().innerText()).replace(/\s+/g, ' ').slice(0, 200) : ''),
+    { timeout: 20_000, message: 'no window left over the POS once the shift is open' }).toBe('');
 }
 
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
