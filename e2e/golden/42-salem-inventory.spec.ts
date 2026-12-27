@@ -98,7 +98,8 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     const save = buttons.getByRole('button', { name: 'احفظ' });
     await expect(save).toBeEnabled();
     await expect(salem()).toContainText(FABRIC);
-    await expect(salem().locator('button')).toHaveCount(0);
+    // None of the draft's buttons in the bubble (the bubble's own «خيارات الرسالة» stays).
+    await expect(salem().getByRole('button', { name: /^(احفظ|عدّل|إلغاء)$/ })).toHaveCount(0);
     expect(await bubbleTimeProblems(chat(page)), `${label}: the times`).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: nothing sideways`).toBe(true);
     await page.screenshot({ path: `${SHOTS}/${label}-1-draft.png` });
