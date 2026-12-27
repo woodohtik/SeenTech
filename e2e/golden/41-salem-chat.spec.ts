@@ -71,10 +71,10 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
       expect(box.x + box.width, 'desktop: at the side, where it was').toBeLessThan(width * 0.5);
     }
 
-    // The header: his name, «متصل»; the yellow note first, then the welcome with the owner's name.
+    // The header: his name, «المساعد الذكي» (seen-salem-face-button-task.md); the yellow note first, then the welcome with the owner's name.
     const header = chat(page).getByRole('button', { name: 'معلومات سالم' });
     await expect(header).toContainText('سالم');
-    await expect(header).toContainText('متصل');
+    await expect(header).toContainText('المساعد الذكي');
     await expect(chat(page).locator('[data-system-chip]').first()).toContainText('سالم يقرا بيانات محلك بس');
     await expect(bubbles(page).first()).toContainText('هلا فهد صاحب المحل، معك سالم.');
     await page.screenshot({ path: `${SHOTS}/${label}-1-open.png` });
@@ -91,7 +91,7 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await expect(salem.locator('section, h4')).toHaveCount(0);
     await expect(chat(page).locator('[data-quick-replies="buttons"]').last().getByRole('button', { name: 'افتح التقارير' })).toBeVisible();
     await expect(mine.locator('[data-ticks]')).toHaveAttribute('data-ticks', 'read');
-    await expect(header).toContainText('متصل');
+    await expect(header).toContainText('المساعد الذكي');
     // Yours on one side, his on the other.
     const [m, s] = [(await mine.boundingBox())!, (await salem.boundingBox())!];
     expect(Math.abs((m.x + m.width / 2) - (s.x + s.width / 2)), `${label}: the two sides`).toBeGreaterThan(20);

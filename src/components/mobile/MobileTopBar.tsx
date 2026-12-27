@@ -86,7 +86,7 @@ export function MobileTopBar({ title, onAssistant, top = 0 }: MobileTopBarProps)
         )}
         {onAssistant && !open && (
           <button type="button" onClick={onAssistant} aria-label={t('ai.launcher')} aria-haspopup="dialog" className={cn(ICON_BUTTON, 'text-brand')}>
-            <SalemAvatar size={30} />
+            <SalemAvatar size={38} />
           </button>
         )}
       </div>

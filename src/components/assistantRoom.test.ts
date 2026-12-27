@@ -21,8 +21,9 @@ describe("room under the last row for the assistant's button", () => {
   it('the layout guard checks it, with a stand-in where the assistant is off', () => {
     const guard = readFileSync('e2e/golden/zz-layout-guard.spec.ts', 'utf8');
     expect(guard).toContain("check: 'under-assistant'");
-    // The stand-in is the launcher's size: «اسأل سالم», a 52px pill (seen-assistant-salem-chat-task.md, item 13).
-    expect(guard).toContain("standIn.style.cssText = 'width:150px;height:52px'");
-    expect(readFileSync('src/components/SeenAIFab.tsx', 'utf8')).toContain('h-[52px] inline-flex items-center gap-2.5 !rounded-full');
+    // The stand-in is the launcher's size: Salem's face, a 64px circle (seen-salem-face-button-task.md); the page
+    // keeps 96px under it from 1024px (lg:pb-24 above), more than its 24px from the edge and its 64.
+    expect(guard).toContain("standIn.style.cssText = 'width:64px;height:64px'");
+    expect(readFileSync('src/components/SeenAIFab.tsx', 'utf8')).toContain('block size-16 !rounded-full border-[3px] border-white');
   });
 });

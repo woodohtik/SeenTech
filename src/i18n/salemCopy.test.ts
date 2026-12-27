@@ -16,7 +16,9 @@ describe('«سالم» in the interface', () => {
     expect(a.launcher).toBe('اسأل سالم');
     expect(a.short_name).toBe('سالم');
     expect(a.thinking).toBe('يكتب…');
-    expect(a.status_idle).toBe('متصل');
+    // seen-salem-face-button-task.md: with a real face, the header says he is the assistant, not a person online.
+    expect(a.status_idle).toBe('المساعد الذكي');
+    expect(a.launcher_label).toBe('اسأل سالم، المساعد الذكي');
     expect(a.profile_open).toBe('معلومات سالم');
     expect(a.profile_subtitle).toBe('مساعد ذكي في سين');
     expect(a.profile_clear).toBe('مسح المحادثة');

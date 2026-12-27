@@ -276,7 +276,7 @@ async function underAssistant() {
   let standIn: HTMLElement | null = null;
   if (!fab.getBoundingClientRect().width) {
     standIn = document.createElement('div');
-    standIn.style.cssText = 'width:150px;height:52px';
+    standIn.style.cssText = 'width:64px;height:64px';
     fab.appendChild(standIn);
   }
   const f = fab.getBoundingClientRect();

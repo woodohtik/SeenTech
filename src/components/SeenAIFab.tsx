@@ -91,12 +91,20 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
           data-tour="ai-fab"
           onClick={() => onOpenChange(true)}
           aria-haspopup="dialog"
-          // «اسأل سالم» with Salem's picture, in Seen's dark blue (seen-assistant-salem-chat-task.md,
-          // item 13). From 1024px only: under it ✦ in the phone's top bar opens the chat.
-          className="h-[52px] inline-flex items-center gap-2.5 !rounded-full bg-[#0B5A7A] ps-2 pe-4 text-[15px] font-semibold text-white shadow-[0_6px_18px_rgba(14,42,66,.25)] hover:brightness-110"
+          aria-label={t('ai.launcher_label')}
+          // Salem's face in a 64px circle, a white 3px edge and a shadow (seen-salem-face-button-task.md); it rises
+          // 3px under the mouse, and not at all for one who asked for less motion. «اسأل سالم» shows on hover and
+          // on the keyboard's focus. From 1024px only: under it his face in the phone's top bar opens the chat.
+          className="group relative block size-16 !rounded-full border-[3px] border-white bg-surface p-0 shadow-[0_6px_18px_rgba(14,42,66,.28)] transition-transform hover:-translate-y-[3px] focus-visible:-translate-y-[3px] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0"
         >
-          <SalemAvatar size={36} ring />
-          <span>{t('ai.launcher')}</span>
+          <SalemAvatar size={58} className="block" />
+          <span
+            aria-hidden="true"
+            data-salem-tip=""
+            className="pointer-events-none absolute bottom-full mb-2 end-0 whitespace-nowrap rounded-lg bg-[#0B5A7A] px-3 py-1.5 text-sm font-semibold text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+          >
+            {t('ai.launcher')}
+          </span>
         </button>
       )}
 
