@@ -52,8 +52,7 @@ async function openPosShift(page: Page) {
   await openShift.waitFor({ timeout: 8_000 }).catch(() => page.getByRole('button', { name: 'بيع جديد' }).click());
   await openShift.click();
   await expect(openShift).toBeHidden({ timeout: 15_000 });
-  // Run 52158503496: a window was still over the POS 20s after the shift's button went (its leave, or a slow or
-  // failed open showing its own words). Wait for none, and if one stays, the failure says what it says.
+  // No window left over the POS once the shift is open; if one stays, the failure says what it says.
   const left = page.locator('#headlessui-portal-root [role="dialog"]');
   await expect.poll(async () => ((await left.count()) ? (await left.first().innerText()).replace(/\s+/g, ' ').slice(0, 200) : ''),
     { timeout: 20_000, message: 'no window left over the POS once the shift is open' }).toBe('');
@@ -134,7 +133,10 @@ test('a ready-made shop signs up, adds a product in sizes and colours, sells it,
     await search.fill(PRODUCT);
     await page.getByText(PRODUCT).first().click();
     const picker = page.getByRole('dialog', { name: PRODUCT });
+    // A size and colour is chosen, then «إضافة للسلة» (VariantPickerModal): the choice alone adds nothing and the
+    // window stays over the products (runs 52158503496 and 52179876796).
     await picker.getByRole('button', { name: new RegExp(variant) }).click();
+    await picker.getByRole('button', { name: 'إضافة للسلة' }).click();
     await expect(picker).toBeHidden();
   }
   found.push(...await workshopWords('نقطة البيع', page));
