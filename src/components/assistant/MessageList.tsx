@@ -19,13 +19,22 @@ import { useMessageActions, type ReplyTarget } from './chat/useMessageActions';
 import { UserMessage } from './chat/UserMessage';
 import { findQuoted } from './chat/ReplyBar';
 import { ScrollDownButton, useScrollDown } from './chat/ScrollDown';
-import { InventoryActionCard, isInventoryActionTool, type CardOutcomeHandler } from './inventory/InventoryActionCard';
+import { isInventoryActionTool, type CardOutcomeHandler } from './inventory/InventoryActionCard';
+import { ActionText, actionHost, draftFor, type ActionHost } from './inventory/ActionText';
+import { DraftButtons, ImportButtons, LocalLinks } from './inventory/ActionButtons';
+import { pageRoutes } from './chat/PageButtons';
 
 // seen-assistant-speed-task.md, phase 5: a finished reply keeps its object,
 // so while the next one streams it is not drawn again.
 const AssistantReply = React.memo(function AssistantReply({
-  message, index, first, isStreaming, showActions, access, onNavigate, onStartTour, onRate, onCloseRating, onCardOutcome, onReply, entering, highlight,
+  message, index, first, isStreaming, showActions, access, onNavigate, onStartTour, onRate, onCloseRating, onReply, entering, highlight, host, sending, localDraft,
 }: {
+  /** The newest draft's buttons go under this message (actionHost). */
+  host?: ActionHost;
+  /** Salem is writing: the draft's buttons are off. */
+  sending?: boolean;
+  /** For a local answer's «افتح شاشة الإضافة»: the draft it is about. */
+  localDraft?: any;
   index: number;
   onReply?: (target: ReplyTarget) => void;
   highlight?: string;
@@ -53,10 +62,17 @@ const AssistantReply = React.memo(function AssistantReply({
   const hasShopData = data.some((r) => r.result && !r.result.denied);
   const isDone = !isStreaming && typeof message.at === 'number';
   const menu = useMessageActions({ enabled: isDone, side: 'salem', text: () => replyPlainText(message, t, localeOf(i18n.language)), onReply });
+  // A press on a draft's button: «يكتب…» until the save is done (seen-salem-chat-buttons-task.md, phase 3).
+  if (message.local?.pending) return <TypingBubble />;
   // The empty reply the stream starts with: «يكتب…» shows until its first words.
   if (!message.content && cards.length === 0 && errors.length === 0 && tours.length === 0) return null;
   // Which part ends the bubble: the time's room goes on its last line (Bubble.tsx, TimeSpace).
   const lastPart = errors.length ? 'errors' : actions.length ? 'actions' : data.length ? 'data' : 'content';
+  // Buttons under it (the draft's, «افتح المخزون», «وريني وين», «افتح التقارير»): the bubble takes their width.
+  const canCreate = access.can('inventory.create');
+  const hosting = Boolean(host && canCreate && host.index === index);
+  const buttonsUnder = hosting || Boolean(message.local?.link) || (isDone && (tours.length > 0 || pageRoutes(data, access).length > 0));
+  const oldDraft = actions.some((tr) => !tr.live && !tr.outcome && tr.result?.ready && !tr.result?.denied);
 
   return (
     <>
@@ -65,7 +81,7 @@ const AssistantReply = React.memo(function AssistantReply({
         first={first}
         time={typeof message.at === 'number' ? clockTime(message.at, localeOf(i18n.language)) : undefined}
         note={isDone && hasShopData ? t('ai.from_your_data') : undefined}
-        className={cn(actions.length && 'w-[80%]', entering && 'sc-enter')}
+        className={cn(buttonsUnder && 'w-[80%]', entering && 'sc-enter')}
         ref={menu.bubbleRef}
         data-msg-index={index}
         corner={menu.corner}
@@ -77,8 +93,11 @@ const AssistantReply = React.memo(function AssistantReply({
         {data.map((tr, i) => (
           <div key={`d-${i}`} className={message.content || i > 0 ? 'mt-[1.2em]' : undefined}><ToolMessage name={tr.name} result={tr.result} highlight={highlight} timeSpace={lastPart === 'data' && i === data.length - 1} /></div>
         ))}
+        {/* seen-salem-chat-buttons-task.md, phase 2: the draft as words; its buttons are under the bubble. */}
         {actions.map((tr, i) => (
-          <div key={`a-${i}`} className="mt-1"><InventoryActionCard messageId={message.id} toolIndex={results.indexOf(tr)} tool={tr} onCardOutcome={onCardOutcome} onNavigate={onNavigate} /></div>
+          <div key={`a-${i}`} className={message.content || data.length || i > 0 ? 'mt-[1.2em]' : undefined}>
+            <ActionText tool={tr} highlight={highlight} timeSpace={lastPart === 'actions' && i === actions.length - 1} />
+          </div>
         ))}
         {errors.map((toolName, i) => (
           <p key={`err-${i}`} className="m-0 mt-1 text-sm leading-[18px] text-[var(--sc-muted)]">
@@ -88,6 +107,10 @@ const AssistantReply = React.memo(function AssistantReply({
         ))}
       </Bubble>
 
+      {hosting && host!.tool.name === 'draftInventoryImport' && <ImportButtons card={host!.card} result={host!.tool.result} disabled={Boolean(sending)} />}
+      {hosting && host!.tool.name === 'draftInventoryItem' && <DraftButtons card={host!.card} draft={host!.tool.result.draft} disabled={Boolean(sending)} />}
+      {message.local?.link && <LocalLinks link={message.local.link} card={message.local.card} draft={localDraft} onNavigate={onNavigate} />}
+      {oldDraft && <p className="self-start m-0 mt-[2px] px-1 text-sm leading-[18px] text-[var(--sc-muted)]">{t('ai.inventory.old_draft')}</p>}
       {isDone && <PageButtons results={data} access={access} onNavigate={onNavigate} />}
       {tours.map((tr, i) => (
         <TourReplies key={`tour-${i}`} topic={tr.result.topic} action={tr.result.action} onStartTour={onStartTour} />
@@ -108,6 +131,24 @@ const AssistantReply = React.memo(function AssistantReply({
     </>
   );
 });
+
+/** «يكتب…»: Salem's three dots, while a reply comes or a draft's save runs. */
+function TypingBubble({ label }: { label?: string }) {
+  const { t } = useTranslation();
+  return (
+    <div
+      role="status"
+      aria-label={t('ai.thinking')}
+      data-typing=""
+      className="self-start mt-[10px] rounded-[7.5px] rounded-ss-none bg-[var(--sc-in)] shadow-[var(--sc-shadow)] px-[14px] py-[12px] flex gap-1"
+    >
+      <i className="block w-[7px] h-[7px] rounded-full bg-[var(--sc-muted)]" />
+      <i className="block w-[7px] h-[7px] rounded-full bg-[var(--sc-muted)]" />
+      <i className="block w-[7px] h-[7px] rounded-full bg-[var(--sc-muted)]" />
+      <span className="sr-only">{label ?? t('ai.thinking')}</span>
+    </div>
+  );
+}
 
 export interface MessageListProps {
   messages: ChatMessage[];
@@ -144,7 +185,7 @@ export interface MessageListProps {
  */
 export function MessageList({
   messages, isSending, progress, notice, access, onAsk, onRetry, onNavigate, onStartTour, onRate, onCloseRating,
-  onCardOutcome, userName, pathname = '/', limitMessage, remainingNote, onReply, search,
+  userName, pathname = '/', limitMessage, remainingNote, onReply, search,
 }: MessageListProps) {
   const { t, i18n } = useTranslation();
   const locale = localeOf(i18n.language);
@@ -233,6 +274,7 @@ export function MessageList({
   let shownDay = dayKey(firstAt);
   let lastSide: ChatMessage['role'] | null = suggestions.length > 0 ? null : 'assistant';
   const rows: React.ReactNode[] = [];
+  const host = actionHost(messages);
   messages.forEach((m, i) => {
     if (typeof m.at === 'number' && dayKey(m.at) !== shownDay) {
       shownDay = dayKey(m.at);
@@ -277,7 +319,9 @@ export function MessageList({
         onStartTour={onStartTour}
         onRate={onRate}
         onCloseRating={onCloseRating}
-        onCardOutcome={onCardOutcome}
+        host={host?.index === i ? host : undefined}
+        sending={isSending}
+        localDraft={m.local?.link === 'add_screen' ? draftFor(messages, m.local.card) : undefined}
       />
     );
   });
@@ -310,19 +354,7 @@ export function MessageList({
 
       {rows}
 
-      {typing && (
-        <div
-          role="status"
-          aria-label={t('ai.thinking')}
-          data-typing=""
-          className="self-start mt-[10px] rounded-[7.5px] rounded-ss-none bg-[var(--sc-in)] shadow-[var(--sc-shadow)] px-[14px] py-[12px] flex gap-1"
-        >
-          <i className="block w-[7px] h-[7px] rounded-full bg-[var(--sc-muted)]" />
-          <i className="block w-[7px] h-[7px] rounded-full bg-[var(--sc-muted)]" />
-          <i className="block w-[7px] h-[7px] rounded-full bg-[var(--sc-muted)]" />
-          <span className="sr-only">{progress?.tool ? t(progressKeyFor(progress.tool)) : t('ai.thinking')}</span>
-        </div>
-      )}
+      {typing && <TypingBubble label={progress?.tool ? t(progressKeyFor(progress.tool)) : undefined} />}
 
       {notice && notice.kind !== 'limit' && (
         <SystemChip live onRetry={notice.canRetry ? onRetry : undefined}>{notice.message}</SystemChip>

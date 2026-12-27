@@ -7,6 +7,7 @@ import { newReplyId, newConversationId, chatStorageKey } from './chatIds';
 import { startTurnMarks } from './turnMarks';
 import { createFrameBatch } from './frameBatch';
 import { requestContent, withOutcome } from './inventory/outcomes';
+import { useCardFlow } from './inventory/useCardFlow';
 
 // seen-ai-assistant-zatca-cr-task.md #1: a request never waits forever (a provider that hangs).
 const REQUEST_TIMEOUT_MS = 40_000;
@@ -70,9 +71,9 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
       if (raw) {
         const parsed = JSON.parse(raw);
         // Before 2-4 only the messages were kept, as a bare array.
-        if (Array.isArray(parsed) && parsed.length > 0) setMessages(parsed);
+        if (Array.isArray(parsed) && parsed.length > 0) setMessages(parsed.filter((m: ChatMessage) => !m.local?.pending));
         else if (parsed && Array.isArray(parsed.messages)) {
-          setMessages(parsed.messages);
+          setMessages(parsed.messages.filter((m: ChatMessage) => !m.local?.pending)); // a save left at «يكتب…» by a reload
           if (typeof parsed.conversationId === 'string') setConversationId(parsed.conversationId);
         }
       }
@@ -140,7 +141,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
         headers: { 'Content-Type': 'application/json', ...authHeader },
         body: JSON.stringify({
           // Only what the server reads; the local-only fields stay here.
-          messages: requestMessages.slice(-MAX_HISTORY_MESSAGES).map((m) => ({ role: m.role, content: requestContent(m), toolResults: m.toolResults })),
+          messages: requestMessages.filter((m) => !m.local?.pending).slice(-MAX_HISTORY_MESSAGES).map((m) => ({ role: m.role, content: requestContent(m), toolResults: m.toolResults })),
           userName,
           userRole,
           page,
@@ -321,10 +322,9 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
       return false;
     }
   }, [messages, page]);
-
-  /** A Salem draft card was saved or cancelled (seen-salem-actions-inventory-task.md, phase 3). */
-  const recordOutcome = useCallback((id: string, i: number, o: CardOutcome) => setMessages((prev) => withOutcome(prev, id, i, o)), []);
-
+  const recordOutcome = useCallback((id: string, i: number, o: CardOutcome) => setMessages((prev) => withOutcome(prev, id, i, o)), []); // a draft saved or cancelled
+  // seen-salem-chat-buttons-task.md, phase 3: a press on a draft's button is a message, «انضاف» once the save worked.
+  const cardFlow = useCardFlow(setMessages, recordOutcome, t('ai.inventory.reply_failed'));
   /** Closes the "what went wrong?" box without a comment. */
   const closeRating = useCallback((messageId: string) => {
     setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, ratingClosed: true } : m)));
@@ -362,6 +362,6 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
 
   return {
     messages, isSending, progress, notice, announcement, sendMessage, cancel, retry, startNewConversation, rate, closeRating,
-    conversationId, listConversations, openConversation, deleteConversation, recordOutcome,
+    conversationId, listConversations, openConversation, deleteConversation, recordOutcome, cardFlow,
   };
 }

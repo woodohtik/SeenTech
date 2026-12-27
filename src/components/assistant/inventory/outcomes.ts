@@ -12,8 +12,8 @@ export function withOutcome(messages: ChatMessage[], messageId: string, toolInde
   }));
 }
 
-/** A message as Salem gets it: its words, then a line for each card outcome. */
+/** A message as Salem gets it: its words, then a line for each card outcome -- not one pressed in the chat, whose press and answer are messages of their own. */
 export function requestContent(m: ChatMessage): string {
-  const notes = (m.toolResults || []).flatMap((tr) => (tr.outcome ? [`[${tr.outcome.note}]`] : []));
+  const notes = (m.toolResults || []).flatMap((tr) => (tr.outcome && !tr.outcome.inChat ? [`[${tr.outcome.note}]`] : []));
   return [m.content, ...notes].filter(Boolean).join('\n');
 }

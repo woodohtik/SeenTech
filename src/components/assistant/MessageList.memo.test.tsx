@@ -9,7 +9,7 @@ const cardRenders = vi.hoisted(() => [] as string[]);
 vi.mock('./chat/ToolMessage', () => ({
   ToolMessage: ({ name }: { name: string }) => { cardRenders.push(name); return <div>{name}</div>; },
 }));
-vi.mock('./chat/PageButtons', () => ({ PageButtons: () => null }));
+vi.mock('./chat/PageButtons', () => ({ PageButtons: () => null, pageRoutes: () => [] }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'ar' } }) }));
 
 import { MessageList } from './MessageList';

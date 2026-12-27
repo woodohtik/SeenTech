@@ -25,6 +25,14 @@ describe('the assistant\'s instructions', () => {
     expect(fixed).toContain('ارفق الملف مرة ثانية');
   });
 
+  // seen-salem-chat-buttons-task.md, phase 3 item 9: «عدّل» and a change is a new draft with the old one's data.
+  it('«عدّل» then the change: draftInventoryItem again with the previous draft\'s data; «تم، انضاف» is the system\'s', () => {
+    const fixed = buildAssistantInstructions(base)[0].content as string;
+    expect(fixed).toContain('لو ضغط «عدّل» وكتب التعديل');
+    expect(fixed).toContain('بكل بيانات المسودة السابقة نفسها');
+    expect(fixed).toContain('يكتبها النظام بعد ما ينجح الحفظ، مو أنت');
+  });
+
   // seen-salem-chat-round2-task.md, phase 1-b item 5: the data shows under Salem's sentence by itself.
   it('one short sentence before the data; no names, details or «بطاقة»', () => {
     const fixed = buildAssistantInstructions(base)[0].content as string;

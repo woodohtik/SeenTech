@@ -66,13 +66,18 @@ function SectionView({ section, q, timeSpace }: { section: ToolSection; q?: stri
   );
 }
 
-export function ToolMessage({ name, result, highlight, timeSpace }: { name: string; result: any; highlight?: string; timeSpace?: boolean }) {
-  const { t, i18n } = useTranslation();
-  const sections = toolSections(name, result, { t, locale: localeOf(i18n.language), unitLabel: (u) => getUnitLabel(u, i18n.language) });
+/** Lines already built (Salem's inventory draft and file, seen-salem-chat-buttons-task.md), drawn as his data. */
+export function SectionsText({ name, sections, highlight, timeSpace }: { name: string; sections: ToolSection[]; highlight?: string; timeSpace?: boolean }) {
   if (sections.length === 0) return null;
   return (
     <div data-tool-message={name} className="flex flex-col gap-[1.2em] text-[15px] leading-[20px] text-[var(--sc-ink)]">
       {sections.map((s, i) => <SectionView key={i} section={s} q={highlight} timeSpace={timeSpace && i === sections.length - 1} />)}
     </div>
   );
+}
+
+export function ToolMessage({ name, result, highlight, timeSpace }: { name: string; result: any; highlight?: string; timeSpace?: boolean }) {
+  const { t, i18n } = useTranslation();
+  const sections = toolSections(name, result, { t, locale: localeOf(i18n.language), unitLabel: (u) => getUnitLabel(u, i18n.language) });
+  return <SectionsText name={name} sections={sections} highlight={highlight} timeSpace={timeSpace} />;
 }

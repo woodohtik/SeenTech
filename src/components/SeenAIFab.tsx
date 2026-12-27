@@ -11,6 +11,7 @@ import { useAssistantChat } from './assistant/useAssistantChat';
 import { showsAssistantLauncher, useAssistantStatus } from './assistant/useAssistantStatus';
 import { AssistantOptInNotice } from './assistant/AssistantOptIn';
 import type { ChatMessage } from './assistant/types';
+import { CardFlowContext } from './assistant/inventory/useCardFlow';
 
 interface SeenAIFabProps {
   /**
@@ -72,6 +73,8 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
   useEffect(() => { if (isOpen) refresh(); }, [isOpen, refresh]);
 
   const send = useCallback((text?: string, extra?: Pick<ChatMessage, 'quote'>) => {
+    // «احفظ» «عدّل» «إلغاء» typed alone while a draft's buttons show: the same as the press (seen-salem-chat-buttons-task.md).
+    if (!extra?.quote && chat.cardFlow.typed(text ?? input)) { if (text === undefined) setInput(''); return; }
     if (chat.sendMessage(text ?? input, extra) && text === undefined) setInput('');
   }, [chat, input]);
 
@@ -113,6 +116,7 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
         <AssistantOptInNotice status={status} onClose={close} onEnabled={refresh} />
       )}
 
+      <CardFlowContext.Provider value={chat.cardFlow}>
       <AnimatePresence>
         {isOpen && mode !== 'closed' && status.optedIn && (
           <AssistantPanel
@@ -147,6 +151,7 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
           />
         )}
       </AnimatePresence>
+      </CardFlowContext.Provider>
     </>
   );
 }

@@ -310,7 +310,21 @@
       "attach_bad_type": "xlsx، xls یا csv فائل منسلک کریں۔",
       "attach_unreadable": "فائل نہیں پڑھی جا سکی۔ یقینی بنائیں کہ یہ درست ایکسل فائل ہے۔",
       "attach_size_kb": "{{size}} KB",
-      "attach_size_mb": "{{size}} MB"
+      "attach_size_mb": "{{size}} MB",
+      "tax_note_inclusive": "ٹیکس شامل",
+      "tax_note_exclusive": "ٹیکس شامل نہیں",
+      "tax_note_exempt": "ٹیکس سے مستثنیٰ",
+      "quantity": "مقدار",
+      "import_count": "{{count}} آئٹمز شامل ہوں گے",
+      "reply_saved": "ہو گیا، «{{name}}» اسٹاک میں شامل ہو گیا۔",
+      "reply_import_saved": "ہو گیا، {{count}} آئٹمز شامل ہو گئے۔",
+      "reply_import_failures": "{{count}} شامل نہیں ہوئے:",
+      "reply_failed": "محفوظ نہیں ہوا، دوبارہ کوشش کریں۔",
+      "reply_cancelled": "ٹھیک ہے، کچھ محفوظ نہیں کیا۔",
+      "reply_edit": "کیا تبدیل کروں؟ لکھ دیں، مثلاً: قیمت 50",
+      "open_add_screen": "شامل کرنے کی اسکرین کھولیں",
+      "reply_saved_after_edit": "ہو گیا، «{{name}}» تبدیلی کے بعد اسٹاک میں شامل ہو گیا۔",
+      "actions_label": "مسودے کا کیا کریں؟"
     }
   },
   "billing": {

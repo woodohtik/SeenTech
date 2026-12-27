@@ -310,7 +310,21 @@
       "attach_bad_type": "ارفق ملف xlsx أو xls أو csv.",
       "attach_unreadable": "ما قدرت أقرأ الملف. تأكد إنه ملف إكسل سليم.",
       "attach_size_kb": "{{size}} ك.ب",
-      "attach_size_mb": "{{size}} م.ب"
+      "attach_size_mb": "{{size}} م.ب",
+      "tax_note_inclusive": "شامل الضريبة",
+      "tax_note_exclusive": "غير شامل الضريبة",
+      "tax_note_exempt": "معفى من الضريبة",
+      "quantity": "الكمية",
+      "import_count": "يضيف {{count}} صنف",
+      "reply_saved": "تم، انضاف «{{name}}» للمخزون.",
+      "reply_import_saved": "تم، انضاف {{count}} صنف.",
+      "reply_import_failures": "وما انضاف {{count}}:",
+      "reply_failed": "ما انحفظ، جرّب مرة ثانية.",
+      "reply_cancelled": "تمام، ما حفظت شي.",
+      "reply_edit": "وش تبي أعدّل؟ اكتبه لي، مثلاً: السعر 50",
+      "open_add_screen": "افتح شاشة الإضافة",
+      "reply_saved_after_edit": "تم، انضاف «{{name}}» للمخزون بعد التعديل.",
+      "actions_label": "وش تسوي بالمسودة؟"
     }
   },
   "billing": {

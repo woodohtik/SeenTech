@@ -1,11 +1,13 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { signUpTrial, skipFirstOrderGuide, trialEmail } from './trialShop';
+import { bubbleTimeProblems } from './bubbleEdges';
 
 // Golden path 42 (seen-salem-actions-inventory-task.md, phase 5): Salem adds to the inventory, and the employee saves.
-//  1. «ضيف قماش…» without a price -> Salem asks -> the answer -> the draft card -> «احفظ» -> «انضاف ✓» -> the item is
-//     on «المخزون» (saved for real, from the page, with the owner's own session).
-//  2. A 30-row file with 3 bad rows on the paperclip -> the bubble shows the file -> the import card -> «أضف 27 صنف» ->
-//     «انضاف 27 صنف ✓».
+//  1. «ضيف قماش…» without a price -> Salem asks -> the answer -> the draft as words, its buttons under the bubble
+//     (seen-salem-chat-buttons-task.md) -> «احفظ» pressed twice -> your «احفظ», then «تم، انضاف…» -> one item on
+//     «المخزون» (saved for real, from the page, with the owner's own session).
+//  2. A 30-row file with 3 bad rows on the paperclip -> the bubble shows the file -> its rows as words, «أضف 27 صنف»
+//     under it -> «تم، انضاف 27 صنف.».
 // CI's test shop has no AI provider: Salem's replies are drawn here (the lines /api/chat streams), so what is checked
 // is the cards and the saves, not a model. Shots in golden-screens/salem-inventory.
 
@@ -87,20 +89,26 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await ask(page, `ضيف قماش ${FABRIC}، الرول 30 ياردة، عندي 4 رولات`);
     const salem = () => chat(page).locator('[data-bubble="salem"]').last();
     await expect(salem()).toContainText('بكم تبيعه؟', { timeout: 20_000 });
-    await expect(salem().getByRole('button', { name: 'احفظ' })).toHaveCount(0);
+    await expect(chat(page).getByRole('button', { name: 'احفظ' })).toHaveCount(0);
 
-    // The answer: the draft card; nothing saved before «احفظ».
+    // The answer: the draft as words, no button in the bubble; «احفظ» «عدّل» «إلغاء» under it. Nothing saved yet.
     await ask(page, '45');
     await expect(salem()).toContainText('جهزته لك، راجعه واضغط احفظ.', { timeout: 20_000 });
-    const save = salem().getByRole('button', { name: 'احفظ' });
+    const buttons = chat(page).getByRole('group', { name: 'وش تسوي بالمسودة؟' });
+    const save = buttons.getByRole('button', { name: 'احفظ' });
     await expect(save).toBeEnabled();
     await expect(salem()).toContainText(FABRIC);
+    await expect(salem().locator('button')).toHaveCount(0);
+    expect(await bubbleTimeProblems(chat(page)), `${label}: the times`).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: nothing sideways`).toBe(true);
     await page.screenshot({ path: `${SHOTS}/${label}-1-draft.png` });
 
-    await save.click();
-    await expect(salem()).toContainText('انضاف ✓', { timeout: 20_000 });
-    await expect(salem().getByRole('button', { name: 'احفظ' })).toBeDisabled();
+    // Twice, fast: one item. Your «احفظ», Salem «يكتب…», and «تم، انضاف» only once the save is done.
+    await save.dblclick();
+    await expect(chat(page).locator('[data-bubble="me"]').last()).toContainText('احفظ');
+    await expect(salem()).toContainText(`تم، انضاف «${FABRIC}» للمخزون.`, { timeout: 20_000 });
+    await expect(chat(page).locator('[data-bubble="me"]').filter({ hasText: /^احفظ/ })).toHaveCount(1);
+    await expect(buttons).toHaveCount(0);
     await page.screenshot({ path: `${SHOTS}/${label}-2-saved.png` });
     // The first fabric's «مبروك» (seen-celebrations) opens over the panel: «لاحقاً», so the next shots show the cards.
     const later = page.getByRole('button', { name: 'لاحقاً' });
@@ -109,7 +117,7 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     // 2. The file: the bubble shows its name; Salem got the summary with 5 rows, not all 30.
     await chat(page).locator('[data-attach-input]').setInputFiles({ name: 'أصناف-تجربة.csv', mimeType: 'text/csv', buffer: thirtyRows() });
     await expect(chat(page).locator('[data-bubble="me"]').last()).toContainText('أصناف-تجربة.csv', { timeout: 20_000 });
-    const add = salem().getByRole('button', { name: 'أضف 27 صنف' });
+    const add = chat(page).getByRole('button', { name: 'أضف 27 صنف' });
     await expect(add).toBeVisible({ timeout: 20_000 });
     const summary = asked.at(-1) || '';
     expect(summary).toContain('ثوب تجربة 5');
@@ -117,12 +125,14 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     expect(asked.some((q) => q.includes('ثوب تجربة 20')), 'the rows never leave the page').toBe(false);
     await add.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${SHOTS}/${label}-3-import.png` });
+    await expect(salem()).toContainText('يضيف 27 صنف');
+    await expect(salem().getByRole('button', { name: 'أضف 27 صنف' })).toHaveCount(0);
     await add.click();
-    await expect(salem()).toContainText('انضاف 27 صنف ✓', { timeout: 60_000 });
+    await expect(salem()).toContainText('تم، انضاف 27 صنف.', { timeout: 60_000 });
     await page.screenshot({ path: `${SHOTS}/${label}-4-imported.png` });
 
     // The fabric and the file's items are on «المخزون».
-    await page.getByRole('link', { name: 'افتح المخزون' }).last().click();
+    await chat(page).getByRole('button', { name: 'افتح المخزون' }).last().click();
     await expect(page).toHaveURL(/\/inventory/, { timeout: 20_000 });
     if (phone && await chat(page).isVisible().catch(() => false)) await page.keyboard.press('Escape');
     if (phone) await page.locator('[data-mobile-topbar]').getByRole('button', { name: 'بحث' }).click();
@@ -130,6 +140,8 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await search.fill(FABRIC);
     // «المخزون» keeps a hidden copy of the list for the other width: only what is shown counts.
     await expect(page.getByText(FABRIC).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
+    // One item, not two, for the double press.
+    await expect(page.getByText(FABRIC, { exact: true }).filter({ visible: true })).toHaveCount(1);
     await search.fill('ثوب تجربة 29');
     await expect(page.getByText('ثوب تجربة 29').filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
     await page.screenshot({ path: `${SHOTS}/${label}-5-inventory.png` });

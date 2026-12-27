@@ -310,7 +310,21 @@
       "attach_bad_type": "Attach an xlsx, xls or csv file.",
       "attach_unreadable": "Could not read the file. Make sure it is a valid Excel file.",
       "attach_size_kb": "{{size}} KB",
-      "attach_size_mb": "{{size}} MB"
+      "attach_size_mb": "{{size}} MB",
+      "tax_note_inclusive": "VAT included",
+      "tax_note_exclusive": "VAT not included",
+      "tax_note_exempt": "VAT exempt",
+      "quantity": "Quantity",
+      "import_count": "Adds {{count}} items",
+      "reply_saved": "Done, «{{name}}» was added to the inventory.",
+      "reply_import_saved": "Done, {{count}} items were added.",
+      "reply_import_failures": "{{count}} were not added:",
+      "reply_failed": "It wasn't saved. Try again.",
+      "reply_cancelled": "Okay, nothing was saved.",
+      "reply_edit": "What should I change? Write it, for example: price 50",
+      "open_add_screen": "Open the add screen",
+      "reply_saved_after_edit": "Done, «{{name}}» was added to the inventory after your changes.",
+      "actions_label": "What to do with the draft?"
     }
   },
   "billing": {

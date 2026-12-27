@@ -1,32 +1,16 @@
 /**
- * Which of Salem's inventory cards a tool result gets (seen-salem-actions-inventory-task.md, phase 3),
- * and the attached file as the employee's own bubble (phase 4).
+ * Salem's inventory tools (seen-salem-actions-inventory-task.md, phase 3) and the attached file as the employee's
+ * own bubble (phase 4). The draft itself is words in his bubble and buttons under it (seen-salem-chat-buttons-task.md:
+ * ActionText.tsx, ActionButtons.tsx).
  */
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileSpreadsheet } from 'lucide-react';
-import type { CardOutcome, ChatMessage, ToolResult } from '../types';
-import { InventoryDraftCard } from './InventoryDraftCard';
-import { InventoryImportCard } from './InventoryImportCard';
+import type { CardOutcome, ChatMessage } from '../types';
 
 export type CardOutcomeHandler = (messageId: string, toolIndex: number, outcome: CardOutcome) => void;
 
 export const isInventoryActionTool = (name: string) => name === 'draftInventoryItem' || name === 'draftInventoryImport';
-
-export function InventoryActionCard({ messageId, toolIndex, tool, onCardOutcome, onNavigate }: {
-  messageId?: string;
-  toolIndex: number;
-  tool: ToolResult;
-  onCardOutcome?: CardOutcomeHandler;
-  onNavigate?: () => void;
-}) {
-  const onOutcome = (outcome: CardOutcome) => { if (messageId) onCardOutcome?.(messageId, toolIndex, outcome); };
-  if (tool.result?.denied) return null; // Salem says the refusal in words
-  if (tool.name === 'draftInventoryImport') {
-    return <InventoryImportCard result={tool.result} outcome={tool.outcome} onOutcome={onOutcome} onNavigate={onNavigate} />;
-  }
-  return <InventoryDraftCard result={tool.result} outcome={tool.outcome} restored={!tool.live} onOutcome={onOutcome} onNavigate={onNavigate} />;
-}
 
 /** The attached spreadsheet in the employee's bubble: its name and size (the summary is for Salem). */
 export function AttachmentChip({ attachment }: { attachment: NonNullable<ChatMessage['attachment']> }) {
