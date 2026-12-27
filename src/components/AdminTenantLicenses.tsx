@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Crown, Clock, CreditCard } from 'lucide-react';
+import { Clock, CreditCard } from 'lucide-react';
+import { Icon } from './ui/Icon';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase/client';
@@ -102,7 +103,7 @@ export default function AdminTenantLicenses() {
     <div className="space-y-6">
       <header>
         <h2 className="text-3xl font-black text-content flex items-center gap-3">
-          <Crown className="text-brand" size={32} />
+          <Icon name="file-invoice" className="text-brand" size={32} />
           {t('saas.tenants.licenses_title')}
         </h2>
         <p className="text-content-muted font-bold text-sm mt-1">{t('saas.tenants.licenses_subtitle')}</p>

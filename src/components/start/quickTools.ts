@@ -6,7 +6,7 @@
  * phase 5), in one place for the screen, its way back and the first page
  * after sign-in.
  */
-import { Boxes, ClipboardList, Clock, FilePlus2, PackageCheck, PackagePlus, ShoppingBag, ShoppingCart, Truck, UserPlus, type LucideIcon } from 'lucide-react';
+import type { IconName } from '../ui/Icon';
 import { useStaff } from '../../contexts/StaffContext';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useVerticalConfig } from '../../hooks/useVerticalConfig';
@@ -21,7 +21,8 @@ export const START_PATH = '/start';
 export interface QuickTool {
   key: 'new_order' | 'new_customer' | 'deliver_order' | 'quick_sale' | 'today_orders' | 'purchase_order' | 'receive_goods'
     | 'new_sale' | 'add_product' | 'stock' | 'shift';
-  icon: LucideIcon;
+  /** seen-own-icons-task.md: the shop's own icons (design-system/icons), by name. */
+  icon: IconName;
   /** Where it goes; without one it opens the short «عميل جديد» window. */
   to?: string;
   /** The number it carries: the orders ready to hand over, or the late ones. */
@@ -55,24 +56,24 @@ export function useQuickTools(): QuickTools {
 
   // A ready-made shop (seen-ready-made-vertical-task.md, phase 2 item 3): its day is selling and its stock.
   const shop: Array<QuickTool & { show: boolean }> = [
-    { key: 'new_sale', icon: ShoppingCart, show: hasPermission('sales.view') && has('pos'), to: '/sales' },
-    { key: 'add_product', icon: PackagePlus, show: hasPermission('inventory.create') && has('inventory'), to: '/inventory?do=add' },
-    { key: 'stock', icon: Boxes, show: hasPermission('inventory.view') && has('inventory'), to: '/inventory' },
-    { key: 'shift', icon: Clock, show: hasPermission('shifts.manage'), to: '/sales?tab=shifts' },
+    { key: 'new_sale', icon: 'seen-register', show: hasPermission('sales.view') && has('pos'), to: '/sales' },
+    { key: 'add_product', icon: 'hanger', show: hasPermission('inventory.create') && has('inventory'), to: '/inventory?do=add' },
+    { key: 'stock', icon: 'seen-fabric-bolt', show: hasPermission('inventory.view') && has('inventory'), to: '/inventory' },
+    { key: 'shift', icon: 'clock', show: hasPermission('shifts.manage'), to: '/sales?tab=shifts' },
   ];
   const workshop: Array<QuickTool & { show: boolean }> = [
     // The shop's day, in its order (seen-home-order-login-polish-task.md, decision 1): take the order, hand it
     // over, see what is due and late; a new customer is added inside «طلب جديد» anyway. The digits 1 to 5 follow.
-    { key: 'new_order', icon: FilePlus2, show: canOrder, to: newOrderPath('start') },
-    { key: 'deliver_order', icon: PackageCheck, show: seesOrders && hasPermission('orders.update_status') && !!readyStage, to: `/orders?stage=${readyStage}`, live: 'ready' },
-    { key: 'today_orders', icon: ShoppingBag, show: seesOrders, to: '/orders?due=today', live: 'late' },
-    { key: 'new_customer', icon: UserPlus, show: hasPermission('customers.create') && has('customers') },
-    { key: 'quick_sale', icon: ShoppingCart, show: hasPermission('sales.view') && has('pos'), to: '/sales' },
+    { key: 'new_order', icon: 'seen-tape-measure', show: canOrder, to: newOrderPath('start') },
+    { key: 'deliver_order', icon: 'seen-garment-bag', show: seesOrders && hasPermission('orders.update_status') && !!readyStage, to: `/orders?stage=${readyStage}`, live: 'ready' },
+    { key: 'today_orders', icon: 'calendar-event', show: seesOrders, to: '/orders?due=today', live: 'late' },
+    { key: 'new_customer', icon: 'user-plus', show: hasPermission('customers.create') && has('customers') },
+    { key: 'quick_sale', icon: 'seen-register', show: hasPermission('sales.view') && has('pos'), to: '/sales' },
   ];
   const all: Array<QuickTool & { show: boolean }> = [
     ...(sellsReadyMadeOnly(capabilities) ? shop : workshop),
-    { key: 'purchase_order', icon: ClipboardList, show: keeper, to: '/suppliers?tab=purchase_orders' },
-    { key: 'receive_goods', icon: Truck, show: keeper, to: '/suppliers?tab=purchase_orders&po=draft' },
+    { key: 'purchase_order', icon: 'clipboard-list', show: keeper, to: '/suppliers?tab=purchase_orders' },
+    { key: 'receive_goods', icon: 'truck-delivery', show: keeper, to: '/suppliers?tab=purchase_orders&po=draft' },
   ];
   const tools = all.filter((tool) => tool.show).map(({ show: _show, ...tool }) => tool);
   const settled = !loading && !configLoading;

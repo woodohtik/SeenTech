@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { Headphones, Zap } from 'lucide-react';
+import { Headphones, LogIn } from 'lucide-react';
 import { localeOf } from '../../../../lib/direction';
 import { ownMessageOr } from '../../../../lib/userFacingError';
 import { platformCan, whyNotKey } from '../../../../shared/platformPermissions';
@@ -56,7 +56,7 @@ export default function SupportTab({ page, actions }: { page: TenantPageData; ac
             <GuardedButton allowed={canSupport} reason={t(whyNotKey('support_login'))} onClick={actions.askShop} busy={actions.busy === 'support'} tone="primary" icon={<Headphones size={16} aria-hidden />}>
               {t('saas.tenant_page.actions.ask_shop')}
             </GuardedButton>
-            <GuardedButton allowed={canSupport} reason={t(whyNotKey('support_login'))} onClick={actions.enterDirect} icon={<Zap size={16} aria-hidden />}>
+            <GuardedButton allowed={canSupport} reason={t(whyNotKey('support_login'))} onClick={actions.enterDirect} icon={<LogIn size={16} aria-hidden />}>
               {t('saas.tenant_page.actions.enter_direct')}
             </GuardedButton>
           </div>

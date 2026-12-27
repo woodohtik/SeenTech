@@ -2,18 +2,8 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import {
-  Store,
-  Package,
-  UserPlus,
-  Scissors,
-  Monitor,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Check,
-  Sparkles,
-} from 'lucide-react';
+import { Store, Package, UserPlus, Scissors, Monitor, ChevronDown, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { Icon } from './ui/Icon';
 import { cn } from '../lib/utils';
 import { useTourChecklist } from '../hooks/useTourChecklist';
 import { useSetupChecklist } from '../hooks/useSetupChecklist';
@@ -65,7 +55,7 @@ export default function SetupChecklistBar({ tenantId, hasPermission }: SetupChec
         <div className="bg-surface border-b border-border shrink-0" dir={isRtl ? 'rtl' : 'ltr'}>
           <div className="flex items-center gap-3 px-4 py-2.5">
             <div className="w-8 h-8 shrink-0 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
-              <Sparkles size={16} />
+              <Icon name="clipboard-check" size={16} />
             </div>
 
             <button

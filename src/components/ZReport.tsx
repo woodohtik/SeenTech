@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { openWhatsApp } from '../utils/whatsapp';
 import { formatSaudiPhone } from '../utils/phoneUtils';
-import { FileText, Download, Printer, ShoppingBag, DollarSign, RotateCcw, CreditCard, Calculator, ArrowRightLeft, MessageCircle, Package } from 'lucide-react';
+import { FileText, Download, Printer, ShoppingBag, RotateCcw, CreditCard, Calculator, ArrowRightLeft, MessageCircle, Package } from 'lucide-react';
+import { Icon } from './ui/Icon';
 import { ZReportWhatsAppModal } from './ZReportWhatsAppModal';
 import { zReportFigures } from './zReportFigures';
 import { SignedAmount } from './SignedAmount';
@@ -43,7 +44,6 @@ export default function ZReport({ data, onClose }: ZReportProps) {
   const [exportingPdf, setExportingPdf] = useState(false);
   const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
   const [recipientPhone, setRecipientPhone] = useState(localStorage.getItem('last_zreport_whatsapp_phone') || '');
-
   const totals = data.totals || {
     cash: 0, card: 0, bank_transfer: 0, credit: 0, cashReturns: 0, totalReturns: 0, returnCount: 0,
     expenses: 0, totalDeposits: 0, taxes: 0, totalSales: 0, grossSales: 0, discounts: 0
@@ -441,7 +441,7 @@ export default function ZReport({ data, onClose }: ZReportProps) {
 
           <div className="border border-border p-4 sm:p-6 rounded-xl sm:rounded-2xl">
             <div className="flex items-center gap-2.5 sm:gap-3 mb-3 sm:mb-4 text-content">
-              <DollarSign size={18} className="text-warning sm:w-5 sm:h-5" />
+              <Icon name="seen-riyal" size={18} className="text-warning" />
               <h4 className="font-black text-xs sm:text-sm">{t('z_report.withdrawals_expenses', 'السحوبات والمصاريف')}</h4>
             </div>
             <div className="space-y-2">

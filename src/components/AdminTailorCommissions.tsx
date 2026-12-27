@@ -3,7 +3,8 @@ import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase/client';
 import { Staff } from '../types';
-import { Percent, DollarSign, Save, Loader2, Scissors } from 'lucide-react';
+import { Percent, Save, Loader2, Scissors } from 'lucide-react';
+import { Icon } from './ui/Icon';
 import { useToast } from '../contexts/ToastContext';
 import { cn } from '../lib/utils';
 import { NumberField } from './ui/NumberField';
@@ -176,7 +177,7 @@ function TailorCommissionRow({
         {/* Value Input */}
         <div className="relative flex-1">
           <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-content-muted">
-            {type === 'percentage' ? <Percent size={18} /> : <DollarSign size={18} />}
+            {type === 'percentage' ? <Percent size={18} /> : <Icon name="seen-riyal" size={18} />}
           </div>
           <NumberField
             kind="money"

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Activity, MousePointer2, TrendingUp } from 'lucide-react';
+import { MousePointer2, TrendingUp } from 'lucide-react';
+import { Icon } from '../ui/Icon';
 import { StatCard } from '../ui/StatCard';
 import { PriceDisplay } from '../PriceDisplay';
 import { LTV_MONTHS, estimatedLtv, monthlyEquivalent, type RevenueReport } from '../../lib/saasRevenue';
@@ -29,7 +30,7 @@ export default function DashboardFinancials({ report, plans, rows }: { report: R
       <div className="grid grid-cols-1 main-720:grid-cols-3 gap-4">
         <StatCard label={t('saas.console.kpi.arpu')} value={<PriceDisplay amount={report.arpu} />} icon={<MousePointer2 size={20} className="text-info" />} footer={t('saas.console.kpi.arpu_note')} />
         <StatCard label={t('saas.console.kpi.arr')} value={<PriceDisplay amount={report.arr} />} icon={<TrendingUp size={20} className="text-success" />} footer={t('saas.console.kpi.arr_note')} />
-        <StatCard label={t('saas.console.kpi.ltv')} value={<PriceDisplay amount={estimatedLtv(report.arpu)} />} icon={<Activity size={20} className="text-brand" />}
+        <StatCard label={t('saas.console.kpi.ltv')} value={<PriceDisplay amount={estimatedLtv(report.arpu)} />} icon={<Icon name="chart-line" size={20} className="text-brand" />}
           footer={t('saas.console.kpi.ltv_note', { months: LTV_MONTHS })} />
       </div>
 

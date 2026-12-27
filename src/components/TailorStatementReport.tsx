@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabase/client';
 import { OrderItem, Staff } from '../types';
-import { BarChart3, DollarSign, Scissors, TrendingUp } from 'lucide-react';
+import { BarChart3, Scissors, TrendingUp } from 'lucide-react';
+import { Icon } from './ui/Icon';
 import { useToast } from '../contexts/ToastContext';
 import { useTranslation } from 'react-i18next';
 import { useDirection } from '../lib/direction';
@@ -173,7 +174,7 @@ export default function TailorStatementReport({ tenantId }: TailorStatementRepor
       </div>
 
       <ReadingGrid kind="kpis">
-        <ReadingKpi title={t('tailors.statement.total_commissions')} icon={<DollarSign aria-hidden="true" />} value={<PriceDisplay amount={totalCommission} />} />
+        <ReadingKpi title={t('tailors.statement.total_commissions')} icon={<Icon name="seen-riyal" />} value={<PriceDisplay amount={totalCommission} />} />
         <ReadingKpi title={t('tailors.statement.completed_orders_count')} icon={<Scissors aria-hidden="true" />} tone="success" value={<ReadingNumber>{commissions.length}</ReadingNumber>} />
       </ReadingGrid>
 

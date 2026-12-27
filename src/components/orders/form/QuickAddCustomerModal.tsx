@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { UserPlus, X, Zap } from 'lucide-react';
+import { UserPlus, X } from 'lucide-react';
+import { Icon } from '../../ui/Icon';
 import { cn } from '../../../lib/utils';
 import { isRtlLang } from '../../../lib/direction';
 import { Customer } from '../../../types';
@@ -102,7 +103,7 @@ function QuickAddCustomerModal({
 
           <label htmlFor="quick-customer-test" data-test-tool className="flex min-h-11 cursor-pointer items-center gap-3 p-3 bg-warning/5 rounded-2xl border border-warning/10">
             <input type="checkbox" id="quick-customer-test" {...register('isTest' as any)} className="w-5 h-5 text-brand border-border rounded focus:ring-brand" />
-            <span className="text-sm font-bold text-warning flex items-center gap-2"><Zap size={16} aria-hidden="true" />{t('common.test_data')}</span>
+            <span className="text-sm font-bold text-warning flex items-center gap-2"><Icon name="seen-chalk" size={16} />{t('common.test_data')}</span>
           </label>
         </div>
 

@@ -1,12 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  BarChart3, Boxes, ClipboardList, Compass, Receipt, Scale, Trophy, Truck, Users, Wallet,
-} from 'lucide-react';
+import { BarChart3, Boxes, ClipboardList, Compass, Receipt, Scale, Truck, Users, Wallet } from 'lucide-react';
+import { VerticalIcon } from '../ui/VerticalIcon';
 import { cn } from '../../lib/utils';
 import { parseMarkdown, type Inline } from './markdown';
 import { Highlighted } from './chat/Highlighted';
 import type { IconKey } from './catalog';
+
+/** «الأفضل» in the shop's own world (seen-own-icons-task.md): the bisht, the abaya, the bolt, the hanger. */
+function BestIcon({ size = 24, className }: { size?: number; className?: string }) {
+  return <VerticalIcon kind="best" size={size} className={className} />;
+}
 
 const ICONS: Record<IconKey, React.ComponentType<{ size?: number; className?: string }>> = {
   orders: ClipboardList,
@@ -18,7 +22,7 @@ const ICONS: Record<IconKey, React.ComponentType<{ size?: number; className?: st
   report: BarChart3,
   invoice: Receipt,
   guide: Compass,
-  top: Trophy,
+  top: BestIcon,
 };
 
 export function CatalogIcon({ name, size = 24, className }: { name: IconKey; size?: number; className?: string }) {

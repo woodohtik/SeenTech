@@ -22,7 +22,7 @@ test.beforeAll(async () => {
 
 test('a ready order tells the customer so, with what is left and how to reach the shop', async ({ page }) => {
   await page.goto(`/track/${TOKEN}`);
-  await expect(page.getByText('طلبك جاهز للاستلام 🎉')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('طلبك جاهز للاستلام')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/متبقي \d+ أيام/)).toHaveCount(0);
   await expect(page.getByText(/المبلغ المتبقي: 65/)).toBeVisible();
   await expect(page.getByRole('link', { name: /اتصل بالمحل/ })).toHaveAttribute('href', 'tel:0110000000');
@@ -32,6 +32,6 @@ test('a ready order tells the customer so, with what is left and how to reach th
 
 test('an unknown token shows no order', async ({ page }) => {
   await page.goto('/track/0e000000-0000-4000-8000-0000000000ff');
-  await expect(page.getByText('طلبك جاهز للاستلام 🎉')).toHaveCount(0);
+  await expect(page.getByText('طلبك جاهز للاستلام')).toHaveCount(0);
   await expect(page.getByText('محل الاختبار الآلي')).toHaveCount(0);
 });

@@ -1,4 +1,5 @@
-import { Plus, Search, MoreVertical, UserPlus, Phone, Trash2, Edit2, ShoppingBag, Info, Zap, FileText, CheckSquare, Square, DollarSign } from 'lucide-react'; import { newOrderPath } from '../orders/NewOrderPage';
+import { Plus, Search, MoreVertical, UserPlus, Phone, Trash2, Edit2, ShoppingBag, Info, FileText, CheckSquare, Square } from 'lucide-react';
+ import { newOrderPath } from '../orders/NewOrderPage';
 import { motion, AnimatePresence } from 'motion/react';
 import { PriceDisplay } from '../PriceDisplay';
 import { Pagination } from '../ui/Pagination';
@@ -142,7 +143,6 @@ export default function CustomersList({ filteredCustomers, toggleSelectAll, sele
                   <div className="flex items-center gap-2 shrink-0">
                     {customer.isTest && (
                       <span className="bg-[var(--seen-warning-bg)] text-warning px-2 py-0.5 rounded-md text-sm font-black flex items-center gap-0.5">
-                        <Zap size={8} />
                         {t('common.test_data')}
                       </span>
                     )}
@@ -307,7 +307,6 @@ export default function CustomersList({ filteredCustomers, toggleSelectAll, sele
                   {/* Total purchases */}
                   <div className="bg-surface-muted/60 p-2.5 rounded-xl border border-border/40 flex flex-col gap-1 justify-center">
                     <span className="text-sm font-bold text-content-muted flex items-center gap-1">
-                      <DollarSign size={10} className="text-brand shrink-0" />
                       {t('customers.total_purchases_short')}
                     </span>
                     <span className="font-black text-content text-sm">
@@ -389,7 +388,6 @@ export default function CustomersList({ filteredCustomers, toggleSelectAll, sele
                     </h3>
                     {customer.isTest && (
                       <span className="inline-flex bg-[var(--seen-warning-bg)] text-warning px-1.5 py-0.5 rounded-md text-sm font-black mt-0.5 items-center gap-0.5">
-                        <Zap size={8} />
                         {t('common.test_data')}
                       </span>
                     )}

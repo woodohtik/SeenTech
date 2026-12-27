@@ -1,7 +1,8 @@
 import React, { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { DollarSign, TrendingUp } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
+import { Icon } from '../../ui/Icon';
 import { supabase } from '../../../lib/supabase/client';
 import { cn } from '../../../lib/utils';
 import { localeOf } from '../../../lib/direction';
@@ -146,7 +147,7 @@ export function OwnerRevenueSection({ tenantId }: { tenantId: string }) {
       <div className={REVENUE_CHART_BOX}>
         {empty && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface/90 backdrop-blur-md z-10 p-6 rounded-3xl text-center border border-border/50">
-            <div className="p-4 bg-brand/10 text-brand rounded-full mb-3 border border-brand/20 shadow-sm mx-auto"><DollarSign size={28} /></div>
+            <div className="p-4 bg-brand/10 text-brand rounded-full mb-3 border border-brand/20 shadow-sm mx-auto"><Icon name="seen-riyal" size={28} /></div>
             <h4 className="text-base font-black text-content mb-1">{t('dashboard.no_revenue_analytics_yet', 'لا توجد تحليلات مالية بعد')}</h4>
             <p className="text-sm text-content-muted font-medium max-w-sm mx-auto">{t('dashboard.no_revenue_analytics_yet_desc', 'بمجرد تسجيل مبيعات أو فواتير مدفوعة، ستظهر البيانات التحليلية والرسوم البيانية هنا.')}</p>
           </div>

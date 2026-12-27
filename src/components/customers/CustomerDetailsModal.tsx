@@ -4,7 +4,8 @@ import { type MeasurementUnit } from '../../utils/measurementUnits';
 import { measurementSetFor } from '../../constants/measurementFields';
 import { useVerticalConfig } from '../../hooks/useVerticalConfig';
 import { useTranslation } from 'react-i18next';
-import { Plus, UserPlus, Ruler, Edit2, History, ShoppingBag, ChevronDown, X, Info, Zap, Scissors } from 'lucide-react';
+import { Plus, UserPlus, Ruler, Edit2, History, ShoppingBag, ChevronDown, X, Info, Scissors } from 'lucide-react';
+import { PatternIcon } from '../ui/seenIconComponents';
 import { Customer, Measurements, Order } from '../../types';
 import { motion, AnimatePresence } from 'motion/react';
 import { CustomerStylePreferences } from './CustomerStylePreferences';
@@ -148,7 +149,7 @@ const CustomerDetailsModal = ({
           )}
 
           {/* Visual Details Section */}
-          <DetailSection title={t('customers.visual_details_chart')} icon={Zap}>
+          <DetailSection title={t('customers.visual_details_chart')} icon={PatternIcon}>
             {/* Each style group's choice, from the shop's options (seen-measurement-templates-task.md, phase 5). */}
             <CustomerStyleCards measurements={customer.measurements} />
           </DetailSection>

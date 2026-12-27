@@ -1,5 +1,6 @@
 import React from 'react';
-import { TrendingUp, Users, DollarSign, RefreshCw, CalendarRange } from 'lucide-react';
+import { TrendingUp, Users, RefreshCw, CalendarRange } from 'lucide-react';
+import { RiyalIcon } from './ui/seenIconComponents';
 import { PriceDisplay } from './PriceDisplay';
 import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import type { TooltipValueType } from 'recharts';
@@ -34,8 +35,8 @@ export default function SaaSReports() {
   const anyPayment = months.some((m) => m.revenue > 0) || (report?.totalRevenue ?? 0) > 0;
 
   // Bug report (sprint 2 reports engine, 2026-11-17): no renewal rate -- nothing in the schema backs one.
-  const stats: { label: string; value: React.ReactNode; trend: number | null; icon: typeof DollarSign; color: string; bg: string }[] = [
-    { label: t('saas.total_revenue_platform_sales'), value: <PriceDisplay amount={report?.totalRevenue ?? 0} />, trend, icon: DollarSign, color: 'text-success', bg: 'bg-success/10' },
+  const stats: { label: string; value: React.ReactNode; trend: number | null; icon: React.ComponentType<{ size?: number; className?: string }>; color: string; bg: string }[] = [
+    { label: t('saas.total_revenue_platform_sales'), value: <PriceDisplay amount={report?.totalRevenue ?? 0} />, trend, icon: RiyalIcon, color: 'text-success', bg: 'bg-success/10' },
     { label: t('saas.console.kpi.mrr'), value: <PriceDisplay amount={report?.mrr ?? 0} />, trend: null, icon: TrendingUp, color: 'text-brand', bg: 'bg-brand/10' },
     { label: t('saas.console.kpi.arr'), value: <PriceDisplay amount={report?.arr ?? 0} />, trend: null, icon: CalendarRange, color: 'text-warning', bg: 'bg-warning/10' },
     { label: t('saas.console.kpi.arpu'), value: <PriceDisplay amount={report?.arpu ?? 0} />, trend: null, icon: Users, color: 'text-info', bg: 'bg-info/10' },

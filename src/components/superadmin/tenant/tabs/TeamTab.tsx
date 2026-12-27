@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Building2, Star } from 'lucide-react';
+import { Building2 } from 'lucide-react';
+import { Icon } from '../../../ui/Icon';
 import { localeOf } from '../../../../lib/direction';
 import { cn } from '../../../../lib/utils';
 import { useTenantSection, type TenantPageData } from '../tenantPageData';
@@ -51,7 +52,7 @@ export default function TeamTab({ page }: { page: TenantPageData }) {
                 <div className="min-w-0">
                   <p className="font-black text-content flex items-center gap-1">
                     {b.name}
-                    {b.is_main && <Star size={14} className="text-warning" aria-label={t('saas.tenant_page.team.main_branch')} />}
+                    {b.is_main && <Icon name="flag" size={14} className="text-warning" aria-label={t('saas.tenant_page.team.main_branch')} />}
                   </p>
                   <p className="text-sm font-bold text-content-muted">
                     {b.location || '—'} · {t('saas.tenant_page.team.branch_staff', { count: Number(b.staff) })}

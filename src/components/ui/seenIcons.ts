@@ -1,5 +1,5 @@
 /**
- * سين v5.1 (seen-design-system-v5.1-task.md بند 4): يحمّل الـ81 أيقونة في
+ * سين v5.1 (seen-design-system-v5.1-task.md بند 4): يحمّل الـ80 أيقونة في
  * design-system/icons/ (30 خاصة بسين تحت seen/، والباقي Tabler تحت
  * tabler/craft|money|orders|people) كنصوص SVG خام وقت البناء، مفهرسة
  * بالاسم (اسم الملف بدون الامتداد، بلا مجلد الفئة -- لا تعارض أسماء بين
@@ -26,4 +26,4 @@ for (const [path, raw] of Object.entries(modules)) {
 }
 
 export const seenIconRegistry = registry;
-export type SeenIconName = string;
+export type { SeenIconName } from './seenIconNames';

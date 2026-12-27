@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Shield, Check, X, Search, Save, RotateCcw, CheckSquare, Square, Info, AlertCircle, Plus, Edit2, Trash2, Users, Monitor, ShoppingBag, FileText, Boxes, Truck, Settings, Sparkles, Zap, Lock } from 'lucide-react';
+import { Shield, Check, X, Search, Save, RotateCcw, CheckSquare, Square, Info, AlertCircle, Plus, Edit2, Trash2, Users, Monitor, ShoppingBag, FileText, Boxes, Truck, Settings, Lock, Pencil } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { IconInput } from './ui/IconInput';
 import { Role, PermissionKey, PermissionsMap } from '../types';
@@ -797,7 +797,7 @@ export const RolePermissionsSettings: React.FC<RolePermissionsSettingsProps> = (
               {hasChanges && (
                 <div className="sticky bottom-4 bg-brand/95 backdrop-blur-md text-white p-4 rounded-2xl shadow-xl flex items-center justify-between gap-4 border border-brand/20 animate-bounce-short">
                   <div className="flex items-center gap-2 text-sm font-bold">
-                    <Sparkles size={18} />
+                    <Pencil size={18} aria-hidden="true" />
                     <span>{t('permissions.unsaved_banner', { role: roleDisplayName(selectedRole, t) })}</span>
                   </div>
 

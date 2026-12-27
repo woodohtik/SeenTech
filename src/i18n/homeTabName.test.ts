@@ -18,7 +18,7 @@ describe('«الرئيسية»', () => {
     for (const [d, name] of [[ar, 'الرئيسية'], [en, 'Home'], [ur, 'ہوم']] as const) {
       expect(get(d, 'common.dashboard')).toBe(name);
       expect(get(d, 'dashboard.title')).toBe(name);
-      expect(get(d, 'tour.steps.dashboard.title')).toBe(`${name} 📊`);
+      expect(get(d, 'tour.steps.dashboard.title')).toBe(name); // no emoji (seen-own-icons-task.md)
       expect(get(d, 'permissions.categories.dashboard')).toBe(name);
       expect(get(d, 'settings_page.staff.permissions.categories.dashboard')).toBe(name);
     }

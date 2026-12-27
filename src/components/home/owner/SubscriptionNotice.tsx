@@ -40,7 +40,7 @@ export function SubscriptionNotice({ tenantId }: { tenantId: string }) {
     <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} data-testid="home-subscription-notice"
       className="bg-amber-500/10 dark:bg-amber-500/5 border border-amber-500/20 rounded-2xl p-6 main-900:p-8 flex flex-col main-720:flex-row items-center justify-between gap-6">
       <div className="flex items-center gap-4">
-        <div className="w-12 h-12 bg-amber-500/20 text-amber-600 dark:text-amber-400 rounded-2xl flex items-center justify-center shrink-0 animate-pulse"><AlertTriangle size={24} /></div>
+        <div className="w-12 h-12 bg-amber-500/20 text-amber-600 dark:text-amber-400 rounded-2xl flex items-center justify-center shrink-0"><AlertTriangle size={24} /></div>
         <div>
           <h3 className="text-base main-640:text-lg font-black text-amber-950 dark:text-amber-200">
             {isTrial ? t('subscription.trial_ending_soon') : t('subscription.subscription_expiring_soon')}

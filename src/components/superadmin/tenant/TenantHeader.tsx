@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Ban, CalendarPlus, CheckCircle, Crown, Headphones, MapPin, Clock, Hash } from 'lucide-react';
+import { Ban, CalendarPlus, CheckCircle, Headphones, MapPin, Clock, Hash } from 'lucide-react';
+import { Icon } from '../../ui/Icon';
 import { SubscriptionStateBadge } from '../SubscriptionStateBadge';
 import ActivatePlanModal from '../ActivatePlanModal';
 import ExtendTrialModal from '../ExtendTrialModal';
@@ -52,7 +53,7 @@ export default function TenantHeader({ page, actions, verticalName, refresh }: T
             {tn.is_test && <span className="text-sm font-black px-2 py-0.5 rounded-full bg-surface-muted text-content-muted border border-border">{t('saas.tenant_page.test_shop')}</span>}
           </div>
           <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold text-content-muted">
-            <li className="flex items-center gap-1"><Crown size={14} aria-hidden />{getPlanName(plans, tn.plan_id || '', t('saas.tenants.custom_plan'))}</li>
+            <li className="flex items-center gap-1"><Icon name="file-invoice" size={14} />{getPlanName(plans, tn.plan_id || '', t('saas.tenants.custom_plan'))}</li>
             <li>{verticalName(tn.vertical)}</li>
             {tn.customer_id && <li className="flex items-center gap-1"><Hash size={14} aria-hidden /><span dir="ltr">{tn.customer_id}</span></li>}
             {tn.city && <li className="flex items-center gap-1"><MapPin size={14} aria-hidden />{tn.city}</li>}
@@ -65,7 +66,7 @@ export default function TenantHeader({ page, actions, verticalName, refresh }: T
         <GuardedButton allowed={platformCan(role, 'support_login')} reason={why('support_login')} onClick={actions.askShop} busy={actions.busy === 'support'} icon={<Headphones size={16} aria-hidden />} tone="primary">
           {t('saas.tenant_page.actions.support_login')}
         </GuardedButton>
-        <GuardedButton allowed={platformCan(role, 'billing')} reason={why('billing')} onClick={() => setModal('activate')} icon={<Crown size={16} aria-hidden />}>
+        <GuardedButton allowed={platformCan(role, 'billing')} reason={why('billing')} onClick={() => setModal('activate')} icon={<Icon name="file-invoice" size={16} />}>
           {t('saas.tenant_page.actions.activate_plan')}
         </GuardedButton>
         <GuardedButton allowed={platformCan(role, 'billing')} reason={why('billing')} onClick={() => setModal('extend')} icon={<CalendarPlus size={16} aria-hidden />}>

@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase/client';
-import {
-  Bot, Sparkles, Save, Eye, EyeOff, RotateCcw, Send, ShieldCheck,
-  CheckCircle2, XCircle, HelpCircle, ArrowUp, ArrowDown, X, Plus,
-} from 'lucide-react';
+import { Save, Eye, EyeOff, RotateCcw, Send, ShieldCheck, CheckCircle2, XCircle, HelpCircle, ArrowUp, ArrowDown, X, Plus } from 'lucide-react';
+import { SalemMenuIcon } from './ui/SalemMenuIcon';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { getFriendlyErrorMessage } from '../lib/appErrors';
@@ -335,7 +333,7 @@ export default function SaaSAssistantSettings() {
           <div className="bg-brand/5 p-6 rounded-2xl border border-brand/10 flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-brand text-white rounded-2xl flex items-center justify-center shrink-0">
-                <Bot size={24} />
+                <SalemMenuIcon size={24} />
               </div>
               <div>
                 <h4 className="text-content font-black">{t('saas.assistant_settings.enable_toggle')}</h4>
@@ -357,7 +355,7 @@ export default function SaaSAssistantSettings() {
           <div className="space-y-4">
             <div>
               <h3 className="text-xl font-black text-content flex items-center gap-2">
-                <Sparkles className="text-brand" size={22} />
+                <SalemMenuIcon size={22} />
                 {t('saas.assistant_settings.providers_section_title')}
               </h3>
               <p className="text-content-muted text-sm font-medium mt-1">{t('saas.assistant_settings.providers_section_desc')}</p>
@@ -556,7 +554,7 @@ export default function SaaSAssistantSettings() {
             <div className="bg-surface p-8 rounded-2xl border border-border shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-black text-content flex items-center gap-2">
-                  <Bot className="text-brand" size={22} />
+                  <SalemMenuIcon size={22} />
                   {t('saas.assistant_settings.prompt_section_title')}
                 </h3>
                 <button
@@ -581,7 +579,7 @@ export default function SaaSAssistantSettings() {
             <div className="space-y-8">
               <div className="bg-surface p-8 rounded-2xl border border-border shadow-sm space-y-4">
                 <h3 className="text-xl font-black text-content flex items-center gap-2 mb-2">
-                  <Sparkles className="text-brand" size={22} />
+                  <SalemMenuIcon size={22} />
                   {t('saas.assistant_settings.provider_section_title')}
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
@@ -626,7 +624,7 @@ export default function SaaSAssistantSettings() {
           {/* Live Preview */}
           <div className="bg-surface p-8 rounded-2xl border border-border shadow-sm space-y-4">
             <h3 className="text-xl font-black text-content flex items-center gap-2">
-              <Sparkles className="text-brand" size={22} />
+              <SalemMenuIcon size={22} />
               {t('saas.assistant_settings.preview_section_title')}
             </h3>
             <p className="text-content-muted text-sm font-medium -mt-2">{t('saas.assistant_settings.preview_desc')}</p>

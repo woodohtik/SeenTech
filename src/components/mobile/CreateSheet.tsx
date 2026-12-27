@@ -1,8 +1,8 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Banknote } from 'lucide-react';
 import { useQuickTools, type QuickTool } from '../start/quickTools';
 import { Sheet, SheetItem } from './Sheet';
+import { Icon } from '../ui/Icon';
 import { newOrderPath, type NewOrderFrom } from '../orders/newOrderPath';
 
 /** «+»'s lines: the day's first presses (start/quickTools), and a drawer movement for whoever keeps the shift. */
@@ -16,7 +16,7 @@ export function createActionsFor(tools: QuickTool[], canKeepShift: boolean): Cre
   const out: CreateAction[] = tools
     .filter((tool) => tool.key !== 'today_orders')
     .map((tool) => ({ key: tool.key, icon: tool.icon, to: tool.to ?? (tool.key === 'new_customer' ? '/customers/new' : '/') }));
-  if (canKeepShift) out.push({ key: 'cash_movement', icon: Banknote, to: '/sales?do=cash' });
+  if (canKeepShift) out.push({ key: 'cash_movement', icon: 'cash-banknote', to: '/sales?do=cash' });
   return out;
 }
 
@@ -41,8 +41,8 @@ export function CreateSheet({ open, onClose, actions }: { open: boolean; onClose
   const { pathname } = useLocation();
   return (
     <Sheet open={open} onClose={onClose} title={t('mobile.create')}>
-      {actions.map(({ key, icon: Icon, to }) => (
-        <SheetItem key={key} icon={<Icon size={18} />} onClick={() => { onClose(); navigate(fromHere(to, pathname)); }}>
+      {actions.map(({ key, icon, to }) => (
+        <SheetItem key={key} icon={<Icon name={icon} size={18} />} onClick={() => { onClose(); navigate(fromHere(to, pathname)); }}>
           {key === 'cash_movement' ? t('mobile.cash_movement') : t(`start.tools.${key}.name`)}
         </SheetItem>
       ))}

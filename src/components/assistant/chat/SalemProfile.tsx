@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, ChevronLeft, Clock, History, Lock, MessageCircle, Plus, Sparkle, Trash2 } from 'lucide-react';
+import { ArrowRight, ChevronLeft, Clock, History, Lock, MessageCircle, Plus, Trash2 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { useConfirm } from '../../../contexts/ConfirmContext';
 import type { ConversationSummary } from '../types';
@@ -141,7 +141,7 @@ export function SalemProfile(props: SalemProfileProps) {
 
         <ul data-profile-card="" className={cn(CARD, 'm-0 p-0 list-none py-1')}>
           <InfoRow icon={<Lock size={24} aria-hidden="true" />} title={t('ai.profile_own_shop')} text={t('ai.profile_own_shop_note')} />
-          <InfoRow icon={<Sparkle size={24} aria-hidden="true" />} title={t('ai.profile_ai')} text={t('ai.profile_ai_note')} />
+          <InfoRow icon={<SalemAvatar size={24} />} title={t('ai.profile_ai')} text={t('ai.profile_ai_note')} />
           {typeof remainingToday === 'number' && (
             <InfoRow icon={<Clock size={24} aria-hidden="true" />} title={t('ai.profile_today')} text={t('ai.profile_remaining', { count: remainingToday })} />
           )}

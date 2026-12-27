@@ -1,23 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  CreditCard, 
-  Clock, 
-  CheckCircle2, 
-  XCircle, 
-  FileText, 
-  Eye, 
-  Download, 
-  Sparkles, 
-  RefreshCw, 
-  Search, 
-  Filter, 
-  Building2, 
-  Mail, 
-  ShieldCheck, 
-  X,
-  AlertCircle,
-  Tag
-} from 'lucide-react';
+import { CreditCard, Clock, CheckCircle2, XCircle, FileText, Eye, Download, RefreshCw, Search, Filter, Building2, Mail, ShieldCheck, X, AlertCircle, Tag } from 'lucide-react';
+import { Icon } from './ui/Icon';
 import { PriceDisplay } from './PriceDisplay';
 import { IconInput } from './ui/IconInput';
 import { 
@@ -125,7 +108,7 @@ export default function SubscriptionRequestsAdminManager() {
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-6 py-3 rounded-2xl shadow-2xl text-sm font-black flex items-center gap-3 border border-brand/30 animate-bounce">
-          <Sparkles size={18} className="text-amber-400" />
+          <Icon name="credit-card" size={18} className="text-amber-400" />
           <span>{toastMessage}</span>
         </div>
       )}

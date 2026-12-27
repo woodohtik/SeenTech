@@ -43,7 +43,7 @@ export default function DueDetailsModal({ setDueDetailsCustomer, t, i18n, dueDet
       >
         <div className="flex items-center justify-between p-6 border-b border-border bg-brand/5 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-danger text-white rounded-2xl shrink-0 shadow-sm animate-pulse">
+            <div className="p-2.5 bg-danger text-white rounded-2xl shrink-0 shadow-sm">
               <AlertCircle size={20} />
             </div>
             <div>

@@ -17,7 +17,7 @@ import { useReportsData } from './reports/useReportsData';
 import { salesByPaymentMethod } from './reports/salesByPaymentMethod';
 import { visibleReportTabs } from './reports/visibleReportTabs';
 import { LineChart, Line } from 'recharts';
-import { Download, TrendingUp, Users, ShoppingBag, DollarSign, Filter, Search, ArrowUpDown, FileSpreadsheet, FileText, ChevronRight, Package, AlertTriangle, X, Calculator, Scissors, Truck, Landmark } from 'lucide-react';
+import { Download, TrendingUp, Users, ShoppingBag, Filter, Search, ArrowUpDown, FileSpreadsheet, FileText, ChevronRight, Package, AlertTriangle, X, Calculator, Scissors, Truck, Landmark } from 'lucide-react';
 import { PriceDisplay } from './PriceDisplay';
 import DateTimeDisplay from './DateTimeDisplay';
 import { cn, dateText } from '../lib/utils';
@@ -27,12 +27,12 @@ import { SmartSelect } from './ui/SmartSelect';
 import { DatePicker } from './ui/DatePicker';
 import { ResponsiveTable } from './ui/ResponsiveTable';
 import { IconInput } from './ui/IconInput';
+import { RiyalIcon } from './ui/seenIconComponents';
 import { useToast } from '../contexts/ToastContext';
 import { motion, AnimatePresence } from 'motion/react';
 import * as XLSX from 'xlsx';
 import ReportPrintDocument from './ReportPrintDocument';
 import { downloadInvoicePDF } from '../utils/pdfGenerator';
-
 import { useStaff } from '../contexts/StaffContext';
 import { usePermissions } from '../hooks/usePermissions';
 import { useDirection } from '../lib/direction';
@@ -565,7 +565,7 @@ export default function Reports({ tenantId }: { tenantId: string }) {
 
   const reportTabs = ([
     { id: 'general', label: t('reports.tab_general'), icon: TrendingUp },
-    { id: 'financial', label: t('dashboard.grid.finance'), icon: DollarSign },
+    { id: 'financial', label: t('dashboard.grid.finance'), icon: RiyalIcon },
     { id: 'profit_loss', label: t('reports.tab_profit_loss'), icon: TrendingUp },
     { id: 'orders', label: t('reports.tab_orders'), icon: ShoppingBag },
     { id: 'inventory', label: t('inventory.reports'), icon: Package },

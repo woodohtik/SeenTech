@@ -706,7 +706,7 @@ export const InventoryAdjustment: React.FC<InventoryAdjustmentProps> = ({
 
           {!selectedBranchId ? (
             <div className="flex flex-col items-center justify-center py-16 bg-surface rounded-2xl border border-dashed border-border text-center space-y-4">
-              <div className="p-4 bg-brand/5 rounded-full text-brand animate-pulse">
+              <div className="p-4 bg-brand/5 rounded-full text-brand">
                 <ClipboardList size={36} />
               </div>
               <div className="space-y-1">

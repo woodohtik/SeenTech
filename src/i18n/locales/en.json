@@ -344,7 +344,7 @@
     "expansion": {
       "cta": "See Add-ons",
       "description": "You are using Seen like a pro — add a new branch or turn on AI reports to grow further on the same system.",
-      "title": "Your shop is one of the most active 👏"
+      "title": "Your shop is one of the most active"
     },
     "file_too_large": "File is too large. Please choose a file smaller than 5 MB.",
     "free_trial_period": "14 Days",
@@ -443,7 +443,7 @@
     "modal_coupon_label": "Discount code (optional)",
     "modal_coupon_placeholder": "e.g. OFF-AB12X7",
     "modal_coupon_check": "Check",
-    "modal_coupon_applied": "Discount applied 🎉",
+    "modal_coupon_applied": "Discount applied",
     "modal_coupon_price_before": "Price before discount",
     "modal_coupon_discount_label": "Discount",
     "modal_coupon_price_after": "Price after discount",
@@ -2531,7 +2531,7 @@
       "asking": "Allow the browser to use your location in the window that opened at the top",
       "accuracy": "accurate to about {{m}} m",
       "adjust_hint": "Not exact? Drag the pin or tap the right spot",
-      "denied": "We couldn't get your location. Tap 🔒 next to the site address, turn on «Location», then try again",
+      "denied": "We couldn't get your location. Tap the padlock next to the site address, turn on «Location», then try again",
       "unavailable": "We couldn't find your location right now. Try again or tap the map",
       "timeout": "That took too long. Try again or tap the map",
       "unsupported": "This browser can't share your location. Tap the map where the shop is",
@@ -4373,7 +4373,7 @@
     "delivery_today": "Delivery today",
     "delivery_tomorrow": "Delivery tomorrow",
     "delivery_in_days_other": "{{count}} days until delivery",
-    "ready_for_pickup": "Your order is ready for pickup 🎉",
+    "ready_for_pickup": "Your order is ready for pickup",
     "delivery_on": "Delivery: {{date}}",
     "remaining_amount": "Left to pay: {{amount}}",
     "call_shop": "Call the shop",
@@ -4885,7 +4885,7 @@
     "plans_tab_title": "Manage Plans",
     "plans_toggle_failed": "Failed to update plan status",
     "plans_toggle_success": "Plan status updated",
-    "platform_dashboard_title": "Platform Dashboard 🚀",
+    "platform_dashboard_title": "Platform Dashboard",
     "platform_sales": "Platform Sales",
     "platform_settings_saved_success": "Platform settings updated successfully.",
     "quick_search": "Quick search...",
@@ -5828,6 +5828,7 @@
       "connection_label": "Connection:",
       "connection_type_label": "Connection Type:",
       "default_printer_label": "Default Printer:",
+      "default_tag": "Default",
       "device_linked": "\"{{name}}\" was linked successfully and set as the default printer.",
       "device_unpaired_hint": "Refresh",
       "dialog_opened": "The print dialog is open. Pick your printer from the list, set the paper size to the thermal roll if it is a thermal printer, then press Print.",
@@ -7271,14 +7272,14 @@
       },
       "checklist_title": "Quick start steps",
       "complete_all_desc": "You have completed every setup step. You are now ready to manage your sales and inventory in full.",
-      "complete_all_title": "Congratulations! Your shop is up and running 🚀",
+      "complete_all_title": "Congratulations! Your shop is up and running",
       "continue": "Continue Steps",
       "done": "Start working",
       "progress_count": "{{completed}} of {{total}}",
       "restart": "Replay tour",
       "setup_progress": "Shop Setup Steps",
       "subtitle": "Tour complete. Here are the first suggested steps to get your shop ready and start working.",
-      "title": "You're all set! 🎉"
+      "title": "You're all set!"
     },
     "steps": {
       "ai_assistant": {
@@ -7287,71 +7288,71 @@
       },
       "customers_add": {
         "desc": "Record the customer once — name, phone and measurements — and they'll be filled in automatically on every future order.",
-        "title": "Add a new customer 👤"
+        "title": "Add a new customer"
       },
       "customers_search": {
         "desc": "Search your customer base, review order history and measurements, and print a financial statement for anyone with an outstanding balance.",
-        "title": "Customer records & statements 📇"
+        "title": "Customer records & statements"
       },
       "dashboard": {
         "desc": "The first thing you check each morning: today's sales, orders in progress, outstanding balances and low-stock alerts — a quick pulse on your shop.",
-        "title": "Home 📊"
+        "title": "Home"
       },
       "inventory_actions": {
         "desc": "Start by entering opening balances for what's physically in your shop, add new items, and move quantities between branches with a full audit trail.",
-        "title": "Opening balances & transfers 🔄"
+        "title": "Opening balances & transfers"
       },
       "inventory_tabs": {
         "desc": "Manage fabrics and supplies here: stock list with quantities and costs, transfers between branches and warehouses, and stock movement reports.",
-        "title": "Inventory & fabrics 📦"
+        "title": "Inventory & fabrics"
       },
       "orders_new": {
         "desc": "The starting point for any order: pick the customer, enter measurements, choose fabric, model and delivery date, then record the deposit.",
-        "title": "Create a new tailoring order ✂️"
+        "title": "Create a new tailoring order"
       },
       "orders_search": {
         "desc": "Search by order number, customer name or phone — or scan the order tag barcode with your camera to jump straight to it.",
-        "title": "Search & barcode 🔍"
+        "title": "Search & barcode"
       },
       "orders_tabs": {
         "desc": "Active orders are still in progress (cutting, sewing, ready for pickup). Completed ones have been delivered and paid. Switch with a single click.",
-        "title": "Active vs. completed orders 📋"
+        "title": "Active vs. completed orders"
       },
       "pos_intro": {
         "desc": "This is where you create invoices and record sales. Three main tabs: POS for direct selling, Returns for refunds, and Shifts for cash drawer management.",
-        "title": "Point of sale (POS) 🖥️"
+        "title": "Point of sale (POS)"
       },
       "pos_shift": {
         "desc": "A shift is opened under the cashier's name before selling. Track the drawer balance live, log cash in and out, and close the shift with a cash count at day's end.",
-        "title": "Shift & cash drawer 💰"
+        "title": "Shift & cash drawer"
       },
       "pos_subtabs": {
         "desc": "Every sale is saved here automatically. You'll find the daily sales log and simplified tax invoices with QR codes, ready to print or share.",
-        "title": "Sales log & tax invoices 🧾"
+        "title": "Sales log & tax invoices"
       },
       "preferences": {
         "desc": "From your account menu you can switch language (عربي / English / اردو), toggle dark mode, change the layout, and lock the screen when you step away.",
-        "title": "Your preferences 🌓"
+        "title": "Your preferences"
       },
       "reports_filters": {
         "desc": "Narrow any report by date range, staff member and payment status, then export to Excel or PDF to share with your accountant.",
-        "title": "Filters & export 🎛️"
+        "title": "Filters & export"
       },
       "reports_tabs": {
         "desc": "Detailed reporting: overview dashboard, financials, order and inventory reports, staff and customer performance, tailor commissions, and Z-reports for end of day.",
-        "title": "Reports centre 📈"
+        "title": "Reports centre"
       },
       "settings": {
         "desc": "Customise everything here: shop details and logo, branches, staff and permissions, invoice layout and printer, VAT number, notifications and subscription.",
-        "title": "Shop settings ⚙️"
+        "title": "Shop settings"
       },
       "sidebar": {
         "desc": "Your gateway to every part of the system: point of sale, orders, customers, inventory, suppliers, reports and settings. You only see the sections your role allows.",
-        "title": "Main navigation 🧭"
+        "title": "Main navigation"
       },
       "suppliers": {
         "desc": "Register your suppliers, raise purchase orders for fabrics and supplies, and log returns. Supplier balances and due invoices are tracked automatically.",
-        "title": "Suppliers & procurement 🚛"
+        "title": "Suppliers & procurement"
       }
     },
     "welcome": {
@@ -7368,8 +7369,8 @@
       "start": "Start the tour",
       "subtitle": "Let's take a quick tour so you know everything the system can do for you.",
       "subtitle_tenant": "Let's take a quick tour of {{tenant}} so you know everything you can do here.",
-      "title": "Welcome to Seen Smart System 👋",
-      "title_named": "Welcome, {{name}} 👋"
+      "title": "Welcome to Seen Smart System",
+      "title_named": "Welcome, {{name}}"
     }
   },
   "units": {
@@ -7419,7 +7420,7 @@
       "invoice": "Hello {customer_name},\nThank you for shopping at {store_name}.\nYour invoice {order_id}, total {total_amount} SAR\nFollow your order here: {invoice_url}",
       "tracking_link": "Hello {customer_name},\nFollow your order {order_id} here: {tracking_url}\n{store_name}",
       "measurements_link": "Hello {customer_name},\nFill in your measurements here: {measurements_url}\n{store_name}",
-      "order_ready": "Hello {customer_name},\nyour order {order_id} is ready for pickup at {store_name} 🎉\nTrack it here: {tracking_url}"
+      "order_ready": "Hello {customer_name},\nyour order {order_id} is ready for pickup at {store_name}\nTrack it here: {tracking_url}"
     },
     "var_tracking_url": "Order tracking link",
     "var_measurements_url": "Measurements link",
