@@ -15,9 +15,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { tourChecklist } from '../config/tourSteps';
-import { useVerticalConfig } from '../hooks/useVerticalConfig';
-import { isPosOn } from './sales/salesSections';
+import { useTourChecklist } from '../hooks/useTourChecklist';
 import { useSetupChecklist } from '../hooks/useSetupChecklist';
 import { isRtlLang } from '../lib/direction';
 
@@ -46,12 +44,7 @@ export default function SetupChecklistBar({ tenantId, hasPermission }: SetupChec
   const navigate = useNavigate();
   const isRtl = isRtlLang(i18n.language);
   const Chevron = isRtl ? ChevronLeft : ChevronRight;
-  const posOn = isPosOn(useVerticalConfig().modules); // without the selling screen, no «أول عملية بيع»
-
-  const checklist = React.useMemo(
-    () => tourChecklist(posOn).filter((item) => !item.permission || hasPermission(item.permission)),
-    [hasPermission, posOn]
-  );
+  const checklist = useTourChecklist(hasPermission); // without the selling screen, no «أول عملية بيع»
 
   const { visibleItems, activeItem, completedCount, totalCount, isComplete, loading } = useSetupChecklist(
     tenantId,

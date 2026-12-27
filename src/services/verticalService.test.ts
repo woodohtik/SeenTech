@@ -4,7 +4,7 @@ vi.mock('../lib/supabase/client', () => ({ supabase: {} }));
 vi.mock('../lib/tenantRow', () => ({ readTenantRow: vi.fn() }));
 
 import {
-  legacyOrderStatusFor, mapStageKeyToLegacyStatus, localizedLabel, localizedOptions, localizedVerticalName, stagePhase,
+  legacyOrderStatusFor, mapCategoryKeyToLegacyCategory, mapStageKeyToLegacyStatus, localizedLabel, localizedOptions, localizedVerticalName, stagePhase,
 } from './verticalService';
 import type { WorkflowStage } from '../types/expansion';
 
@@ -64,5 +64,16 @@ describe('labels in the screen language', () => {
     const field = { options: ['مخمل', 'جلد'], options_i18n: { en: ['Velvet', 'Leather'] } };
     expect(localizedOptions(field, 'en')).toEqual([{ value: 'مخمل', label: 'Velvet' }, { value: 'جلد', label: 'Leather' }]);
     expect(localizedOptions(field, 'ur')).toEqual([{ value: 'مخمل', label: 'مخمل' }, { value: 'جلد', label: 'جلد' }]);
+  });
+});
+
+// seen-ready-made-vertical-task.md, phase 1 item 2: the same values as app_legacy_inventory_category() in the database.
+describe('the inventory_category a category key is stored under', () => {
+  test('a ready-made shop\'s clothes are ready_made, its iqals accessories', () => {
+    expect(['thobes', 'abayas', 'dresses', 'shemagh', 'underwear', 'shoes', 'iqal', 'accessories', 'other'].map(mapCategoryKeyToLegacyCategory))
+      .toEqual(['ready_made', 'ready_made', 'ready_made', 'ready_made', 'ready_made', 'ready_made', 'accessories', 'accessories', 'other']);
+  });
+  test('the other activities\' keys as before', () => {
+    expect(['fabric', 'ready_made', 'linen', 'foam'].map(mapCategoryKeyToLegacyCategory)).toEqual(['fabric', 'ready_made', 'other', 'other']);
   });
 });

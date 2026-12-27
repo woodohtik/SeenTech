@@ -13,7 +13,7 @@ const ctx: ImportContext = {
 };
 
 const thirty = (): SheetData => {
-  const raw: any[][] = [['الاسم', 'سعر البيع', 'التصنيف', 'SKU', 'اللون']];
+  const raw: any[][] = [['الاسم', 'سعر البيع', 'التصنيف', 'SKU', 'الموسم']];
   for (let i = 1; i <= 30; i++) raw.push([`منتج ${i}`, i === 28 || i === 29 ? '' : 10 + i, 'جاهز', i === 30 ? '111' : '', i % 2 ? 'أبيض' : 'أسود']);
   return { headerRow: raw[0].map(String), raw };
 };
@@ -35,7 +35,7 @@ describe('summarizeImport: what Salem gets', () => {
     expect(text).toContain('منتجات.xlsx');
     expect(text).toContain('رقم الملف: f-1');
     expect(text).toContain('«الاسم» ← name');
-    expect(text).toContain('«اللون» ← ما له حقل');
+    expect(text).toContain('«الموسم» ← ما له حقل');
     expect(text).toContain('السليمة: 27');
     expect(text).toContain('ناقص أو غلط: 2');
     expect(text).toContain('SKU مكرر: 1');
@@ -52,7 +52,7 @@ describe('planImportRows: Salem\'s choices, applied in the browser', () => {
     expect(rows.filter((r) => r.status !== 'valid')).toHaveLength(3);
   });
   it('one price for the rows without one, and an unknown column into the description', () => {
-    const rows = planImportRows(thirty(), { columnOverrides: { 'اللون': 'description' }, defaults: { price: 25 }, skipInvalid: true }, ctx);
+    const rows = planImportRows(thirty(), { columnOverrides: { 'الموسم': 'description' }, defaults: { price: 25 }, skipInvalid: true }, ctx);
     const valid = rows.filter((r) => r.status === 'valid');
     expect(valid).toHaveLength(29);
     expect(valid.find((r) => r.name === 'منتج 29')!.resolved!.price).toBe(25);

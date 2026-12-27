@@ -32,9 +32,14 @@ export async function celebrate(keys: MilestoneKey | MilestoneKey[], ctx: Celebr
   return top;
 }
 
-/** A stock item just saved: the first fabric (inventory_items.category 'fabric', not a service). */
-export function celebrateStockItem(item: { category?: string | null; is_service?: boolean | null } | null | undefined) {
-  return item?.category === 'fabric' && !item.is_service ? celebrate('first_fabric') : Promise.resolve(null);
+/**
+ * A stock item just saved: the first fabric (inventory_items.category 'fabric', not a service); in a ready-made
+ * shop, its first product (any piece that is not a service -- seen-ready-made-vertical-task.md, question 5).
+ */
+export function celebrateStockItem(item: { category?: string | null; is_service?: boolean | null } | null | undefined, readyMade = false) {
+  if (!item || item.is_service) return Promise.resolve(null);
+  if (readyMade) return celebrate('first_product');
+  return item.category === 'fabric' ? celebrate('first_fabric') : Promise.resolve(null);
 }
 
 export function onCelebration(listener: Listener): () => void {

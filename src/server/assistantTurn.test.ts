@@ -83,7 +83,7 @@ describe('the assistant turn caches', () => {
       vertical_workflow_stages: { data: [{ stage_key: 'cut', label_ar: 'قص', phase: 'work', sort: 1 }], error: null },
     });
     const a = await loadVerticalContext(db, 'mens_tailoring');
-    expect(a).toEqual({ nameAr: 'خياطة رجالية', stages: [{ stage_key: 'cut', label_ar: 'قص', phase: 'work', sort: 1 }] });
+    expect(a).toEqual({ nameAr: 'خياطة رجالية', stages: [{ stage_key: 'cut', label_ar: 'قص', phase: 'work', sort: 1 }], capabilities: null }); // a ready-made shop's tell Salem it sells from the POS
     await loadVerticalContext(db, 'mens_tailoring');
     expect(db.reads.verticals).toBe(1);
     await loadVerticalContext(db, 'womens_tailoring');

@@ -10,5 +10,7 @@ CREATE OR REPLACE FUNCTION public.app_starting_modules(p_vertical text)
 AS $function$
   SELECT CASE WHEN COALESCE(p_vertical, 'mens_tailoring') = 'mens_tailoring'
               THEN '["orders","inventory","invoicing","customers"]'::jsonb
+              WHEN p_vertical = 'ready_made'
+              THEN '["pos","inventory","invoicing","customers"]'::jsonb
               ELSE '["pos","orders","inventory","invoicing","customers"]'::jsonb END;
 $function$;

@@ -8,6 +8,8 @@ import type { PermissionKey } from '../../types';
 export const MILESTONE_KEYS = [
   'first_customer', 'first_fabric', 'first_order', 'first_payment', 'first_delivery',
   'first_employee', 'first_sale', 'setup_done', 'orders_10', 'orders_100',
+  // A ready-made shop's first product (seen-ready-made-vertical-task.md, question 5).
+  'first_product',
 ] as const;
 
 export type MilestoneKey = (typeof MILESTONE_KEYS)[number];
@@ -18,7 +20,7 @@ export interface CelebrationContext { orderId?: string }
 /** Several at once: the first of these shows, the rest are kept quiet (question 5). */
 const PRIORITY: MilestoneKey[] = [
   'orders_100', 'orders_10', 'first_order', 'first_sale', 'first_delivery', 'first_payment',
-  'first_customer', 'first_fabric', 'first_employee', 'setup_done',
+  'first_customer', 'first_product', 'first_fabric', 'first_employee', 'setup_done',
 ];
 
 export function milestoneRank(key: MilestoneKey): number {
@@ -35,6 +37,8 @@ interface ActionEnv {
   pathname: string;
   shopHasOrders: boolean;
   hasPermission: (p: PermissionKey) => boolean;
+  /** The shop takes orders (a ready-made shop does not): «طلب جديد» only then. */
+  ordersOn?: boolean;
 }
 
 const onOrderForm = (pathname: string) => pathname.startsWith('/orders/new');
@@ -45,11 +49,14 @@ const onOrderForm = (pathname: string) => pathname.startsWith('/orders/new');
  */
 export function milestoneAction(key: MilestoneKey, ctx: CelebrationContext, env: ActionEnv): MilestoneAction | null {
   const newOrder: MilestoneAction = { labelKey: 'celebrate.act.new_order', to: '/orders/new' };
+  if (env.ordersOn === false && (key === 'first_customer' || key === 'first_fabric')) return null;
   switch (key) {
     case 'first_customer':
       return !onOrderForm(env.pathname) && env.hasPermission('orders.create') ? newOrder : null;
     case 'first_fabric':
       return !env.shopHasOrders && !onOrderForm(env.pathname) && env.hasPermission('orders.create') ? newOrder : null;
+    case 'first_product':
+      return env.hasPermission('sales.view') ? { labelKey: 'celebrate.act.new_sale', to: '/sales' } : null;
     case 'first_order':
       return ctx.orderId && env.hasPermission('orders.view')
         ? { labelKey: 'celebrate.act.view_order', to: `/orders?highlight=${encodeURIComponent(ctx.orderId)}` }

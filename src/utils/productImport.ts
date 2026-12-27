@@ -3,6 +3,8 @@ import { encodeInventoryDescription } from './b2bHelper';
 
 export const PRODUCT_IMPORT_COLUMN_FIELDS = [
   'name', 'price', 'category', 'sku', 'barcode', 'unit', 'conversionRate', 'costPrice', 'taxType', 'minThreshold',
+  // A piece's size and colour (seen-ready-made-vertical-task.md, phase 2 item 5): each row is a variant.
+  'size', 'color',
 ] as const;
 export type ProductImportField = (typeof PRODUCT_IMPORT_COLUMN_FIELDS)[number];
 
@@ -18,6 +20,8 @@ export const PRODUCT_IMPORT_COLUMN_ALIASES: Record<ProductImportField, string[]>
   costPrice: ['سعر التكلفة', 'Cost Price'],
   taxType: ['نوع الضريبة', 'Tax Type'],
   minThreshold: ['حد التنبيه الأدنى', 'Min Threshold'],
+  size: ['المقاس', 'Size'],
+  color: ['اللون', 'Color', 'Colour'],
 };
 
 export const PRODUCT_IMPORT_UNIT_ALIASES: Record<string, string[]> = {
@@ -48,6 +52,8 @@ export interface ProductImportRow {
   costPriceText: string;
   taxTypeText: string;
   minThresholdText: string;
+  sizeText?: string;
+  colorText?: string;
   status: 'valid' | 'duplicate_existing' | 'duplicate_in_file' | 'invalid';
   reason?: string;
   resolved?: {
@@ -63,6 +69,12 @@ export interface ProductImportRow {
     minThreshold: number;
     /** Salem's import only (a column the employee chose to keep in the description); '' otherwise. */
     description?: string;
+    /** The variant's size and colour ('' when none: a product without variants). */
+    size?: string;
+    color?: string;
+    /** The first row of a product with variants: the product's own SKU and barcode (the row's are its variant's). */
+    itemSku?: string;
+    itemBarcode?: string;
   };
 }
 
@@ -108,10 +120,49 @@ export async function writeProductImportRows(
   const failures: ProductImportFailure[] = [];
   const pendingBranchInventory: Record<string, unknown>[] = [];
   let succeeded = 0;
+  // A product with variants: its rows share a name; the first creates the product (seen-ready-made-vertical-task.md).
+  const products = new Map<string, { id: string; price: number }>();
 
   for (const row of validRows) {
     const resolved = row.resolved!;
+    const variant = !!(resolved.size || resolved.color);
     try {
+      let product = variant ? products.get(resolved.name) : undefined;
+      if (!product) product = await insertImportedItem(row);
+      if (variant) {
+        products.set(resolved.name, product);
+        const options: Record<string, string> = {};
+        if (resolved.size) options['المقاس'] = resolved.size;
+        if (resolved.color) options['اللون'] = resolved.color;
+        const { data: v, error: variantError } = await supabase
+          .from('inventory_variants')
+          .insert({
+            tenant_id: tenantId, item_id: product.id, name: Object.values(options).join(' - '), options,
+            sku: resolved.sku, barcode: resolved.barcode || null, price_adjustment: 0,
+            price_override: resolved.price === product.price ? null : resolved.price, image_url: null,
+          })
+          .select()
+          .single();
+        if (variantError) throw variantError;
+        for (const branch of branches) {
+          pendingBranchInventory.push({ branch_id: branch.id, item_id: product.id, variant_id: v.id, quantity: 0, tenant_id: tenantId, updated_at: nowIso });
+        }
+      }
+      succeeded += 1;
+    } catch (err: any) {
+      failures.push({
+        rowNumber: row.rowNumber,
+        name: row.name,
+        skuText: row.skuText,
+        reason: err?.message || invalidReason,
+      });
+    }
+  }
+
+  async function insertImportedItem(row: ProductImportRow): Promise<{ id: string; price: number }> {
+    const resolved = row.resolved!;
+    const variant = !!(resolved.size || resolved.color);
+    {
       const { data: item, error: itemError } = await supabase
         .from('inventory_items')
         .insert({
@@ -123,8 +174,8 @@ export async function writeProductImportRows(
           min_threshold: resolved.minThreshold,
           price_per_unit: resolved.price,
           description: encodeInventoryDescription(resolved.costPrice, resolved.taxType, resolved.description || ''),
-          sku: resolved.sku,
-          barcode: resolved.barcode,
+          sku: variant ? resolved.itemSku || resolved.sku : resolved.sku,
+          barcode: variant ? resolved.itemBarcode || resolved.barcode : resolved.barcode,
           quantity: 0,
           images: [],
           show_in_pos: true,
@@ -144,14 +195,7 @@ export async function writeProductImportRows(
           updated_at: nowIso,
         });
       }
-      succeeded += 1;
-    } catch (err: any) {
-      failures.push({
-        rowNumber: row.rowNumber,
-        name: row.name,
-        skuText: row.skuText,
-        reason: err?.message || invalidReason,
-      });
+      return { id: item.id, price: resolved.price };
     }
   }
 
@@ -223,6 +267,8 @@ export function parseProductImportRows(
 ): ProductImportRow[] {
   const seenSkus = new Set<string>();
   const seenBarcodes = new Set<string>();
+  const seenVariants = new Set<string>();
+  const seenProducts = new Set<string>();
   const parsed: ProductImportRow[] = [];
 
   const nextUniqueSku = (): string => {
@@ -253,14 +299,16 @@ export function parseProductImportRows(
     const costPriceText = get('costPrice');
     const taxTypeText = get('taxType');
     const minThresholdText = get('minThreshold');
+    const sizeText = get('size');
+    const colorText = get('color');
 
     if (!name && !priceText && !categoryText && !skuText && !barcodeText && !unitText
-      && !conversionRateText && !costPriceText && !taxTypeText && !minThresholdText) continue;
+      && !conversionRateText && !costPriceText && !taxTypeText && !minThresholdText && !sizeText && !colorText) continue;
 
     const rowNumber = i + 1;
     const base = {
       rowNumber, name, priceText, categoryText, skuText, barcodeText,
-      unitText, conversionRateText, costPriceText, taxTypeText, minThresholdText,
+      unitText, conversionRateText, costPriceText, taxTypeText, minThresholdText, sizeText, colorText,
     };
 
     if (!name) {
@@ -318,6 +366,13 @@ export function parseProductImportRows(
       continue;
     }
 
+    // The same name, size and colour twice is one variant written twice.
+    const variantKey = sizeText || colorText ? `${name}\u0000${sizeText}\u0000${colorText}` : '';
+    if (variantKey && seenVariants.has(variantKey)) {
+      parsed.push({ ...base, status: 'duplicate_in_file', reason: reasons.invalid });
+      continue;
+    }
+
     let sku = skuText.replace(/\D/g, '');
     if (!sku) {
       sku = nextUniqueSku();
@@ -342,6 +397,19 @@ export function parseProductImportRows(
 
     seenSkus.add(sku);
     seenBarcodes.add(barcode);
+    // The first row of a product with variants also reserves the product's own SKU and barcode.
+    let product: { itemSku: string; itemBarcode: string } | undefined;
+    if (variantKey) {
+      seenVariants.add(variantKey);
+      if (!seenProducts.has(name)) {
+        seenProducts.add(name);
+        const itemSku = nextUniqueSku();
+        seenSkus.add(itemSku);
+        const itemBarcode = nextUniqueBarcode();
+        seenBarcodes.add(itemBarcode);
+        product = { itemSku, itemBarcode };
+      }
+    }
 
     parsed.push({
       ...base,
@@ -349,6 +417,7 @@ export function parseProductImportRows(
       resolved: {
         name, price, categoryKey: matchedCategory.value, sku, barcode,
         unit, conversionRate, costPrice, taxType, minThreshold,
+        ...(variantKey ? { size: sizeText, color: colorText, ...product } : {}),
       },
     });
   }

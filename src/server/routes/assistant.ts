@@ -435,7 +435,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
       const shopVertical = turn.vertical || 'mens_tailoring';
       const vertical = await loadVerticalContext(supabaseAdmin, shopVertical);
       timer.mark('vertical');
-      const verticalContext = buildVerticalContext(vertical.nameAr, vertical.stages);
+      const verticalContext = buildVerticalContext(vertical.nameAr, vertical.stages, vertical.capabilities);
       // Phase 4: the fixed part first, the person and the moment after it (assistantPrompt.ts).
       const instructions = buildAssistantInstructions({
         persona: ASSISTANT_PERSONA_AND_KNOWLEDGE, platformText: settings.system_prompt,

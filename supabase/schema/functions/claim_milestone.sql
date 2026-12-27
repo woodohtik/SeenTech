@@ -13,7 +13,7 @@ DECLARE
   v_rows   int;
 BEGIN
   IF p_key IS NULL OR p_key NOT IN ('first_customer', 'first_fabric', 'first_order', 'first_payment',
-      'first_delivery', 'first_employee', 'first_sale', 'setup_done', 'orders_10', 'orders_100') THEN
+      'first_delivery', 'first_employee', 'first_sale', 'setup_done', 'orders_10', 'orders_100', 'first_product') THEN
     RAISE EXCEPTION 'unknown milestone: %', p_key USING ERRCODE = '22023';
   END IF;
   IF v_tenant IS NULL THEN

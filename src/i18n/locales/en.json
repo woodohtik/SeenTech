@@ -1504,6 +1504,8 @@
     "bulk_import_template_col_price": "Selling Price",
     "bulk_import_template_col_sku": "SKU",
     "bulk_import_template_col_tax_type": "Tax Type",
+    "bulk_import_template_col_size": "Size",
+    "bulk_import_template_col_color": "Colour",
     "bulk_import_template_col_unit": "Unit",
     "bulk_import_template_filename": "product_import_template",
     "bundle": "Bundle (meter ➜ bolt)",
@@ -1868,6 +1870,8 @@
       "price_adjustment": "Price difference",
       "add_new": "Add a new variant",
       "add_value": "Add a value",
+      "attribute_size": "Size",
+      "attribute_color": "Colour",
       "add_another_attribute": "Add another attribute (e.g. size)",
       "generate": "Generate variants",
       "rows_hint": "Review each variant and adjust SKU / price / stock.",
@@ -7248,6 +7252,10 @@
           "desc": "Fabrics and supplies with opening balances",
           "title": "Enter your current stock"
         },
+        "add_product": {
+          "desc": "With its sizes, colours and barcode",
+          "title": "Add your first product"
+        },
         "first_order": {
           "desc": "From measurements to delivery date",
           "title": "Create your first order"
@@ -8110,6 +8118,22 @@
       "receive_goods": {
         "name": "Receive goods",
         "hint": "Orders waiting to be received"
+      },
+      "new_sale": {
+        "name": "New sale",
+        "hint": "Scan or search at the POS"
+      },
+      "add_product": {
+        "name": "Add product",
+        "hint": "With its sizes, colours and barcode"
+      },
+      "stock": {
+        "name": "Stock",
+        "hint": "Quantities by size and colour"
+      },
+      "shift": {
+        "name": "Shift",
+        "hint": "Open or close the shift"
       }
     }
   },
@@ -8308,6 +8332,10 @@
       "title": "Congrats! You added your first fabric",
       "line": "It shows up in the order when you choose the fabric, and you can see how much is left in stock."
     },
+    "first_product": {
+      "title": "Well done! Your first product is in",
+      "line": "It shows at the POS with its sizes and colours; sell it by its barcode."
+    },
     "first_order": {
       "title": "Congrats! Your first order in Seen",
       "line": "Follow it from «Orders» until you deliver it."
@@ -8342,6 +8370,7 @@
     },
     "act": {
       "new_order": "New order",
+      "new_sale": "New sale",
       "view_order": "View order",
       "reports": "Reports"
     },

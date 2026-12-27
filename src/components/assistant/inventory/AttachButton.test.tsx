@@ -59,7 +59,7 @@ describe('AttachButton', () => {
   });
 
   it('a 30-row file: Salem gets the summary with 5 rows; the bubble shows the name and size; the rows stay here', async () => {
-    const lines = ['الاسم,سعر البيع,التصنيف,اللون'];
+    const lines = ['الاسم,سعر البيع,التصنيف,الموسم'];
     for (let i = 1; i <= 30; i++) lines.push(`منتج ${i},${10 + i},جاهز,أبيض`);
     const file = new File([lines.join('\n')], 'منتجات.csv', { type: 'text/csv' });
     const onSend = vi.fn(() => true);
@@ -71,7 +71,7 @@ describe('AttachButton', () => {
     expect(summary).toContain('منتجات.csv');
     expect(summary).toContain('منتج 5');
     expect(summary).not.toContain('منتج 6');
-    expect(summary).toContain('«اللون» ← ما له حقل');
+    expect(summary).toContain('«الموسم» ← ما له حقل');
     const id = /رقم الملف: ([^\]]+)\]/.exec(summary)![1];
     expect(importFileFor(id)!.sheet.raw).toHaveLength(31);
   });

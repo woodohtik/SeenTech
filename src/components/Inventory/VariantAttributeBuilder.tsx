@@ -51,6 +51,8 @@ interface VariantAttributeBuilderProps {
   tenantId?: string;
   /** The product has an opening balance being entered, so "starts at zero" is not true. */
   hasOpeningBalance?: boolean;
+  /** The attribute names it opens with (a ready-made shop: size, then colour -- seen-ready-made-vertical-task.md). */
+  startAttributes?: string[];
 }
 
 let attrIdCounter = 0;
@@ -68,10 +70,11 @@ const attributeNamePlaceholder = (index: number) =>
 const attributeValuePlaceholder = (index: number) =>
   ATTRIBUTE_VALUE_EXAMPLES[index] ? `قيمة، مثلاً: ${ATTRIBUTE_VALUE_EXAMPLES[index]}` : "قيمة";
 
-export default function VariantAttributeBuilder({ baseSku, onCancel, onRowsChange, onSaveAll, onSaved, basePrice = 0, tenantId, hasOpeningBalance = false }: VariantAttributeBuilderProps) {
+export default function VariantAttributeBuilder({ baseSku, onCancel, onRowsChange, onSaveAll, onSaved, basePrice = 0, tenantId, hasOpeningBalance = false, startAttributes }: VariantAttributeBuilderProps) {
   const { t } = useTranslation();
   const [step, setStep] = useState<"attributes" | "rows">("attributes");
-  const [attributeDrafts, setAttributeDrafts] = useState<(AttributeDraft & { id: string })[]>([EMPTY_ATTRIBUTE()]);
+  const [attributeDrafts, setAttributeDrafts] = useState<(AttributeDraft & { id: string })[]>(() =>
+    startAttributes?.length ? startAttributes.map((name) => ({ ...EMPTY_ATTRIBUTE(), name })) : [EMPTY_ATTRIBUTE()]);
   const [valueInputs, setValueInputs] = useState<Record<string, string>>({});
   const [rows, setRows] = useState<GeneratedRow[]>([]);
   const [saving, setSaving] = useState(false);

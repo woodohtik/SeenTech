@@ -13,6 +13,8 @@ AS $function$
     WHEN 'first_fabric'   THEN EXISTS (SELECT 1 FROM public.inventory_items i
                                         WHERE i.tenant_id = p_tenant AND i.category = 'fabric'
                                           AND COALESCE(i.is_service, false) = false)
+    WHEN 'first_product'  THEN EXISTS (SELECT 1 FROM public.inventory_items i
+                                        WHERE i.tenant_id = p_tenant AND COALESCE(i.is_service, false) = false)
     WHEN 'first_order'    THEN EXISTS (SELECT 1 FROM public.orders o WHERE o.tenant_id = p_tenant AND o.kind = 'tailoring')
     WHEN 'orders_10'      THEN (SELECT count(*) FROM (SELECT 1 FROM public.orders o
                                   WHERE o.tenant_id = p_tenant AND o.kind = 'tailoring' LIMIT 10) x) >= 10

@@ -45,6 +45,8 @@ export async function readSetupProgress(tenantId: string): Promise<SetupProgress
 interface CompletionState {
   shop_profile: boolean;
   add_stock: boolean;
+  /** A ready-made shop's «أضف أول منتج» (seen-ready-made-vertical-task.md). */
+  add_product: boolean;
   add_customer: boolean;
   first_order: boolean;
   first_sale: boolean;
@@ -64,6 +66,7 @@ export function checklistDone(items: ReadonlyArray<{ id: string }>, completion: 
 const EMPTY_COMPLETION: CompletionState = {
   shop_profile: false,
   add_stock: false,
+  add_product: false,
   add_customer: false,
   first_order: false,
   first_sale: false,
@@ -97,6 +100,7 @@ export function useSetupChecklist(tenantId?: string | null, items: TourChecklist
       setCompletion({
         shop_profile: !!(tenantRes.data && (tenantRes.data.address || tenantRes.data.phone || tenantRes.data.vat_number)),
         add_stock: progress.has_stock,
+        add_product: progress.has_stock,
         add_customer: progress.has_customers,
         first_order: progress.has_orders,
         first_sale: progress.has_invoices,

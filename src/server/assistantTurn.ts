@@ -71,13 +71,13 @@ export function loadProviderCandidates(db: Db, settings: any): Promise<ProviderC
 }
 
 /** A shop activity's Arabic name and its workflow stages. */
-export function loadVerticalContext(db: Db, vertical: string): Promise<{ nameAr: string | undefined; stages: any[] }> {
+export function loadVerticalContext(db: Db, vertical: string): Promise<{ nameAr: string | undefined; stages: any[]; capabilities: any }> {
   return verticalCache.get(vertical, async () => {
     const [{ data: verticalRow }, { data: stageRows }] = await Promise.all([
-      db.from('verticals').select('name_ar').eq('key', vertical).maybeSingle(),
+      db.from('verticals').select('name_ar, capabilities').eq('key', vertical).maybeSingle(),
       db.from('vertical_workflow_stages').select('stage_key, label_ar, phase, sort').eq('vertical_key', vertical).order('sort'),
     ]);
-    return { nameAr: (verticalRow as any)?.name_ar, stages: (stageRows || []) as any[] };
+    return { nameAr: (verticalRow as any)?.name_ar, stages: (stageRows || []) as any[], capabilities: (verticalRow as any)?.capabilities ?? null };
   });
 }
 

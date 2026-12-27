@@ -74,7 +74,7 @@ describe('createInventoryItem', () => {
       }
     `);
     // «مبروك» only after the item exists, from the row the server returned.
-    expect(celebrateStockItem).toHaveBeenCalledWith(expect.objectContaining({ id: 'item-1' }));
+    expect(celebrateStockItem).toHaveBeenCalledWith(expect.objectContaining({ id: 'item-1' }), false);
     // Every branch, quantity 0.
     expect((calls[1].payload as any[]).map(strip)).toEqual([
       { branch_id: 'b-side', item_id: 'item-1', quantity: 0, tenant_id: 't1' },
@@ -123,6 +123,6 @@ describe('AddItemModal uses it', () => {
     expect(modal).toContain('createInventoryItem(supabase,');
     expect(modal).not.toContain('.from("inventory_items")');
     const service = readFileSync('src/services/inventoryCreate.ts', 'utf8');
-    expect(service).toMatch(/if \(itemError\) throw itemError;\s*\n\s*void celebrateStockItem\(item\);/);
+    expect(service).toMatch(/if \(itemError\) throw itemError;\s*\n\s*void celebrateStockItem\(item, readyMade\);/); // a ready-made shop: its first product
   });
 });

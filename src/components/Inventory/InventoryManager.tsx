@@ -102,7 +102,7 @@ const InventoryManager: React.FC<InventoryManagerProps> = ({ tenantId }) => {
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [isBulkDeleteConfirm, setIsBulkDeleteConfirm] = useState(false);
 
-  const [showAddModal, setShowAddModal] = useState(false); const salemEdit = useSalemEdit(); // Salem's «عدّل»: the add screen, filled
+  const [showAddModal, setShowAddModal] = useState(() => new URLSearchParams(window.location.search).get('do') === 'add'); const salemEdit = useSalemEdit(); // Salem's «عدّل»: the add screen, filled
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const [showTransferModal, setShowTransferModal] = useState(false);

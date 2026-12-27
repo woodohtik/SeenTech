@@ -42,7 +42,7 @@ export default function Sales({ tenantId }: { tenantId: string }) {
   const { modules, loading: modulesLoading } = useVerticalConfig();
   const posOn = isPosOn(modules);
   const topTabs = salesTopTabs(posOn, hasPermission);
-  const [wantedTopTab, setActiveTopTab] = useState<SalesTopTab>('pos');
+  const [wantedTopTab, setActiveTopTab] = useState<SalesTopTab>(() => (new URLSearchParams(window.location.search).get('tab') === 'shifts' ? 'shifts' : 'pos')); // «الوردية» in «الوصول السريع»
   const [wantedSubTab, setActiveSubTab] = useState<SalesSubTab>('pos_main');
   // The tab shown: the one asked for when this person has it, else the section's first.
   const activeTopTab: SalesTopTab = topTabs.includes(wantedTopTab) ? wantedTopTab : (topTabs[0] ?? 'returns');

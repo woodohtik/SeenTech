@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { PermissionKey } from '../../types';
 import { useShopHasOrders } from '../../hooks/useShopHasOrders';
+import { useVerticalConfig } from '../../hooks/useVerticalConfig';
+import { isOrdersModuleOn } from '../../services/verticalService';
 import CelebrationCard from './CelebrationCard';
 import { onCelebration, type Celebration } from './celebrate';
 import { milestoneAction, milestoneRank } from './milestones';
@@ -24,13 +26,14 @@ export default function CelebrationProvider({ tenantId, hasPermission, held = fa
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const shopHasOrders = useShopHasOrders(tenantId ?? null);
+  const ordersOn = isOrdersModuleOn(useVerticalConfig().modules); // a ready-made shop has no «طلب جديد»
 
   useEffect(() => onCelebration((next) => {
     setCurrent((shown) => (shown && milestoneRank(shown.key) <= milestoneRank(next.key) ? shown : next));
   }), []);
 
   if (!current || held) return null;
-  const action = milestoneAction(current.key, current.ctx, { pathname, shopHasOrders, hasPermission });
+  const action = milestoneAction(current.key, current.ctx, { pathname, shopHasOrders, hasPermission, ordersOn });
   return (
     <CelebrationCard
       key={current.key}

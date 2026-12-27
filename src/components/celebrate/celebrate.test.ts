@@ -62,6 +62,15 @@ describe('celebrate (seen-first-time-celebrations-task.md, phase 2)', () => {
     expect(rpc).toHaveBeenCalledWith('claim_milestone', { p_key: 'first_fabric' });
   });
 
+  it('a ready-made shop\'s new product: its first product, never for a service (seen-ready-made-vertical-task.md)', async () => {
+    rpc.mockResolvedValue({ data: true, error: null });
+    await celebrateStockItem({ category: 'ready_made', is_service: true }, true);
+    await celebrateStockItem({ category: 'ready_made', is_service: false });
+    expect(rpc).not.toHaveBeenCalled();
+    await celebrateStockItem({ category: 'ready_made', is_service: false }, true);
+    expect(rpc).toHaveBeenCalledWith('claim_milestone', { p_key: 'first_product' });
+  });
+
   it('nobody listening yet (the setup screen before the app): kept until the app shows', async () => {
     rpc.mockResolvedValue({ data: true, error: null });
     await celebrate('setup_done');

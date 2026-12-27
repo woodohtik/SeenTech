@@ -6,6 +6,8 @@ import type { TFunction } from 'i18next';
 import type { Order } from '../../../types';
 import { PeriodReadings } from '../PeriodReadings';
 import { StaffReadings } from '../StaffReadings';
+import { useVerticalConfig } from '../../../hooks/useVerticalConfig';
+import { sellsReadyMadeOnly } from '../../../services/verticalService';
 
 /**
  * seen-split-large-files-task.md, wave C: moved from src/components/Reports.tsx.
@@ -24,14 +26,18 @@ interface ReportsGeneralTabProps {
 }
 
 export default function ReportsGeneralTab({ t, dateRange, filtered, orderStats, locale }: ReportsGeneralTabProps) {
+  // A ready-made shop (seen-ready-made-vertical-task.md, phase 2 item 6): no orders to be late or on time.
+  const readyMade = sellsReadyMadeOnly(useVerticalConfig().capabilities);
   return (
     <div className="space-y-6">
-      <PeriodReadings dateRange={dateRange} filtered={filtered} />
+      <PeriodReadings dateRange={dateRange} filtered={filtered} orderWork={!readyMade} />
       <StaffReadings dateRange={dateRange} />
-      <ReadingGrid kind="kpis" id="reports-general-grid">
-        <ReadingKpi title={t('reports.delayed_orders')} icon={<AlertTriangle aria-hidden="true" />} tone="danger"
-          value={<ReadingNumber>{orderStats.delayedCount.toLocaleString(locale)}</ReadingNumber>} />
-      </ReadingGrid>
+      {!readyMade && (
+        <ReadingGrid kind="kpis" id="reports-general-grid">
+          <ReadingKpi title={t('reports.delayed_orders')} icon={<AlertTriangle aria-hidden="true" />} tone="danger"
+            value={<ReadingNumber>{orderStats.delayedCount.toLocaleString(locale)}</ReadingNumber>} />
+        </ReadingGrid>
+      )}
     </div>
   );
 }
