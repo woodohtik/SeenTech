@@ -311,6 +311,7 @@
       "attach_unreadable": "فائل نہیں پڑھی جا سکی۔ یقینی بنائیں کہ یہ درست ایکسل فائل ہے۔",
       "attach_size_kb": "{{size}} KB",
       "attach_size_mb": "{{size}} MB",
+      "sep": "، ",
       "tax_note_inclusive": "ٹیکس شامل",
       "tax_note_exclusive": "ٹیکس شامل نہیں",
       "tax_note_exempt": "ٹیکس سے مستثنیٰ",

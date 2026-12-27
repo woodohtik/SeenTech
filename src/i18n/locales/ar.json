@@ -311,6 +311,7 @@
       "attach_unreadable": "ما قدرت أقرأ الملف. تأكد إنه ملف إكسل سليم.",
       "attach_size_kb": "{{size}} ك.ب",
       "attach_size_mb": "{{size}} م.ب",
+      "sep": "، ",
       "tax_note_inclusive": "شامل الضريبة",
       "tax_note_exclusive": "غير شامل الضريبة",
       "tax_note_exempt": "معفى من الضريبة",

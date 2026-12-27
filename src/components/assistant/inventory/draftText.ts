@@ -17,7 +17,7 @@ export function draftSections(draft: InventoryDraft, t: TFunction): ToolSection[
   const lines: Line[] = [{ strong: [draft.name] }];
   if (draft.pricePerUnit) {
     const priceLabel = t(draft.kind === 'fabric' ? 'inventory.selling_price_per_meter' : 'inventory.selling_price_label');
-    lines.push(said(priceLabel, { money: draft.pricePerUnit }, `، ${t(`ai.inventory.tax_note_${draft.taxType}`)}`));
+    lines.push(said(priceLabel, { money: draft.pricePerUnit }, `${t('ai.inventory.sep')}${t(`ai.inventory.tax_note_${draft.taxType}`)}`));
   }
   lines.push(said(t('ai.inventory.unit'), unit(draft.unit)));
   if (draft.rollContent) lines.push(said(t('ai.inventory.roll_content'), `${draft.rollContent} ${draft.contentUnit ? unit(draft.contentUnit) : ''}`.trim()));
@@ -49,7 +49,7 @@ export function importSections(fileName: string | undefined, rows: ProductImport
     empty: valid.length ? t('ai.inventory.import_count', { count: valid.length }) : t('ai.inventory.import_none'),
   }];
   if (valid.length) {
-    sections.push({ name: 'draftInventoryImport', blocks: valid.map((r) => [{ strong: [r.resolved!.name], text: ['، ', { money: r.resolved!.price }] }]) });
+    sections.push({ name: 'draftInventoryImport', blocks: valid.map((r) => [{ strong: [r.resolved!.name], text: [t('ai.inventory.sep'), { money: r.resolved!.price }] }]) });
   }
   if (skipped.length) {
     sections.push({
