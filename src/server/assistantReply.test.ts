@@ -184,3 +184,19 @@ describe('streamAssistantReply with a finishing step', () => {
     expect(res.lines.map((l) => JSON.parse(l))).toEqual([{ t: 'text', v: 'تمام' }]);
   });
 });
+
+describe('streamAssistantReply: words before and after a tool call', () => {
+  it('are two messages, an empty line between them, not glued together', async () => {
+    const res = fakeRes();
+    const gen = (async function* () {
+      yield { type: 'text-delta', text: 'اختر الزبون وسجل العربون' };
+      yield { type: 'tool-call', toolCallId: 'a', toolName: 'guidedTour', input: {} };
+      yield { type: 'tool-result', toolCallId: 'a', toolName: 'guidedTour', output: { topic: 'orders_add', action: 'offer' } };
+      yield { type: 'finish-step' };
+      yield { type: 'text-delta', text: 'تبي أوريك وين؟' };
+      yield { type: 'finish-step' };
+    })();
+    const out = await streamAssistantReply(candidate, () => ({ fullStream: gen }), res, async () => {}, undefined, async ({ text }) => text);
+    expect(out?.text).toBe('اختر الزبون وسجل العربون\n\nتبي أوريك وين؟');
+  });
+});

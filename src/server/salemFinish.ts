@@ -36,22 +36,28 @@ export function buildSalemFinish(opts: SalemFinishOptions) {
     const out = await polishSalemReply({
       text: draft.text,
       toolResults: draft.toolResults,
-      chatTexts: opts.messages.map((m) => (typeof m.content === 'string' ? m.content : '')),
+      // What the person wrote only: a number Salem said before is not a source (the 40 questions
+      // on staging: «3 زباين» reused from «3 أصناف»). A follow-up fetches the data again.
+      chatTexts: opts.messages.filter((m) => m.role === 'user').map((m) => (typeof m.content === 'string' ? m.content : '')),
       // The moment part only (the person, today, the page): the persona's examples are not data.
       instructionText: opts.instructions.slice(1).map((i) => String(i.content)).join('\n'),
       today: shopToday(),
       retry: async (note) => {
-        const { generateText } = await loadAi();
-        const result = await generateText({
+        const { generateText, stepCountIs } = await loadAi();
+        // The first try called a tool: answer again from its results, no tool runs again.
+        // It called none: this one may fetch the data.
+        const usedTools = draft.toolResults.length > 0;
+        const result: any = await generateText({
           model: draft.model,
           instructions: [...opts.instructions, { role: 'system', content: note }],
           messages: [...opts.messages, ...withoutFinalText(draft.responseMessages)] as any,
           tools: opts.tools,
-          toolChoice: 'none',
+          ...(usedTools ? { toolChoice: 'none' as const } : { stopWhen: stepCountIs(3) }),
           temperature: opts.temperature,
           maxOutputTokens: opts.maxOutputTokens,
         });
-        return result.text;
+        const toolResults = (result.steps || []).flatMap((s: any) => (s.toolResults || []).map((r: any) => ({ name: r.toolName, result: r.output })));
+        return { text: result.text, toolResults };
       },
     });
     return out.text;

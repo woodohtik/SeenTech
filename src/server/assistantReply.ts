@@ -138,6 +138,7 @@ async function streamAssistantReply(
       collected = { text: '', toolResults: [], toolErrors: [] };
       let firstOutput = false;
       let steps = 0;
+      let newStep = false;
       const toolStarts = new Map<string, number>();
       const firstOut = () => { if (!firstOutput) { firstOutput = true; timer?.mark('model_first_output'); } };
       const toolDone = (part: any) => {
@@ -150,8 +151,12 @@ async function streamAssistantReply(
         for await (const part of result.fullStream) {
           if (part.type === 'finish-step') {
             steps++;
+            newStep = true;
           } else if (part.type === 'text-delta' && finish) {
             firstOut();
+            // Words after a tool call are a new message, not glued to the ones before it.
+            if (newStep && collected.text && !collected.text.endsWith('\n')) collected.text += '\n\n';
+            newStep = false;
             collected.text += part.text;
           } else if (part.type === 'text-delta') {
             firstOut();

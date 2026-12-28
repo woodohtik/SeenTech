@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 
 const generateText = vi.fn();
-vi.mock('./assistantTurn.ts', () => ({ loadAi: async () => ({ generateText }) }));
+vi.mock('./assistantTurn.ts', () => ({ loadAi: async () => ({ generateText, stepCountIs: (n: number) => ({ steps: n }) }) }));
 vi.mock('./assistantContext.ts', () => ({ shopToday: () => '2026-12-28' }));
 vi.mock('./logger.ts', () => ({ logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
@@ -57,6 +57,27 @@ describe('buildSalemFinish', () => {
     expect(call.messages).toEqual([{ role: 'user', content: 'كم بعنا؟' }, ...toolTurn.slice(0, 2)]);
     expect(call.instructions).toHaveLength(3);
     expect(call.instructions[2].content).toContain('1500');
+  });
+
+  it('a number Salem said earlier in the chat is not a source -- only what the person wrote', async () => {
+    generateText.mockReset();
+    generateText.mockResolvedValue({ text: 'عندنا 3 زباين', steps: [] });
+    const finish = buildSalemFinish({ instructions, messages: [
+      { role: 'user', content: 'وش عندنا اليوم؟' }, { role: 'assistant', content: 'عندنا 3 أصناف قريبة من النفاد' }, { role: 'user', content: 'كم زبون عندنا؟' },
+    ], tools: {} });
+    const text = await finish({ text: 'عندنا 3 زباين', toolResults: [], model: {}, responseMessages: [] });
+    expect(text).toBe('ما قدرت أتأكد من الأرقام الحين، اسألني مرة ثانية');
+  });
+
+  it('no tool in the first try: the second may call the tools, and what they return counts', async () => {
+    generateText.mockReset();
+    generateText.mockResolvedValue({ text: 'عندنا 54 زبون', steps: [{ toolResults: [{ toolName: 'getCustomerStats', output: { totalCustomers: 54 } }] }] });
+    const finish = buildSalemFinish({ instructions, messages: [{ role: 'user', content: 'كم زبون عندنا؟' }], tools: { getCustomerStats: {} } });
+    const text = await finish({ text: 'عندنا 3 زباين', toolResults: [], model: {}, responseMessages: [] });
+    expect(text).toBe('عندنا 54 زبون');
+    const call = generateText.mock.calls[0][0];
+    expect(call.toolChoice).toBeUndefined();
+    expect(call.stopWhen).toBeDefined();
   });
 
   it('the persona\'s example numbers are not taken as data', async () => {

@@ -63,3 +63,18 @@ describe('polishSalemReply', () => {
     expect(out.outcome).toBe('ok');
   });
 });
+
+// seen-salem-employee-task.md, phase 1, from the 40 questions on staging: the second try may fetch the data.
+describe('polishSalemReply: a second try that called a tool', () => {
+  it('its tool results count as a source', async () => {
+    const retry = vi.fn(async () => ({ text: 'عندنا 54 زبون', toolResults: [{ name: 'getCustomerStats', result: { totalCustomers: 54 } }] }));
+    const out = await polishSalemReply({ text: 'عندنا 3 زباين', toolResults: [], chatTexts: ['كم زبون عندنا؟'], today: TODAY, retry });
+    expect(out).toEqual({ text: 'عندنا 54 زبون', outcome: 'retried' });
+  });
+
+  it('still wrong: the ready text from its data', async () => {
+    const retry = vi.fn(async () => ({ text: 'عندنا 60 زبون', toolResults: [{ name: 'getCustomerStats', result: { totalCustomers: 54, newCustomersInPeriod: null } }] }));
+    const out = await polishSalemReply({ text: 'عندنا 3 زباين', toolResults: [], chatTexts: ['كم زبون عندنا؟'], today: TODAY, retry });
+    expect(out).toEqual({ text: 'عندنا 54 زبون', outcome: 'fallback' });
+  });
+});

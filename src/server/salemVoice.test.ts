@@ -59,6 +59,9 @@ describe('سالم: the persona', () => {
     expect(fixed.content).toContain('أدواتك قراءة فقط');
     expect(fixed.content).toContain('لأدوار الإدارة');
     expect(fixed.content).not.toContain('تطلع تحتها تلقائياً');
+    // From the 40 questions on staging: answers with no tool, and a refusal to the owner with no tool.
+    expect(fixed.content).toContain('استدعها كل مرة، حتى لو جاوبت نفس السؤال قبل في المحادثة');
+    expect(fixed.content).toContain('ولا تقول إنها ما تطلع له إلا لو الأداة نفسها رجعت denied');
   });
 });
 
