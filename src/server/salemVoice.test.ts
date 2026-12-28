@@ -62,6 +62,8 @@ describe('سالم: the persona', () => {
     // From the 40 questions on staging: answers with no tool, and a refusal to the owner with no tool.
     expect(fixed.content).toContain('استدعها كل مرة، حتى لو جاوبت نفس السؤال قبل في المحادثة');
     expect(fixed.content).toContain('ولا تقول إنها ما تطلع له إلا لو الأداة نفسها رجعت denied');
+    // A supplier's balance is what the shop owes him («لنا للمورد» was said on staging).
+    expect(fixed.content).toContain('رصيد المورد هو اللي علينا له');
   });
 });
 

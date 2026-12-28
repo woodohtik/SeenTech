@@ -78,3 +78,17 @@ describe('polishSalemReply: a second try that called a tool', () => {
     expect(out).toEqual({ text: 'عندنا 54 زبون', outcome: 'fallback' });
   });
 });
+
+// seen-salem-employee-task.md, phase 1, from the 40 questions on staging: the owner asked for the tax,
+// no tool covers it, and Salem said it was not allowed for him.
+describe('polishSalemReply: «ما تطلع لك» with no tool that refused', () => {
+  it('becomes «ما عندي خبر عنها»', async () => {
+    const out = await polishSalemReply({ text: 'هذي ما تطلع لك، صاحب المحل أو المدير يقدر يشوفها', toolResults: [], chatTexts: ['كم الضريبة هالشهر؟'], today: TODAY, retry: vi.fn() });
+    expect(out.text).toBe('هذي ما عندي خبر عنها، تلقاها في صفحتها بالنظام');
+  });
+
+  it('stays when a tool really refused', async () => {
+    const out = await polishSalemReply({ text: 'هذي ما تطلع لك، صاحب المحل أو المدير يقدر يشوفها', toolResults: [{ name: 'getRevenueReport', result: { denied: true } }], chatTexts: ['كم الإيراد؟'], today: TODAY, retry: vi.fn() });
+    expect(out.text).toBe('هذي ما تطلع لك، صاحب المحل أو المدير يقدر يشوفها');
+  });
+});

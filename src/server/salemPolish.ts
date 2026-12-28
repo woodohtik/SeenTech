@@ -12,6 +12,15 @@ type ToolResult = { name: string; result: unknown };
 
 // Tools whose result is shop data Salem has to say in words (not a draft or a tour).
 const ACTION_TOOLS = new Set(['guidedTour', 'draftInventoryItem', 'draftInventoryImport']);
+const DENIED_WORDS = 'هذي ما تطلع لك، صاحب المحل أو المدير يقدر يشوفها';
+const NOT_HERE = 'هذي ما عندي خبر عنها، تلقاها في صفحتها بالنظام';
+
+/** «ما تطلع لك» is said only when a tool refused; with no refusal there is simply no tool for it. */
+function withoutFalseRefusal(text: string, results: ToolResult[]): string {
+  if (!text.includes('ما تطلع لك')) return text;
+  if (results.some((r) => (r.result as { denied?: boolean } | null)?.denied)) return text;
+  return text.includes(DENIED_WORDS) ? text.replace(DENIED_WORDS, NOT_HERE) : NOT_HERE;
+}
 
 export interface PolishInput {
   text: string;
@@ -38,7 +47,7 @@ export async function polishSalemReply(input: PolishInput): Promise<PolishResult
   let allowed = allowedNumbers(input.toolResults.map((r) => r.result), texts);
   const fallback = (): PolishResult => ({ text: cleanSalemReply(fallbackReply(dataResults as any, input.today)), outcome: 'fallback' });
 
-  const first = cleanSalemReply(input.text);
+  const first = withoutFalseRefusal(cleanSalemReply(input.text), input.toolResults);
   if (!first) return dataResults.length ? fallback() : { text: '', outcome: 'ok' };
   const wrong = unsupportedNumbers(first, allowed);
   if (!wrong.length) return { text: first, outcome: 'ok' };
