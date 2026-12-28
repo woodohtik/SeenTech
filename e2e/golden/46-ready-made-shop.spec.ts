@@ -181,7 +181,12 @@ test('a ready-made shop signs up, adds a product in sizes and colours, sells it,
   const close = page.getByRole('dialog', { name: 'إغلاق الوردية' });
   const { data: balance } = await db().rpc('get_shift_cash_balance', { p_shift_id: shiftId });
   const expected = Number((Array.isArray(balance) ? balance[0] : balance as any)?.total ?? 0);
-  await close.getByRole('textbox', { name: 'صافي الكاش الفعلي بالدرج' }).fill(String(expected));
+  // The sale was paid 200 cash + 300 card and returned whole, so the server's expected drawer can fall below zero,
+  // which a count cannot type (run 52191386049: «تأكيد وإغلاق الوردية» stayed off). The drawer is counted as it is
+  // (never below 0), and a difference gets its reason, as the screen asks.
+  await close.getByRole('textbox', { name: 'صافي الكاش الفعلي بالدرج' }).fill(String(Math.max(expected, 0)));
+  const reason = close.getByPlaceholder('أدخل سبباً تفصيلياً للفارق...');
+  if (await reason.isVisible().catch(() => false)) await reason.fill('المرتجع انصرف كاش من الدرج');
   await close.getByRole('button', { name: 'تأكيد وإغلاق الوردية' }).click();
   await expect.poll(async () => (await db().from('shifts').select('status').eq('id', shiftId).single()).data?.status,
     { timeout: 20_000, message: 'the shift is closed' }).toBe('closed');

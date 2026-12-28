@@ -108,7 +108,8 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await save.dblclick();
     await expect(chat(page).locator('[data-bubble="me"]').last()).toContainText('احفظ');
     await expect(salem()).toContainText(`تم، انضاف «${FABRIC}» للمخزون.`, { timeout: 20_000 });
-    await expect(chat(page).locator('[data-bubble="me"]').filter({ hasText: /^احفظ/ })).toHaveCount(1);
+    // One «احفظ» from you (the bubble's text also holds its time, so no ^ here; your other messages have no «احفظ»).
+    await expect(chat(page).locator('[data-bubble="me"]').filter({ hasText: 'احفظ' })).toHaveCount(1);
     await expect(buttons).toHaveCount(0);
     await page.screenshot({ path: `${SHOTS}/${label}-2-saved.png` });
     // The first fabric's «مبروك» (seen-celebrations) opens over the panel: «لاحقاً», so the next shots show the cards.
