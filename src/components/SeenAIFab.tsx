@@ -13,6 +13,10 @@ import { showsAssistantLauncher, useAssistantStatus } from './assistant/useAssis
 import { AssistantOptInNotice } from './assistant/AssistantOptIn';
 import type { ChatMessage } from './assistant/types';
 import { CardFlowContext } from './assistant/inventory/useCardFlow';
+import { chatScope } from './assistant/chatIds';
+import { isNudge, keepingNudges, useSalemNudges } from './assistant/nudges/useSalemNudges';
+import { useNudgeBadge } from './assistant/nudges/nudgeStore';
+import { NudgeCount, NudgePreview } from './assistant/nudges/NudgeMarks';
 
 interface SeenAIFabProps {
   /**
@@ -28,6 +32,8 @@ interface SeenAIFabProps {
   userName?: string;
   userRole?: string;
   tenantId?: string | null;
+  /** The employee at the device (after a PIN switch, the one now): their own chat and Salem's messages. */
+  staffId?: string | null;
   /** The app's permission check, so suggestions match what this person may ask. */
   can?: (permission: string) => boolean;
   /** Told whether the launcher shows, for «المساعد» in «المبيعات»' tab bar (seen-assistant-button-sales-side-task.md). */
@@ -38,7 +44,7 @@ interface SeenAIFabProps {
  * The assistant: a launcher in the corner and the panel it opens. The pieces
  * live in ./assistant; this file only holds what is open and wires them.
  */
-export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, onToggleExpanded, userName, userRole, tenantId, can, onAvailableChange }: SeenAIFabProps) {
+export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, onToggleExpanded, userName, userRole, tenantId, staffId, can, onAvailableChange }: SeenAIFabProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const status = useAssistantStatus(tenantId);
@@ -56,10 +62,16 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
     window.setTimeout(() => startTargetedTour(topic), 300);
   }, [onOpenChange]);
 
-  const chat = useAssistantChat({ tenantId, userName, userRole, page: pageKeyForPath(pathname), onTourRequested: launchGuidedTour });
+  const chat = useAssistantChat({ storageScope: chatScope(tenantId, staffId), userName, userRole, page: pageKeyForPath(pathname), onTourRequested: launchGuidedTour });
+  const messagesNow = useRef(chat.messages);
+  messagesNow.current = chat.messages;
+  const { addLocal } = chat.cardFlow;
+  const { openConversation } = chat;
+  const resume = useMemo(() => keepingNudges(openConversation, () => messagesNow.current, addLocal), [openConversation, addLocal]);
 
-  // One conversation goes on (seen-salem-employee-task.md, phase 2): a tab with nothing carries on with the last one.
-  useResumeConversation({ open: isOpen && status.optedIn, empty: chat.messages.length === 0, list: chat.listConversations, openConversation: chat.openConversation });
+  // One conversation goes on (seen-salem-employee-task.md, phase 2): a tab with nothing (or only Salem's own
+  // messages) carries on with the last one, and his messages stay after it.
+  useResumeConversation({ open: isOpen && status.optedIn, empty: chat.messages.every(isNudge), list: chat.listConversations, openConversation: resume });
 
   const access = useMemo<AssistantAccess>(() => ({
     isAdmin: isAssistantAdminRole(userRole),
@@ -86,6 +98,10 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
   // button and, behind it, the notice; the shop's people see it once it is on.
   const available = showsAssistantLauncher(status);
   useEffect(() => { onAvailableChange?.(available); }, [available, onAvailableChange]);
+  // Salem writes first (phase 4): his messages into the chat, the count and the preview on his picture.
+  const openChat = useCallback(() => onOpenChange(true), [onOpenChange]);
+  useSalemNudges({ on: available && status.optedIn, open: isOpen, pathname, addLocal, onOpen: openChat });
+  const badge = useNudgeBadge();
   if (!available) return null;
 
   return (
@@ -105,6 +121,7 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
           className="group relative block size-16 !rounded-full border-[3px] border-white bg-surface p-0 shadow-[0_6px_18px_rgba(14,42,66,.28)] transition-transform hover:-translate-y-[3px] focus-visible:-translate-y-[3px] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0"
         >
           <SalemAvatar size={58} className="block" />
+          <NudgeCount count={badge.count} />
           <span
             aria-hidden="true"
             data-salem-tip=""
@@ -114,6 +131,8 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
           </span>
         </button>
       )}
+
+      {!isOpen && <NudgePreview text={badge.preview} onOpen={badge.openFromPreview} className="absolute bottom-full end-0 mb-3 w-max" />}
 
       {/* Before the owner has turned it on, the button opens the notice, not the assistant (decision 15). */}
       {isOpen && mode !== 'closed' && !status.optedIn && (

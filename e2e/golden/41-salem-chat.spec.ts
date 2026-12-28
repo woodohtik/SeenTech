@@ -38,6 +38,8 @@ function reply(question: string): string {
 
 async function drawSalem(page: Page) {
   await page.route('**/api/assistant-settings/status', (route: Route) => route.fulfill({ json: STATUS }));
+  // Salem's own messages (phase 4) have their golden, 49; here the chat starts with none.
+  await page.route('**/api/assistant/nudges**', (route: Route) => route.fulfill({ json: { nudges: [] } }));
   await page.route('**/api/assistant/conversations**', (route: Route) => route.fulfill({ json: { conversations: [] } }));
   await page.route('**/api/chat', async (route: Route) => {
     const body = route.request().postDataJSON() as { messages: Array<{ role: string; content: string }> };

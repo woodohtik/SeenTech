@@ -4,6 +4,7 @@ import { logger } from "../logger.ts";
 import { internalError } from '../http';
 import { registerAssistantStatusRoute } from './assistantStatus';
 import { registerAssistantCardOutcomeRoute } from './assistantCardOutcome';
+import { registerSalemNudgeRoutes } from './salemNudges';
 import { ASSISTANT_PERSONA_AND_KNOWLEDGE, SALEM_ERRORS, streamAssistantReply, endTurnWithError } from '../assistantReply';
 import { createTurnTimer } from '../assistantTimings';
 import { loadAssistantSettings, loadProviderCandidates, loadVerticalContext, beginAssistantTurn, clearAssistantTurnCache, loadAi, loadAssistantTools, logProviderFallback } from '../assistantTurn';
@@ -157,9 +158,9 @@ export function registerAssistantSettingsRoutes(app: express.Express) {
       internalError(res, "Error in GET /api/super-admin/assistant-feedback:", err);
     }
   });
-  // "Is the assistant on for this shop, and has its owner turned it on?" -- routes/assistantStatus.ts.
-  registerAssistantStatusRoute(app);
+  registerAssistantStatusRoute(app); // "Is the assistant on for this shop, and has its owner turned it on?"
   registerAssistantCardOutcomeRoute(app); // Salem's draft cards: saved or cancelled, into the tool-call log
+  registerSalemNudgeRoutes(app); // Salem writes first (seen-salem-employee-task.md, phase 4)
   app.get("/api/super-admin/assistant-settings", authenticate, authorize(['super_admin']), async (req: any, res) => {
     try {
       const { supabaseAdmin } = await import("../supabase-admin.ts");

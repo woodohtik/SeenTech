@@ -327,7 +327,13 @@
     "photo_ask": "وصلت. هذي لأي صنف؟",
     "profile_search": "بحث",
     "profile_about_title": "نبذة",
-    "profile_ai_title": "عن سالم"
+    "profile_ai_title": "عن سالم",
+    "nudges": {
+      "unread": "رسائل جديدة من سالم",
+      "open": "افتح رسالة سالم",
+      "self_title": "يراسلني من نفسه",
+      "self_note": "يرسل لك سالم عن الطلبات والوردية والمخزون وهو مفتوح، بدون ما تسأله."
+    }
   },
   "billing": {
     "billing_status_title": "حالة الفوترة والتجديد",
@@ -4707,7 +4713,12 @@
       "fallback_move_down": "تحريك للأسفل",
       "fallback_remove": "إزالة",
       "prompt_formal_warning": "نصك مكتوب بالفصحى، وسالم يرد باللهجة. تبي تحدّثه؟",
-      "prompt_formal_update": "حدّثه للنص الجديد"
+      "prompt_formal_update": "حدّثه للنص الجديد",
+      "nudges_title": "رسائل سالم من نفسه",
+      "nudges_desc": "سالم يرسل للموظفين عن الطلبات والوردية والمخزون بدون ما يسألونه. نصوص جاهزة ما تستهلك رصيد. آخر 30 يوم.",
+      "nudges_sent": "أرسلها",
+      "nudges_clicked": "انفتحت من المعاينة",
+      "nudges_error": "ما قدرنا نقرأ أو نحفظ رسائل سالم. جرّب مرة ثانية."
     },
     "audit_filter_all_types": "كل الأنواع",
     "audit_filter_security": "أمان",

@@ -327,7 +327,13 @@
     "photo_ask": "Got it. Which item is this for?",
     "profile_search": "Search",
     "profile_about_title": "About",
-    "profile_ai_title": "About Salem"
+    "profile_ai_title": "About Salem",
+    "nudges": {
+      "unread": "New messages from Salem",
+      "open": "Open Salem's message",
+      "self_title": "Messages me on his own",
+      "self_note": "Salem tells you about orders, the shift and stock while the system is open, without you asking."
+    }
   },
   "billing": {
     "billing_status_title": "Billing & Renewal Status",
@@ -4662,7 +4668,12 @@
       "fallback_add_placeholder": "Add a provider to the fallback order...",
       "fallback_move_up": "Move up",
       "fallback_move_down": "Move down",
-      "fallback_remove": "Remove"
+      "fallback_remove": "Remove",
+      "nudges_title": "Salem's own messages",
+      "nudges_desc": "Salem tells staff about orders, the shift and stock without being asked. Ready texts that use no credit. Last 30 days.",
+      "nudges_sent": "Sent",
+      "nudges_clicked": "Opened from the preview",
+      "nudges_error": "Couldn't read or save Salem's messages. Try again."
     },
     "audit_filter_all_types": "All Types",
     "audit_filter_security": "Security",

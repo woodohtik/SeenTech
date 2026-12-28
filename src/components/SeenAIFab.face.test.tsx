@@ -10,7 +10,7 @@ vi.mock('./assistant/useAssistantStatus', () => ({
   showsAssistantLauncher: () => true,
 }));
 vi.mock('./assistant/useAssistantChat', () => ({
-  useAssistantChat: () => ({ messages: [], isSending: false, sendMessage: () => false }),
+  useAssistantChat: () => ({ messages: [], isSending: false, sendMessage: () => false, cardFlow: { addLocal: () => undefined } }),
 }));
 vi.mock('./assistant/AssistantPanel', () => ({ AssistantPanel: () => null }));
 

@@ -4,6 +4,7 @@ import { ArrowRight, Search, Trash2 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { useConfirm } from '../../../contexts/ConfirmContext';
 import { SalemAvatar } from './SalemAvatar';
+import { NudgeSwitch } from '../nudges/NudgeSwitch';
 
 export interface SalemProfileProps {
   conversationId: string;
@@ -99,6 +100,7 @@ export function SalemProfile(props: SalemProfileProps) {
       <div className="mt-3 mx-3 flex flex-col gap-3">
         <TextCard title={t('ai.profile_about_title')} text={t('ai.profile_about')} />
         <TextCard title={t('ai.profile_ai_title')} text={t('ai.profile_ai_note')} />
+        <NudgeSwitch className={CARD} />
 
         {failed && <p role="alert" className="m-0 px-4 text-[14px] text-[var(--sc-danger)]">{t('ai.history_error')}</p>}
 

@@ -3,6 +3,7 @@ import { clampDateRange, sanitizeForOrFilter } from './assistantToolInput.ts';
 import { assistantBranchScope, branchMatch } from './assistantBranch.ts';
 import { hasOperationalPermission, logToolCall, type AssistantToolContext } from './assistantToolGuard.ts';
 import { buildInventoryDraftTools } from './assistantInventoryDraft.ts';
+import { buildReminderTools } from './salemReminders.ts';
 import { DENIED_ROLE_MESSAGE, TODAY_SUMMARY_DESCRIPTION, lowStockAlerts, pendingOrders, salesSummary, todaySummary } from './assistantTodaySummary.ts';
 
 // ملاحظة بناء: 'ai' و'zod' حزمتان ESM-only، وهذا الملف يُحزَّم ضمن server.ts بصيغة CJS
@@ -429,5 +430,6 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
     getCustomerStats,
     guidedTour,
     ...buildInventoryDraftTools(ctx, z, tool),
+    ...buildReminderTools(ctx, z, tool),
   };
 }

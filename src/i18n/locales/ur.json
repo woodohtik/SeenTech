@@ -327,7 +327,13 @@
     "photo_ask": "مل گئی۔ یہ کس آئٹم کی ہے؟",
     "profile_search": "تلاش",
     "profile_about_title": "تعارف",
-    "profile_ai_title": "سالم کے بارے میں"
+    "profile_ai_title": "سالم کے بارے میں",
+    "nudges": {
+      "unread": "سالم کے نئے پیغامات",
+      "open": "سالم کا پیغام کھولیں",
+      "self_title": "خود سے پیغام بھیجے",
+      "self_note": "سسٹم کھلا ہو تو سالم آرڈرز، شفٹ اور اسٹاک کے بارے میں بغیر پوچھے بتاتا ہے۔"
+    }
   },
   "billing": {
     "billing_status_title": "بلنگ اور تجدید کی حالت",
@@ -4651,7 +4657,12 @@
       "fallback_add_placeholder": "بیک اپ ترتیب میں فراہم کنندہ شامل کریں...",
       "fallback_move_up": "اوپر منتقل کریں",
       "fallback_move_down": "نیچے منتقل کریں",
-      "fallback_remove": "ہٹا دیں"
+      "fallback_remove": "ہٹا دیں",
+      "nudges_title": "سالم کے اپنے پیغامات",
+      "nudges_desc": "سالم عملے کو بغیر پوچھے آرڈرز، شفٹ اور اسٹاک کے بارے میں بتاتا ہے۔ تیار متن، کوئی کریڈٹ استعمال نہیں ہوتا۔ پچھلے 30 دن۔",
+      "nudges_sent": "بھیجے گئے",
+      "nudges_clicked": "پیش نظارہ سے کھولے گئے",
+      "nudges_error": "سالم کے پیغامات پڑھے یا محفوظ نہیں ہو سکے۔ دوبارہ کوشش کریں۔"
     },
     "audit_filter_all_types": "تمام اقسام",
     "audit_filter_security": "سیکیورٹی",

@@ -12,6 +12,7 @@ import { SmartSelect } from './ui/SmartSelect';
 import { IconInput } from './ui/IconInput';
 import { cn } from '../lib/utils';
 import SaaSAssistantFeedback from './SaaSAssistantFeedback';
+import SaaSSalemNudges from './SaaSSalemNudges';
 import { NumberField } from './ui/NumberField';
 import { PLATFORM_TEXT_DEFAULT as DEFAULT_SYSTEM_PROMPT } from './assistant/salemTone';
 import { PlatformTextWarning } from './assistant/PlatformTextWarning';
@@ -662,6 +663,7 @@ export default function SaaSAssistantSettings() {
 
           {/* Ratings on the assistant's answers (2-1) */}
           <SaaSAssistantFeedback />
+          <SaaSSalemNudges />
 
           {/* Save */}
           <div className="flex flex-col main-640:flex-row items-center justify-between gap-4 pb-4">

@@ -31,6 +31,8 @@ async function drawSalem(page: Page, sent: Array<Record<string, unknown>>) {
     { id: '7c0e0000-0000-4000-8000-000000000001', title: 'كم بعنا أمس؟', updatedAt: new Date().toISOString(), lastMessage: { role: 'assistant', text: 'بعتوا أمس 1,200 ريال.' } },
   ];
   await page.route('**/api/assistant-settings/status', (route: Route) => route.fulfill({ json: STATUS }));
+  // Salem's own messages (phase 4) have their golden, 49; here the chat starts with none.
+  await page.route('**/api/assistant/nudges**', (route: Route) => route.fulfill({ json: { nudges: [] } }));
   await page.route('**/api/assistant/conversations**', async (route: Route) => {
     if (route.request().method() === 'DELETE') {
       conversations = [];

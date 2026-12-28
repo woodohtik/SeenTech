@@ -39,6 +39,16 @@ describe('the assistant\'s instructions', () => {
     expect(fixed).toContain('يكتبها النظام بعد ما ينجح الحفظ، مو أنت');
   });
 
+  // seen-salem-employee-task.md, phase 4: reminders he writes himself (asking «أي ساعة؟» when it is not clear),
+  // and his own messages in the chat are his, so «أي طلب؟» after one is answered from it.
+  it('reminders, and his own messages are his', () => {
+    const fixed = buildAssistantInstructions(base)[0].content as string;
+    expect(fixed).toContain('setReminder');
+    expect(fixed).toContain('أي ساعة؟');
+    expect(fixed).toContain('cancelReminder');
+    expect(fixed).toContain('رسايلك أنت اللي أرسلتها من نفسك');
+  });
+
   // seen-salem-employee-task.md, phase 1: the lists under the reply are gone; Salem says the data.
   it('Salem says the data in words, the numbers as the tool returned them', () => {
     const fixed = buildAssistantInstructions(base)[0].content as string;

@@ -56,6 +56,8 @@ export interface ChatMessage {
   /** Yours only: the message you replied to (seen-salem-chat-round2-task.md, item 3), at most 300 characters. */
   quote?: { role: 'user' | 'assistant'; text: string };
   local?: LocalMeta;
+  /** Salem wrote it on his own (seen-salem-employee-task.md, phase 4): the ids of its messages, one per bubble. */
+  nudges?: string[];
 }
 
 /**

@@ -23,7 +23,17 @@ export function newConversationId(): string {
   return `${hex(8)}-${hex(4)}-4${hex(3)}-${variant}${hex(3)}-${hex(12)}`;
 }
 
-/** Where a shop's open conversation is kept in sessionStorage (moved unchanged from useAssistantChat.ts). */
-export function chatStorageKey(tenantId: string): string {
-  return `seen_ai_chat_${tenantId}`;
+/** Where the open conversation is kept in sessionStorage (moved from useAssistantChat.ts): per chatScope. */
+export function chatStorageKey(scope: string): string {
+  return `seen_ai_chat_${scope}`;
+}
+
+/**
+ * Whose chat the tab keeps: the shop's, and in it the employee at the device -- after a PIN switch the next
+ * one does not see the last one's conversation or Salem's messages to them (seen-salem-employee-task.md,
+ * phase 4, founder question 3). null until the shop is known.
+ */
+export function chatScope(tenantId: string | null | undefined, staffId: string | null | undefined): string | null {
+  if (!tenantId) return null;
+  return staffId ? `${tenantId}_${staffId}` : tenantId;
 }

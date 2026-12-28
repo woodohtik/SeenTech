@@ -23,7 +23,7 @@ export type { ConversationSummary } from './types';
 export const REMAINING_WARNING_AT = 5;
 
 interface UseAssistantChatOptions {
-  tenantId?: string | null;
+  storageScope?: string | null;
   userName?: string;
   userRole?: string;
   /** The page key (catalog.pageKeyForPath) sent so the model knows where the person is. */
@@ -40,7 +40,7 @@ interface UseAssistantChatOptions {
  * window, cancel and retry on one AbortController, sessionStorage, and what
  * 403 / 429 / 503 mean.
  */
-export function useAssistantChat({ tenantId, userName, userRole, page, onTourRequested }: UseAssistantChatOptions) {
+export function useAssistantChat({ storageScope, userName, userRole, page, onTourRequested }: UseAssistantChatOptions) {
   const { t } = useTranslation();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isSending, setIsSending] = useState(false);
@@ -56,18 +56,18 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
   const abortControllerRef = useRef<AbortController | null>(null);
   const manualCancelRef = useRef(false);
   const lastRequestMessagesRef = useRef<ChatMessage[] | null>(null);
-  const hydratedTenantRef = useRef<string | null>(null);
+  const hydratedScopeRef = useRef<string | null>(null);
   const pendingTourTopicRef = useRef<string | null>(null);
 
-  // #2: استرجاع المحادثة من sessionStorage عند توفر tenantId -- مرة واحدة
+  // #2: استرجاع المحادثة من sessionStorage عند توفر storageScope -- مرة واحدة
   // فقط لكل تبويب/جلسة متصفح، لا localStorage (لا داعٍ لبقاء المحادثة بعد
   // إغلاق المتصفح، وsessionStorage يعزل تلقائياً بين تبويبات/مستخدمين
   // مختلفين على نفس الجهاز بلا أي منطق إضافي).
   useEffect(() => {
-    if (!tenantId || hydratedTenantRef.current === tenantId) return;
-    hydratedTenantRef.current = tenantId;
+    if (!storageScope || hydratedScopeRef.current === storageScope) return;
+    hydratedScopeRef.current = storageScope;
     try {
-      const raw = sessionStorage.getItem(chatStorageKey(tenantId));
+      const raw = sessionStorage.getItem(chatStorageKey(storageScope));
       if (raw) {
         const parsed = JSON.parse(raw);
         // Before 2-4 only the messages were kept, as a bare array.
@@ -80,17 +80,17 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
     } catch {
       // تخزين تالف أو غير متاح (وضع التصفح الخاص) -- يبدأ بمحادثة فارغة فقط
     }
-  }, [tenantId]);
+  }, [storageScope]);
 
   useEffect(() => {
-    if (!tenantId) return;
+    if (!storageScope) return;
     try {
-      if (messages.length === 0) sessionStorage.removeItem(chatStorageKey(tenantId));
-      else sessionStorage.setItem(chatStorageKey(tenantId), JSON.stringify({ conversationId, messages }));
+      if (messages.length === 0) sessionStorage.removeItem(chatStorageKey(storageScope));
+      else sessionStorage.setItem(chatStorageKey(storageScope), JSON.stringify({ conversationId, messages }));
     } catch {
       // مساحة التخزين ممتلئة أو غير متاحة -- المحادثة ببساطة لن تنجو من تحديث الصفحة
     }
-  }, [messages, tenantId, conversationId]);
+  }, [messages, storageScope, conversationId]);
 
   // استُخرجت من sendMessage لتُستدعى أيضاً من زر "إعادة المحاولة" (#7) بنفس
   // requestMessages الفاشلة تماماً دون إضافة رسالة مستخدم مكررة.

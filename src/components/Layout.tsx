@@ -528,13 +528,13 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
         coversPage: dialogOpen || isFormPage(location.pathname) || isFitPage(location.pathname) })}>
         <ErrorBoundary variant="inline" inlineLabel={t('errors.assistant_unavailable')}>
           <React.Suspense fallback={null}>
-          <SeenAIFab
+          <SeenAIFab key={currentStaff?.id ?? 'shop'}
             mode={shell.assistant}
             open={assistantOpen}
             onOpenChange={setAssistantOpen}
             expanded={shell.expanded}
             onToggleExpanded={toggleExpanded}
-            tenantId={tenantId}
+            tenantId={tenantId} staffId={currentStaff?.id}
             userName={currentStaff?.name || dbUser?.display_name || dbUser?.email || ''}
             userRole={effectiveRole ?? undefined}
             can={(permission) => hasPermission(permission as Parameters<typeof hasPermission>[0])}
