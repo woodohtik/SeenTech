@@ -29,10 +29,8 @@ export interface LocalMeta {
   card: CardRef;
   /** «يكتب…» while the save runs. */
   pending?: boolean;
-  /** The save failed: the draft's buttons come back under this message. */
+  /** The save failed: the draft waits for a yes again, from this message. */
   retry?: boolean;
-  /** A button under it: «افتح المخزون», or «افتح شاشة الإضافة» after «عدّل». */
-  link?: 'inventory' | 'add_screen';
 }
 
 export interface ChatMessage {

@@ -1,37 +1,52 @@
 /**
- * A press on a draft's button is a message (seen-salem-chat-buttons-task.md, phase 3). In order:
- *   1. the buttons go at once (the list hides them while a press is open), your bubble says the button's words,
- *      and Salem «يكتب…»;
+ * Saving Salem's draft by words (seen-salem-employee-task.md, phase 3; before it the draft's buttons of
+ * seen-salem-chat-buttons-task.md). The newest draft is offered here; after Salem's «أحفظه؟» one word from the
+ * list (approval.ts) is the yes. In order:
+ *   1. your word as your bubble, and Salem «يكتب…»;
  *   2. the save runs -- the add screen's own createInventoryItem / writeProductImportRows, in this page with the
  *      employee's session (the runner, ActionButtons.tsx); Salem never saves;
- *   3. only then Salem's answer replaces «يكتب…»: «تم، انضاف…» after a save that worked, «ما انحفظ…» with the
- *      buttons back under it after one that did not.
- * One press at a time for a draft, and none after its save worked: a second click, or «احفظ» typed while the
- * first runs, does nothing -- one item, not two. These messages send no request and use no message of the day.
+ *   3. only then Salem's answer replaces «يكتب…»: «حفظته لك.» after a save that worked, «ما انحفظ…» after one
+ *      that did not (and the next yes tries again).
+ * One save at a time and none after it worked: a second yes while the first runs does nothing -- one item. A
+ * draft older than 30 minutes, or from an earlier visit, is gone: Salem says so and nothing is saved. These
+ * messages send no request and use no message of the day.
  */
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
-import type { CardOutcome, CardRef, ChatMessage, LocalMeta } from '../types';
+import type { CardOutcome, CardRef, ChatMessage } from '../types';
+import { isApproval } from './approval';
 
 export interface CardRunResult {
   reply: string;
   outcome?: CardOutcome;
-  /** It failed: the buttons come back under the answer. */
+  /** It failed: the next yes tries again. */
   retry?: boolean;
-  link?: LocalMeta['link'];
 }
 export type CardRunner = () => Promise<CardRunResult>;
 
+/** The draft that waits for a yes: the newest, not saved, nothing said after its question. */
+export interface DraftOffer {
+  card: CardRef;
+  save: CardRunner;
+  /** When Salem asked (the draft, or his answer to a save that failed). */
+  at: number;
+  /** Made in this visit; one reopened from history is gone. */
+  live: boolean;
+  /** Salem's words when it went: «راحت عني…». */
+  gone: string;
+}
+
+/** Past this, «ايه» no longer saves (task, phase 3, item 4). */
+export const DRAFT_TTL_MS = 30 * 60_000;
+
 export interface CardFlow {
-  /** The draft whose press is running, if any. */
+  /** The draft whose save is running, if any. */
   busy: string | null;
   run: (card: CardRef, label: string, runner: CardRunner) => Promise<boolean>;
-  /** The draft whose buttons show offers its buttons' words, so typing one alone is the same as pressing it. */
-  register: (commands: Record<string, () => void> | null) => void;
-  /** Your text, if it is exactly a shown button's words: pressed, and true. */
+  /** The newest draft offers its save (null: none waits). */
+  offer: (draft: DraftOffer | null) => void;
+  /** Your text, if it is a yes and a draft waits: saved (or Salem says it went), and true. */
   typed: (text: string) => boolean;
-  /** Salem's answer without a press (the add screen saved the draft after «عدّل»). */
-  say: (card: CardRef, reply: string, outcome?: CardOutcome) => void;
-  /** A draft's buttons show now (seen-salem-employee-task.md, phase 2: a photo goes with it). */
+  /** A draft waits for a yes now (seen-salem-employee-task.md, phase 2: a photo goes with it). */
   hasDraft: () => boolean;
   /** Messages that send no request and use no message of the day (a photo, and Salem's ready line about it). */
   addLocal: (messages: ChatMessage[]) => void;
@@ -42,18 +57,17 @@ export const cardKey = (card: CardRef) => `${card.messageId}:${card.toolIndex}`;
 type SetMessages = (update: (prev: ChatMessage[]) => ChatMessage[]) => void;
 type RecordOutcome = (messageId: string, toolIndex: number, outcome: CardOutcome) => void;
 
+const fresh = (d: DraftOffer | null): boolean => Boolean(d && d.live && Date.now() - d.at <= DRAFT_TTL_MS);
+
 /** `failed`: Salem's words for a save that failed without its own (a runner that threw). */
 export function useCardFlow(setMessages: SetMessages, recordOutcome: RecordOutcome, failed: string): CardFlow {
   const [busy, setBusy] = useState<string | null>(null);
   const running = useRef(new Set<string>());
   const saved = useRef(new Set<string>());
-  const commands = useRef<Record<string, () => void> | null>(null);
+  const offered = useRef<DraftOffer | null>(null);
 
   const answer = useCallback((card: CardRef, res: CardRunResult) => {
-    const reply: ChatMessage = {
-      role: 'assistant', content: res.reply, at: Date.now(),
-      local: { card, ...(res.retry ? { retry: true } : {}), ...(res.link ? { link: res.link } : {}) },
-    };
+    const reply: ChatMessage = { role: 'assistant', content: res.reply, at: Date.now(), local: { card, ...(res.retry ? { retry: true } : {}) } };
     setMessages((prev) => {
       const at = prev.findIndex((m) => m.local?.pending && cardKey(m.local.card) === cardKey(card));
       if (at < 0) return [...prev, reply];
@@ -87,22 +101,35 @@ export function useCardFlow(setMessages: SetMessages, recordOutcome: RecordOutco
     return true;
   }, [setMessages, answer, failed]);
 
-  const register = useCallback((next: Record<string, () => void> | null) => { commands.current = next; }, []);
-  const typed = useCallback((text: string) => {
-    const press = commands.current?.[text.trim()];
-    if (!press) return false;
-    press();
-    return true;
-  }, []);
-  const say = useCallback((card: CardRef, reply: string, outcome?: CardOutcome) => {
-    if (outcome?.status === 'saved') saved.current.add(cardKey(card));
-    answer(card, { reply, outcome });
-  }, [answer]);
+  const offer = useCallback((next: DraftOffer | null) => { offered.current = next; }, []);
 
-  const hasDraft = useCallback(() => commands.current !== null, []);
+  const typed = useCallback((text: string) => {
+    const draft = offered.current;
+    if (!draft || !isApproval(text)) return false;
+    const key = cardKey(draft.card);
+    if (running.current.has(key)) return true; // the first yes is saving it: one item
+    if (saved.current.has(key)) return false;
+    if (!fresh(draft)) {
+      offered.current = null;
+      const at = Date.now();
+      setMessages((prev) => [
+        ...prev,
+        { role: 'user', content: text.trim(), at, local: { card: draft.card } },
+        { role: 'assistant', content: draft.gone, at, local: { card: draft.card } },
+      ]);
+      return true;
+    }
+    void run(draft.card, text.trim(), draft.save);
+    return true;
+  }, [run, setMessages]);
+
+  const hasDraft = useCallback(() => {
+    const draft = offered.current;
+    return Boolean(draft && fresh(draft) && !saved.current.has(cardKey(draft.card)));
+  }, []);
   const addLocal = useCallback((added: ChatMessage[]) => setMessages((prev) => [...prev, ...added]), [setMessages]);
 
-  return { busy, run, register, typed, say, hasDraft, addLocal };
+  return { busy, run, offer, typed, hasDraft, addLocal };
 }
 
 export const CardFlowContext = createContext<CardFlow | null>(null);

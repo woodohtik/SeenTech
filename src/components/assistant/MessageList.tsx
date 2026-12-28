@@ -20,20 +20,16 @@ import { UserMessage } from './chat/UserMessage';
 import { findQuoted } from './chat/ReplyBar';
 import { ScrollDownButton, useScrollDown } from './chat/ScrollDown';
 import { isInventoryActionTool, type CardOutcomeHandler } from './inventory/InventoryActionCard';
-import { ActionText, actionHost, draftFor, type ActionHost } from './inventory/ActionText';
-import { DraftButtons, ImportButtons, LocalLinks } from './inventory/ActionButtons';
+import { ActionText, actionHost, type ActionHost } from './inventory/ActionText';
+import { OfferDraft, OfferImport } from './inventory/ActionButtons';
 
 // seen-assistant-speed-task.md, phase 5: a finished reply keeps its object,
 // so while the next one streams it is not drawn again.
 const AssistantReply = React.memo(function AssistantReply({
-  message, index, first, isStreaming, showActions, access, onNavigate, onStartTour, onRate, onCloseRating, onReply, entering, highlight, host, sending, localDraft,
+  message, index, first, isStreaming, showActions, access, onNavigate, onStartTour, onRate, onCloseRating, onReply, entering, highlight, host,
 }: {
-  /** The newest draft's buttons go under this message (actionHost). */
+  /** The draft that waits for a yes is this message's (actionHost; seen-salem-employee-task.md, phase 3). */
   host?: ActionHost;
-  /** Salem is writing: the draft's buttons are off. */
-  sending?: boolean;
-  /** For a local answer's «افتح شاشة الإضافة»: the draft it is about. */
-  localDraft?: any;
   index: number;
   onReply?: (target: ReplyTarget) => void;
   highlight?: string;
@@ -68,17 +64,15 @@ const AssistantReply = React.memo(function AssistantReply({
     { key: 'rate-down', label: t('ai.rate_down'), icon: <ThumbsDown size={18} aria-hidden="true" className="text-[var(--sc-muted)]" />, onSelect: () => { if (message.rating !== 'down') void onRate(message.id!, 'down'); } },
   ] : [];
   const menu = useMessageActions({ enabled: isDone, side: 'salem', text: () => message.content || replyPlainText(message, t, localeOf(i18n.language)), onReply, extraItems: rateItems });
-  // A press on a draft's button: «يكتب…» until the save is done (seen-salem-chat-buttons-task.md, phase 3).
+  // A yes to a draft: «يكتب…» until the save is done (seen-salem-employee-task.md, phase 3).
   if (message.local?.pending) return <TypingBubble />;
   // The empty reply the stream starts with: «يكتب…» shows until its words.
   if (!message.content && actions.length === 0 && errors.length === 0 && tours.length === 0) return null;
   // Which part ends the bubble: the time's room goes on its last line (Bubble.tsx, TimeSpace).
   const lastPart = errors.length ? 'errors' : actions.length ? 'actions' : 'content';
-  // Buttons under it (the draft's, the local answer's links): the bubble takes their width.
+  // Only someone who may add items is asked «أحفظه؟», and only theirs waits for a yes.
   const canCreate = access.can('inventory.create');
   const hosting = Boolean(host && canCreate && host.index === index);
-  const buttonsUnder = hosting || Boolean(message.local?.link);
-  const oldDraft = actions.some((tr) => !tr.live && !tr.outcome && tr.result?.ready && !tr.result?.denied);
   const time = typeof message.at === 'number' ? clockTime(message.at, localeOf(i18n.language)) : undefined;
   const lead = parts.slice(0, -1);
   const lastText = parts[parts.length - 1] || '';
@@ -107,7 +101,7 @@ const AssistantReply = React.memo(function AssistantReply({
         from="salem"
         first={first && lead.length === 0}
         time={time}
-        className={cn(buttonsUnder && 'w-[80%]', entering && 'sc-enter')}
+        className={cn(entering && 'sc-enter')}
         ref={menu.bubbleRef}
         data-msg-index={index}
         corner={menu.corner}
@@ -118,7 +112,7 @@ const AssistantReply = React.memo(function AssistantReply({
         {/* seen-salem-chat-buttons-task.md, phase 2: the draft as words; its buttons are under the bubble. */}
         {actions.map((tr, i) => (
           <div key={`a-${i}`} className={lastText || i > 0 ? 'mt-[1.2em]' : undefined}>
-            <ActionText tool={tr} highlight={highlight} timeSpace={lastPart === 'actions' && i === actions.length - 1} />
+            <ActionText tool={tr} highlight={highlight} ask={canCreate} timeSpace={lastPart === 'actions' && i === actions.length - 1} />
           </div>
         ))}
         {errors.map((toolName, i) => (
@@ -129,10 +123,8 @@ const AssistantReply = React.memo(function AssistantReply({
         ))}
       </Bubble>
 
-      {hosting && host!.tool.name === 'draftInventoryImport' && <ImportButtons card={host!.card} result={host!.tool.result} disabled={Boolean(sending)} />}
-      {hosting && host!.tool.name === 'draftInventoryItem' && <DraftButtons card={host!.card} draft={host!.tool.result.draft} disabled={Boolean(sending)} />}
-      {message.local?.link && <LocalLinks link={message.local.link} card={message.local.card} draft={localDraft} onNavigate={onNavigate} />}
-      {oldDraft && <p className="self-start m-0 mt-[2px] px-1 text-sm leading-[18px] text-[var(--sc-muted)]">{t('ai.inventory.old_draft')}</p>}
+      {hosting && host!.tool.name === 'draftInventoryImport' && <OfferImport card={host!.card} at={host!.at} live={host!.live} result={host!.tool.result} />}
+      {hosting && host!.tool.name === 'draftInventoryItem' && <OfferDraft card={host!.card} at={host!.at} live={host!.live} draft={host!.tool.result.draft} />}
       {tours.map((tr, i) => (
         <TourReplies key={`tour-${i}`} topic={tr.result.topic} action={tr.result.action} onStartTour={onStartTour} />
       ))}
@@ -334,8 +326,6 @@ export function MessageList({
         onRate={onRate}
         onCloseRating={onCloseRating}
         host={host?.index === i ? host : undefined}
-        sending={isSending}
-        localDraft={m.local?.link === 'add_screen' ? draftFor(messages, m.local.card) : undefined}
       />
     );
   });

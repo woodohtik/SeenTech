@@ -18,18 +18,24 @@ describe('the assistant\'s instructions', () => {
     expect(fixed).toContain('draftInventoryItem');
     expect(fixed).toContain('اسأل عنها كلها بسؤال واحد قصير');
     expect(fixed).toContain('لا تقول انضاف أو انحفظ أبداً');
-    expect(fixed).toContain('جهزته لك، راجعه واضغط احفظ');
+    expect(fixed).toContain('قل جملة قصيرة مثل: جهزته لك');
+    expect(fixed).not.toContain('اضغط احفظ');
     expect(fixed).toContain('لو فيه تكرار، اسأل قبل المسودة');
     expect(fixed).toContain('المنتج بمقاسات أو ألوان، والتعديل، والحذف، والكميات');
     expect(fixed).toContain('draftInventoryImport');
     expect(fixed).toContain('ارفق الملف مرة ثانية');
   });
 
-  // seen-salem-chat-buttons-task.md, phase 3 item 9: «عدّل» and a change is a new draft with the old one's data.
-  it('«عدّل» then the change: draftInventoryItem again with the previous draft\'s data; «تم، انضاف» is the system\'s', () => {
+  // seen-salem-employee-task.md, phase 3: no buttons. The system asks «أحفظه؟» and a yes in a word saves it; any
+  // other words reach Salem -- a change is a new draft with the old one's data, a no is said in words.
+  it('saving by words: the system asks and saves; a change is a new draft; «أحفظه» again redrafts', () => {
     const fixed = buildAssistantInstructions(base)[0].content as string;
-    expect(fixed).toContain('لو ضغط «عدّل» وكتب التعديل');
+    expect(fixed).toContain('النظام يسأل تحتها: أحفظه؟');
+    expect(fixed).not.toContain('«عدّل»');
+    expect(fixed).toContain('لو طلب تعديل (مثلاً: ايه بس السعر 50)');
     expect(fixed).toContain('بكل بيانات المسودة السابقة نفسها');
+    expect(fixed).toContain('لو قال لا أو الغ');
+    expect(fixed).toContain('لو جاك احفظه أو ايه منه');
     expect(fixed).toContain('يكتبها النظام بعد ما ينجح الحفظ، مو أنت');
   });
 
