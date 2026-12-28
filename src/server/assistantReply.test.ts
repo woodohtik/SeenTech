@@ -130,3 +130,57 @@ describe('endTurnWithError', () => {
     expect(res.end).not.toHaveBeenCalled();
   });
 });
+
+// seen-salem-employee-task.md, phase 1 item 3: with a finishing step, the
+// reply's words are held until the model is done, then sent once, as the
+// finishing step returned them (cleaned and checked).
+describe('streamAssistantReply with a finishing step', () => {
+  function twoDeltas() {
+    return async function* () {
+      yield { type: 'tool-call', toolCallId: 'a', toolName: 'getSalesSummary', input: {} };
+      yield { type: 'tool-result', toolCallId: 'a', toolName: 'getSalesSummary', output: { totalSales: 10 } };
+      yield { type: 'text-delta', text: '**المبيعات ' };
+      yield { type: 'text-delta', text: '10**' };
+    };
+  }
+
+  it('sends no text while the model writes, then one text line with what the finishing step returns', async () => {
+    const res = fakeRes();
+    const finish = vi.fn(async ({ text }: { text: string }) => text.replace(/\*/g, ''));
+    const gen = twoDeltas();
+    const out = await streamAssistantReply(candidate, () => ({ fullStream: gen(), responseMessages: Promise.resolve([{ role: 'tool' }]) }), res, async () => {}, undefined, finish);
+    const parsed = res.lines.map((l) => JSON.parse(l));
+    expect(parsed.map((p) => p.t)).toEqual(['status', 'tool', 'text']);
+    expect(parsed[2].v).toBe('المبيعات 10');
+    expect(finish).toHaveBeenCalledWith(expect.objectContaining({
+      text: '**المبيعات 10**',
+      toolResults: [{ name: 'getSalesSummary', result: { totalSales: 10 } }],
+      responseMessages: [{ role: 'tool' }],
+    }));
+    expect(out?.text).toBe('المبيعات 10');
+  });
+
+  it('an empty result from the finishing step sends no text line', async () => {
+    const res = fakeRes();
+    const gen = twoDeltas();
+    await streamAssistantReply(candidate, () => ({ fullStream: gen() }), res, async () => {}, undefined, async () => '');
+    expect(res.lines.map((l) => JSON.parse(l).t)).toEqual(['status', 'tool']);
+  });
+
+  it('a model that fails before any tool, with words held back, moves to the next provider', async () => {
+    const res = fakeRes();
+    const onFallback = vi.fn(async () => {});
+    let call = 0;
+    const build = () => {
+      call++;
+      if (call === 1) {
+        return { fullStream: (async function* () { yield { type: 'text-delta', text: 'نص' }; throw new Error('boom'); })() };
+      }
+      return { fullStream: (async function* () { yield { type: 'text-delta', text: 'تمام' }; })() };
+    };
+    const two = [...candidate, { providerKey: 'openai', modelName: 'm2', apiKey: 'k2' }];
+    await streamAssistantReply(two, build, res, onFallback, undefined, async ({ text }) => text);
+    expect(onFallback).toHaveBeenCalledTimes(1);
+    expect(res.lines.map((l) => JSON.parse(l))).toEqual([{ t: 'text', v: 'تمام' }]);
+  });
+});

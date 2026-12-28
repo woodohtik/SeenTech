@@ -9,6 +9,8 @@ import { createTurnTimer } from '../assistantTimings';
 import { loadAssistantSettings, loadProviderCandidates, loadVerticalContext, beginAssistantTurn, clearAssistantTurnCache, loadAi, loadAssistantTools, logProviderFallback } from '../assistantTurn';
 import { flushToolCalls } from '../assistantToolGuard';
 import { buildAssistantInstructions, replyTokenLimit } from '../assistantPrompt';
+import { buildSalemFinish } from '../salemFinish'; // seen-salem-employee-task.md, phase 1
+import { salemTermsBlock } from '../salemTerms';
 import { registerAssistantTestRoute } from './assistantTest';
 
 // seen-ai-assistant-redesign-task.md 2-4: the signed-in person's own past
@@ -438,7 +440,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
       const verticalContext = buildVerticalContext(vertical.nameAr, vertical.stages, vertical.capabilities);
       // Phase 4: the fixed part first, the person and the moment after it (assistantPrompt.ts).
       const instructions = buildAssistantInstructions({
-        persona: ASSISTANT_PERSONA_AND_KNOWLEDGE, platformText: settings.system_prompt,
+        persona: ASSISTANT_PERSONA_AND_KNOWLEDGE, platformText: settings.system_prompt, terms: salemTermsBlock(shopVertical),
         userName: userName || '', role: req.user?.role, page, verticalContext,
       });
 
@@ -476,24 +478,21 @@ export function registerAssistantChatRoutes(app: express.Express) {
       // The page hears at once that the question was accepted (phase 2 item 6).
       res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
       res.write(JSON.stringify({ t: 'status', name: 'thinking' }) + '\n');
-      // A reply the person stopped is not kept: they never saw the rest of it.
-      let clientGone = false;
+      let clientGone = false; // a reply the person stopped is not kept: they never saw the rest of it
+      const chat = quoting.withQuote(conversationMessages, quote); // round 2: the quote before the question, as context
+      const maxOut = replyTokenLimit(settings.max_tokens, lastQuestion);
       res.on('close', () => { if (!res.writableFinished) clientGone = true; });
 
       const reply = await streamAssistantReply(
         candidates,
         (model, maxOutputTokensOverride) => streamText({
-          model,
-          instructions,
-          messages: quoting.withQuote(conversationMessages, quote), // round 2: the quote before the question, as context
-          temperature: settings.temperature,
-          maxOutputTokens: maxOutputTokensOverride ?? replyTokenLimit(settings.max_tokens, lastQuestion),
-          tools,
-          stopWhen: stepCountIs(5),
+          model, instructions, messages: chat, temperature: settings.temperature, maxOutputTokens: maxOutputTokensOverride ?? maxOut, tools, stopWhen: stepCountIs(5),
         }),
         res,
         logProviderFallback(supabaseAdmin, req.user, tenantId),
         timer,
+        // The words wait for the whole reply, then are cleaned and their numbers checked (salemFinish.ts).
+        buildSalemFinish({ instructions, messages: chat, tools, temperature: settings.temperature, maxOutputTokens: maxOut }),
       ).finally(() => flushToolCalls(toolCtx));
 
       const historyId = await questionStored;

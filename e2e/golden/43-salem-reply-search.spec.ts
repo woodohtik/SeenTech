@@ -20,7 +20,7 @@ function reply(question: string): string {
         { customer_name: 'أحمد', order_number: 151, status: 'sewing' },
         { customer_name: 'خالد', order_number: 152, status: 'cutting' },
       ] } },
-      { t: 'text', v: 'عندك طلبين متأخرين.' },
+      { t: 'text', v: 'عندك طلبين متأخرين، طلب 151 لأحمد وطلب 152 لخالد.' },
     ];
   return lines.map((l) => JSON.stringify(l)).join('\n') + '\n';
 }
@@ -79,9 +79,11 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await chat(page).getByRole('textbox').fill('وش الطلبات المتأخرة؟');
     await chat(page).getByRole('button', { name: 'إرسال' }).click();
     // His answer, found by its words: after the next reply, «last» would be another bubble.
-    const salem = chat(page).locator('[data-bubble="salem"]').filter({ hasText: 'عندك طلبين متأخرين.' });
+    const salem = chat(page).locator('[data-bubble="salem"]').filter({ hasText: 'عندك طلبين متأخرين' });
     await expect(salem).toHaveCount(1, { timeout: 20_000 });
-    await expect(salem.locator('[data-tool-message]')).toContainText('أحمد');
+    // seen-salem-employee-task.md, phase 1: the names in his words, no data list.
+    await expect(salem).toContainText('أحمد');
+    await expect(chat(page).locator('[data-tool-message]')).toHaveCount(0);
 
     // Reply to it: the arrow and «رد» on a computer, a swipe left on a phone.
     if (phone) {
@@ -95,7 +97,7 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     }
     const bar = chat(page).locator('[data-reply-bar]');
     await expect(bar).toContainText('سالم');
-    await expect(bar).toContainText('عندك طلبين متأخرين.');
+    await expect(bar).toContainText('عندك طلبين متأخرين');
     await expect(chat(page).getByRole('textbox')).toBeFocused();
     await page.screenshot({ path: `${SHOTS}/${label}-2-reply-bar.png` });
 
@@ -103,10 +105,10 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await chat(page).getByRole('button', { name: 'إرسال' }).click();
     await expect(chat(page).locator('[data-bubble="salem"]').last()).toContainText('طلب أحمد رقم 151', { timeout: 20_000 });
     await expect(bar).toHaveCount(0);
-    expect((sent.at(-1) as { quote?: { role: string; text: string } }).quote).toEqual({ role: 'assistant', text: expect.stringContaining('عندك طلبين متأخرين.') });
+    expect((sent.at(-1) as { quote?: { role: string; text: string } }).quote).toEqual({ role: 'assistant', text: expect.stringContaining('عندك طلبين متأخرين') });
     const mine = chat(page).locator('[data-bubble="me"]').last();
     const quote = mine.locator('[data-quote]');
-    await expect(quote).toContainText('عندك طلبين متأخرين.');
+    await expect(quote).toContainText('عندك طلبين متأخرين');
     await page.screenshot({ path: `${SHOTS}/${label}-3-quote.png` });
     await quote.click();
     await expect(salem).toHaveAttribute('data-flash', '');

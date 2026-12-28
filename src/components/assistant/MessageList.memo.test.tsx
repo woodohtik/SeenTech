@@ -5,11 +5,11 @@ import { cleanup, render } from '@testing-library/react';
 
 // seen-assistant-speed-task.md, phase 5 item 2: while a reply streams, the
 // replies before it are not drawn again.
+// seen-salem-employee-task.md: the data lists are gone, so the reply's words are what is counted.
 const cardRenders = vi.hoisted(() => [] as string[]);
-vi.mock('./chat/ToolMessage', () => ({
-  ToolMessage: ({ name }: { name: string }) => { cardRenders.push(name); return <div>{name}</div>; },
+vi.mock('./parts', () => ({
+  Markdown: ({ source }: { source: string }) => { cardRenders.push(source); return <div>{source}</div>; },
 }));
-vi.mock('./chat/PageButtons', () => ({ PageButtons: () => null, pageRoutes: () => [] }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'ar' } }) }));
 
 import { MessageList } from './MessageList';
@@ -32,6 +32,6 @@ describe('the message list while a reply streams', () => {
     const { rerender } = render(<MessageList {...stable} messages={[done, question, writing('أ')]} />);
     cardRenders.length = 0;
     rerender(<MessageList {...stable} messages={[done, question, writing('أب')]} />);
-    expect(cardRenders).toEqual(['getPendingOrders']);
+    expect(cardRenders).toEqual(['أب']);
   });
 });

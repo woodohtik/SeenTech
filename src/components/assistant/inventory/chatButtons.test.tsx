@@ -244,8 +244,9 @@ describe('the file: the same, «أضف 27 صنف» and «إلغاء»', () => {
     show({ start: [fileReply] });
     const add = await screen.findByRole('button', { name: 'أضف 27 صنف' });
     await act(async () => { fireEvent.click(add); fireEvent.click(add); });
-    await waitFor(() => expect(salemBubbles().at(-1)).toHaveTextContent('تم، انضاف 26 صنف.'));
-    expect(salemBubbles().at(-1)).toHaveTextContent('منتج 4');
+    // seen-salem-employee-task.md: each paragraph is its own bubble, the next one after «يكتب…».
+    await waitFor(() => expect(salemBubbles().map((b) => b.textContent).join(' ')).toContain('تم، انضاف 26 صنف.'));
+    await waitFor(() => expect(salemBubbles().at(-1)).toHaveTextContent('منتج 4'), { timeout: 4000 });
     expect(writeProductImportRows).toHaveBeenCalledTimes(1);
     expect(writeProductImportRows.mock.calls[0][1]).toHaveLength(27);
   });

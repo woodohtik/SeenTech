@@ -10,17 +10,35 @@ import { SALEM_ERRORS } from './salemTexts';
 const FORMAL = ['يسعدني', 'بكل سرور', 'تفضل بزيارة', 'نأسف للإزعاج', 'يرجى', 'حدث خطأ', 'تم الوصول'];
 
 describe('سالم: the persona', () => {
-  it('is «سالم», in the dialect, an AI when asked -- not «مساعد سين الذكي» nor «المساعد الرسمي»', () => {
+  // seen-salem-employee-task.md, phase 1: one of the shop's team, short chat messages, no marks.
+  it('is سالم, one of the shop\'s team, in the dialect, an AI when asked', () => {
     const p = ASSISTANT_PERSONA_AND_KNOWLEDGE;
-    expect(p.startsWith('أنت «سالم»، المساعد الذكي داخل سين، برنامج إدارة محلات التفصيل.')).toBe(true);
+    expect(p.startsWith('أنت سالم، واحد من فريق المحل')).toBe(true);
     expect(p).toContain('تكلّم بلهجة سعودية بيضاء يفهمها الكل');
     expect(p).toContain('لا تستخدم الفصحى الرسمية');
     expect(p).toContain('ابدأ بالجواب على طول، بدون مقدمات.');
-    expect(p).toContain('خاطب المستخدم بصيغة محايدة إلا لو اسمه واضح.');
-    expect(p).toContain('قل «لا، أنا سالم، مساعد ذكي داخل سين»');
-    expect(p).toContain('أنا هنا لسين بس. اسألني عن محلك ومبيعاتك وطلباتك.');
+    expect(p).toContain('خاطب الموظف بصيغة محايدة إلا لو اسمه واضح.');
+    expect(p).toContain('قل: لا، أنا سالم، مساعد ذكي من سين.');
+    expect(p).toContain('أنا هنا لشغل المحل بس');
     expect(p).not.toContain('مساعد سين الذكي');
     expect(p).not.toContain('المساعد الرسمي');
+  });
+
+  it('the language rules of the task: short messages split by an empty line, no lists or marks, «عندنا»', () => {
+    const p = ASSISTANT_PERSONA_AND_KNOWLEDGE;
+    expect(p).toContain('الرسالة سطر أو سطرين بس');
+    expect(p).toContain('افصل بين الرسالة والثانية بسطر فاضي، وأقصى شي 4 رسائل');
+    expect(p).toContain('لا تكتب نقاط ولا أرقام متسلسلة ولا عناوين ولا خط عريض ولا نجوم');
+    expect(p).toContain('لا تبدأ بـ بالتأكيد ولا بناءً على ولا إليك ولا يسعدني');
+    expect(p).toContain('قل عندنا وسلمنا وبعنا');
+    expect(p).toContain('هذي ما عندي خبر عنها');
+    expect(p).toContain('هذي تسويها أنت من صفحتها');
+    expect(p).toContain('الأرقام بالإنجليزي، وبدون إيموجي');
+    expect(p).toContain('تبي أوريك وين؟');
+    expect(p).not.toContain('خلّها نقاط');
+    // The model copies what it sees: no quote marks and no list dashes in the persona.
+    expect(p).not.toMatch(/[«»]/);
+    expect(p).not.toMatch(/^- /m);
   });
 
   it('keeps the map of the sections and the guided tour\'s rules', () => {
@@ -33,13 +51,14 @@ describe('سالم: the persona', () => {
     expect(p).toContain('action="start"');
   });
 
-  it('the tool rules: the same rules, one short sentence before the data, and the error line', () => {
+  it('the tool rules: Salem says the data himself, from the tools only, and the error line', () => {
     const [fixed] = buildAssistantInstructions({ persona: 'P', platformText: 'X', userName: '', role: 'owner', page: 'home', verticalContext: '' });
-    // seen-salem-chat-round2-task.md, item 5: one short sentence; the data shows under it by itself.
-    expect(fixed.content).toContain('اكتب جملة وحدة قصيرة تمهّد للبيانات.');
+    expect(fixed.content).toContain('فأنت اللي تقول البيانات بكلامك');
+    expect(fixed.content).toContain('لا تجمع ولا تطرح ولا تحسب نسبة أو متوسط بنفسك');
     expect(fixed.content).toContain('ما قدرت أجيب البيانات الحين، جرّب مرة ثانية.');
     expect(fixed.content).toContain('أدواتك قراءة فقط');
     expect(fixed.content).toContain('لأدوار الإدارة');
+    expect(fixed.content).not.toContain('تطلع تحتها تلقائياً');
   });
 });
 

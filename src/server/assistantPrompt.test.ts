@@ -33,12 +33,17 @@ describe('the assistant\'s instructions', () => {
     expect(fixed).toContain('يكتبها النظام بعد ما ينجح الحفظ، مو أنت');
   });
 
-  // seen-salem-chat-round2-task.md, phase 1-b item 5: the data shows under Salem's sentence by itself.
-  it('one short sentence before the data; no names, details or «بطاقة»', () => {
+  // seen-salem-employee-task.md, phase 1: the lists under the reply are gone; Salem says the data.
+  it('Salem says the data in words, the numbers as the tool returned them', () => {
     const fixed = buildAssistantInstructions(base)[0].content as string;
-    expect(fixed).toContain('اكتب جملة وحدة قصيرة تمهّد للبيانات. البيانات نفسها تطلع تحتها تلقائياً، فلا تعيد الأسماء ولا التفاصيل، ولا تقول «بطاقة».');
-    expect(fixed).not.toContain('قبل البطاقة');
-    expect(fixed).not.toContain('في البطاقة');
+    expect(fixed).toContain('ما فيه قوائم ولا جداول تطلع تحت ردك');
+    expect(fixed).toContain('والأرقام زي ما رجعت من الأداة بالضبط');
+    expect(fixed).not.toContain('البيانات نفسها تطلع تحتها تلقائياً');
+  });
+
+  it('the shop\'s words come right after the persona, in the fixed part', () => {
+    const fixed = buildAssistantInstructions({ ...base, terms: 'مصطلحات المحل' })[0].content as string;
+    expect(fixed.startsWith('PERSONA\n\nمصطلحات المحل\n\nPLATFORM')).toBe(true);
   });
 
   it('the fixed part is the same for every person, page and day', () => {
@@ -46,7 +51,7 @@ describe('the assistant\'s instructions', () => {
     const b = buildAssistantInstructions({ ...base, userName: 'نورة', role: 'owner', page: 'home', verticalContext: '' }, new Date('2026-12-20T09:00:00Z'));
     expect(a[0].content).toBe(b[0].content);
     expect(a[0].content.startsWith('PERSONA\n\nPLATFORM')).toBe(true);
-    expect(a[0].content).toContain('لديك أدوات وصول لبيانات حقيقية');
+    expect(a[0].content).toContain('عندك أدوات تقرأ بيانات المحل الحقيقية');
     expect(a[0].content).not.toContain('سالم');
     expect(a[0].content).not.toContain('2026-12-13');
   });

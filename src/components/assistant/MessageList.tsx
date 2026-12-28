@@ -2,17 +2,17 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { useTranslation } from 'react-i18next';
 import { localeOf } from '../../lib/direction';
 import { Markdown } from './parts';
-import { TOOLS, followUpsFor, progressKeyFor, suggestionsFor, type AssistantAccess } from './catalog';
+import { TOOLS, progressKeyFor, type AssistantAccess } from './catalog';
 import { clockTime, relativeDay } from './formatters';
 import type { ChatMessage, ChatNotice, ChatProgress } from './types';
 import { Bubble, TimeSpace } from './chat/Bubble';
 import { DayDivider } from './chat/DayDivider';
 import { SystemChip } from './chat/SystemChip';
-import { QuickReplies, TourReplies } from './chat/QuickReplies';
-import { ToolMessage } from './chat/ToolMessage';
-import { PageButtons } from './chat/PageButtons';
-import { isDataTool, replyPlainText } from './chat/replyText';
-import { CopyButton, RatingButtons, RatingComment, type RateReply } from './chat/ReplyActions';
+import { TourReplies } from './chat/QuickReplies';
+import { replyPlainText } from './chat/replyText';
+import { RatingComment, type RateReply } from './chat/ReplyActions';
+import { splitReplyParts, useRevealParts } from './chat/replyParts';
+import { ThumbsDown, ThumbsUp } from 'lucide-react';
 export type { RateReply } from './chat/ReplyActions';
 import { cn } from '../../lib/utils';
 import { useMessageActions, type ReplyTarget } from './chat/useMessageActions';
@@ -22,7 +22,6 @@ import { ScrollDownButton, useScrollDown } from './chat/ScrollDown';
 import { isInventoryActionTool, type CardOutcomeHandler } from './inventory/InventoryActionCard';
 import { ActionText, actionHost, draftFor, type ActionHost } from './inventory/ActionText';
 import { DraftButtons, ImportButtons, LocalLinks } from './inventory/ActionButtons';
-import { pageRoutes } from './chat/PageButtons';
 
 // seen-assistant-speed-task.md, phase 5: a finished reply keeps its object,
 // so while the next one streams it is not drawn again.
@@ -54,33 +53,60 @@ const AssistantReply = React.memo(function AssistantReply({
 }) {
   const { t, i18n } = useTranslation();
   const results = message.toolResults || [];
-  const data = results.filter((r) => isDataTool(r.name));
+  // seen-salem-employee-task.md, phase 1: no data lists, page buttons or tour
+  // buttons under the reply any more -- Salem says it in words. The draft's
+  // buttons stay until phase 3 (saving by saying «ايه»).
   const actions = results.filter((r) => isInventoryActionTool(r.name));
-  const cards = [...data, ...actions];
-  const tours = results.filter((r) => r.name === 'guidedTour' && r.result?.topic && !r.result?.denied);
+  const tours = results.filter((r) => r.name === 'guidedTour' && r.result?.topic && !r.result?.denied && r.result?.action === 'start');
   const errors = message.toolErrors || [];
-  const hasShopData = data.some((r) => r.result && !r.result.denied);
   const isDone = !isStreaming && typeof message.at === 'number';
-  const menu = useMessageActions({ enabled: isDone, side: 'salem', text: () => replyPlainText(message, t, localeOf(i18n.language)), onReply });
+  // One bubble per message Salem wrote; a reply that just arrived shows them one by one.
+  const parts = splitReplyParts(message.content || '');
+  const shown = useRevealParts(parts, Boolean(entering) && !message.local);
+  const rateItems = isDone && message.id ? [
+    { key: 'rate-up', label: t('ai.rate_up'), icon: <ThumbsUp size={18} aria-hidden="true" className="text-[var(--sc-muted)]" />, onSelect: () => { if (message.rating !== 'up') void onRate(message.id!, 'up'); } },
+    { key: 'rate-down', label: t('ai.rate_down'), icon: <ThumbsDown size={18} aria-hidden="true" className="text-[var(--sc-muted)]" />, onSelect: () => { if (message.rating !== 'down') void onRate(message.id!, 'down'); } },
+  ] : [];
+  const menu = useMessageActions({ enabled: isDone, side: 'salem', text: () => message.content || replyPlainText(message, t, localeOf(i18n.language)), onReply, extraItems: rateItems });
   // A press on a draft's button: «يكتب…» until the save is done (seen-salem-chat-buttons-task.md, phase 3).
   if (message.local?.pending) return <TypingBubble />;
-  // The empty reply the stream starts with: «يكتب…» shows until its first words.
-  if (!message.content && cards.length === 0 && errors.length === 0 && tours.length === 0) return null;
+  // The empty reply the stream starts with: «يكتب…» shows until its words.
+  if (!message.content && actions.length === 0 && errors.length === 0 && tours.length === 0) return null;
   // Which part ends the bubble: the time's room goes on its last line (Bubble.tsx, TimeSpace).
-  const lastPart = errors.length ? 'errors' : actions.length ? 'actions' : data.length ? 'data' : 'content';
-  // Buttons under it (the draft's, «افتح المخزون», «وريني وين», «افتح التقارير»): the bubble takes their width.
+  const lastPart = errors.length ? 'errors' : actions.length ? 'actions' : 'content';
+  // Buttons under it (the draft's, the local answer's links): the bubble takes their width.
   const canCreate = access.can('inventory.create');
   const hosting = Boolean(host && canCreate && host.index === index);
-  const buttonsUnder = hosting || Boolean(message.local?.link) || (isDone && (tours.length > 0 || pageRoutes(data, access).length > 0));
+  const buttonsUnder = hosting || Boolean(message.local?.link);
   const oldDraft = actions.some((tr) => !tr.live && !tr.outcome && tr.result?.ready && !tr.result?.denied);
+  const time = typeof message.at === 'number' ? clockTime(message.at, localeOf(i18n.language)) : undefined;
+  const lead = parts.slice(0, -1);
+  const lastText = parts[parts.length - 1] || '';
+  const textClass = 'text-[15px] leading-[20px] text-[var(--sc-ink)] gap-1.5';
+  if (parts.length > 0 && shown < parts.length) {
+    return (
+      <>
+        {lead.slice(0, shown).map((part, k) => (
+          <Bubble key={`p-${k}`} from="salem" first={first && k === 0} time={time} className="sc-enter" data-msg-index={index}>
+            <Markdown source={part} highlight={highlight} onNavigate={onNavigate} timeSpace className={textClass} />
+          </Bubble>
+        ))}
+        <TypingBubble />
+      </>
+    );
+  }
 
   return (
     <>
+      {lead.map((part, k) => (
+        <Bubble key={`p-${k}`} from="salem" first={first && k === 0} time={time} className={cn(entering && 'sc-enter')} data-msg-index={index}>
+          <Markdown source={part} highlight={highlight} onNavigate={onNavigate} timeSpace className={textClass} />
+        </Bubble>
+      ))}
       <Bubble
         from="salem"
-        first={first}
-        time={typeof message.at === 'number' ? clockTime(message.at, localeOf(i18n.language)) : undefined}
-        note={isDone && hasShopData ? t('ai.from_your_data') : undefined}
+        first={first && lead.length === 0}
+        time={time}
         className={cn(buttonsUnder && 'w-[80%]', entering && 'sc-enter')}
         ref={menu.bubbleRef}
         data-msg-index={index}
@@ -88,14 +114,10 @@ const AssistantReply = React.memo(function AssistantReply({
         {...menu.bubbleProps}
       >
         {menu.menu}
-        {message.content && <Markdown source={message.content} highlight={highlight} onNavigate={onNavigate} timeSpace={lastPart === 'content'} className="text-[15px] leading-[20px] text-[var(--sc-ink)] gap-1.5" />}
-        {/* Round 2, item 10: the data as lines in the same bubble, not cards. */}
-        {data.map((tr, i) => (
-          <div key={`d-${i}`} className={message.content || i > 0 ? 'mt-[1.2em]' : undefined}><ToolMessage name={tr.name} result={tr.result} highlight={highlight} timeSpace={lastPart === 'data' && i === data.length - 1} /></div>
-        ))}
+        {lastText && <Markdown source={lastText} highlight={highlight} onNavigate={onNavigate} timeSpace={lastPart === 'content'} className={textClass} />}
         {/* seen-salem-chat-buttons-task.md, phase 2: the draft as words; its buttons are under the bubble. */}
         {actions.map((tr, i) => (
-          <div key={`a-${i}`} className={message.content || data.length || i > 0 ? 'mt-[1.2em]' : undefined}>
+          <div key={`a-${i}`} className={lastText || i > 0 ? 'mt-[1.2em]' : undefined}>
             <ActionText tool={tr} highlight={highlight} timeSpace={lastPart === 'actions' && i === actions.length - 1} />
           </div>
         ))}
@@ -111,17 +133,10 @@ const AssistantReply = React.memo(function AssistantReply({
       {hosting && host!.tool.name === 'draftInventoryItem' && <DraftButtons card={host!.card} draft={host!.tool.result.draft} disabled={Boolean(sending)} />}
       {message.local?.link && <LocalLinks link={message.local.link} card={message.local.card} draft={localDraft} onNavigate={onNavigate} />}
       {oldDraft && <p className="self-start m-0 mt-[2px] px-1 text-sm leading-[18px] text-[var(--sc-muted)]">{t('ai.inventory.old_draft')}</p>}
-      {isDone && <PageButtons results={data} access={access} onNavigate={onNavigate} />}
       {tours.map((tr, i) => (
         <TourReplies key={`tour-${i}`} topic={tr.result.topic} action={tr.result.action} onStartTour={onStartTour} />
       ))}
 
-      {isDone && showActions && message.id && (
-        <div className="self-start flex items-center -ms-2">
-          <RatingButtons message={message} onRate={onRate} />
-          {(message.content || data.length > 0) && <CopyButton text={replyPlainText(message, t, localeOf(i18n.language))} />}
-        </div>
-      )}
       {isDone && message.id && message.rating === 'down' && !message.ratingClosed && (
         <RatingComment message={message} onRate={onRate} onClose={onCloseRating} />
       )}
@@ -156,7 +171,8 @@ export interface MessageListProps {
   progress: ChatProgress | null;
   notice: ChatNotice | null;
   access: AssistantAccess;
-  onAsk: (text: string) => void;
+  /** No longer used by the list: the suggestions are gone (seen-salem-employee-task.md). */
+  onAsk?: (text: string) => void;
   onRetry: () => void;
   onNavigate: () => void;
   onStartTour: (topic: string) => void;
@@ -166,7 +182,7 @@ export interface MessageListProps {
   onCardOutcome?: CardOutcomeHandler;
   /** For Salem's welcome: «هلا {{الاسم}}». */
   userName?: string;
-  /** The page open behind the chat, for the welcome's suggestions. */
+  /** The page open behind the chat (the suggestions that used it are gone). */
   pathname?: string;
   /** Out of messages today: a system line at the end. */
   limitMessage?: string | null;
@@ -184,8 +200,8 @@ export interface MessageListProps {
  * by side, a day divider where the day changes -- «يكتب…», and the system lines.
  */
 export function MessageList({
-  messages, isSending, progress, notice, access, onAsk, onRetry, onNavigate, onStartTour, onRate, onCloseRating,
-  userName, pathname = '/', limitMessage, remainingNote, onReply, search,
+  messages, isSending, progress, notice, access, onRetry, onNavigate, onStartTour, onRate, onCloseRating,
+  userName, limitMessage, remainingNote, onReply, search,
 }: MessageListProps) {
   const { t, i18n } = useTranslation();
   const locale = localeOf(i18n.language);
@@ -262,17 +278,15 @@ export function MessageList({
 
   const firstAt = messages.find((m) => typeof m.at === 'number')?.at ?? openedAt;
   const name = (userName || '').trim();
-  const suggestions = suggestionsFor(pathname, access);
   const last = messages[messages.length - 1];
   const lastReplyIndex = messages.reduce((acc, m, i) => (m.role === 'assistant' ? i : acc), -1);
-  const followUps = !isSending && !notice && last?.role === 'assistant' ? followUpsFor(last.toolResults, access) : [];
   const replyStarted = last?.role === 'assistant' && Boolean(last.content || last.toolResults?.length || last.toolErrors?.length);
   const typing = isSending && !replyStarted;
 
   // Who spoke last, for the groups: the welcome is Salem's; a day divider or the
   // suggestions under the welcome start a new group.
   let shownDay = dayKey(firstAt);
-  let lastSide: ChatMessage['role'] | null = suggestions.length > 0 ? null : 'assistant';
+  let lastSide: ChatMessage['role'] | null = 'assistant';
   const rows: React.ReactNode[] = [];
   const host = actionHost(messages);
   messages.forEach((m, i) => {
@@ -344,13 +358,6 @@ export function MessageList({
         {name ? t('ai.welcome_greeting', { name }) : t('ai.welcome_greeting_plain')}
         <TimeSpace />
       </Bubble>
-      {suggestions.length > 0 && (
-        <QuickReplies
-          variant="chips"
-          label={t('ai.try_asking')}
-          items={suggestions.map((q) => ({ key: q.id, label: t(q.textKey), onClick: () => onAsk(t(q.textKey)) }))}
-        />
-      )}
 
       {rows}
 
@@ -362,12 +369,6 @@ export function MessageList({
       {limitMessage && <SystemChip live>{limitMessage}</SystemChip>}
       {!limitMessage && remainingNote && <SystemChip live>{remainingNote}</SystemChip>}
 
-      {followUps.length > 0 && (
-        <QuickReplies
-          variant="chips"
-          items={followUps.map((q) => ({ key: q.id, label: t(q.shortKey || q.textKey), onClick: () => onAsk(t(q.textKey)) }))}
-        />
-      )}
     </div>
     {down.away && <ScrollDownButton unseen={down.unseen} onClick={() => { followRef.current = true; down.toEnd(); }} />}
     </div>
