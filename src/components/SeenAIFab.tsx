@@ -8,6 +8,7 @@ import { SalemAvatar } from './assistant/chat/SalemAvatar';
 import { AssistantPanel } from './assistant/AssistantPanel';
 import { isAssistantAdminRole, pageKeyForPath, type AssistantAccess } from './assistant/catalog';
 import { useAssistantChat } from './assistant/useAssistantChat';
+import { useResumeConversation } from './assistant/useResumeConversation';
 import { showsAssistantLauncher, useAssistantStatus } from './assistant/useAssistantStatus';
 import { AssistantOptInNotice } from './assistant/AssistantOptIn';
 import type { ChatMessage } from './assistant/types';
@@ -56,6 +57,9 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
   }, [onOpenChange]);
 
   const chat = useAssistantChat({ tenantId, userName, userRole, page: pageKeyForPath(pathname), onTourRequested: launchGuidedTour });
+
+  // One conversation goes on (seen-salem-employee-task.md, phase 2): a tab with nothing carries on with the last one.
+  useResumeConversation({ open: isOpen && status.optedIn, empty: chat.messages.length === 0, list: chat.listConversations, openConversation: chat.openConversation });
 
   const access = useMemo<AssistantAccess>(() => ({
     isAdmin: isAssistantAdminRole(userRole),
@@ -137,14 +141,11 @@ export default function SeenAIFab({ mode, open: isOpen, onOpenChange, expanded, 
             onSend={send}
             onStop={chat.cancel}
             onRetry={chat.retry}
-            onNewConversation={chat.startNewConversation}
             onStartTour={launchGuidedTour}
             remainingToday={status.remaining}
             onRate={chat.rate}
             onCloseRating={chat.closeRating}
             conversationId={chat.conversationId}
-            onListConversations={chat.listConversations}
-            onOpenConversation={chat.openConversation}
             onDeleteConversation={chat.deleteConversation}
             onCardOutcome={chat.recordOutcome}
             onSendAttachment={chat.sendMessage}

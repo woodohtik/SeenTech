@@ -51,6 +51,10 @@ export interface ChatMessage {
   ratingClosed?: boolean;
   /** A spreadsheet the employee attached: the bubble shows it; `content` is its summary for Salem. */
   attachment?: { name: string; size: number };
+  /** Your photo for the item being added, as a small picture (seen-salem-employee-task.md, phase 2). */
+  photo?: string;
+  /** The page's own message (your photo, Salem's ready line about it): never sent to the AI. */
+  aside?: boolean;
   /** Yours only: the message you replied to (seen-salem-chat-round2-task.md, item 3), at most 300 characters. */
   quote?: { role: 'user' | 'assistant'; text: string };
   local?: LocalMeta;

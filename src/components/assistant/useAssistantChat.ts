@@ -141,7 +141,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
         headers: { 'Content-Type': 'application/json', ...authHeader },
         body: JSON.stringify({
           // Only what the server reads; the local-only fields stay here.
-          messages: requestMessages.filter((m) => !m.local?.pending).slice(-MAX_HISTORY_MESSAGES).map((m) => ({ role: m.role, content: requestContent(m), toolResults: m.toolResults })),
+          messages: requestMessages.filter((m) => !m.local?.pending && !m.aside).slice(-MAX_HISTORY_MESSAGES).map((m) => ({ role: m.role, content: requestContent(m), toolResults: m.toolResults })),
           userName,
           userRole,
           page,

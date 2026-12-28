@@ -11,8 +11,9 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 vi.mock('../../contexts/ConfirmContext', () => ({ useConfirm: () => ({ confirm: vi.fn(async () => true) }) }));
-// The paperclip reads the shop's data; here only whether it shows (seen-salem-actions-inventory-task.md, phase 4).
-vi.mock('./inventory/AttachButton', () => ({ AttachButton: () => <button type="button">attach-file</button> }));
+vi.mock('../../contexts/ToastContext', () => ({ useToast: () => ({ error: vi.fn() }) }));
+// The file inputs read the shop's data; here only the plus and the camera (seen-salem-employee-task.md, phase 2).
+vi.mock('./inventory/AttachInputs', () => ({ AttachInputs: () => null }));
 
 import { AssistantPanel, type AssistantPanelProps } from './AssistantPanel';
 
@@ -36,8 +37,8 @@ const props = (over: Partial<AssistantPanelProps> = {}): AssistantPanelProps => 
   access: { isAdmin: true, can: () => true },
   messages: [{ role: 'user', content: 'كم بعنا اليوم؟', at: Date.now() }, { role: 'assistant', id: 'r1', content: 'بعتوا اليوم 2,340 ريال.', at: Date.now() }],
   isSending: false, progress: null, notice: null, announcement: '', input: '', onInputChange: vi.fn(), onSend: vi.fn(), onStop: vi.fn(),
-  onRetry: vi.fn(), onNewConversation: vi.fn(), onStartTour: vi.fn(), remainingToday: 18, onRate: async () => true, onCloseRating: vi.fn(),
-  conversationId: 'c1', onListConversations: vi.fn(async () => []), onOpenConversation: vi.fn(async () => {}), onDeleteConversation: vi.fn(async () => {}),
+  onRetry: vi.fn(), onStartTour: vi.fn(), remainingToday: 18, onRate: async () => true, onCloseRating: vi.fn(),
+  conversationId: 'c1', onDeleteConversation: vi.fn(async () => {}),
   ...over,
 });
 const draw = (p: AssistantPanelProps) => render(<MemoryRouter><AssistantPanel {...p} /></MemoryRouter>);
@@ -62,13 +63,15 @@ describe('Salem\'s header and profile', () => {
     expect(screen.getByRole('button', { name: 'ai.profile_open' })).toHaveFocus();
   });
 
-  it('the profile\'s «جديدة» starts a new conversation', () => {
-    const p = props();
-    draw(p);
+  // seen-salem-employee-task.md, phase 2: one conversation that goes on -- no «جديدة» and no past conversations;
+  // «بحث» opens the search in the chat.
+  it('the profile: search, no «جديدة» and no past conversations', () => {
+    draw(props());
     fireEvent.click(screen.getByRole('button', { name: 'ai.profile_open' }));
-    fireEvent.click(screen.getByRole('button', { name: 'ai.profile_new' }));
-    expect(p.onNewConversation).toHaveBeenCalled();
-    expect(screen.getByRole('textbox')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'ai.profile_new' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /ai.history_title/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'ai.search_chat' }));
+    expect(screen.getByRole('searchbox')).toHaveFocus();
   });
 });
 
@@ -126,13 +129,21 @@ describe('Salem on a phone', () => {
   });
 });
 
-describe('the paperclip (seen-salem-actions-inventory-task.md, phase 4)', () => {
+describe('the plus and the camera (seen-salem-employee-task.md, phase 2)', () => {
   it('shown only to someone with inventory.create', () => {
     const onSendAttachment = vi.fn();
     const { unmount } = draw(props({ onSendAttachment, access: { isAdmin: false, can: (p) => p === 'inventory.create' } }));
-    expect(screen.getByRole('button', { name: 'attach-file' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ai.attach' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ai.camera' })).toBeInTheDocument();
     unmount();
     draw(props({ onSendAttachment, access: { isAdmin: true, can: () => false } }));
-    expect(screen.queryByRole('button', { name: 'attach-file' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'ai.attach' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'ai.camera' })).toBeNull();
+  });
+
+  it('the new pattern behind the messages and the box', () => {
+    draw(props());
+    const wall = document.querySelector<HTMLElement>('[data-salem-wall]')!;
+    expect(wall.style.getPropertyValue('--sc-wall-size')).toBe('420px');
   });
 });

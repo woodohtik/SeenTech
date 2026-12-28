@@ -138,3 +138,20 @@ describe('the conversation as a chat', () => {
     expect(onRate).toHaveBeenCalledWith('r1', 'up');
   });
 });
+
+// seen-salem-employee-task.md, phase 2, item 4: your photo for the item being added shows as a picture in your
+// bubble, and Salem's ready line about it as his bubble.
+describe('a photo in the chat', () => {
+  it('your bubble shows the picture, Salem answers with his line', () => {
+    const messages: ChatMessage[] = [
+      { role: 'user', content: 'ai.photo_alt', photo: 'data:image/webp;base64,eA==', aside: true, at: t0 },
+      { role: 'assistant', content: 'وصلت. هذي لأي صنف؟', aside: true, at: t0 },
+    ];
+    const { container } = draw({ messages });
+    const [, mine, salem] = bubbles(container);
+    const img = within(mine).getByRole('img', { name: 'ai.photo_alt' });
+    expect(img).toHaveAttribute('src', 'data:image/webp;base64,eA==');
+    expect(mine).not.toHaveTextContent('ai.photo_alt');
+    expect(salem).toHaveTextContent('وصلت. هذي لأي صنف؟');
+  });
+});

@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../../lib/supabase/client';
 import { createInventoryItem } from '../../../services/inventoryCreate';
+import { photoIntoForm } from './itemPhoto';
 import { writeProductImportRows } from '../../../utils/productImport';
 import { ownMessageOr } from '../../../lib/userFacingError';
 import { useToast } from '../../../contexts/ToastContext';
@@ -56,7 +57,9 @@ export function DraftButtons({ card, draft, disabled }: { card: CardRef; draft: 
   const save: CardRunner = async () => {
     try {
       const branches = await ctx.loadBranches();
-      const { item, openingSaved } = await createInventoryItem(supabase, draftToItemForm(draft, ctx.categories), { tenantId: ctx.tenantId, branches, currentStaff: ctx.currentStaff });
+      // A photo from the chat's camera goes with it (seen-salem-employee-task.md, phase 2): uploaded only now.
+      const form = await photoIntoForm(draftToItemForm(draft, ctx.categories), ctx.tenantId);
+      const { item, openingSaved } = await createInventoryItem(supabase, form, { tenantId: ctx.tenantId, branches, currentStaff: ctx.currentStaff });
       if (!openingSaved) toastError(t('inventory.opening_balance_not_saved'));
       reportCardOutcome({ tool: 'draftInventoryItem', status: 'saved', ...(item?.id ? { itemId: item.id } : {}) });
       return { reply: t('ai.inventory.reply_saved', { name: draft.name }), link: 'inventory', outcome: { status: 'saved', note: `انحفظ: ${draft.name}` } };

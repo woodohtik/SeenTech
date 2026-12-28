@@ -31,6 +31,10 @@ export interface CardFlow {
   typed: (text: string) => boolean;
   /** Salem's answer without a press (the add screen saved the draft after «عدّل»). */
   say: (card: CardRef, reply: string, outcome?: CardOutcome) => void;
+  /** A draft's buttons show now (seen-salem-employee-task.md, phase 2: a photo goes with it). */
+  hasDraft: () => boolean;
+  /** Messages that send no request and use no message of the day (a photo, and Salem's ready line about it). */
+  addLocal: (messages: ChatMessage[]) => void;
 }
 
 export const cardKey = (card: CardRef) => `${card.messageId}:${card.toolIndex}`;
@@ -95,7 +99,10 @@ export function useCardFlow(setMessages: SetMessages, recordOutcome: RecordOutco
     answer(card, { reply, outcome });
   }, [answer]);
 
-  return { busy, run, register, typed, say };
+  const hasDraft = useCallback(() => commands.current !== null, []);
+  const addLocal = useCallback((added: ChatMessage[]) => setMessages((prev) => [...prev, ...added]), [setMessages]);
+
+  return { busy, run, register, typed, say, hasDraft, addLocal };
 }
 
 export const CardFlowContext = createContext<CardFlow | null>(null);

@@ -20,6 +20,8 @@
   --sc-tile: #FFFFFF;
   --sc-line: #E9EDEF;
   --sc-danger: #D12C3F;
+  /* seen-salem-employee-task.md, phase 2: the mic, send and stop (both modes). */
+  --sc-mic: #1DAA61;
   --sc-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
   /* Round 2: the quote's ground, the search's marks (dark text on them in both modes), the hover. */
   --sc-quote: rgba(11, 20, 26, 0.05);
@@ -34,6 +36,8 @@
 }
 
 .dark [data-salem] {
+  /* seen-salem-employee-task.md, phase 2: the header like the founder's picture in dark. */
+  --sc-head: #202C33;
   --sc-chat: #0B141A;
   --sc-out: #005C4B;
   --sc-in: #202C33;
@@ -55,11 +59,11 @@
   --sc-hover: rgba(255, 255, 255, 0.08);
 }
 
-/* The pattern: 240px, repeated (chatWallpaper.ts gives both pictures to the element). */
+/* The pattern: 420px, repeated (chatWallpaper.ts gives both pictures to the element). */
 [data-salem-wall] {
   background-color: var(--sc-chat);
   background-image: var(--sc-wall-light);
-  background-size: 240px 240px;
+  background-size: var(--sc-wall-size, 420px) var(--sc-wall-size, 420px);
   background-repeat: repeat;
 }
 .dark [data-salem-wall] {

@@ -9,4 +9,9 @@ CREATE OR REPLACE FUNCTION public.cleanup_assistant_conversations()
  SET search_path TO 'public'
 AS $function$
   DELETE FROM public.assistant_conversations WHERE updated_at < now() - interval '30 days';
+  DELETE FROM public.assistant_messages WHERE created_at < now() - interval '30 days';
+  -- Left with no messages; not one being started this hour (its first message comes just after it).
+  DELETE FROM public.assistant_conversations c
+   WHERE c.created_at < now() - interval '1 hour'
+     AND NOT EXISTS (SELECT 1 FROM public.assistant_messages m WHERE m.conversation_id = c.id);
 $function$;

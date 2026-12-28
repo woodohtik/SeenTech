@@ -79,11 +79,18 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
       expect(box.x + box.width, 'desktop: at the side, where it was').toBeLessThan(width * 0.5);
     }
 
-    // The header: his name, «المساعد الذكي» (seen-salem-face-button-task.md); the yellow note first, then the welcome with the owner's name.
+    // The header: his name and «متصل»; the note first says he is an AI from Seen (seen-salem-employee-task.md,
+    // founder question 9), then the welcome with the owner's name.
     const header = chat(page).getByRole('button', { name: 'معلومات سالم' });
     await expect(header).toContainText('سالم');
-    await expect(header).toContainText('المساعد الذكي');
-    await expect(chat(page).locator('[data-system-chip]').first()).toContainText('سالم يقرا بيانات محلك بس');
+    await expect(header).toContainText('متصل');
+    await expect(chat(page).locator('[data-system-chip]').first()).toContainText('سالم مساعد ذكي من سين، ومحادثتكم خاصة فيك');
+    // Phase 2: the box like the founder's picture -- from the left the plus, the box, the camera, the green mic.
+    const row = chat(page).locator('[data-composer-row]');
+    await expect(row.getByRole('button', { name: 'أرفق' })).toBeVisible();
+    await expect(row.getByRole('button', { name: 'الكاميرا' })).toBeVisible();
+    const [plusBox, cameraBox] = [(await row.getByRole('button', { name: 'أرفق' }).boundingBox())!, (await row.getByRole('button', { name: 'الكاميرا' }).boundingBox())!];
+    expect(plusBox.x, `${label}: the plus on the left`).toBeLessThan(cameraBox.x);
     await expect(bubbles(page).first()).toContainText('هلا فهد صاحب المحل، معك سالم.');
     await page.screenshot({ path: `${SHOTS}/${label}-1-open.png` });
 
@@ -102,7 +109,7 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await expect(chat(page).locator('[data-tool-message]')).toHaveCount(0);
     await expect(chat(page).locator('[data-quick-replies]')).toHaveCount(0);
     await expect(mine.locator('[data-ticks]')).toHaveAttribute('data-ticks', 'read');
-    await expect(header).toContainText('المساعد الذكي');
+    await expect(header).toContainText('متصل');
     // Yours on one side, his on the other.
     const [m, s] = [(await mine.boundingBox())!, (await salem.boundingBox())!];
     expect(Math.abs((m.x + m.width / 2) - (s.x + s.width / 2)), `${label}: the two sides`).toBeGreaterThan(20);
@@ -124,18 +131,20 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await header.click();
     await expect(chat(page).getByRole('heading', { name: 'سالم' })).toBeFocused();
     await expect(chat(page)).toContainText('مساعد ذكي في سين');
-    await expect(chat(page)).toContainText('باقي لك 18 رسالة اليوم.');
+    // seen-salem-employee-task.md, phase 2: «نبذة» and «عن سالم», like the founder's picture.
+    await expect(chat(page)).toContainText('سالم مساعد ذكي من سين، مو شخص');
     await page.screenshot({ path: `${SHOTS}/${label}-3-profile.png` });
     await chat(page).getByRole('button', { name: 'ارجع للمحادثة' }).click();
     await expect(header).toBeFocused();
 
-    // Round 2, item 7: «محادثة جديدة» lives in the header's ⋮ now.
+    // seen-salem-employee-task.md, phase 2: one conversation goes on -- the header's ⋮ has search and about
+    // Salem only, and there is no past-conversations button.
     await chat(page).getByRole('button', { name: 'خيارات المحادثة' }).click();
     await expect(chat(page).getByRole('menu', { name: 'خيارات المحادثة' })).toBeVisible();
+    await expect(chat(page).getByRole('menuitem')).toHaveText(['بحث في المحادثة', 'معلومات سالم']);
     await page.screenshot({ path: `${SHOTS}/${label}-3b-menu.png` });
-    await chat(page).getByRole('menuitem', { name: 'محادثة جديدة' }).click();
-    await expect(chat(page).locator('[data-bubble="me"]')).toHaveCount(0);
-    await expect(bubbles(page).first()).toContainText('هلا فهد صاحب المحل، معك سالم.');
+    await page.keyboard.press('Escape');
+    await expect(chat(page).getByRole('button', { name: 'المحادثات السابقة' })).toHaveCount(0);
 
     // «كيف أضيف عميل» ends in «تبي أوريك وين؟» -- words, no buttons -- and «ايه» starts the tour.
     await chat(page).getByRole('textbox').fill('كيف أضيف عميل جديد؟');

@@ -5,8 +5,6 @@ import { cn } from '../../lib/utils';
 import { useDirection } from '../../lib/direction';
 import { Composer } from './Composer';
 import { MessageList, type RateReply } from './MessageList';
-import { HistoryView } from './HistoryView';
-import type { ConversationSummary } from './useAssistantChat';
 import type { AssistantAccess } from './catalog';
 import type { ChatMessage, ChatNotice, ChatProgress } from './types';
 import { REMAINING_WARNING_AT } from './useAssistantChat';
@@ -14,7 +12,9 @@ import { assistantWidthCss } from '../../lib/shellLayout';
 import { ChatHeader } from './chat/ChatHeader';
 import { SalemProfile } from './chat/SalemProfile';
 import { wallpaperStyle } from './chat/chatWallpaper';
-import { AttachButton } from './inventory/AttachButton';
+import { AttachInputs, type AttachInputsHandle } from './inventory/AttachInputs';
+import { usePhotoForItem } from './inventory/usePhotoForItem';
+import { useCardFlowContext } from './inventory/useCardFlow';
 import { ReplyBar } from './chat/ReplyBar';
 import { ChatSearchBar, useChatSearch } from './chat/ChatSearchBar';
 import type { ReplyTarget } from './chat/useMessageActions';
@@ -59,15 +59,12 @@ export interface AssistantPanelProps {
   onSend: (text?: string, extra?: Pick<ChatMessage, 'quote'>) => void;
   onStop: () => void;
   onRetry: () => void;
-  onNewConversation: () => void;
   onStartTour: (topic: string) => void;
   /** Messages left today, or null when there is no limit. */
   remainingToday?: number | null;
   onRate: RateReply;
   onCloseRating: (id: string) => void;
   conversationId: string;
-  onListConversations: () => Promise<ConversationSummary[]>;
-  onOpenConversation: (id: string) => Promise<void>;
   onDeleteConversation: (id: string) => Promise<void>;
   /** seen-salem-actions-inventory-task.md: a draft card's outcome, and sending an attached file's summary. */
   onCardOutcome?: CardOutcomeHandler;
@@ -78,8 +75,8 @@ export interface AssistantPanelProps {
 
 /**
  * Salem's chat (seen-assistant-salem-chat-task.md): the chat apps' layout -- Salem's header,
- * the messages on a tailoring pattern, the round message box -- with his profile and the
- * past conversations in the same place.
+ * the messages on a tailoring pattern, the round message box -- with his profile in the same
+ * place. One conversation goes on (seen-salem-employee-task.md, phase 2): no past ones, no new one.
  *
  * Where it sits (item 12):
  *   under 1024px  the whole screen, like opening a chat; the arrow and the phone's back close it
@@ -92,12 +89,15 @@ export interface AssistantPanelProps {
 export function AssistantPanel(props: AssistantPanelProps) {
   const {
     mode, onClose, expanded, onToggleExpanded, userName, pathname, access, messages, isSending, progress, notice,
-    input, onInputChange, onSend, onStop, onRetry, onNewConversation, onStartTour, remainingToday, onRate, onCloseRating,
-    conversationId, onListConversations, onOpenConversation, onDeleteConversation, onCardOutcome, onSendAttachment,
+    input, onInputChange, onSend, onStop, onRetry, onStartTour, remainingToday, onRate, onCloseRating,
+    conversationId, onDeleteConversation, onCardOutcome, onSendAttachment,
   } = props;
-  // Phase 4: the paperclip only for someone allowed to add items (inventory.create).
+  // The plus and the camera only for someone allowed to add items (inventory.create).
   const canAttach = Boolean(onSendAttachment) && access.can('inventory.create');
-  const [view, setView] = useState<'chat' | 'history' | 'profile'>('chat');
+  const attachRef = useRef<AttachInputsHandle>(null);
+  const [attachBusy, setAttachBusy] = useState(false);
+  const onPhoto = usePhotoForItem(useCardFlowContext());
+  const [view, setView] = useState<'chat' | 'profile'>('chat');
   const { t } = useTranslation();
   const { dir, isRtl } = useDirection();
   const reduceMotion = useReducedMotion();
@@ -257,11 +257,8 @@ export function AssistantPanel(props: AssistantPanelProps) {
             conversationId={conversationId}
             conversationTitle={conversationTitle}
             hasMessages={messages.length > 0}
-            remainingToday={remainingToday}
             onBack={backToChat}
-            onNewConversation={() => { onNewConversation(); setView('chat'); }}
-            onShowHistory={() => setView('history')}
-            onListConversations={onListConversations}
+            onSearch={() => { setView('chat'); search.start(); }}
             onDeleteConversation={onDeleteConversation}
           />
         ) : (
@@ -273,63 +270,56 @@ export function AssistantPanel(props: AssistantPanelProps) {
               onClose={close}
               onOpenProfile={() => setView('profile')}
               profileButtonRef={profileButtonRef}
-              historyOpen={view === 'history'}
-              onToggleHistory={() => setView((v) => (v === 'history' ? 'chat' : 'history'))}
-              onNewConversation={() => { onNewConversation(); setView('chat'); }}
-              newDisabled={messages.length === 0 && !notice && view === 'chat'}
               canExpand={wide}
               expanded={expanded}
               onToggleExpanded={onToggleExpanded}
             />}
 
-            {view === 'history' ? (
-              <HistoryView
-                currentId={conversationId}
-                onList={onListConversations}
-                onOpen={onOpenConversation}
-                onDelete={onDeleteConversation}
-                onDone={() => setView('chat')}
+            {/* One pattern behind the messages and the box; it stays put while the messages scroll. */}
+            <div data-salem-wall="" style={wallpaperStyle} className="flex-1 min-h-0 flex flex-col">
+              <MessageList
+                messages={messages}
+                isSending={isSending}
+                progress={progress}
+                notice={notice}
+                access={access}
+                onAsk={handleAsk}
+                onRetry={onRetry}
+                onNavigate={handleNavigate}
+                onStartTour={onStartTour}
+                onRate={onRate}
+                onCloseRating={onCloseRating}
+                onCardOutcome={onCardOutcome}
+                userName={userName}
+                pathname={pathname}
+                limitMessage={limitMessage}
+                remainingNote={remainingNote}
+                onReply={limitMessage ? undefined : startReply}
+                search={search.open ? { query: search.query, at: search.at } : undefined}
               />
-            ) : (
-              // One pattern behind the messages and the box; it stays put while the messages scroll.
-              <div data-salem-wall="" style={wallpaperStyle} className="flex-1 min-h-0 flex flex-col">
-                <MessageList
-                  messages={messages}
-                  isSending={isSending}
-                  progress={progress}
-                  notice={notice}
-                  access={access}
-                  onAsk={handleAsk}
-                  onRetry={onRetry}
-                  onNavigate={handleNavigate}
-                  onStartTour={onStartTour}
-                  onRate={onRate}
-                  onCloseRating={onCloseRating}
-                  onCardOutcome={onCardOutcome}
-                  userName={userName}
-                  pathname={pathname}
-                  limitMessage={limitMessage}
-                  remainingNote={remainingNote}
-                  onReply={limitMessage ? undefined : startReply}
-                  search={search.open ? { query: search.query, at: search.at } : undefined}
-                />
-                {replyTo && <ReplyBar target={replyTo} onCancel={() => { setReplyTo(null); inputRef.current?.focus(); }} />}
-                <Composer
-                  value={input}
-                  onChange={onInputChange}
-                  onSend={() => {
-                    if (!input.trim() || isSending) return;
-                    onSend(undefined, replyTo ? { quote: replyTo } : undefined);
-                    setReplyTo(null);
-                  }}
-                  onStop={onStop}
-                  isSending={isSending}
-                  limitMessage={limitMessage}
-                  inputRef={inputRef}
-                  attach={canAttach && onSendAttachment ? <AttachButton onSend={onSendAttachment} disabled={isSending} /> : undefined}
-                />
-              </div>
-            )}
+              {replyTo && <ReplyBar target={replyTo} onCancel={() => { setReplyTo(null); inputRef.current?.focus(); }} />}
+              <Composer
+                value={input}
+                onChange={onInputChange}
+                onSend={() => {
+                  if (!input.trim() || isSending) return;
+                  onSend(undefined, replyTo ? { quote: replyTo } : undefined);
+                  setReplyTo(null);
+                }}
+                onStop={onStop}
+                isSending={isSending}
+                limitMessage={limitMessage}
+                inputRef={inputRef}
+                canSheet={canAttach}
+                canPhoto={canAttach}
+                attachBusy={attachBusy || isSending}
+                onAttach={(kind) => attachRef.current?.pick(kind)}
+                textDir={dir}
+              />
+              {canAttach && onSendAttachment && (
+                <AttachInputs ref={attachRef} onSend={onSendAttachment} onPhoto={(f) => void onPhoto(f)} onBusy={setAttachBusy} />
+              )}
+            </div>
           </>
         )}
       </motion.div>

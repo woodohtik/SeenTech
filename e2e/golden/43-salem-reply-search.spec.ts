@@ -5,8 +5,9 @@ import { signUpTrial, skipFirstOrderGuide, trialEmail } from './trialShop';
 // A question; then reply to Salem's answer -- on a computer from the bubble's arrow and «رد», on a phone by
 // swiping his bubble left -- the bar above the input, and your bubble with the quote, which goes back to the
 // original. Search from the header's ⋮: «1 من 1» and the match marked; Escape (the phone's back button)
-// closes the search first. Then the past conversations: the last message under each, and one deleted -- the
-// trash button on a computer, a swipe right and «حذف» on a phone. The status and replies are drawn (as in 41).
+// closes the search first. seen-salem-employee-task.md, phase 2: one conversation goes on -- opening the chat
+// carries on with the last one, and «مسح المحادثة» in Salem's profile clears it. The status and replies are
+// drawn (as in 41).
 
 const SHOTS = 'golden-screens/salem-round2';
 const STATUS = { isEnabled: true, remaining: 18, dailyLimit: 30, optedIn: true, canOptIn: true, provider: 'openai' };
@@ -35,6 +36,14 @@ async function drawSalem(page: Page, sent: Array<Record<string, unknown>>) {
       conversations = [];
       return route.fulfill({ status: 204, body: '' });
     }
+    const one = /\/conversations\/([^/?]+)/.exec(route.request().url());
+    if (one) {
+      const at = Date.now() - 86_400_000;
+      return route.fulfill({ json: { id: decodeURIComponent(one[1]), messages: [
+        { role: 'user', content: 'كم بعنا أمس؟', at },
+        { role: 'assistant', id: 'r0', content: 'بعتوا أمس 1,200 ريال.', at },
+      ] } });
+    }
     return route.fulfill({ json: { conversations } });
   });
   await page.route('**/api/chat', async (route: Route) => {
@@ -62,7 +71,7 @@ async function swipe(target: Locator, dx: number) {
 }
 
 for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844]] as const) {
-  test(`${label}: سالم -- reply to a message, search, delete a past conversation`, async ({ browser }) => {
+  test(`${label}: سالم -- the conversation goes on, reply to a message, search, clear it`, async ({ browser }) => {
     test.setTimeout(240_000);
     const phone = label === 'phone';
     const page = await (await browser.newContext({ viewport: { width, height }, hasTouch: phone })).newPage();
@@ -74,6 +83,8 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await expect(page.getByRole('navigation').first()).toBeVisible();
     await launcher(page, phone).click();
     await expect(chat(page)).toBeVisible();
+    // The last conversation carries on.
+    await expect(chat(page).locator('[data-bubble="salem"]').filter({ hasText: 'بعتوا أمس 1,200 ريال.' })).toHaveCount(1, { timeout: 15_000 });
 
     // A question, and Salem's answer with its data as lines.
     await chat(page).getByRole('textbox').fill('وش الطلبات المتأخرة؟');
@@ -130,21 +141,14 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await expect(chat(page)).toBeVisible();
     await expect(chat(page).locator('mark[data-hit]')).toHaveCount(0);
 
-    // The past conversations: the last message under each; delete one.
-    await chat(page).getByRole('button', { name: 'المحادثات السابقة' }).click();
-    const row = chat(page).getByRole('listitem').filter({ hasText: 'كم بعنا أمس؟' });
-    await expect(row).toContainText('بعتوا أمس 1,200 ريال.');
-    await page.screenshot({ path: `${SHOTS}/${label}-5-history.png` });
-    if (phone) {
-      await swipe(row.locator('[data-swipe-row]'), 120);
-      await expect(row.getByText('حذف', { exact: true })).toBeInViewport();
-      await page.screenshot({ path: `${SHOTS}/${label}-6-swipe-delete.png` });
-      await row.getByText('حذف', { exact: true }).click();
-    } else {
-      await row.getByRole('button', { name: 'احذف المحادثة: كم بعنا أمس؟' }).click();
-    }
+    // One conversation goes on: no past ones. «مسح المحادثة» in his profile clears it, after asking.
+    await expect(chat(page).getByRole('button', { name: 'المحادثات السابقة' })).toHaveCount(0);
+    await chat(page).getByRole('button', { name: 'معلومات سالم' }).first().click();
+    await page.screenshot({ path: `${SHOTS}/${label}-5-profile.png` });
+    await chat(page).getByRole('button', { name: 'مسح المحادثة' }).click();
     await page.getByRole('button', { name: 'احذف المحادثة', exact: true }).click();
-    await expect(chat(page).getByRole('listitem')).toHaveCount(0);
-    await expect(chat(page)).toContainText('ما فيه محادثات سابقة لسا.');
+    await expect(chat(page).getByRole('textbox')).toBeVisible();
+    await expect(chat(page).locator('[data-bubble="me"]')).toHaveCount(0);
+    await page.screenshot({ path: `${SHOTS}/${label}-6-cleared.png` });
   });
 }

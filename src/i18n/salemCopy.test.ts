@@ -16,8 +16,9 @@ describe('«سالم» in the interface', () => {
     expect(a.launcher).toBe('اسأل سالم');
     expect(a.short_name).toBe('سالم');
     expect(a.thinking).toBe('يكتب…');
-    // seen-salem-face-button-task.md: with a real face, the header says he is the assistant, not a person online.
-    expect(a.status_idle).toBe('المساعد الذكي');
+    // seen-salem-employee-task.md, founder question 9: «متصل» under his name, and the conversation's first line
+    // (and his profile) says he is an AI from Seen.
+    expect(a.status_idle).toBe('متصل');
     expect(a.launcher_label).toBe('اسأل سالم، المساعد الذكي');
     expect(a.profile_open).toBe('معلومات سالم');
     expect(a.profile_subtitle).toBe('مساعد ذكي في سين');
@@ -35,7 +36,7 @@ describe('«سالم» in the interface', () => {
     expect(a.card_no_results).toBe('ما فيه شي.');
     expect(a.card_customer_not_found).toBe('ما لقيت العميل.');
     expect(a.input_placeholder).toBe('اكتب رسالة');
-    expect(a.disclaimer).toBe('سالم يقرا بيانات محلك بس، وممكن يغلط. راجع الأرقام المهمة من التقارير.');
+    expect(a.disclaimer).toBe('سالم مساعد ذكي من سين، ومحادثتكم خاصة فيك');
     expect(a.welcome_greeting).toBe('هلا {{name}}، معك سالم. اسألني عن مبيعاتك وطلباتك وعملائك، أو عن أي خطوة في سين.');
   });
 
