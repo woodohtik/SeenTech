@@ -200,7 +200,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
       const verticalContext = buildVerticalContext(vertical.nameAr, vertical.stages, vertical.capabilities);
       // Phase 4: the fixed part first, the person and the moment after it (assistantPrompt.ts).
       const instructions = buildAssistantInstructions({
-        persona: ASSISTANT_PERSONA_AND_KNOWLEDGE, platformText: (settings.system_prompt ?? '') + switchedOffNote(settings), terms: salemTermsBlock(shopVertical),
+        persona: ASSISTANT_PERSONA_AND_KNOWLEDGE, platformText: (settings.system_prompt ?? '') + switchedOffNote(settings) + (settings.taught_answers ?? ''), terms: salemTermsBlock(shopVertical),
         userName: userName || '', role: req.user?.role, page, verticalContext,
       });
 
@@ -250,9 +250,9 @@ export function registerAssistantChatRoutes(app: express.Express) {
         }),
         res,
         logProviderFallback(supabaseAdmin, req.user, tenantId),
-        timer,
-        // The words wait for the whole reply, then are cleaned and their numbers checked (salemFinish.ts).
+        timer, // then the words wait for the whole reply, and are cleaned and their numbers checked (salemFinish.ts)
         buildSalemFinish({ instructions, messages: chat, tools, temperature: settings.temperature, maxOutputTokens: maxOut, usage: toolCtx.usage }), toolCtx.usage,
+        (await import('../assistantUnanswered.ts')).unansweredRecorder(supabaseAdmin, { tenantId, question: lastQuestion, page }), // phase 4: what it couldn't answer
       ).finally(() => Promise.all([flushToolCalls(toolCtx), toolCtx.usage.flush(supabaseAdmin, { stopped: clientGone })])); // + each try's numbers (seen-assistant-admin-task.md)
 
       const historyId = await questionStored;

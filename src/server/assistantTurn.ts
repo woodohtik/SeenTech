@@ -15,6 +15,7 @@ import { PROVIDERS } from './aiProviderRegistry.ts';
 import { candidateProviderKeys } from './assistantReadiness.ts';
 import { createTtlCache } from './ttlCache.ts';
 import { logger } from './logger.ts';
+import { taughtAnswersBlock } from './assistantUnanswered.ts';
 
 export const ASSISTANT_CACHE_MS = 60_000;
 
@@ -36,9 +37,15 @@ export function clearAssistantTurnCache(): void {
 export async function loadAssistantSettings(db: Db): Promise<any | null> {
   try {
     return await settingsCache.get('global', async () => {
-      const { data, error } = await db.from('assistant_settings').select('*').eq('id', 'global').maybeSingle();
+      // seen-assistant-admin-task.md, phase 4: the taught answers come with the settings, so a new one works within
+      // the minute (at once here: saving clears this). They cannot stop a turn: unread, Salem answers without them.
+      const [{ data, error }, answers] = await Promise.all([
+        db.from('assistant_settings').select('*').eq('id', 'global').maybeSingle(),
+        Promise.resolve(db.from('assistant_answers').select('question, answer').order('created_at')).catch((err: unknown) => ({ data: null, error: err })),
+      ]);
       if (error || !data) throw new Error('assistant_settings unavailable');
-      return data;
+      if (!answers || answers.error) logger.warn({ err: answers?.error }, '[assistant] the taught answers were not read');
+      return { ...data, taught_answers: taughtAnswersBlock(answers?.data) };
     });
   } catch {
     return null;

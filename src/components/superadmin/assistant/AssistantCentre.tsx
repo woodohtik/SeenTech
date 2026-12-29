@@ -16,14 +16,18 @@ import VoiceTab from './VoiceTab';
 import QualityTab from './QualityTab';
 import ShopsTab from './ShopsTab';
 import SettingsTab from './SettingsTab';
+import UnansweredTab from './UnansweredTab';
+import { useUnanswered } from './unansweredData';
 
 /* seen-assistant-admin-task.md, phase 2: /admin/assistant-settings is the assistant centre -- tabs for its cost,
-   voice, quality, shops and settings, one file each. The tab is in the link (?tab=cost), like the shop's page. */
-export const CENTRE_TABS = ['overview', 'cost', 'voice', 'quality', 'shops', 'settings'] as const;
+   voice, quality, shops and settings, one file each. The tab is in the link (?tab=cost), like the shop's page.
+   Phase 4: «ما رد عليها» after the quality; like the settings, it has no period and reads its own list. */
+export const CENTRE_TABS = ['overview', 'cost', 'voice', 'quality', 'unanswered', 'shops', 'settings'] as const;
 export type CentreTab = (typeof CENTRE_TABS)[number];
 export const centreTabFrom = (v: string | null): CentreTab => ((CENTRE_TABS as readonly string[]).includes(v ?? '') ? (v as CentreTab) : 'overview');
 const PERIODS: PeriodKey[] = ['month', '7d', 'today', 'last_month'];
-const PANELS: Record<Exclude<CentreTab, 'settings'>, React.ComponentType<TabProps>> = {
+const OWN: Partial<Record<CentreTab, React.ComponentType>> = { settings: SettingsTab, unanswered: UnansweredTab };
+const PANELS: Record<Exclude<CentreTab, 'settings' | 'unanswered'>, React.ComponentType<TabProps>> = {
   overview: OverviewTab, cost: CostTab, voice: VoiceTab, quality: QualityTab, shops: ShopsTab,
 };
 
@@ -36,7 +40,9 @@ export default function AssistantCentre() {
   const [period, setPeriod] = useState<PeriodKey>('month');
   const [tenant, setTenant] = useState('');
   const { from, to } = periodRange(period, riyadhToday());
-  const q = useAssistantAnalytics(from, to, tenant || null, tab !== 'settings');
+  const own = OWN[tab];
+  const q = useAssistantAnalytics(from, to, tenant || null, !own);
+  const newCount = useUnanswered().data?.new_count ?? 0; // the tab's count: the topics still «new» (item 11)
   const k = (key: string) => t(`saas.assistant_centre.${key}`);
 
   const setTab = (next: CentreTab) => {
@@ -66,7 +72,7 @@ export default function AssistantCentre() {
     }
   };
 
-  const Panel = tab === 'settings' ? null : PANELS[tab];
+  const Panel = PANELS[tab as keyof typeof PANELS];
   return (
     <div className="space-y-4 font-sans" dir={rtl ? 'rtl' : 'ltr'} data-assistant-centre>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -74,7 +80,7 @@ export default function AssistantCentre() {
           <h2 className="text-2xl main-640:text-3xl font-black text-content">{k('title')}</h2>
           <p className="text-content-muted font-bold mt-1">{k('subtitle')}</p>
         </div>
-        {tab !== 'settings' && (
+        {!own && (
           <button type="button" className={buttonClass} onClick={() => void exportXlsx()} disabled={!q.data}><Download size={16} />{k('export')}</button>
         )}
       </div>
@@ -85,10 +91,11 @@ export default function AssistantCentre() {
             className={cn('h-10 px-4 rounded-full text-sm font-black whitespace-nowrap border transition-colors',
               tab === key ? 'bg-brand text-white border-brand' : 'bg-surface text-content border-border hover:bg-surface-muted')}>
             {k(`tabs.${key}`)}
+            {key === 'unanswered' && newCount > 0 && <span className="ms-2 rounded-full bg-danger text-white px-2 text-sm">{newCount}</span>}
           </button>
         ))}
       </div>
-      {tab !== 'settings' && (
+      {!own && (
         <div className="grid grid-cols-1 main-640:grid-cols-[14rem_18rem] gap-2">
           <SmartSelect value={period} onChange={(v) => setPeriod(v as PeriodKey)} label={k('period.label')}
             options={PERIODS.map((p) => ({ value: p, label: k(`period.${p}`) }))} />
@@ -97,7 +104,7 @@ export default function AssistantCentre() {
         </div>
       )}
       <div id="assistant-panel" role="tabpanel" aria-labelledby={`assistant-tab-${tab}`} data-assistant-tab={tab}>
-        {!Panel ? <SettingsTab />
+        {own ? React.createElement(own)
           : q.isLoading ? <div className="h-64 rounded-2xl bg-surface-muted animate-pulse" aria-hidden />
           : q.isError || !q.data ? (
             <div className="bg-surface rounded-2xl border border-border p-8 text-center space-y-3" role="alert">

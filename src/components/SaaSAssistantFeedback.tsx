@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase/client';
 import { cn } from '../lib/utils';
 
 import { localeOf } from '../lib/direction';
+import MoveToUnanswered from './superadmin/assistant/MoveToUnanswered'; // seen-assistant-admin-task.md, phase 4 item 4
 interface FeedbackItem {
   id: string;
   rating: 'up' | 'down';
@@ -109,6 +110,7 @@ export default function SaaSAssistantFeedback() {
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
+                {item.rating === 'down' && item.question && <MoveToUnanswered feedbackId={item.id} />}
               </div>
             </li>
           ))}

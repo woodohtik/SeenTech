@@ -2,6 +2,7 @@ import type express from 'express';
 import { authenticate, authorize } from '../middleware/authMiddleware.ts';
 import { supabaseAdmin } from '../supabase-admin.ts';
 import { logger } from '../logger.ts';
+import { registerAssistantUnansweredRoutes } from './assistantUnanswered';
 
 /* seen-assistant-admin-task.md, phase 2: what the assistant centre (/admin/assistant-settings) reads and writes.
    The super admin only (founder question 1). Everything is read in one database call (assistant_analytics,
@@ -96,4 +97,5 @@ export function registerAssistantAnalyticsRoutes(app: express.Express) {
     await log(req, 'assistant_rate_updated', `usd_to_sar: ${(before as any)?.usd_to_sar ?? '-'} → ${rate}`);
     return res.json({ ok: true });
   });
+  registerAssistantUnansweredRoutes(app); // phase 4: «ما رد عليها» and the taught answers
 }

@@ -60,7 +60,7 @@ describe('what the routes take', () => {
 function routes() {
   const list: { method: string; path: string; chain: any[] }[] = [];
   const app: any = {};
-  for (const m of ['get', 'post', 'put', 'delete']) app[m] = (path: string, ...chain: any[]) => list.push({ method: m, path, chain });
+  for (const m of ['get', 'post', 'put', 'patch', 'delete']) app[m] = (path: string, ...chain: any[]) => list.push({ method: m, path, chain });
   registerAssistantAnalyticsRoutes(app);
   return list;
 }
@@ -83,6 +83,10 @@ describe('who may use them', () => {
     expect(list.map((r) => `${r.method} ${r.path}`)).toEqual([
       'get /api/super-admin/assistant-analytics', 'post /api/super-admin/assistant-prices',
       'put /api/super-admin/assistant-bills', 'put /api/super-admin/assistant-rate',
+      // phase 4: «ما رد عليها» and the taught answers
+      'get /api/super-admin/assistant-unanswered', 'patch /api/super-admin/assistant-unanswered/:id', 'post /api/super-admin/assistant-unanswered/merge',
+      'post /api/super-admin/assistant-feedback/:id/unanswered', 'get /api/super-admin/assistant-answers', 'post /api/super-admin/assistant-answers',
+      'put /api/super-admin/assistant-answers/:id', 'delete /api/super-admin/assistant-answers/:id',
     ]);
     for (const r of list) {
       // `authenticate` checks the token; past it, the role decides.

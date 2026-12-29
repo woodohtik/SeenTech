@@ -64,9 +64,17 @@ describe('the four legal texts', () => {
 
   test('the versions are the day of the final texts, with no «draft» in them', () => {
     for (const v of [TERMS_VERSION, REFUND_VERSION, COOKIES_VERSION]) expect(v).toBe('2026-12-07');
-    // seen-leads-sheet-crm-task.md (Q5): the privacy policy alone moved, for Google (Sheets).
-    expect(PRIVACY_VERSION).toBe('2026-12-10');
-    for (const kind of LEGAL_KINDS) expect(LEGAL_DOCUMENTS[kind].ar.version).toBe(kind === 'privacy' ? '2026-12-10' : '2026-12-07');
+    // seen-leads-sheet-crm-task.md (Q5): the privacy policy alone moved, for Google (Sheets); and again on 29 December
+    // for the questions Salem couldn't answer (seen-assistant-admin-task.md, phase 4).
+    expect(PRIVACY_VERSION).toBe('2026-12-29');
+    for (const kind of LEGAL_KINDS) expect(LEGAL_DOCUMENTS[kind].ar.version).toBe(kind === 'privacy' ? '2026-12-29' : '2026-12-07');
+  });
+
+  test('the policy says what is kept of Salem: numbers only, and the unanswered questions 90 days with numbers hidden', () => {
+    expect(text('privacy', 'ar')).toContain('الأسئلة التي لم يستطع المساعد الإجابة عنها');
+    expect(text('privacy', 'ar')).toMatch(/90 يوماً/);
+    expect(text('privacy', 'en')).toContain('Questions the assistant could not answer');
+    expect(text('privacy', 'ur')).toContain('وہ سوال جن کا جواب اسسٹنٹ نہ دے سکا');
   });
 
   test.each(['ar', 'en', 'ur'] as const)('the privacy policy in %s names Google (Sheets) among the processors, outside the Kingdom', (lang) => {

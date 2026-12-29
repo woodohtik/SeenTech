@@ -406,6 +406,6 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
     getCustomerStats,
     ...buildGuidedTourTool(ctx, z, tool),
     ...buildInventoryDraftTools(ctx, z, tool),
-    ...buildReminderTools(ctx, z, tool),
+    ...buildReminderTools(ctx, z, tool), ...(await import('./assistantUnanswered.ts')).buildCantAnswerTool(z, tool), // admin task, phase 4
   };
 }

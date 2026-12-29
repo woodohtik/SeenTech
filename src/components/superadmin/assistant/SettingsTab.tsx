@@ -17,8 +17,8 @@ import { PLATFORM_TEXT_DEFAULT as DEFAULT_SYSTEM_PROMPT } from '../../assistant/
 import { PlatformTextWarning } from '../../assistant/PlatformTextWarning';
 import ControlsCard, { controlsFrom, DEFAULT_CONTROLS, type Controls } from './ControlsCard';
 import ChangesCard from './ChangesCard';
+import AnswersCard from './AnswersCard';
 import TestStats, { type TestSummary } from './TestStats';
-
 
 interface ProviderStatus {
   providerKey: string;
@@ -561,7 +561,7 @@ export default function SettingsTab() {
 
           {/* The ratings moved to «الجودة» (seen-assistant-admin-task.md, phase 2 item 7). */}
           <SaaSSalemNudges />
-          <ChangesCard version={version} />
+          <AnswersCard /><ChangesCard version={version} />
 
           {/* Save */}
           <div className="flex flex-col main-640:flex-row items-center justify-between gap-4 pb-4">

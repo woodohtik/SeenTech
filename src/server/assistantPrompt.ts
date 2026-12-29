@@ -7,6 +7,7 @@
 // - then who is asking, today's date, the open page and the shop's activity.
 import type { SystemModelMessage } from 'ai'; // a type only: nothing of 'ai' is loaded here
 import { buildMomentContext } from './assistantContext.ts';
+import { CANT_ANSWER_NOTE } from './assistantUnanswered.ts';
 
 const ROLE_LABELS: Record<string, string> = {
   owner: 'صاحب المحل', admin: 'مدير', manager: 'مدير فرع', cashier: 'كاشير',
@@ -59,7 +60,7 @@ export type InstructionPart = SystemModelMessage;
 
 export function buildAssistantInstructions(input: InstructionInput, now: Date = new Date()): InstructionPart[] {
   const roleLabel = ROLE_LABELS[input.role || ''] || 'مستخدم';
-  const fixed = `${input.persona}${input.terms ? `\n\n${input.terms}` : ''}\n\n${input.platformText}${TOOLS_ADDENDUM}`;
+  const fixed = `${input.persona}${input.terms ? `\n\n${input.terms}` : ''}\n\n${input.platformText}${TOOLS_ADDENDUM}${CANT_ANSWER_NOTE}`;
   const moment = `يتحدث معك الآن: ${input.userName || ''} (${roleLabel}).\n${buildMomentContext(input.page, now)}${input.verticalContext ? `\n${input.verticalContext}` : ''}`;
   return [
     { role: 'system', content: fixed, providerOptions: { anthropic: { cacheControl: { type: 'ephemeral' } } } },

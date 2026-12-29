@@ -5588,7 +5588,8 @@
         "voice": "Voice",
         "quality": "Quality",
         "shops": "Shops",
-        "settings": "Settings"
+        "settings": "Settings",
+        "unanswered": "Unanswered"
       },
       "period": {
         "label": "Period",
@@ -5875,6 +5876,78 @@
         "title": "Salem's budget: {{level}}%",
         "body": "This month: {{cost}} SAR of {{budget}}.",
         "body_stop": "This month: {{cost}} SAR of {{budget}}, and Salem is stopped until next month."
+      },
+      "unanswered": {
+        "intro": "Every question Salem couldn't answer, grouped by topic. Numbers, phones and emails are hidden, and the text is wiped after 90 days.",
+        "filter_label": "Show by status",
+        "all": "All",
+        "status": {
+          "new": "New",
+          "working": "Being worked on",
+          "solved": "Solved",
+          "ignored": "Ignored"
+        },
+        "none_new": "No new questions.",
+        "none": "No questions here.",
+        "asked": "Asked {{n}} times by {{shops}} shops",
+        "last": "last {{when}}",
+        "came_back": "Back after the fix",
+        "reasons": {
+          "cant_do": "Wants something it can't do",
+          "no_data": "Doesn't have that data",
+          "no_explain": "Doesn't know the explanation",
+          "not_understood": "Didn't understand",
+          "technical": "Technical error",
+          "outside": "Outside Seen"
+        },
+        "examples": "Examples ({{n}})",
+        "salem_said": "Salem said: {{reply}}",
+        "input": {
+          "text": "Typed",
+          "voice": "Voice"
+        },
+        "status_label": "Status",
+        "status_saved": "Status changed",
+        "teach": "Teach it the answer",
+        "teach_question": "Question",
+        "teach_answer": "Answer (goes to every shop)",
+        "teach_hint": "{{n}} of 500 letters",
+        "teach_save": "Save the answer",
+        "taught": "The answer is saved; Salem uses it within a minute.",
+        "copy_task": "Copy as a task",
+        "copied": "Copied.",
+        "copy_failed": "We couldn't copy it. Try again.",
+        "merge_into": "Merge into",
+        "merge_pick": "Pick a topic",
+        "merge": "Merge",
+        "merged": "The topics are merged.",
+        "task": {
+          "title": "Salem couldn't answer: {{topic}}",
+          "count": "Asked {{n}} times by {{shops}} shops.",
+          "reason": "Reason: {{reason}}",
+          "examples": "Examples:"
+        },
+        "move": "Move to unanswered",
+        "moved": "Moved to «Unanswered».",
+        "reason_label": "Reason",
+        "topic_label": "Topic",
+        "topic_hint": "General, no names or numbers",
+        "move_save": "Move"
+      },
+      "answers": {
+        "title": "Answers taught to Salem",
+        "summary": "{{n}} of {{max}} answers, adding about {{tokens}} tokens to every message.",
+        "none": "No answers taught yet. Teach one from «Unanswered».",
+        "question": "Question",
+        "answer": "Answer",
+        "save": "Save",
+        "cancel": "Cancel",
+        "edit": "Edit answer: {{q}}",
+        "delete": "Delete answer: {{q}}",
+        "delete_title": "Delete the answer?",
+        "delete_desc": "Salem stops using it in every shop.",
+        "deleted": "The answer is deleted.",
+        "saved": "The answer is saved."
       }
     }
   },

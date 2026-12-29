@@ -41,6 +41,8 @@ vi.mock('./analyticsData', () => ({
 }));
 vi.mock('../tenant/tenantPageData', () => ({ saveTenantFields: (...a: unknown[]) => saveTenantFields(...a) }));
 vi.mock('./SettingsTab', () => ({ default: () => <p>the settings</p> }));
+vi.mock('./UnansweredTab', () => ({ default: () => <p>the unanswered</p> }));
+vi.mock('./unansweredData', () => ({ useUnanswered: () => ({ data: { new_count: 2, topics: [] } }) }));
 vi.mock('../../SaaSAssistantFeedback', () => ({ default: () => <p>the ratings</p> }));
 vi.mock('./DailyChart', () => ({ default: () => <p>the chart</p> }));
 vi.mock('../../../contexts/ToastContext', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
@@ -72,9 +74,9 @@ describe('the assistant centre', () => {
     expect(centreTabFrom('shops')).toBe('shops');
   });
 
-  it('opens on the overview, with six tabs and one selected', () => {
+  it('opens on the overview, with seven tabs and one selected', () => {
     open();
-    expect(screen.getAllByRole('tab')).toHaveLength(6);
+    expect(screen.getAllByRole('tab')).toHaveLength(7);
     expect(tab('overview').getAttribute('aria-selected')).toBe('true');
     expect(panel().getAttribute('data-assistant-tab')).toBe('overview');
     expect(screen.getByText('saas.assistant_centre.overview.cost')).toBeTruthy();
@@ -105,6 +107,17 @@ describe('the assistant centre', () => {
     expect(screen.getByText('the settings')).toBeTruthy();
     expect(query.mock.calls[0][3]).toBe(false);
     expect(screen.queryByRole('button', { name: /saas.assistant_centre.export/ })).toBeNull();
+  });
+
+  it('«ما رد عليها» (phase 4): after the quality, its new topics counted on the tab; no period, no numbers, no Excel', () => {
+    open('/admin/assistant-settings?tab=unanswered');
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map((x) => x.id)).toEqual(['overview', 'cost', 'voice', 'quality', 'unanswered', 'shops', 'settings'].map((x) => `assistant-tab-${x}`));
+    expect(tabs[4].textContent).toBe('saas.assistant_centre.tabs.unanswered2');
+    expect(screen.getByText('the unanswered')).toBeTruthy();
+    expect(query.mock.calls[0][3]).toBe(false);
+    expect(screen.queryByRole('button', { name: /saas.assistant_centre.export/ })).toBeNull();
+    expect(screen.queryByLabelText('saas.assistant_centre.period.label')).toBeNull();
   });
 
   it('voice says it has not started, when there is none', () => {
