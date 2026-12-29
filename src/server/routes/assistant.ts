@@ -331,7 +331,7 @@ export function registerAssistantSettingsRoutes(app: express.Express) {
       try {
         const model = await buildModelForProvider(providerKey, modelName, apiKeyToTest);
         const { generateText } = await import('ai');
-        await generateText({ model, prompt: 'قل "تم الاتصال بنجاح" فقط.', maxOutputTokens: 20 });
+        await (await import('../assistantUsage.ts')).measuredCall(supabaseAdmin, { kind: 'connection_test', userId: req.user?.uid, provider: providerKey, model: modelName }, () => generateText({ model, prompt: 'قل "تم الاتصال بنجاح" فقط.', maxOutputTokens: 20 }));
         success = true;
         message = 'تم الاتصال بنجاح';
       } catch (err: any) {
@@ -405,7 +405,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
       // count -- one call (assistant_begin_turn), same rules and order as the
       // three it replaced. The keys and the tools are ready by the time it answers.
       // Phase 3: the audit rows wait in toolLog and are written once, after the reply.
-      const toolCtx = { tenantId, userId: req.user?.uid, userRole: req.user?.role, staffId: req.user?.staffId, timer, toolLog: [] as any[] };
+      const toolCtx = { tenantId, userId: req.user?.uid, userRole: req.user?.role, staffId: req.user?.staffId, timer, toolLog: [] as any[], usage: (await import('../assistantUsage.ts')).createUsageMeter({ tenantId, userId: req.user?.uid, kind: 'chat' }) };
       const [turn, candidates, tools] = await Promise.all([
         beginAssistantTurn(supabaseAdmin, tenantId, settings.active_provider || '', settings.daily_message_limit || 0),
         loadProviderCandidates(supabaseAdmin, settings),
@@ -422,7 +422,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
       if (!turn.optedIn) {
         return res.status(403).json({ error: 'assistant_opt_in_required', message: SALEM_ERRORS.optInRequired });
       }
-      if (settings.daily_message_limit > 0 && turn.messageCount !== null && turn.messageCount > settings.daily_message_limit) {
+      if (turn.dailyLimit > 0 && turn.messageCount !== null && turn.messageCount > turn.dailyLimit) { // the shop's own limit first
         return res.status(429).json({ error: 'daily_limit_reached', message: SALEM_ERRORS.dailyLimit });
       }
 
@@ -493,8 +493,8 @@ export function registerAssistantChatRoutes(app: express.Express) {
         logProviderFallback(supabaseAdmin, req.user, tenantId),
         timer,
         // The words wait for the whole reply, then are cleaned and their numbers checked (salemFinish.ts).
-        buildSalemFinish({ instructions, messages: chat, tools, temperature: settings.temperature, maxOutputTokens: maxOut }),
-      ).finally(() => flushToolCalls(toolCtx));
+        buildSalemFinish({ instructions, messages: chat, tools, temperature: settings.temperature, maxOutputTokens: maxOut, usage: toolCtx.usage }), toolCtx.usage,
+      ).finally(() => Promise.all([flushToolCalls(toolCtx), toolCtx.usage.flush(supabaseAdmin, { stopped: clientGone })])); // + each try's numbers (seen-assistant-admin-task.md)
 
       const historyId = await questionStored;
       if (historyId && reply && !clientGone) {

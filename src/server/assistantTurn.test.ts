@@ -96,7 +96,12 @@ describe('beginAssistantTurn', () => {
     const db = fakeDb({}, () => ({ data: { found: true, assistant_enabled: true, vertical: 'mens_tailoring', opted_in: true, message_count: 3 }, error: null }));
     const turn = await beginAssistantTurn(db, 't1', 'gemini', 200);
     expect(db.rpc).toHaveBeenCalledWith('assistant_begin_turn', { p_tenant_id: 't1', p_provider: 'gemini', p_daily_limit: 200 });
-    expect(turn).toEqual({ found: true, assistantEnabled: true, vertical: 'mens_tailoring', optedIn: true, messageCount: 3 });
+    expect(turn).toEqual({ found: true, assistantEnabled: true, vertical: 'mens_tailoring', optedIn: true, messageCount: 3, dailyLimit: 200 });
+  });
+
+  it('the shop\'s own limit, as the database decided it (seen-assistant-admin-task.md, phase 1 item 9)', async () => {
+    const db = fakeDb({}, () => ({ data: { found: true, opted_in: true, message_count: 6, daily_limit: 5 }, error: null }));
+    expect((await beginAssistantTurn(db, 't1', 'gemini', 200)).dailyLimit).toBe(5);
   });
 
   it('throws when the database refuses, so the route answers as before', async () => {

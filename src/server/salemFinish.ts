@@ -7,6 +7,7 @@ import type { InstructionPart } from './assistantPrompt.ts';
 import { polishSalemReply } from './salemPolish.ts';
 import { loadAi } from './assistantTurn.ts';
 import { shopToday } from './assistantContext.ts';
+import type { UsageMeter } from './assistantUsage.ts';
 
 /**
  * The turn's messages without the words of its last reply: the tool calls and
@@ -29,6 +30,8 @@ export interface SalemFinishOptions {
   tools: any;
   temperature?: number;
   maxOutputTokens?: number;
+  /** seen-assistant-admin-task.md, phase 1: the second go's calls go in the same try. */
+  usage?: Pick<UsageMeter, 'addResult'>;
 }
 
 export function buildSalemFinish(opts: SalemFinishOptions) {
@@ -56,6 +59,7 @@ export function buildSalemFinish(opts: SalemFinishOptions) {
           temperature: opts.temperature,
           maxOutputTokens: opts.maxOutputTokens,
         });
+        opts.usage?.addResult(result);
         const toolResults = (result.steps || []).flatMap((s: any) => (s.toolResults || []).map((r: any) => ({ name: r.toolName, result: r.output })));
         return { text: result.text, toolResults };
       },

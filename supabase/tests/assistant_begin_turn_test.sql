@@ -5,7 +5,8 @@
 --  * a shop whose owner has not turned it on for the active provider is not
 --    counted (the last line decides, and it must name this provider);
 --  * otherwise the day's count goes up by one -- the same counter
---    increment_assistant_usage() used -- unless there is no daily limit;
+--    increment_assistant_usage() used -- with no daily limit too
+--    (seen-assistant-admin-task.md, phase 1 item 9);
 --  * only the server (service role) may call it.
 --
 --   CI:    supabase test db
@@ -48,17 +49,17 @@ SELECT is(public.increment_assistant_usage('ab700000-0000-4000-8000-000000000001
 UPDATE bt SET r = pg_temp.turn('ab700000-0000-4000-8000-000000000001', 'gemini', 200);
 SELECT is((SELECT (r->>'message_count')::int FROM bt), 3, 'and the next turn continues from it');
 
--- No daily limit: turned on, nothing counted.
+-- No daily limit: turned on, and still counted (seen-assistant-admin-task.md, phase 1 item 9).
 UPDATE bt SET r = pg_temp.turn('ab700000-0000-4000-8000-000000000001', 'gemini', 0);
 SELECT is((SELECT r->>'opted_in' FROM bt), 'true', 'no limit: still turned on');
-SELECT ok((SELECT r->'message_count' = 'null'::jsonb FROM bt), 'no limit: no count');
-SELECT is(pg_temp.used('ab700000-0000-4000-8000-000000000001'), 3, 'no limit: the counter does not move');
+SELECT is((SELECT (r->>'message_count')::int FROM bt), 4, 'no limit: still counted');
+SELECT is(pg_temp.used('ab700000-0000-4000-8000-000000000001'), 4, 'no limit: the counter moves');
 
 -- The owner turned it off again: the last line decides.
 INSERT INTO public.assistant_opt_in_events (tenant_id, enabled, provider, by_uid) VALUES ('ab700000-0000-4000-8000-000000000001', false, 'gemini', 'ab600000-0000-4000-8000-0000000000a1');
 UPDATE bt SET r = pg_temp.turn('ab700000-0000-4000-8000-000000000001', 'gemini', 200);
 SELECT is((SELECT r->>'opted_in' FROM bt), 'false', 'turned off after: not turned on');
-SELECT is(pg_temp.used('ab700000-0000-4000-8000-000000000001'), 3, 'and not counted');
+SELECT is(pg_temp.used('ab700000-0000-4000-8000-000000000001'), 4, 'and not counted');
 
 -- The shop's assistant switched off: not counted even with consent.
 INSERT INTO public.assistant_opt_in_events (tenant_id, enabled, provider, by_uid) VALUES ('ab700000-0000-4000-8000-000000000002', true, 'gemini', 'ab600000-0000-4000-8000-0000000000a2');

@@ -14,17 +14,20 @@ DECLARE
   v_last     record;
   v_opted    boolean := false;
   v_count    integer;
+  v_limit    integer;
 BEGIN
   -- Not a shop id at all (the platform's own account): not found, never an error.
   IF p_tenant_id IS NULL OR p_tenant_id !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
     RETURN jsonb_build_object('found', false, 'assistant_enabled', NULL, 'vertical', NULL, 'opted_in', false, 'message_count', NULL);
   END IF;
 
-  SELECT t.assistant_enabled, t.vertical INTO v_enabled, v_vertical
+  SELECT t.assistant_enabled, t.vertical, t.assistant_daily_limit INTO v_enabled, v_vertical, v_limit
     FROM tenants t WHERE t.id = p_tenant_id::uuid;
   IF NOT FOUND THEN
     RETURN jsonb_build_object('found', false, 'assistant_enabled', NULL, 'vertical', NULL, 'opted_in', false, 'message_count', NULL);
   END IF;
+  -- seen-assistant-admin-task.md, phase 1 item 9: the shop's own limit first, then the platform's.
+  v_limit := COALESCE(v_limit, p_daily_limit, 0);
 
   IF v_enabled IS DISTINCT FROM false THEN
     SELECT e.enabled, e.provider INTO v_last
@@ -36,7 +39,8 @@ BEGIN
                AND COALESCE(btrim(p_provider), '') <> '' AND v_last.provider = p_provider;
   END IF;
 
-  IF v_opted AND COALESCE(p_daily_limit, 0) > 0 THEN
+  -- Counted with no limit too (phase 1 item 9); the limit stops a turn only when above 0 (the server checks).
+  IF v_opted THEN
     INSERT INTO assistant_usage_daily (tenant_id, usage_date, message_count)
     VALUES (p_tenant_id, current_date, 1)
     ON CONFLICT (tenant_id, usage_date)
@@ -49,7 +53,8 @@ BEGIN
     'assistant_enabled', v_enabled,
     'vertical', v_vertical,
     'opted_in', v_opted,
-    'message_count', v_count
+    'message_count', v_count,
+    'daily_limit', v_limit
   );
 END;
 $function$;

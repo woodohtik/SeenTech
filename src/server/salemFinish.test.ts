@@ -59,6 +59,16 @@ describe('buildSalemFinish', () => {
     expect(call.instructions[2].content).toContain('1500');
   });
 
+  it('the second go is a call too: its steps go in the same try (seen-assistant-admin-task.md, phase 1)', async () => {
+    generateText.mockReset();
+    const steps = [{ usage: { inputTokens: 900, outputTokens: 30 } }];
+    generateText.mockResolvedValue({ text: 'اليوم 1,280 من 4 فواتير', steps });
+    const usage = { addResult: vi.fn() };
+    const finish = buildSalemFinish({ instructions, messages: [{ role: 'user', content: 'كم بعنا؟' }], tools: {}, usage: usage as any });
+    await finish({ text: 'اليوم 1,500', toolResults: [sales], model: {}, responseMessages: toolTurn });
+    expect(usage.addResult).toHaveBeenCalledWith(expect.objectContaining({ steps }));
+  });
+
   it('a number Salem said earlier in the chat is not a source -- only what the person wrote', async () => {
     generateText.mockReset();
     generateText.mockResolvedValue({ text: 'عندنا 3 زباين', steps: [] });

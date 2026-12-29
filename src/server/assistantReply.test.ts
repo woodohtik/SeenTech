@@ -5,6 +5,7 @@ vi.mock('./logger.ts', () => ({ logger: { info: vi.fn(), error: vi.fn(), warn: v
 
 import { streamAssistantReply, endTurnWithError } from './assistantReply';
 import { createTurnTimer } from './assistantTimings';
+import { createUsageMeter } from './assistantUsage';
 import { logger } from './logger.ts';
 
 // seen-assistant-speed-task.md, phase 0: the reply says how long the model
@@ -89,6 +90,42 @@ describe('streamAssistantReply timings', () => {
     const last = JSON.parse(res.lines[res.lines.length - 1]);
     expect(last.t).toBe('timings');
     expect(last.v.phases['tool.getInventoryStatus']).toBe(50);
+  });
+});
+
+// seen-assistant-admin-task.md, phase 1 (criterion 1): a reply that used a tool made two calls; its line is the sum.
+describe('streamAssistantReply usage', () => {
+  const usage = (i: number, o: number) => ({ inputTokens: i, inputTokenDetails: { cacheReadTokens: 0 }, outputTokens: o, outputTokenDetails: {} });
+
+  it('every call of the reply goes in its one line; a provider that failed first has its own', async () => {
+    const meter = createUsageMeter({ tenantId: 't1', userId: 'u1', kind: 'chat' });
+    const res = fakeRes();
+    let call = 0;
+    const two = [{ providerKey: 'groq', modelName: 'g', apiKey: 'k' }, ...candidate];
+    async function* failing() { yield { type: 'error', error: new Error('provider down') }; }
+    async function* working() {
+      yield { type: 'tool-call', toolCallId: 'a', toolName: 'getSalesSummary', input: {} };
+      yield { type: 'tool-result', toolCallId: 'a', toolName: 'getSalesSummary', output: { total: 10 } };
+      yield { type: 'finish-step', usage: usage(2000, 30) };
+      yield { type: 'text-delta', text: 'المبيعات 10' };
+      yield { type: 'finish-step', usage: usage(2300, 12) };
+    }
+    await streamAssistantReply(two, () => ({ fullStream: call++ === 0 ? failing() : working() }), res, async () => {}, undefined, undefined, meter);
+    const db = { calls: [] as any[], rpc: vi.fn(async (_n: string, a: any) => { db.calls.push(a.p_event); return { error: null }; }) };
+    await meter.flush(db as any);
+    expect(db.calls.map((e) => [e.provider, e.status, e.input_tokens, e.output_tokens, e.steps])).toEqual([
+      ['groq', 'failed', null, null, 0],
+      ['gemini', 'ok', 4300, 42, 2],
+    ]);
+  });
+
+  it('a reply with no words and no tool: empty', async () => {
+    const meter = createUsageMeter({ tenantId: 't1', userId: 'u1', kind: 'chat' });
+    async function* nothing() { yield { type: 'finish-step', usage: usage(100, 0) }; }
+    await streamAssistantReply(candidate, () => ({ fullStream: nothing() }), fakeRes(), async () => {}, undefined, undefined, meter);
+    const db = { calls: [] as any[], rpc: vi.fn(async (_n: string, a: any) => { db.calls.push(a.p_event); return { error: null }; }) };
+    await meter.flush(db as any);
+    expect(db.calls[0].status).toBe('empty');
   });
 });
 

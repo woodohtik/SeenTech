@@ -87,12 +87,15 @@ export interface AssistantTurnStart {
   vertical: string | null;
   optedIn: boolean;
   messageCount: number | null;
+  /** The shop's own limit, or the platform's (seen-assistant-admin-task.md, phase 1 item 9). 0: no limit. */
+  dailyLimit: number;
 }
 
 /**
  * The shop's switch and activity, the owner's consent for this provider, and
- * the day's count raised by one (only when the shop is on and consented, and
- * there is a limit) -- one call. Throws when the database refuses.
+ * the day's count raised by one (when the shop is on and consented, with or
+ * without a limit), and the limit that applies -- one call. Throws when the
+ * database refuses.
  */
 export async function beginAssistantTurn(db: Db, tenantId: string, provider: string, dailyLimit: number): Promise<AssistantTurnStart> {
   const { data, error } = await db.rpc('assistant_begin_turn', { p_tenant_id: tenantId, p_provider: provider, p_daily_limit: dailyLimit });
@@ -103,6 +106,7 @@ export async function beginAssistantTurn(db: Db, tenantId: string, provider: str
     vertical: data?.vertical ?? null,
     optedIn: data?.opted_in === true,
     messageCount: typeof data?.message_count === 'number' ? data.message_count : null,
+    dailyLimit: typeof data?.daily_limit === 'number' ? data.daily_limit : dailyLimit,
   };
 }
 

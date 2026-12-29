@@ -1,6 +1,7 @@
 import type { TurnTimer } from './assistantTimings';
 import { logger } from "./logger.ts";
 import { SALEM_ERRORS } from "./salemTexts.ts";
+import type { UsageMeter } from "./assistantUsage.ts";
 
 /* ================================================================
    سالم، المساعد الذكي في سين — Smart Assistant
@@ -118,6 +119,8 @@ async function streamAssistantReply(
   // words are held until the model is done, then sent once as it returns them
   // (salemPolish.ts cleans them and checks every number against the data).
   finish?: (draft: ReplyDraft) => Promise<string>,
+  // seen-assistant-admin-task.md, phase 1: each try's calls (tokens, time, result), written by the route after the reply.
+  meter?: UsageMeter,
 ): Promise<{ text: string; toolResults: Array<{ name: string; result: unknown }>; toolErrors: string[] } | null> {
   // What the person was actually sent, returned so the chat route can keep
   // it in the conversation history (2-4). Null when nothing was sent.
@@ -140,16 +143,18 @@ async function streamAssistantReply(
       let steps = 0;
       let newStep = false;
       const toolStarts = new Map<string, number>();
-      const firstOut = () => { if (!firstOutput) { firstOutput = true; timer?.mark('model_first_output'); } };
+      const firstOut = () => { if (!firstOutput) { firstOutput = true; timer?.mark('model_first_output'); meter?.first(); } };
       const toolDone = (part: any) => {
         const startedAt = toolStarts.get(part.toolCallId);
         if (timer && startedAt !== undefined) timer.add(`tool.${part.toolName}`, timer.elapsed() - startedAt);
       };
       try {
         const model = await buildModelForProvider(candidate.providerKey, candidate.modelName, candidate.apiKey);
+        meter?.start(candidate.providerKey, candidate.modelName);
         const result = buildResult(model, maxOutputTokensOverride);
         for await (const part of result.fullStream) {
           if (part.type === 'finish-step') {
+            meter?.step(part);
             steps++;
             newStep = true;
           } else if (part.type === 'text-delta' && finish) {
@@ -194,9 +199,11 @@ async function streamAssistantReply(
           logger.info({ timings, provider: candidate.providerKey }, '[assistant-timings]');
           res.write(JSON.stringify({ t: 'timings', v: timings }) + '\n');
         }
+        meter?.end(collected.text || collected.toolResults.length ? 'ok' : 'empty');
         res.end();
         return collected;
       } catch (err: any) {
+        meter?.end('failed');
         // المستخدم النهائي (Admin/Cashier في الـ Widget) لا يرى تفاصيل الخطأ
         // البرمجي أبداً (رسائل SDK/مزوّد الذكاء الاصطناعي الخام مثل quota/rate
         // limit) -- فقط سجل الخادم يحتفظ بها لأغراض التشخيص.
