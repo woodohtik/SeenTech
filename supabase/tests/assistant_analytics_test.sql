@@ -121,22 +121,22 @@ INSERT INTO test_output (line) SELECT throws_ok($$INSERT INTO public.assistant_p
   'a bill is for a month (its first day)');
 
 -- Refused: a period the wrong way round, and anyone but the server.
-SELECT throws_ok($$SELECT public.assistant_analytics('2026-08-31', '2026-08-01', NULL)$$, '22023', NULL, 'a period that ends before it begins');
+INSERT INTO test_output (line) SELECT throws_ok($$SELECT public.assistant_analytics('2026-08-31', '2026-08-01', NULL)$$, '22023', NULL, 'a period that ends before it begins');
 
 -- A shop's own limit: the super admin, from the platform's edit, and it is logged.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims', '{"sub":"ae000000-0000-4000-8000-0000000000f1","role":"authenticated","aal":"aal1"}', true);
-SELECT throws_ok($$SELECT public.assistant_analytics('2026-08-01', '2026-08-31', NULL)$$, '42501', NULL, 'not even the super admin from the browser: the server only');
-SELECT throws_ok($$SELECT * FROM public.assistant_provider_bills$$, '42501', NULL, 'the bills: the server only');
-SELECT is((public.admin_update_tenant_profile('ae100000-0000-4000-8000-000000000001', '{"assistant_daily_limit": 5}'::jsonb)).assistant_daily_limit, 5,
+INSERT INTO test_output (line) SELECT throws_ok($$SELECT public.assistant_analytics('2026-08-01', '2026-08-31', NULL)$$, '42501', NULL, 'not even the super admin from the browser: the server only');
+INSERT INTO test_output (line) SELECT throws_ok($$SELECT * FROM public.assistant_provider_bills$$, '42501', NULL, 'the bills: the server only');
+INSERT INTO test_output (line) SELECT is((public.admin_update_tenant_profile('ae100000-0000-4000-8000-000000000001', '{"assistant_daily_limit": 5}'::jsonb)).assistant_daily_limit, 5,
   'the super admin sets a shop''s own daily limit');
-SELECT throws_ok($$SELECT public.admin_update_tenant_profile('ae100000-0000-4000-8000-000000000001', '{"assistant_daily_limit": -1}'::jsonb)$$, '22023', NULL,
+INSERT INTO test_output (line) SELECT throws_ok($$SELECT public.admin_update_tenant_profile('ae100000-0000-4000-8000-000000000001', '{"assistant_daily_limit": -1}'::jsonb)$$, '22023', NULL,
   'not below 0');
 SELECT set_config('request.jwt.claims', '{"sub":"ae000000-0000-4000-8000-0000000000f2","role":"authenticated","aal":"aal1"}', true);
-SELECT throws_ok($$SELECT public.admin_update_tenant_profile('ae100000-0000-4000-8000-000000000001', '{"assistant_daily_limit": 50}'::jsonb)$$, '42501', NULL,
+INSERT INTO test_output (line) SELECT throws_ok($$SELECT public.admin_update_tenant_profile('ae100000-0000-4000-8000-000000000001', '{"assistant_daily_limit": 50}'::jsonb)$$, '42501', NULL,
   'support cannot');
 RESET ROLE;
-SELECT ok(EXISTS (SELECT 1 FROM public.audit_logs WHERE target_tenant_id = 'ae100000-0000-4000-8000-000000000001' AND action = 'tenant_profile_updated'
+INSERT INTO test_output (line) SELECT ok(EXISTS (SELECT 1 FROM public.audit_logs WHERE target_tenant_id = 'ae100000-0000-4000-8000-000000000001' AND action = 'tenant_profile_updated'
   AND metadata #> '{changes,assistant_daily_limit}' = '{"old": null, "new": 5}'::jsonb), 'and the change is in the shop''s audit line, before and after');
 
 SELECT line FROM test_output ORDER BY seq;

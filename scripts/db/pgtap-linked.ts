@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { planProblem } from './pgtapPlan';
+import { orderProblem, planProblem } from './pgtapPlan';
 
 const ASSERTIONS = [
   'ok', 'is', 'isnt', 'throws_ok', 'lives_ok', 'throws_like', 'throws_matching', 'results_eq', 'results_ne',
@@ -61,7 +61,8 @@ function run(file: string, dir: string): boolean {
     const row = data.rows?.[data.rows.length - 1];
     if (!row) throw new Error(JSON.stringify(data).slice(0, 400));
     // As CI's pg_prove: the assertions must match the file's plan(n).
-    const plan = planProblem(readFileSync(file, 'utf8'), Number(row.total));
+    const fileSql = readFileSync(file, 'utf8');
+    const plan = planProblem(fileSql, Number(row.total)) ?? orderProblem(fileSql); // and in order, as pg_prove reads them
     const bad = Number(row.failed) > 0 || plan !== null;
     console.log(`${bad ? 'FAIL' : 'ok  '} ${name}: ${row.total} assertions, ${row.failed} failed${plan ? ` -- ${plan}` : ''}`);
     if (row.failures) for (const line of String(row.failures).split('\n')) if (line.startsWith('not ok') || line.startsWith('#')) console.log(`       ${line}`);
