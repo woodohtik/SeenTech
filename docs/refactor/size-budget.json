@@ -58,7 +58,7 @@
   "src/components/quotes/QuoteEditor.tsx": 375,
   "src/components/Inventory/AddItemModal.tsx": 372,
   "src/components/customers/CustomerStatementModal.tsx": 544,
-  "src/server/routes/assistant.ts": 512,
+  "src/server/routes/assistant.ts": 364,
   "src/server/routes/public.ts": 470,
   "src/components/Inventory/InventoryCatalogTable.tsx": 399,
   "src/components/Inventory/InventoryCatalogCards.tsx": 406,
