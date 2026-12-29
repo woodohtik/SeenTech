@@ -64,6 +64,11 @@ BEGIN
   IF p_patch ? 'assistant_enabled' AND jsonb_typeof(p_patch -> 'assistant_enabled') <> 'boolean' THEN
     RAISE EXCEPTION 'قيمة المساعد غير صحيحة' USING ERRCODE = '22023';
   END IF;
+  -- seen-assistant-admin-task.md, phase 2: a shop's own daily limit, empty = the platform's (founder question 9).
+  IF p_patch ? 'assistant_daily_limit' AND NOT (jsonb_typeof(p_patch -> 'assistant_daily_limit') = 'null'
+     OR (jsonb_typeof(p_patch -> 'assistant_daily_limit') = 'number' AND (p_patch ->> 'assistant_daily_limit') ~ '^[0-9]{1,6}$')) THEN
+    RAISE EXCEPTION 'الحد اليومي رقم صحيح من 0 وفوق، أو فاضي للحد العام' USING ERRCODE = '22023';
+  END IF;
   IF p_patch ? 'is_test' AND jsonb_typeof(p_patch -> 'is_test') <> 'boolean' THEN
     RAISE EXCEPTION 'قيمة «محل تجريبي» غير صحيحة' USING ERRCODE = '22023';
   END IF;
@@ -84,6 +89,7 @@ BEGIN
     commercial_register = CASE WHEN p_patch ? 'commercial_register' THEN v_cr ELSE commercial_register END,
     national_address = CASE WHEN p_patch ? 'national_address' THEN nullif(p_patch -> 'national_address', 'null'::jsonb) ELSE national_address END,
     assistant_enabled = CASE WHEN p_patch ? 'assistant_enabled' THEN (p_patch ->> 'assistant_enabled')::boolean ELSE assistant_enabled END,
+    assistant_daily_limit = CASE WHEN p_patch ? 'assistant_daily_limit' THEN (p_patch ->> 'assistant_daily_limit')::integer ELSE assistant_daily_limit END,
     is_test = CASE WHEN p_patch ? 'is_test' THEN (p_patch ->> 'is_test')::boolean ELSE is_test END,
     is_showcase = CASE WHEN p_patch ? 'is_test' AND NOT (p_patch ->> 'is_test')::boolean THEN false
                        WHEN p_patch ? 'is_showcase' THEN (p_patch ->> 'is_showcase')::boolean ELSE is_showcase END,

@@ -14,7 +14,7 @@ const AdminTenantLicenses = React.lazy(() => import('../AdminTenantLicenses'));
 const SaaSReports = React.lazy(() => import('../SaaSReports'));
 const SaaSAuditLogs = React.lazy(() => import('../SaaSAuditLogs'));
 const SaaSSystemSettings = React.lazy(() => import('../SaaSSystemSettings'));
-const SaaSAssistantSettings = React.lazy(() => import('../SaaSAssistantSettings'));
+const AssistantCentre = React.lazy(() => import('./assistant/AssistantCentre'));
 const SaaSWithdrawals = React.lazy(() => import('../SaaSWithdrawals'));
 const SubscriptionRequestsAdminManager = React.lazy(() => import('../SubscriptionRequestsAdminManager'));
 const AdminLeadsPage = React.lazy(() => import('./AdminLeadsPage'));
@@ -129,7 +129,7 @@ export default function AdminRoutes() {
       <Route path="/assistant-settings" element={
         <RouteBoundary>
           <RoleGuard allowedRoles={['super_admin']}>
-            <SaaSAssistantSettings />
+            <AssistantCentre />
           </RoleGuard>
         </RouteBoundary>
       } />

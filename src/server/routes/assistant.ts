@@ -5,6 +5,7 @@ import { internalError } from '../http';
 import { registerAssistantStatusRoute } from './assistantStatus';
 import { registerAssistantCardOutcomeRoute } from './assistantCardOutcome';
 import { registerSalemNudgeRoutes } from './salemNudges';
+import { registerAssistantAnalyticsRoutes } from './assistantAnalytics';
 import { ASSISTANT_PERSONA_AND_KNOWLEDGE, SALEM_ERRORS, streamAssistantReply, endTurnWithError } from '../assistantReply';
 import { createTurnTimer } from '../assistantTimings';
 import { loadAssistantSettings, loadProviderCandidates, loadVerticalContext, beginAssistantTurn, clearAssistantTurnCache, loadAi, loadAssistantTools, logProviderFallback } from '../assistantTurn';
@@ -14,12 +15,10 @@ import { buildSalemFinish } from '../salemFinish'; // seen-salem-employee-task.m
 import { salemTermsBlock } from '../salemTerms';
 import { registerAssistantTestRoute } from './assistantTest';
 
-// seen-ai-assistant-redesign-task.md 2-4: the signed-in person's own past
-// conversations (30 days). Never anyone else's: every query is filtered by
-// their uid and shop inside assistantHistory.ts.
-// S-36 (audit 2026-11-22): whose assistant history this is. On a shared
-// device, after a PIN switch, it is the employee who unlocked it -- not the
-// device's account, which every employee on that device shares.
+// seen-ai-assistant-redesign-task.md 2-4: the signed-in person's own past conversations (30 days). Never
+// anyone else's: every query is filtered by their uid and shop inside assistantHistory.ts.
+// S-36 (audit 2026-11-22): whose assistant history this is. On a shared device, after a PIN switch, it is the
+// employee who unlocked it -- not the device's account, which every employee on that device shares.
 function assistantHistoryOwner(req: any): { tenantId: string; userId: string } {
   return { tenantId: req.user.tenantId, userId: req.user.deviceStaffId ? req.user.staffId : req.user.uid };
 }
@@ -161,6 +160,7 @@ export function registerAssistantSettingsRoutes(app: express.Express) {
   registerAssistantStatusRoute(app); // "Is the assistant on for this shop, and has its owner turned it on?"
   registerAssistantCardOutcomeRoute(app); // Salem's draft cards: saved or cancelled, into the tool-call log
   registerSalemNudgeRoutes(app); // Salem writes first (seen-salem-employee-task.md, phase 4)
+  registerAssistantAnalyticsRoutes(app); // the assistant centre's numbers (seen-assistant-admin-task.md, phase 2)
   app.get("/api/super-admin/assistant-settings", authenticate, authorize(['super_admin']), async (req: any, res) => {
     try {
       const { supabaseAdmin } = await import("../supabase-admin.ts");

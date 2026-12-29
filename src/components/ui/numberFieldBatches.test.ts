@@ -38,8 +38,11 @@ const BATCHES: Record<string, string[]> = {
     'components/staff/StaffCommissionFields.tsx',
   ],
   '5 the platform (super admin)': [
-    'components/SaaSAssistantSettings.tsx', 'components/SaaSSystemSettings.tsx', 'components/superadmin/ActivatePlanModal.tsx',
+    'components/superadmin/assistant/SettingsTab.tsx', 'components/SaaSSystemSettings.tsx', 'components/superadmin/ActivatePlanModal.tsx',
     'components/superadmin/CouponFormModal.tsx', 'components/superadmin/ExtendTrialModal.tsx', 'components/superadmin/PlanFormModal.tsx',
+    // seen-assistant-admin-task.md, phase 2: the assistant centre's number fields.
+    'components/superadmin/assistant/CalculatorCard.tsx', 'components/superadmin/assistant/BillCard.tsx',
+    'components/superadmin/assistant/PricesCard.tsx', 'components/superadmin/assistant/ShopsTab.tsx',
   ],
 };
 

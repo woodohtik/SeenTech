@@ -1,21 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase/client';
+import { supabase } from '../../../lib/supabase/client';
 import { Save, Eye, EyeOff, RotateCcw, Send, ShieldCheck, CheckCircle2, XCircle, HelpCircle, ArrowUp, ArrowDown, X, Plus } from 'lucide-react';
-import { SalemMenuIcon } from './ui/SalemMenuIcon';
+import { SalemMenuIcon } from '../../ui/SalemMenuIcon';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { getFriendlyErrorMessage } from '../lib/appErrors';
-import { isRtlLang, localeOf } from '../lib/direction';
-import { useToast } from '../contexts/ToastContext';
-import { useConfirm } from '../contexts/ConfirmContext';
-import { SmartSelect } from './ui/SmartSelect';
-import { IconInput } from './ui/IconInput';
-import { cn } from '../lib/utils';
-import SaaSAssistantFeedback from './SaaSAssistantFeedback';
-import SaaSSalemNudges from './SaaSSalemNudges';
-import { NumberField } from './ui/NumberField';
-import { PLATFORM_TEXT_DEFAULT as DEFAULT_SYSTEM_PROMPT } from './assistant/salemTone';
-import { PlatformTextWarning } from './assistant/PlatformTextWarning';
+import { getFriendlyErrorMessage } from '../../../lib/appErrors';
+import { isRtlLang, localeOf } from '../../../lib/direction';
+import { useToast } from '../../../contexts/ToastContext';
+import { useConfirm } from '../../../contexts/ConfirmContext';
+import { SmartSelect } from '../../ui/SmartSelect';
+import { IconInput } from '../../ui/IconInput';
+import { cn } from '../../../lib/utils';
+import SaaSSalemNudges from '../../SaaSSalemNudges';
+import { NumberField } from '../../ui/NumberField';
+import { PLATFORM_TEXT_DEFAULT as DEFAULT_SYSTEM_PROMPT } from '../../assistant/salemTone';
+import { PlatformTextWarning } from '../../assistant/PlatformTextWarning';
 
 
 interface ProviderStatus {
@@ -62,7 +61,7 @@ function isReady(p: ProviderStatus | undefined) {
   return Boolean(p && p.isConfigured && p.lastTestStatus === 'success');
 }
 
-export default function SaaSAssistantSettings() {
+export default function SettingsTab() {
   const { t, i18n } = useTranslation();
   const isRtl = isRtlLang(i18n.language);
   const { success: toastSuccess, error: toastError } = useToast();
@@ -319,11 +318,6 @@ export default function SaaSAssistantSettings() {
 
   return (
     <div className="space-y-8 font-sans" dir={isRtl ? 'rtl' : 'ltr'}>
-      <div>
-        <h2 className="text-3xl font-black text-content">{t('saas.assistant_settings.title')}</h2>
-        <p className="text-content-muted font-bold mt-1">{t('saas.assistant_settings.subtitle')}</p>
-      </div>
-
       {loading ? (
         <div className="bg-surface p-16 rounded-2xl border border-border shadow-sm text-center text-content-muted font-bold">
           {t('saas.assistant_settings.loading')}
@@ -661,8 +655,7 @@ export default function SaaSAssistantSettings() {
             </div>
           </div>
 
-          {/* Ratings on the assistant's answers (2-1) */}
-          <SaaSAssistantFeedback />
+          {/* The ratings moved to «الجودة» (seen-assistant-admin-task.md, phase 2 item 7). */}
           <SaaSSalemNudges />
 
           {/* Save */}
