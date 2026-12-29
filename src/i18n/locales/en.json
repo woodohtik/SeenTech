@@ -5815,6 +5815,66 @@
           "admin_test": "Settings test",
           "connection_test": "Connection test"
         }
+      },
+      "controls": {
+        "title": "What Salem may do",
+        "add_item": "Add an item by talking",
+        "add_item_hint": "Salem drafts an item from what the employee says.",
+        "excel": "Add from an Excel file",
+        "excel_hint": "Salem reads a file of items and drafts them for saving.",
+        "voice": "Voice messages",
+        "voice_hint": "The employee records the question instead of typing it.",
+        "voice_max": "Longest recording (seconds)",
+        "voice_model": "Voice model",
+        "voice_model_same": "Same as the replies' model",
+        "budget_title": "Limits and budget",
+        "budget": "Monthly budget (SAR)",
+        "budget_none": "No budget",
+        "budget_hint": "An alert in the bell at 50%, 80% and 100%.",
+        "budget_action": "When the budget is reached",
+        "budget_alert": "Alert me only",
+        "budget_stop": "Stop Salem until next month",
+        "budget_note": "Cost is counted from the recorded prices. Calls with no price are not counted.",
+        "reconsent": "Shops that will be asked to agree again: {{n}}.",
+        "reconsent_unknown": "We couldn't count the shops that will be asked to agree again."
+      },
+      "changes": {
+        "title": "Recent changes",
+        "none": "No changes recorded.",
+        "key_changed": "The {{provider}} key changed",
+        "prompt_changed": "The instructions changed",
+        "from_to": "{{field}}: from {{from}} to {{to}}",
+        "empty": "empty",
+        "on": "on",
+        "off": "off",
+        "fields": {
+          "is_enabled": "Salem",
+          "active_provider": "Provider",
+          "active_model": "Model",
+          "temperature": "Creativity",
+          "max_tokens": "Longest reply",
+          "daily_message_limit": "Daily limit",
+          "tool_add_item": "Add an item by talking",
+          "tool_excel_import": "Add from Excel",
+          "voice_enabled": "Voice messages",
+          "voice_max_seconds": "Longest recording",
+          "voice_model": "Voice model",
+          "monthly_budget_sar": "Monthly budget",
+          "budget_action": "When the budget is reached",
+          "fallback_order": "Fallback order"
+        }
+      },
+      "test": {
+        "label": "What the test cost",
+        "tokens": "Tokens: {{input}} in, {{cached}} cached, {{output}} out",
+        "cost": "Cost: {{v}} halala",
+        "cost_unknown": "Cost: unknown (the model has no price)",
+        "time": "Time: {{v}} s"
+      },
+      "budget_alert": {
+        "title": "Salem's budget: {{level}}%",
+        "body": "This month: {{cost}} SAR of {{budget}}.",
+        "body_stop": "This month: {{cost}} SAR of {{budget}}, and Salem is stopped until next month."
       }
     }
   },

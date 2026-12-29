@@ -4,6 +4,7 @@
 import { supabaseAdmin } from './supabase-admin.ts';
 import { logger } from './logger.ts';
 import type { TurnTimer } from './assistantTimings';
+import type { Switches } from './assistantControls.ts';
 
 export interface AssistantToolContext {
   tenantId: string;
@@ -17,6 +18,8 @@ export interface AssistantToolContext {
   permissions?: Promise<Record<string, boolean>>;
   /** Phase 3 (founder question 4): the audit rows, kept during the reply and written by flushToolCalls. */
   toolLog?: ToolCallRow[];
+  /** seen-assistant-admin-task.md, phase 3: the founder's tool switches (assistant_settings). */
+  switches?: Switches;
 }
 
 export type ToolCallRow = {

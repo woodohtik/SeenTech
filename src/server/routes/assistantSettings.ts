@@ -3,6 +3,7 @@ import { authenticate, authorize } from "../middleware/authMiddleware.ts";
 import { logger } from "../logger.ts";
 import { internalError } from '../http';
 import { clearAssistantTurnCache } from '../assistantTurn';
+import { budgetLevel, controlsOut, keyChange, parseControls, settingsChanges, type ChangeRow } from '../assistantControls';
 
 // The platform admin's assistant settings, read and saved, and a provider's key saved and tested: moved out of
 // routes/assistant.ts unchanged
@@ -61,6 +62,7 @@ export function registerAssistantSettingsCoreRoutes(app: express.Express) {
         temperature: data.temperature,
         maxTokens: data.max_tokens,
         dailyMessageLimit: data.daily_message_limit,
+        ...controlsOut(data), // seen-assistant-admin-task.md, phase 3
         updatedAt: data.updated_at,
         updatedBy: data.updated_by,
         providers: await buildProviderStatusList(credRows || []),
@@ -81,6 +83,11 @@ export function registerAssistantSettingsCoreRoutes(app: express.Express) {
       if (!isKnownProvider(activeProvider)) {
         return res.status(400).json({ error: `مزوّد غير معروف: ${activeProvider}` });
       }
+      // seen-assistant-admin-task.md, phase 3: the switches, voice and budget, checked before anything is read.
+      const controls = parseControls(data);
+      if (!controls.ok) return res.status(400).json({ error: controls.error });
+      // The page no longer shows the fallback order (phase 3 item 5): not sent, it is kept as it is.
+      const fallbackSent = Array.isArray(data.fallbackOrder);
       const fallbackOrder: string[] = Array.isArray(data.fallbackOrder)
         ? Array.from(new Set(data.fallbackOrder.filter((p: any) => typeof p === 'string')))
         : [];
@@ -121,6 +128,10 @@ export function registerAssistantSettingsCoreRoutes(app: express.Express) {
         updated_by: req.user?.email || req.user?.uid || null,
       };
 
+      const { data: before } = await supabaseAdmin.from("assistant_settings").select("*").eq("id", "global").maybeSingle();
+      // Kept as it is -- less the provider that is now the main one, so it is never tried twice.
+      if (!fallbackSent) updatePayload.fallback_order = (Array.isArray(before?.fallback_order) ? before.fallback_order : []).filter((p: string) => p !== activeProvider);
+      Object.assign(updatePayload, controls.patch);
       const { data: updated, error } = await supabaseAdmin
         .from("assistant_settings")
         .update(updatePayload)
@@ -130,12 +141,13 @@ export function registerAssistantSettingsCoreRoutes(app: express.Express) {
 
       if (error) return internalError(res, "Error in PUT /api/super-admin/assistant-settings:", error);
       clearAssistantTurnCache(); // the next turn reads the new settings
+      await logChanges(supabaseAdmin, settingsChanges(before || {}, updatePayload, req.user?.email || null)); // phase 3 item 8
 
       await supabaseAdmin.from('saas_security_logs').insert({
         user_id: req.user?.uid,
         user_email: req.user?.email,
         action: 'assistant_settings_updated',
-        details: `isEnabled=${updatePayload.is_enabled}, activeProvider=${updatePayload.active_provider}, activeModel=${updatePayload.active_model}, fallbackOrder=${JSON.stringify(updatePayload.fallback_order)}`,
+        details: `isEnabled=${updatePayload.is_enabled}, activeProvider=${updatePayload.active_provider}, activeModel=${updatePayload.active_model}, fallbackOrder=${JSON.stringify(updatePayload.fallback_order ?? 'kept')}`,
       }).then(({ error: logErr }: any) => {
         if (logErr) logger.warn({ err: logErr }, '[saas_security_logs] insert failed');
       });
@@ -151,6 +163,7 @@ export function registerAssistantSettingsCoreRoutes(app: express.Express) {
         temperature: updated.temperature,
         maxTokens: updated.max_tokens,
         dailyMessageLimit: updated.daily_message_limit,
+        ...controlsOut(updated),
         updatedAt: updated.updated_at,
         updatedBy: updated.updated_by,
         providers: await buildProviderStatusList(credRowsAfter || []),
@@ -190,6 +203,7 @@ export function registerAssistantSettingsCoreRoutes(app: express.Express) {
         });
         if (upsertErr) return internalError(res, "Error in POST /api/super-admin/assistant-settings/providers/:providerKey/test (credential upsert):", upsertErr);
         clearAssistantTurnCache(); // the next turn uses the new key
+        await logChanges(supabaseAdmin, [keyChange(providerKey, req.user?.email || null)]); // that it changed, never the key
         apiKeyToTest = bodyApiKey;
       } else {
         const { data: cred } = await supabaseAdmin
@@ -252,4 +266,61 @@ export function registerAssistantSettingsCoreRoutes(app: express.Express) {
       internalError(res, "Error in POST /api/super-admin/assistant-settings/providers/:providerKey/test:", err);
     }
   });
+
+  // seen-assistant-admin-task.md, phase 3 item 8: the last changes, before and after. A key's line has no value.
+  app.get("/api/super-admin/assistant-settings/changes", authenticate, authorize(['super_admin']), async (_req: any, res) => {
+    try {
+      const { supabaseAdmin } = await import("../supabase-admin.ts");
+      const { data, error } = await supabaseAdmin.from("assistant_settings_changes")
+        .select("changed_at, changed_by, field, old_value, new_value").order("changed_at", { ascending: false }).limit(50);
+      if (error) return internalError(res, "Error in GET /api/super-admin/assistant-settings/changes:", error);
+      res.json({ items: data || [] });
+    } catch (err: any) {
+      internalError(res, "Error in GET /api/super-admin/assistant-settings/changes:", err);
+    }
+  });
+
+  // Item 6: the shops whose owner agreed to another provider -- asked again if the provider changes.
+  app.get("/api/super-admin/assistant-reconsent", authenticate, authorize(['super_admin']), async (req: any, res) => {
+    try {
+      const { isKnownProvider } = await import("../aiProviderRegistry.ts");
+      const provider = String(req.query?.provider || '');
+      if (!isKnownProvider(provider)) return res.status(400).json({ error: `مزوّد غير معروف: ${provider}` });
+      const { supabaseAdmin } = await import("../supabase-admin.ts");
+      const { data, error } = await supabaseAdmin.rpc('assistant_reconsent_count', { p_provider: provider });
+      if (error) return internalError(res, "Error in GET /api/super-admin/assistant-reconsent:", error);
+      res.json({ count: Number(data) || 0 });
+    } catch (err: any) {
+      internalError(res, "Error in GET /api/super-admin/assistant-reconsent:", err);
+    }
+  });
+
+  // Item 3: this month's cost against the budget, for the bell (50, 80 and 100%).
+  app.get("/api/super-admin/assistant-budget", authenticate, authorize(['super_admin']), async (_req: any, res) => {
+    try {
+      const { supabaseAdmin } = await import("../supabase-admin.ts");
+      const [cost, set] = await Promise.all([
+        supabaseAdmin.rpc('assistant_month_cost'),
+        supabaseAdmin.from("assistant_settings").select("monthly_budget_sar, budget_action, usd_to_sar").eq("id", "global").maybeSingle(),
+      ]);
+      if (cost.error || set.error) return internalError(res, "Error in GET /api/super-admin/assistant-budget:", cost.error || set.error);
+      const out = controlsOut(set.data);
+      const costSar = Math.round((Number(cost.data?.cost_usd) || 0) * out.usdToSar * 100) / 100;
+      res.json({ month: cost.data?.month ?? null, costSar, budgetSar: out.monthlyBudgetSar, action: out.budgetAction,
+        level: budgetLevel(costSar, out.monthlyBudgetSar), unpricedCalls: Number(cost.data?.unpriced_calls) || 0 });
+    } catch (err: any) {
+      internalError(res, "Error in GET /api/super-admin/assistant-budget:", err);
+    }
+  });
+}
+
+/** The change log is a record, never the save's problem: a failed write is logged and the save stands. */
+async function logChanges(db: any, rows: ChangeRow[]): Promise<void> {
+  if (!rows.length) return;
+  try {
+    const { error } = await db.from('assistant_settings_changes').insert(rows);
+    if (error) throw error;
+  } catch (err) {
+    logger.warn({ err }, '[assistant-settings] the change log was not written');
+  }
 }

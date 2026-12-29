@@ -4,6 +4,7 @@ import type { Plan, Tenant } from '../../types';
 import { getSubscriptionInfo } from '../../utils/tenantSubscription';
 import { loadFounderDutyAlerts, type DutyAlert } from '../admin/founderDutyAlerts';
 import { dueDeletionQuery, useAdminPlans, useAdminTenants } from './adminData';
+import { budgetAlert, loadBudgetState } from './assistant/budgetAlert';
 
 /**
  * The platform header's bell (seen-superadmin-audit-2026-12-10-task.md,
@@ -15,7 +16,7 @@ import { dueDeletionQuery, useAdminPlans, useAdminTenants } from './adminData';
  */
 export interface SaaSAlert {
   id: string;
-  type: 'new_tenant' | 'trial_expiring' | DutyAlert['type'];
+  type: 'new_tenant' | 'trial_expiring' | 'assistant_budget' | DutyAlert['type'];
   title: string;
   message: string;
   date: string;
@@ -73,14 +74,23 @@ export function useSaaSAlerts(userRole: string | null, t: T, lang: string) {
     refetchInterval: 5 * 60_000,
     queryFn: () => loadFounderDutyAlerts(t, new Date(), () => qc.fetchQuery(dueDeletionQuery)),
   });
+  // Salem's month against its budget: the super admin only (the route refuses the support team).
+  const budget = useQuery({
+    queryKey: ['admin', 'assistant-budget'],
+    enabled: userRole === 'super_admin',
+    staleTime: 60_000,
+    refetchInterval: 15 * 60_000,
+    queryFn: loadBudgetState,
+  });
   const [read, setRead] = useState<string[]>(readIds);
 
   const alerts = useMemo(() => {
     if (!enabled) return [];
-    const all: SaaSAlert[] = [...(duty.data ?? []), ...tenantAlerts(tenants.data ?? [], plans.data ?? [], new Date(), t)];
+    const spend = budgetAlert(budget.data, t);
+    const all: SaaSAlert[] = [...(spend ? [spend] : []), ...(duty.data ?? []), ...tenantAlerts(tenants.data ?? [], plans.data ?? [], new Date(), t)];
     all.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     return all.map((a) => ({ ...a, read: read.includes(a.id) }));
-  }, [enabled, duty.data, tenants.data, plans.data, read, t]);
+  }, [enabled, duty.data, budget.data, tenants.data, plans.data, read, t]);
 
   const save = (ids: string[]) => { localStorage.setItem(READ_KEY, JSON.stringify(ids)); setRead(ids); };
   return {

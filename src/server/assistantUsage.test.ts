@@ -150,6 +150,21 @@ describe('recordProviderCall: the admin\'s test and the connection test', () => 
   });
 });
 
+describe('recordProviderCall: what the admin\'s «جرّب» shows (seen-assistant-admin-task.md, phase 3 item 7)', () => {
+  it('the tokens, the time and the cost the database recorded', async () => {
+    const db = { rpc: async () => ({ data: { recorded: true, cost_usd: 0.002378 }, error: null }) };
+    const out = await recordProviderCall(db as any, { kind: 'admin_test', userId: 'admin', provider: 'gemini', model: 'm', startedAt: Date.now() - 40, result: { steps: [step(9000, 3600, 260)] } });
+    expect(out).toMatchObject({ inputTokens: 5400, cachedTokens: 3600, outputTokens: 260, costUsd: 0.002378 });
+    expect(out.ms).toBeGreaterThanOrEqual(40);
+  });
+  it('a model with no price, or a record that failed: the cost is unknown, not 0', async () => {
+    const none = { rpc: async () => ({ data: { recorded: true, cost_usd: null }, error: null }) };
+    expect((await recordProviderCall(none as any, { kind: 'admin_test', provider: 'gemini', model: 'm', startedAt: Date.now() })).costUsd).toBeNull();
+    const failing = { rpc: async () => ({ data: null, error: { message: 'x' } }) };
+    expect((await recordProviderCall(failing as any, { kind: 'admin_test', provider: 'gemini', model: 'm', startedAt: Date.now() })).costUsd).toBeNull();
+  });
+});
+
 describe('measuredCall: a call wrapped, its line written, its answer or error unchanged', () => {
   it('worked: the answer, and an ok line', async () => {
     const db = fakeDb();

@@ -6,6 +6,7 @@ import { supabaseAdmin } from './supabase-admin.ts';
 import { sanitizeForOrFilter } from './assistantToolInput.ts';
 import { hasOperationalPermission, logToolCall, type AssistantToolContext } from './assistantToolGuard.ts';
 import { missingDraftFields, normalizeDraft, type InventoryDraftInput } from '../shared/inventoryDraft.ts';
+import { withoutSwitchedOff } from './assistantControls.ts';
 
 export const NO_CREATE_PERMISSION = 'ما عندك صلاحية تضيف أصناف، كلّم صاحب المحل.';
 const IMPORT_FIELDS = ['name', 'price', 'category', 'sku', 'barcode', 'unit', 'conversionRate', 'costPrice', 'taxType', 'minThreshold', 'description', 'ignore'] as const;
@@ -105,5 +106,6 @@ export function buildInventoryDraftTools(ctx: AssistantToolContext, z: any, tool
     },
   });
 
-  return { draftInventoryItem, draftInventoryImport };
+  // seen-assistant-admin-task.md, phase 3: a tool the founder switched off is not given to the model at all.
+  return withoutSwitchedOff({ draftInventoryItem, draftInventoryImport }, ctx.switches);
 }

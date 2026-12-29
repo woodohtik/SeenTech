@@ -58,19 +58,25 @@ export function registerAssistantTestRoute(app: express.Express) {
       // فعلياً، فخطأ سقف max_tokens (شائع مع نماذج Groq الصغيرة/التجريبية،
       // انظر extractMaxTokensCeiling) يجب أن يظهر للسوبر أدمن بوضوح ليصحّح
       // الإعداد، لا أن يُخفى أو يُستبدَل صامتاً كما في محادثة الإنتاج.
-      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      // seen-assistant-admin-task.md, phase 3 item 7: «measure» answers at the end, in JSON, with the reply's
+      // tokens, time and cost as recorded; without it the reply streams as before.
+      const measure = req.body?.measure === true;
+      if (!measure) res.setHeader('Content-Type', 'text/plain; charset=utf-8');
       let wroteAny = false;
+      let text = '';
       try {
         for await (const chunk of result.textStream) {
           wroteAny = true;
-          res.write(chunk);
+          if (measure) text += chunk;
+          else res.write(chunk);
         }
-        res.end();
-        await recordProviderCall(supabaseAdmin, { ...usage, result: { steps: await Promise.resolve(result.steps).catch(() => []) } });
+        if (!measure) res.end();
+        const summary = await recordProviderCall(supabaseAdmin, { ...usage, result: { steps: await Promise.resolve(result.steps).catch(() => []) } });
+        if (measure) res.json({ text, ...summary });
       } catch (streamErr: any) {
         logger.error({ err: streamErr }, 'Assistant test stream error');
         await recordProviderCall(supabaseAdmin, { ...usage, failed: true });
-        if (wroteAny) {
+        if (wroteAny && !measure) {
           res.write(`\n\n[${streamErr.message || 'حدث خطأ أثناء توليد الرد'}]`);
           res.end();
           return;

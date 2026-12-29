@@ -15,6 +15,7 @@ import { buildSalemFinish } from '../salemFinish'; // seen-salem-employee-task.m
 import { salemTermsBlock } from '../salemTerms';
 import { registerAssistantTestRoute } from './assistantTest';
 import { registerAssistantSettingsCoreRoutes } from './assistantSettings';
+import { budgetGuard, switchedOffNote } from '../assistantControls';
 
 // seen-ai-assistant-redesign-task.md 2-4: the signed-in person's own past conversations (30 days). Never
 // anyone else's: every query is filtered by their uid and shop inside assistantHistory.ts.
@@ -160,27 +161,26 @@ export function registerAssistantChatRoutes(app: express.Express) {
         return res.status(403).json({ error: 'assistant_disabled', message: SALEM_ERRORS.disabled });
       }
 
-      // The shop's switch, the owner's consent for this provider, and the day's
-      // count -- one call (assistant_begin_turn), same rules and order as the
-      // three it replaced. The keys and the tools are ready by the time it answers.
+      // The shop's switch, the owner's consent for this provider, and the day's count -- one call (assistant_begin_turn),
+      // same rules and order as the three it replaced. The keys and the tools are ready by the time it answers.
       // Phase 3: the audit rows wait in toolLog and are written once, after the reply.
-      const toolCtx = { tenantId, userId: req.user?.uid, userRole: req.user?.role, staffId: req.user?.staffId, timer, toolLog: [] as any[], usage: (await import('../assistantUsage.ts')).createUsageMeter({ tenantId, userId: req.user?.uid, kind: 'chat' }) };
-      const [turn, candidates, tools] = await Promise.all([
+      const toolCtx = { tenantId, userId: req.user?.uid, userRole: req.user?.role, staffId: req.user?.staffId, timer, toolLog: [] as any[], switches: settings, usage: (await import('../assistantUsage.ts')).createUsageMeter({ tenantId, userId: req.user?.uid, kind: 'chat' }) };
+      const [turn, candidates, tools, overBudget] = await Promise.all([
         beginAssistantTurn(supabaseAdmin, tenantId, settings.active_provider || '', settings.daily_message_limit || 0),
         loadProviderCandidates(supabaseAdmin, settings),
         (await loadAssistantTools()).buildAssistantTools(toolCtx),
-      ]).catch((err) => { logger.error({ err }, '[assistant] starting the turn failed'); return [null, null, null] as const; });
+        budgetGuard.stopped(supabaseAdmin, settings), // seen-assistant-admin-task.md, phase 3: the month's budget, read once a minute
+      ]).catch((err) => { logger.error({ err }, '[assistant] starting the turn failed'); return [null, null, null, false] as const; });
       timer.mark('begin_turn');
       if (!turn || !candidates || !tools) return res.status(500).json({ error: "Assistant settings unavailable" });
-      // تعطيل خاص بهذا المشترك (منفصل عن المفتاح العام أعلاه) -- طبقة حماية
-      // ثانية على مستوى الخادم، لا تكتفِ بما يعرضه GET status للواجهة فقط.
+      // تعطيل خاص بهذا المشترك (منفصل عن المفتاح العام أعلاه) -- طبقة حماية ثانية على الخادم، لا تكتفِ بما يعرضه GET status.
       if (turn.assistantEnabled === false) {
         return res.status(403).json({ error: 'assistant_disabled', message: SALEM_ERRORS.disabledForShop });
       }
-      // Decision 15: nothing goes to a provider before the shop's owner has turned the assistant on.
-      if (!turn.optedIn) {
+      if (!turn.optedIn) { // Decision 15: nothing goes to a provider before the shop's owner has turned the assistant on.
         return res.status(403).json({ error: 'assistant_opt_in_required', message: SALEM_ERRORS.optInRequired });
       }
+      if (overBudget) return res.status(503).json({ error: 'budget_reached', message: SALEM_ERRORS.budgetStopped }); // nothing to a provider
       if (turn.dailyLimit > 0 && turn.messageCount !== null && turn.messageCount > turn.dailyLimit) { // the shop's own limit first
         return res.status(429).json({ error: 'daily_limit_reached', message: SALEM_ERRORS.dailyLimit });
       }
@@ -200,7 +200,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
       const verticalContext = buildVerticalContext(vertical.nameAr, vertical.stages, vertical.capabilities);
       // Phase 4: the fixed part first, the person and the moment after it (assistantPrompt.ts).
       const instructions = buildAssistantInstructions({
-        persona: ASSISTANT_PERSONA_AND_KNOWLEDGE, platformText: settings.system_prompt, terms: salemTermsBlock(shopVertical),
+        persona: ASSISTANT_PERSONA_AND_KNOWLEDGE, platformText: (settings.system_prompt ?? '') + switchedOffNote(settings), terms: salemTermsBlock(shopVertical),
         userName: userName || '', role: req.user?.role, page, verticalContext,
       });
 
