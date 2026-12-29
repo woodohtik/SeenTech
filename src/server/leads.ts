@@ -12,14 +12,14 @@ import { z } from 'zod';
 /** The kinds of work each waiting page offers (its form's closed list; the labels are in content/pages). */
 export const WAITLIST_INTEREST = {
   waitlist_womens: ['abayas', 'dresses', 'both'],
-  waitlist_curtains: ['curtains', 'upholstery', 'furnishings'],
 } as const;
+// waitlist_curtains is gone (seen-clothing-direction-task.md, phase 2): no new request for curtains and upholstery.
+// The requests already in keep their names in the inbox and the sheet (leadsData.ts, leadSinks).
 
 /** The landing form's activities, as its options are written (Arabic and English). */
 const ACTIVITY: Record<string, string> = {
   'خياطة رجالية': 'mens', "Men's Tailoring": 'mens',
   'خياطة نسائية': 'womens', "Women's Tailoring": 'womens',
-  'كنب وستائر': 'curtains', 'Sofa & Curtains': 'curtains',
   'محل أقمشة': 'fabric', 'Fabric Store': 'fabric',
   'ملابس متخصصة': 'specialty', 'Specialty Clothing': 'specialty',
 };
@@ -41,7 +41,6 @@ const Waitlist = (kind: keyof typeof WAITLIST_INTEREST) => z.object({
 });
 const Lead = z.discriminatedUnion('kind', [
   Waitlist('waitlist_womens'),
-  Waitlist('waitlist_curtains'),
   z.object({ kind: z.literal('landing_demo'), ...base, activity: z.string().refine((a) => a in ACTIVITY) }),
 ]);
 
@@ -65,7 +64,7 @@ export function parseLead(body: unknown): ParsedLead {
   }
   return {
     ok: true,
-    lead: { source: v.kind, status: 'waitlist', name: v.name, phone: v.phone, city: v.city, interest: v.interest, business_type: v.kind === 'waitlist_womens' ? 'womens' : 'curtains' },
+    lead: { source: v.kind, status: 'waitlist', name: v.name, phone: v.phone, city: v.city, interest: v.interest, business_type: 'womens' },
   };
 }
 

@@ -93,7 +93,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     module: 'orders',
     to: '/orders',
     labelKey: 'common.orders',
-    icon: 'shopping-bag',
+    icon: 'seen-order-tag',
     allowedRoles: rolesWith('orders.view'),
     permission: 'orders.view',
     group: 'tenant'
@@ -106,7 +106,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     module: ['pos', 'orders', 'invoicing'],
     to: '/sales',
     labelKey: 'common.sales',
-    icon: 'monitor',
+    icon: 'seen-register',
     allowedRoles: rolesWith(...SALES_PERMISSIONS),
     permissions: [...SALES_PERMISSIONS],
     group: 'tenant'
@@ -116,7 +116,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     module: 'orders',
     to: '/quotes',
     labelKey: 'common.quotes',
-    icon: 'file-text',
+    icon: 'file-invoice',
     allowedRoles: rolesWith('orders.view'),
     permission: 'orders.view',
     group: 'tenant',
@@ -127,7 +127,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     module: 'customers',
     to: '/customers',
     labelKey: 'common.customers',
-    icon: 'user-circle',
+    icon: 'seen-measure-book',
     allowedRoles: rolesWith('customers.view'),
     permission: 'customers.view',
     group: 'tenant'
@@ -137,7 +137,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     module: 'inventory',
     to: '/inventory',
     labelKey: 'common.inventory',
-    icon: 'package',
+    icon: 'seen-fabric-bolt',
     allowedRoles: rolesWith('inventory.view'),
     permission: 'inventory.view',
     group: 'tenant'
@@ -146,7 +146,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     id: 'suppliers',
     to: '/suppliers',
     labelKey: 'common.suppliers',
-    icon: 'briefcase',
+    icon: 'truck-delivery',
     allowedRoles: rolesWith('suppliers.manage'),
     permission: 'suppliers.manage',
     group: 'tenant'
@@ -155,7 +155,7 @@ export const NAVIGATION_CONFIG: NavItemConfig[] = [
     id: 'reports',
     to: '/reports',
     labelKey: 'common.reports',
-    icon: 'bar-chart-3',
+    icon: 'chart-bar',
     allowedRoles: rolesWith('reports.view', 'reports.inventory'),
     // The warehouse keeper: the stock and suppliers tabs (seen-reports-by-role-study.md, ف4).
     permissions: ['reports.view', 'reports.inventory'],

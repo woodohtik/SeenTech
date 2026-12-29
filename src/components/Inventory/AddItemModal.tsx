@@ -1,4 +1,7 @@
 import { ProductKindChoice } from './ProductKindChoice';
+import { productStartFor } from './productStart';
+import { useSuppliersList } from './useSuppliersList';
+import { sellsReadyMadeOnly } from '../../services/verticalService';
 import { useDialogBehavior } from '../ui/DialogFrame';
 import { VariantOpeningBalance, variantOpeningQuantities, type VariantOpeningState } from './VariantOpeningBalance';
 import { priceOverrideFor } from '../../utils/variantRows';
@@ -28,7 +31,9 @@ const AddItemModal = ({ onClose, tenantId, branches, initialForm, onSaved }: any
   const { dir } = useDirection();
   const { currentStaff } = useStaff();
   const { error: toastError, formError, success: toastSuccess, handleError } = useToast();
-  const { inventoryCategories, isLegacyVertical, vertical } = useVerticalConfig();
+  const { inventoryCategories, isLegacyVertical, vertical, capabilities } = useVerticalConfig();
+  // A ready-made shop starts on a piece with its size and colour (seen-ready-made-vertical-task.md, phase 2 item 2).
+  const start = useMemo(() => productStartFor(capabilities, inventoryCategories), [capabilities, inventoryCategories]);
   const categorySeed = useMemo(
     () =>
       isLegacyVertical
@@ -37,31 +42,17 @@ const AddItemModal = ({ onClose, tenantId, branches, initialForm, onSaved }: any
     [isLegacyVertical, inventoryCategories]
   );
   const categoryPicker = useTenantCategoryPicker(tenantId, "inventory", categorySeed);
-  const [suppliersList, setSuppliersList] = useState<any[]>([]);
+  const suppliersList = useSuppliersList(tenantId);
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, boolean>>({});
   // «متقدم»: the attribute builder in this modal; the rows wait in pendingVariantRows
   // until the base item exists, and handleAdd saves them in the same submit.
-  const [productMode, setProductMode] = useState<"simple" | "advanced">("simple");
+  const [productMode, setProductMode] = useState<"simple" | "advanced">(() => (initialForm ? "simple" : start.mode));
   const [pendingVariantRows, setPendingVariantRows] = useState<GeneratedRow[]>([]);
   // seen-product-variants-barcode-po-price-task.md, phase 3: how the opening
   // balance goes on the variants -- the same for each (default) or shared.
   const [variantOpening, setVariantOpening] = useState<VariantOpeningState>({ mode: 'same', pinned: {} });
-  const [formData, setFormData] = useState(() => (initialForm as ReturnType<typeof defaultItemForm> | undefined) ?? defaultItemForm());
-
-  useEffect(() => {
-    const fetchSuppliers = async () => {
-      const { data } = await supabase
-        .from("suppliers")
-        .select("id, name")
-        .eq("tenant_id", tenantId)
-        .order("name", { ascending: true });
-      if (data) {
-        setSuppliersList(data);
-      }
-    };
-    fetchSuppliers();
-  }, [tenantId]);
+  const [formData, setFormData] = useState(() => (initialForm as ReturnType<typeof defaultItemForm> | undefined) ?? { ...defaultItemForm(), ...start.form });
 
   useEffect(() => {
     const fetchTenantTaxSettings = async () => {
@@ -176,7 +167,7 @@ const AddItemModal = ({ onClose, tenantId, branches, initialForm, onSaved }: any
     setSubmitting(true);
     try {
       const openingOnVariants = productMode === "advanced" && variantRowsToSave.length > 0;
-      const { item, openingSaved } = await createInventoryItem(supabase, formData, { tenantId, branches, currentStaff, openingOnVariants });
+      const { item, openingSaved } = await createInventoryItem(supabase, formData, { tenantId, branches, currentStaff, openingOnVariants, readyMade: sellsReadyMadeOnly(capabilities) });
       if (!openingSaved) toastError(t('inventory.opening_balance_not_saved'));
       const mainBranch = branches.find((b: any) => b.is_main) || branches[0];
 
@@ -300,7 +291,7 @@ const AddItemModal = ({ onClose, tenantId, branches, initialForm, onSaved }: any
             </div>
           </div>
 
-          <ProductKindChoice category={formData.category} onChoose={(c) => setFormData((f: typeof formData) => ({ ...f, category: c, ...(c === 'fabric' ? { unit: 'roll' } : { unit: 'piece', conversionRate: 1 }) }))} />
+          {start.kindChoice && <ProductKindChoice category={formData.category} onChoose={(c) => setFormData((f: typeof formData) => ({ ...f, category: c, ...(c === 'fabric' ? { unit: 'roll' } : { unit: 'piece', conversionRate: 1 }) }))} />}
           <ProductFormFields
             showWholesalePrice={vertical === 'fabric_store'}
             showServiceToggle={vertical !== 'mens_tailoring'}
@@ -335,6 +326,7 @@ const AddItemModal = ({ onClose, tenantId, branches, initialForm, onSaved }: any
               basePrice={Number(formData.pricePerUnit) || 0}
               tenantId={tenantId}
               hasOpeningBalance={(Number(formData.openingBalance) || 0) > 0}
+              startAttributes={start.attributes.map((a) => t(`inventory.variants.attribute_${a}`))}
               onCancel={() => {
                 setProductMode("simple");
                 setPendingVariantRows([]);

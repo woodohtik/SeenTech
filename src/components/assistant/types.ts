@@ -13,6 +13,24 @@ export interface CardOutcome {
   note: string;
   count?: number;
   failures?: Array<{ rowNumber: number; name: string; reason: string }>;
+  /** Pressed in the chat (seen-salem-chat-buttons-task.md): the press and Salem's answer are messages, so Salem reads those, not the note too. */
+  inChat?: boolean;
+}
+
+/** Which draft: the reply that holds it and the tool's place in it. */
+export interface CardRef { messageId: string; toolIndex: number }
+
+/**
+ * A message the chat wrote itself (seen-salem-chat-buttons-task.md, phase 3): the button you pressed, as your
+ * words, and Salem's answer once the save is done. No request is sent for them and no message is counted; they
+ * go with the next question once, as history.
+ */
+export interface LocalMeta {
+  card: CardRef;
+  /** «يكتب…» while the save runs. */
+  pending?: boolean;
+  /** The save failed: the draft waits for a yes again, from this message. */
+  retry?: boolean;
 }
 
 export interface ChatMessage {
@@ -31,8 +49,15 @@ export interface ChatMessage {
   ratingClosed?: boolean;
   /** A spreadsheet the employee attached: the bubble shows it; `content` is its summary for Salem. */
   attachment?: { name: string; size: number };
+  /** Your photo for the item being added, as a small picture (seen-salem-employee-task.md, phase 2). */
+  photo?: string;
+  /** The page's own message (your photo, Salem's ready line about it): never sent to the AI. */
+  aside?: boolean;
   /** Yours only: the message you replied to (seen-salem-chat-round2-task.md, item 3), at most 300 characters. */
   quote?: { role: 'user' | 'assistant'; text: string };
+  local?: LocalMeta;
+  /** Salem wrote it on his own (seen-salem-employee-task.md, phase 4): the ids of its messages, one per bubble. */
+  nudges?: string[];
 }
 
 /**

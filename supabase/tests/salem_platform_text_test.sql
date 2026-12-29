@@ -8,7 +8,8 @@ SELECT plan(3);
 SELECT is(
   (SELECT column_default FROM information_schema.columns
     WHERE table_schema = 'public' AND table_name = 'assistant_settings' AND column_name = 'system_prompt'),
-  '''سين برنامج لإدارة محلات التفصيل (رجالي ونسائي وستائر وتنجيد). ساعد صاحب المحل والموظفين بإجابات قصيرة باللهجة، ودلّهم على مكان كل شي في النظام.''::text',
+  -- Since seen-clothing-direction-task.md (20270315000000): the clothing text.
+  '''سين برنامج لإدارة محلات الملابس، تفصيل وجاهز (رجالي ونسائي). ساعد صاحب المحل والموظفين بإجابات قصيرة باللهجة، ودلّهم على مكان كل شي في النظام.''::text',
   'system_prompt: the new default'
 );
 SELECT is(

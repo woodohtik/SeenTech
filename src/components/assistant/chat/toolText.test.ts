@@ -12,7 +12,9 @@ beforeAll(async () => {
   t = inst.t.bind(inst);
 });
 const text = (name: string, result: any) => sectionsToPlainText(toolSections(name, result, { t, locale: 'ar' }), t);
-const today = new Date().toISOString().slice(0, 10);
+// The local day, as the lines are read: toISOString() is UTC's, a day behind between midnight and 3 in Riyadh.
+const now = new Date();
+const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
 const DATA: Record<string, [any, string[]]> = {
   getSalesSummary: [{ totalSales: 2340, totalRevenueCollected: 1900, totalTax: 305, invoiceCount: 7 }, ['إجمالي المبيعات: 2,340 ريال', 'المحصّل: 1,900 ريال', 'الضريبة: 305 ريال', '7 فاتورة']],

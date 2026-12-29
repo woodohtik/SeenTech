@@ -5,19 +5,8 @@ import { supabase } from '../lib/supabase/client';
 import { handleError, OperationType } from '../lib/appErrors';
 import { cn } from '../lib/utils';
 import { PriceDisplay } from './PriceDisplay';
-import { 
-  FileText, 
-  Layout, 
-  AlignRight, 
-  AlignCenter, 
-  AlignLeft, 
-  Upload,
-  Zap,
-  X as CloseIcon,
-  Save,
-  Eye,
-  CheckCircle2
-} from 'lucide-react';
+import { FileText, Layout, AlignRight, AlignCenter, AlignLeft, Upload, X as CloseIcon, Save, Eye, CheckCircle2 } from 'lucide-react';
+import { Icon } from './ui/Icon';
 import Branding from './Branding';
 import { ThermalInvoice, StandardInvoice, InvoiceData, InvoiceLayoutSettingsType } from './printing/InvoiceReceipt';
 
@@ -332,7 +321,7 @@ export default function InvoiceLayoutSettings({ tenantId, canEdit = true }: Invo
               <label className="flex items-center justify-between p-3 main-640:p-4 bg-warning/5 rounded-2xl border border-warning/20 cursor-pointer hover:bg-warning/10 transition-all gap-3 main-640:gap-4">
                 <div className={cn("flex items-start gap-3 min-w-0", isRtl ? "text-right" : "text-left")}>
                   <div className="p-2.5 bg-warning text-white rounded-xl shrink-0 shadow-sm">
-                    <Zap size={20} className="animate-pulse" />
+                    <Icon name="receipt" size={20} />
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">

@@ -45,7 +45,7 @@ export function buildInventoryDraftTools(ctx: AssistantToolContext, z: any, tool
   };
 
   const draftInventoryItem = tool({
-    description: 'جهّز مسودة صنف جديد للمخزون (قماش أو منتج) من وصف الموظف، وتحقق منها. ما تحفظ شي: الموظف يحفظ من زر «احفظ» تحت المسودة. ترجع missing (الإلزامي الناقص)، وduplicates (أصناف بنفس الاسم أو SKU أو الباركود)، وsupplier.',
+    description: 'جهّز مسودة صنف جديد للمخزون (قماش أو منتج) من وصف الموظف، وتحقق منها. ما تحفظ شي: النظام يسأل الموظف أحفظه؟ وهو يحفظ بكلمة. ترجع missing (الإلزامي الناقص)، وduplicates (أصناف بنفس الاسم أو SKU أو الباركود)، وsupplier.',
     inputSchema: z.object({
       name: z.string().optional().describe('اسم الصنف'),
       kind: z.enum(['fabric', 'product']).optional().describe('fabric: قماش، product: منتج جاهز'),

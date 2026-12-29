@@ -96,7 +96,7 @@ describe('what the seed never writes', () => {
 });
 
 test('the arguments', () => {
-  expect(parseArgs(['--tenant', T.toUpperCase(), '--reset'])).toEqual({ tenant: T, reset: true, projectRef: null });
+  expect(parseArgs(['--tenant', T.toUpperCase(), '--reset'])).toEqual({ tenant: T, reset: true, projectRef: null, profile: 'training' });
   expect(() => parseArgs([])).toThrow(/usage/);
   expect(() => parseArgs(['--tenant', T, '--project-ref', 'x'])).toThrow();
 });

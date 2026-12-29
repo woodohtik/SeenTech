@@ -26,7 +26,7 @@ test('page title and canonical come from frontmatter/article', () => {
 
 test('inline "وين تدخل منصة سين؟" box keeps its wording and opens the sign-up screen', () => {
   const html = renderArticlePage(baseArticle, parsed, [baseArticle, otherArticle]);
-  expect(html).toContain('نوريك إياه في محلك');
+  expect(html).toContain('شوفه على طلبات محلك');
   expect(html).toMatch(/href="https:\/\/www\.seentech\.io\/login\?view=register" data-track="cta_inline"/);
   expect(html).not.toContain('#book');
 });

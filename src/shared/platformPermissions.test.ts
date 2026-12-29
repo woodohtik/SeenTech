@@ -17,7 +17,7 @@ describe('the platform roles on a shop\'s page', () => {
   });
 
   it('question 1: who edits what', () => {
-    expect(tenantFieldsFor('super_admin').sort()).toEqual(['address', 'assistant_enabled', 'city', 'commercial_register', 'is_test', 'name', 'national_address', 'phone', 'vat_number']);
+    expect(tenantFieldsFor('super_admin').sort()).toEqual(['address', 'assistant_enabled', 'city', 'commercial_register', 'is_showcase', 'is_test', 'name', 'national_address', 'phone', 'vat_number']);
     expect(tenantFieldsFor('support_tech').sort()).toEqual(['address', 'city', 'name', 'phone']);
     expect(tenantFieldsFor('billing_admin')).toEqual([]);
     expect(tenantFieldsFor('sales')).toEqual([]);

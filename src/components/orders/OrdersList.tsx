@@ -1,7 +1,7 @@
 import { OccasionBadges } from './OccasionBadges';
 import React from 'react';
 import { customerTotalDue, orderBadgeDue } from '../../utils/orderDues';
-import { ShoppingBag, Calendar, CheckCircle2, AlertCircle, ChevronDown, Trash2, Printer, Eye, CreditCard, Info, Zap } from 'lucide-react';
+import { ShoppingBag, Calendar, CheckCircle2, AlertCircle, ChevronDown, Trash2, Printer, Eye, CreditCard, Info } from 'lucide-react';
 import { Customer } from '../../types';
 import { cn, formatCurrency, getCurrencySymbol } from '../../lib/utils';
 import { motion } from 'motion/react';
@@ -138,7 +138,6 @@ export default function OrdersList({ onCreate, empty = ordersEmpty('active', fal
                         )}
                         {order.isTest && (
                           <span className="text-sm bg-[var(--seen-danger-bg)] text-danger px-1.5 py-0.5 rounded-md font-black flex items-center gap-0.5 shrink-0">
-                            <Zap size={8} />
                             {t('orders.test_data_badge')}
                           </span>
                         )}
@@ -367,7 +366,6 @@ export default function OrdersList({ onCreate, empty = ordersEmpty('active', fal
                       </span>
                       {order.isTest && (
                         <span className="text-sm bg-[var(--seen-danger-bg)] text-danger px-2 py-0.5 rounded-full font-black uppercase flex items-center gap-1">
-                          <Zap size={10} />
                           {t('orders.test_data_badge')}
                         </span>
                       )}

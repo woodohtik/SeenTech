@@ -18,7 +18,8 @@ import { periodOf, usePeriodReadings } from './usePeriodReadings';
 import type { RawMoneyReadings } from '../home/moneyReadings';
 
 
-export function PeriodReadings({ dateRange, filtered }: { dateRange: { start: string; end: string }; filtered: boolean }) {
+/** orderWork: the shop makes things to order (a ready-made shop does not -- no on-time or turnaround reading). */
+export function PeriodReadings({ dateRange, filtered, orderWork = true }: { dateRange: { start: string; end: string }; filtered: boolean; orderWork?: boolean }) {
   const { t } = useTranslation();
   const { from, to } = periodOf(dateRange.start, dateRange.end);
   const q = usePeriodReadings(from, to);
@@ -51,11 +52,15 @@ export function PeriodReadings({ dateRange, filtered }: { dateRange: { start: st
             value={<PriceDisplay amount={Number(r.receivables.total)} />}
             detail={<span className={Number(r.receivables.d61_plus) > 0 ? 'text-danger' : undefined}>{t('reports.period.over_60')} <PriceDisplay amount={Number(r.receivables.d61_plus)} /></span>} />
         )}
-        <ReadingKpi id="period-on-time" title={t('reports.period.on_time')} icon={<CalendarCheck aria-hidden="true" />} tone="success"
-          value={<ReadingNumber>{pct === null ? '—' : `${pct}%`}</ReadingNumber>}
-          detail={t('reports.period.on_time_of', { on: r.on_time.on_time, n: r.on_time.delivered, count: r.on_time.delivered })} />
-        <ReadingKpi id="period-turnaround" title={t('reports.period.turnaround')} icon={<Clock aria-hidden="true" />}
-          value={r.turnaround_days === null ? '—' : t('reports.days_value', { n: r.turnaround_days })} />
+        {orderWork && (
+          <ReadingKpi id="period-on-time" title={t('reports.period.on_time')} icon={<CalendarCheck aria-hidden="true" />} tone="success"
+            value={<ReadingNumber>{pct === null ? '—' : `${pct}%`}</ReadingNumber>}
+            detail={t('reports.period.on_time_of', { on: r.on_time.on_time, n: r.on_time.delivered, count: r.on_time.delivered })} />
+        )}
+        {orderWork && (
+          <ReadingKpi id="period-turnaround" title={t('reports.period.turnaround')} icon={<Clock aria-hidden="true" />}
+            value={r.turnaround_days === null ? '—' : t('reports.days_value', { n: r.turnaround_days })} />
+        )}
         {r.discounts && (
           <ReadingKpi id="period-discounts" title={t('reports.period.discounts')} icon={<Percent aria-hidden="true" />}
             value={<PriceDisplay amount={Number(r.discounts.manual) + Number(r.discounts.offers)} />}

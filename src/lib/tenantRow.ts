@@ -11,6 +11,7 @@
  * Returns the same `{ data, error }` shape a direct PostgREST read gives.
  */
 import { supabase } from './supabase/client';
+import { setShowcaseShop } from './showcaseShop';
 
 type TenantRead = { data: Record<string, any> | null; error: any };
 
@@ -65,4 +66,14 @@ export function setTestTools(on: boolean): void {
  */
 export function setVatOff(on: boolean): void {
   if (typeof document !== 'undefined') document.documentElement.classList.toggle('seen-vat-off', on);
+}
+
+/**
+ * What only some shops see, from the shop's row: the test-data tools (a test shop, but not a
+ * «محل عرض»: seen-showcase-shop-task.md, question 4), the showcase flag itself, and the VAT-off texts.
+ */
+export function applyShopFlags(row: Record<string, any>): void {
+  setTestTools(row.is_test === true && row.is_showcase !== true);
+  setShowcaseShop(row.is_showcase === true);
+  setVatOff(row.is_tax_enabled === false);
 }

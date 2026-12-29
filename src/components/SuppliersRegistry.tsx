@@ -1,18 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { 
-  Building, 
-  Search, 
-  ExternalLink, 
-  BookOpen, 
-  DollarSign, 
-  Edit2, 
-  Trash2,
-  Phone,
-  ShieldCheck,
-  FileSpreadsheet,
-  Plus
-} from 'lucide-react';
+import { Building, Search, ExternalLink, BookOpen, Edit2, Trash2, Phone, ShieldCheck, FileSpreadsheet, Plus } from 'lucide-react';
+import { Icon } from './ui/Icon';
 import { getSupplierTransactions } from '../services/supplierAccountsService';
 import { SupplierTransaction } from '../types/supplierLedger';
 import { Supplier } from '../types';
@@ -221,7 +210,7 @@ export default function SuppliersRegistry({
                         title={t('procurement.payout_voucher', 'سند صرف')}
                         className="p-2 bg-content hover:bg-content/90 text-white rounded-xl text-sm font-black flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
                       >
-                        <DollarSign size={13} />
+                        <Icon name="seen-riyal" size={14} />
                         <span>{t('procurement.payout_voucher', 'سند صرف')}</span>
                       </button>
 

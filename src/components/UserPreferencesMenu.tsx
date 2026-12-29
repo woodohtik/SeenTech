@@ -1,22 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import {
-  UserCircle,
-  Settings,
-  Lock,
-  LogOut,
-  Globe,
-  Sun,
-  Moon,
-  LayoutGrid,
-  Maximize2,
-  Minimize2,
-  Sparkles,
-  Compass,
-  ChevronDown,
-  Bell,
-  BellOff
-} from 'lucide-react';
+import { UserCircle, Settings, Lock, LogOut, Globe, Sun, Moon, LayoutGrid, Maximize2, Minimize2, Compass, ChevronDown, Bell, BellOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTheme, ThemeType } from '../contexts/ThemeContext';
 import { Staff } from '../types';

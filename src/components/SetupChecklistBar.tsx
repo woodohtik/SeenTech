@@ -2,22 +2,10 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import {
-  Store,
-  Package,
-  UserPlus,
-  Scissors,
-  Monitor,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Check,
-  Sparkles,
-} from 'lucide-react';
+import { Store, Package, UserPlus, Scissors, Monitor, ChevronDown, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { Icon } from './ui/Icon';
 import { cn } from '../lib/utils';
-import { tourChecklist } from '../config/tourSteps';
-import { useVerticalConfig } from '../hooks/useVerticalConfig';
-import { isPosOn } from './sales/salesSections';
+import { useTourChecklist } from '../hooks/useTourChecklist';
 import { useSetupChecklist } from '../hooks/useSetupChecklist';
 import { isRtlLang } from '../lib/direction';
 
@@ -46,12 +34,7 @@ export default function SetupChecklistBar({ tenantId, hasPermission }: SetupChec
   const navigate = useNavigate();
   const isRtl = isRtlLang(i18n.language);
   const Chevron = isRtl ? ChevronLeft : ChevronRight;
-  const posOn = isPosOn(useVerticalConfig().modules); // without the selling screen, no «أول عملية بيع»
-
-  const checklist = React.useMemo(
-    () => tourChecklist(posOn).filter((item) => !item.permission || hasPermission(item.permission)),
-    [hasPermission, posOn]
-  );
+  const checklist = useTourChecklist(hasPermission); // without the selling screen, no «أول عملية بيع»
 
   const { visibleItems, activeItem, completedCount, totalCount, isComplete, loading } = useSetupChecklist(
     tenantId,
@@ -72,7 +55,7 @@ export default function SetupChecklistBar({ tenantId, hasPermission }: SetupChec
         <div className="bg-surface border-b border-border shrink-0" dir={isRtl ? 'rtl' : 'ltr'}>
           <div className="flex items-center gap-3 px-4 py-2.5">
             <div className="w-8 h-8 shrink-0 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
-              <Sparkles size={16} />
+              <Icon name="clipboard-check" size={16} />
             </div>
 
             <button

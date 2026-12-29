@@ -4,11 +4,14 @@ import { logger } from "../logger.ts";
 import { internalError } from '../http';
 import { registerAssistantStatusRoute } from './assistantStatus';
 import { registerAssistantCardOutcomeRoute } from './assistantCardOutcome';
+import { registerSalemNudgeRoutes } from './salemNudges';
 import { ASSISTANT_PERSONA_AND_KNOWLEDGE, SALEM_ERRORS, streamAssistantReply, endTurnWithError } from '../assistantReply';
 import { createTurnTimer } from '../assistantTimings';
 import { loadAssistantSettings, loadProviderCandidates, loadVerticalContext, beginAssistantTurn, clearAssistantTurnCache, loadAi, loadAssistantTools, logProviderFallback } from '../assistantTurn';
 import { flushToolCalls } from '../assistantToolGuard';
 import { buildAssistantInstructions, replyTokenLimit } from '../assistantPrompt';
+import { buildSalemFinish } from '../salemFinish'; // seen-salem-employee-task.md, phase 1
+import { salemTermsBlock } from '../salemTerms';
 import { registerAssistantTestRoute } from './assistantTest';
 
 // seen-ai-assistant-redesign-task.md 2-4: the signed-in person's own past
@@ -155,9 +158,9 @@ export function registerAssistantSettingsRoutes(app: express.Express) {
       internalError(res, "Error in GET /api/super-admin/assistant-feedback:", err);
     }
   });
-  // "Is the assistant on for this shop, and has its owner turned it on?" -- routes/assistantStatus.ts.
-  registerAssistantStatusRoute(app);
+  registerAssistantStatusRoute(app); // "Is the assistant on for this shop, and has its owner turned it on?"
   registerAssistantCardOutcomeRoute(app); // Salem's draft cards: saved or cancelled, into the tool-call log
+  registerSalemNudgeRoutes(app); // Salem writes first (seen-salem-employee-task.md, phase 4)
   app.get("/api/super-admin/assistant-settings", authenticate, authorize(['super_admin']), async (req: any, res) => {
     try {
       const { supabaseAdmin } = await import("../supabase-admin.ts");
@@ -328,7 +331,7 @@ export function registerAssistantSettingsRoutes(app: express.Express) {
       try {
         const model = await buildModelForProvider(providerKey, modelName, apiKeyToTest);
         const { generateText } = await import('ai');
-        await generateText({ model, prompt: 'قل "تم الاتصال بنجاح" فقط.', maxOutputTokens: 20 });
+        await (await import('../assistantUsage.ts')).measuredCall(supabaseAdmin, { kind: 'connection_test', userId: req.user?.uid, provider: providerKey, model: modelName }, () => generateText({ model, prompt: 'قل "تم الاتصال بنجاح" فقط.', maxOutputTokens: 20 }));
         success = true;
         message = 'تم الاتصال بنجاح';
       } catch (err: any) {
@@ -402,7 +405,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
       // count -- one call (assistant_begin_turn), same rules and order as the
       // three it replaced. The keys and the tools are ready by the time it answers.
       // Phase 3: the audit rows wait in toolLog and are written once, after the reply.
-      const toolCtx = { tenantId, userId: req.user?.uid, userRole: req.user?.role, staffId: req.user?.staffId, timer, toolLog: [] as any[] };
+      const toolCtx = { tenantId, userId: req.user?.uid, userRole: req.user?.role, staffId: req.user?.staffId, timer, toolLog: [] as any[], usage: (await import('../assistantUsage.ts')).createUsageMeter({ tenantId, userId: req.user?.uid, kind: 'chat' }) };
       const [turn, candidates, tools] = await Promise.all([
         beginAssistantTurn(supabaseAdmin, tenantId, settings.active_provider || '', settings.daily_message_limit || 0),
         loadProviderCandidates(supabaseAdmin, settings),
@@ -419,7 +422,7 @@ export function registerAssistantChatRoutes(app: express.Express) {
       if (!turn.optedIn) {
         return res.status(403).json({ error: 'assistant_opt_in_required', message: SALEM_ERRORS.optInRequired });
       }
-      if (settings.daily_message_limit > 0 && turn.messageCount !== null && turn.messageCount > settings.daily_message_limit) {
+      if (turn.dailyLimit > 0 && turn.messageCount !== null && turn.messageCount > turn.dailyLimit) { // the shop's own limit first
         return res.status(429).json({ error: 'daily_limit_reached', message: SALEM_ERRORS.dailyLimit });
       }
 
@@ -435,10 +438,10 @@ export function registerAssistantChatRoutes(app: express.Express) {
       const shopVertical = turn.vertical || 'mens_tailoring';
       const vertical = await loadVerticalContext(supabaseAdmin, shopVertical);
       timer.mark('vertical');
-      const verticalContext = buildVerticalContext(vertical.nameAr, vertical.stages);
+      const verticalContext = buildVerticalContext(vertical.nameAr, vertical.stages, vertical.capabilities);
       // Phase 4: the fixed part first, the person and the moment after it (assistantPrompt.ts).
       const instructions = buildAssistantInstructions({
-        persona: ASSISTANT_PERSONA_AND_KNOWLEDGE, platformText: settings.system_prompt,
+        persona: ASSISTANT_PERSONA_AND_KNOWLEDGE, platformText: settings.system_prompt, terms: salemTermsBlock(shopVertical),
         userName: userName || '', role: req.user?.role, page, verticalContext,
       });
 
@@ -476,25 +479,22 @@ export function registerAssistantChatRoutes(app: express.Express) {
       // The page hears at once that the question was accepted (phase 2 item 6).
       res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
       res.write(JSON.stringify({ t: 'status', name: 'thinking' }) + '\n');
-      // A reply the person stopped is not kept: they never saw the rest of it.
-      let clientGone = false;
+      let clientGone = false; // a reply the person stopped is not kept: they never saw the rest of it
+      const chat = quoting.withQuote(conversationMessages, quote); // round 2: the quote before the question, as context
+      const maxOut = replyTokenLimit(settings.max_tokens, lastQuestion);
       res.on('close', () => { if (!res.writableFinished) clientGone = true; });
 
       const reply = await streamAssistantReply(
         candidates,
         (model, maxOutputTokensOverride) => streamText({
-          model,
-          instructions,
-          messages: quoting.withQuote(conversationMessages, quote), // round 2: the quote before the question, as context
-          temperature: settings.temperature,
-          maxOutputTokens: maxOutputTokensOverride ?? replyTokenLimit(settings.max_tokens, lastQuestion),
-          tools,
-          stopWhen: stepCountIs(5),
+          model, instructions, messages: chat, temperature: settings.temperature, maxOutputTokens: maxOutputTokensOverride ?? maxOut, tools, stopWhen: stepCountIs(5),
         }),
         res,
         logProviderFallback(supabaseAdmin, req.user, tenantId),
         timer,
-      ).finally(() => flushToolCalls(toolCtx));
+        // The words wait for the whole reply, then are cleaned and their numbers checked (salemFinish.ts).
+        buildSalemFinish({ instructions, messages: chat, tools, temperature: settings.temperature, maxOutputTokens: maxOut, usage: toolCtx.usage }), toolCtx.usage,
+      ).finally(() => Promise.all([flushToolCalls(toolCtx), toolCtx.usage.flush(supabaseAdmin, { stopped: clientGone })])); // + each try's numbers (seen-assistant-admin-task.md)
 
       const historyId = await questionStored;
       if (historyId && reply && !clientGone) {

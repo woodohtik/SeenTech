@@ -24,7 +24,7 @@ export interface ProviderCandidate { providerKey: string; modelName: string; api
 
 const settingsCache = createTtlCache<any>(ASSISTANT_CACHE_MS);
 const candidatesCache = createTtlCache<ProviderCandidate[]>(ASSISTANT_CACHE_MS);
-const verticalCache = createTtlCache<{ nameAr: string | undefined; stages: any[] }>(ASSISTANT_CACHE_MS);
+const verticalCache = createTtlCache<{ nameAr: string | undefined; stages: any[]; capabilities: any }>(ASSISTANT_CACHE_MS);
 
 export function clearAssistantTurnCache(): void {
   settingsCache.clear();
@@ -71,13 +71,13 @@ export function loadProviderCandidates(db: Db, settings: any): Promise<ProviderC
 }
 
 /** A shop activity's Arabic name and its workflow stages. */
-export function loadVerticalContext(db: Db, vertical: string): Promise<{ nameAr: string | undefined; stages: any[] }> {
+export function loadVerticalContext(db: Db, vertical: string): Promise<{ nameAr: string | undefined; stages: any[]; capabilities: any }> {
   return verticalCache.get(vertical, async () => {
     const [{ data: verticalRow }, { data: stageRows }] = await Promise.all([
-      db.from('verticals').select('name_ar').eq('key', vertical).maybeSingle(),
+      db.from('verticals').select('name_ar, capabilities').eq('key', vertical).maybeSingle(),
       db.from('vertical_workflow_stages').select('stage_key, label_ar, phase, sort').eq('vertical_key', vertical).order('sort'),
     ]);
-    return { nameAr: (verticalRow as any)?.name_ar, stages: (stageRows || []) as any[] };
+    return { nameAr: (verticalRow as any)?.name_ar, stages: (stageRows || []) as any[], capabilities: (verticalRow as any)?.capabilities ?? null };
   });
 }
 
@@ -87,12 +87,15 @@ export interface AssistantTurnStart {
   vertical: string | null;
   optedIn: boolean;
   messageCount: number | null;
+  /** The shop's own limit, or the platform's (seen-assistant-admin-task.md, phase 1 item 9). 0: no limit. */
+  dailyLimit: number;
 }
 
 /**
  * The shop's switch and activity, the owner's consent for this provider, and
- * the day's count raised by one (only when the shop is on and consented, and
- * there is a limit) -- one call. Throws when the database refuses.
+ * the day's count raised by one (when the shop is on and consented, with or
+ * without a limit), and the limit that applies -- one call. Throws when the
+ * database refuses.
  */
 export async function beginAssistantTurn(db: Db, tenantId: string, provider: string, dailyLimit: number): Promise<AssistantTurnStart> {
   const { data, error } = await db.rpc('assistant_begin_turn', { p_tenant_id: tenantId, p_provider: provider, p_daily_limit: dailyLimit });
@@ -103,6 +106,7 @@ export async function beginAssistantTurn(db: Db, tenantId: string, provider: str
     vertical: data?.vertical ?? null,
     optedIn: data?.opted_in === true,
     messageCount: typeof data?.message_count === 'number' ? data.message_count : null,
+    dailyLimit: typeof data?.daily_limit === 'number' ? data.daily_limit : dailyLimit,
   };
 }
 

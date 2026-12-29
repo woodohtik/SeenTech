@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { CreditCard, DollarSign, LayoutDashboard, RefreshCw, Server, Shield, Tag } from 'lucide-react';
+import { CreditCard, LayoutDashboard, RefreshCw, Server, Shield, Tag } from 'lucide-react';
+import { RiyalIcon } from './ui/seenIconComponents';
 import { cn } from '../lib/utils';
 import { isRtlLang } from '../lib/direction';
 import { ADMIN_KEYS, useAdminPlans, useAdminTenants, useRevenueReport } from './superadmin/adminData';
@@ -27,7 +28,6 @@ export default function SuperAdminDashboard() {
   const isRtl = isRtlLang(i18n.language);
   const qc = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabType>('overview');
-
   const { data: tenants = [], isLoading: loadingTenants } = useAdminTenants();
   const { data: plans = [] } = useAdminPlans();
   const { data: report, isLoading: loadingReport, isError: reportFailed } = useRevenueReport();
@@ -46,9 +46,9 @@ export default function SuperAdminDashboard() {
 
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin'] });
 
-  const tabs: { id: TabType; label: string; icon: typeof LayoutDashboard }[] = [
+  const tabs: { id: TabType; label: string; icon: React.ComponentType<{ size?: number; className?: string }> }[] = [
     { id: 'overview', label: t('saas.overview'), icon: LayoutDashboard },
-    { id: 'financials', label: t('saas.financials'), icon: DollarSign },
+    { id: 'financials', label: t('saas.financials'), icon: RiyalIcon },
     { id: 'performance', label: t('saas.performance'), icon: Server },
     { id: 'security', label: t('saas.security'), icon: Shield },
     { id: 'plans', label: t('saas.menu_plans'), icon: CreditCard },

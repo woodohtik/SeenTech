@@ -71,11 +71,13 @@ export interface BubbleMenuProps {
   up?: boolean;
   onReply: () => void;
   onCopy: () => void;
+  /** After reply and copy: «رد مفيد» and «رد مو مفيد» on Salem's replies. */
+  extraItems?: ChatMenuItem[];
   onClose: () => void;
   returnFocus?: React.RefObject<HTMLElement | null>;
 }
 
-export function BubbleMenu({ side, up, onReply, onCopy, onClose, returnFocus }: BubbleMenuProps) {
+export function BubbleMenu({ side, up, onReply, onCopy, extraItems = [], onClose, returnFocus }: BubbleMenuProps) {
   const { t } = useTranslation();
   const icon = 'text-[var(--sc-muted)]';
   return (
@@ -87,6 +89,7 @@ export function BubbleMenu({ side, up, onReply, onCopy, onClose, returnFocus }: 
       items={[
         { key: 'reply', label: t('ai.msg_reply'), icon: <Reply size={18} aria-hidden="true" className={icon} />, onSelect: onReply },
         { key: 'copy', label: t('ai.msg_copy'), icon: <Copy size={18} aria-hidden="true" className={icon} />, onSelect: onCopy },
+        ...extraItems,
       ]}
     />
   );

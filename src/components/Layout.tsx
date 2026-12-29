@@ -27,7 +27,7 @@ import OfflineBanner from './OfflineBanner';
 const OfflineStatusIndicator = React.lazy(() => import('./OfflineStatusIndicator'));
 import UpdateAvailableBanner from './UpdateAvailableBanner';
 import { supabase } from '../lib/supabase/client';
-import { readTenantRow, setTestTools, setVatOff } from '../lib/tenantRow';
+import { readTenantRow, applyShopFlags } from '../lib/tenantRow';
 import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isFocusPage } from '../lib/formPages'; import { QuickStartLink, QuickStartSectionsLabel } from './start/QuickStartLink'; import { pageTitle, usePageTitle } from '../lib/pageTitle'; import { SettingsSidebarSections } from './settings/SettingsSidebarSections'; import { SidebarNavItem } from './layout/SidebarNavItem'; import { HelpClipHost } from './help/HelpClipHost';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
@@ -131,7 +131,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
             setShopWhatsAppSettings(data.whatsapp_settings, data.name || '');
             setTenantLogo(data.logo_url || null);
             setTenantName(data.name || t('common.tailor_system'));
-            setTestTools(data.is_test === true); setVatOff(data.is_tax_enabled === false); // lib/tenantRow.ts: what only some shops see
+            applyShopFlags(data); // lib/tenantRow.ts: what only some shops see (test tools, «محل عرض», VAT off)
             // Load layout preference
             const savedMode = localStorage.getItem(`layoutMode_${tenantId}_${currentStaff?.id || role}`);
             if (savedMode) {
@@ -528,13 +528,13 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
         coversPage: dialogOpen || isFormPage(location.pathname) || isFitPage(location.pathname) })}>
         <ErrorBoundary variant="inline" inlineLabel={t('errors.assistant_unavailable')}>
           <React.Suspense fallback={null}>
-          <SeenAIFab
+          <SeenAIFab key={currentStaff?.id ?? 'shop'}
             mode={shell.assistant}
             open={assistantOpen}
             onOpenChange={setAssistantOpen}
             expanded={shell.expanded}
             onToggleExpanded={toggleExpanded}
-            tenantId={tenantId}
+            tenantId={tenantId} staffId={currentStaff?.id}
             userName={currentStaff?.name || dbUser?.display_name || dbUser?.email || ''}
             userRole={effectiveRole ?? undefined}
             can={(permission) => hasPermission(permission as Parameters<typeof hasPermission>[0])}
@@ -562,7 +562,7 @@ function LayoutShell({ children, role, tenantId, currentStaff, onLock, isLocked 
       {tenantId && <React.Suspense fallback={null}><SupportConsentModal tenantId={tenantId} /></React.Suspense>}
       {tenantId && !isActingAsSaaS && <React.Suspense fallback={null}><LegalReacceptGate tenantId={tenantId} staffId={currentStaff?.id} /></React.Suspense>}
 
-      <ShellOverlays tenantId={tenantId} isActingAsSaaS={isActingAsSaaS} currentStaffId={currentStaff?.id} hasPermission={hasPermission} />
+      <ShellOverlays tenantId={tenantId} isActingAsSaaS={isActingAsSaaS} currentStaffId={currentStaff?.id} hasPermission={hasPermission} assistantOpen={assistantOpen && shell.assistant !== 'closed'} />
     </div>
     </HelpClipHost>
   );

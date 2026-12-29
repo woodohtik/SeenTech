@@ -26,8 +26,8 @@ export interface VercelRedirect { source: string; destination: string; statusCod
 export type RedirectTable = Map<string, string>;
 
 export const URL_MAP_FILE = 'content/url-map.json';
-/** A new address: small English letters, digits and dashes. */
-const NEW_ADDRESS = /^(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)+$/;
+/** A new address: small English letters, digits and dashes; or home, or the blog, for a page that is gone (seen-clothing-direction-task.md). */
+const NEW_ADDRESS = /^(?:(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)+|\/|\/blog\/)$/;
 /** The last part of an old address: letters, digits and dashes only, so it is safe inside a pattern. */
 const OLD_PART = /^[\p{L}\p{M}\p{N}_-]+$/u;
 
@@ -73,7 +73,7 @@ export function redirectTable(map: readonly UrlMapRow[], articles: readonly { sl
   for (const [old, to] of table) {
     if (!NEW_ADDRESS.test(to)) throw new Error(`${old} leads to ${to}, which is not an English address`);
     if (table.has(to)) throw new Error(`${old} leads to ${to}, which is an old address itself: two steps`);
-    if (!old.startsWith('/') || !OLD_PART.test(old.slice(old.lastIndexOf('/') + 1)) || !/^(?:\/blog)?$/.test(old.slice(0, old.lastIndexOf('/')))) {
+    if (!old.startsWith('/') || !OLD_PART.test(old.slice(old.lastIndexOf('/') + 1)) || !/^(?:\/blog(?:\/category)?)?$/.test(old.slice(0, old.lastIndexOf('/')))) {
       throw new Error(`${old} is not an address this table can turn`);
     }
   }

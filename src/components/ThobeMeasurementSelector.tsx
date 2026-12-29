@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Lightbulb, Mic } from 'lucide-react';
+import { Mic } from 'lucide-react';
+import { Icon } from './ui/Icon';
 import { cn } from '../lib/utils';
 import { Measurements } from '../types';
 import Branding from './Branding';
@@ -10,12 +11,7 @@ import { cmToDisplayUnit, displayUnitToCm, formatMeasurement, parseMeasurementIn
 import { FractionPicker } from './ui/FractionPicker';
 import ThobeFigureArt from './measurements/ThobeFigureArt';
 import { ZoneShapes } from './measurements/ThobeStyleZones';
-import {
-  FIELD_NOTE_MAX,
-  fieldNoteOf,
-  measurementHintKey,
-  type MeasurementKey,
-} from '../constants/measurementFields';
+import { FIELD_NOTE_MAX, fieldNoteOf, measurementHintKey, type MeasurementKey } from '../constants/measurementFields';
 import { fieldLabel, fieldValue, resolveMeasurementTemplate, withFieldValue, type TemplateField } from '../constants/measurementTemplate';
 import { estimateFabricMeters, fabricInputFromMeasurements, metersToYards } from '../utils/fabricEstimate';
 import { thobeFieldAt, thobeFieldGeometry } from './measurements/figureGeometry';
@@ -243,7 +239,7 @@ export default function ThobeMeasurementSelector({
               onClick={(e) => { e.stopPropagation(); setActiveHint(hintOpen ? null : part); }}
               className={cn("shrink-0 rounded-full transition-colors text-warning", hintOpen ? "bg-warning/10" : "hover:bg-warning/10")}
             >
-              <Lightbulb size={14} />
+              <Icon name="ruler-measure" size={14} />
             </button>
           )}
         </div>
@@ -363,7 +359,7 @@ export default function ThobeMeasurementSelector({
               aria-pressed={isInstructionMode}
               className={cn("min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl transition-colors", isInstructionMode ? "bg-[var(--seen-warning-bg)] text-warning" : "bg-surface-muted text-content-muted hover:bg-border")}
             >
-              <Lightbulb size={20} />
+              <Icon name="ruler-measure" size={20} />
             </button>
           </div>
         </div>

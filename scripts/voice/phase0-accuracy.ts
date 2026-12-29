@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { generateText } from 'ai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { TRANSCRIBE_PROMPT } from '../../src/server/assistantTranscribePrompt';
-import { MAX_MEDIAN_MS, NEEDED, parseSentences, scoreSentence, verdict } from './voiceAccuracy';
+import { MAX_MEDIAN_MS, NEEDED, parseSentences, scoreSentence, sentencesThatFailThemselves, verdict } from './voiceAccuracy';
 
 const arg = (name: string, fallback: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -34,6 +34,13 @@ if (!apiKey) {
 }
 
 const sentences = parseSentences(readFileSync(join(dir, 'sentences.txt'), 'utf8'));
+// The list against itself first: a sentence that fails with its own text would fail any recording.
+const broken = sentencesThatFailThemselves(sentences);
+if (broken.length) {
+  for (const b of broken) console.error(`sentence ${b.n} fails with its own text: key word(s) not in it -- ${b.missing.join(', ')}`);
+  console.error('Fix sentences.txt (the words after «|» must appear in the sentence as written). Nothing was sent.');
+  process.exit(1);
+}
 const files = readdirSync(dir).filter((f) => /^\d{2}\.(m4a|mp3|wav|ogg|aac|opus|webm|flac)$/i.test(f));
 const recordingFor = (n: number) => files.find((f) => f.startsWith(String(n).padStart(2, '0') + '.'));
 

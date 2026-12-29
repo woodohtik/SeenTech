@@ -139,8 +139,26 @@ export function mapStageKeyToLegacyStatus(stageKey: string, isTerminal: boolean)
 }
 
 /** يحوّل category_key (حر) إلى أقرب قيمة صالحة لعمود inventory_items.category القديم. */
+/**
+ * A shop that only sells ready pieces (seen-ready-made-vertical-task.md): no orders and nothing by the metre.
+ * Its quick tools, guide and words are a shop's, not a workshop's.
+ */
+export function sellsReadyMadeOnly(capabilities: Partial<Pick<VerticalCapabilities, 'orders_module' | 'sells_by_length'>> | null | undefined): boolean {
+  return capabilities?.orders_module === false && capabilities?.sells_by_length === false;
+}
+
+/**
+ * A ready-made shop's category keys (seen-ready-made-vertical-task.md, phase 1 item 2) -- the same values as
+ * app_legacy_inventory_category() in the database: the clothes are ready_made, the iqals accessories.
+ */
+const READY_MADE_LEGACY_CATEGORY: Record<string, string> = {
+  thobes: 'ready_made', abayas: 'ready_made', dresses: 'ready_made', shemagh: 'ready_made',
+  underwear: 'ready_made', shoes: 'ready_made', iqal: 'accessories',
+};
+
 export function mapCategoryKeyToLegacyCategory(categoryKey: string): string {
-  return INVENTORY_CATEGORY_ENUM.has(categoryKey) ? categoryKey : 'other';
+  if (INVENTORY_CATEGORY_ENUM.has(categoryKey)) return categoryKey;
+  return READY_MADE_LEGACY_CATEGORY[categoryKey] ?? 'other';
 }
 
 /**

@@ -10,7 +10,8 @@
  */
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Building2, Link2Off, PanelLeftOpen, PanelRightOpen, Ruler, Scissors, StickyNote, Zap } from 'lucide-react';
+import { Building2, Link2Off, PanelLeftOpen, PanelRightOpen, Ruler, Scissors, StickyNote } from 'lucide-react';
+import { Icon } from '../ui/Icon';
 import type { UseFormReturn } from 'react-hook-form';
 import { IconInput } from '../ui/IconInput';
 import { NationalAddressFields } from './NationalAddressFields';
@@ -120,7 +121,7 @@ export function CustomerNotesFields({ form, voice, compact }: { form: Form; voic
       </div>
       <label htmlFor="isTest" data-test-tool="" className="flex min-h-12 shrink-0 cursor-pointer items-center gap-3 rounded-2xl border border-warning/20 bg-warning/10 p-3">
         <input type="checkbox" id="isTest" {...register('isTest')} className="h-5 w-5 rounded border-border text-brand focus:ring-brand" />
-        <span className="flex items-center gap-2 text-sm font-bold text-warning"><Zap size={16} aria-hidden="true" />{t('common.test_data')}</span>
+        <span className="flex items-center gap-2 text-sm font-bold text-warning"><Icon name="seen-chalk" size={16} />{t('common.test_data')}</span>
       </label>
     </>
   );

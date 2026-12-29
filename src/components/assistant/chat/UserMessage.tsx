@@ -6,7 +6,7 @@ import React from 'react';
 import { cn } from '../../../lib/utils';
 import type { ChatMessage } from '../types';
 import { AttachmentChip } from '../inventory/InventoryActionCard';
-import { Bubble } from './Bubble';
+import { Bubble, TimeSpace } from './Bubble';
 import { QuoteInBubble } from './ReplyBar';
 import { useMessageActions, type ReplyTarget } from './useMessageActions';
 import { Highlighted } from './Highlighted';
@@ -43,7 +43,11 @@ export function UserMessage({ message, index, first, time, read, entering, scrol
     >
       {menu.menu}
       {message.quote && <QuoteInBubble quote={message.quote} onJump={onJump} />}
-      {message.attachment ? <AttachmentChip attachment={message.attachment} /> : <Highlighted text={message.content} query={highlight} />}
+      {/* A file is not text: no room on its line, the bubble keeps 18px under it (Bubble.tsx). */}
+      {message.photo ? (
+        // Your photo for the item being added (seen-salem-employee-task.md, phase 2): the time sits under it.
+        <img src={message.photo} alt={message.content} className="block rounded-[5px] max-w-[230px] max-h-[260px] mb-[17px] object-cover" />
+      ) : message.attachment ? <AttachmentChip attachment={message.attachment} /> : <><Highlighted text={message.content} query={highlight} /><TimeSpace /></>}
     </Bubble>
   );
 }

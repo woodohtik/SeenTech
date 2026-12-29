@@ -1,5 +1,6 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { BarChart3, Crown, PieChart as PieIcon, TrendingUp, Wallet } from 'lucide-react';
+import { BarChart3, PieChart as PieIcon, TrendingUp, Wallet } from 'lucide-react';
+import { VerticalIcon } from '../../ui/VerticalIcon';
 import { PriceDisplay } from '../../PriceDisplay';
 import { ReadingCard } from '../../readings/ReadingCard';
 import { ReadingTable } from '../../readings/ReadingTable';
@@ -112,7 +113,7 @@ export default function ReportsStaffTab({ t, staffWithPerformance, setDrillDown,
 
       <CustomerTotals t={t} total={customerStats.totalCustomers} active={customerStats.totalActiveCustomers} retentionRate={customerStats.retentionRate} />
       <ReadingGrid kind="cards">
-        <ReadingCard title={t('reports.top_customers_title')} hint={t('reports.top_customers_hint')} icon={<Crown aria-hidden="true" />}
+        <ReadingCard title={t('reports.top_customers_title')} hint={t('reports.top_customers_hint')} icon={<VerticalIcon kind="best" />}
           total={<ReadingBadge>{t('reports.active_customers_count', { n: customerStats.totalActiveCustomers, count: customerStats.totalActiveCustomers })}</ReadingBadge>}>
           {customerStats.topCustomers.length === 0 ? <ReadingEmpty>{t('reports.no_customer_data')}</ReadingEmpty> : (
             <ReadingRows rows={customerStats.topCustomers.map((customer, index) => ({

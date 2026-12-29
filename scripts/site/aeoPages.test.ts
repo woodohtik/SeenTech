@@ -67,7 +67,7 @@ describe('«عن سين»', () => {
     const data = jsonLd(doc);
     expect(data.map((d) => d['@type'])).toEqual(['BreadcrumbList', 'FAQPage', 'Organization']);
     expect(data[2]).toEqual(buildHomeJsonLd()[0]);
-    expect(data[2]).toMatchObject({ legalName: 'شركة سين تكنولوجي', address: { addressLocality: 'جدة', addressCountry: 'SA' }, sameAs: ['https://x.com/getseentech'] });
+    expect(data[2]).toMatchObject({ legalName: 'شركة سين تكنولوجي', address: { addressLocality: 'جدة', addressCountry: 'SA' }, sameAs: ['https://x.com/getseentech', 'https://www.linkedin.com/company/getseentech', 'https://www.crunchbase.com/organization/seen-seentech-io'] });
   });
 });
 

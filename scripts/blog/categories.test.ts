@@ -1,10 +1,11 @@
 import { test, expect } from 'vitest';
 import { CATEGORIES, getCategory } from './categories';
 
-test('has exactly the eight fixed categories in spec order', () => {
+// seen-clothing-direction-task.md, phase 2: the curtains category is gone; seven are left.
+test('has exactly the seven fixed categories in spec order', () => {
   expect(CATEGORIES.map(c => c.slug)).toEqual([
     'management', 'orders', 'measurements', 'software',
-    'season', 'e-invoicing', 'womens', 'curtains',
+    'season', 'e-invoicing', 'womens',
   ]);
 });
 

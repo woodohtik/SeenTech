@@ -17,7 +17,8 @@ import { isPosOn, salesSubTabs, salesTitleKey, salesTopTabs, type SalesSubTab, t
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
 import { supabase } from '../lib/supabase/client';
 import { Shift } from '../types';
-import { FileText, DollarSign, History, Clock, Wallet, X, Coins, TrendingUp, Plus, TrendingDown } from 'lucide-react';
+import { FileText, History, Clock, Wallet, X, Coins, TrendingUp, Plus, TrendingDown } from 'lucide-react';
+import { Icon } from './ui/Icon';
 import { useStaff } from '../contexts/StaffContext';
 import { useToast } from '../contexts/ToastContext';
 import { usePermissions } from '../hooks/usePermissions';
@@ -35,14 +36,13 @@ export default function Sales({ tenantId }: { tenantId: string }) {
   const { handleError } = useToast();
   const { hasPermission } = usePermissions(currentStaff);
   const canManageShifts = hasPermission('shifts.manage');
-
   const [activeShift, setActiveShift] = useState<Shift | null>(null);
   // seen-remove-pos-mens-tailoring-task.md, phase 1: without the selling screen (the shop's
   // `pos` module) this is «الصندوق والفواتير»; each tab by its own permission (sales/salesSections).
   const { modules, loading: modulesLoading } = useVerticalConfig();
   const posOn = isPosOn(modules);
   const topTabs = salesTopTabs(posOn, hasPermission);
-  const [wantedTopTab, setActiveTopTab] = useState<SalesTopTab>('pos');
+  const [wantedTopTab, setActiveTopTab] = useState<SalesTopTab>(() => (new URLSearchParams(window.location.search).get('tab') === 'shifts' ? 'shifts' : 'pos')); // «الوردية» in «الوصول السريع»
   const [wantedSubTab, setActiveSubTab] = useState<SalesSubTab>('pos_main');
   // The tab shown: the one asked for when this person has it, else the section's first.
   const activeTopTab: SalesTopTab = topTabs.includes(wantedTopTab) ? wantedTopTab : (topTabs[0] ?? 'returns');
@@ -382,7 +382,7 @@ export default function Sales({ tenantId }: { tenantId: string }) {
                       onClick={() => setIsCashOperationsModalOpen(true)}
                       className="flex-1 main-720:flex-none text-brand bg-brand/10 hover:bg-brand/20 border border-brand/20 px-3.5 py-2 main-720:py-1.5 rounded-xl text-sm font-black transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer min-h-11 whitespace-nowrap"
                     >
-                      <DollarSign size={14} />
+                      <Icon name="cash-banknote" size={14} />
                       <span>{t('sales.cash_operations')}</span>
                     </button>
                     <button 

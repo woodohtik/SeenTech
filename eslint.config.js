@@ -51,6 +51,24 @@ const seenPlugin = {
   },
 };
 
+// seen-own-icons-task.md: the shapes every generated app repeats are not Seen's. Each has a meaning in the
+// shop instead, drawn in design-system/icons (<Icon name="..."/>, src/components/ui/Icon.tsx).
+const BANNED_ICON = (name, instead) => ({ name: 'lucide-react', importNames: [name], message: `${name}: not in Seen. Use ${instead} (seen-own-icons-task.md, design-system/DESIGN.md section 8).` });
+export const BANNED_ICONS = [
+  BANNED_ICON('Zap', '<Icon name="seen-button"/> for quick access, "alarm" for urgent, "seen-chalk" for test data, "printer" or "receipt" for printing'),
+  BANNED_ICON('Sparkles', '"credit-card" for plans, "clipboard-check" for setup, Pencil for unsaved changes, Info for tips, SalemAvatar for the assistant'),
+  BANNED_ICON('Sparkle', 'SalemAvatar for the assistant'),
+  BANNED_ICON('Bot', 'SalemAvatar (or SalemMenuIcon in a menu)'),
+  BANNED_ICON('Crown', '"file-invoice" for licences and plans, <VerticalIcon kind="best"/> for the best'),
+  BANNED_ICON('Rocket', 'an icon with a meaning in the shop'),
+  BANNED_ICON('Trophy', '<VerticalIcon kind="best"/>'),
+  BANNED_ICON('PartyPopper', '<VerticalIcon kind="celebrate"/>'),
+  BANNED_ICON('Lightbulb', '"ruler-measure" for a measurement hint, Info for a tip'),
+  BANNED_ICON('Star', '"flag" for the main branch'),
+  BANNED_ICON('Wand2', 'an icon with a meaning in the shop'),
+  BANNED_ICON('DollarSign', '"seen-riyal" (RiyalIcon): money is in riyals'),
+];
+
 const SIZE_CAPPED = Object.keys(JSON.parse(fs.readFileSync(new URL('./docs/refactor/size-budget.json', import.meta.url), 'utf8')));
 
 export default tseslint.config(
@@ -137,6 +155,10 @@ export default tseslint.config(
     ignores: ['**/*.test.{ts,tsx}'],
     plugins: { seen: seenPlugin },
     rules: { 'seen/no-number-input': 'error' }, // was 'warn' until none was left (the task: then an error)
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', { paths: BANNED_ICONS }] },
   },
   {
     files: ['src/**/*.{ts,tsx}', 'server.ts'],

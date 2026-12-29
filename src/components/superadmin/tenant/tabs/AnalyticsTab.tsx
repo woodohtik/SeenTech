@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Activity, Clock, HeartPulse, Users } from 'lucide-react';
+import { Clock, HeartPulse, Users } from 'lucide-react';
+import { Icon } from '../../../ui/Icon';
 import { StatCard, StatBadge } from '../../../ui/StatCard';
 import { PriceDisplay } from '../../../PriceDisplay';
 import { localeOf } from '../../../../lib/direction';
@@ -33,7 +34,7 @@ export default function AnalyticsTab({ page }: { page: TenantPageData }) {
 
       <div className="grid gap-4 main-1024:grid-cols-2">
         <section className="bg-surface rounded-2xl border border-border p-5" data-orders-by-status>
-          <h2 className="text-base font-black text-content flex items-center gap-2"><Activity size={18} aria-hidden />{t('saas.tenant_page.analytics.by_status')}</h2>
+          <h2 className="text-base font-black text-content flex items-center gap-2"><Icon name="chart-line" size={18} />{t('saas.tenant_page.analytics.by_status')}</h2>
           {page.orders_by_status.length === 0 ? (
             <p className="py-6 text-center text-sm font-bold text-content-muted">{t('saas.tenant_page.analytics.no_orders')}</p>
           ) : (

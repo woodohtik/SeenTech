@@ -66,10 +66,18 @@ export function buildMomentContext(page: unknown, now: Date = new Date()): strin
 export function buildVerticalContext(
   verticalName: string | null | undefined,
   stages: ReadonlyArray<{ stage_key: string; label_ar: string; phase?: string | null }>,
+  capabilities?: { orders_module?: boolean; sells_by_length?: boolean } | null,
 ): string {
   if (!verticalName && stages.length === 0) return '';
   const lines: string[] = [];
   if (verticalName) lines.push(`نشاط هذا المحل: «${verticalName}».`);
+  // A ready-made shop (seen-ready-made-vertical-task.md, phase 2 item 5): no orders and nothing by the metre.
+  if (capabilities?.orders_module === false && capabilities?.sells_by_length === false) {
+    lines.push('هذا المحل يبيع ملابس جاهزة من نقطة البيع: ما عنده طلبات تفصيل ولا مقاسات جسم ولا مراحل عمل ولا خياطين. '
+      + 'لا تقترح مقاسات جسم ولا مراحل ولا طلب تفصيل. منتجاته قطع بالعدد، لكل منتج المقاس واللون (متغيرات) وباركود، '
+      + 'والتقصير والتضييق خدمات تنباع في نقطة البيع.');
+    return lines.join('\n');
+  }
   const work = stages.filter((s) => s.phase !== 'cancelled');
   if (work.length > 0) {
     const list = work.map((s) => `${s.label_ar} (${s.stage_key})`).join('، ');

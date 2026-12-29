@@ -7,6 +7,7 @@ import { newReplyId, newConversationId, chatStorageKey } from './chatIds';
 import { startTurnMarks } from './turnMarks';
 import { createFrameBatch } from './frameBatch';
 import { requestContent, withOutcome } from './inventory/outcomes';
+import { useCardFlow } from './inventory/useCardFlow';
 
 // seen-ai-assistant-zatca-cr-task.md #1: a request never waits forever (a provider that hangs).
 const REQUEST_TIMEOUT_MS = 40_000;
@@ -22,7 +23,7 @@ export type { ConversationSummary } from './types';
 export const REMAINING_WARNING_AT = 5;
 
 interface UseAssistantChatOptions {
-  tenantId?: string | null;
+  storageScope?: string | null;
   userName?: string;
   userRole?: string;
   /** The page key (catalog.pageKeyForPath) sent so the model knows where the person is. */
@@ -39,7 +40,7 @@ interface UseAssistantChatOptions {
  * window, cancel and retry on one AbortController, sessionStorage, and what
  * 403 / 429 / 503 mean.
  */
-export function useAssistantChat({ tenantId, userName, userRole, page, onTourRequested }: UseAssistantChatOptions) {
+export function useAssistantChat({ storageScope, userName, userRole, page, onTourRequested }: UseAssistantChatOptions) {
   const { t } = useTranslation();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isSending, setIsSending] = useState(false);
@@ -55,41 +56,41 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
   const abortControllerRef = useRef<AbortController | null>(null);
   const manualCancelRef = useRef(false);
   const lastRequestMessagesRef = useRef<ChatMessage[] | null>(null);
-  const hydratedTenantRef = useRef<string | null>(null);
+  const hydratedScopeRef = useRef<string | null>(null);
   const pendingTourTopicRef = useRef<string | null>(null);
 
-  // #2: استرجاع المحادثة من sessionStorage عند توفر tenantId -- مرة واحدة
+  // #2: استرجاع المحادثة من sessionStorage عند توفر storageScope -- مرة واحدة
   // فقط لكل تبويب/جلسة متصفح، لا localStorage (لا داعٍ لبقاء المحادثة بعد
   // إغلاق المتصفح، وsessionStorage يعزل تلقائياً بين تبويبات/مستخدمين
   // مختلفين على نفس الجهاز بلا أي منطق إضافي).
   useEffect(() => {
-    if (!tenantId || hydratedTenantRef.current === tenantId) return;
-    hydratedTenantRef.current = tenantId;
+    if (!storageScope || hydratedScopeRef.current === storageScope) return;
+    hydratedScopeRef.current = storageScope;
     try {
-      const raw = sessionStorage.getItem(chatStorageKey(tenantId));
+      const raw = sessionStorage.getItem(chatStorageKey(storageScope));
       if (raw) {
         const parsed = JSON.parse(raw);
         // Before 2-4 only the messages were kept, as a bare array.
-        if (Array.isArray(parsed) && parsed.length > 0) setMessages(parsed);
+        if (Array.isArray(parsed) && parsed.length > 0) setMessages(parsed.filter((m: ChatMessage) => !m.local?.pending));
         else if (parsed && Array.isArray(parsed.messages)) {
-          setMessages(parsed.messages);
+          setMessages(parsed.messages.filter((m: ChatMessage) => !m.local?.pending)); // a save left at «يكتب…» by a reload
           if (typeof parsed.conversationId === 'string') setConversationId(parsed.conversationId);
         }
       }
     } catch {
       // تخزين تالف أو غير متاح (وضع التصفح الخاص) -- يبدأ بمحادثة فارغة فقط
     }
-  }, [tenantId]);
+  }, [storageScope]);
 
   useEffect(() => {
-    if (!tenantId) return;
+    if (!storageScope) return;
     try {
-      if (messages.length === 0) sessionStorage.removeItem(chatStorageKey(tenantId));
-      else sessionStorage.setItem(chatStorageKey(tenantId), JSON.stringify({ conversationId, messages }));
+      if (messages.length === 0) sessionStorage.removeItem(chatStorageKey(storageScope));
+      else sessionStorage.setItem(chatStorageKey(storageScope), JSON.stringify({ conversationId, messages }));
     } catch {
       // مساحة التخزين ممتلئة أو غير متاحة -- المحادثة ببساطة لن تنجو من تحديث الصفحة
     }
-  }, [messages, tenantId, conversationId]);
+  }, [messages, storageScope, conversationId]);
 
   // استُخرجت من sendMessage لتُستدعى أيضاً من زر "إعادة المحاولة" (#7) بنفس
   // requestMessages الفاشلة تماماً دون إضافة رسالة مستخدم مكررة.
@@ -140,7 +141,7 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
         headers: { 'Content-Type': 'application/json', ...authHeader },
         body: JSON.stringify({
           // Only what the server reads; the local-only fields stay here.
-          messages: requestMessages.slice(-MAX_HISTORY_MESSAGES).map((m) => ({ role: m.role, content: requestContent(m), toolResults: m.toolResults })),
+          messages: requestMessages.filter((m) => !m.local?.pending && !m.aside).slice(-MAX_HISTORY_MESSAGES).map((m) => ({ role: m.role, content: requestContent(m), toolResults: m.toolResults })),
           userName,
           userRole,
           page,
@@ -321,10 +322,9 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
       return false;
     }
   }, [messages, page]);
-
-  /** A Salem draft card was saved or cancelled (seen-salem-actions-inventory-task.md, phase 3). */
-  const recordOutcome = useCallback((id: string, i: number, o: CardOutcome) => setMessages((prev) => withOutcome(prev, id, i, o)), []);
-
+  const recordOutcome = useCallback((id: string, i: number, o: CardOutcome) => setMessages((prev) => withOutcome(prev, id, i, o)), []); // a draft saved or cancelled
+  // seen-salem-chat-buttons-task.md, phase 3: a press on a draft's button is a message, «انضاف» once the save worked.
+  const cardFlow = useCardFlow(setMessages, recordOutcome, t('ai.inventory.reply_failed'));
   /** Closes the "what went wrong?" box without a comment. */
   const closeRating = useCallback((messageId: string) => {
     setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, ratingClosed: true } : m)));
@@ -362,6 +362,6 @@ export function useAssistantChat({ tenantId, userName, userRole, page, onTourReq
 
   return {
     messages, isSending, progress, notice, announcement, sendMessage, cancel, retry, startNewConversation, rate, closeRating,
-    conversationId, listConversations, openConversation, deleteConversation, recordOutcome,
+    conversationId, listConversations, openConversation, deleteConversation, recordOutcome, cardFlow,
   };
 }

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { motion } from 'motion/react';
 import { AlertTriangle, ExternalLink } from 'lucide-react';
 import { readTenantRow } from '../../../lib/tenantRow';
+import { useShowcaseShop } from '../../../lib/showcaseShop';
 import { SUPPORT_EMAIL } from '../../../constants/support';
 
 const DAY_MS = 1000 * 60 * 60 * 24;
@@ -31,14 +32,15 @@ export function subscriptionDaysLeft(row: { plan_id?: string | null; subscriptio
 export function SubscriptionNotice({ tenantId }: { tenantId: string }) {
   const { t } = useTranslation();
   const tenant = useQuery({ queryKey: ['home_tenant_row', tenantId], enabled: !!tenantId, staleTime: 5 * 60_000, queryFn: async () => (await readTenantRow(tenantId)).data });
-  if (!tenant.data) return null;
+  const showcase = useShowcaseShop(); // «محل عرض» (seen-showcase-shop-task.md): no days left
+  if (!tenant.data || showcase) return null;
   const { isTrial, days } = subscriptionDaysLeft(tenant.data as any);
   if (days === null || days >= 3) return null;
   return (
     <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} data-testid="home-subscription-notice"
       className="bg-amber-500/10 dark:bg-amber-500/5 border border-amber-500/20 rounded-2xl p-6 main-900:p-8 flex flex-col main-720:flex-row items-center justify-between gap-6">
       <div className="flex items-center gap-4">
-        <div className="w-12 h-12 bg-amber-500/20 text-amber-600 dark:text-amber-400 rounded-2xl flex items-center justify-center shrink-0 animate-pulse"><AlertTriangle size={24} /></div>
+        <div className="w-12 h-12 bg-amber-500/20 text-amber-600 dark:text-amber-400 rounded-2xl flex items-center justify-center shrink-0"><AlertTriangle size={24} /></div>
         <div>
           <h3 className="text-base main-640:text-lg font-black text-amber-950 dark:text-amber-200">
             {isTrial ? t('subscription.trial_ending_soon') : t('subscription.subscription_expiring_soon')}

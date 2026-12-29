@@ -1,27 +1,9 @@
 import { agentNeedsUpdate } from '../utils/printAgentVersion';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Printer,
-  Plus,
-  Trash2,
-  Bluetooth,
-  Usb,
-  RefreshCw,
-  X,
-  Zap,
-  AlertTriangle,
-  Wrench,
-  Sliders,
-  CheckCircle2,
-  Search,
-  Cable,
-  Monitor,
-  Loader2,
-  Info,
-  Link2,
-  Download,
-} from 'lucide-react';
+import { Printer, Plus, Trash2, Bluetooth, Usb, RefreshCw, X, AlertTriangle, Wrench, Sliders, CheckCircle2, Search, Cable, Monitor, Loader2, Info, Link2, Download } from 'lucide-react';
+import { ReceiptIcon } from './ui/seenIconComponents';
+import { Icon } from './ui/Icon';
 import { cn } from '../lib/utils';
 import { isRtlLang, localeOf } from '../lib/direction';
 import { getFriendlyErrorMessage } from '../lib/appErrors';
@@ -934,7 +916,7 @@ export default function PrinterSettings() {
       <div className="bg-surface p-4 main-640:p-6 rounded-2xl border-2 border-brand/30 shadow-xs space-y-4">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Zap size={20} className="text-brand" />
+            <Icon name="printer" size={20} className="text-brand" />
             <h3 className="text-base font-black text-content">{t('settings_page.printer.relay_card_title')}</h3>
           </div>
           {paired && (
@@ -1041,7 +1023,7 @@ export default function PrinterSettings() {
                   <div key={p.name} className="flex items-center justify-between gap-3 p-3 bg-surface rounded-xl border border-border">
                     <span className="text-sm font-bold text-content truncate">
                       {p.name}
-                      {p.isDefault ? ' ⭐' : ''}
+                      {p.isDefault && <span className="ms-2 rounded-md bg-brand/10 px-1.5 text-sm font-bold text-brand">{t('settings_page.printer.default_tag')}</span>}
                     </span>
                     <button
                       type="button"
@@ -1187,7 +1169,7 @@ export default function PrinterSettings() {
                 disabled={busyId === activePrinter.id}
                 className="px-5 py-2.5 bg-success hover:bg-success text-white rounded-xl text-sm font-black transition-all shadow-md flex items-center gap-2 disabled:opacity-50"
               >
-                {busyId === activePrinter.id ? <Loader2 size={16} className="animate-spin" /> : <Zap size={16} />}
+                {busyId === activePrinter.id ? <Loader2 size={16} className="animate-spin" /> : <Icon name="printer" size={16} />}
                 <span>{busyId === activePrinter.id ? t('settings_page.printer.testing') : t('settings_page.printer.print_test_invoice')}</span>
               </button>
             </div>
@@ -1329,7 +1311,7 @@ export default function PrinterSettings() {
           }}
         />
         <ToggleCard
-          icon={Zap}
+          icon={ReceiptIcon}
           title={t('settings_page.printer.fast_thermal_title')}
           desc={t('settings_page.printer.fast_thermal_desc')}
           value={fastThermalMode}

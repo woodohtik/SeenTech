@@ -27,6 +27,7 @@ import { newOrderPath } from '../orders/newOrderPath';
 import QuickAddCustomerModal from '../orders/form/QuickAddCustomerModal';
 import PageSkeleton from '../PageSkeleton';
 import { useQuickTools, type QuickTool } from './quickTools';
+import { Icon } from '../ui/Icon';
 
 /** A mobile number as it is typed: 05…, 5…, 9665… or +9665…, spaces and dashes aside. */
 export function looksLikeMobile(text: string): boolean {
@@ -173,7 +174,7 @@ export default function QuickStart({ tenantId }: { tenantId: string }) {
             <>
               {i < 5 && <span aria-hidden="true" className={cn(KEY, main ? 'border-white/30 bg-white/15 text-white' : 'border-border bg-surface-muted text-content-muted')}>{i + 1}</span>}
               <span className={cn('grid shrink-0 place-items-center rounded-2xl', main ? 'size-11 min-[900px]:main-640:size-16 bg-white/15 text-white' : 'size-11 min-[900px]:main-640:size-13 min-[900px]:main-640:[@container(max-height:150px)]:size-11 bg-brand/10 text-brand [@container(max-height:100px)]:hidden')}>
-                <tool.icon size={main ? 30 : 26} aria-hidden="true" />
+                <Icon name={tool.icon} size={main ? 30 : 26} />
               </span>
               <span className={cn('min-w-0', main && 'flex-1 min-[900px]:main-640:flex-none')}>
                 <b className={cn('block break-words font-black leading-tight', main ? 'text-xl min-[900px]:main-640:text-3xl' : 'text-base min-[900px]:main-640:text-xl')}>{t(`start.tools.${tool.key}.name`)}</b>

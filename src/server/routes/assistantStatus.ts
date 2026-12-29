@@ -28,7 +28,7 @@ export function registerAssistantStatusRoute(app: express.Express) {
       const [{ data, error }, { data: tenant, error: tenantErr }, { data: usage, error: usageErr }, { data: creds, error: credsErr }] = await Promise.all([
         supabaseAdmin.from("assistant_settings").select("is_enabled, daily_message_limit, active_provider, fallback_order").eq("id", "global").maybeSingle(),
         req.user?.tenantId
-          ? supabaseAdmin.from("tenants").select("assistant_enabled, owner_uid").eq("id", req.user.tenantId).maybeSingle()
+          ? supabaseAdmin.from("tenants").select("assistant_enabled, owner_uid, assistant_daily_limit").eq("id", req.user.tenantId).maybeSingle()
           : Promise.resolve({ data: null, error: null }),
         req.user?.tenantId
           ? supabaseAdmin.from("assistant_usage_daily").select("message_count").eq("tenant_id", req.user.tenantId).eq("usage_date", usageDate).maybeSingle()
@@ -52,7 +52,7 @@ export function registerAssistantStatusRoute(app: express.Express) {
       // "not configured" reply (production, 2026-11-20).
       const isEnabled = Boolean(data?.is_enabled) && tenant?.assistant_enabled !== false && hasReadyProvider(data || {}, creds);
       // No limit configured (0) means unlimited: the counts are left out.
-      const dailyLimit = Number(data?.daily_message_limit) || 0;
+      const dailyLimit = dailyLimitFor(data?.daily_message_limit, tenant?.assistant_daily_limit);
       if (usageErr) logger.error({ err: usageErr }, "assistant usage read failed");
       if (dailyLimit <= 0 || usageErr) return res.json({ isEnabled, ...optIn });
       const usedToday = Math.max(0, Number(usage?.message_count) || 0);
@@ -61,4 +61,10 @@ export function registerAssistantStatusRoute(app: express.Express) {
       internalError(res, "Error in GET /api/assistant-settings/status:", err);
     }
   });
+}
+
+/** The shop's own daily limit when it has one, else the platform's; 0 is no limit (seen-assistant-admin-task.md, phase 1). */
+export function dailyLimitFor(platformLimit: unknown, shopLimit: unknown): number {
+  if (typeof shopLimit === 'number' && Number.isFinite(shopLimit)) return Math.max(0, shopLimit);
+  return Number(platformLimit) || 0;
 }

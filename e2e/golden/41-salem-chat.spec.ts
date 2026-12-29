@@ -1,35 +1,45 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { signUpTrial, skipFirstOrderGuide, trialEmail } from './trialShop';
+import { bubbleTimeProblems } from './bubbleEdges';
 
 // Golden path 41 (seen-assistant-salem-chat-task.md, phase 4): Salem's chat in a new shop. Open «اسأل سالم» (on the
 // phone ✦ in the top bar: the whole screen); the yellow note, then the welcome bubble with the shop owner's name;
-// a suggested question -- your bubble on one side with ✓, Salem «يكتب…», his reply on the other side with the sales
-// as text lines in the same bubble and «افتح التقارير» under it, ✓✓ (round 2: no card); then a question that ends
-// in «وريني وين», which takes you to «العملاء». His profile from his name, and back; a new conversation from the
-// header's ⋮ (round 2, item 7). The phone's back button closes the chat.
+// a question -- your bubble on one side with ✓, Salem «يكتب…», his reply on the other side in words, one bubble per
+// message, with no data list, suggestion or button (seen-salem-employee-task.md, phase 1), ✓✓; then «كيف أضيف عميل»
+// ends in «تبي أوريك وين؟», and «ايه» takes you to «العملاء». His profile from his name, and back; a new
+// conversation from the header's ⋮ (round 2, item 7). The phone's back button closes the chat.
 // CI's test shop has the assistant off and no provider: the status and the replies are drawn here (the same lines
 // /api/chat streams), so what is checked is the chat itself, not a model. Shots in golden-screens/salem-chat.
 
 const SHOTS = 'golden-screens/salem-chat';
 const STATUS = { isEnabled: true, remaining: 18, dailyLimit: 30, optedIn: true, canOptIn: true, provider: 'openai' };
 
+// What the server sends now: the tool lines, then the whole reply once, cleaned, its messages split by an empty line.
 function reply(question: string): string {
-  const lines = question.includes('عميل')
+  const lines = question.trim() === 'ايه'
     ? [
       { t: 'status', name: 'guidedTour' },
-      { t: 'text', v: 'سهلة: من «العملاء» اضغط «عميل جديد».' },
+      { t: 'tool', name: 'guidedTour', result: { topic: 'customers_add', action: 'start' } },
+      { t: 'text', v: 'أبشر' },
+    ]
+    : question.includes('عميل')
+    ? [
+      { t: 'status', name: 'guidedTour' },
       { t: 'tool', name: 'guidedTour', result: { topic: 'customers_add', action: 'offer' } },
+      { t: 'text', v: 'ادخل على العملاء واضغط إضافة عميل، اكتب اسمه وجواله واحفظ\n\nتبي أوريك وين؟' },
     ]
     : [
       { t: 'status', name: 'getSalesSummary' },
       { t: 'tool', name: 'getSalesSummary', result: { totalSales: 2340, invoiceCount: 7, appliedStartDate: '2026-12-24', appliedEndDate: '2026-12-24' } },
-      { t: 'text', v: 'بعتوا اليوم 2,340 ريال من 7 طلبات.' },
+      { t: 'text', v: 'اليوم دخل 2,340 من 7 فواتير\n\nأمس بنفس الوقت كنا على 960' },
     ];
   return lines.map((l) => JSON.stringify(l)).join('\n') + '\n';
 }
 
 async function drawSalem(page: Page) {
   await page.route('**/api/assistant-settings/status', (route: Route) => route.fulfill({ json: STATUS }));
+  // Salem's own messages (phase 4) have their golden, 49; here the chat starts with none.
+  await page.route('**/api/assistant/nudges**', (route: Route) => route.fulfill({ json: { nudges: [] } }));
   await page.route('**/api/assistant/conversations**', (route: Route) => route.fulfill({ json: { conversations: [] } }));
   await page.route('**/api/chat', async (route: Route) => {
     const body = route.request().postDataJSON() as { messages: Array<{ role: string; content: string }> };
@@ -47,7 +57,7 @@ const launcher = (page: Page, phone: boolean) => (phone
   : page.getByRole('button', { name: 'اسأل سالم' }));
 
 for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844]] as const) {
-  test(`${label}: سالم -- a suggested question, the sales as lines in his bubble, «وريني وين»`, async ({ browser }) => {
+  test(`${label}: سالم -- a question, the sales in his words, one bubble per message, «ايه» starts the tour`, async ({ browser }) => {
     test.setTimeout(240_000);
     const phone = label === 'phone';
     const page = await (await browser.newContext({ viewport: { width, height } })).newPage();
@@ -71,25 +81,35 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
       expect(box.x + box.width, 'desktop: at the side, where it was').toBeLessThan(width * 0.5);
     }
 
-    // The header: his name, «متصل»; the yellow note first, then the welcome with the owner's name.
+    // The header: his name and «متصل»; the note first says he is an AI from Seen (seen-salem-employee-task.md,
+    // founder question 9), then the welcome with the owner's name.
     const header = chat(page).getByRole('button', { name: 'معلومات سالم' });
     await expect(header).toContainText('سالم');
     await expect(header).toContainText('متصل');
-    await expect(chat(page).locator('[data-system-chip]').first()).toContainText('سالم يقرا بيانات محلك بس');
+    await expect(chat(page).locator('[data-system-chip]').first()).toContainText('سالم مساعد ذكي من سين، ومحادثتكم خاصة فيك');
+    // Phase 2: the box like the founder's picture -- from the left the plus, the box, the camera, the green mic.
+    const row = chat(page).locator('[data-composer-row]');
+    await expect(row.getByRole('button', { name: 'أرفق' })).toBeVisible();
+    await expect(row.getByRole('button', { name: 'الكاميرا' })).toBeVisible();
+    const [plusBox, cameraBox] = [(await row.getByRole('button', { name: 'أرفق' }).boundingBox())!, (await row.getByRole('button', { name: 'الكاميرا' }).boundingBox())!];
+    expect(plusBox.x, `${label}: the plus on the left`).toBeLessThan(cameraBox.x);
     await expect(bubbles(page).first()).toContainText('هلا فهد صاحب المحل، معك سالم.');
     await page.screenshot({ path: `${SHOTS}/${label}-1-open.png` });
 
-    // A suggested question.
-    await chat(page).locator('[data-quick-replies="chips"]').getByRole('button', { name: 'كم بعنا اليوم؟' }).click();
+    // No suggestions any more: the question is typed.
+    await expect(chat(page).locator('[data-quick-replies]')).toHaveCount(0);
+    await chat(page).getByRole('textbox').fill('كم بعنا اليوم؟');
+    await chat(page).getByRole('button', { name: 'إرسال' }).click();
     const mine = chat(page).locator('[data-bubble="me"]').last();
     await expect(mine).toContainText('كم بعنا اليوم؟');
     await expect(header).toContainText('يكتب…');
     const salem = chat(page).locator('[data-bubble="salem"]').last();
-    await expect(salem).toContainText('بعتوا اليوم 2,340 ريال من 7 طلبات.', { timeout: 20_000 });
-    // Round 2, item 10: the numbers as lines in his bubble, no card; the page's button under it.
-    await expect(salem.locator('[data-tool-message="getSalesSummary"]')).toContainText('إجمالي المبيعات:');
-    await expect(salem.locator('section, h4')).toHaveCount(0);
-    await expect(chat(page).locator('[data-quick-replies="buttons"]').last().getByRole('button', { name: 'افتح التقارير' })).toBeVisible();
+    // Two messages, two bubbles: the second after «يكتب…».
+    await expect(salem).toContainText('أمس بنفس الوقت كنا على 960', { timeout: 20_000 });
+    await expect(chat(page).locator('[data-bubble="salem"]').nth(-2)).toContainText('اليوم دخل 2,340 من 7 فواتير');
+    // Words only: no data list, no button under it.
+    await expect(chat(page).locator('[data-tool-message]')).toHaveCount(0);
+    await expect(chat(page).locator('[data-quick-replies]')).toHaveCount(0);
     await expect(mine.locator('[data-ticks]')).toHaveAttribute('data-ticks', 'read');
     await expect(header).toContainText('متصل');
     // Yours on one side, his on the other.
@@ -97,37 +117,54 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     expect(Math.abs((m.x + m.width / 2) - (s.x + s.width / 2)), `${label}: the two sides`).toBeGreaterThan(20);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: nothing sideways`).toBe(true);
     await page.screenshot({ path: `${SHOTS}/${label}-2-card.png` });
+    // seen-salem-chat-buttons-task.md, phase 1: in every bubble the time is 4px or more inside and on no word --
+    // the welcome, your question, his reply with its data lines; light and dark; and at 320 on the phone.
+    expect(await bubbleTimeProblems(chat(page)), `${label}: the times`).toEqual([]);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    expect(await bubbleTimeProblems(chat(page)), `${label} dark: the times`).toEqual([]);
+    await page.emulateMedia({ colorScheme: 'light' });
+    if (phone) {
+      await page.setViewportSize({ width: 320, height });
+      expect(await bubbleTimeProblems(chat(page)), '320: the times').toEqual([]);
+      await page.setViewportSize({ width, height });
+    }
 
     // His profile from his name, and back.
     await header.click();
     await expect(chat(page).getByRole('heading', { name: 'سالم' })).toBeFocused();
     await expect(chat(page)).toContainText('مساعد ذكي في سين');
-    await expect(chat(page)).toContainText('باقي لك 18 رسالة اليوم.');
+    // seen-salem-employee-task.md, phase 2: «نبذة» and «عن سالم», like the founder's picture.
+    await expect(chat(page)).toContainText('سالم مساعد ذكي من سين، مو شخص');
     await page.screenshot({ path: `${SHOTS}/${label}-3-profile.png` });
     await chat(page).getByRole('button', { name: 'ارجع للمحادثة' }).click();
     await expect(header).toBeFocused();
 
-    // Round 2, item 7: «محادثة جديدة» lives in the header's ⋮ now.
+    // seen-salem-employee-task.md, phase 2: one conversation goes on -- the header's ⋮ has search and about
+    // Salem only, and there is no past-conversations button.
     await chat(page).getByRole('button', { name: 'خيارات المحادثة' }).click();
     await expect(chat(page).getByRole('menu', { name: 'خيارات المحادثة' })).toBeVisible();
+    await expect(chat(page).getByRole('menuitem')).toHaveText(['بحث في المحادثة', 'معلومات سالم']);
     await page.screenshot({ path: `${SHOTS}/${label}-3b-menu.png` });
-    await chat(page).getByRole('menuitem', { name: 'محادثة جديدة' }).click();
-    await expect(chat(page).locator('[data-bubble="me"]')).toHaveCount(0);
-    await expect(bubbles(page).first()).toContainText('هلا فهد صاحب المحل، معك سالم.');
+    await page.keyboard.press('Escape');
+    await expect(chat(page).getByRole('button', { name: 'المحادثات السابقة' })).toHaveCount(0);
 
-    // A question that ends in «وريني وين».
+    // «كيف أضيف عميل» ends in «تبي أوريك وين؟» -- words, no buttons -- and «ايه» starts the tour.
     await chat(page).getByRole('textbox').fill('كيف أضيف عميل جديد؟');
     await chat(page).getByRole('button', { name: 'إرسال' }).click();
-    const tour = chat(page).locator('[data-quick-replies="buttons"]').last();
-    await expect(tour.getByRole('button', { name: 'وريني وين' })).toBeVisible({ timeout: 20_000 });
+    await expect(chat(page).locator('[data-bubble="salem"]').last()).toContainText('تبي أوريك وين؟', { timeout: 20_000 });
+    await expect(chat(page).locator('[data-quick-replies]')).toHaveCount(0);
     await page.screenshot({ path: `${SHOTS}/${label}-4-tour.png` });
-    await tour.getByRole('button', { name: 'وريني وين' }).click();
+    await chat(page).getByRole('textbox').fill('ايه');
+    await chat(page).getByRole('button', { name: 'إرسال' }).click();
     await expect(page).toHaveURL(/\/customers/, { timeout: 20_000 });
     await page.screenshot({ path: `${SHOTS}/${label}-5-customers.png` });
-    // The tour's card covers the page while it shows: closed with its own ×.
+    // The tour's card covers the page while it shows: closed with its own ×. The card can come a moment after the
+    // page (it waited for the step's element), so this tries until the tour is gone.
     const tourClose = page.locator('.driver-popover-close-btn');
-    if (await tourClose.isVisible().catch(() => false)) await tourClose.click();
-    await expect(page.locator('body.driver-active')).toHaveCount(0);
+    await expect(async () => {
+      if (await tourClose.isVisible()) await tourClose.click();
+      await expect(page.locator('body.driver-active')).toHaveCount(0, { timeout: 1_000 });
+    }).toPass({ timeout: 20_000 });
 
     if (phone) {
       // The phone's back button closes the chat, as it closes any open chat, and stays on «العملاء».

@@ -6,6 +6,9 @@ import { localizedLabel, localizedOptions } from '../../../utils/verticalLabels'
 import { SmartSelect } from '../../ui/SmartSelect';
 import { smallLabelClass } from './formClasses';
 
+/** The field that says what the piece is: a women's garment_type, a furniture piece_type. */
+const TYPE_FIELDS = new Set(['garment_type', 'piece_type']);
+
 /**
  * Item fields for any activity other than men's tailoring, from the
  * activity's own field schema. Values live in items[index].attributes.
@@ -28,13 +31,25 @@ function DynamicOrderItemFields({
       {shown.map((f) => {
         const path = `items.${index}.attributes.${f.field_key}`;
         const value = watch(path);
+        const label = localizedLabel(f, i18n.language);
+        // Each field is a group named by its label (seen-clothing-direction-task.md): «نوع القطعة» is found by its name.
+        const group = { role: 'group', 'aria-label': label } as const;
+        const inputId = `order-item-${index}-attr-${f.field_key}`;
         if (f.field_type === 'select') {
           return (
-            <div key={f.field_key} className="space-y-1">
-              <label className={smallLabelClass}>{localizedLabel(f, i18n.language)}</label>
+            <div key={f.field_key} className="space-y-1" {...group}>
+              <label className={smallLabelClass}>{label}</label>
               <SmartSelect
                 value={value ?? ''}
-                onChange={(val) => setValue(path, val)}
+                onChange={(val) => {
+                  setValue(path, val);
+                  // The piece's type names the piece (the save needs its name: «نوع القطعة مطلوب»), unless the
+                  // person typed a name of their own (seen-clothing-direction-task.md, phase 1).
+                  if (TYPE_FIELDS.has(f.field_key)) {
+                    const name = String(watch(`items.${index}.garmentType`) ?? '').trim();
+                    if (!name || name === String(value ?? '')) setValue(`items.${index}.garmentType`, val);
+                  }
+                }}
                 className="w-full bg-surface rounded-xl shadow-sm"
                 options={[{ value: '', label: t('orders.choose_option') }, ...localizedOptions(f, i18n.language)]}
               />
@@ -43,8 +58,8 @@ function DynamicOrderItemFields({
         }
         if (f.field_type === 'bool') {
           return (
-            <div key={f.field_key} className="space-y-1">
-              <label className={smallLabelClass}>{localizedLabel(f, i18n.language)}</label>
+            <div key={f.field_key} className="space-y-1" {...group}>
+              <label className={smallLabelClass}>{label}</label>
               <button
                 type="button"
                 onClick={() => setValue(path, !value)}
@@ -59,9 +74,10 @@ function DynamicOrderItemFields({
           );
         }
         return (
-          <div key={f.field_key} className="space-y-1">
-            <label className={smallLabelClass}>{localizedLabel(f, i18n.language)}</label>
+          <div key={f.field_key} className="space-y-1" {...group}>
+            <label htmlFor={inputId} className={smallLabelClass}>{label}</label>
             <input
+              id={inputId}
               type={f.field_type === 'number' ? 'number' : 'text'}
               value={value ?? ''}
               onChange={(e) => setValue(path, f.field_type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value)}

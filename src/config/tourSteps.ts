@@ -301,8 +301,20 @@ export const TOUR_CHECKLIST: TourChecklistItem[] = [
   { id: 'first_sale', route: '/sales', icon: 'Monitor', permission: 'sales.view', needsPos: true },
 ];
 
+/**
+ * A ready-made shop's list (seen-ready-made-vertical-task.md, question 5): its first product, then its first sale,
+ * instead of the first fabric and the first order.
+ */
+const READY_MADE_CHECKLIST: TourChecklistItem[] = [
+  TOUR_CHECKLIST[0],
+  { id: 'add_product', route: '/inventory?do=add', icon: 'Package', permission: 'inventory.create' },
+  TOUR_CHECKLIST[4],
+  TOUR_CHECKLIST[2],
+];
+
 /** The setup list of this shop: without the selling screen, «أول عملية بيع» is not asked for (the first order is). */
-export function tourChecklist(posOn: boolean): TourChecklistItem[] {
+export function tourChecklist(posOn: boolean, readyMade = false): TourChecklistItem[] {
+  if (readyMade) return posOn ? READY_MADE_CHECKLIST : READY_MADE_CHECKLIST.filter((item) => !item.needsPos);
   return posOn ? TOUR_CHECKLIST : TOUR_CHECKLIST.filter((item) => !item.needsPos);
 }
 

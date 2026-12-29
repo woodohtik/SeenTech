@@ -29,7 +29,7 @@ describe('useAssistantChat and the stream', () => {
     const seen: Array<string | null> = [];
     vi.stubGlobal('fetch', vi.fn(async () => streamOf([{ t: 'status', name: 'thinking' }, { t: 'text', v: 'مرحبا' }])));
     const { result } = renderHook(() => {
-      const chat = useAssistantChat({ tenantId: 't1', onTourRequested: () => {} });
+      const chat = useAssistantChat({ storageScope: 't1', onTourRequested: () => {} });
       if (chat.progress) seen.push(chat.progress.tool);
       return chat;
     });
@@ -43,7 +43,7 @@ describe('useAssistantChat and the stream', () => {
   it('an error line with nothing before it shows the error with retry, like a 502', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => streamOf([{ t: 'status', name: 'thinking' }, { t: 'error' }])));
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { result } = renderHook(() => useAssistantChat({ tenantId: 't1', onTourRequested: () => {} }));
+    const { result } = renderHook(() => useAssistantChat({ storageScope: 't1', onTourRequested: () => {} }));
     act(() => { result.current.sendMessage('سؤال'); });
     await waitFor(() => expect(result.current.isSending).toBe(false));
     expect(result.current.notice).toMatchObject({ kind: 'error', canRetry: true });
@@ -55,7 +55,7 @@ describe('useAssistantChat and the stream', () => {
   it('a reply that ends with nothing in it shows the error with retry, not an empty answer', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => streamOf([{ t: 'status', name: 'thinking' }])));
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { result } = renderHook(() => useAssistantChat({ tenantId: 't1', onTourRequested: () => {} }));
+    const { result } = renderHook(() => useAssistantChat({ storageScope: 't1', onTourRequested: () => {} }));
     act(() => { result.current.sendMessage('سؤال'); });
     await waitFor(() => expect(result.current.isSending).toBe(false));
     expect(result.current.notice).toMatchObject({ kind: 'error', canRetry: true });

@@ -11,7 +11,8 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 vi.mock('../../contexts/ConfirmContext', () => ({ useConfirm: () => ({ confirm: vi.fn(async () => true) }) }));
-vi.mock('./inventory/AttachButton', () => ({ AttachButton: () => null }));
+vi.mock('../../contexts/ToastContext', () => ({ useToast: () => ({ error: vi.fn() }) }));
+vi.mock('./inventory/AttachInputs', () => ({ AttachInputs: () => null }));
 
 import { AssistantPanel, type AssistantPanelProps } from './AssistantPanel';
 import type { ChatMessage } from './types';
@@ -34,8 +35,8 @@ const props = (over: Partial<AssistantPanelProps> = {}): AssistantPanelProps => 
   mode: 'docked', onClose: vi.fn(), expanded: false, onToggleExpanded: vi.fn(), userName: 'نعمان', pathname: '/dashboard',
   access: { isAdmin: true, can: () => true },
   messages: convo, isSending: false, progress: null, notice: null, announcement: '', input: '', onInputChange: vi.fn(), onSend: vi.fn(), onStop: vi.fn(),
-  onRetry: vi.fn(), onNewConversation: vi.fn(), onStartTour: vi.fn(), remainingToday: 18, onRate: async () => true, onCloseRating: vi.fn(),
-  conversationId: 'c1', onListConversations: vi.fn(async () => []), onOpenConversation: vi.fn(async () => {}), onDeleteConversation: vi.fn(async () => {}),
+  onRetry: vi.fn(), onStartTour: vi.fn(), remainingToday: 18, onRate: async () => true, onCloseRating: vi.fn(),
+  conversationId: 'c1', onDeleteConversation: vi.fn(async () => {}),
   ...over,
 });
 const draw = (p: AssistantPanelProps) => render(<MemoryRouter><AssistantPanel {...p} /></MemoryRouter>);
@@ -97,10 +98,11 @@ describe('replying', () => {
 });
 
 describe('search and the header\'s ⋮', () => {
-  it('⋮ has search, a new conversation and about Salem; the header becomes the search box', () => {
+  it('⋮ has search and about Salem only (seen-salem-employee-task.md, phase 2: one conversation that goes on); the header becomes the search box', () => {
     draw(props());
+    expect(screen.queryByRole('button', { name: 'ai.history' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'ai.more_menu' }));
-    expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['ai.search_chat', 'ai.new_conversation', 'ai.profile_open']);
+    expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['ai.search_chat', 'ai.profile_open']);
     fireEvent.click(screen.getByRole('menuitem', { name: 'ai.search_chat' }));
     const box = screen.getByRole('searchbox');
     expect(box).toHaveFocus();

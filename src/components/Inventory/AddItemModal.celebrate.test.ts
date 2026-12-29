@@ -9,6 +9,6 @@ describe('AddItemModal: the first fabric', () => {
     // which AddItemModal calls.
     expect(readFileSync('src/components/Inventory/AddItemModal.tsx', 'utf8')).toContain('createInventoryItem(supabase,');
     const src = readFileSync('src/services/inventoryCreate.ts', 'utf8');
-    expect(src).toMatch(/if \(itemError\) throw itemError;\s*\n\s*void celebrateStockItem\(item\);/);
+    expect(src).toMatch(/if \(itemError\) throw itemError;\s*\n\s*void celebrateStockItem\(item, readyMade\);/); // a ready-made shop: its first product
   });
 });

@@ -1,5 +1,5 @@
 import { BUSINESS_INFO } from '../../src/constants/businessInfo';
-import { identityLine, postalAddress, socialProfileUrls, type IdentityInfo } from '../../src/constants/businessIdentity';
+import { identityLine, postalAddress, sameAsUrls, type IdentityInfo } from '../../src/constants/businessIdentity';
 import { SITE_ORIGIN } from '../blog/siteOrigin';
 import { SITE_PRICE_SAR } from './sitePrice';
 import { SITE_PAGES } from './clusterLinks';
@@ -33,7 +33,7 @@ export function buildBreadcrumbJsonLd(name: string, path: string): object {
  * accounts that exist: with none there is no sameAs.
  */
 export function buildOrganizationJsonLd(info: IdentityInfo = BUSINESS_INFO): object {
-  const sameAs = socialProfileUrls(info);
+  const sameAs = sameAsUrls(info);
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -71,7 +71,7 @@ export const buildHomeJsonLd = (): object[] => [buildOrganizationJsonLd(), build
 /** What a page adds to its BreadcrumbList and FAQPage (seen-aeo-ai-search-task.md, phase 2). */
 export function buildPageExtraJsonLd(key: string): object[] {
   if (key === 'pricing') {
-    return [buildSoftwareJsonLd({ url: `${SITE_ORIGIN}${SITE_PAGES.pricing.path}`, description: 'اشتراك سنوي يشمل ربط زاتكا والتجهيز في المحل والتدريب.' })];
+    return [buildSoftwareJsonLd({ url: `${SITE_ORIGIN}${SITE_PAGES.pricing.path}`, description: 'اشتراك سنوي يشمل ربط زاتكا والتجهيز والتدريب أونلاين.' })];
   }
   if (key === 'about') return [buildOrganizationJsonLd()];
   return [];

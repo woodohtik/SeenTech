@@ -21,7 +21,7 @@
   },
   {
     "old": "/برنامج-ستائر-وتنجيد",
-    "new": "/curtains-upholstery-software"
+    "new": "/"
   },
   {
     "old": "/الأسعار",
@@ -49,7 +49,7 @@
   },
   {
     "old": "/blog/إدارة-محل-ستائر-وتنجيد-الدليل",
-    "new": "/blog/curtains-upholstery-shop-management-guide"
+    "new": "/blog/"
   },
   {
     "old": "/blog/إدارة-مشغل-خياطة-نسائي-الدليل",
@@ -93,7 +93,7 @@
   },
   {
     "old": "/blog/الستائر-قبل-رمضان-كيف-تستعد-لضغط-الموسم",
-    "new": "/blog/curtains-before-ramadan-season"
+    "new": "/blog/"
   },
   {
     "old": "/blog/العربون-والمبلغ-المتبقي-في-محل-الخياطة-كيف-تتابعه",
@@ -105,7 +105,7 @@
   },
   {
     "old": "/blog/المجالس-العربية-كيف-ترتب-الطلب-الكبير-على-مراحل",
-    "new": "/blog/arabic-majlis-order-stages"
+    "new": "/blog/"
   },
   {
     "old": "/blog/المجموعة-25-من-الربط-والتكامل-هل-محل-الخياطة-داخل",
@@ -185,7 +185,7 @@
   },
   {
     "old": "/blog/طلب-تنجيد-الكنب-كيف-تسجله-بمقاسه-وقماشه",
-    "new": "/blog/recording-sofa-upholstery-orders"
+    "new": "/blog/"
   },
   {
     "old": "/blog/طلبات-الثوب-الشتوي-كيف-ترتب-القماش-والطلبات",
@@ -193,7 +193,7 @@
   },
   {
     "old": "/blog/عينات-القماش-والكتالوج-كيف-تربط-اختيار-الزبون-بالطلب",
-    "new": "/blog/linking-fabric-samples-to-orders"
+    "new": "/blog/"
   },
   {
     "old": "/blog/فساتين-المناسبات-كيف-تمسك-مواعيد-التسليم-وقت-الضغط",
@@ -209,7 +209,7 @@
   },
   {
     "old": "/blog/قياس-الستارة-في-بيت-الزبون-الخانات-اللي-لازم-تسجلها",
-    "new": "/blog/curtain-measurement-fields-on-site"
+    "new": "/blog/"
   },
   {
     "old": "/blog/كم-ثوب-يقدر-يطلع-محلك-قبل-العيد-معادلة-الطاقة",
@@ -221,7 +221,7 @@
   },
   {
     "old": "/blog/كم-محل-تنجيد-وستائر-في-السعودية-بيانات-وزارة-التجارة-2026",
-    "new": "/blog/upholstery-curtain-shops-saudi-2026-data"
+    "new": "/blog/"
   },
   {
     "old": "/blog/كم-يكلفك-ثوب-ينعاد-احسبها-بأرقام-محلك",
@@ -253,7 +253,7 @@
   },
   {
     "old": "/blog/لا-تاخذ-مقاس-الستارة-من-صورة-الزبون",
-    "new": "/blog/dont-measure-curtains-from-photos"
+    "new": "/blog/"
   },
   {
     "old": "/blog/ليش-أصحاب-المحلات-يتركون-النظام-بعد-ما-يشتركون",
@@ -273,7 +273,7 @@
   },
   {
     "old": "/blog/مراحل-طلب-الستارة-معاينة-اعتماد-القماش-تفصيل-تركيب-تسليم",
-    "new": "/blog/curtain-order-stages"
+    "new": "/blog/"
   },
   {
     "old": "/blog/مقاسات-الثوب-الرجالي-دليل-صاحب-المحل",
@@ -293,7 +293,7 @@
   },
   {
     "old": "/blog/مواعيد-التركيب-كيف-تجدولها-بدون-ما-تتأخر-على-الزبون",
-    "new": "/blog/scheduling-installation-appointments"
+    "new": "/blog/"
   },
   {
     "old": "/blog/نسخ-المقاس-من-ورقة-لورقة-ليش-هو-أخطر-خطوة-في-المحل",
@@ -318,5 +318,53 @@
   {
     "old": "/blog/كيف-تستعد-محلات-التفصيل-لموسم-رمضان-بدون-ضغط",
     "new": "/blog/ramadan-eid-preparation-plan"
+  },
+  {
+    "old": "/curtains-upholstery-software",
+    "new": "/"
+  },
+  {
+    "old": "/blog/category/curtains",
+    "new": "/blog/"
+  },
+  {
+    "old": "/blog/arabic-majlis-order-stages",
+    "new": "/blog/"
+  },
+  {
+    "old": "/blog/curtain-measurement-fields-on-site",
+    "new": "/blog/"
+  },
+  {
+    "old": "/blog/curtain-order-stages",
+    "new": "/blog/"
+  },
+  {
+    "old": "/blog/curtains-before-ramadan-season",
+    "new": "/blog/"
+  },
+  {
+    "old": "/blog/curtains-upholstery-shop-management-guide",
+    "new": "/blog/"
+  },
+  {
+    "old": "/blog/dont-measure-curtains-from-photos",
+    "new": "/blog/"
+  },
+  {
+    "old": "/blog/linking-fabric-samples-to-orders",
+    "new": "/blog/"
+  },
+  {
+    "old": "/blog/recording-sofa-upholstery-orders",
+    "new": "/blog/"
+  },
+  {
+    "old": "/blog/scheduling-installation-appointments",
+    "new": "/blog/"
+  },
+  {
+    "old": "/blog/upholstery-curtain-shops-saudi-2026-data",
+    "new": "/blog/"
   }
 ]

@@ -54,12 +54,14 @@ export interface CreateItemContext {
   currentStaff?: { id?: string; name?: string } | null;
   /** The advanced mode: the variants take the opening balance (AddItemModal does it). */
   openingOnVariants?: boolean;
+  /** A ready-made shop: «مبروك» for its first product rather than its first fabric. */
+  readyMade?: boolean;
 }
 
 export async function createInventoryItem(
   client: SupabaseClient<any, any, any> | any,
   form: ItemForm,
-  { tenantId, branches, currentStaff, openingOnVariants = false }: CreateItemContext,
+  { tenantId, branches, currentStaff, openingOnVariants = false, readyMade = false }: CreateItemContext,
 ): Promise<{ item: any; openingSaved: boolean }> {
   let openingSaved = true;
   // seen-fields-categories-referral-task.md #3 -- الرصيد الافتتاحي حُذف
@@ -107,7 +109,7 @@ export async function createInventoryItem(
     .select()
     .single();
   if (itemError) throw itemError;
-  void celebrateStockItem(item); // «مبروك» for the shop's first fabric (seen-first-time-celebrations-task.md)
+  void celebrateStockItem(item, readyMade); // «مبروك» for the shop's first fabric, or a ready-made shop's first product
 
   const mainBranch = branches.find((b: any) => b.is_main) || branches[0];
   const branchInventoryInserts = branches.map((branch: Branch) => {

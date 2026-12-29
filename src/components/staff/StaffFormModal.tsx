@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
-import { Shield, User, Mail, Smartphone, X, Zap } from 'lucide-react';
+import { Shield, User, Mail, Smartphone, X } from 'lucide-react';
+import { Icon } from '../ui/Icon';
 import { Controller } from 'react-hook-form';
 import { SmartSelect } from '../ui/SmartSelect';
 import { cn } from '../../lib/utils';
@@ -170,7 +171,7 @@ export default function StaffFormModal({ setIsModalOpen, t, handleSubmit, onSubm
               className="w-5 h-5 text-brand border-border rounded focus:ring-brand"
             />
             <label htmlFor="isTest" className="text-sm font-bold text-warning flex items-center gap-2">
-              <Zap size={16} />
+              <Icon name="seen-chalk" size={16} />
               {t('common.test_data')}
             </label>
           </div>

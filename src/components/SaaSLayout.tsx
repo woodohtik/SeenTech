@@ -3,26 +3,9 @@ import { endActingSession } from '../lib/actingSession';
 import { SkipLink } from './ui/SkipLink';
 import { useMeasuredSteps } from '../hooks/useShellLayout';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Shield,
-  ShieldCheck,
-  Bot,
-  Users,
-  BarChart3, 
-  Settings, 
-  LogOut, 
-  ChevronRight, 
-  Search, 
-  Bell, 
-  User,
-  LayoutDashboard,
-  DollarSign,
-  Clock,
-  CreditCard,
-  Crown,
-  Newspaper,
-  Inbox
-} from 'lucide-react';
+import { Shield, ShieldCheck, Users, BarChart3, Settings, LogOut, ChevronRight, Search, Bell, User, LayoutDashboard, Clock, CreditCard, Newspaper, Inbox } from 'lucide-react';
+import { SalemMenuIcon } from './ui/SalemMenuIcon';
+import { RiyalIcon, InvoiceIcon } from './ui/seenIconComponents';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { cn } from '../lib/utils';
 import { logSaaSSecurityEvent } from '../services/saasSecurityService';
@@ -51,17 +34,17 @@ interface SaaSLayoutProps {
 const SAAS_MENU_ITEMS = [
   { id: 'overview', labelKey: 'saas.menu_overview', icon: LayoutDashboard, path: '/admin/dashboard', roles: ['super_admin', 'support_tech', 'billing_admin', 'sales'] },
   { id: 'tenants', labelKey: 'saas.menu_tenants', icon: Users, path: '/admin/tailors', roles: ['super_admin', 'support_tech', 'billing_admin', 'sales'] },
-  { id: 'licenses', labelKey: 'saas.menu_licenses', icon: Crown, path: '/admin/licenses', roles: ['super_admin', 'support_tech', 'billing_admin', 'sales'] },
+  { id: 'licenses', labelKey: 'saas.menu_licenses', icon: InvoiceIcon, path: '/admin/licenses', roles: ['super_admin', 'support_tech', 'billing_admin', 'sales'] },
   { id: 'roles', labelKey: 'saas.menu_roles', icon: ShieldCheck, path: '/admin/roles', roles: ['super_admin'] },
   { id: 'reports', labelKey: 'saas.menu_reports', icon: BarChart3, path: '/admin/reports', roles: ['super_admin', 'billing_admin', 'sales'] },
   { id: 'subscriptions', labelKey: 'saas.menu_subscriptions', icon: CreditCard, path: '/admin/subscriptions', roles: ['super_admin', 'billing_admin'] },
   { id: 'leads', labelKey: 'saas.console.layout.menu_leads', icon: Inbox, path: '/admin/leads', roles: ['super_admin'] },
-  { id: 'withdrawals', labelKey: 'saas.menu_withdrawals', icon: DollarSign, path: '/admin/withdrawals', roles: ['super_admin', 'billing_admin'] },
+  { id: 'withdrawals', labelKey: 'saas.menu_withdrawals', icon: RiyalIcon, path: '/admin/withdrawals', roles: ['super_admin', 'billing_admin'] },
   { id: 'audit', labelKey: 'saas.menu_audit', icon: Shield, path: '/admin/audit', roles: ['super_admin'] },
   { id: 'blog', labelKey: 'saas.menu_blog', icon: Newspaper, path: '/admin/blog', roles: ['super_admin'] },
   { id: 'team', labelKey: 'saas.menu_team', icon: Users, path: '/admin/team', roles: ['super_admin'] },
   { id: 'system', labelKey: 'saas.menu_system', icon: Settings, path: '/admin/system', roles: ['super_admin'] },
-  { id: 'assistant', labelKey: 'saas.menu_assistant', icon: Bot, path: '/admin/assistant-settings', roles: ['super_admin'] },
+  { id: 'assistant', labelKey: 'saas.menu_assistant', icon: SalemMenuIcon, path: '/admin/assistant-settings', roles: ['super_admin'] },
 ];
 
 export default function SaaSLayout({ children, userRole }: SaaSLayoutProps) {

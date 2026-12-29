@@ -1,16 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import {
-  Sparkles,
-  Monitor,
-  Scissors,
-  BarChart3,
-  Clock,
-  ArrowLeft,
-  ArrowRight,
-  X as XIcon,
-} from 'lucide-react';
+import { Monitor, Scissors, BarChart3, Clock, ArrowLeft, ArrowRight, X as XIcon } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 import { isRtlLang } from '../../lib/direction';
@@ -88,7 +79,7 @@ export default function TourWelcomeModal({
               {logoUrl ? (
                 <img src={logoUrl} alt={tenantName || 'Logo'} className="w-full h-full object-cover" />
               ) : (
-                <Sparkles size={34} className="text-white" />
+                <img src="/icon-192.png" alt="" className="w-full h-full object-cover" />
               )}
             </div>
 

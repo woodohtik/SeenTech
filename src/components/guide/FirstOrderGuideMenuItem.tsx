@@ -6,6 +6,7 @@ import { useStaff } from '../../contexts/StaffContext';
 import { usePermissions } from '../../hooks/usePermissions';
 import { SheetItem } from '../mobile/Sheet';
 import { restartFirstOrderGuide } from './guideState';
+import { useShowcaseShop } from '../../lib/showcaseShop';
 
 /**
  * «دليل أول طلب» in the help menu (seen-first-order-guide-task.md, question 9): starts the guide again from its
@@ -17,7 +18,8 @@ export default function FirstOrderGuideMenuItem({ variant, onDone }: { variant: 
   const navigate = useNavigate();
   const { currentStaff } = useStaff();
   const { hasPermission } = usePermissions(currentStaff);
-  if (!currentStaff?.tenantId || !hasPermission('orders.create')) return null;
+  const showcase = useShowcaseShop(); // «محل عرض» (seen-showcase-shop-task.md): no guide
+  if (!currentStaff?.tenantId || !hasPermission('orders.create') || showcase) return null;
   const start = () => {
     onDone();
     restartFirstOrderGuide(currentStaff.tenantId, currentStaff.id);

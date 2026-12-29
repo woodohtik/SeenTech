@@ -3,6 +3,7 @@ import { clampDateRange, sanitizeForOrFilter } from './assistantToolInput.ts';
 import { assistantBranchScope, branchMatch } from './assistantBranch.ts';
 import { hasOperationalPermission, logToolCall, type AssistantToolContext } from './assistantToolGuard.ts';
 import { buildInventoryDraftTools } from './assistantInventoryDraft.ts';
+import { buildReminderTools } from './salemReminders.ts';
 import { DENIED_ROLE_MESSAGE, TODAY_SUMMARY_DESCRIPTION, lowStockAlerts, pendingOrders, salesSummary, todaySummary } from './assistantTodaySummary.ts';
 
 // ملاحظة بناء: 'ai' و'zod' حزمتان ESM-only، وهذا الملف يُحزَّم ضمن server.ts بصيغة CJS
@@ -271,7 +272,7 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
   // الموردين/المشتريات بالكامل في الواجهة (suppliers.manage -- لا يوجد
   // suppliers.view منفصل في هذا المشروع، انظر App.tsx/ProtectedRoute).
   const getSupplierBalance = tool({
-    description: 'رصيد مورد معيّن (كم تدين له المنشأة)، وعدد أوامر الشراء المرسَلة له التي لم تُستلَم بعد. البحث بالاسم كاملاً أو جزءاً منه.',
+    description: 'رصيد مورد معيّن: balanceOwed هو المبلغ اللي على المحل للمورد (علينا له، مو لنا)، وعدد أوامر الشراء المرسَلة له التي لم تُستلَم بعد. البحث بالاسم كاملاً أو جزءاً منه.',
     inputSchema: z.object({
       supplierName: z.string().describe('اسم المورد كاملاً أو جزء منه'),
     }),
@@ -429,5 +430,6 @@ export async function buildAssistantTools(ctx: AssistantToolContext) {
     getCustomerStats,
     guidedTour,
     ...buildInventoryDraftTools(ctx, z, tool),
+    ...buildReminderTools(ctx, z, tool),
   };
 }

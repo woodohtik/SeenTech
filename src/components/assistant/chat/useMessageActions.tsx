@@ -9,14 +9,16 @@ import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 import { isRtlLang } from '../../../lib/direction';
-import { BubbleMenu } from './BubbleMenu';
+import { BubbleMenu, type ChatMenuItem } from './BubbleMenu';
 import { useBubbleGestures } from './useBubbleGestures';
 
 export interface ReplyTarget { role: 'user' | 'assistant'; text: string }
 export const QUOTE_MAX = 300;
 
-export function useMessageActions({ enabled, side, text, onReply }: {
+export function useMessageActions({ enabled, side, text, onReply, extraItems }: {
   enabled: boolean; side: 'me' | 'salem'; text: () => string; onReply?: (target: ReplyTarget) => void;
+  /** More lines for the menu: the reply's rating (seen-salem-employee-task.md, phase 1). */
+  extraItems?: ChatMenuItem[];
 }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState<null | { up: boolean }>(null);
@@ -59,6 +61,7 @@ export function useMessageActions({ enabled, side, text, onReply }: {
         up={open.up}
         onReply={reply}
         onCopy={() => { void navigator.clipboard?.writeText(text()).catch(() => {}); }}
+        extraItems={extraItems}
         onClose={() => setOpen(null)}
         returnFocus={cornerRef}
       />

@@ -71,7 +71,8 @@ describe('the site as built', () => {
 
   test('no page holds a link or an address of the site that is not plain English letters', () => {
     const files = htmlFiles();
-    expect(files.length).toBeGreaterThan(80);
+    // seen-clothing-direction-task.md: the curtains page, its category and its ten articles are gone.
+    expect(files.length).toBeGreaterThan(70);
     for (const file of files) {
       expect(file.replace(/\\/g, '/'), file).toMatch(ASCII);
       const html = read(file);
@@ -97,7 +98,7 @@ describe('the site as built', () => {
   test('llms.txt names English addresses only', () => {
     const text = read('llms.txt');
     const addresses = [...text.matchAll(/https:\/\/www\.seentech\.io[^\s)]*/g)].map((m) => m[0]);
-    expect(addresses.length).toBeGreaterThan(70);
+    expect(addresses.length).toBeGreaterThan(60);
     for (const address of addresses) expect(address, address).toMatch(/^https:\/\/www\.seentech\.io[a-z0-9/.-]*$/);
     for (const page of pages) expect(text, page.path).toContain(`${ORIGIN}${page.path}`);
   });

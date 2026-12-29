@@ -27,8 +27,7 @@ BEGIN
       price_per_unit, is_service, adds_to_urgent, quantity, min_threshold
     ) VALUES (
       v_tenant, r.name,
-      CASE WHEN r.category_key IN ('fabric', 'thread', 'button', 'lining', 'accessories', 'ready_made', 'other') THEN r.category_key
-           WHEN r.by_length THEN 'fabric' ELSE 'other' END::inventory_category,
+      public.app_legacy_inventory_category(r.category_key, r.by_length),
       r.category_key,
       (CASE WHEN r.by_length THEN 'meter' ELSE 'piece' END)::inventory_unit,
       (CASE WHEN r.by_length THEN 'meter' ELSE 'piece' END)::inventory_base_unit, 1,

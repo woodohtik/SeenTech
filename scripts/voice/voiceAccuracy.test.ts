@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeSpoken, parseSentences, scoreSentence, verdict, wordAccuracy } from './voiceAccuracy';
+import { normalizeSpoken, parseSentences, scoreSentence, sentencesThatFailThemselves, verdict, wordAccuracy } from './voiceAccuracy';
 
 // seen-salem-voice-messages-task.md, phase 0: 20 sentences in the dialect, 17 understood and 4 seconds at most.
 describe('phase 0 scoring', () => {
@@ -37,6 +37,18 @@ describe('phase 0 scoring', () => {
     expect(list).toEqual([
       { n: 1, text: 'كم بعنا اليوم؟', keys: ['بعنا'] },
       { n: 2, text: 'سجل دفعة 350', keys: ['350', 'دفعة'] },
+    ]);
+  });
+
+  // A key word the sentence itself does not have («الخميس» in «للخميس») fails even a perfect transcript:
+  // the list is checked against itself before anything is sent, and the run stops with the sentence's number.
+  it('every sentence passes with its own text; one that does not is named by its number', () => {
+    const good = parseSentences('غير موعد تسليم طلب 1101 للخميس الجاي | 1101, للخميس\nفيصل يبي ثياب بكبك وجبزور | بكبك, وجبزور\n');
+    expect(sentencesThatFailThemselves(good)).toEqual([]);
+    const bad = parseSentences('غير موعد تسليم طلب 1101 للخميس الجاي | 1101, الخميس\nكم بعنا اليوم | بعنا\nوش أكثر قماش انباع هالشهر | قماش, الشهر\n');
+    expect(sentencesThatFailThemselves(bad)).toEqual([
+      { n: 1, missing: ['الخميس'] },
+      { n: 3, missing: ['الشهر'] },
     ]);
   });
 });

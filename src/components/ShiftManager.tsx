@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase/client';
 import { handleError, OperationType } from '../lib/appErrors';
 import { Shift } from '../types';
 import { useStaff } from '../contexts/StaffContext';
-import { Clock, DollarSign, User, Coins } from 'lucide-react';
+import { Clock, User, Coins } from 'lucide-react';
 import { cn, getCurrencySymbol } from '../lib/utils';
 import { NumberField } from './ui/NumberField';
 import { motion } from 'motion/react';

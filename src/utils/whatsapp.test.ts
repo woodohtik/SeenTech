@@ -13,6 +13,7 @@ import {
   unknownWhatsAppVariables,
   whatsappMessage,
 } from './whatsapp';
+import { setShowcaseShop } from '../lib/showcaseShop';
 
 // seen-whatsapp-templates-task.md
 
@@ -73,6 +74,24 @@ describe('openWhatsApp', () => {
     openWhatsApp({ message: 'refer', kind: 'marketing' });
     expect(open).toHaveBeenCalledTimes(2);
     window.removeEventListener(WHATSAPP_DISABLED_EVENT, notice);
+  });
+
+  it('«محل عرض» (seen-showcase-shop-task.md): nothing opens to any number, with the notice', () => {
+    setShowcaseShop(true);
+    try {
+      const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+      const notice = vi.fn();
+      window.addEventListener(WHATSAPP_DISABLED_EVENT, notice);
+      expect(openWhatsApp({ phone: '0500000001', message: 'x', kind: 'customer' })).toBe(false);
+      expect(openWhatsApp({ message: 'x', kind: 'customer' })).toBe(false);
+      expect(openWhatsApp({ phone: '0500000091', message: 'statement', kind: 'internal' })).toBe(false);
+      expect(notice).toHaveBeenCalledTimes(3);
+      expect(open).not.toHaveBeenCalled();
+      expect(openWhatsApp({ message: 'refer', kind: 'marketing' })).toBe(true);
+      window.removeEventListener(WHATSAPP_DISABLED_EVENT, notice);
+    } finally {
+      setShowcaseShop(false);
+    }
   });
 });
 

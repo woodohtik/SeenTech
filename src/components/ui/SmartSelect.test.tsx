@@ -151,3 +151,17 @@ test('without an action, the list is exactly as before (no extra row)', async ()
   fireEvent.click(screen.getByRole('button'));
   expect(await screen.findAllByRole('option')).toHaveLength(2);
 });
+
+// seen-showcase-shop-task.md: a cloth with its picture shows it beside its name in the order's fabric list,
+// in the short list and in the long one (over 10, the combobox); a cloth without one shows its name alone.
+test.each([3, 12])('an option with a picture shows it beside its name (%i options)', async (n) => {
+  const options = Array.from({ length: n }, (_, i) => ({ value: `f${i}`, label: `قماش ${i}`, ...(i === 1 ? { image: '/assets/showcase/fab-101.webp' } : {}) }));
+  render(<SmartSelect value="" onChange={() => {}} options={options} placeholder="اختر قماش..." />);
+  if (n > 10) fireEvent.focus(screen.getByRole('combobox'));
+  fireEvent.click(n > 10 ? screen.getByRole('button') : screen.getByRole('button'));
+  const withPicture = await screen.findByRole('option', { name: /قماش 1$/ });
+  const img = withPicture.querySelector('img');
+  expect(img?.getAttribute('src')).toBe('/assets/showcase/fab-101.webp');
+  expect(img?.getAttribute('alt')).toBe('');
+  expect(screen.getByRole('option', { name: /قماش 0$/ }).querySelector('img')).toBeNull();
+});

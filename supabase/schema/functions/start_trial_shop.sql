@@ -33,6 +33,10 @@ BEGIN
   END IF;
 
   UPDATE public.tenants SET vertical = p_vertical WHERE id = v_tenant;
+  -- A new women's workshop measures in centimetres (the founder, 2026-12-27); any other shop keeps the column's inch.
+  IF p_vertical = 'womens_tailoring' THEN
+    UPDATE public.tenants SET measurement_unit = 'cm' WHERE id = v_tenant;
+  END IF;
   PERFORM public.app_apply_starting_modules();
   IF p_starter THEN
     PERFORM public.apply_vertical_starter();

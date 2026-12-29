@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { endActingSession } from '../lib/actingSession';
-import { ShieldCheck, LogOut, Loader2 } from 'lucide-react';
+import { ShieldCheck, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase/client';
 import { ownMessageOr } from '../lib/userFacingError';
+import { MfaBackButton } from './superadmin/MfaBackButton';
 
 interface TwoFactorChallengeProps {
   onVerified: () => void;
@@ -50,15 +50,11 @@ export default function TwoFactorChallenge({ onVerified }: TwoFactorChallengePro
     }
   };
 
-  const handleLogout = async () => {
-    // S-35 (audit 2026-11-22): the PIN session ends with the sign-in, on the server too.
-    await endActingSession();
-    await supabase.auth.signOut();
-    window.location.href = '/login';
-  };
-
   return (
-    <div className="fixed inset-0 z-[300] bg-surface flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[300] bg-surface flex items-center justify-center p-4 pt-20 overflow-y-auto">
+      {/* «رجوع» to the sign-in page, on this device only; the old «تسجيل الخروج» under the form is gone
+          (seen-admin-mfa-back-task.md). Off while the code is checked; the cursor stays in the code. */}
+      <MfaBackButton disabled={verifying} />
       <div className="w-full max-w-sm bg-surface border border-border rounded-3xl shadow-2xl p-8 space-y-6 text-center">
         <div className="w-16 h-16 bg-brand/10 text-brand rounded-2xl flex items-center justify-center mx-auto">
           <ShieldCheck size={32} />
@@ -96,14 +92,6 @@ export default function TwoFactorChallenge({ onVerified }: TwoFactorChallengePro
             </button>
           </form>
         )}
-
-        <button
-          onClick={handleLogout}
-          className="flex items-center justify-center gap-2 w-full text-sm font-bold text-content-muted hover:text-content transition-all cursor-pointer"
-        >
-          <LogOut size={14} />
-          <span>{t('saas.logout', 'تسجيل الخروج')}</span>
-        </button>
       </div>
     </div>
   );

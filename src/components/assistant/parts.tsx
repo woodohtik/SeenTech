@@ -1,12 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  BarChart3, Boxes, ClipboardList, Compass, Receipt, Scale, Trophy, Truck, Users, Wallet,
-} from 'lucide-react';
+import { BarChart3, Boxes, ClipboardList, Compass, Receipt, Scale, Truck, Users, Wallet } from 'lucide-react';
+import { VerticalIcon } from '../ui/VerticalIcon';
 import { cn } from '../../lib/utils';
 import { parseMarkdown, type Inline } from './markdown';
 import { Highlighted } from './chat/Highlighted';
 import type { IconKey } from './catalog';
+import { TimeSpace } from './chat/Bubble';
+
+/** «الأفضل» in the shop's own world (seen-own-icons-task.md): the bisht, the abaya, the bolt, the hanger. */
+function BestIcon({ size = 24, className }: { size?: number; className?: string }) {
+  return <VerticalIcon kind="best" size={size} className={className} />;
+}
 
 const ICONS: Record<IconKey, React.ComponentType<{ size?: number; className?: string }>> = {
   orders: ClipboardList,
@@ -18,7 +23,7 @@ const ICONS: Record<IconKey, React.ComponentType<{ size?: number; className?: st
   report: BarChart3,
   invoice: Receipt,
   guide: Compass,
-  top: Trophy,
+  top: BestIcon,
 };
 
 export function CatalogIcon({ name, size = 24, className }: { name: IconKey; size?: number; className?: string }) {
@@ -70,8 +75,10 @@ function renderInline(nodes: Inline[], onNavigate?: () => void, highlight?: stri
  * pages inside the app. Built as React elements from parsed data; no HTML
  * string is ever set.
  */
-export function Markdown({ source, onNavigate, className, highlight }: { source: string; onNavigate?: () => void; className?: string; highlight?: string }) {
+export function Markdown({ source, onNavigate, className, highlight, timeSpace }: { source: string; onNavigate?: () => void; className?: string; highlight?: string; timeSpace?: boolean }) {
   const blocks = React.useMemo(() => parseMarkdown(source), [source]);
+  // The time's room ends the last paragraph when this is the bubble's last text (Bubble.tsx); a list last keeps none.
+  const space = (i: number) => (timeSpace && i === blocks.length - 1 ? <TimeSpace /> : null);
   return (
     <div className={cn("flex flex-col gap-2 text-[15px] leading-[1.65] text-content break-words", className)}>
       {blocks.map((block, i) => {
@@ -84,9 +91,9 @@ export function Markdown({ source, onNavigate, className, highlight }: { source:
           );
         }
         if (block.type === 'heading') {
-          return <p key={i} className="m-0 font-semibold">{renderInline(block.children, onNavigate, highlight)}</p>;
+          return <p key={i} className="m-0 font-semibold">{renderInline(block.children, onNavigate, highlight)}{space(i)}</p>;
         }
-        return <p key={i} className="m-0 whitespace-pre-line">{renderInline(block.children, onNavigate, highlight)}</p>;
+        return <p key={i} className="m-0 whitespace-pre-line">{renderInline(block.children, onNavigate, highlight)}{space(i)}</p>;
       })}
     </div>
   );

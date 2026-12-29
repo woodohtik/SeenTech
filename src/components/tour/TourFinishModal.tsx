@@ -1,21 +1,8 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import {
-  PartyPopper,
-  Store,
-  Package,
-  UserPlus,
-  Scissors,
-  Monitor,
-  ChevronLeft,
-  ChevronRight,
-  RotateCcw,
-  X as XIcon,
-  CheckCircle2,
-  Check,
-  Loader2,
-} from 'lucide-react';
+import { Store, Package, UserPlus, Scissors, Monitor, ChevronLeft, ChevronRight, RotateCcw, X as XIcon, CheckCircle2, Check, Loader2 } from 'lucide-react';
+import { VerticalIcon } from '../ui/VerticalIcon';
 import { cn } from '../../lib/utils';
 import type { TourChecklistItem } from '../../config/tourSteps';
 import { useSetupChecklist } from '../../hooks/useSetupChecklist';
@@ -83,7 +70,7 @@ export default function TourFinishModal({
             transition={{ delay: 0.12, type: 'spring', stiffness: 220, damping: 14 }}
             className="w-[4.5rem] h-[4.5rem] mx-auto rounded-3xl bg-brand/10 text-brand flex items-center justify-center mb-4 border border-brand/15"
           >
-            <PartyPopper size={34} />
+            <VerticalIcon kind="celebrate" size={34} />
           </motion.div>
 
           <h2 className="text-2xl font-black text-content leading-tight">

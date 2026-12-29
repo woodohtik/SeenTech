@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarHeart, MoreHorizontal, Zap } from 'lucide-react';
+import { CalendarHeart, MoreHorizontal } from 'lucide-react';
+import { Icon } from '../../ui/Icon';
 import { cn } from '../../../lib/utils';
 import { OrderImagesField, type OrderImagesFieldProps } from '../OrderImagesField';
 import { OrderWindow } from './OrderWindow';
@@ -51,7 +52,7 @@ export function OrderMoreMenu({ register }: { register: (path: any) => any }) {
         {/* The whole strip toggles it: a 48px target (seen-responsive-layout-task.md Phase 5). */}
         <label htmlFor="order-is-test" data-test-tool className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-warning/20 bg-warning/10 p-3">
           <input type="checkbox" id="order-is-test" {...register('isTest')} className="h-5 w-5 rounded border-border text-brand focus:ring-brand" />
-          <span className="flex items-center gap-2 text-sm font-bold text-warning"><Zap size={16} aria-hidden="true" />{t('common.test_data')}</span>
+          <span className="flex items-center gap-2 text-sm font-bold text-warning"><Icon name="seen-chalk" size={16} />{t('common.test_data')}</span>
         </label>
       </div>
     </div>

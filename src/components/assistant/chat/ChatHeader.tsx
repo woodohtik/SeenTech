@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, EllipsisVertical, History, Info, Maximize2, Minimize2, Search, SquarePen, X } from 'lucide-react';
+import { ArrowRight, EllipsisVertical, Info, Maximize2, Minimize2, Search, X } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { SalemAvatar } from './SalemAvatar';
 import { ChatMenu } from './BubbleMenu';
@@ -12,10 +12,6 @@ export interface ChatHeaderProps {
   onClose: () => void;
   onOpenProfile: () => void;
   profileButtonRef: React.RefObject<HTMLButtonElement | null>;
-  historyOpen: boolean;
-  onToggleHistory: () => void;
-  onNewConversation: () => void;
-  newDisabled: boolean;
   /** Round 2, item 6: the header becomes the search box. */
   onSearch: () => void;
   /** Offered from 1024px only. */
@@ -44,15 +40,14 @@ function HeadButton({ label, className, children, ref, ...rest }: React.ButtonHT
 }
 
 /**
- * Salem's header (item 2): 56px in Seen's dark blue. Salem's picture (40px), his name and
- * «متصل» or «يكتب…» are one button that opens his profile; then the past conversations, ⋮
- * (round 2, item 7: search, a new conversation, about Salem), the wide size on a computer, and
- * × -- or, on a phone, an arrow back first.
+ * Salem's header (seen-salem-employee-task.md, phase 2, item 6): 56px. On a phone an arrow back first; then
+ * Salem's picture (40px), his name and «متصل» or «يكتب…», one button that opens his profile; then ⋮ with
+ * search and about Salem. One conversation goes on, so no past conversations and no new one. On a computer
+ * the wide size and × at the end.
  */
 export function ChatHeader(props: ChatHeaderProps) {
   const {
-    phone, typing, onClose, onOpenProfile, profileButtonRef, historyOpen, onToggleHistory, onNewConversation, newDisabled,
-    canExpand, expanded, onToggleExpanded, onSearch,
+    phone, typing, onClose, onOpenProfile, profileButtonRef, canExpand, expanded, onToggleExpanded, onSearch,
   } = props;
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -80,14 +75,6 @@ export function ChatHeader(props: ChatHeaderProps) {
           </span>
         </span>
       </button>
-      <HeadButton
-        label={t('ai.history')}
-        aria-pressed={historyOpen}
-        onClick={onToggleHistory}
-        className={cn(historyOpen && 'bg-white/15')}
-      >
-        <History size={21} aria-hidden="true" />
-      </HeadButton>
       <span className="relative shrink-0">
         <HeadButton ref={moreRef} label={t('ai.more_menu')} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
           <EllipsisVertical size={21} aria-hidden="true" />
@@ -100,7 +87,6 @@ export function ChatHeader(props: ChatHeaderProps) {
             className="top-full mt-1 end-0 w-56"
             items={[
               { key: 'search', label: t('ai.search_chat'), icon: <Search size={18} aria-hidden="true" className={icon} />, onSelect: onSearch },
-              { key: 'new', label: t('ai.new_conversation'), icon: <SquarePen size={18} aria-hidden="true" className={icon} />, onSelect: onNewConversation, disabled: newDisabled },
               { key: 'about', label: t('ai.profile_open'), icon: <Info size={18} aria-hidden="true" className={icon} />, onSelect: onOpenProfile },
             ]}
           />

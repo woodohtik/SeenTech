@@ -16,6 +16,7 @@
 
 import i18n from 'i18next';
 import { formatSaudiPhone } from './phoneUtils';
+import { isShowcaseShop } from '../lib/showcaseShop';
 
 // 'order_ready': seen-merchant-trial-test-2026-11-26.md, phase 2 item 6.
 export type WhatsAppTemplateKind = 'order_received' | 'invoice' | 'tracking_link' | 'measurements_link' | 'order_ready';
@@ -204,7 +205,10 @@ export function normalizeWhatsAppPhone(phone: string | null | undefined): string
  * whether it opened.
  */
 export function openWhatsApp({ phone, message, kind }: { phone?: string | null; message: string; kind: 'customer' | 'internal' | 'marketing' }): boolean {
-  if (kind === 'customer' && !isWhatsAppEnabled()) {
+  // «محل عرض» (seen-showcase-shop-task.md, question 5): its numbers are made up, so nothing opens to any
+  // number. Seen sends no WhatsApp or SMS of its own from the server; this link is the only way out.
+  const showcaseStop = isShowcaseShop() && (kind === 'customer' || !!(phone && String(phone).trim()));
+  if (showcaseStop || (kind === 'customer' && !isWhatsAppEnabled())) {
     if (typeof window !== 'undefined') window.dispatchEvent(new Event(WHATSAPP_DISABLED_EVENT));
     return false;
   }

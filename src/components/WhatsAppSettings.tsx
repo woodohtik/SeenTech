@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../lib/utils';
-import { MessageSquare, Zap, CheckCircle2, RotateCcw, Send, Sparkles, Info } from 'lucide-react';
+import { MessageSquare, CheckCircle2, RotateCcw, Send, Info, MessageCircle } from 'lucide-react';
 import { isRtlLang, localeOf } from '../lib/direction';
 import { useConfirm } from '../contexts/ConfirmContext';
 
@@ -180,7 +180,7 @@ export default function WhatsAppSettings() {
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] bg-surface-muted text-white px-5 py-2.5 rounded-2xl shadow-2xl text-sm font-black flex items-center gap-2 border border-border animate-bounce">
-          <Sparkles size={16} className="text-warning shrink-0" />
+          <Info size={16} className="text-warning shrink-0" aria-hidden="true" />
           <span className="text-center">{toastMessage}</span>
         </div>
       )}
@@ -206,7 +206,7 @@ export default function WhatsAppSettings() {
         <div className="flex flex-col main-720:flex-row items-stretch main-720:items-center justify-between p-5 main-640:p-8 bg-success/5 rounded-2xl border border-success/20 gap-6">
           <div className={cn("flex flex-col main-640:flex-row items-center gap-5 flex-1", isRtl ? "main-640:items-start text-center main-640:text-right" : "main-640:items-start text-center main-640:text-left")}>
             <div className="p-4 bg-surface rounded-2xl shadow-sm shrink-0">
-              <Zap size={28} className="text-success animate-pulse" />
+              <MessageCircle size={28} className="text-success" aria-hidden="true" />
             </div>
             <div className="space-y-1">
               <p className="text-lg font-black text-content">{t('settings_page.whatsapp.toggle_title')}</p>
@@ -255,7 +255,7 @@ export default function WhatsAppSettings() {
         <div className="space-y-3 bg-surface-muted/50 p-5 rounded-2xl border border-border">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="text-sm font-black text-content flex items-start gap-2 min-w-0">
-              <Sparkles size={16} className="text-warning shrink-0 mt-0.5" />
+              <Info size={16} className="text-warning shrink-0 mt-0.5" aria-hidden="true" />
               <span>{t('settings_page.whatsapp.vars_selector_label')}</span>
             </label>
             {/* Redundant hint — hidden on phones where the row has no room. */}

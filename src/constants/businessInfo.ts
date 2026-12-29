@@ -53,7 +53,13 @@ export const BUSINESS_INFO = {
    * public pages and the «روابط» of llms.txt are this one list. Only an account
    * the founder has sent is written here -- never one that is expected or guessed.
    */
-  socialProfiles: [{ key: 'x', name: 'X', url: 'https://x.com/getseentech' }] as readonly SocialProfile[],
+  socialProfiles: [
+    { key: 'x', name: 'X', url: 'https://x.com/getseentech' },
+    // Sent by the founder on 26 December 2026 (seen-clothing-direction-task.md, phase 3).
+    { key: 'linkedin', name: 'LinkedIn', url: 'https://www.linkedin.com/company/getseentech' },
+  ] as readonly SocialProfile[],
+  /** Listings that say who Seen is, in the structured data's sameAs only: no icon, not in llms.txt's «روابط». */
+  otherProfiles: ['https://www.crunchbase.com/organization/seen-seentech-io'] as readonly string[],
 } as const;
 
 /** The support number as a wa.me link wants it: digits only. */

@@ -5,7 +5,7 @@ import { useUnsavedWork } from '../lib/unsavedWork';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { formatSaudiPhone } from '../utils/phoneUtils';
 import { fuzzyIncludes } from '../utils/fuzzySearch';
-import { Search, ShoppingCart, Package, Barcode, X, Ruler, Zap, Keyboard } from 'lucide-react';
+import { Search, ShoppingCart, Package, Barcode, X, Ruler, Keyboard } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { resolveTaxSettings } from '../utils/taxSettings';
 import { cachedOpenShift, cachedTaxSettings, rememberTaxSettings } from '../lib/offline/posOfflineState';

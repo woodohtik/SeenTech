@@ -3,6 +3,7 @@ import { Controller, type Control, type FieldValues, type Path } from 'react-hoo
 import { useTranslation } from 'react-i18next';
 import { SmartSelect } from '../ui/SmartSelect';
 import type { Vertical } from '../../types/expansion';
+import { offeredVerticals } from '../../lib/signupVerticals';
 
 /**
  * The shop's activity in the setup's first step (moved from Onboarding.tsx).
@@ -42,7 +43,7 @@ export function OnboardingVerticalField<T extends FieldValues & { vertical: stri
                 // Only a ready vertical can be chosen (Phase 0 of seen-verticals-readiness-task.md;
                 // the database refuses the others too). A list from an older database (no readiness)
                 // stays as it was.
-                options={verticals.map((v) => {
+                options={offeredVerticals(verticals, value).map((v) => { // furniture only for a shop on it (seen-clothing-direction-task.md)
                   const open = !v.readiness || v.readiness === 'ready';
                   return {
                     value: v.key,

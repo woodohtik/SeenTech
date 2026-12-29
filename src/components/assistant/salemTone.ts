@@ -3,9 +3,9 @@
  * super admin (seen-assistant-salem-chat-task.md, items 16 and 21).
  */
 
-/** The new default, word for word the same as the migration 20270311000000_salem_platform_text.sql. */
+/** The default, word for word the same as the migration 20270315000000_clothing_direction.sql. */
 export const PLATFORM_TEXT_DEFAULT =
-  'سين برنامج لإدارة محلات التفصيل (رجالي ونسائي وستائر وتنجيد). ساعد صاحب المحل والموظفين بإجابات قصيرة باللهجة، ودلّهم على مكان كل شي في النظام.';
+  'سين برنامج لإدارة محلات الملابس، تفصيل وجاهز (رجالي ونسائي). ساعد صاحب المحل والموظفين بإجابات قصيرة باللهجة، ودلّهم على مكان كل شي في النظام.';
 
 /**
  * Formal phrases (item 16's list, the words the interface dropped, and the old default's own

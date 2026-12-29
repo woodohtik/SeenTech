@@ -34,7 +34,7 @@ export default function AccessDenied({ userRole, requiredRoles, redirectPath }: 
           has loaded (seen-performance-first-open-login-task.md Phase 2.4). */}
       <div className="seen-enter-pop relative mb-6">
         <div className="w-28 h-28 main-720:w-32 main-720:h-32 bg-[var(--seen-danger-bg)] text-danger rounded-3xl flex items-center justify-center shadow-xl shadow-danger/10 border border-danger/20">
-          <ShieldAlert size={56} className="animate-pulse" />
+          <ShieldAlert size={56} />
         </div>
         <div className="absolute -bottom-2 -right-2 bg-surface p-2 rounded-2xl shadow-md border border-border text-danger">
           <Lock size={20} />
@@ -84,7 +84,7 @@ export default function AccessDenied({ userRole, requiredRoles, redirectPath }: 
 
       {/* Backend Security Assurance Notice */}
       <div className="mt-12 text-sm text-content-muted/80 max-w-sm border-t border-border/50 pt-4">
-        🔒 {t('permissions.server_side_enforcement_notice')}
+        {t('permissions.server_side_enforcement_notice')}
       </div>
     </div>
   );

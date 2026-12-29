@@ -31,7 +31,7 @@ export const PAUSE = icon('<rect x="6" y="5" width="4" height="14" rx="1"/><rect
 export const PLAY = icon('<polygon points="7 4 20 12 7 20 7 4"/>', 18);
 
 /** The kinds of work's pictures, by place (public/assets). */
-export const INDUSTRY_IMAGES = ['ind-men.jpg', 'ind-women.jpg', 'ind-sofa.jpg', 'ind-fabric.jpg', 'ind-clothing.jpg'];
+export const INDUSTRY_IMAGES = ['ind-men.jpg', 'ind-women.jpg', 'ind-ready.jpg', 'ind-fabric.jpg', 'ind-clothing.jpg'];
 
 const BARS: Array<[height: number, seconds: number, delay: number, strong?: boolean]> = [[58, 3.2, 0], [82, 3.6, 0.2], [66, 3, 0.4], [100, 3.4, 0.1, true], [74, 3.8, 0.5], [112, 3.1, 0.3, true], [92, 3.5, 0.15]];
 const INVOICES: Array<[what: string, state: string, open?: boolean]> = [['#10428 ثوبين صيفي', 'مدفوعة'], ['#10427 قماش 6م', 'مدفوعة'], ['#10426 ثوب شتوي', 'قيد التفصيل', true], ['#10425 تقصير ثوب', 'مدفوعة']];

@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
 import { isActiveOrder, isCompletedOrder } from '../utils/reportPhases';
 import { motion, AnimatePresence } from 'motion/react';
-import { Users, Plus, Trash2, Edit2, Shield, User, CheckCircle, XCircle, Mail, Smartphone, TrendingUp, CheckCircle2, Zap, Building2, Search, ChevronUp, ChevronDown, Info, Lock, Key, Settings, AlertTriangle } from 'lucide-react';
+import { Users, Plus, Trash2, Edit2, Shield, User, CheckCircle, XCircle, Mail, Smartphone, TrendingUp, CheckCircle2, Building2, Search, ChevronUp, ChevronDown, Info, Lock, Key, Settings, AlertTriangle } from 'lucide-react';
+import { Icon } from './ui/Icon';
 import { supabase } from '../lib/supabase/client';
 import { getFriendlyErrorMessage } from '../lib/appErrors';
 import { useAuth } from '../contexts/AuthContext';
@@ -840,7 +841,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
                   disabled={isSeeding}
                   className="bg-warning text-white px-6 py-3 rounded-2xl flex items-center gap-2 hover:bg-warning/90 transition-all shadow-lg shadow-warning/20 font-bold disabled:opacity-50"
                 >
-                  <Zap size={20} className={isSeeding ? "animate-pulse" : ""} />
+                  <Icon name="list-check" size={20} />
                   <span>{isSeeding ? t('settings_page.staff.seeding_roles') : t('settings_page.staff.seed_default_roles')}</span>
                 </button>
               )}
@@ -987,7 +988,6 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
                       </h3>
                       {member.isTest && (
                         <span className="text-sm bg-[var(--seen-danger-bg)] text-danger px-2 py-0.5 rounded-full font-black uppercase flex items-center gap-1 shrink-0">
-                          <Zap size={9} />
                           {t('common.test')}
                         </span>
                       )}
@@ -1602,7 +1602,7 @@ export default function Staff({ tenantId, initialViewMode = 'list' }: StaffProps
                             </button>
                             {staffOverrideCount > 0 ? (
                               <span className="bg-[var(--seen-warning-bg)] text-warning border border-warning/20 px-3 py-1 rounded-xl text-sm font-black flex items-center gap-1">
-                                <Zap size={12} />
+                                <Icon name="flag" size={14} />
                                 <span>{t('settings_page.staff.permissions.exceptions_present', { count: staffOverrideCount })}</span>
                               </span>
                             ) : (

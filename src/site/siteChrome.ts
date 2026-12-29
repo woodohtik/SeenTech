@@ -47,8 +47,8 @@ const WORDS: Record<SiteLang, {
 
 /** The site's own pages' names in the footer (the pages are Arabic; their names are given in the reader's language). */
 const PAGE_NAMES: Record<Exclude<SiteLang, 'ar'>, Record<string, string>> = {
-  en: { mens: "Men's tailoring software", zatca: 'ZATCA invoices for a tailor', riyadh: 'Tailor software in Riyadh', jeddah: 'Tailor software in Jeddah', womens: "Women's workshop system", curtains: 'Curtains and upholstery software', pricing: 'Prices', about: 'About Seen' },
-  ur: { mens: 'مردانہ درزی سافٹ ویئر', zatca: 'درزی کے لیے زاتکا انوائس', riyadh: 'ریاض میں درزی سافٹ ویئر', jeddah: 'جدہ میں درزی سافٹ ویئر', womens: 'خواتین کی ورکشاپ کا نظام', curtains: 'پردے اور اپہولسٹری سافٹ ویئر', pricing: 'قیمتیں', about: 'سین کے بارے میں' },
+  en: { mens: "Men's tailoring software", zatca: 'ZATCA invoices for a tailor', riyadh: 'Tailor software in Riyadh', jeddah: 'Tailor software in Jeddah', womens: "Women's workshop system", readyMade: 'Ready-made clothing shop software', pricing: 'Prices', about: 'About Seen' },
+  ur: { mens: 'مردانہ درزی سافٹ ویئر', zatca: 'درزی کے لیے زاتکا انوائس', riyadh: 'ریاض میں درزی سافٹ ویئر', jeddah: 'جدہ میں درزی سافٹ ویئر', womens: 'خواتین کی ورکشاپ کا نظام', readyMade: 'ریڈی میڈ کپڑوں کی دکان کا سافٹ ویئر', pricing: 'قیمتیں', about: 'سین کے بارے میں' },
 };
 
 const TABS: Tab[] = ['problem', 'solution', 'industries', 'how', 'pricing', 'faq', 'blog'];

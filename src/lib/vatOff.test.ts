@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('./supabase/client', () => ({ supabase: {} }));
 
-import { setVatOff } from './tenantRow';
+import { applyShopFlags, setVatOff } from './tenantRow';
 
 afterEach(() => setVatOff(false));
 
@@ -15,9 +15,15 @@ afterEach(() => setVatOff(false));
 // is now «turned tax off itself» -- a shop without a VAT number has tax on.
 describe('a shop that turned tax off', () => {
   it('the flag follows the shop switch only, never whether it has a VAT number', () => {
-    const layout = readFileSync('src/components/Layout.tsx', 'utf8');
-    expect(layout).toContain('setVatOff(data.is_tax_enabled === false)');
-    expect(layout).not.toMatch(/setVatOff\([^)]*vat_number/);
+    // The shell sets the shop's flags from its row in one place (tenantRow.ts applyShopFlags, seen-showcase-shop-task.md).
+    expect(readFileSync('src/components/Layout.tsx', 'utf8')).toContain('applyShopFlags(data)');
+    const flagged = () => document.documentElement.classList.contains('seen-vat-off');
+    applyShopFlags({ is_tax_enabled: false, vat_number: '300000000000003' });
+    expect(flagged()).toBe(true);
+    applyShopFlags({ is_tax_enabled: true, vat_number: null });
+    expect(flagged()).toBe(false);
+    applyShopFlags({ vat_number: '' });
+    expect(flagged()).toBe(false);
   });
 
   const css = readFileSync('src/index.css', 'utf8').replace(/\s+/g, ' ');

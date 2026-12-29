@@ -5,6 +5,8 @@ import { ArrowRight, Play, Search, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { isFormPage } from '../../lib/formPages';
 import { SalemAvatar } from '../assistant/chat/SalemAvatar';
+import { useNudgeBadge } from '../assistant/nudges/nudgeStore';
+import { NudgeCount, NudgePreview } from '../assistant/nudges/NudgeMarks';
 import { useHelpClipHost } from '../help/helpClipContext';
 import { useMobileSearchSlot } from './useMobileSearch';
 
@@ -27,6 +29,7 @@ const ICON_BUTTON = 'grid h-11 w-11 shrink-0 place-items-center rounded-xl text-
  */
 export function MobileTopBar({ title, onAssistant, top = 0 }: MobileTopBarProps) {
   const { t } = useTranslation();
+  const badge = useNudgeBadge();
   const { pathname, key } = useLocation();
   const navigate = useNavigate();
   const search = useMobileSearchSlot();
@@ -85,10 +88,13 @@ export function MobileTopBar({ title, onAssistant, top = 0 }: MobileTopBarProps)
           </button>
         )}
         {onAssistant && !open && (
-          <button type="button" onClick={onAssistant} aria-label={t('ai.launcher')} aria-haspopup="dialog" className={cn(ICON_BUTTON, 'text-brand')}>
-            <SalemAvatar size={30} />
+          <button type="button" onClick={onAssistant} aria-label={t('ai.launcher')} aria-haspopup="dialog" className={cn(ICON_BUTTON, 'relative text-brand')}>
+            <SalemAvatar size={38} />
+            <NudgeCount count={badge.count} className="top-0 end-0" />
           </button>
         )}
+        {/* Salem's message for 7 seconds, under his face (seen-salem-employee-task.md, phase 4). */}
+        {onAssistant && !open && <NudgePreview text={badge.preview} onOpen={badge.openFromPreview} className="absolute top-full end-2 mt-2" />}
       </div>
     </header>
   );

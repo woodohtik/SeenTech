@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PartyPopper, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import { VerticalIcon } from '../ui/VerticalIcon';
 import { cn } from '../../lib/utils';
 import type { MilestoneAction, MilestoneKey } from './milestones';
 
@@ -96,7 +97,7 @@ export default function CelebrationCard({ milestone, action, onAct, onClose }: P
         </button>
         <div className="relative flex items-start gap-3 pe-8">
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
-            <PartyPopper className="h-5 w-5" aria-hidden="true" />
+            <VerticalIcon kind="celebrate" size={22} />
           </span>
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-bold text-content">{t(`celebrate.${milestone}.title`)}</h2>

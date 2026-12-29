@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { Plus } from 'lucide-react';
 import { createActionsFor, fromHere } from './CreateSheet';
 import { newOrderBackTo } from '../orders/newOrderPath';
 import type { QuickTool } from '../start/quickTools';
 
 // seen-mobile-first-task.md, phase 1 (ق3): «+» in the phone's bottom bar holds what «الوصول السريع» holds --
 // what makes something new, not a list -- and the cash drawer's movement for one who keeps the shift.
-const tool = (key: QuickTool['key'], to?: string): QuickTool => ({ key, icon: Plus, to });
+const tool = (key: QuickTool['key'], to?: string): QuickTool => ({ key, icon: 'clipboard-plus', to });
 
 describe('the + sheet', () => {
   it('the quick tools, without «طلبات اليوم»; «عميل جديد» opens its page', () => {

@@ -109,11 +109,11 @@ export default function RevenueChart({
                     <span className="text-sm font-black text-content">{label}</span>
                     {isPeak ? (
                       <span className="text-sm font-black bg-[var(--seen-success-bg)] text-success px-2 py-0.5 rounded-full flex items-center gap-1">
-                        🔥 {t('dashboard.peak_day_badge', 'أعلى مبيعات')}
+                        {t('dashboard.peak_day_badge', 'أعلى مبيعات')}
                       </span>
                     ) : revVal > avgDailyRevenue && revVal > 0 ? (
                       <span className="text-sm font-bold bg-brand/10 text-brand px-2 py-0.5 rounded-full">
-                        📈 {t('dashboard.above_avg', 'فوق المتوسط')}
+                        {t('dashboard.above_avg', 'فوق المتوسط')}
                       </span>
                     ) : null}
                   </div>

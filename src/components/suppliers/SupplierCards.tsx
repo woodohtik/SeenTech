@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, DollarSign, Edit2, Trash2 } from 'lucide-react';
+import { BookOpen, Edit2, Trash2 } from 'lucide-react';
+import { Icon } from '../ui/Icon';
 import type { Supplier } from '../../types';
 import { PriceDisplay } from '../PriceDisplay';
 import { ListCard, ListCards } from '../mobile/list/ListCard';
@@ -23,7 +24,7 @@ export function SupplierCards({ suppliers, onSelectLedger, onOpenPayout, onEdit,
   const [chosen, setChosen] = useState<Supplier | null>(null);
   const actions = (s: Supplier): SheetAction[] => [
     { key: 'ledger', label: t('procurement.statement_of_account_short'), icon: <BookOpen size={20} />, onClick: () => onSelectLedger(s) },
-    { key: 'payout', label: t('procurement.payout_voucher'), icon: <DollarSign size={20} />, onClick: () => onOpenPayout(s) },
+    { key: 'payout', label: t('procurement.payout_voucher'), icon: <Icon name="seen-riyal" size={20} />, onClick: () => onOpenPayout(s) },
     { key: 'edit', label: t('procurement.edit_supplier'), icon: <Edit2 size={20} />, onClick: () => onEdit(s) },
     { key: 'delete', label: t('procurement.delete_supplier'), icon: <Trash2 size={20} />, onClick: () => onDelete(s.id), danger: true },
   ];

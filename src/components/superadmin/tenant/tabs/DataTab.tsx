@@ -57,7 +57,7 @@ export default function DataTab({ page, actions, verticals, onSaved }: DataTabPr
     <EditableField key={name} tenantId={tn.id} field={name} label={t(`saas.tenant_page.fields.${name}`)} type={type}
       value={tn[name] as string | null} lockedReason={lock(name)} onSaved={onSaved} />
   );
-  const toggle = async (name: 'assistant_enabled' | 'is_test', value: boolean) => {
+  const toggle = async (name: 'assistant_enabled' | 'is_test' | 'is_showcase', value: boolean) => {
     setBusy(name);
     try {
       onSaved(await saveTenantFields(tn.id, { [name]: value }));
@@ -107,6 +107,11 @@ export default function DataTab({ page, actions, verticals, onSaved }: DataTabPr
           busy={busy === 'assistant_enabled'} onChange={(v) => void toggle('assistant_enabled', v)} />
         <Toggle label={t('saas.tenant_page.fields.is_test')} checked={tn.is_test === true} lockedReason={lock('is_test')}
           busy={busy === 'is_test'} onChange={(v) => void toggle('is_test', v)} />
+        {/* seen-showcase-shop-task.md: a test shop shown to customers; hides the trial and test tools in the shop. */}
+        {tn.is_test === true && (
+          <Toggle label={t('saas.tenant_page.fields.is_showcase')} checked={tn.is_showcase === true} lockedReason={lock('is_showcase')}
+            busy={busy === 'is_showcase'} onChange={(v) => void toggle('is_showcase', v)} />
+        )}
       </Card>
 
       <Card title={t('saas.tenant_page.data.danger')} danger>

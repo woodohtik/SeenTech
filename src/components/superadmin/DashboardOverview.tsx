@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Activity, DollarSign, Store, TrendingUp } from 'lucide-react';
+import { Store, TrendingUp } from 'lucide-react';
+import { Icon } from '../ui/Icon';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { StatCard } from '../ui/StatCard';
 import { PriceDisplay } from '../PriceDisplay';
@@ -54,14 +55,14 @@ export default function DashboardOverview({ report, counts, planCounts }: Dashbo
           id="kpi-arr"
           label={t('saas.console.kpi.arr')}
           value={<PriceDisplay amount={report.arr} />}
-          icon={<DollarSign size={22} className="text-warning" />}
+          icon={<Icon name="seen-riyal" size={22} className="text-warning" />}
           footer={t('saas.console.kpi.arr_note')}
         />
         <div data-testid="kpi-paying">
           <StatCard
             label={t('saas.console.kpi.paying')}
             value={String(report.payingShops)}
-            icon={<Activity size={22} className="text-info" />}
+            icon={<Icon name="chart-line" size={22} className="text-info" />}
             footer={report.unpaidPaidPlan.length > 0
               ? <span className="text-danger">{t('saas.console.kpi.unpaid_note', { count: report.unpaidPaidPlan.length })}</span>
               : t('saas.console.kpi.paying_note')}

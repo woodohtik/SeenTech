@@ -5,6 +5,7 @@ import CelebrationProvider from '../celebrate/CelebrationProvider';
 import FirstOrderGuide from '../guide/FirstOrderGuide';
 import { useStaff } from '../../contexts/StaffContext';
 import { useSetupState } from '../../hooks/useSetupState';
+import { useShowcaseShop } from '../../lib/showcaseShop';
 
 interface Props {
   tenantId: string | null | undefined;
@@ -12,6 +13,8 @@ interface Props {
   isActingAsSaaS: boolean;
   currentStaffId: string | undefined;
   hasPermission: (p: PermissionKey) => boolean;
+  /** Salem's panel is open: the «مبروك» card waits for it to close. */
+  assistantOpen?: boolean;
 }
 
 /**
@@ -19,15 +22,16 @@ interface Props {
  * (seen-first-time-celebrations-task.md) and «دليل أول طلب» (seen-first-order-guide-task.md, on /start and
  * /orders/new). Its own file so Layout stays under its size cap.
  */
-export default function ShellOverlays({ tenantId, isActingAsSaaS, currentStaffId, hasPermission }: Props) {
+export default function ShellOverlays({ tenantId, isActingAsSaaS, currentStaffId, hasPermission, assistantOpen = false }: Props) {
   const { currentStaff } = useStaff();
   const { needsOnboarding } = useSetupState(); // a subscribed shop's required setup first (guide, question 2)
+  const showcase = useShowcaseShop(); // «محل عرض»: no «مبروك» and no guide (seen-showcase-shop-task.md)
   if (!tenantId || isActingAsSaaS) return null;
   return (
     <>
       <NewOrderAlert tenantId={tenantId} enabled={hasPermission('orders.view')} currentStaffId={currentStaffId} />
-      <CelebrationProvider tenantId={tenantId} hasPermission={hasPermission} />
-      {currentStaff && !needsOnboarding && <FirstOrderGuide tenantId={tenantId} staffId={currentStaff.id} role={currentStaff.role} />}
+      {!showcase && <CelebrationProvider tenantId={tenantId} hasPermission={hasPermission} held={assistantOpen} />}
+      {currentStaff && !needsOnboarding && !showcase && <FirstOrderGuide tenantId={tenantId} staffId={currentStaff.id} role={currentStaff.role} />}
     </>
   );
 }

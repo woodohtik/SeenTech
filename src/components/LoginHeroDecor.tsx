@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { Scissors, Shirt, Sofa } from 'lucide-react';
+import { Scissors, Shirt } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 /**
@@ -11,9 +11,20 @@ import { cn } from '../lib/utils';
  * login screen's startup path (seen-performance-first-open-login-task.md
  * Phase 2.4); the panel, its colour and its title draw without it.
  */
+/** A dress, drawn as lucide draws (lucide has none): the blog's women's category draws the same one. */
+function DressIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width={48} height={48} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75}
+      strokeLinecap="round" strokeLinejoin="round" className="text-white" aria-hidden="true">
+      <path d="M9.5 3h5l1.5 4l3.5 5l-1.5 1.5l-1.5 -2l1.5 9.5h-12l1.5 -9.5l-1.5 2l-1.5 -1.5l3.5 -5z" />
+      <path d="M12 6v15" />
+    </svg>
+  );
+}
+
 export default function LoginHeroDecor() {
   const { t } = useTranslation();
-  const [hoveredVertical, setHoveredVertical] = useState<null | 'clothing' | 'tailoring' | 'upholstery'>(null);
+  const [hoveredVertical, setHoveredVertical] = useState<null | 'clothing' | 'tailoring' | 'womens'>(null);
   return (
     <>
       <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -79,26 +90,27 @@ export default function LoginHeroDecor() {
         </motion.span>
       </div>
 
-      <div className="absolute bottom-[10%] left-[15%] flex flex-col items-center gap-2">
+      {/* Women's tailoring, not upholstery (seen-clothing-direction-task.md, phase 2). */}
+      <div className="absolute bottom-[10%] left-[15%] flex flex-col items-center gap-2" data-badge="womens">
         <motion.div
           animate={{ y: [0, -12, 0] }}
           whileHover={{ scale: 1.15, rotate: -6, transition: { duration: 0.2 } }}
-          onHoverStart={() => setHoveredVertical('upholstery')}
+          onHoverStart={() => setHoveredVertical('womens')}
           onHoverEnd={() => setHoveredVertical(null)}
           transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
           className={cn(
             "w-28 h-28 bg-white/15 backdrop-blur-xl rounded-3xl border border-white/30 flex items-center justify-center shadow-2xl cursor-pointer transition-shadow duration-300",
-            hoveredVertical === 'upholstery' && "shadow-[0_0_30px_rgba(255,255,255,0.4)]"
+            hoveredVertical === 'womens' && "shadow-[0_0_30px_rgba(255,255,255,0.4)]"
           )}
         >
-          <Sofa size={48} strokeWidth={1.75} className="text-white" />
+          <DressIcon />
         </motion.div>
         <motion.span
-          animate={{ opacity: hoveredVertical === 'upholstery' ? 1 : 0, y: hoveredVertical === 'upholstery' ? 0 : 4 }}
+          animate={{ opacity: hoveredVertical === 'womens' ? 1 : 0, y: hoveredVertical === 'womens' ? 0 : 4 }}
           transition={{ duration: 0.2 }}
           className="text-white text-sm font-bold bg-black/20 backdrop-blur-sm px-3 py-1 rounded-full whitespace-nowrap pointer-events-none"
         >
-          {t('login.vertical_upholstery')}
+          {t('login.vertical_womens')}
         </motion.span>
       </div>
     </>

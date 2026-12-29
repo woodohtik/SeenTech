@@ -11,31 +11,90 @@ vi.mock('../ui/VoiceMicButton', () => ({
 
 vi.mock('../../hooks/useSpeechRecognition', () => ({ isSpeechRecognitionSupported: () => true }));
 
-import { Composer, type ComposerProps } from './Composer';
+import { Composer, SALEM_EMOJI, type ComposerProps } from './Composer';
 
 afterEach(cleanup);
 
-// seen-assistant-salem-chat-task.md, item 10 and phase 4: a round box, «اكتب رسالة», and
-// beside it one round button in Seen's colour -- the mic when the box is empty, send
-// once there is text, stop while Salem answers.
 const props = (over: Partial<ComposerProps> = {}): ComposerProps => ({
   value: '', onChange: vi.fn(), onSend: vi.fn(), onStop: vi.fn(), isSending: false, inputRef: React.createRef(), ...over,
 });
+const names = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll('[data-composer-row] button')).map((b) => b.getAttribute('aria-label'));
 
-describe('the message box', () => {
-  it('empty: the mic, no send', () => {
-    render(<Composer {...props()} />);
-    expect(screen.getByRole('button', { name: 'ai.voice' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'ai.send' })).toBeNull();
-    expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', 'ai.input_placeholder');
+// seen-salem-employee-task.md, phase 2: the box like the founder's picture, from the left: «+» in a
+// circle, the box with the sticker at its end, the camera in a circle, the green mic.
+describe('the message box (phase 2)', () => {
+  it('from the left: plus, the box with the sticker, the camera, the mic -- the same order in Arabic and English', () => {
+    const { container } = render(<Composer {...props({ canSheet: true, canPhoto: true })} />);
+    const row = container.querySelector('[data-composer-row]')!;
+    expect(row).toHaveAttribute('dir', 'ltr');
+    expect(names(container)).toEqual(['ai.attach', 'ai.emoji', 'ai.camera', 'ai.voice']);
   });
 
-  it('with text: send, and it sends', () => {
-    const p = props({ value: 'كم بعنا اليوم؟' });
-    render(<Composer {...p} />);
-    expect(screen.queryByRole('button', { name: 'ai.voice' })).toBeNull();
+  it('no text in the box, and it has its name', () => {
+    render(<Composer {...props()} />);
+    const box = screen.getByRole('textbox', { name: 'ai.input_label' });
+    expect(box).not.toHaveAttribute('placeholder');
+    expect(box).toHaveAttribute('dir', 'rtl');
+  });
+
+  it('English: the text runs left to right, the buttons stay where they are', () => {
+    const { container } = render(<Composer {...props({ canPhoto: true, textDir: 'ltr' })} />);
+    expect(screen.getByRole('textbox')).toHaveAttribute('dir', 'ltr');
+    expect(names(container)).toEqual(['ai.attach', 'ai.emoji', 'ai.camera', 'ai.voice']);
+  });
+
+  it('typing: the camera goes and the mic becomes send', () => {
+    const p = props({ value: 'كم بعنا اليوم؟', canPhoto: true });
+    const { container } = render(<Composer {...p} />);
+    expect(names(container)).toEqual(['ai.attach', 'ai.emoji', 'ai.send']);
     fireEvent.click(screen.getByRole('button', { name: 'ai.send' }));
     expect(p.onSend).toHaveBeenCalled();
+  });
+
+  it('the mic, send and stop are green (#1DAA61), round, 48px', () => {
+    const { rerender } = render(<Composer {...props()} />);
+    const mic = screen.getByRole('button', { name: 'ai.voice' });
+    for (const c of ['w-12', 'h-12', 'rounded-full', 'bg-[var(--sc-mic)]']) expect(mic.className, c).toContain(c);
+    rerender(<Composer {...props({ isSending: true })} />);
+    expect(screen.getByRole('button', { name: 'ai.stop' }).className).toContain('bg-[var(--sc-mic)]');
+  });
+
+  it('nobody to add items: no plus and no camera', () => {
+    const { container } = render(<Composer {...props()} />);
+    expect(names(container)).toEqual(['ai.emoji', 'ai.voice']);
+  });
+
+  it('plus: «ملف إكسل» and «صورة»; the sheet only for someone who may import', () => {
+    const onAttach = vi.fn();
+    const { unmount } = render(<Composer {...props({ canSheet: true, canPhoto: true, onAttach })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'ai.attach' }));
+    expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['ai.attach_sheet', 'ai.attach_photo']);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'ai.attach_sheet' }));
+    expect(onAttach).toHaveBeenCalledWith('sheet');
+    unmount();
+    render(<Composer {...props({ canPhoto: true, onAttach })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'ai.attach' }));
+    expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['ai.attach_photo']);
+  });
+
+  it('the camera opens the camera', () => {
+    const onAttach = vi.fn();
+    render(<Composer {...props({ canPhoto: true, onAttach })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'ai.camera' }));
+    expect(onAttach).toHaveBeenCalledWith('camera');
+  });
+
+  it('the sticker: 8 emoji, and one goes into the box', () => {
+    const p = props({ value: 'تمام ' });
+    render(<Composer {...p} />);
+    fireEvent.click(screen.getByRole('button', { name: 'ai.emoji' }));
+    const panel = screen.getByRole('group', { name: 'ai.emoji' });
+    const keys = panel.querySelectorAll('button');
+    expect(Array.from(keys).map((k) => k.textContent)).toEqual(SALEM_EMOJI);
+    expect(SALEM_EMOJI).toHaveLength(8);
+    fireEvent.click(keys[0]);
+    expect(p.onChange).toHaveBeenCalledWith('تمام 👍');
   });
 
   it('while Salem answers: stop, and it stops', () => {
@@ -46,21 +105,20 @@ describe('the message box', () => {
     expect(p.onStop).toHaveBeenCalled();
   });
 
-  it('the chat apps\' sizes (item 1): a 48px box with 24px corners and 16px text, a 48px round button', () => {
+  it('the chat apps\' sizes: a 48px box with 24px corners and 16px text', () => {
     const { container } = render(<Composer {...props({ value: 'x' })} />);
     const box = container.querySelector('[data-composer-box]')!;
     for (const c of ['min-h-12', 'rounded-[24px]']) expect(box.className, c).toContain(c);
     expect(screen.getByRole('textbox').className).toContain('text-[16px]');
-    const send = screen.getByRole('button', { name: 'ai.send' });
-    for (const c of ['w-12', 'h-12', 'rounded-full']) expect(send.className, c).toContain(c);
     const bar = container.querySelector('footer')!;
     for (const c of ['pt-[6px]', 'px-[6px]']) expect(bar.className, c).toContain(c);
   });
 
-  it('out of messages: typing stops', () => {
-    render(<Composer {...props({ limitMessage: 'ai.limit_strip' })} />);
+  it('out of messages: typing stops, and nothing to attach', () => {
+    const { container } = render(<Composer {...props({ limitMessage: 'ai.limit_strip', canPhoto: true, canSheet: true })} />);
     expect(screen.getByRole('textbox')).toBeDisabled();
-    expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', 'ai.input_placeholder_limit');
+    expect(names(container)).not.toContain('ai.attach');
+    expect(names(container)).not.toContain('ai.camera');
   });
 });
 

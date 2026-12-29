@@ -5,10 +5,10 @@ const all = () => true;
 const none = () => false;
 
 describe('milestones (seen-first-time-celebrations-task.md, question 1)', () => {
-  it('lists the ten milestones', () => {
+  it('lists the eleven milestones', () => {
     expect(MILESTONE_KEYS).toEqual([
       'first_customer', 'first_fabric', 'first_order', 'first_payment', 'first_delivery',
-      'first_employee', 'first_sale', 'setup_done', 'orders_10', 'orders_100',
+      'first_employee', 'first_sale', 'setup_done', 'orders_10', 'orders_100', 'first_product',
     ]);
   });
 
@@ -29,6 +29,20 @@ describe('milestones (seen-first-time-celebrations-task.md, question 1)', () => 
     const env = { pathname: '/inventory', shopHasOrders: false, hasPermission: all };
     expect(milestoneAction('first_fabric', {}, env)?.to).toBe('/orders/new');
     expect(milestoneAction('first_fabric', {}, { ...env, shopHasOrders: true })).toBeNull();
+  });
+
+  // seen-ready-made-vertical-task.md, question 5: a ready-made shop's first product, then its first sale.
+  it('first product: «بيع جديد» for whoever may sell; the sale outranks it', () => {
+    const env = { pathname: '/inventory', shopHasOrders: false, hasPermission: all, ordersOn: false };
+    expect(milestoneAction('first_product', {}, env)).toEqual({ labelKey: 'celebrate.act.new_sale', to: '/sales' });
+    expect(milestoneAction('first_product', {}, { ...env, hasPermission: none })).toBeNull();
+    expect(topMilestone(['first_product', 'first_sale'])).toBe('first_sale');
+  });
+
+  it('a shop without orders is never sent to «طلب جديد»', () => {
+    const env = { pathname: '/customers', shopHasOrders: false, hasPermission: all, ordersOn: false };
+    expect(milestoneAction('first_customer', {}, env)).toBeNull();
+    expect(milestoneAction('first_fabric', {}, env)).toBeNull();
   });
 
   it('first order: «عرض الطلب» opens that order; without its id, no button', () => {

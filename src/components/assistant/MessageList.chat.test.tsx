@@ -35,9 +35,9 @@ const draw = (props: Partial<MessageListProps>) => render(<MemoryRouter><Message
 const bubbles = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('[data-bubble]')];
 
 describe('the conversation as a chat', () => {
-  it('the system line comes first, then Salem\'s welcome with the suggestions as buttons', () => {
-    const onAsk = vi.fn();
-    const { container } = draw({ onAsk });
+  // seen-salem-employee-task.md, phase 1: talk only -- no suggestions under the welcome.
+  it('the system line comes first, then Salem\'s welcome, and no suggestion buttons', () => {
+    const { container } = draw({});
     const log = screen.getByRole('log');
     expect(log).toHaveAttribute('aria-live', 'polite');
     const first = log.querySelector('[data-system-chip], [data-bubble]')!;
@@ -46,10 +46,8 @@ describe('the conversation as a chat', () => {
     const [welcome] = bubbles(container);
     expect(welcome).toHaveAttribute('data-bubble', 'salem');
     expect(welcome).toHaveTextContent('ai.welcome_greeting:نعمان');
-    const chips = within(container.querySelector('[data-quick-replies="chips"]')!).getAllByRole('button');
-    expect(chips.length).toBeGreaterThan(0);
-    fireEvent.click(chips[0]);
-    expect(onAsk).toHaveBeenCalledWith(chips[0].textContent);
+    expect(container.querySelector('[data-quick-replies]')).toBeNull();
+    expect(within(log).queryAllByRole('button')).toHaveLength(0);
   });
 
   it('groups a side\'s messages that follow each other: the tail on the first only', () => {
@@ -90,30 +88,70 @@ describe('the conversation as a chat', () => {
     expect(screen.getByRole('status', { name: 'ai.thinking' })).toHaveAttribute('data-typing');
   });
 
-  it('round 2, item 10: the data is lines inside Salem\'s bubble (no card), and the page button under it', () => {
+  // seen-salem-employee-task.md, phase 1: Salem says the data in words; no list, no page button.
+  it('a reply with shop data: the words only, no data list and no button under it', () => {
     const messages: ChatMessage[] = [
       { role: 'user', content: 'كم بعنا اليوم؟', at: t0 },
-      { role: 'assistant', id: 'r1', content: 'بعتوا اليوم 2,340 ريال.', at: t0, toolResults: [{ name: 'getSalesSummary', result: { totalSales: 2340, totalRevenueCollected: 2340, date: '2026-12-24' } }] },
+      { role: 'assistant', id: 'r1', content: 'اليوم 2,340 من 7 فواتير', at: t0, toolResults: [{ name: 'getSalesSummary', result: { totalSales: 2340, invoiceCount: 7 } }] },
     ];
     const { container } = draw({ messages });
     const reply = bubbles(container).at(-1)!;
-    expect(reply.querySelector('[data-tool-message="getSalesSummary"]')).not.toBeNull();
-    expect(reply.querySelector('section, h4')).toBeNull();
-    const under = container.querySelector('[data-quick-replies="buttons"]');
-    expect(under).not.toBeNull();
-    expect(reply.contains(under)).toBe(false);
+    expect(reply).toHaveTextContent('اليوم 2,340 من 7 فواتير');
+    expect(container.querySelector('[data-tool-message]')).toBeNull();
+    expect(container.querySelector('[data-quick-replies]')).toBeNull();
   });
 
-  it('«وريني وين» and «لا، تمام» under Salem\'s bubble start the same guided tour', () => {
-    const onStartTour = vi.fn();
+  it('each message Salem wrote is its own bubble', () => {
+    const messages: ChatMessage[] = [
+      { role: 'user', content: 'وش عندنا اليوم؟', at: t0 },
+      { role: 'assistant', id: 'r1', content: 'عندنا 3 طلبات شغالة\n\nطلب 1045 موعده اليوم وباقي عند المعلم', at: t0 },
+    ];
+    const { container } = draw({ messages });
+    const salem = bubbles(container).filter((b) => b.getAttribute('data-bubble') === 'salem');
+    expect(salem.at(-2)).toHaveTextContent('عندنا 3 طلبات شغالة');
+    expect(salem.at(-1)).toHaveTextContent('طلب 1045 موعده اليوم وباقي عند المعلم');
+    // One group: the tail on the first only.
+    expect(salem.at(-2)).toHaveAttribute('data-tail');
+    expect(salem.at(-1)).not.toHaveAttribute('data-tail');
+  });
+
+  it('a tour offer: no buttons -- Salem asks «تبي أوريك وين؟» in words, and «ايه» starts it', () => {
     const messages: ChatMessage[] = [
       { role: 'user', content: 'كيف أضيف عميل؟', at: t0 },
-      { role: 'assistant', id: 'r1', content: 'سهلة: من «العملاء» اضغط «عميل جديد».', at: t0, toolResults: [{ name: 'guidedTour', result: { topic: 'customers_add', action: 'offer' } }] },
+      { role: 'assistant', id: 'r1', content: 'ادخل على العملاء واضغط إضافة عميل\n\nتبي أوريك وين؟', at: t0, toolResults: [{ name: 'guidedTour', result: { topic: 'customers_add', action: 'offer' } }] },
     ];
-    const { container } = draw({ messages, onStartTour });
-    const replies = container.querySelector('[data-quick-replies="buttons"]')!;
-    expect(bubbles(container).at(-1)!.contains(replies)).toBe(false);
-    fireEvent.click(within(replies as HTMLElement).getByRole('button', { name: 'ai.guided_tour_yes' }));
-    expect(onStartTour).toHaveBeenCalledWith('customers_add');
+    const { container } = draw({ messages });
+    expect(container.querySelector('[data-quick-replies]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'ai.guided_tour_yes' })).toBeNull();
+  });
+
+  it('rating is in the long-press menu, not under the reply', () => {
+    const onRate = vi.fn(async () => true);
+    const messages: ChatMessage[] = [
+      { role: 'user', content: 'هلا', at: t0 },
+      { role: 'assistant', id: 'r1', content: 'هلا والله', at: t0 },
+    ];
+    const { container } = draw({ messages, onRate, onReply: vi.fn() });
+    expect(screen.queryByRole('button', { name: 'ai.rate_up' })).toBeNull();
+    fireEvent.contextMenu(bubbles(container).at(-1)!);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'ai.rate_up' }));
+    expect(onRate).toHaveBeenCalledWith('r1', 'up');
+  });
+});
+
+// seen-salem-employee-task.md, phase 2, item 4: your photo for the item being added shows as a picture in your
+// bubble, and Salem's ready line about it as his bubble.
+describe('a photo in the chat', () => {
+  it('your bubble shows the picture, Salem answers with his line', () => {
+    const messages: ChatMessage[] = [
+      { role: 'user', content: 'ai.photo_alt', photo: 'data:image/webp;base64,eA==', aside: true, at: t0 },
+      { role: 'assistant', content: 'وصلت. هذي لأي صنف؟', aside: true, at: t0 },
+    ];
+    const { container } = draw({ messages });
+    const [, mine, salem] = bubbles(container);
+    const img = within(mine).getByRole('img', { name: 'ai.photo_alt' });
+    expect(img).toHaveAttribute('src', 'data:image/webp;base64,eA==');
+    expect(mine).not.toHaveTextContent('ai.photo_alt');
+    expect(salem).toHaveTextContent('وصلت. هذي لأي صنف؟');
   });
 });

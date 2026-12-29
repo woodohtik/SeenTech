@@ -3,6 +3,7 @@ import { userErrorBody } from '../userErrors';
 import { authenticate, authorize } from "../middleware/authMiddleware.ts";
 import { logger } from "../logger.ts";
 import { extractMaxTokensCeiling } from '../assistantReply';
+import { recordProviderCall } from '../assistantUsage';
 
 // The platform admin's «اختبار» of a provider's settings, moved out of
 // routes/assistant.ts unchanged (seen-assistant-speed-task.md, phase 0, to keep
@@ -41,6 +42,9 @@ export function registerAssistantTestRoute(app: express.Express) {
       const effectiveModelName = String(modelName || PROVIDERS[providerKey].defaultModels[0]);
       const requestedMaxTokens = Math.max(1, parseInt(maxTokens, 10) || 500);
 
+      // seen-assistant-admin-task.md, phase 1: the admin's test is a call too -- its line, worked or failed.
+      const { supabaseAdmin } = await import("../supabase-admin.ts");
+      const usage = { kind: 'admin_test' as const, userId: req.user?.uid, provider: providerKey, model: effectiveModelName, startedAt: Date.now() };
       const result = streamText({
         model,
         system: String(systemPrompt || ''),
@@ -62,8 +66,10 @@ export function registerAssistantTestRoute(app: express.Express) {
           res.write(chunk);
         }
         res.end();
+        await recordProviderCall(supabaseAdmin, { ...usage, result: { steps: await Promise.resolve(result.steps).catch(() => []) } });
       } catch (streamErr: any) {
         logger.error({ err: streamErr }, 'Assistant test stream error');
+        await recordProviderCall(supabaseAdmin, { ...usage, failed: true });
         if (wroteAny) {
           res.write(`\n\n[${streamErr.message || 'حدث خطأ أثناء توليد الرد'}]`);
           res.end();

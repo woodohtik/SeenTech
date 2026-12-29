@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Activity, History, RefreshCw } from 'lucide-react';
+import { History, RefreshCw } from 'lucide-react';
+import { Icon } from '../ui/Icon';
 import { supabase } from '../../lib/supabase/client';
 import { cn, dateTimeText } from '../../lib/utils';
 import { Pagination } from '../ui/Pagination';
@@ -85,7 +86,7 @@ export default function DashboardActivity({ shopName }: { shopName: (tenantId: s
           {rows.map((log) => (
             <li key={log.id} className="flex flex-col main-640:flex-row main-640:items-center justify-between gap-2 p-3 bg-surface-muted/40 rounded-xl border border-border/80">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-8 h-8 bg-brand/5 text-brand rounded-lg flex items-center justify-center shrink-0"><Activity size={16} /></div>
+                <div className="w-8 h-8 bg-brand/5 text-brand rounded-lg flex items-center justify-center shrink-0"><Icon name="clipboard-list" size={16} /></div>
                 <div className="min-w-0">
                   <div className="text-sm font-black text-content">
                     <span className="text-brand">{log.staffName || t('saas.console.someone')}</span>

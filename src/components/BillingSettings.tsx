@@ -2,27 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getFriendlyErrorMessage } from '../lib/appErrors';
 import { cn, formatCurrency, dateText } from '../lib/utils';
-import { 
-  CreditCard, 
-  Zap, 
-  CheckCircle2, 
-  Sparkles, 
-  AlertCircle, 
-  RefreshCw, 
-  ShieldCheck, 
-  Plus, 
-  Upload, 
-  FileImage, 
-  X, 
-  Clock, 
-  HelpCircle,
-  ArrowLeft,
-  ChevronDown,
-  ChevronUp,
-  Download,
-  Lock,
-  Tag
-} from 'lucide-react';
+import { CreditCard, CheckCircle2, AlertCircle, RefreshCw, ShieldCheck, Plus, Upload, FileImage, X, Clock, HelpCircle, ArrowLeft, ChevronDown, ChevronUp, Download, Lock, Tag, Info } from 'lucide-react';
+import { Icon } from './ui/Icon';
 import { supabase } from '../lib/supabase/client';
 import { PriceDisplay } from './PriceDisplay';
 import { isTrialPlanId } from '../utils/planTrial';
@@ -328,7 +309,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] bg-surface-muted text-white px-5 sm:px-6 py-3.5 rounded-2xl shadow-2xl text-sm font-black flex items-center gap-3 border border-brand/30 animate-bounce">
-          <Sparkles size={18} className="text-warning shrink-0" />
+          <Info size={18} className="text-warning shrink-0" aria-hidden="true" />
           <span className="text-center">{toastMessage}</span>
         </div>
       )}
@@ -381,7 +362,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
           <div className="space-y-4 flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 bg-brand/10 border border-brand/20 px-3.5 py-1 rounded-full text-sm font-black text-brand">
-                <Zap size={14} className="fill-brand" />
+                <Icon name="credit-card" size={14} />
                 <span>{t('billing.current_plan_badge')}</span>
               </span>
               <span className={`px-3 py-1 rounded-full text-sm font-black border ${statusBadge.bg}`}>
@@ -423,7 +404,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
               }}
               className="w-full bg-brand hover:bg-brand/90 text-white px-6 py-4 rounded-2xl font-black transition-all hover:scale-[1.02] active:scale-95 shadow-lg shadow-brand/20 flex items-center justify-center gap-2 cursor-pointer text-sm"
             >
-              <Sparkles size={18} />
+              <Icon name="credit-card" size={18} />
               <span>{t('billing.upgrade_btn_action')}</span>
             </button>
           </div>
@@ -491,7 +472,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
                     }}
                     className="w-full py-4 rounded-2xl font-black text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md bg-surface-muted hover:bg-border text-content hover:scale-[1.02]"
                   >
-                    <Sparkles size={16} />
+                    <Icon name="credit-card" size={16} />
                     <span>{isCurrent ? t('billing.card_renew_or_confirm') : t('billing.card_switch_to', { planName: planNameText(plan.name, t) })}</span>
                   </button>
                 </div>
@@ -642,7 +623,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
           <div className="bg-surface rounded-3xl p-6 sm:p-8 max-w-xl w-full border border-border shadow-2xl space-y-6 animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto custom-scrollbar">
             <div className="flex items-center justify-between border-b border-border pb-4">
               <h4 className="text-xl font-black text-content flex items-center gap-2">
-                <Sparkles size={22} className="text-warning" />
+                <Icon name="credit-card" size={22} className="text-warning" />
                 <span>{t('billing.modal_title')}</span>
               </h4>
               <button
@@ -831,7 +812,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
                 )}
                 {couponPreview && (
                   <div className="p-3.5 bg-[var(--seen-success-bg)] border border-success/20 rounded-xl text-sm font-bold text-success space-y-1.5">
-                    <p className="font-black">{t('billing.modal_coupon_applied', 'تم تطبيق الخصم 🎉')}</p>
+                    <p className="font-black">{t('billing.modal_coupon_applied', 'تم تطبيق الخصم')}</p>
                     <div className="flex items-center justify-between text-content-muted">
                       <span>{t('billing.modal_coupon_price_before', 'السعر قبل الخصم')}</span>
                       <span className="dir-ltr line-through">

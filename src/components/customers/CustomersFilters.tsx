@@ -1,4 +1,5 @@
-import { Search, Users, Ruler, History, X, Zap, Filter, User, SlidersHorizontal, Building2 } from 'lucide-react';
+import { Search, Users, Ruler, History, X, Filter, User, SlidersHorizontal, Building2 } from 'lucide-react';
+import { ChalkIcon } from '../ui/seenIconComponents';
 import { motion, AnimatePresence } from 'motion/react';
 import { IconInput } from '../ui/IconInput';
 import { VoiceMicButton } from '../ui/VoiceMicButton';
@@ -210,7 +211,7 @@ export default function CustomersFilters({ voiceSupported, setSearch, search, t,
           { id: 'b2c', label: t('customers.chip_b2c'), icon: User },
           { id: 'b2b', label: t('customers.chip_b2b'), icon: Building2 },
           { id: 'recent', label: t('customers.filter_recent'), icon: History },
-          { id: 'test', label: t('common.test_data'), icon: Zap },
+          { id: 'test', label: t('common.test_data'), icon: ChalkIcon },
         ].map((chip) => (
           <button
             key={chip.id} data-test-tool={chip.id === 'test' || undefined}

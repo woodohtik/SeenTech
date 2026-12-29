@@ -18,19 +18,48 @@ describe('the assistant\'s instructions', () => {
     expect(fixed).toContain('draftInventoryItem');
     expect(fixed).toContain('اسأل عنها كلها بسؤال واحد قصير');
     expect(fixed).toContain('لا تقول انضاف أو انحفظ أبداً');
-    expect(fixed).toContain('جهزته لك، راجعه واضغط احفظ');
+    expect(fixed).toContain('قل جملة قصيرة مثل: جهزته لك');
+    expect(fixed).not.toContain('اضغط احفظ');
     expect(fixed).toContain('لو فيه تكرار، اسأل قبل المسودة');
     expect(fixed).toContain('المنتج بمقاسات أو ألوان، والتعديل، والحذف، والكميات');
     expect(fixed).toContain('draftInventoryImport');
     expect(fixed).toContain('ارفق الملف مرة ثانية');
   });
 
-  // seen-salem-chat-round2-task.md, phase 1-b item 5: the data shows under Salem's sentence by itself.
-  it('one short sentence before the data; no names, details or «بطاقة»', () => {
+  // seen-salem-employee-task.md, phase 3: no buttons. The system asks «أحفظه؟» and a yes in a word saves it; any
+  // other words reach Salem -- a change is a new draft with the old one's data, a no is said in words.
+  it('saving by words: the system asks and saves; a change is a new draft; «أحفظه» again redrafts', () => {
     const fixed = buildAssistantInstructions(base)[0].content as string;
-    expect(fixed).toContain('اكتب جملة وحدة قصيرة تمهّد للبيانات. البيانات نفسها تطلع تحتها تلقائياً، فلا تعيد الأسماء ولا التفاصيل، ولا تقول «بطاقة».');
-    expect(fixed).not.toContain('قبل البطاقة');
-    expect(fixed).not.toContain('في البطاقة');
+    expect(fixed).toContain('النظام يسأل تحتها: أحفظه؟');
+    expect(fixed).not.toContain('«عدّل»');
+    expect(fixed).toContain('لو طلب تعديل (مثلاً: ايه بس السعر 50)');
+    expect(fixed).toContain('بكل بيانات المسودة السابقة نفسها');
+    expect(fixed).toContain('لو قال لا أو الغ');
+    expect(fixed).toContain('لو جاك احفظه أو ايه منه');
+    expect(fixed).toContain('يكتبها النظام بعد ما ينجح الحفظ، مو أنت');
+  });
+
+  // seen-salem-employee-task.md, phase 4: reminders he writes himself (asking «أي ساعة؟» when it is not clear),
+  // and his own messages in the chat are his, so «أي طلب؟» after one is answered from it.
+  it('reminders, and his own messages are his', () => {
+    const fixed = buildAssistantInstructions(base)[0].content as string;
+    expect(fixed).toContain('setReminder');
+    expect(fixed).toContain('أي ساعة؟');
+    expect(fixed).toContain('cancelReminder');
+    expect(fixed).toContain('رسايلك أنت اللي أرسلتها من نفسك');
+  });
+
+  // seen-salem-employee-task.md, phase 1: the lists under the reply are gone; Salem says the data.
+  it('Salem says the data in words, the numbers as the tool returned them', () => {
+    const fixed = buildAssistantInstructions(base)[0].content as string;
+    expect(fixed).toContain('ما فيه قوائم ولا جداول تطلع تحت ردك');
+    expect(fixed).toContain('والأرقام زي ما رجعت من الأداة بالضبط');
+    expect(fixed).not.toContain('البيانات نفسها تطلع تحتها تلقائياً');
+  });
+
+  it('the shop\'s words come right after the persona, in the fixed part', () => {
+    const fixed = buildAssistantInstructions({ ...base, terms: 'مصطلحات المحل' })[0].content as string;
+    expect(fixed.startsWith('PERSONA\n\nمصطلحات المحل\n\nPLATFORM')).toBe(true);
   });
 
   it('the fixed part is the same for every person, page and day', () => {
@@ -38,7 +67,7 @@ describe('the assistant\'s instructions', () => {
     const b = buildAssistantInstructions({ ...base, userName: 'نورة', role: 'owner', page: 'home', verticalContext: '' }, new Date('2026-12-20T09:00:00Z'));
     expect(a[0].content).toBe(b[0].content);
     expect(a[0].content.startsWith('PERSONA\n\nPLATFORM')).toBe(true);
-    expect(a[0].content).toContain('لديك أدوات وصول لبيانات حقيقية');
+    expect(a[0].content).toContain('عندك أدوات تقرأ بيانات المحل الحقيقية');
     expect(a[0].content).not.toContain('سالم');
     expect(a[0].content).not.toContain('2026-12-13');
   });

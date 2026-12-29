@@ -4,11 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase/client';
 import { useStaff } from '../contexts/StaffContext';
-import { buildTourSteps, getStepSelectors, isUsableAnchor, tourChecklist, type TourStepDef } from '../config/tourSteps';
+import { buildTourSteps, getStepSelectors, isUsableAnchor, type TourStepDef } from '../config/tourSteps';
 import { useVerticalConfig } from '../hooks/useVerticalConfig';
 import { isPosOn } from './sales/salesSections';
+import { useTourChecklist } from '../hooks/useTourChecklist';
 import TourWelcomeModal from './tour/TourWelcomeModal';
 import TourFinishModal from './tour/TourFinishModal';
+import { miniTourPopover } from './tour/miniTourPopover';
 
 import { isRtlLang } from '../lib/direction';
 
@@ -622,12 +624,12 @@ export default function OnboardingTour({
 
       d.highlight({
         element: hit?.selector,
-        popover: {
+        popover: miniTourPopover({
           title: t(`tour.steps.${step.id}.title`, step.id),
           description: t(`tour.steps.${step.id}.desc`, ''),
           side: step.side || 'bottom',
           align: step.align || 'center',
-        },
+        }),
       });
     },
     [buildSteps, teardown, teardownMini, isRtl, t]
@@ -730,10 +732,7 @@ export default function OnboardingTour({
 
   /* ---------------- render ---------------- */
 
-  const checklist = useMemo(
-    () => tourChecklist(posOn).filter((item) => !item.permission || permissionCheck(item.permission)),
-    [permissionCheck, posOn]
-  );
+  const checklist = useTourChecklist(permissionCheck); // the shop's own list (a ready-made shop's too)
 
   if (phase === 'welcome') {
     return (

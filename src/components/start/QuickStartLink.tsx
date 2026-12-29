@@ -9,7 +9,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Zap } from 'lucide-react';
+import { Icon } from '../ui/Icon';
 import { cn } from '../../lib/utils';
 import { START_PATH, useQuickTools } from './quickTools';
 
@@ -33,7 +33,7 @@ export function QuickStartLink({ variant, collapsed = false, onNavigate }: { var
           isActive ? 'bg-brand/10 text-brand' : 'bg-brand text-white shadow-md shadow-brand/30 motion-safe:hover:-translate-y-px',
         )}
       >
-        <Zap size={20} aria-hidden="true" className="shrink-0" />
+        <Icon name="seen-button" size={20} />
         {!iconOnly && <span className="min-w-0 break-words">{label}</span>}
       </NavLink>
     </div>

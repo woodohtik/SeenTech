@@ -36,7 +36,9 @@ describe('the comparison of the tailoring programs', () => {
     expect(page('pricing').intro).toContain(`${SITE_PRICE_SAR} ريال بالسنة`);
     expect(trial).toContain('14 يوم');
     expect(page('pricing').intro).toContain('14 يوم');
-    expect(forWhom.startsWith('محلات تفصيل الثياب الرجالية')).toBe(true);
+    // seen-clothing-direction-task.md, phase 2: clothing shops, made to measure and ready-made, with no curtains.
+    expect(forWhom.startsWith('محلات الملابس، تفصيل وجاهز')).toBe(true);
+    expect(article.rawBody).not.toMatch(/ستائر|تنجيد|مفروشات/);
     // What the row said before: no price, and three kinds of shops as if all three were open.
     expect(article.rawBody).not.toMatch(/ما ينشر|ثلاث أنواع محلات/);
   });
@@ -44,7 +46,7 @@ describe('the comparison of the tailoring programs', () => {
   it('the date Seen\'s price was checked is written, and the other providers keep theirs', () => {
     expect(article.rawBody).toContain('[صفحة أسعار سين، تاريخ التحقق 9 ديسمبر 2026](/pricing)');
     expect(article.rawBody.match(/تاريخ التحقق 28 أكتوبر 2026/g)).toHaveLength(4);
-    expect(article.frontmatter.updatedDate).toBe('2026-12-09');
+    expect(article.frontmatter.updatedDate).toBe('2026-12-26');
     // The others' rows are as they were checked.
     for (const row of ['| سمو | محلات ومشاغل الخياطة والتفصيل، رجالي ونسائي | باقتين: 699 و999 ريال | 14 يوم |', '| خياط | محلات الثوب السعودي | 139 ريال شهريا للباقة الاحترافية، وكل فرع إضافي 79 ريال شهريا | 14 يوم |']) {
       expect(article.rawBody).toContain(row);
@@ -83,8 +85,10 @@ describe('«لمن سين»: the searched question on the four pages', () => {
     expect(item.a).not.toMatch(/سين أفضل|الأفضل في|سمو|ياقة/);
   });
 
-  it('the women\'s answer does not sell what is not open yet', () => {
+  // seen-clothing-direction-task.md, phase 3: the women's version is open now, so its answer no longer asks to wait.
+  it('the women\'s answer sells the version that is open, with no waiting', () => {
     const a = page('womens').faq.find((f) => f.q === asked[1][1])!.a;
-    expect(a).toContain('عدد محدود');
+    expect(a).toContain('عبايات وفساتين');
+    expect(a).not.toMatch(/عدد محدود|ينتظر|نجرّبها/);
   });
 });

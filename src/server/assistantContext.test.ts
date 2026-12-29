@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { addDays, buildMomentContext, buildVerticalContext, knownPage, shopToday } from './assistantContext';
 
@@ -62,5 +63,28 @@ describe('buildVerticalContext', () => {
 
   it('is empty when nothing is known', () => {
     expect(buildVerticalContext(null, [])).toBe('');
+  });
+  // seen-ready-made-vertical-task.md, phase 2 item 5: Salem knows a ready-made shop sells from the POS.
+  it('a ready-made shop: it sells pieces by size and colour; no measurements, stages or tailoring orders', () => {
+    const text = buildVerticalContext('ملابس جاهزة', [
+      { stage_key: 'order_received', label_ar: 'استلام الطلب', phase: 'received' },
+      { stage_key: 'delivered', label_ar: 'تم التسليم', phase: 'delivered' },
+    ], { orders_module: false, sells_by_length: false });
+    expect(text).toContain('«ملابس جاهزة»');
+    expect(text).toContain('يبيع ملابس جاهزة من نقطة البيع');
+    expect(text).toContain('لا تقترح مقاسات جسم ولا مراحل ولا طلب تفصيل');
+    expect(text).toContain('المقاس واللون');
+    expect(text).not.toContain('مراحل الطلب في هذا المحل');
+  });
+
+  it('any other shop: as before', () => {
+    const text = buildVerticalContext('محلات الأقمشة', [{ stage_key: 'order_received', label_ar: 'استلام الطلب', phase: 'received' }], { orders_module: false, sells_by_length: true });
+    expect(text).toContain('مراحل الطلب في هذا المحل');
+    expect(text).not.toContain('ملابس جاهزة');
+  });
+
+  it('the turn reads the activity\'s capabilities and passes them', () => {
+    expect(readFileSync('src/server/assistantTurn.ts', 'utf8')).toMatch(/select\('name_ar, capabilities'\)/);
+    expect(readFileSync('src/server/routes/assistant.ts', 'utf8')).toContain('buildVerticalContext(vertical.nameAr, vertical.stages, vertical.capabilities)');
   });
 });

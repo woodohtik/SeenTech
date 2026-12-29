@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Zap } from 'lucide-react';
 import StyleChoices from '../measurements/StyleChoices';
 import type { TFunction } from 'i18next';
 import { getOrderImageUrls, isStoredOrderImagePath } from '../../lib/orderImages';
 import { additionsImages } from './additionsImages';
+import { Icon } from '../ui/Icon';
 
 /** An order line's tailoring block, moved from src/components/Orders.tsx; its options since seen-measurement-templates-task.md, phase 5. */
 interface OrderLineTailoringProps {
@@ -50,7 +50,7 @@ export default function OrderLineTailoring({ t, item }: OrderLineTailoringProps)
       </div>
       {photos.length > 0 && <AdditionsThumbs paths={photos} label={t('orders.fit.additions_photos')} />}
       <div className="flex items-center gap-2 text-brand">
-        <Zap size={12} />
+        <Icon name="seen-embroidery" size={14} />
         <span>{t('orders.embroidery')}: <span className="font-black">{item.embroidery || t('orders.none')}</span></span>
       </div>
       {/* The line's tailoring options (seen-measurement-templates-task.md, phase 5). */}

@@ -280,7 +280,7 @@ export function renderSideCta(): string {
     <div class="side-card">
       <span class="side-ic"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2"/><path d="M12 3v4"/><path d="M9 14h6"/><path d="M9 17h3"/><path d="M12 10.5h.01"/></svg></span>
       <h3>كل طلب بمرحلته وموعده</h3>
-      <p>نجيك ربع ساعة ونوريك طلباتك أنت في سين.</p>
+      <p>نوريك سين على طلباتك أونلاين، ونزورك إذا احتجت.</p>
       <a class="btn btn-cta" href="${blogConfig.ctaUrl}" data-track="cta_side">${blogConfig.ctaLabel}</a>
       ${whatsappLink}
     </div>

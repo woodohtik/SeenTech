@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { X, Printer, DollarSign, FileText, Calendar, Building } from 'lucide-react';
+import { X, Printer, FileText, Calendar, Building } from 'lucide-react';
+import { Icon } from './ui/Icon';
 import { logEmployeeAction } from '../services/employeeAuditService';
 import { useStaff } from '../contexts/StaffContext';
 import { supabase } from '../lib/supabase/client';
@@ -161,7 +162,7 @@ export default function PaymentVoucherModal({
           <div className="p-6 border-b border-border flex justify-between items-center bg-surface-muted/50">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-[var(--seen-danger-bg)] text-danger rounded-2xl shadow-inner">
-                <DollarSign size={22} className="stroke-[2.5]" />
+                <Icon name="seen-riyal" size={22} strokeWidth={2.5} />
               </div>
               <h2 className="text-lg font-black text-content">{t('procurement.pv_modal_title')}</h2>
             </div>
@@ -251,7 +252,7 @@ export default function PaymentVoucherModal({
                       : "border-border hover:border-border text-content-muted"
                   )}
                 >
-                  <DollarSign size={18} />
+                  <Icon name="seen-riyal" size={18} />
                   <span>{t('procurement.pv_cash_from_drawer')}</span>
                 </button>
 

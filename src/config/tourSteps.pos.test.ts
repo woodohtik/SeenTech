@@ -35,9 +35,10 @@ describe('the setup list', () => {
   it('the tour and the bar both read the list by the shop', () => {
     for (const file of ['src/components/OnboardingTour.tsx', 'src/components/SetupChecklistBar.tsx']) {
       const source = readFileSync(file, 'utf8');
-      expect(source, file).toContain('tourChecklist(posOn)');
+      expect(source, file).toContain('useTourChecklist('); // one list for both (hooks/useTourChecklist.ts)
       expect(source, file).not.toContain('TOUR_CHECKLIST.filter');
     }
+    expect(readFileSync('src/hooks/useTourChecklist.ts', 'utf8')).toContain('tourChecklist(posOn');
     expect(readFileSync('src/components/OnboardingTour.tsx', 'utf8')).toMatch(/buildTourSteps\(\{[^}]*posOn[^}]*\}\)/);
   });
 });

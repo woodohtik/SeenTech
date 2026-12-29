@@ -131,7 +131,10 @@ jobs:
     # the readings' 30 (seen-readings-design-task.md, 24 min), then the layout
     # guard with each job's home and the reports tabs at four widths (19 min)
     # finished its last test as the job was cancelled.
-    timeout-minutes: 100
+    # 100 of 100 in run 52445327440: 214 golden paths (48 min) and the screens
+    # (29 min) passed, then the layout guard was cancelled (seen-salem-employee-task.md
+    # added golden 49).
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 

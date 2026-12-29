@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase/client';
 import { useAuth } from '../contexts/AuthContext';
-import { Settings, Globe, Database, Save, AlertCircle, Zap, Ban, Shield, ShieldCheck, Server, Activity, X, Gift, Building2 } from 'lucide-react';
+import { Settings, Globe, Database, Save, AlertCircle, Ban, Shield, ShieldCheck, Server, X, Gift, Building2 } from 'lucide-react';
 import BuildStamp from './BuildStamp';
 import { cn } from '../lib/utils';
 import { IconInput } from './ui/IconInput';
