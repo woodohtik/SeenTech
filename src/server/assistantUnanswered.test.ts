@@ -86,6 +86,13 @@ describe('what goes in the list', () => {
       .toEqual({ reason: 'no_data', topic: SERVER_TOPICS.no_data, source: 'server' });
     expect(unansweredFrom({ text: 'هذي ما عندي خبر عنها، تلقاها في صفحتها بالنظام', toolErrors: [] })) // salemPolish's line
       .toEqual({ reason: 'no_data', topic: SERVER_TOPICS.no_data, source: 'server' });
+    // The second run (29 Dec): the persona's «didn't understand» example and its scope line.
+    expect(unansweredFrom({ text: 'ما فهمت عليك، وش تقصد؟', toolErrors: [] }))
+      .toEqual({ reason: 'not_understood', topic: SERVER_TOPICS.not_understood, source: 'server' });
+    expect(unansweredFrom({ text: 'أنا هنا لشغل المحل بس، اسألني عن المبيعات والطلبات والزباين.', toolErrors: [] }))
+      .toEqual({ reason: 'outside', topic: SERVER_TOPICS.outside, source: 'server' });
+    // Asking which supplier is a missing detail, not «didn't understand».
+    expect(unansweredFrom({ text: 'من تقصد من الموردين؟ اذكر اسمه عشان أجيب لك رصيده.', toolErrors: [] })).toBeNull();
     // Salem's own call still comes first, with its own topic.
     expect(unansweredFrom({ text: 'هذي ما عندي خبر عنها.', toolErrors: [], cantAnswer: { reason: 'outside', topic: 'الإنستقرام' } }))
       .toEqual({ reason: 'outside', topic: 'الإنستقرام', source: 'salem' });
@@ -98,6 +105,7 @@ describe('what goes in the list', () => {
     expect(ASSISTANT_PERSONA_AND_KNOWLEDGE).toContain(`قل: ${FIXED_LINES.no_data}`);
     expect(ASSISTANT_PERSONA_AND_KNOWLEDGE).toContain(`قل: ${FIXED_LINES.cant_do}`);
     expect(ASSISTANT_PERSONA_AND_KNOWLEDGE).toMatch(/استدعِ cantAnswer/);
+    for (const line of Object.values(FIXED_LINES)) expect(ASSISTANT_PERSONA_AND_KNOWLEDGE).toContain(line);
   });
 
   it('the recorder: one call with the turn\'s page if it is a page name, never thrown', async () => {

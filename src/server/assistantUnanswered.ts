@@ -35,16 +35,25 @@ export function buildCantAnswerTool(z: any, tool: any) {
 }
 
 /**
- * The persona's two fixed lines (assistantReply.ts), said when Salem can't answer. On staging (29 Dec, 40 questions)
+ * The persona's fixed lines (assistantReply.ts), said when Salem can't answer. On staging (29 Dec, 40 questions)
  * flash-lite said them and never called cantAnswer, so the server records them itself, with one topic per reason.
  */
-export const FIXED_LINES = { no_data: 'هذي ما عندي خبر عنها', cant_do: 'هذي تسويها أنت من صفحتها' } as const;
-export const SERVER_TOPICS = { no_data: 'سأل عن شي ما عنده بياناته', cant_do: 'طلب شي ما يقدر يسويه' } as const;
+export const FIXED_LINES = {
+  no_data: 'هذي ما عندي خبر عنها',
+  cant_do: 'هذي تسويها أنت من صفحتها',
+  not_understood: 'ما فهمت عليك', // the persona's example: «ما فهمت عليك، وش تقصد؟»
+  outside: 'أنا هنا لشغل المحل بس', // its scope rule
+} as const;
+type FixedReason = keyof typeof FIXED_LINES;
+export const SERVER_TOPICS: Record<FixedReason, string> = {
+  no_data: 'سأل عن شي ما عنده بياناته',
+  cant_do: 'طلب شي ما يقدر يسويه',
+  not_understood: 'سؤال ما فهمه',
+  outside: 'سؤال برا شغل سين',
+};
 
-function fixedLine(text: string): 'no_data' | 'cant_do' | null {
-  if (text.includes(FIXED_LINES.no_data)) return 'no_data';
-  if (text.includes(FIXED_LINES.cant_do)) return 'cant_do';
-  return null;
+function fixedLine(text: string): FixedReason | null {
+  return (Object.keys(FIXED_LINES) as FixedReason[]).find((r) => text.includes(FIXED_LINES[r])) ?? null;
 }
 
 export interface ReplyOutcome {
