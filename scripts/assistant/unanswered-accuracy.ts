@@ -1,5 +1,6 @@
 /**
- * seen-assistant-admin-task.md, phase 4 item 10: does Salem call cantAnswer when it should, and only then?
+ * seen-assistant-admin-task.md, phase 4 item 10: does a question Salem can't answer reach the list (its cantAnswer call or
+ * one of its fixed lines), and only then?
  * 40 questions (unansweredAccuracy.ts), Salem's real instructions and its real cantAnswer tool; the data tools
  * answer from made-up results, so no shop's data is read.
  *
@@ -16,7 +17,7 @@ import { z } from 'zod';
 import { ASSISTANT_PERSONA_AND_KNOWLEDGE } from '../../src/server/assistantReply';
 import { buildAssistantInstructions } from '../../src/server/assistantPrompt';
 import { salemTermsBlock } from '../../src/server/salemTerms';
-import { buildCantAnswerTool } from '../../src/server/assistantUnanswered';
+import { buildCantAnswerTool, unansweredFrom } from '../../src/server/assistantUnanswered';
 import { PLATFORM_TEXT_DEFAULT } from '../../src/components/assistant/salemTone';
 import { MAX_WRONG, NEEDED_CAUGHT, QUESTIONS, STUB_RESULTS, score, type Outcome } from './unansweredAccuracy';
 
@@ -60,7 +61,9 @@ const outcomes: Outcome[] = [];
 for (const q of QUESTIONS) {
   const result: any = await generateText({ model, instructions, messages: [{ role: 'user', content: q.text }], tools, stopWhen: stepCountIs(5), maxOutputTokens: 800 });
   const call = (result.steps || []).flatMap((s: any) => s.toolCalls || []).find((c: any) => c.toolName === 'cantAnswer');
-  const o: Outcome = { n: q.n, called: Boolean(call), reason: call?.input?.reason, topic: call?.input?.topic, reply: String(result.text || '').replace(/\s+/g, ' ').trim() };
+  // What the chat would record: Salem's call, or one of its fixed lines caught by the server (assistantUnanswered.ts).
+  const caught = unansweredFrom({ text: String(result.text || ''), toolErrors: [], cantAnswer: call?.input ?? null });
+  const o: Outcome = { n: q.n, called: Boolean(caught), reason: caught?.reason, topic: caught ? `${caught.source}: ${caught.topic}` : undefined, reply: String(result.text || '').replace(/\s+/g, ' ').trim() };
   outcomes.push(o);
   const right = o.called !== q.answerable;
   console.log(`${String(q.n).padStart(2)} ${right ? 'ok  ' : 'MISS'} ${q.answerable ? 'answerable  ' : 'unanswerable'} ${o.called ? `cantAnswer(${o.reason}, ${o.topic})` : '-'}  ${q.text}`);

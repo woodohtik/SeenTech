@@ -6,7 +6,8 @@ import { z } from 'zod';
 vi.mock('./logger.ts', () => ({ logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() } }));
 
 // seen-assistant-admin-task.md, phase 4: the questions Salem couldn't answer.
-const { buildCantAnswerTool, unansweredFrom, unansweredRecorder, taughtAnswersBlock, estimateTokens, CANT_ANSWER_REPLY } = await import('./assistantUnanswered');
+const { buildCantAnswerTool, unansweredFrom, unansweredRecorder, taughtAnswersBlock, estimateTokens, CANT_ANSWER_REPLY, SERVER_TOPICS, FIXED_LINES } = await import('./assistantUnanswered');
+const { ASSISTANT_PERSONA_AND_KNOWLEDGE } = await import('./assistantReply');
 let built: any = null;
 vi.mock('./aiProviderRegistry.ts', () => ({ buildModelForProvider: vi.fn(async () => built) }));
 const { streamAssistantReply } = await import('./assistantReply');
@@ -75,6 +76,28 @@ describe('what goes in the list', () => {
     expect(unansweredFrom(null)).toEqual({ reason: 'technical', topic: 'خطأ تقني: المزوّد', source: 'server' });
     expect(unansweredFrom({ text: 'عندنا 3 طلبات', toolErrors: [] })).toBeNull();
     expect(unansweredFrom({ text: 'x', toolErrors: [], cantAnswer: { reason: 'daily_limit', topic: 'x' } })).toBeNull(); // not one of the six
+  });
+
+  // The 40 questions on staging (29 Dec): flash-lite says the persona's fixed lines and never calls cantAnswer.
+  it('Salem\'s fixed lines without a call: the server records them itself', () => {
+    expect(unansweredFrom({ text: 'هذي تسويها أنت من صفحتها في المبيعات ونقطة البيع.', toolErrors: [] }))
+      .toEqual({ reason: 'cant_do', topic: SERVER_TOPICS.cant_do, source: 'server' });
+    expect(unansweredFrom({ text: 'هذي ما عندي خبر عنها.', toolErrors: [] }))
+      .toEqual({ reason: 'no_data', topic: SERVER_TOPICS.no_data, source: 'server' });
+    expect(unansweredFrom({ text: 'هذي ما عندي خبر عنها، تلقاها في صفحتها بالنظام', toolErrors: [] })) // salemPolish's line
+      .toEqual({ reason: 'no_data', topic: SERVER_TOPICS.no_data, source: 'server' });
+    // Salem's own call still comes first, with its own topic.
+    expect(unansweredFrom({ text: 'هذي ما عندي خبر عنها.', toolErrors: [], cantAnswer: { reason: 'outside', topic: 'الإنستقرام' } }))
+      .toEqual({ reason: 'outside', topic: 'الإنستقرام', source: 'salem' });
+    // Not these: a refusal for the person's role, the daily limit, an empty but right answer.
+    expect(unansweredFrom({ text: 'هذي ما تطلع لك، صاحب المحل أو المدير يقدر يشوفها', toolErrors: [] })).toBeNull();
+    expect(unansweredFrom({ text: 'ما فيه طلبات متأخرة.', toolErrors: [] })).toBeNull();
+  });
+
+  it('the fixed lines in the persona are the ones the server looks for', () => {
+    expect(ASSISTANT_PERSONA_AND_KNOWLEDGE).toContain(`قل: ${FIXED_LINES.no_data}`);
+    expect(ASSISTANT_PERSONA_AND_KNOWLEDGE).toContain(`قل: ${FIXED_LINES.cant_do}`);
+    expect(ASSISTANT_PERSONA_AND_KNOWLEDGE).toMatch(/استدعِ cantAnswer/);
   });
 
   it('the recorder: one call with the turn\'s page if it is a page name, never thrown', async () => {

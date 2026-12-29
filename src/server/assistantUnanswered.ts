@@ -34,13 +34,26 @@ export function buildCantAnswerTool(z: any, tool: any) {
   };
 }
 
+/**
+ * The persona's two fixed lines (assistantReply.ts), said when Salem can't answer. On staging (29 Dec, 40 questions)
+ * flash-lite said them and never called cantAnswer, so the server records them itself, with one topic per reason.
+ */
+export const FIXED_LINES = { no_data: 'هذي ما عندي خبر عنها', cant_do: 'هذي تسويها أنت من صفحتها' } as const;
+export const SERVER_TOPICS = { no_data: 'سأل عن شي ما عنده بياناته', cant_do: 'طلب شي ما يقدر يسويه' } as const;
+
+function fixedLine(text: string): 'no_data' | 'cant_do' | null {
+  if (text.includes(FIXED_LINES.no_data)) return 'no_data';
+  if (text.includes(FIXED_LINES.cant_do)) return 'cant_do';
+  return null;
+}
+
 export interface ReplyOutcome {
   text: string;
   toolErrors: string[];
   cantAnswer?: { reason?: string; topic?: string } | null;
 }
 
-/** What one reply leaves in the list: Salem's own call first, else a technical failure the server saw, else nothing. */
+/** What one reply leaves in the list: Salem's own call first, else a technical failure the server saw, else one of its fixed lines, else nothing. */
 export function unansweredFrom(reply: ReplyOutcome | null): { reason: UnansweredReason; topic: string; source: 'salem' | 'server' } | null {
   if (!reply) return { reason: 'technical', topic: 'خطأ تقني: المزوّد', source: 'server' };
   const said = reply.cantAnswer;
@@ -48,6 +61,8 @@ export function unansweredFrom(reply: ReplyOutcome | null): { reason: Unanswered
     return { reason: said.reason as UnansweredReason, topic: String(said.topic || '').slice(0, 40), source: 'salem' };
   }
   if (reply.toolErrors.length) return { reason: 'technical', topic: `خطأ تقني: ${reply.toolErrors[0]}`.slice(0, 40), source: 'server' };
+  const line = fixedLine(reply.text || '');
+  if (line) return { reason: line, topic: SERVER_TOPICS[line], source: 'server' };
   return null;
 }
 
