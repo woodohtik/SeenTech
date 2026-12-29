@@ -4,7 +4,8 @@ import { logger } from "../logger.ts";
 import { internalError } from '../http';
 import { clearAssistantTurnCache } from '../assistantTurn';
 
-// The platform admin's assistant settings, read and saved: moved out of routes/assistant.ts unchanged
+// The platform admin's assistant settings, read and saved, and a provider's key saved and tested: moved out of
+// routes/assistant.ts unchanged
 // (seen-assistant-admin-task.md, phase 3, before its changes -- rule 6). Registered where they were.
 
 // يبني تمثيل مصفوفة "providers" المرسلة للواجهة: صف من سجل PROVIDERS
@@ -156,6 +157,99 @@ export function registerAssistantSettingsCoreRoutes(app: express.Express) {
       });
     } catch (err: any) {
       internalError(res, "Error in PUT /api/super-admin/assistant-settings:", err);
+    }
+  });
+  // يحفظ مفتاح API لمزوّد واحد (إن أُرسل مفتاح جديد غير فارغ) ثم يختبر
+  // الاتصال فوراً برسالة توليد قصيرة جداً -- لا فائدة من حفظ مفتاح دون
+  // التحقق من صحته، ولا من اختبار مفتاح غير محفوظ. حقل apiKey فارغ = استخدم
+  // المفتاح المحفوظ مسبقاً لهذا المزوّد (لإعادة اختباره فقط). يحدّث
+  // last_tested_at/last_test_status/last_test_message بدقة النتيجة الفعلية.
+  app.post("/api/super-admin/assistant-settings/providers/:providerKey/test", authenticate, authorize(['super_admin']), async (req: any, res) => {
+    try {
+      const { providerKey } = req.params;
+      const { PROVIDERS, isKnownProvider, buildModelForProvider } = await import("../aiProviderRegistry.ts");
+      if (!isKnownProvider(providerKey)) return res.status(400).json({ error: `مزوّد غير معروف: ${providerKey}` });
+
+      const { supabaseAdmin } = await import("../supabase-admin.ts");
+      const { encryptApiKey, decryptApiKey, maskApiKey } = await import("../assistantCrypto.ts");
+
+      const bodyApiKey = typeof req.body?.apiKey === 'string' ? req.body.apiKey.trim() : '';
+      const modelName = String(req.body?.modelName || PROVIDERS[providerKey].defaultModels[0]);
+
+      let apiKeyToTest: string;
+      if (bodyApiKey) {
+        const { error: upsertErr } = await supabaseAdmin.from("assistant_provider_credentials").upsert({
+          provider_key: providerKey,
+          api_key_encrypted: encryptApiKey(bodyApiKey),
+          is_configured: true,
+          last_test_status: null,
+          last_test_message: null,
+          last_tested_at: null,
+          updated_at: new Date().toISOString(),
+          updated_by: req.user?.email || req.user?.uid || null,
+        });
+        if (upsertErr) return internalError(res, "Error in POST /api/super-admin/assistant-settings/providers/:providerKey/test (credential upsert):", upsertErr);
+        clearAssistantTurnCache(); // the next turn uses the new key
+        apiKeyToTest = bodyApiKey;
+      } else {
+        const { data: cred } = await supabaseAdmin
+          .from("assistant_provider_credentials")
+          .select("api_key_encrypted")
+          .eq("provider_key", providerKey)
+          .maybeSingle();
+        if (!cred?.api_key_encrypted) {
+          return res.status(400).json({ error: 'لا يوجد مفتاح محفوظ لهذا المزوّد لاختباره' });
+        }
+        apiKeyToTest = decryptApiKey(cred.api_key_encrypted);
+      }
+
+      let success = false;
+      let message = '';
+      try {
+        const model = await buildModelForProvider(providerKey, modelName, apiKeyToTest);
+        const { generateText } = await import('ai');
+        await (await import('../assistantUsage.ts')).measuredCall(supabaseAdmin, { kind: 'connection_test', userId: req.user?.uid, provider: providerKey, model: modelName }, () => generateText({ model, prompt: 'قل "تم الاتصال بنجاح" فقط.', maxOutputTokens: 20 }));
+        success = true;
+        message = 'تم الاتصال بنجاح';
+      } catch (err: any) {
+        success = false;
+        message = String(err?.message || 'فشل الاتصال').slice(0, 500);
+      }
+
+      const { data: updated, error: updateErr } = await supabaseAdmin
+        .from("assistant_provider_credentials")
+        .update({
+          last_tested_at: new Date().toISOString(),
+          last_test_status: success ? 'success' : 'failed',
+          last_test_message: success ? null : message,
+        })
+        .eq("provider_key", providerKey)
+        .select("*")
+        .maybeSingle();
+      if (updateErr) logger.error({ err: updateErr }, '[assistant_provider_credentials] test-status update failed');
+
+      let apiKeyMasked = '';
+      if (updated?.api_key_encrypted) {
+        try { apiKeyMasked = maskApiKey(decryptApiKey(updated.api_key_encrypted)); } catch { apiKeyMasked = '••••••••'; }
+      }
+
+      res.json({
+        success,
+        message,
+        provider: {
+          providerKey,
+          label: PROVIDERS[providerKey].label,
+          defaultModels: PROVIDERS[providerKey].defaultModels,
+          isConfigured: Boolean(updated?.is_configured),
+          hasApiKey: Boolean(updated?.api_key_encrypted),
+          apiKeyMasked,
+          lastTestedAt: updated?.last_tested_at || null,
+          lastTestStatus: updated?.last_test_status || null,
+          lastTestMessage: updated?.last_test_message || null,
+        },
+      });
+    } catch (err: any) {
+      internalError(res, "Error in POST /api/super-admin/assistant-settings/providers/:providerKey/test:", err);
     }
   });
 }
