@@ -106,7 +106,8 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
       await salem.getByRole('button', { name: 'خيارات الرسالة' }).click();
       await expect(chat(page).getByRole('menu', { name: 'خيارات الرسالة' })).toBeVisible();
       await page.screenshot({ path: `${SHOTS}/${label}-1-menu.png` });
-      await chat(page).getByRole('menuitem', { name: 'رد' }).click();
+      // «رد» alone: «رد مفيد» and «رد مو مفيد» (the rating) are in the same menu.
+      await chat(page).getByRole('menuitem', { name: 'رد', exact: true }).click();
     }
     const bar = chat(page).locator('[data-reply-bar]');
     await expect(bar).toContainText('سالم');

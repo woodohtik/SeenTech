@@ -158,10 +158,13 @@ for (const [label, width, height] of [['desktop', 1366, 768], ['phone', 390, 844
     await chat(page).getByRole('button', { name: 'إرسال' }).click();
     await expect(page).toHaveURL(/\/customers/, { timeout: 20_000 });
     await page.screenshot({ path: `${SHOTS}/${label}-5-customers.png` });
-    // The tour's card covers the page while it shows: closed with its own ×.
+    // The tour's card covers the page while it shows: closed with its own ×. The card can come a moment after the
+    // page (it waited for the step's element), so this tries until the tour is gone.
     const tourClose = page.locator('.driver-popover-close-btn');
-    if (await tourClose.isVisible().catch(() => false)) await tourClose.click();
-    await expect(page.locator('body.driver-active')).toHaveCount(0);
+    await expect(async () => {
+      if (await tourClose.isVisible()) await tourClose.click();
+      await expect(page.locator('body.driver-active')).toHaveCount(0, { timeout: 1_000 });
+    }).toPass({ timeout: 20_000 });
 
     if (phone) {
       // The phone's back button closes the chat, as it closes any open chat, and stays on «العملاء».
