@@ -10,6 +10,8 @@ import { signInAs } from './helpers';
 const PAGES = [
   '/admin/dashboard', '/admin/tailors', '/admin/licenses', '/admin/roles', '/admin/reports', '/admin/subscriptions',
   '/admin/leads', '/admin/withdrawals', '/admin/audit', '/admin/blog', '/admin/team', '/admin/system', '/admin/assistant-settings',
+  // The assistant centre's other tabs (seen-assistant-admin-task.md, phase 2): its tables must not scroll sideways at 390.
+  ...['cost', 'voice', 'quality', 'shops', 'settings'].map((tab) => `/admin/assistant-settings?tab=${tab}`),
 ];
 const MADE_UP = ['Simulated', 'INVALID DATE', 'Invalid Date', 'PLAN NAME', 'SaaS Management', 'SAAS MANAGEMENT', 'NaN'];
 
@@ -58,7 +60,7 @@ function rolesLayout(page: Page): Promise<string[]> {
 
 for (const [width, height] of [[1366, 768], [390, 844]] as const) {
   test(`the platform's pages at ${width}px: no console error, nothing made up, nothing sideways`, async ({ page }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(360_000);
     const errors: string[] = [];
     // A refused request shows as "Failed to load resource"; the page's own errors are what count here.
     page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(`${page.url()}: ${m.text()}`); });
@@ -70,7 +72,7 @@ for (const [width, height] of [[1366, 768], [390, 844]] as const) {
 
     for (const path of PAGES) {
       await page.goto(path);
-      await expect(page, path).toHaveURL(new RegExp(`${path}$`));
+      await expect(page, path).toHaveURL(new RegExp(`${path.replace('?', '\\?')}$`));
       await settled(page);
       const text = await page.locator('body').innerText();
       for (const word of MADE_UP) expect(text, `${path}: «${word}»`).not.toContain(word);

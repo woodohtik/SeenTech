@@ -36,13 +36,22 @@ beforeEach(() => clearAssistantTurnCache());
 
 describe('the assistant turn caches', () => {
   it('reads the settings once for many turns, and again after a save', async () => {
-    const db = fakeDb({ assistant_settings: { data: SETTINGS, error: null } });
-    expect(await loadAssistantSettings(db)).toEqual(SETTINGS);
+    const db = fakeDb({ assistant_settings: { data: SETTINGS, error: null }, assistant_answers: { data: [], error: null } });
+    expect(await loadAssistantSettings(db)).toEqual({ ...SETTINGS, taught_answers: '' });
     await loadAssistantSettings(db);
     expect(db.reads.assistant_settings).toBe(1);
     clearAssistantTurnCache(); // what saving the settings does
     await loadAssistantSettings(db);
     expect(db.reads.assistant_settings).toBe(2);
+  });
+
+  it('the taught answers (admin task, phase 4) come with the settings; unread, the turn goes on without them', async () => {
+    const taught = await loadAssistantSettings(fakeDb({ assistant_settings: { data: SETTINGS, error: null }, assistant_answers: { data: [{ question: 'كيف أصدّر الزباين؟', answer: 'من «تصدير».' }], error: null } }));
+    expect(taught?.taught_answers).toContain('كيف أصدّر الزباين؟');
+    clearAssistantTurnCache();
+    expect(await loadAssistantSettings(fakeDb({ assistant_settings: { data: SETTINGS, error: null }, assistant_answers: { data: null, error: { message: 'x' } } }))).toEqual({ ...SETTINGS, taught_answers: '' });
+    clearAssistantTurnCache();
+    expect(await loadAssistantSettings(fakeDb({ assistant_settings: { data: SETTINGS, error: null } }))).toEqual({ ...SETTINGS, taught_answers: '' });
   });
 
   it('keeps no settings that could not be read', async () => {

@@ -163,13 +163,27 @@ export function createUsageMeter(base: UsageBase): UsageMeter {
 }
 
 /** One call outside the chat (the admin's test, the connection test): its line, written at once. */
-export async function recordProviderCall(db: Db, call: UsageBase & { provider: string; model: string; startedAt: number; result?: { steps?: any[] } | null; failed?: boolean }): Promise<void> {
+/** What a call outside the chat cost, as recorded: the admin's «جرّب» shows it (seen-assistant-admin-task.md, phase 3). */
+export interface CallSummary { inputTokens: number | null; cachedTokens: number | null; outputTokens: number | null; ms: number; costUsd: number | null }
+
+export async function recordProviderCall(db: Db, call: UsageBase & { provider: string; model: string; startedAt: number; result?: { steps?: any[] } | null; failed?: boolean }): Promise<CallSummary> {
   const m = createUsageMeter(call);
   m.start(call.provider, call.model);
   m.addResult(call.result);
   m.end(call.failed ? 'failed' : 'ok');
+  const out: CallSummary = { inputTokens: null, cachedTokens: null, outputTokens: null, ms: Date.now() - call.startedAt, costUsd: null };
   // The call began before the meter: its time counts from then.
-  await m.flush({ rpc: (name, args) => db.rpc(name, { p_event: { ...(args.p_event as object), total_ms: Date.now() - call.startedAt } }) });
+  await m.flush({
+    rpc: async (name, args) => {
+      const event: Record<string, any> = { ...(args.p_event as Record<string, any>), total_ms: Date.now() - call.startedAt };
+      Object.assign(out, { inputTokens: event.input_tokens, cachedTokens: event.cached_tokens, outputTokens: event.output_tokens, ms: event.total_ms });
+      const r: any = await db.rpc(name, { p_event: event });
+      // No price, or not recorded: unknown, never 0 (founder question 4).
+      if (!r?.error && r?.data?.cost_usd !== null && r?.data?.cost_usd !== undefined) out.costUsd = Number(r.data.cost_usd);
+      return r;
+    },
+  });
+  return out;
 }
 
 /** A call outside the chat, measured: its line is written (worked or failed), its answer or error passed on. */

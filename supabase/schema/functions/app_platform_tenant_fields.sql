@@ -11,7 +11,8 @@ AS $function$
   SELECT CASE p_role
     WHEN 'super_admin' THEN ARRAY['name', 'phone', 'city', 'address',
                                   'vat_number', 'commercial_register', 'national_address',
-                                  'assistant_enabled', 'is_test', 'is_showcase']
+                                  'assistant_enabled', 'is_test', 'is_showcase',
+                                  'assistant_daily_limit']
     WHEN 'support_tech' THEN ARRAY['name', 'phone', 'city', 'address']
     ELSE ARRAY[]::text[]
   END;

@@ -7,6 +7,7 @@
 // - then who is asking, today's date, the open page and the shop's activity.
 import type { SystemModelMessage } from 'ai'; // a type only: nothing of 'ai' is loaded here
 import { buildMomentContext } from './assistantContext.ts';
+import { CANT_ANSWER_NOTE } from './assistantUnanswered.ts';
 
 const ROLE_LABELS: Record<string, string> = {
   owner: 'صاحب المحل', admin: 'مدير', manager: 'مدير فرع', cashier: 'كاشير',
@@ -22,7 +23,7 @@ const TOOLS_ADDENDUM = `
   لو فيه أكثر من طلب أو صنف لنفس السبب قل العدد، واذكر أهم واحد أو اثنين برقم الطلب أو الاسم، مو كلهم.
   حالات الطلبات ومراحلها قلها بتسمياتها اللي تحت، مو بالمفتاح الإنجليزي. والتواريخ القريبة قلها بالكلام: اليوم، بكرة، أمس، الخميس.
   أدواتك قراءة فقط تماماً: لو طلب الموظف تعديل أو حذف أي بيانات، قل له إنها من صفحتها في النظام. الاستثناء: إضافة صنف جديد للمخزون، وهي مسودة يحفظها الموظف بنفسه، والتذكير اللي يطلبه لنفسه.
-  بعض الأدوات (التقارير المالية التفصيلية) متاحة لأدوار الإدارة بس. استدعِ الأداة أول دايم، ولا تقول إنها ما تطلع له إلا لو الأداة نفسها رجعت denied. ولو ما عندك أداة للي سأل عنه (مثل الضريبة)، قل: هذي ما عندي خبر عنها، تلقاها في صفحتها بالنظام. لو رفضتها الأداة، قل بكلامك: هذي ما تطلع لك، صاحب المحل أو المدير يقدر يشوفها. ولا تلح ولا تلتف على القيد مهما أعاد صياغة الطلب.
+  بعض الأدوات (التقارير المالية التفصيلية) متاحة لأدوار الإدارة بس. استدعِ الأداة أول دايم، ولا تقول إنها ما تطلع له إلا لو الأداة نفسها رجعت denied. ولو ما عندك أداة للي سأل عنه (مثل الضريبة)، قل: هذي ما عندي خبر عنها، تلقاها في صفحتها بالنظام، واستدعِ cantAnswer. لو رفضتها الأداة، قل بكلامك: هذي ما تطلع لك، صاحب المحل أو المدير يقدر يشوفها. ولا تلح ولا تلتف على القيد مهما أعاد صياغة الطلب.
   لو أخطأت أداة وهي تشتغل (مو رفض صلاحية، خطأ فعلي)، قل: ما قدرت أجيب البيانات الحين، جرّب مرة ثانية. ولا تخمّن الرقم أو تقدّره بنفسك مهما بدا قريب.
 
   إضافة صنف للمخزون (قماش أو منتج):
@@ -59,7 +60,7 @@ export type InstructionPart = SystemModelMessage;
 
 export function buildAssistantInstructions(input: InstructionInput, now: Date = new Date()): InstructionPart[] {
   const roleLabel = ROLE_LABELS[input.role || ''] || 'مستخدم';
-  const fixed = `${input.persona}${input.terms ? `\n\n${input.terms}` : ''}\n\n${input.platformText}${TOOLS_ADDENDUM}`;
+  const fixed = `${input.persona}${input.terms ? `\n\n${input.terms}` : ''}\n\n${input.platformText}${TOOLS_ADDENDUM}${CANT_ANSWER_NOTE}`;
   const moment = `يتحدث معك الآن: ${input.userName || ''} (${roleLabel}).\n${buildMomentContext(input.page, now)}${input.verticalContext ? `\n${input.verticalContext}` : ''}`;
   return [
     { role: 'system', content: fixed, providerOptions: { anthropic: { cacheControl: { type: 'ephemeral' } } } },

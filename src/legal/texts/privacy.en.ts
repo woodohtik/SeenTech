@@ -87,6 +87,8 @@ The providers of the database and the hosting work outside the Kingdom of Saudi 
 - ${LEAD_RETENTION_PARAGRAPH.en}
 - ${TRIAL_IDENTITY_PARAGRAPH.en}
 - **Error logs:** no longer than 90 days.
+- **Use of the smart assistant:** numbers only (messages, tokens, time and cost), without the text of the question or the reply, for 13 months.
+- **Questions the assistant could not answer:** we keep the question and the assistant's reply, with numbers, phones and emails hidden, to improve the assistant, and wipe their text after 90 days.
 - **The local copy on your device** (for working without the internet): it stays on the device until you sign out or clear the browser's data.
 
 ### Your rights

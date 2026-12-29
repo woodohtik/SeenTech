@@ -78,3 +78,19 @@ describe('the assistant answers a branch manager for their branch', () => {
     expect(calls.match).toEqual([{}]);
   });
 });
+
+// seen-assistant-admin-task.md, phase 3 (criterion 9): a tool the founder switched off is not given to the model,
+// so a direct request to the server cannot prepare that draft.
+describe('the founder\'s switches', () => {
+  it('on, or not read: both drafts are there', async () => {
+    const tools: any = await buildAssistantTools(ctx);
+    expect(tools.draftInventoryItem).toBeDefined();
+    expect(tools.draftInventoryImport).toBeDefined();
+  });
+  it('off: the draft is gone from the server\'s tools', async () => {
+    const tools: any = await buildAssistantTools({ ...ctx, switches: { tool_add_item: false, tool_excel_import: false } });
+    expect(tools.draftInventoryItem).toBeUndefined();
+    expect(tools.draftInventoryImport).toBeUndefined();
+    expect(tools.getSalesSummary).toBeDefined();
+  });
+});

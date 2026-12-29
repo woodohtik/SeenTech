@@ -119,6 +119,10 @@
   --light: #FFFFFF;      /* أبيض (seen-surface) -- بلا تغيير */
   --brand: var(--primary);
   --surface: #FFFFFF;    /* أبيض (seen-surface) -- بلا تغيير */
+  /* Charts of the assistant centre (seen-assistant-admin-task.md): replies, voice, tests. Checked on white in chartColors.test.ts. */
+  --chart-replies: #0F6E96;
+  --chart-voice: #C7701C;
+  --chart-tests: #686E74;
   --surface-muted: var(--secondary);
   --content: var(--dark);
   /* نص ثانوي. DESIGN.md يعطي #686E74 (neutral-600) «أقل لون لنص يُقرأ» على
@@ -188,6 +192,9 @@ h1, h2, h3, h4, h5, h6 {
   --primary: #3B82F6;
   --secondary: #38BDF8;
   --surface: #0F172A;
+  --chart-replies: #3B82F6;
+  --chart-voice: #F59E0B;
+  --chart-tests: #94A3B8;
   --surface-muted: #1E293B;
   --content: #F8FAFC;
   --content-muted: #94A3B8;

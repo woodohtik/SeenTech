@@ -1,22 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase/client';
-import { Save, Eye, EyeOff, RotateCcw, Send, ShieldCheck, CheckCircle2, XCircle, HelpCircle, ArrowUp, ArrowDown, X, Plus } from 'lucide-react';
-import { SalemMenuIcon } from './ui/SalemMenuIcon';
+import { supabase } from '../../../lib/supabase/client';
+import { Save, Eye, EyeOff, RotateCcw, Send, ShieldCheck, CheckCircle2, XCircle, HelpCircle } from 'lucide-react';
+import { SalemMenuIcon } from '../../ui/SalemMenuIcon';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { getFriendlyErrorMessage } from '../lib/appErrors';
-import { isRtlLang, localeOf } from '../lib/direction';
-import { useToast } from '../contexts/ToastContext';
-import { useConfirm } from '../contexts/ConfirmContext';
-import { SmartSelect } from './ui/SmartSelect';
-import { IconInput } from './ui/IconInput';
-import { cn } from '../lib/utils';
-import SaaSAssistantFeedback from './SaaSAssistantFeedback';
-import SaaSSalemNudges from './SaaSSalemNudges';
-import { NumberField } from './ui/NumberField';
-import { PLATFORM_TEXT_DEFAULT as DEFAULT_SYSTEM_PROMPT } from './assistant/salemTone';
-import { PlatformTextWarning } from './assistant/PlatformTextWarning';
-
+import { getFriendlyErrorMessage } from '../../../lib/appErrors';
+import { isRtlLang, localeOf } from '../../../lib/direction';
+import { useToast } from '../../../contexts/ToastContext';
+import { useConfirm } from '../../../contexts/ConfirmContext';
+import { SmartSelect } from '../../ui/SmartSelect';
+import { IconInput } from '../../ui/IconInput';
+import { cn } from '../../../lib/utils';
+import SaaSSalemNudges from '../../SaaSSalemNudges';
+import { NumberField } from '../../ui/NumberField';
+import { PLATFORM_TEXT_DEFAULT as DEFAULT_SYSTEM_PROMPT } from '../../assistant/salemTone';
+import { PlatformTextWarning } from '../../assistant/PlatformTextWarning';
+import ControlsCard, { controlsFrom, DEFAULT_CONTROLS, type Controls } from './ControlsCard';
+import ChangesCard from './ChangesCard';
+import AnswersCard from './AnswersCard';
+import TestStats, { type TestSummary } from './TestStats';
 
 interface ProviderStatus {
   providerKey: string;
@@ -30,7 +32,8 @@ interface ProviderStatus {
   lastTestMessage: string | null;
 }
 
-interface AssistantSettingsData {
+interface AssistantSettingsData extends Partial<Controls> {
+  usdToSar?: number;
   isEnabled: boolean;
   activeProvider: string;
   activeModel: string;
@@ -62,7 +65,7 @@ function isReady(p: ProviderStatus | undefined) {
   return Boolean(p && p.isConfigured && p.lastTestStatus === 'success');
 }
 
-export default function SaaSAssistantSettings() {
+export default function SettingsTab() {
   const { t, i18n } = useTranslation();
   const isRtl = isRtlLang(i18n.language);
   const { success: toastSuccess, error: toastError } = useToast();
@@ -76,8 +79,10 @@ export default function SaaSAssistantSettings() {
   const [providers, setProviders] = useState<ProviderStatus[]>([]);
   const [activeProvider, setActiveProvider] = useState('');
   const [activeModel, setActiveModel] = useState('');
-  const [fallbackOrder, setFallbackOrder] = useState<string[]>([]);
-  const [fallbackPickValue, setFallbackPickValue] = useState('');
+  // seen-assistant-admin-task.md, phase 3: the switches and budget, the change log's refresh, the test's numbers.
+  const [controls, setControls] = useState<Controls>(DEFAULT_CONTROLS);
+  const [version, setVersion] = useState(0);
+  const [testStats, setTestStats] = useState<TestSummary | null>(null);
 
   // حالة محلية لكل بطاقة مزوّد: مفتاح API المكتوب للتو (لم يُحفظ بعد)،
   // النموذج المختار، وحالة تحميل زر الاختبار الخاص بها.
@@ -101,7 +106,8 @@ export default function SaaSAssistantSettings() {
     setProviders(data.providers);
     setActiveProvider(data.activeProvider);
     setActiveModel(data.activeModel);
-    setFallbackOrder(data.fallbackOrder || []);
+    setControls(controlsFrom(data));
+    setVersion((v) => v + 1);
     setSystemPrompt(data.systemPrompt);
     setTemperature(data.temperature);
     setMaxTokens(data.maxTokens);
@@ -172,30 +178,6 @@ export default function SaaSAssistantSettings() {
     if (!isReady(provider)) return;
     setActiveProvider(providerKey);
     setActiveModel(providerModelChoice[providerKey] || provider!.defaultModels[0]);
-    setFallbackOrder((prev) => prev.filter((k) => k !== providerKey));
-  };
-
-  const readyProviders = providers.filter((p) => isReady(p));
-  const fallbackCandidates = readyProviders.filter((p) => p.providerKey !== activeProvider && !fallbackOrder.includes(p.providerKey));
-
-  const handleAddFallback = () => {
-    if (!fallbackPickValue) return;
-    setFallbackOrder((prev) => [...prev, fallbackPickValue]);
-    setFallbackPickValue('');
-  };
-
-  const handleRemoveFallback = (key: string) => {
-    setFallbackOrder((prev) => prev.filter((k) => k !== key));
-  };
-
-  const handleMoveFallback = (index: number, direction: -1 | 1) => {
-    setFallbackOrder((prev) => {
-      const next = [...prev];
-      const target = index + direction;
-      if (target < 0 || target >= next.length) return prev;
-      [next[index], next[target]] = [next[target], next[index]];
-      return next;
-    });
   };
 
   const handleSave = async () => {
@@ -214,9 +196,12 @@ export default function SaaSAssistantSettings() {
         });
         if (!ok) return;
       } else if (activeProvider !== settings.activeProvider) {
+        // Item 6: the shops whose owner agreed to another provider are asked again; the founder sees how many first.
+        const count = await authedFetch(`/api/super-admin/assistant-reconsent?provider=${encodeURIComponent(activeProvider)}`)
+          .then(async (r) => (r.ok ? Number((await r.json()).count) : null)).catch(() => null);
         const ok = await confirm({
           title: t('saas.assistant_settings.confirm_provider_change_title'),
-          description: t('saas.assistant_settings.confirm_provider_change_desc'),
+          description: `${t('saas.assistant_settings.confirm_provider_change_desc')} ${count === null ? t('saas.assistant_centre.controls.reconsent_unknown') : t('saas.assistant_centre.controls.reconsent', { n: count })}`,
         });
         if (!ok) return;
       }
@@ -227,8 +212,8 @@ export default function SaaSAssistantSettings() {
       const res = await authedFetch('/api/super-admin/assistant-settings', {
         method: 'PUT',
         body: JSON.stringify({
-          isEnabled, activeProvider, activeModel, fallbackOrder,
-          systemPrompt, temperature, maxTokens, dailyMessageLimit,
+          isEnabled, activeProvider, activeModel,
+          systemPrompt, temperature, maxTokens, dailyMessageLimit, ...controls,
         }),
       });
       const body = await res.json().catch(() => ({}));
@@ -252,6 +237,7 @@ export default function SaaSAssistantSettings() {
     }
     setPreviewLoading(true);
     setPreviewReply('');
+    setTestStats(null);
     try {
       const res = await authedFetch('/api/super-admin/assistant-settings/test', {
         method: 'POST',
@@ -260,21 +246,13 @@ export default function SaaSAssistantSettings() {
           modelName: activeModel,
           systemPrompt, temperature, maxTokens,
           message: previewMessage,
+          measure: true, // the reply and what it cost, as recorded (phase 3 item 7)
         }),
       });
-      if (!res.ok || !res.body) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error || 'Test failed');
-      }
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let acc = '';
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        acc += decoder.decode(value, { stream: true });
-        setPreviewReply(acc);
-      }
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || 'Test failed');
+      setPreviewReply(String(body.text || ''));
+      setTestStats(body as TestSummary);
     } catch (err: any) {
       console.error('Assistant live preview failed:', err);
       setPreviewReply('');
@@ -319,11 +297,6 @@ export default function SaaSAssistantSettings() {
 
   return (
     <div className="space-y-8 font-sans" dir={isRtl ? 'rtl' : 'ltr'}>
-      <div>
-        <h2 className="text-3xl font-black text-content">{t('saas.assistant_settings.title')}</h2>
-        <p className="text-content-muted font-bold mt-1">{t('saas.assistant_settings.subtitle')}</p>
-      </div>
-
       {loading ? (
         <div className="bg-surface p-16 rounded-2xl border border-border shadow-sm text-center text-content-muted font-bold">
           {t('saas.assistant_settings.loading')}
@@ -472,83 +445,7 @@ export default function SaaSAssistantSettings() {
             </div>
           </div>
 
-          {/* Fallback Order */}
-          <div className="bg-surface p-8 rounded-2xl border border-border shadow-sm space-y-4">
-            <div>
-              <h3 className="text-xl font-black text-content flex items-center gap-2">
-                <ShieldCheck className="text-brand" size={22} />
-                {t('saas.assistant_settings.fallback_section_title')}
-              </h3>
-              <p className="text-content-muted text-sm font-medium mt-1">{t('saas.assistant_settings.fallback_section_desc')}</p>
-            </div>
-
-            {fallbackOrder.length === 0 ? (
-              <p className="text-content-muted text-sm font-medium bg-surface-muted rounded-2xl p-4 text-center">
-                {t('saas.assistant_settings.fallback_empty_hint')}
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {fallbackOrder.map((key, index) => {
-                  const p = providers.find((pr) => pr.providerKey === key);
-                  return (
-                    <div key={key} className="flex items-center gap-3 bg-surface-muted rounded-xl px-4 py-3">
-                      <span className="w-6 h-6 flex items-center justify-center rounded-full bg-brand/10 text-brand text-sm font-black shrink-0">
-                        {index + 1}
-                      </span>
-                      <span className="flex-1 font-bold text-content text-sm">{p?.label || key}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleMoveFallback(index, -1)}
-                        disabled={index === 0}
-                        title={t('saas.assistant_settings.fallback_move_up')}
-                        className="p-1.5 text-content-muted hover:text-content disabled:opacity-30 transition-colors"
-                      >
-                        <ArrowUp size={16} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleMoveFallback(index, 1)}
-                        disabled={index === fallbackOrder.length - 1}
-                        title={t('saas.assistant_settings.fallback_move_down')}
-                        className="p-1.5 text-content-muted hover:text-content disabled:opacity-30 transition-colors"
-                      >
-                        <ArrowDown size={16} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveFallback(key)}
-                        title={t('saas.assistant_settings.fallback_remove')}
-                        className="p-1.5 text-danger hover:bg-danger/10 rounded-lg transition-colors"
-                      >
-                        <X size={16} />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {fallbackCandidates.length > 0 && (
-              <div className="flex items-center gap-2">
-                <div className="flex-1">
-                  <SmartSelect
-                    value={fallbackPickValue}
-                    onChange={setFallbackPickValue}
-                    placeholder={t('saas.assistant_settings.fallback_add_placeholder')}
-                    options={fallbackCandidates.map((p) => ({ value: p.providerKey, label: p.label }))}
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={handleAddFallback}
-                  disabled={!fallbackPickValue}
-                  className="flex items-center gap-1.5 px-4 py-2.5 bg-brand/10 text-brand font-black rounded-xl hover:bg-brand/20 transition-all disabled:opacity-40 text-sm shrink-0"
-                >
-                  <Plus size={16} />
-                </button>
-              </div>
-            )}
-          </div>
+          <ControlsCard value={controls} onChange={setControls} models={providers.find((p) => p.providerKey === activeProvider)?.defaultModels ?? []} />
 
           <div className="grid grid-cols-1 main-900:grid-cols-2 gap-8">
             {/* System Prompt */}
@@ -635,6 +532,7 @@ export default function SaaSAssistantSettings() {
                 {previewReply}
               </div>
             )}
+            {testStats && <TestStats s={testStats} rate={settings?.usdToSar || 3.75} />}
 
             <div className="flex items-center gap-2">
               <input
@@ -661,9 +559,9 @@ export default function SaaSAssistantSettings() {
             </div>
           </div>
 
-          {/* Ratings on the assistant's answers (2-1) */}
-          <SaaSAssistantFeedback />
+          {/* The ratings moved to «الجودة» (seen-assistant-admin-task.md, phase 2 item 7). */}
           <SaaSSalemNudges />
+          <AnswersCard /><ChangesCard version={version} />
 
           {/* Save */}
           <div className="flex flex-col main-640:flex-row items-center justify-between gap-4 pb-4">

@@ -7,7 +7,9 @@
 export const TERMS_VERSION = '2026-12-07';
 // 2026-12-10: the privacy policy alone -- Google (Sheets) in its table of processors
 // (seen-leads-sheet-crm-task.md, Q5). The rest of its text, and the other three, unchanged.
-export const PRIVACY_VERSION = '2026-12-10';
+// 2026-12-29: the privacy policy alone again -- what is kept of the assistant: numbers only, and the questions it
+// couldn't answer for 90 days with numbers hidden (seen-assistant-admin-task.md, phase 4).
+export const PRIVACY_VERSION = '2026-12-29';
 export const REFUND_VERSION = '2026-12-07';
 export const COOKIES_VERSION = '2026-12-07';
 

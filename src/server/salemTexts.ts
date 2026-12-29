@@ -15,4 +15,6 @@ export const SALEM_ERRORS = {
   optInRequired: 'سالم مقفل لين يشغّله صاحب المحل.',
   dailyLimit: 'خلصت رسائل اليوم، نكمل بكرة.',
   notConfigured: 'سالم لسا ما جهز، جرّب بعدين.',
+  /** The month's budget is reached and the founder chose to stop (seen-assistant-admin-task.md, founder question 6). */
+  budgetStopped: 'سالم متوقف مؤقتاً، نرجّعه قريب.',
 } as const;

@@ -19,7 +19,8 @@ export function withoutFinalText(messages: any[]): any[] {
   const last = out[out.length - 1];
   if (!last || last.role !== 'assistant') return out;
   if (typeof last.content === 'string') return out.slice(0, -1);
-  const rest = (last.content || []).filter((part: any) => part?.type !== 'text' && part?.type !== 'reasoning');
+  // cantAnswer has no result (phase 4): a call left without one would stop the second try.
+  const rest = (last.content || []).filter((part: any) => part?.type !== 'text' && part?.type !== 'reasoning' && !(part?.type === 'tool-call' && part?.toolName === 'cantAnswer'));
   return rest.length ? [...out.slice(0, -1), { ...last, content: rest }] : out.slice(0, -1);
 }
 

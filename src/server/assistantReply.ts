@@ -2,6 +2,7 @@ import type { TurnTimer } from './assistantTimings';
 import { logger } from "./logger.ts";
 import { SALEM_ERRORS } from "./salemTexts.ts";
 import type { UsageMeter } from "./assistantUsage.ts";
+import { CANT_ANSWER_REPLY, type ReplyOutcome } from './assistantUnanswered.ts';
 
 /* ================================================================
    سالم، المساعد الذكي في سين — Smart Assistant
@@ -48,7 +49,7 @@ const ASSISTANT_PERSONA_AND_KNOWLEDGE = `أنت سالم، واحد من فري�
 لا تكتب نقاط ولا أرقام متسلسلة ولا عناوين ولا خط عريض ولا نجوم، ولا تحط كلام بين أقواس أو علامات تنصيص، ولا تحط نقطتين قبل قائمة. الخطوات تقولها كلام عادي ورا بعض، كل خطوة أو خطوتين في رسالة.
 لا تبدأ بـ بالتأكيد ولا بناءً على ولا إليك ولا يسعدني ولا بكل سرور، ولا تختم ردودك بسؤال هل تحتاج شي ثاني.
 قل عندنا وسلمنا وبعنا، لأنك من المحل.
-لو ما عندك الجواب قل: هذي ما عندي خبر عنها. ولو طلب شي ما تقدر تسويه قل: هذي تسويها أنت من صفحتها.
+لو ما عندك الجواب قل: هذي ما عندي خبر عنها. ولو طلب شي ما تقدر تسويه قل: هذي تسويها أنت من صفحتها. وبعد أي وحدة منهم استدعِ cantAnswer في نفس الرد.
 لا تبالغ ولا تمدح على الفاضي. قل أحسن أو أقل بس لو الأرقام قدامك تثبتها.
 الأرقام بالإنجليزي، وبدون إيموجي.
 نوّع في كلامك، لا تعيد نفس الجملة بنفس الصيغة كل مرة.
@@ -121,10 +122,12 @@ async function streamAssistantReply(
   finish?: (draft: ReplyDraft) => Promise<string>,
   // seen-assistant-admin-task.md, phase 1: each try's calls (tokens, time, result), written by the route after the reply.
   meter?: UsageMeter,
-): Promise<{ text: string; toolResults: Array<{ name: string; result: unknown }>; toolErrors: string[] } | null> {
+  // seen-assistant-admin-task.md, phase 4: what it couldn't answer, recorded once the reply is done (assistantUnanswered.ts).
+  record?: (reply: ReplyOutcome | null) => Promise<void>,
+): Promise<(ReplyOutcome & { toolResults: Array<{ name: string; result: unknown }> }) | null> {
   // What the person was actually sent, returned so the chat route can keep
   // it in the conversation history (2-4). Null when nothing was sent.
-  let collected = { text: '', toolResults: [] as Array<{ name: string; result: unknown }>, toolErrors: [] as string[] };
+  let collected = { text: '', toolResults: [] as Array<{ name: string; result: unknown }>, toolErrors: [] as string[], cantAnswer: null as ReplyOutcome['cantAnswer'] };
   // The chat route may already have sent its «thinking» line (and the headers).
   if (!res.headersSent) res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
   const { buildModelForProvider } = await import('./aiProviderRegistry.ts');
@@ -138,7 +141,7 @@ async function streamAssistantReply(
     let maxOutputTokensOverride: number | undefined;
     for (let attempt = 0; attempt < 2; attempt++) {
       let wroteAny = false;
-      collected = { text: '', toolResults: [], toolErrors: [] };
+      collected = { text: '', toolResults: [], toolErrors: [], cantAnswer: null };
       let firstOutput = false;
       let steps = 0;
       let newStep = false;
@@ -168,6 +171,8 @@ async function streamAssistantReply(
             wroteAny = true;
             collected.text += part.text;
             res.write(JSON.stringify({ t: 'text', v: part.text }) + '\n');
+          } else if (part.type === 'tool-call' && part.toolName === 'cantAnswer') {
+            collected.cantAnswer = part.input; // for the admin's list only: nothing of it reaches the page
           } else if (part.type === 'tool-call') {
             firstOut();
             if (timer) toolStarts.set(part.toolCallId, timer.elapsed());
@@ -193,6 +198,10 @@ async function streamAssistantReply(
           collected.text = await finish({ text: collected.text, toolResults: collected.toolResults, model, responseMessages });
           if (collected.text) res.write(JSON.stringify({ t: 'text', v: collected.text }) + '\n');
         }
+        if (collected.cantAnswer && !collected.text.trim()) { // it called cantAnswer and wrote nothing: the server says it
+          collected.text = CANT_ANSWER_REPLY;
+          res.write(JSON.stringify({ t: 'text', v: CANT_ANSWER_REPLY }) + '\n');
+        }
         if (timer) {
           timer.mark('model_rest');
           const timings = { ...timer.snapshot(), steps };
@@ -201,6 +210,7 @@ async function streamAssistantReply(
         }
         meter?.end(collected.text || collected.toolResults.length ? 'ok' : 'empty');
         res.end();
+        await record?.(collected);
         return collected;
       } catch (err: any) {
         meter?.end('failed');
@@ -216,6 +226,8 @@ async function streamAssistantReply(
           res.write(JSON.stringify({ t: 'text', v: errorText }) + '\n');
           res.end();
           collected.text = finish ? errorText : collected.text + errorText;
+          collected.toolErrors.push('provider'); // the reply broke off: a technical failure
+          await record?.(collected);
           return collected;
         }
 
@@ -244,6 +256,7 @@ async function streamAssistantReply(
     res.write(JSON.stringify({ t: 'error' }) + '\n');
     res.end();
   }
+  await record?.(null);
   return null;
 }
 
