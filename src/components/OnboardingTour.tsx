@@ -10,6 +10,7 @@ import { isPosOn } from './sales/salesSections';
 import { useTourChecklist } from '../hooks/useTourChecklist';
 import TourWelcomeModal from './tour/TourWelcomeModal';
 import TourFinishModal from './tour/TourFinishModal';
+import { miniTourPopover } from './tour/miniTourPopover';
 
 import { isRtlLang } from '../lib/direction';
 
@@ -623,12 +624,12 @@ export default function OnboardingTour({
 
       d.highlight({
         element: hit?.selector,
-        popover: {
+        popover: miniTourPopover({
           title: t(`tour.steps.${step.id}.title`, step.id),
           description: t(`tour.steps.${step.id}.desc`, ''),
           side: step.side || 'bottom',
           align: step.align || 'center',
-        },
+        }),
       });
     },
     [buildSteps, teardown, teardownMini, isRtl, t]
