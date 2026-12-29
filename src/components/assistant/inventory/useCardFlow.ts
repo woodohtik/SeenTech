@@ -57,6 +57,9 @@ export const cardKey = (card: CardRef) => `${card.messageId}:${card.toolIndex}`;
 type SetMessages = (update: (prev: ChatMessage[]) => ChatMessage[]) => void;
 type RecordOutcome = (messageId: string, toolIndex: number, outcome: CardOutcome) => void;
 
+/** A yes this soon after the save is the same tap twice: let go, not words to Salem («ايه» twice fast: one item). */
+export const SAVED_ECHO_MS = 3_000;
+
 const fresh = (d: DraftOffer | null): boolean => Boolean(d && d.live && Date.now() - d.at <= DRAFT_TTL_MS);
 
 /** `failed`: Salem's words for a save that failed without its own (a runner that threw). */
@@ -64,6 +67,7 @@ export function useCardFlow(setMessages: SetMessages, recordOutcome: RecordOutco
   const [busy, setBusy] = useState<string | null>(null);
   const running = useRef(new Set<string>());
   const saved = useRef(new Set<string>());
+  const lastSaved = useRef(0);
   const offered = useRef<DraftOffer | null>(null);
 
   const answer = useCallback((card: CardRef, res: CardRunResult) => {
@@ -94,7 +98,7 @@ export function useCardFlow(setMessages: SetMessages, recordOutcome: RecordOutco
     } catch {
       res = { reply: failed, retry: true };
     }
-    if (res.outcome?.status === 'saved') saved.current.add(key);
+    if (res.outcome?.status === 'saved') { saved.current.add(key); lastSaved.current = Date.now(); }
     answer(card, res);
     running.current.delete(key);
     setBusy(null);
@@ -104,8 +108,10 @@ export function useCardFlow(setMessages: SetMessages, recordOutcome: RecordOutco
   const offer = useCallback((next: DraftOffer | null) => { offered.current = next; }, []);
 
   const typed = useCallback((text: string) => {
+    if (!isApproval(text)) return false;
+    if (Date.now() - lastSaved.current < SAVED_ECHO_MS) return true;
     const draft = offered.current;
-    if (!draft || !isApproval(text)) return false;
+    if (!draft) return false;
     const key = cardKey(draft.card);
     if (running.current.has(key)) return true; // the first yes is saving it: one item
     if (saved.current.has(key)) return false;

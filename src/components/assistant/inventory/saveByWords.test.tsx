@@ -41,7 +41,7 @@ import { MessageList } from '../MessageList';
 import type { AssistantAccess } from '../catalog';
 import type { ChatMessage } from '../types';
 import { withOutcome, requestContent } from './outcomes';
-import { CardFlowContext, useCardFlow, type CardFlow } from './useCardFlow';
+import { CardFlowContext, SAVED_ECHO_MS, useCardFlow, type CardFlow } from './useCardFlow';
 import { rememberImportFile } from './importFile';
 
 beforeAll(async () => {
@@ -128,8 +128,14 @@ describe('«ايه» saves it, once', () => {
     expect(latest[0].toolResults![0].outcome).toMatchObject({ status: 'saved', inChat: true });
     expect(requestContent(latest[0])).not.toContain('انحفظ');
     expect(latest.slice(1).map((m) => [m.role, m.content, Boolean(m.local)])).toEqual([['user', 'ايه', true], ['assistant', A.reply_saved, true]]);
-    // Saved: the next «تمام» is words to Salem.
+    // Saved: a yes right after it is the same tap twice (golden 42: the save can end before the second «ايه»)
+    // and is let go; after 3 seconds the next «تمام» is words to Salem.
+    expect(say('ايه')).toBe(true);
+    expect(myBubbles()).toHaveLength(1);
+    const now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now + SAVED_ECHO_MS + 1);
     expect(say('تمام')).toBe(false);
+    clock.mockRestore();
   });
 
   it('«ايه» twice fast, or «ايه» then «تمام»: one item', async () => {

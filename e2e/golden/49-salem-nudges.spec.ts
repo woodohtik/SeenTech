@@ -21,13 +21,15 @@ const WELCOME = [
 async function drawSalem(page: Page) {
   const reads: Array<{ ids: string[]; clicked: boolean }> = [];
   const prefs: unknown[] = [];
+  // Armed on «الطلبات»: the pages of signing up come first, and the welcome must not be spent there.
+  let armed = false;
   let sent = false;
   await page.route('**/api/assistant-settings/status', (route: Route) => route.fulfill({ json: STATUS }));
   await page.route('**/api/assistant/conversations**', (route: Route) => route.fulfill({ json: { conversations: [] } }));
   // The welcome once; a refresh or the next check finds nothing new.
   await page.route('**/api/assistant/nudges', (route: Route) => {
-    const nudges = sent ? [] : WELCOME;
-    sent = true;
+    const nudges = armed && !sent ? WELCOME : [];
+    if (armed) sent = true;
     return route.fulfill({ json: { nudges } });
   });
   await page.route('**/api/assistant/nudges/read', (route: Route) => {
@@ -38,7 +40,7 @@ async function drawSalem(page: Page) {
     if (route.request().method() === 'PUT') prefs.push(route.request().postDataJSON());
     return route.fulfill({ json: { enabled: true } });
   });
-  return { reads, prefs };
+  return { reads, prefs, arm: () => { armed = true; } };
 }
 
 const chat = (page: Page) => page.getByRole('dialog', { name: 'سالم' });
@@ -46,9 +48,10 @@ const chat = (page: Page) => page.getByRole('dialog', { name: 'سالم' });
 test('desktop: the count and the message on his picture, 7 seconds; opened, his messages as bubbles and seen', async ({ browser }) => {
   test.setTimeout(240_000);
   const page = await (await browser.newContext({ viewport: { width: 1366, height: 768 } })).newPage();
-  const { reads, prefs } = await drawSalem(page);
+  const { reads, prefs, arm } = await drawSalem(page);
   await signUpTrial(page, trialEmail('nudges-desktop'), 'فهد صاحب المحل');
   await skipFirstOrderGuide(page);
+  arm();
   await page.goto('/orders');
   await expect(page.getByRole('navigation').first()).toBeVisible();
 
@@ -96,9 +99,10 @@ test('desktop: the count and the message on his picture, 7 seconds; opened, his 
 test('phone: the count and the message on his face in the top bar; pressing the message opens the chat', async ({ browser }) => {
   test.setTimeout(240_000);
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
-  const { reads } = await drawSalem(page);
+  const { reads, arm } = await drawSalem(page);
   await signUpTrial(page, trialEmail('nudges-phone'), 'فهد صاحب المحل');
   await skipFirstOrderGuide(page);
+  arm();
   await page.goto('/orders');
 
   const bar = page.locator('[data-mobile-topbar]');
