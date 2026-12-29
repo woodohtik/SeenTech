@@ -86,7 +86,8 @@ test('desktop: the count and the message on his picture, 7 seconds; opened, his 
   await page.screenshot({ path: `${SHOTS}/desktop-4-switch.png` });
   await sw.click();
   await expect(sw).toHaveAttribute('aria-checked', 'false');
-  expect(prefs).toEqual([{ enabled: false }]);
+  // The switch turns at once; its PUT follows it.
+  await expect.poll(() => prefs).toEqual([{ enabled: false }]);
 
   // Closed again: the count is gone, and a refresh brings nothing new.
   await page.keyboard.press('Escape');

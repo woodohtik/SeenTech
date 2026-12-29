@@ -57,7 +57,7 @@ export const cardKey = (card: CardRef) => `${card.messageId}:${card.toolIndex}`;
 type SetMessages = (update: (prev: ChatMessage[]) => ChatMessage[]) => void;
 type RecordOutcome = (messageId: string, toolIndex: number, outcome: CardOutcome) => void;
 
-/** A yes this soon after the save is the same tap twice: let go, not words to Salem («ايه» twice fast: one item). */
+/** A yes this soon after a save, with nothing new waiting, is the same tap twice: let go, not words to Salem. */
 export const SAVED_ECHO_MS = 3_000;
 
 const fresh = (d: DraftOffer | null): boolean => Boolean(d && d.live && Date.now() - d.at <= DRAFT_TTL_MS);
@@ -109,8 +109,9 @@ export function useCardFlow(setMessages: SetMessages, recordOutcome: RecordOutco
 
   const typed = useCallback((text: string) => {
     if (!isApproval(text)) return false;
-    if (Date.now() - lastSaved.current < SAVED_ECHO_MS) return true;
     const draft = offered.current;
+    const waiting = draft && !saved.current.has(cardKey(draft.card));
+    if (!waiting && Date.now() - lastSaved.current < SAVED_ECHO_MS) return true; // the same yes again, not a new one
     if (!draft) return false;
     const key = cardKey(draft.card);
     if (running.current.has(key)) return true; // the first yes is saving it: one item

@@ -248,4 +248,16 @@ describe('the file: «أضيفهم؟» and the same words', () => {
     expect(writeProductImportRows).toHaveBeenCalledTimes(1);
     expect(writeProductImportRows.mock.calls[0][1]).toHaveLength(27);
   });
+
+  it('a fabric saved, then the file at once: «تمام» adds the file (the second-yes grace is only for the same draft)', async () => {
+    createInventoryItem.mockResolvedValue({ item: { id: 'i1' }, openingSaved: true });
+    writeProductImportRows.mockResolvedValue({ succeeded: 27, failures: [], branchInventoryError: null });
+    show({ start: [draftReply()] });
+    expect(say('ايه')).toBe(true);
+    await waitFor(() => expect(salemBubbles().at(-1)).toHaveTextContent(A.reply_saved));
+    act(() => push(fileReply()));
+    await waitFor(() => expect(salemBubbles().at(-1)).toHaveTextContent(A.ask_add));
+    expect(say('تمام')).toBe(true);
+    await waitFor(() => expect(writeProductImportRows).toHaveBeenCalledTimes(1));
+  });
 });
