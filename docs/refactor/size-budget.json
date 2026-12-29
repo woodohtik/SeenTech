@@ -43,7 +43,7 @@
   "src/components/InvoiceLayoutSettings.tsx": 576,
   "src/components/printing/TaxInvoice.tsx": 390,
   "src/components/printing/SimplifiedTaxInvoice.tsx": 508,
-  "src/server/assistantTools.ts": 435,
+  "src/server/assistantTools.ts": 411,
   "src/components/SubscriptionRequestsAdminManager.tsx": 534,
   "src/components/AdminBlogEditor.tsx": 387,
   "src/components/ZReport.tsx": 484,
