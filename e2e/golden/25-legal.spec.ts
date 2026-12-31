@@ -127,7 +127,9 @@ test('the subscription screen: the price with its term, no tax line, and what co
   await expect(main).not.toContainText('ضريبة القيمة المضافة');
 
   await page.getByRole('button', { name: 'تجديد أو ترقية الباقة الآن' }).click();
-  const line = page.getByTestId('subscription-commitment');
+  // Each way to pay has its own line: the online card's (seen-moyasar-payments-task.md), and the transfer form's.
+  await expect(page.locator('#pay-online').getByTestId('subscription-commitment')).toContainText('عن سنة. الاشتراك لا يتجدد تلقائياً.');
+  const line = page.locator('form').getByTestId('subscription-commitment');
   await expect(line).toBeVisible();
   await expect(line).toContainText('بتأكيد الطلب تلتزم بدفع');
   await expect(line).toContainText('عن سنة. الاشتراك لا يتجدد تلقائياً. لك ضمان استرجاع 30 يوماً.');
