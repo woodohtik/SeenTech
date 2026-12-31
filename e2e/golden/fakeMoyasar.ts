@@ -16,6 +16,8 @@ export type FakeInvoice = {
 export async function startFakeMoyasar(secretKey: string, port = 0) {
   const invoices = new Map<string, FakeInvoice>();
   const state = { down: false, created: 0 };
+  /** A webhook gets no events until its code comes back (docs.moyasar.com, Verify Webhook). */
+  const hook = { id: 'c4bc247d-5288-4673-9b40-39c082ac7fbb', code: '482913', verified: false };
   let base = '';
   const attempt = (inv: FakeInvoice, status: 'paid' | 'failed') => {
     inv.payments.push({ id: crypto.randomUUID(), status, amount: inv.amount, currency: inv.currency, refunded: 0, source: { type: 'creditcard', company: 'mada' } });
@@ -48,6 +50,12 @@ export async function startFakeMoyasar(secretKey: string, port = 0) {
       state.created++;
       return json(201, inv);
     }
+    const verify = /^\/v1\/webhooks\/([\w-]+)\/verify$/.exec(url.pathname);
+    if (verify && req.method === 'POST') {
+      if (verify[1] !== hook.id || JSON.parse(raw).code !== hook.code) return json(400, { type: 'webhook_verification_invalid', message: 'Verification code is incorrect', errors: null });
+      hook.verified = true;
+      return json(200, { id: hook.id, verified: true });
+    }
     const one = /^\/v1\/invoices\/([\w-]+)(\/cancel)?$/.exec(url.pathname);
     const inv = one && invoices.get(one[1]);
     if (!inv) return json(404, { type: 'invalid_request_error', message: 'not found', errors: null });
@@ -57,7 +65,7 @@ export async function startFakeMoyasar(secretKey: string, port = 0) {
   await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return {
-    base, invoices, state, attempt,
+    base, invoices, state, hook, attempt,
     close: () => new Promise<void>((resolve) => { server.closeAllConnections(); server.close(() => resolve()); }),
     /** The dashboard webhook, as Moyasar sends it. */
     event: (inv: FakeInvoice, type: string, secret: string, live = false) => {

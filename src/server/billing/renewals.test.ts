@@ -16,6 +16,7 @@ function setup() {
     createInvoice: vi.fn(async (i) => { const inv = { id: `inv-${invoices.size + 1}`, status: 'initiated', url: 'https://pay.example/x', payments: [], ...i }; invoices.set(inv.id, inv); return inv; }),
     fetchInvoice: async (id) => invoices.get(id)!,
     cancelInvoice: async (id) => { invoices.get(id)!.status = 'canceled'; },
+    verifyWebhook: async () => undefined,
   };
   const deps: BillingDeps = { store: db.store, api, config: { secretKey: 'k', webhookSecret: 's', mode: 'test', apiUrl: '', origin: 'http://localhost:3000' }, sleep: async () => undefined };
   return { ...db, invoices, api, deps };

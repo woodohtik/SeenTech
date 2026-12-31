@@ -101,7 +101,20 @@ export function registerBillingRoutes(app: express.Express) {
     if (!status.ready) return off(res);
     const event = req.body;
     if (!sameSecret(event?.secret_token, status.config.webhookSecret)) return res.status(401).json({ error: 'unauthorized' });
-    if (event.type === 'webhook_verification') return res.json({ ok: true });
+    if (event.type === 'webhook_verification') {
+      const { webhook_id: hookId, verification_code: code } = event.data ?? {};
+      if (!isUuid(hookId) || typeof code !== 'string' || !/^\d{6}$/.test(code)) return res.status(400).json({ error: 'bad_verification' });
+      try {
+        await (await billingDeps())!.api.verifyWebhook(hookId, code);
+      } catch (err) {
+        // Moyasar sends the code once: «Resend code» in its dashboard asks for another.
+        logger.error({ err }, '[billing] the webhook was not verified');
+        captureServerException(err, { context: 'moyasar webhook verification' });
+        return res.status(503).json({ error: 'not_verified' });
+      }
+      logger.info({ hookId }, '[billing] the webhook is verified');
+      return res.json({ ok: true });
+    }
     if (event.live !== (status.config.mode === 'live')) {
       logger.warn({ type: event.type, live: event.live }, '[billing] an event of the other mode was refused');
       return res.status(400).json({ error: 'wrong_mode' });

@@ -17,6 +17,8 @@ export interface MoyasarApi {
   createInvoice(input: NewInvoice): Promise<MoyasarInvoice>;
   fetchInvoice(id: string): Promise<MoyasarInvoice>;
   cancelInvoice(id: string): Promise<void>;
+  /** A new webhook gets no events until its one-time code is sent back. */
+  verifyWebhook(id: string, code: string): Promise<void>;
 }
 
 export class MoyasarError extends Error {
@@ -54,5 +56,6 @@ export function moyasarApi(config: Pick<MoyasarConfig, 'secretKey' | 'apiUrl'>, 
     },
     fetchInvoice: async (id) => invoice(await call('GET', `/invoices/${encodeURIComponent(id)}`)),
     cancelInvoice: async (id) => { await call('PUT', `/invoices/${encodeURIComponent(id)}/cancel`); },
+    verifyWebhook: async (id, code) => { await call('POST', `/webhooks/${encodeURIComponent(id)}/verify`, { code }); },
   };
 }

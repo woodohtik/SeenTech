@@ -187,8 +187,24 @@ describe('webhook', () => {
     expect(s.tenants.get(shop.id)!.subscription_end_date).toBe(end);
   });
 
-  it('answers Moyasar\'s own test, and leaves out a payment that is not ours', async () => {
-    expect((await webhook({ type: 'webhook_verification', secret_token: SECRET, data: { verification_code: 'x' } })).status).toBe(200);
+  // 31 December 2026, staging: the code was answered 200 and dropped, so Moyasar never sent an event.
+  it('sends Moyasar its verification code back: before that it sends no events', async () => {
+    const { hook } = moyasar;
+    const verification = (over = {}) => ({ id: 'e', type: 'webhook_verification', secret_token: SECRET, data: { webhook_id: hook.id, verification_code: hook.code }, ...over });
+    hook.verified = false;
+    expect((await webhook(verification({ secret_token: 'wrong' }))).status).toBe(401);
+    expect(hook.verified).toBe(false);
+    // Nothing that is not an id and six digits goes into a call with our key.
+    expect((await webhook(verification({ data: { webhook_id: '../invoices', verification_code: hook.code } }))).status).toBe(400);
+    expect((await webhook(verification({ data: { webhook_id: hook.id, verification_code: 'x' } }))).status).toBe(400);
+    // A refused code is not «ok»: the failure shows in Moyasar's list of attempts.
+    expect((await webhook(verification({ data: { webhook_id: hook.id, verification_code: '000000' } }))).status).toBe(503);
+    expect(hook.verified).toBe(false);
+    expect((await webhook(verification())).status).toBe(200);
+    expect(hook.verified).toBe(true);
+  });
+
+  it('leaves out a payment that is not ours', async () => {
     expect((await webhook({ type: 'payment_paid', live: false, secret_token: SECRET, data: { id: 'x', invoice_id: 'none' } })).body.ignored).toBe(true);
   });
 
