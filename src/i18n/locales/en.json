@@ -504,6 +504,46 @@
       "customers": "Customer management",
       "orders": "Order management",
       "support": "Technical support"
+    },
+    "payment_method_online": "Online payment",
+    "online": {
+      "title": "Pay online",
+      "choose_plan": "Choose the plan",
+      "until": "After paying, your subscription runs until {{date}}",
+      "where": "You pay on Moyasar's secure page. Your card number never reaches Seen.",
+      "no_coupon": "Discount codes do not work with online payment. If you have a code, pay by bank transfer.",
+      "transfer_pending": "You have a transfer request under review. If you already sent the money, do not pay again; wait for the approval.",
+      "pay": "Pay now",
+      "error": {
+        "online_payment_off": "Online payment is off right now. Pay by bank transfer.",
+        "provider_unavailable": "We could not open the payment page. Try again shortly, or pay by bank transfer.",
+        "plan_not_annual": "This plan cannot be paid online. Contact us.",
+        "shop_closed": "The shop is suspended. Contact us.",
+        "lifetime_shop": "This shop has a lifetime licence and needs no yearly renewal.",
+        "link_being_made": "We are preparing the payment link. Try again in a few seconds."
+      }
+    },
+    "result": {
+      "paid_title": "Payment complete",
+      "paid_text": "Your subscription is active. The receipt is on the subscription page.",
+      "checking_title": "Confirming your payment",
+      "checking_text": "We are waiting for Moyasar's confirmation. If you paid, do not pay again: the subscription starts by itself once it arrives.",
+      "held_title": "Your money arrived",
+      "held_text": "Your payment arrived, and activating it needs a review by the Seen team. Contact us and we will finish it.",
+      "refunded_title": "Payment refunded",
+      "refunded_text": "This payment was returned to you. Contact us with any question.",
+      "not_done_title": "Payment not completed",
+      "not_done_text": "No payment was taken, and your subscription is unchanged. You can try again or pay by bank transfer.",
+      "until": "Subscription until",
+      "open_app": "Open the shop",
+      "check_again": "Check again",
+      "try_again": "Try again",
+      "back": "Subscription page",
+      "sign_in_title": "Sign in",
+      "sign_in_text": "Sign in to see the payment's result. If you paid, the subscription starts by itself.",
+      "sign_in": "Sign in",
+      "not_found_title": "Payment not found",
+      "not_found_text": "The link may be incomplete, or the payment belongs to another shop."
     }
   },
   "branches": {
@@ -5292,7 +5332,8 @@
       "payment_method": {
         "bank_transfer": "Bank transfer",
         "cash": "Cash",
-        "card": "Card"
+        "card": "Card",
+        "online": "Online payment"
       },
       "activate": {
         "title": "Activate or renew a plan: {{name}}",
@@ -5948,6 +5989,58 @@
         "delete_desc": "Salem stops using it in every shop.",
         "deleted": "The answer is deleted.",
         "saved": "The answer is saved."
+      }
+    },
+    "payments": {
+      "menu": "Online payments",
+      "title": "Online payments",
+      "refund_help": "Refunds are made in Moyasar's dashboard. The payment's status then changes here; the subscription is not withdrawn by itself.",
+      "off": "Online payment is off. Missing in the server's settings:",
+      "mode": {
+        "test": "Test mode",
+        "live": "Live mode"
+      },
+      "renewal_link": "Renewal link",
+      "link_until": "The link works until {{date}}",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "whatsapp": "Send on WhatsApp",
+      "whatsapp_text": "Hello, here is the link to renew your Seen subscription: {{url}}",
+      "load_failed": "We could not load the payments. Refresh the page.",
+      "loading": "Loading the payments...",
+      "empty": "No online payments",
+      "paid_online_warning": "Note: this shop paid {{amount}} riyals online on {{date}}. Approving the transfer too adds a second year.",
+      "paid_online_unknown": "We could not check whether the shop paid online. Look at the payments page before approving.",
+      "purpose": {
+        "subscription_annual": "Yearly subscription",
+        "lifetime_license": "Lifetime licence",
+        "support_annual": "Yearly support",
+        "salem_credit": "Salem credit"
+      },
+      "source": {
+        "checkout": "From the subscription page",
+        "renewal": "Renewal link",
+        "admin": "Link from the platform"
+      },
+      "status": {
+        "pending": "Waiting for payment",
+        "paid": "Paid",
+        "failed": "An attempt failed",
+        "expired": "Link expired",
+        "cancelled": "Cancelled",
+        "refunded": "Refunded"
+      },
+      "note": {
+        "amount_mismatch": "The amount paid is not the link's: nothing was activated",
+        "payment_already_used": "This payment was used for another link",
+        "invoice_mismatch": "The invoice in Moyasar does not match the link",
+        "no_paid_payment": "The invoice is paid without a clear payment: check it in Moyasar",
+        "lifetime_shop": "Lifetime shop: the money arrived and no year was added",
+        "plan_missing": "The plan was deleted: the money arrived and nothing was activated",
+        "purpose_not_supported": "This purpose is not activated by itself yet",
+        "refunded_after_apply": "Refunded while the subscription still runs: decide whether to stop it",
+        "refunded_before_apply": "Refunded before activation",
+        "partly_refunded": "Part of the amount was refunded"
       }
     }
   },
@@ -7531,7 +7624,8 @@
     "expiry_banner_days": "Your subscription ends in {{count}} days. Renew it on the subscription page to avoid the account being locked.",
     "expiry_banner_trial_days": "Your trial ends in {{count}} days.",
     "expiry_banner_grace": "Your subscription has ended. The account will be locked on {{date}} unless it is renewed.",
-    "expiry_banner_action": "Renew now"
+    "expiry_banner_action": "Renew now",
+    "expiry_banner_dismiss": "Hide this notice"
   },
   "suppliers": {
     "add_supplier": "Add Supplier",
@@ -8221,7 +8315,9 @@
       "manual_price_edit": "changed a price by hand"
     },
     "zatca_cert_expiry_title": "Your ZATCA certificate expires soon",
-    "zatca_cert_expiry_message": "Your shop's ZATCA certificate expires in about {{days}} days. Renew it with ZATCA before then so e-invoicing does not stop."
+    "zatca_cert_expiry_message": "Your shop's ZATCA certificate expires in about {{days}} days. Renew it with ZATCA before then so e-invoicing does not stop.",
+    "subscription_renewal_title": "Your Seen subscription ends soon",
+    "subscription_renewal_message": "{{days}} days left in your subscription. Renew it on the subscription page."
   },
   "categories": {
     "standard": {

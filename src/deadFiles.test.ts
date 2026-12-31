@@ -24,6 +24,7 @@ const KEPT_ON_PURPOSE = new Set([
 /** Used by tests only, on purpose. */
 const TEST_SUPPORT = new Set([
   'src/server/zatcaTestCertificate.ts', // an in-memory certificate for the ZATCA tests
+  'src/server/billing/memoryStore.testkit.ts', // the billing tests' database in memory (seen-moyasar-payments-task.md)
 ]);
 
 function walk(dir: string, out: string[] = []): string[] {

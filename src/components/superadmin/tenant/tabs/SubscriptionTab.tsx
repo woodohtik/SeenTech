@@ -5,6 +5,8 @@ import { localeOf } from '../../../../lib/direction';
 import { useTenantSection, type TenantPageData } from '../tenantPageData';
 import SubscriptionCard from './SubscriptionCard';
 import { SectionState } from './SectionState';
+import { MoyasarMode, OnlinePaymentsList, RenewalLinkButton } from '../../OnlinePayments';
+import { useAuth } from '../../../../contexts/AuthContext';
 
 interface Payment { created_at: string; plan_name: string | null; amount: number | null; method: string | null; receipt: string | null; period_start: string | null; period_end: string | null }
 interface Request { created_at: string; plan_name: string | null; amount: number | null; status: string; method: string | null }
@@ -13,6 +15,8 @@ interface SubscriptionSection { payments: Payment[]; requests: Request[] }
 /** «الاشتراك والمدفوعات»: where it stands (the header holds its buttons), what was paid, what was asked for. */
 export default function SubscriptionTab({ page }: { page: TenantPageData }) {
   const { t, i18n } = useTranslation();
+  const { userRole } = useAuth();
+  const seesPayments = userRole === 'super_admin' || userRole === 'billing_admin';
   const q = useTenantSection<SubscriptionSection>(page.tenant.id, 'subscription');
   const date = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(localeOf(i18n.language), { dateStyle: 'medium' }) : '—');
   const method = (m: string | null) => (m ? t(`saas.console.payment_method.${m}`, { defaultValue: m }) : '—');
@@ -38,6 +42,17 @@ export default function SubscriptionTab({ page }: { page: TenantPageData }) {
             </ul>
           </SectionState>
         </section>
+        {seesPayments && (
+          <section className="bg-surface rounded-2xl border border-border p-5 space-y-3" data-online-section>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-black text-content">{t('saas.payments.title')}</h2>
+              <MoyasarMode />
+            </div>
+            <RenewalLinkButton tenantId={page.tenant.id} phone={page.tenant.phone} />
+            <OnlinePaymentsList tenantId={page.tenant.id} />
+            <p className="text-sm font-bold text-content-muted">{t('saas.payments.refund_help')}</p>
+          </section>
+        )}
         <section className="bg-surface rounded-2xl border border-border p-5" data-requests>
           <h2 className="text-base font-black text-content">{t('saas.tenant_page.subscription.requests')}</h2>
           <SectionState q={q} empty={!q.data?.requests.length} emptyText={t('saas.tenant_page.subscription.no_requests')}>

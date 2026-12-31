@@ -30,6 +30,19 @@ const LINE: Record<Lang, { before: string; forTerm: string; after: string; polic
   ur: { before: 'درخواست کی تصدیق سے آپ ', forTerm: ' ادا کرنے کے پابند ہیں، مدت: ایک ', after: `۔ سبسکرپشن خود بخود تجدید نہیں ہوتی۔ آپ کو ${REFUND_GUARANTEE_DAYS} دن کی رقم واپسی کی ضمانت حاصل ہے۔ `, policy: 'رقم واپسی کی پالیسی' },
 };
 
+/** The line above a confirm button, for the transfer request and for the online payment. */
+export function CommitmentLine({ amount, period }: { amount: number; period: string | null | undefined }) {
+  const { i18n } = useTranslation();
+  const lang = langOf(i18n.language);
+  const line = LINE[lang];
+  return (
+    <p data-testid="subscription-commitment" className="text-sm font-bold leading-relaxed text-content">
+      {line.before}<PriceDisplay amount={amount} />{line.forTerm}{planTermText(period, lang)}{line.after}
+      <a href={lang === 'ar' ? '/refund' : `/refund?lang=${lang}`} target="_blank" rel="noopener noreferrer" className="font-black text-brand underline">{line.policy}</a>
+    </p>
+  );
+}
+
 /**
  * The end of the subscription request (moved out of BillingSettings.tsx, with
  * the line of decision 7 December 2026 added above the buttons): what the owner
@@ -39,21 +52,14 @@ const LINE: Record<Lang, { before: string; forTerm: string; after: string; polic
 export default function SubscriptionConfirmFooter({ amount, period, submitting, disabled, onCancel }: {
   amount: number; period: string | null | undefined; submitting: boolean; disabled: boolean; onCancel: () => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const lang = langOf(i18n.language);
-  const line = LINE[lang];
+  const { t } = useTranslation();
   return (
     <>
       <div className="p-4 bg-brand/10 border border-brand/20 rounded-2xl text-sm font-bold text-brand leading-relaxed">
         {t('billing.modal_submit_tip')}
       </div>
 
-      {amount > 0 && (
-        <p data-testid="subscription-commitment" className="text-sm font-bold leading-relaxed text-content">
-          {line.before}<PriceDisplay amount={amount} />{line.forTerm}{planTermText(period, lang)}{line.after}
-          <a href={lang === 'ar' ? '/refund' : `/refund?lang=${lang}`} target="_blank" rel="noopener noreferrer" className="font-black text-brand underline">{line.policy}</a>
-        </p>
-      )}
+      {amount > 0 && <CommitmentLine amount={amount} period={period} />}
 
       <div className="flex items-center gap-3 pt-2">
         <button

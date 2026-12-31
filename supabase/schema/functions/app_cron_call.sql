@@ -12,7 +12,7 @@ DECLARE
   v_secret text;
   v_base text;
 BEGIN
-  IF p_path IS NULL OR p_path NOT IN ('/api/cron/blog-rebuild-sweep', '/api/cron/zatca-queue') THEN
+  IF p_path IS NULL OR p_path NOT IN ('/api/cron/blog-rebuild-sweep', '/api/cron/zatca-queue', '/api/cron/billing-renewals') THEN
     RAISE EXCEPTION 'app_cron_call: path not allowed' USING ERRCODE = '22023';
   END IF;
   SELECT decrypted_secret INTO v_secret FROM vault.decrypted_secrets WHERE name = 'app_cron_secret' LIMIT 1;

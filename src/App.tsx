@@ -5,68 +5,25 @@ import {
   BrowserRouter as Router,
   Routes,
   Route,
-  Navigate,
-  useParams
+  Navigate
 } from 'react-router-dom';
 // مراجعة-الفريق-التقني-الكامل-2026-10-19.md (أداء): كانا مستوردين بشكل
 // ساكن رغم كونهما مسارين عامّين منفصلين لا علاقة لهما بتطبيق تسجيل الدخول
 // -- كل مستخدم مسجّل دخول (حتى الكاشير) كان يُحمِّل LandingPage.html المضمّن
 // (~74KB) ضمن حزمته الرئيسية بلا أي استفادة منه إطلاقاً.
-const OrderTracking = React.lazy(() => import('./components/public/OrderTracking'));
-const MeasurementsTokenPage = React.lazy(() => import('./components/public/MeasurementsTokenPage'));
 const LandingPage = React.lazy(() => import('./components/LandingPage'));
 const PartnerLogin = React.lazy(() => import('./components/public/PartnerLogin'));
 // seen-readiness-fixes-task.md P5 (PLATFORM-01): the privacy policy and the terms of use.
 const LegalPage = React.lazy(() => import('./pages/LegalPage'));
 const SubscriptionLockScreen = React.lazy(() => import('./components/SubscriptionLockScreen'));
 const PartnerReferrals = React.lazy(() => import('./components/public/PartnerReferrals'));
-// The customer's quote link (seen-open-verticals-task.md, shared item 3) — /q/:token
-const PublicQuote = React.lazy(() => import('./components/public/PublicQuote'));
 const QuotesPage = React.lazy(() => import('./components/quotes/QuotesPage'));
-// The design approval link (seen-open-verticals-task.md, wave 3) — /d/:token
-const PublicDesign = React.lazy(() => import('./components/public/PublicDesign'));
-const DesignRoute = () => {
-  const { token } = useParams();
-  return (
-    <React.Suspense fallback={<PageSkeleton />}>
-      <PublicDesign token={token || ''} />
-    </React.Suspense>
-  );
-};
-const QuoteRoute = () => {
-  const { token } = useParams();
-  return (
-    <React.Suspense fallback={<PageSkeleton />}>
-      <PublicQuote token={token || ''} />
-    </React.Suspense>
-  );
-};
-
-// صفحة تتبّع الطلب العامة للعميل النهائي (بلا مصادقة) — /track/:token
-const TrackRoute = () => {
-  const { token } = useParams();
-  return (
-    <React.Suspense fallback={<PageSkeleton />}>
-      <OrderTracking token={token || ''} />
-    </React.Suspense>
-  );
-};
-
-// فورم مقاسات العميل العام (بلا مصادقة) — /measurements/:token
-const MeasurementsRoute = () => {
-  const { token } = useParams();
-  return (
-    <React.Suspense fallback={<PageSkeleton />}>
-      <MeasurementsTokenPage token={token || ''} />
-    </React.Suspense>
-  );
-};
-
 // كل المسارات العامة (بلا مصادقة) المُسجَّلة في <Routes> أدناه -- يستخدمها
 // AppContent لإعفاء هذه المسارات من شاشات اعتراض جلسة الموظف (تعارض جهاز،
 // قفل انتهاء الاشتراك، إعداد/دخول PIN) التي تُفحص قبل الوصول لـ<Routes>
 // إطلاقاً بلا أي شرط على المسار نفسه.
-const PUBLIC_ROUTE_PREFIXES = ['/track/', '/p/inv/', '/measurements/', '/partner/', '/privacy', '/terms', '/refund', '/cookies', '/q/', '/d/'];
+import { BillingResultRoute, DesignRoute, MeasurementsRoute, QuoteRoute, TrackRoute } from './components/public/TokenRoutes';
+const PUBLIC_ROUTE_PREFIXES = ['/track/', '/p/inv/', '/measurements/', '/partner/', '/privacy', '/terms', '/refund', '/cookies', '/q/', '/d/', '/billing/'];
 
 // The home page for a visitor: its content is already in index.html (landing/landingGate.ts).
 const LandingRedirect = () => <React.Suspense fallback={null}><LandingPage /></React.Suspense>;
@@ -544,6 +501,7 @@ function AppContent() {
           <Route path="/q/:token" element={<QuoteRoute />} />
           <Route path="/d/:token" element={<DesignRoute />} />
           <Route path="/measurements/:token" element={<MeasurementsRoute />} />
+          <Route path="/billing/result" element={<BillingResultRoute />} />
           <Route path="/privacy" element={<React.Suspense fallback={<PageSkeleton />}><LegalPage kind="privacy" /></React.Suspense>} />
           <Route path="/terms" element={<React.Suspense fallback={<PageSkeleton />}><LegalPage kind="terms" /></React.Suspense>} />
           <Route path="/refund" element={<React.Suspense fallback={<PageSkeleton />}><LegalPage kind="refund" /></React.Suspense>} />

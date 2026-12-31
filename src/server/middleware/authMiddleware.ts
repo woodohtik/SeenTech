@@ -6,7 +6,7 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { supabaseAdmin } from '../supabase-admin.ts';
 import { logger } from '../logger.ts';
 import { ACTING_HEADER, resolveActingSession } from '../actingSession.ts';
-import { tenantAccessBlock } from '../tenantAccess.ts';
+import { mayPayWhileLocked, tenantAccessBlock } from '../tenantAccess.ts';
 
 // This project's Supabase auth now signs access tokens with an asymmetric
 // ES256 key (not the legacy shared HS256 secret) -- verify against its public
@@ -234,7 +234,7 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
           return res.status(503).json({ error: 'Service unavailable', code: 'tenant_lookup_failed' });
         }
         const block = tenantAccessBlock(tenantRow);
-        if (block) {
+        if (block && !mayPayWhileLocked(block, reqPath)) {
           await logSecurityEvent({
             type: 'blocked_tenant_access_attempt',
             uid: decodedToken.uid,

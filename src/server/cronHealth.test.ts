@@ -58,6 +58,11 @@ describe('the database\'s calls to the routes', () => {
 
   it('pg_net is called by app_cron_call only, so every answer it keeps is one of these calls\'', () => {
     const callers = readdirSync('supabase/migrations').filter((f) => /net\.http_(post|get|delete)/.test(readFileSync(`supabase/migrations/${f}`, 'utf8')));
-    expect(callers).toEqual(['20270310000000_cron_timers_to_database.sql']);
+    // Each of these defines app_cron_call itself: the first, and the one that added /api/cron/billing-renewals.
+    expect(callers).toEqual(['20270310000000_cron_timers_to_database.sql', '20270325000000_moyasar_payments.sql']);
+    for (const f of callers) {
+      const outside = readFileSync(`supabase/migrations/${f}`, 'utf8').replace(/CREATE OR REPLACE FUNCTION public\.app_cron_call\([\s\S]*?\$function\$;|CREATE OR REPLACE FUNCTION public\.app_cron_call\([\s\S]*?\n\$\$;/g, '');
+      expect(outside.replace(/--.*$/gm, ''), f).not.toMatch(/net\.http_(post|get|delete)/);
+    }
   });
 });

@@ -53,7 +53,7 @@ describe('notificationText', () => {
   it('every kind has its words in every language', async () => {
     for (const lng of ['ar', 'en', 'ur']) {
       const t = await tFor(lng);
-      for (const kind of ['low_stock', 'sensitive_operation', 'new_order', 'deposit_skipped', 'zatca_cert_expiry'] as const) {
+      for (const kind of ['low_stock', 'sensitive_operation', 'new_order', 'deposit_skipped', 'zatca_cert_expiry', 'subscription_renewal'] as const) {
         const shown = notificationText(notificationRecord(kind, { item: 'x', qty: 1, threshold: 2, staff: 's', action: 'manual_price_edit', details: 'd', number: 1, customer: 'c', amount: 1, days: 3 }, t), t);
         expect(shown.title, `${lng} ${kind}`).not.toMatch(/^(dashboard|notifications|orders)\./);
         expect(shown.message, `${lng} ${kind}`).not.toMatch(/^(dashboard|notifications|orders)\./);

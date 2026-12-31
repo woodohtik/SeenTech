@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
 import { localeOf } from '../lib/direction';
 
@@ -23,7 +23,7 @@ type Lifecycle = {
 
 /**
  * seen-readiness-fixes-task.md P5 (PLATFORM-02): what to warn about. A paid
- * subscription: from 14 days before its end, then during the grace days. A
+ * subscription: from 30 days before its end, then during the grace days. A
  * trial: from 7 days before its end. Nothing for a locked shop (the lock
  * screen speaks for itself) or one far from its end.
  */
@@ -36,7 +36,7 @@ export function expiryNotice(t: Lifecycle | null, now: Date = new Date()): Expir
       return lockAt.getTime() > now.getTime() ? { kind: 'grace', lockAt } : null;
     }
     const days = Math.ceil((end - now.getTime()) / DAY);
-    return days <= 14 ? { kind: 'subscription', days } : null;
+    return days <= 30 ? { kind: 'subscription', days } : null;
   }
   if (t.subscription_status === 'trial' && t.trial_ends_at) {
     const end = new Date(t.trial_ends_at).getTime();
@@ -47,9 +47,20 @@ export function expiryNotice(t: Lifecycle | null, now: Date = new Date()): Expir
   return null;
 }
 
+/**
+ * The key a dismissal is kept under, or null when the notice cannot be dismissed (seen-moyasar-payments-task.md):
+ * the subscription's notice from 30 days and again from 7; the last day and the grace days always show.
+ */
+export function dismissKey(n: ExpiryNotice, tenantId: string, endsAt: string | null | undefined): string | null {
+  if (n.kind !== 'subscription' || n.days <= 1) return null;
+  return `seen_renewal_dismissed:${tenantId}:${endsAt}:${n.days <= 7 ? 7 : 30}`;
+}
+const wasDismissed = (key: string | null): boolean => { try { return !!key && localStorage.getItem(key) === '1'; } catch { return false; } };
+
 export default function SubscriptionExpiryBanner({ tenantId }: { tenantId: string | null | undefined }) {
   const { t, i18n } = useTranslation();
   const [notice, setNotice] = useState<ExpiryNotice | null>(null);
+  const [key, setKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (!tenantId) return;
@@ -59,7 +70,13 @@ export default function SubscriptionExpiryBanner({ tenantId }: { tenantId: strin
       .select('subscription_status, subscription_end_date, trial_ends_at, is_trial')
       .eq('id', tenantId)
       .maybeSingle()
-      .then(({ data }) => { if (alive) setNotice(expiryNotice(data as Lifecycle | null)); });
+      .then(({ data }) => {
+        if (!alive) return;
+        const next = expiryNotice(data as Lifecycle | null);
+        const k = next && dismissKey(next, tenantId, (data as Lifecycle).subscription_end_date);
+        setKey(k);
+        setNotice(wasDismissed(k) ? null : next);
+      });
     return () => { alive = false; };
   }, [tenantId]);
 
@@ -83,6 +100,12 @@ export default function SubscriptionExpiryBanner({ tenantId }: { tenantId: strin
       <Link to="/settings?tab=billing" className="rounded-lg bg-brand px-3 py-1 text-sm font-black text-white">
         {t('subscription.expiry_banner_action')}
       </Link>
+      {key && (
+        <button type="button" aria-label={t('subscription.expiry_banner_dismiss')} className="flex size-8 items-center justify-center rounded-lg hover:bg-warning/20"
+          onClick={() => { try { localStorage.setItem(key, '1'); } catch { /* this time only */ } setNotice(null); }}>
+          <X size={16} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }

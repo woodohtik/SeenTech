@@ -11,6 +11,7 @@ import { createSubscriptionRequest, fetchMySubscriptionRequests, SubscriptionReq
 import { previewCoupon, CouponPreview } from '../services/couponService';
 import { getBankTransferSettings, BankTransferSettings } from '../services/bankTransferService';
 import BankTransferBox from './billing/BankTransferBox';
+import OnlinePayCard from './billing/OnlinePayCard';
 import SubscriptionConfirmFooter, { PlanTerm } from './billing/SubscriptionCommitment';
 import { REFUND_GUARANTEE_DAYS, RENEWAL_REFUND_DAYS } from '../legal/refundTerms';
 import { useToast } from '../contexts/ToastContext';
@@ -35,7 +36,7 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
   const [exporting, setExporting] = useState(false);
 
   const methodLabel = (m: string | null) =>
-    m === 'card' ? t('billing.payment_method_card') : m === 'bank_transfer' ? t('billing.payment_method_bank') : m === 'cash' ? t('billing.payment_method_cash') : t('billing.payment_method_pos');
+    m === 'online' ? t('billing.payment_method_online') : m === 'card' ? t('billing.payment_method_card') : m === 'bank_transfer' ? t('billing.payment_method_bank') : m === 'cash' ? t('billing.payment_method_cash') : t('billing.payment_method_pos');
 
   // P5 (PLATFORM-06, question 7): a receipt, not a tax invoice -- Seen is not VAT-registered.
   const openReceipt = (p: SubscriptionPayment) => {
@@ -410,6 +411,8 @@ export default function BillingSettings({ tenantId }: BillingSettingsProps) {
           </div>
         </div>
       </div>
+
+      <OnlinePayCard plans={plans} tenant={tenant} transferPending={pendingRequests.length > 0} />
 
       {/* World-Class Comparative Pricing Section (الباقات المتاحة) */}
       <div className="space-y-6">
