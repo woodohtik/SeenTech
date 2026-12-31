@@ -54,3 +54,9 @@ export async function onlinePaymentNear(tenantId: string, requestedAt: string): 
   if (error) throw error;
   return (data?.[0] as { paid_at: string; amount_halalas: number } | undefined) ?? null;
 }
+
+/** The shop's newest payment link, for «ما اكتمل الدفع». Null when there is none, or it cannot be read: the page does without it. */
+export async function lastOnlineAttempt(tenantId: string): Promise<{ status: BillingResult['status']; expires_at: string } | null> {
+  const { data, error } = await supabase.from('billing_payments').select('status, expires_at').eq('tenant_id', tenantId).order('created_at', { ascending: false }).limit(1);
+  return error ? null : ((data?.[0] as { status: BillingResult['status']; expires_at: string } | undefined) ?? null);
+}

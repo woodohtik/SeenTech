@@ -1,7 +1,6 @@
 {
   "src/components/AddEmployeeModal.tsx": 1,
   "src/components/AdminTailors.tsx": 3,
-  "src/components/BillingSettings.tsx": 1,
   "src/components/CashOperationsModal.tsx": 1,
   "src/components/customers/CustomerFormModal.tsx": 1,
   "src/components/customers/CustomersBulkDeleteModal.tsx": 1,

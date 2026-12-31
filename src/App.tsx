@@ -450,7 +450,6 @@ function AppContent() {
           tenant={tenant}
           userId={user.id}
           userEmail={user.email}
-          kind={isSubscriptionExpired ? 'subscription' : 'trial'}
           dir={dir === 'ltr' ? 'ltr' : 'rtl'}
           onLogout={() => logout()}
         />

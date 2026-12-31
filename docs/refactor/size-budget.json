@@ -20,7 +20,7 @@
   "src/server/printRelay.ts": 1059,
   "src/components/Login.tsx": 710,
   "src/components/Onboarding.tsx": 678,
-  "src/components/BillingSettings.tsx": 865,
+  "src/components/BillingSettings.tsx": 200,
   "src/components/RolePermissionsSettings.tsx": 904,
   "src/utils/printerDiscovery.ts": 902,
   "src/components/SaaSLayout.tsx": 502,

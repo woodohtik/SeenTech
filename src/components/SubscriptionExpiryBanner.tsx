@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, X } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
@@ -57,10 +57,15 @@ export function dismissKey(n: ExpiryNotice, tenantId: string, endsAt: string | n
 }
 const wasDismissed = (key: string | null): boolean => { try { return !!key && localStorage.getItem(key) === '1'; } catch { return false; } };
 
+/** The subscription page says the same thing in its own card (seen-subscription-page-redesign-task.md). */
+export const onSubscriptionPage = (pathname: string, search: string): boolean =>
+  pathname === '/settings' && new URLSearchParams(search).get('tab') === 'billing';
+
 export default function SubscriptionExpiryBanner({ tenantId }: { tenantId: string | null | undefined }) {
   const { t, i18n } = useTranslation();
   const [notice, setNotice] = useState<ExpiryNotice | null>(null);
   const [key, setKey] = useState<string | null>(null);
+  const { pathname, search } = useLocation();
 
   useEffect(() => {
     if (!tenantId) return;
@@ -80,7 +85,7 @@ export default function SubscriptionExpiryBanner({ tenantId }: { tenantId: strin
     return () => { alive = false; };
   }, [tenantId]);
 
-  if (!notice) return null;
+  if (!notice || onSubscriptionPage(pathname, search)) return null;
   const text = notice.kind === 'grace'
     ? t('subscription.expiry_banner_grace', { date: notice.lockAt.toLocaleDateString(localeOf(i18n.language), { dateStyle: 'long' }) })
     : notice.kind === 'trial'

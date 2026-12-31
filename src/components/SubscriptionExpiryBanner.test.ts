@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { dismissKey, expiryNotice } from './SubscriptionExpiryBanner';
+import { dismissKey, expiryNotice, onSubscriptionPage } from './SubscriptionExpiryBanner';
 
 // seen-readiness-fixes-task.md P5 (PLATFORM-02).
 const now = new Date('2026-11-23T12:00:00Z');
 const at = (days: number) => new Date(now.getTime() + days * 86_400_000).toISOString();
+
+it('is not over the subscription page, whose card says the same (seen-subscription-page-redesign-task.md)', () => {
+  expect(onSubscriptionPage('/settings', '?tab=billing')).toBe(true);
+  expect(onSubscriptionPage('/settings', '?tab=billing&pay=1')).toBe(true);
+  expect(onSubscriptionPage('/settings', '?tab=staff')).toBe(false);
+  expect(onSubscriptionPage('/orders', '')).toBe(false);
+});
 
 describe('expiryNotice', () => {
   it('a paid subscription: warns from 30 days, counting up the last part-day', () => {

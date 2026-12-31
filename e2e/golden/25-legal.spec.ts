@@ -126,10 +126,13 @@ test('the subscription screen: the price with its term, no tax line, and what co
   await expect(main.getByText('/ سنة').first()).toBeVisible();
   await expect(main).not.toContainText('ضريبة القيمة المضافة');
 
-  await page.getByRole('button', { name: 'تجديد أو ترقية الباقة الآن' }).click();
-  // Each way to pay has its own line: the online card's (seen-moyasar-payments-task.md), and the transfer form's.
-  await expect(page.locator('#pay-online').getByTestId('subscription-commitment')).toContainText('عن سنة. الاشتراك لا يتجدد تلقائياً.');
-  const line = page.locator('form').getByTestId('subscription-commitment');
+  // The page's one main button opens the pay page (seen-subscription-page-redesign-task.md), at its own address.
+  await main.locator('[data-subscription]').getByRole('button', { name: /جدّد الاشتراك/ }).or(main.getByRole('button', { name: 'اشترك الآن' })).first().click();
+  await expect(page).toHaveURL(/tab=billing&pay=1/);
+  // One line over the one button, for both ways to pay.
+  const line = page.getByTestId('subscription-commitment');
+  await expect(line).toContainText('عن سنة. الاشتراك لا يتجدد تلقائياً.');
+  await page.getByRole('radio', { name: /تحويل بنكي/ }).check();
   await expect(line).toBeVisible();
   await expect(line).toContainText('بتأكيد الطلب تلتزم بدفع');
   await expect(line).toContainText('عن سنة. الاشتراك لا يتجدد تلقائياً. لك ضمان استرجاع 30 يوماً.');
@@ -137,9 +140,12 @@ test('the subscription screen: the price with its term, no tax line, and what co
   await expect(policy).toHaveAttribute('href', '/refund');
   await expect(policy).toHaveAttribute('target', '_blank');
   // The line is above the confirm button, which is still the form's own.
-  const submit = page.getByRole('button', { name: 'إرسال طلب الاشتراك وإثبات الدفع' });
+  const submit = page.getByRole('button', { name: 'أرسل إثبات التحويل' });
   await expect(submit).toBeVisible();
   expect((await line.boundingBox())!.y).toBeLessThan((await submit.boundingBox())!.y);
+  // The browser's back button returns to the subscription page.
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'الاشتراك والدفع' })).toBeVisible();
 });
 
 test('the assistant is locked until the owner turns it on, after the notice that names the provider', async ({ page, browser }) => {

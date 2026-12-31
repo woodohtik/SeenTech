@@ -2,7 +2,7 @@
 import React from 'react';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 
 // seen-legal-final-decisions-2026-12-07.md, phase 2 item 6: the subscription
 // screen shows the price with its term, no tax line, the refund policy's link,
@@ -10,12 +10,11 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'ar' } }) }));
 vi.mock('../PriceDisplay', () => ({ PriceDisplay: ({ amount }: { amount: number }) => <span>{amount} ريال</span> }));
 
-import SubscriptionConfirmFooter, { PlanTerm, planTermText } from './SubscriptionCommitment';
+import { CommitmentLine, PlanTerm, planTermText } from './SubscriptionCommitment';
 import { REFUND_GUARANTEE_DAYS } from '../../legal/refundTerms';
 
 afterEach(cleanup);
-const mount = (over: Partial<React.ComponentProps<typeof SubscriptionConfirmFooter>> = {}) =>
-  render(<form onSubmit={(e) => e.preventDefault()}><SubscriptionConfirmFooter amount={999} period="year" submitting={false} disabled={false} onCancel={() => {}} {...over} /></form>);
+const mount = (over: Partial<React.ComponentProps<typeof CommitmentLine>> = {}) => render(<CommitmentLine amount={999} period="year" {...over} />);
 
 describe('the line above the confirm button', () => {
   it('is the founder\'s text, with the amount and the term', () => {
@@ -36,27 +35,6 @@ describe('the line above the confirm button', () => {
     expect(link.getAttribute('href')).toBe('/refund');
     expect(link.getAttribute('target')).toBe('_blank');
   });
-
-  it('comes before the confirm button, which keeps its place and its disabling', () => {
-    mount({ disabled: true });
-    const line = screen.getByTestId('subscription-commitment');
-    const submit = screen.getByRole('button', { name: 'billing.modal_submit' }) as HTMLButtonElement;
-    expect(line.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(submit.type).toBe('submit');
-    expect(submit.disabled).toBe(true);
-  });
-
-  it('«إلغاء» cancels', () => {
-    const onCancel = vi.fn();
-    mount({ onCancel });
-    fireEvent.click(screen.getByRole('button', { name: 'billing.modal_cancel' }));
-    expect(onCancel).toHaveBeenCalled();
-  });
-
-  it('a plan with no price commits to no payment', () => {
-    mount({ amount: 0 });
-    expect(screen.queryByTestId('subscription-commitment')).toBeNull();
-  });
 });
 
 describe('the price with its term', () => {
@@ -69,13 +47,15 @@ describe('the price with its term', () => {
     expect(document.body.textContent).toBe(' / سنة');
   });
 
-  it('every price on the subscription page carries its term, and the page has no tax line', () => {
-    const page = readFileSync('src/components/BillingSettings.tsx', 'utf8');
-    const prices = page.match(/<PriceDisplay amount=\{(?:currentPlan|plan|p)\.price\} \/>/g) || [];
+  it('every plan\'s price on the subscription page carries its term, and the page has no tax line', () => {
+    const files = ['../BillingSettings', 'SubscriptionCard', 'TrialSection', 'PayPage', 'TransferFields', 'PaymentsHistory'];
+    const page = files.map((f) => readFileSync(`src/components/billing/${f}.tsx`, 'utf8')).join('\n');
+    const prices = page.match(/<PriceDisplay amount=\{Number\((?:plan|p)\.price\)\} \/>/g) || [];
     expect(prices.length).toBe(3);
     expect((page.match(/<PlanTerm period=/g) || []).length).toBe(3);
     expect(page).not.toMatch(/billing\.[a-z_.]*(vat|tax)|ضريبة/i);
-    expect(page).toContain('<SubscriptionConfirmFooter');
+    // One line over the one button, for both ways of paying.
+    expect(page.match(/<CommitmentLine/g)).toHaveLength(1);
     for (const lang of ['ar', 'en', 'ur']) {
       const billing = JSON.parse(readFileSync(`src/i18n/locales/${lang}.json`, 'utf8')).billing;
       expect(Object.keys(billing).filter((k) => /vat/i.test(k)), lang).toEqual([]);

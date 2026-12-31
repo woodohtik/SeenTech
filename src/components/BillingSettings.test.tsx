@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../i18n/config';
 import i18n from 'i18next';
 
-// seen-subscription-page-redesign-task.md, phase 1: what the subscription page does today, held through the redesign.
+// seen-subscription-page-redesign-task.md. Phase 1 (the first two groups): what the page did before the redesign, still so.
+// Then its states, the trial, and the pay page.
 const m = vi.hoisted(() => ({
   tables: {} as Record<string, any[]>, rpc: vi.fn(), online: vi.fn(), checkout: vi.fn(), print: vi.fn(() => true), exportData: vi.fn(async () => undefined),
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }, user: { id: 'owner' }, setupPending: false,
@@ -37,14 +38,18 @@ const FREE = { id: 'free', name: 'الباقة المجانية', price: 0, bill
 const RECEIPT = { id: 'p1', receipt_number: 'SUB-000018', plan_name: 'الخطة الأساسية', amount: 999, payment_method: 'cash', reference: null, period_start: at(-200), period_end: at(165), created_at: at(-200) };
 const shop = (over = {}) => ({ id: 't1', name: 'محل', owner_uid: 'owner', owner_email: 'o@example.com', plan_id: 'basic', status: 'active', subscription_status: 'active', is_trial: false, subscription_end_date: at(165), ...over });
 
-const open = (path = '/settings?tab=billing') => render(<MemoryRouter initialEntries={[path]}><BillingSettings tenantId="t1" /></MemoryRouter>);
+const Where = () => <output data-testid="where">{useLocation().search}</output>;
+const open = (path = '/settings?tab=billing') => render(<MemoryRouter initialEntries={[path]}><BillingSettings tenantId="t1" /><Where /></MemoryRouter>);
+const primary = () => screen.getAllByRole('button').filter((b) => b.className.split(' ').includes('bg-brand')).map((b) => b.textContent);
+const card = async (kind: string) => { await waitFor(() => expect(document.querySelector(`[data-subscription="${kind}"]`)).toBeTruthy()); return document.querySelector(`[data-subscription="${kind}"]`)!; };
 /** From the subscription page to the transfer's fields. */
 const toTransfer = async () => {
-  fireEvent.click(await screen.findByRole('button', { name: 'تجديد أو ترقية الباقة الآن' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'جدّد الاشتراك' }));
+  await screen.findByRole('radio', { name: /تحويل بنكي/ });
 };
-const SEND = 'إرسال طلب الاشتراك وإثبات الدفع';
-const refField = () => screen.getByPlaceholderText('مثال: REF-984210');
-const couponField = () => screen.getByPlaceholderText('مثال: OFF-AB12X7');
+const SEND = 'أرسل إثبات التحويل';
+const refField = () => screen.getByLabelText(/رقم الحوالة/);
+const couponField = () => screen.getByLabelText(/كود الخصم/);
 
 beforeEach(async () => {
   await i18n.changeLanguage('ar');
@@ -109,7 +114,7 @@ describe('the bank transfer', () => {
     fireEvent.change(couponField(), { target: { value: 'OFF-1' } });
     fireEvent.keyDown(couponField(), { key: 'Enter' });
     await waitFor(() => expect(m.rpc).toHaveBeenCalledWith('preview_coupon', { p_code: 'OFF-1', p_tenant_id: 't1', p_plan_id: 'basic' }));
-    await waitFor(() => expect(document.body.textContent).toContain('899'));
+    await waitFor(() => expect(screen.getByTestId('pay-amount').textContent).toContain('899'));
     expect(m.rpc.mock.calls.map((c) => c[0])).toEqual(['preview_coupon']);
     expect(screen.getByTestId('subscription-commitment').textContent).toContain('899');
   });
@@ -125,7 +130,8 @@ describe('the bank transfer', () => {
 describe('the rest of the page', () => {
   it('a receipt opens from its payment; an old way of paying keeps its name', async () => {
     open();
-    fireEvent.click(await screen.findByRole('button', { name: /الإيصال/ }));
+    fireEvent.click((await screen.findAllByRole('button', { name: 'الإيصال SUB-000018' }))[0]); // the table's; the list is for a phone
+    expect(document.querySelectorAll('table tbody tr')).toHaveLength(1);
     expect((m.print.mock.calls as unknown as string[][])[0][0]).toContain('SUB-000018');
     expect(document.body.textContent).toContain('نقدي');
   });
@@ -144,13 +150,180 @@ describe('the rest of the page', () => {
   it('Moyasar on: the plan\'s code goes to the checkout; off: there is no online choice', async () => {
     open();
     await screen.findAllByText('الخطة الأساسية');
-    await waitFor(() => expect(m.online).toHaveBeenCalled());
-    expect(screen.queryByText('ادفع أونلاين')).toBeNull();
+    await toTransfer();
+    expect(screen.queryByRole('radio', { name: /أونلاين/ })).toBeNull();
+    expect((screen.getByRole('radio', { name: /تحويل بنكي/ }) as HTMLInputElement).checked).toBe(true);
     cleanup();
     m.online.mockResolvedValue(true);
     m.checkout.mockReturnValue(new Promise(() => undefined));
     open();
+    // Two presses from the page to Moyasar.
+    fireEvent.click(await screen.findByRole('button', { name: 'جدّد الاشتراك' }));
     fireEvent.click(await screen.findByRole('button', { name: 'ادفع الآن' }));
     await waitFor(() => expect(m.checkout).toHaveBeenCalledWith('basic'));
+  });
+});
+
+describe('the subscription card says every state itself, with one main button', () => {
+  it('active: the end, the renewal price, the staff of the plan\'s limit, and the days left', async () => {
+    open();
+    const c = await card('active');
+    expect(c.textContent).toContain('الخطة الأساسية');
+    expect(c.textContent).toContain('3 من 5');
+    expect(c.textContent).toContain('باقي 165 يوم');
+    expect(c.querySelector('[role=img]')).toBeTruthy();
+    expect(primary()).toEqual(['جدّد الاشتراك']);
+  });
+
+  it('no end date: «—», never a made-up one', async () => {
+    m.tables.tenants = [shop({ subscription_end_date: null, created_at: at(-10) })];
+    open();
+    const c = await card('active');
+    expect(c.querySelector('dd')!.textContent).toBe('—');
+    expect(c.querySelector('[role=img]')).toBeNull();
+  });
+
+  it('30 days or less', async () => {
+    m.tables.tenants = [shop({ subscription_end_date: at(13.5) })];
+    open();
+    expect((await card('ending')).textContent).toContain('ينتهي بعد 14 يوم');
+    expect(primary()).toEqual(['جدّد الاشتراك']);
+  });
+
+  it('ended, in the three days of grace: when it locks', async () => {
+    m.tables.tenants = [shop({ subscription_end_date: at(-1) })];
+    open();
+    const c = await card('grace');
+    expect(c.textContent).toContain('انتهى');
+    expect(c.textContent).toContain(new Date(at(2)).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric' }));
+    expect(primary()).toEqual(['جدّد الاشتراك']);
+  });
+
+  it('locked: until when the data is kept, and the button opens the pay page', async () => {
+    m.tables.tenants = [shop({ subscription_status: 'locked', subscription_end_date: at(-10), purge_at: '2027-08-15T00:00:00Z' })];
+    m.online.mockResolvedValue(true);
+    open();
+    const c = await card('locked');
+    expect(c.textContent).toContain('محلك مقفل لين تجدد');
+    expect(c.textContent).toMatch(/بيانات محلك محفوظة حتى .*2027/);
+    await waitFor(() => expect(c.textContent).toContain('أول ما تدفع أونلاين يفتح المحل'));
+    expect(primary()).toEqual(['ادفع وافتح المحل']);
+    fireEvent.click(screen.getByRole('button', { name: 'ادفع وافتح المحل' }));
+    expect(await screen.findByRole('button', { name: 'ادفع الآن' })).toBeTruthy();
+  });
+
+  it('a transfer under review: its date and the price after the coupon, no main button, and a link to pay online', async () => {
+    m.tables.subscription_requests = [{ id: 'r', tenant_id: 't1', status: 'pending', amount: 899, original_amount: 999, discount_amount: 100, created_at: at(-1) }];
+    m.online.mockResolvedValue(true);
+    open();
+    const c = await card('review');
+    expect(c.textContent).toContain('وصلنا إثبات تحويلك');
+    expect(c.textContent).toContain('899');
+    expect(primary()).toEqual([]);
+    fireEvent.click(await screen.findByRole('button', { name: 'ادفع أونلاين' }));
+    expect(await screen.findByText(/لا تدفع مرة ثانية وانتظر الاعتماد/)).toBeTruthy();
+  });
+
+  it('an online payment that did not go through: try again; not once its link is over', async () => {
+    m.tables.billing_payments = [{ status: 'failed', expires_at: at(0.5) }];
+    open();
+    expect((await card('failed')).textContent).toContain('ما اكتمل الدفع');
+    expect(primary()).toEqual(['حاول مرة ثانية']);
+    cleanup();
+    m.tables.billing_payments = [{ status: 'failed', expires_at: at(-1) }];
+    open();
+    await card('active');
+  });
+
+  it('the trial: what is left, then the plan with its own features; no empty table of payments', async () => {
+    m.tables.tenants = [shop({ plan_id: 'free', subscription_status: 'trial', is_trial: true, subscription_end_date: null, created_at: at(-8), trial_ends_at: at(5.5) })];
+    m.tables.saas_subscription_payments = [];
+    open();
+    expect((await card('trial')).textContent).toContain('باقي 6 أيام');
+    expect(document.body.textContent).toContain('إدارة العملاء');
+    expect(screen.queryByText('المدفوعات والإيصالات')).toBeNull();
+    expect(primary()).toEqual(['اشترك الآن']);
+  });
+
+  it('the page that could not be read says so, with a way to read it again', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    m.tables.tenants = [];
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'جرّب مرة ثانية' }));
+    m.tables.tenants = [shop()];
+    fireEvent.click(await screen.findByRole('button', { name: 'جرّب مرة ثانية' }));
+    await card('active');
+    quiet.mockRestore();
+  });
+});
+
+describe('the pay page', () => {
+  const MONTHLY = { ...BASIC, id: 'monthly', name: 'الشهرية', price: 99, billing_period: 'month' };
+
+  it('has its own address, and the way back leaves it', async () => {
+    open('/settings?tab=billing&pay=1');
+    fireEvent.click(await screen.findByRole('button', { name: 'الاشتراك والدفع' }));
+    await card('active');
+    expect(screen.getByTestId('where').textContent).toBe('?tab=billing');
+  });
+
+  it('online first, its details only; the coupon belongs to the transfer', async () => {
+    m.online.mockResolvedValue(true);
+    open('/settings?tab=billing&pay=1');
+    expect((await screen.findByRole('radio', { name: /أونلاين/ }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByLabelText(/رقم الحوالة/)).toBeNull();
+    expect(document.body.textContent).toContain('عندك كود خصم؟ يشتغل حالياً مع التحويل البنكي.');
+    expect(primary()).toEqual(['ادفع الآن']);
+    const line = () => screen.getByTestId('subscription-commitment');
+    expect(line().compareDocumentPosition(screen.getByRole('button', { name: 'ادفع الآن' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: /تحويل بنكي/ }));
+    expect(refField()).toBeTruthy();
+    expect(primary()).toEqual([SEND]);
+    expect(line()).toBeTruthy();
+    // The plan is one: nothing to choose. Card, till and cash are not ways to pay Seen.
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
+  });
+
+  it('two paid plans: a choice over the way of paying; the monthly one is by transfer only', async () => {
+    m.tables.plans = [FREE, MONTHLY, BASIC];
+    m.online.mockResolvedValue(true);
+    open('/settings?tab=billing&pay=1');
+    expect((await screen.findByRole('radio', { name: /الخطة الأساسية/ }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: /الشهرية/ }));
+    expect(screen.queryByRole('radio', { name: /أونلاين/ })).toBeNull();
+    expect(screen.getByTestId('pay-amount').textContent).toContain('99');
+    expect(screen.getByTestId('subscription-commitment').textContent).toContain('عن شهر.');
+  });
+
+  it('another plan drops the checked coupon', async () => {
+    m.tables.plans = [FREE, MONTHLY, BASIC];
+    open('/settings?tab=billing&pay=1');
+    fireEvent.change(await screen.findByLabelText(/كود الخصم/), { target: { value: 'OFF-1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'تحقق' }));
+    await waitFor(() => expect(screen.getByTestId('pay-amount').textContent).toContain('899'));
+    fireEvent.click(screen.getByRole('radio', { name: /الشهرية/ }));
+    await waitFor(() => expect(screen.getByTestId('pay-amount').textContent).not.toContain('899'));
+  });
+
+  it('a refusal is a sentence, never a code', async () => {
+    m.online.mockResolvedValue(true);
+    m.checkout.mockRejectedValue(new Error('x_internal'));
+    open('/settings?tab=billing&pay=1');
+    fireEvent.click(await screen.findByRole('button', { name: 'ادفع الآن' }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/ما قدرنا نفتح صفحة الدفع/);
+  });
+
+  it('the setup note stays before paying for a shop that has not finished it', async () => {
+    m.setupPending = true;
+    open('/settings?tab=billing&pay=1');
+    expect(await screen.findByTestId('setup-before-pay')).toBeTruthy();
+  });
+
+  it('a sent transfer returns to the subscription page', async () => {
+    open('/settings?tab=billing&pay=1');
+    fireEvent.change(await screen.findByLabelText(/رقم الحوالة/), { target: { value: 'FT-1' } });
+    fireEvent.click(screen.getByRole('button', { name: SEND }));
+    await waitFor(() => expect(m.toast.success).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('?tab=billing'));
   });
 });

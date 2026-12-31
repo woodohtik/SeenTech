@@ -19,12 +19,11 @@ test('a locked shop pays online, and opens for one year', async ({ page }) => {
     const locked = await db().from('tenants').update({ subscription_status: 'locked', trial_ends_at: past, locked_at: past }).eq('id', shop.id);
     expect(locked.error).toBeNull();
 
-    // The lock screen, then the billing page inside it.
-    await page.goto('/settings?tab=billing');
-    await page.getByRole('button', { name: 'جدّد الاشتراك الآن' }).or(page.getByRole('button', { name: /جدّد/ })).first().click();
-    const card = page.locator('[data-online-pay]');
-    await expect(card).toContainText('كود الخصم ما يشتغل', { timeout: 20_000 });
-    await card.getByRole('button', { name: 'ادفع الآن' }).click();
+    // The lock screen is the subscription page with its locked card: two presses to Moyasar's page.
+    await page.goto('/orders');
+    await page.locator('[data-subscription="locked"]').getByRole('button', { name: 'ادفع وافتح المحل' }).click({ timeout: 20_000 });
+    await expect(page.locator('[data-pay="online"]')).toContainText('يشتغل حالياً مع التحويل البنكي', { timeout: 20_000 });
+    await page.getByRole('button', { name: 'ادفع الآن' }).click();
 
     // Moyasar's page: declined, then paid on the same link.
     await page.getByRole('link', { name: 'fake: decline' }).click();
