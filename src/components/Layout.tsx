@@ -28,7 +28,7 @@ const OfflineStatusIndicator = React.lazy(() => import('./OfflineStatusIndicator
 import UpdateAvailableBanner from './UpdateAvailableBanner';
 import { supabase } from '../lib/supabase/client';
 import { readTenantRow, applyShopFlags } from '../lib/tenantRow';
-import { cn } from '../lib/utils'; import { isFitPage, isFormPage, isFocusPage } from '../lib/formPages'; import { QuickStartLink, QuickStartSectionsLabel } from './start/QuickStartLink'; import { pageTitle, usePageTitle } from '../lib/pageTitle'; import { SettingsSidebarSections } from './settings/SettingsSidebarSections'; import { SidebarNavItem } from './layout/SidebarNavItem'; import { HelpClipHost } from './help/HelpClipHost';
+import { cn } from '../lib/utils'; import { optionalLazy } from '../lib/optionalLazy'; import { isFitPage, isFormPage, isFocusPage } from '../lib/formPages'; import { QuickStartLink, QuickStartSectionsLabel } from './start/QuickStartLink'; import { pageTitle, usePageTitle } from '../lib/pageTitle'; import { SettingsSidebarSections } from './settings/SettingsSidebarSections'; import { SidebarNavItem } from './layout/SidebarNavItem'; import { HelpClipHost } from './help/HelpClipHost';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLocation } from 'react-router-dom';
@@ -48,7 +48,7 @@ import { endImpersonation } from '../services/impersonationService';
 const SupportConsentModal = React.lazy(() => import('./SupportConsentModal'));
 const LegalReacceptGate = React.lazy(() => import('./LegalReacceptGate'));
 import StaffTutorialModal from './StaffTutorialModal';
-const SeenAIFab = React.lazy(() => import('./SeenAIFab'));
+const SeenAIFab = optionalLazy(() => import('./SeenAIFab'));
 import ErrorBoundary from './ErrorBoundary';
 import { useConfirm } from '../contexts/ConfirmContext';
 const OnboardingTour = React.lazy(() => import('./OnboardingTour'));
