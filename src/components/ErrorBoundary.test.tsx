@@ -68,3 +68,51 @@ describe('ErrorBoundary: a page whose code file is missing', () => {
     expect(recoverFromStaleBuild).not.toHaveBeenCalled();
   });
 });
+
+// seen-state-screens-task.md: the full screens carry the scene; the small card in its place is as it was.
+describe('ErrorBoundary: the full screens', () => {
+  const at = () => document.querySelector('[data-state-scene]')?.getAttribute('data-state-scene');
+  function Boom({ message = 'boom' }: { message?: string }): React.ReactElement { throw new Error(message); }
+
+  it('a new version, and updating', () => {
+    render(<ErrorBoundary><MissingChunk /></ErrorBoundary>);
+    expect(at()).toBe('updating');
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    cleanup();
+    render(<ErrorBoundary><MissingChunk /></ErrorBoundary>);
+    expect(at()).toBe('updating');
+    expect(screen.getByRole('button', { name: 'تحديث' })).toBeTruthy();
+  });
+
+  it('the network is down: the words and the button, and no second error', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const second = vi.fn();
+    process.on('unhandledRejection', second);
+    render(<ErrorBoundary><MissingChunk /></ErrorBoundary>);
+    expect(at()).toBe('offline');
+    expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'العودة إلى نقطة البيع' })).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 50));
+    process.off('unhandledRejection', second);
+    expect(second).not.toHaveBeenCalled();
+  });
+
+  it('an unexpected error, with its number; and a permission error, with its words', () => {
+    render(<ErrorBoundary><Boom /></ErrorBoundary>);
+    expect(at()).toBe('error');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('صار خطأ عندنا');
+    expect(document.querySelector('[data-error-id]')!.textContent).toMatch(/\d+/);
+    expect(screen.getByRole('button', { name: 'تحديث النظام' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'العودة للرئيسية' })).toBeTruthy();
+    cleanup();
+    render(<ErrorBoundary><Boom message={JSON.stringify({ error: 'permission-denied' })} /></ErrorBoundary>);
+    expect(at()).toBe('error');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('خطأ في الصلاحيات');
+  });
+
+  it('the card in its place has no scene', () => {
+    render(<ErrorBoundary variant="inline"><Boom /></ErrorBoundary>);
+    expect(at()).toBeUndefined();
+    expect(screen.getByRole('button', { name: 'إعادة المحاولة' })).toBeTruthy();
+  });
+});

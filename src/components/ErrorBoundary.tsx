@@ -1,9 +1,10 @@
 import React, { Component, ErrorInfo } from 'react';
-import { AlertCircle, RefreshCcw, Home, Terminal } from 'lucide-react';
+import { AlertCircle, RefreshCcw } from 'lucide-react';
 import { logError } from '../lib/logger';
 import i18n from 'i18next';
 import { dirOf } from '../lib/direction';
 import { claimAutoRecovery, hardRecover, isChunkLoadError, recoverFromStaleBuild } from '../lib/chunkRecovery';
+import { ErrorState, OfflineState, UpdateState } from './state/BrokenScreens';
 
 interface ErrorBoundaryProps {
   children?: React.ReactNode;
@@ -132,10 +133,9 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
     if (isStaleBuildError) {
       // Calm and still: no spinner, no automatic reload. The one button clears
       // the service worker and the caches and loads from the network.
+      if (this.props.variant !== 'inline') return <UpdateState onUpdate={() => { void hardRecover(); }} />;
       return (
-        <div className={this.props.variant === 'inline'
-          ? 'bg-surface border border-border rounded-2xl p-5 flex flex-col items-center gap-3 text-content'
-          : 'min-h-screen bg-surface-muted flex flex-col items-center justify-center gap-4 p-4 text-content'} dir={dirOf()} role="alert">
+        <div className="bg-surface border border-border rounded-2xl p-5 flex flex-col items-center gap-3 text-content" dir={dirOf()} role="alert">
           <p className="font-bold text-base">{i18n.t('errors.updating_system_title')}</p>
           <p className="text-sm text-content-muted text-center max-w-xs">{i18n.t('errors.updating_system_body')}</p>
           <button type="button" onClick={() => { void hardRecover(); }}
@@ -147,10 +147,9 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
     }
 
     if (isOfflineChunkError) {
+      if (this.props.variant !== 'inline') return <OfflineState onPos={() => window.location.assign('/sales')} />;
       return (
-        <div className={this.props.variant === 'inline'
-          ? 'bg-surface-muted border border-border rounded-2xl p-5 flex flex-col items-center gap-3 text-content'
-          : 'min-h-screen bg-surface-muted flex flex-col items-center justify-center gap-4 p-4 text-content'} dir={dirOf()} role="alert">
+        <div className="bg-surface-muted border border-border rounded-2xl p-5 flex flex-col items-center gap-3 text-content" dir={dirOf()} role="alert">
           <p className="font-bold text-sm text-center">{i18n.t('errors.page_offline')}</p>
           <button type="button" onClick={() => window.location.assign('/sales')}
             className="min-h-11 px-5 rounded-xl bg-brand text-white font-bold text-sm">
@@ -170,14 +169,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
         );
       }
 
-      return (
-        <div className="min-h-screen bg-surface-muted flex items-center justify-center p-4" dir={dirOf()}>
-          <div className="flex flex-col items-center gap-4 text-content-muted">
-            <RefreshCcw size={32} className="animate-spin" />
-            <p className="font-bold text-sm">{i18n.t('errors.updating')}</p>
-          </div>
-        </div>
-      );
+      return <UpdateState />;
     }
 
     if (hasError) {
@@ -230,60 +222,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
         );
       }
 
-      return (
-        <div className="min-h-screen bg-surface-muted flex items-center justify-center p-4 font-sansSelection" dir={dirOf()}>
-          <div className="max-w-md w-full bg-surface rounded-3xl shadow-2xl border border-border p-10 text-center relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-danger to-danger"></div>
-            
-            <div className="w-24 h-24 bg-danger/10 rounded-full flex items-center justify-center mx-auto mb-8">
-              <AlertCircle className="text-danger" size={48} />
-            </div>
-            
-            <h1 className="text-2xl font-black text-content mb-2">
-              {isPermissionError ? i18n.t('errors.permission_error_title') : i18n.t('errors.generic_title')}
-            </h1>
-            
-            <p className="text-content-muted font-bold mb-8 leading-relaxed">
-              {errorMessage}
-            </p>
-
-            <div className="space-y-4">
-              <button
-                onClick={this.handleReset}
-                className="w-full bg-content text-white py-5 rounded-2xl font-black text-sm flex items-center justify-center gap-3 hover:bg-black transition-all shadow-xl shadow-slate-200"
-              >
-                <RefreshCcw size={20} />
-                {i18n.t('errors.reload_system')}
-              </button>
-              
-              <button
-                onClick={this.handleGoHome}
-                className="w-full bg-surface-muted text-content-muted py-5 rounded-2xl font-black text-sm flex items-center justify-center gap-3 hover:bg-surface-muted transition-all border-2 border-border"
-              >
-                <Home size={20} />
-                {i18n.t('errors.back_home')}
-              </button>
-            </div>
-
-            {eventId && (
-               <p className="text-sm text-content-muted mt-6 font-mono">{i18n.t('errors.error_id', { id: eventId })}</p>
-            )}
-
-            {import.meta.env.DEV && error && (
-              <div className="mt-8 p-4 bg-gray-900 rounded-xl text-left overflow-auto max-h-48 shadow-inner" dir="ltr">
-                <div className="flex items-center gap-2 mb-2 text-red-400 border-b border-gray-800 pb-2">
-                  <Terminal size={14} />
-                  <span className="text-sm font-bold uppercase">Developer Error Log</span>
-                </div>
-                <p className="text-sm font-mono text-red-300 font-bold mb-2">{error.toString()}</p>
-                <pre className="text-sm font-mono text-content-muted whitespace-pre-wrap leading-relaxed">
-                  {error.stack}
-                </pre>
-              </div>
-            )}
-          </div>
-        </div>
-      );
+      return <ErrorState permission={isPermissionError} message={errorMessage === i18n.t('errors.unexpected') ? null : errorMessage} eventId={eventId} error={error} onReload={this.handleReset} onHome={this.handleGoHome} />;
     }
 
     return this.props.children;

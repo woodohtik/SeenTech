@@ -1,12 +1,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Clock, XCircle } from 'lucide-react';
+import { BUSINESS_INFO } from '../../constants/businessInfo';
 import { useAuth } from '../../contexts/AuthContext';
 import { BillingRefused, readPayment, type BillingResult } from '../../services/billingService';
-import { PriceDisplay } from '../PriceDisplay';
-import { Button } from '../ui/Button';
+import { useToast } from '../../contexts/ToastContext';
 import { localeOf } from '../../lib/direction';
+import { openWhatsApp } from '../../utils/whatsapp';
+import { StateActions, StateBar, StateButton, StatePill, StateText, StateTitle } from '../state/StateParts';
+import { STATE_LINK, StatePrice, StateSlip } from '../state/StateFigures';
+import StateScreen from '../state/StateScreen';
+import { openInvoice } from './subscriptionInvoice';
+import { useInvoice } from './useInvoice';
 
 const EVERY_MS = 3000;
 const TIMES = 20;
@@ -20,24 +25,21 @@ export function resultView(r: BillingResult | null): ResultView {
   return r.status === 'paid' ? 'held' : 'not_done';
 }
 
-const LOOK = {
-  paid: { icon: CheckCircle2, color: 'text-success' },
-  checking: { icon: Clock, color: 'text-warning' },
-  held: { icon: Clock, color: 'text-warning' },
-  refunded: { icon: XCircle, color: 'text-content-muted' },
-  not_done: { icon: XCircle, color: 'text-danger' },
-} as const;
+const TONE = { paid: 'ok', checking: 'wait', held: 'wait', refunded: 'off', not_done: 'bad' } as const;
 
 /**
  * /billing/result (seen-moyasar-payments-task.md, phase 4): where Moyasar sends the shop back. It asks the server,
  * which asks Moyasar -- the address's own words (status=paid) are not read. Outside the app's lock and PIN screens,
- * so a locked shop sees it too.
+ * so a locked shop sees it too. The shopfront says it with the words (seen-state-screens-task.md): the lock falls while
+ * we ask, and the door opens when the year is given -- the words and the buttons never wait for it.
  */
 export default function BillingResultPage() {
   const { t, i18n } = useTranslation();
   const [params] = useSearchParams();
   const id = params.get('ref') || '';
-  const { user } = useAuth();
+  const { user, currentUserStaff } = useAuth();
+  const { error: toastError } = useToast();
+  const shopName = (currentUserStaff as { tenant?: { name?: string | null } } | null | undefined)?.tenant?.name ?? undefined;
   const [result, setResult] = useState<BillingResult | null>(null);
   const [problem, setProblem] = useState<'not_found' | null>(id ? null : 'not_found');
   const [round, setRound] = useState(0);
@@ -67,51 +69,59 @@ export default function BillingResultPage() {
 
   const open = useCallback((path: string) => window.location.assign(path), []);
   const day = (iso: string) => new Date(iso).toLocaleDateString(localeOf(i18n.language), { dateStyle: 'long' });
-  const frame = (children: React.ReactNode) => (
-    <main className="flex min-h-screen items-center justify-center bg-surface-muted p-4">
-      <div className="w-full max-w-lg space-y-5 rounded-3xl border border-border bg-surface p-6 text-center shadow-sm sm:p-10">{children}</div>
-    </main>
+  const invoice = useInvoice(result && resultView(result) === 'paid' ? result.receiptNumber : null);
+
+  if (!signedIn) return (
+    <StateScreen scene="account">
+      <StateTitle>{t('billing.result.sign_in_title')}</StateTitle>
+      <StateText>{t('billing.result.sign_in_text')}</StateText>
+      <StateActions><StateButton main onClick={() => open('/login')}>{t('billing.result.sign_in')}</StateButton></StateActions>
+    </StateScreen>
+  );
+  if (problem) return (
+    <StateScreen scene="account">
+      <StatePill tone="wait">{t('billing.result.not_found_pill')}</StatePill>
+      <StateTitle>{t('billing.result.not_found_title')}</StateTitle>
+      <StateText>{t('billing.result.not_found_text')}</StateText>
+      <StateActions><StateButton main onClick={() => open('/settings?tab=billing')}>{t('billing.result.back')}</StateButton></StateActions>
+    </StateScreen>
   );
 
-  if (!signedIn) return frame(<>
-    <h1 className="text-2xl font-black text-content">{t('billing.result.sign_in_title')}</h1>
-    <p className="text-sm font-bold text-content-muted">{t('billing.result.sign_in_text')}</p>
-    <Button onClick={() => open('/login')} className="w-full">{t('billing.result.sign_in')}</Button>
-  </>);
-  if (problem) return frame(<>
-    <h1 className="text-2xl font-black text-content">{t('billing.result.not_found_title')}</h1>
-    <p className="text-sm font-bold text-content-muted">{t('billing.result.not_found_text')}</p>
-    <Button onClick={() => open('/settings?tab=billing')} className="w-full">{t('billing.result.back')}</Button>
-  </>);
-
   const view = resultView(result);
-  const { icon: Mark, color } = LOOK[view];
   const rows: [string, React.ReactNode][] = view === 'paid' && result ? [
-    [t('billing.receipt.number'), result.receiptNumber],
-    [t('billing.receipt.total'), <PriceDisplay key="amount" amount={result.amount} />],
-    [t('billing.receipt.date'), result.paidAt && day(result.paidAt)],
+    [t('billing.receipt.number'), result.receiptNumber && <bdi dir="ltr">{result.receiptNumber}</bdi>],
+    [t('billing.receipt.total'), <StatePrice key="amount" amount={result.amount} className="gap-1.5" sign="h-4" />],
     [t('billing.result.until'), result.periodEnd && day(result.periodEnd)],
   ] : [];
-  return frame(
-    <div data-billing-result={view} className="space-y-5">
-      <Mark size={56} aria-hidden="true" className={`mx-auto ${color}`} />
-      <div role="status" className="space-y-2">
-        <h1 className="text-2xl font-black text-content">{t(`billing.result.${view}_title`)}</h1>
-        <p className="text-sm font-bold leading-relaxed text-content-muted">{t(`billing.result.${view}_text`)}</p>
-      </div>
-      {rows.length > 0 && (
-        <dl className="divide-y divide-border rounded-2xl border border-border px-4 text-sm">
-          {rows.filter(([, v]) => v).map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-3 py-3"><dt className="font-bold text-content-muted">{k}</dt><dd className="font-black text-content">{v}</dd></div>
-          ))}
-        </dl>
-      )}
-      <div className="space-y-3">
-        {view === 'paid' && <Button onClick={() => open('/')} className="w-full">{t('billing.result.open_app')}</Button>}
-        {view === 'checking' && <Button onClick={() => setRound((n) => n + 1)} loading={asking} className="w-full">{t('billing.result.check_again')}</Button>}
-        {view === 'not_done' && result?.payUrl && <Button onClick={() => open(result.payUrl!)} className="w-full">{t('billing.result.try_again')}</Button>}
-        {view !== 'paid' && <Button variant="secondary" onClick={() => open('/settings?tab=billing')} className="w-full">{t('billing.result.back')}</Button>}
-      </div>
-    </div>,
+  const support = () => { openWhatsApp({ phone: BUSINESS_INFO.supportPhone, message: '', kind: 'internal' }); };
+  const back = () => open('/settings?tab=billing');
+  const print = () => { if (invoice && !openInvoice(invoice, shopName ?? '', i18n.language, t)) toastError(t('billing.receipt.popup_blocked')); };
+  const say = {
+    paid: { pill: t('billing.result.paid_title'), title: t('billing.result.paid_open'), text: t('billing.result.paid_text') },
+    checking: { pill: t('billing.result.checking_pill'), title: t('billing.result.checking_title'), text: t('billing.result.checking_text') },
+    held: { pill: t('billing.result.held_pill'), title: t('billing.result.held_title'), text: t('billing.result.held_text') },
+    refunded: { pill: t('billing.result.refunded_pill'), title: t('billing.result.refunded_title'), text: t('billing.result.refunded_text') },
+    not_done: { pill: t('billing.result.not_done_pill'), title: t('billing.result.not_done_title'), text: t('billing.result.not_done_text') },
+  }[view];
+  return (
+    <StateScreen scene={view} shopName={shopName} role="status" data-billing-result={view}>
+      <React.Fragment key={view}>
+        <StatePill tone={TONE[view]}>{say.pill}</StatePill>
+        <StateTitle>{say.title}</StateTitle>
+        <StateText>{say.text}</StateText>
+        {view === 'checking' && asking && <StateBar />}
+        {view === 'paid' && <StateSlip rows={rows.filter(([, v]) => v)} />}
+        <StateActions>
+          {view === 'paid' && <StateButton main onClick={() => open('/')}>{t('billing.result.open_app')}</StateButton>}
+          {view === 'paid' && invoice && <StateButton onClick={print}>{t('billing.result.print')}</StateButton>}
+          {view === 'checking' && <StateButton onClick={() => setRound((n) => n + 1)}>{t('billing.result.check_again')}</StateButton>}
+          {view === 'not_done' && result?.payUrl && <StateButton main onClick={() => open(result.payUrl!)}>{t('billing.result.try_again')}</StateButton>}
+          {view === 'held' && <StateButton main onClick={support}>{t('subscription.lock_contact_support')}</StateButton>}
+          {(view === 'not_done' || view === 'held' || view === 'refunded') && <StateButton main={view === 'refunded' || (view === 'not_done' && !result?.payUrl)} onClick={back}>{t('billing.result.back')}</StateButton>}
+          {view === 'refunded' && <StateButton onClick={support}>{t('subscription.lock_contact_support')}</StateButton>}
+          {view === 'checking' && <button type="button" className={`${STATE_LINK} self-start`} onClick={back}>{t('billing.result.back')}</button>}
+        </StateActions>
+      </React.Fragment>
+    </StateScreen>
   );
 }

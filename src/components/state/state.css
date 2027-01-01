@@ -1,0 +1,67 @@
+/* The state screens (seen-state-screens-task.md): the scene fills the screen with the white panel over it; under
+   1024px the scene is on top and the panel below. Colours are the product's own, light and dark. */
+.seen-state { --font-sans: "IBM Plex Sans Arabic", Tahoma, sans-serif; position: relative; min-height: 100svh; font-family: var(--font-sans); font-size: 18px; line-height: 1.65; color: var(--content); overflow-x: clip; }
+/* Urdu and English have letters IBM Plex Sans Arabic or Tajawal do not draw well: their own fonts, as in index.css. */
+html[lang="ur"] .seen-state { --font-sans: "Noto Nastaliq Urdu", "Noto Naskh Arabic", Tahoma, sans-serif; line-height: 1.9; }
+html[lang="en"] .seen-state { --font-sans: "Inter", "IBM Plex Sans Arabic", ui-sans-serif, sans-serif; }
+.seen-state-stage { position: fixed; inset: 0; background: #0E2A42; }
+.seen-state-panel { position: fixed; inset-block: 28px; inset-inline-start: 28px; display: flex; flex-direction: column; width: max(420px, min(470px, 38vw)); padding: 26px 34px 22px; overflow: auto; overflow-x: clip; border-radius: 20px; background: var(--surface); box-shadow: 0 30px 80px rgb(4 18 32 / .45), 0 4px 14px rgb(4 18 32 / .2); }
+/* The mark of Seen in the product's blue; with no network it is simply not there. */
+.seen-state-logo { flex: none; width: 42px; height: 34px; background: var(--brand); mask: url("/assets/seen-swoosh-white.png") center / contain no-repeat; }
+.seen-state-body { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 16px; padding: 18px 0; }
+.seen-state-title { margin: 0; font: 800 42px/1.22 var(--font-heading); text-wrap: balance; color: var(--content); }
+html[lang="ur"] .seen-state-title { font-size: 32px; line-height: 1.8; }
+
+/* Digits keep one face: the Urdu fonts draw them small, below the line. */
+.seen-state-number { font-family: Tajawal, sans-serif; }
+
+@media (max-width: 1023px) {
+  .seen-state { background: var(--surface); }
+  .seen-state-stage { position: relative; inset: auto; height: min(34svh, 420px); }
+  .seen-state-panel { position: relative; inset: auto; width: auto; margin-top: -22px; padding: 16px 20px 24px; overflow: visible; border-radius: 20px 20px 0 0; box-shadow: none; }
+  .seen-state-body { justify-content: flex-start; padding: 14px 0 8px; }
+  .seen-state-title { font-size: 34px; }
+  /* Longer words, or taller letters: the button must still be in sight on a phone. */
+  html[lang="ur"] .seen-state-title { font-size: 25px; line-height: 1.7; }
+  html[lang="en"] .seen-state-title { font-size: 28px; }
+  html:is([lang="ur"], [lang="en"]) .seen-state:not([data-plain]) .seen-state-body { gap: 11px; padding-top: 8px; }
+}
+@media (min-width: 1024px) and (max-height: 780px) {
+  .seen-state-panel { inset-block: 14px; padding: 16px 30px 12px; }
+  .seen-state-body { gap: 12px; padding: 8px 0; }
+  .seen-state-title { font-size: 36px; }
+  html[lang="ur"] .seen-state-title { font-size: 28px; }
+  html[lang="ur"] .seen-state-body { gap: 6px; padding: 0; }
+  html[lang="en"] .seen-state-title { font-size: 32px; }
+  .seen-state .seen-state-btn[data-main-action] { min-height: 54px; }
+}
+/* The pay page and the invoices, from the locked screen: an ordinary page, with the same header. */
+.seen-state[data-plain] { background: var(--surface-muted); }
+.seen-state[data-plain] .seen-state-panel { position: static; width: auto; max-width: 1040px; margin: 0 auto; padding: 24px 16px 40px; overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+.seen-state[data-plain] .seen-state-body { justify-content: flex-start; padding: 24px 0 0; }
+
+.seen-state:not([data-plain]) .seen-state-body > * { animation: seen-state-in .65s cubic-bezier(.2, .8, .2, 1) both; animation-delay: 60ms; }
+.seen-state-body > :nth-child(2) { animation-delay: 130ms !important; } .seen-state-body > :nth-child(3) { animation-delay: 200ms !important; }
+.seen-state-body > :nth-child(4) { animation-delay: 270ms !important; } .seen-state-body > :nth-child(5) { animation-delay: 340ms !important; }
+.seen-state-body > :nth-child(n + 6) { animation-delay: 410ms !important; }
+@keyframes seen-state-in { from { opacity: 0; transform: translateY(18px); } }
+
+.seen-state-dot { position: relative; width: 9px; height: 9px; flex: none; border-radius: 50%; background: currentColor; }
+.seen-state-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: currentColor; animation: seen-state-ping 1.9s ease-out infinite; }
+@keyframes seen-state-ping { to { transform: scale(3); opacity: 0; } }
+.seen-state-btn { position: relative; overflow: hidden; transition: background-color .2s, transform .12s; }
+.seen-state-btn:active { transform: scale(.985); }
+.seen-state-btn[data-main-action]::after { content: ""; position: absolute; inset-block: 0; left: -120px; width: 90px; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .28), transparent); animation: seen-state-shine 4.5s 1.4s ease-in-out infinite; }
+@keyframes seen-state-shine { 0% { transform: none; } 28%, 100% { transform: translateX(640px); } }
+.seen-state-bar { height: 6px; overflow: hidden; border-radius: 99px; background: var(--border); }
+.seen-state-bar i { display: block; width: 38%; height: 100%; border-radius: 99px; background: var(--brand); animation: seen-state-bar 1.5s ease-in-out infinite; }
+@keyframes seen-state-bar { from { transform: translateX(110%); } to { transform: translateX(-280%); } }
+[dir="ltr"] .seen-state-bar i { animation-name: seen-state-bar-ltr; }
+@keyframes seen-state-bar-ltr { from { transform: translateX(-110%); } to { transform: translateX(280%); } }
+.seen-state-slip { overflow: hidden; padding: 0 10px; }
+.seen-state-slip::before { content: ""; position: relative; z-index: 1; display: block; height: 8px; margin: 0 -10px; border-radius: 99px; background: var(--content); }
+.seen-state-slip dl { --z: 9px; margin: -3px 0 0; padding: 16px 18px 22px; background: var(--surface-muted); animation: seen-state-print 1.5s .9s steps(14) both; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%; }
+@keyframes seen-state-print { from { transform: translateY(-102%); } }
+@media (prefers-reduced-motion: reduce) {
+  .seen-state *, .seen-state *::before, .seen-state *::after { animation: none !important; transition: none !important; }
+}
