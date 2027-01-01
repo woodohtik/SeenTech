@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { act, render, screen, fireEvent, cleanup } from '@testing-library/react';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('../../lib/direction', () => ({ useDirection: () => ({ t: (k: string) => k, dir: 'rtl' }) }));
 
@@ -164,4 +164,47 @@ test.each([3, 12])('an option with a picture shows it beside its name (%i option
   expect(img?.getAttribute('src')).toBe('/assets/showcase/fab-101.webp');
   expect(img?.getAttribute('alt')).toBe('');
   expect(screen.getByRole('option', { name: /قماش 0$/ }).querySelector('img')).toBeNull();
+});
+
+// Golden 05, 29 December 2026 and 1 January 2027: «قص القماش» chosen, and the closed list stayed over «المقاسات ناقصة»
+// with nothing to see, taking every press on «كمّل على أي حال». Headless UI ends a close only when its animation does.
+describe('a closed list goes, whatever its animation does', () => {
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
+  const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+  const neverEnding = () => {
+    vi.useFakeTimers();
+    class NeverEnds { playState = 'running'; finished = new Promise<void>(() => {}); }
+    vi.stubGlobal('CSSTransition', NeverEnds);
+    Element.prototype.getAnimations ??= () => [];
+    vi.spyOn(Element.prototype, 'getAnimations').mockImplementation(() => [new NeverEnds() as unknown as Animation]);
+  };
+  // The list with a search chooses on the press itself, the short one on the click.
+  const choose = (name: string) => { const row = screen.getByRole('option', { name }); fireEvent.mouseDown(row); fireEvent.click(row); };
+  const few = ['measuring', 'cutting', 'ready'].map((v) => ({ value: v, label: v }));
+
+  test.each([['the short list', few, 'cutting'], ['the list with a search', many, 'فيصل']])('%s: chosen, gone, and it opens again', async (_name, options, pick) => {
+    neverEnding();
+    const onChange = vi.fn();
+    render(<SmartSelect value={options[0].value} onChange={onChange} options={options} />);
+    for (let round = 1; round <= 2; round++) {
+      fireEvent.click(screen.getByRole('button'));
+      await pass(50);
+      choose(pick);
+      expect(onChange).toHaveBeenCalledTimes(round);
+      await pass(1000);
+      expect(document.querySelector('[role="listbox"]'), `round ${round}`).toBeNull();
+    }
+  });
+
+  test('what was typed is forgotten with it: the next opening shows every name', async () => {
+    neverEnding();
+    render(<SmartSelect value="" onChange={() => {}} options={many} />);
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'فيصل' } });
+    await pass(50);
+    choose('فيصل');
+    await pass(1000);
+    fireEvent.click(screen.getByRole('button'));
+    await pass(50);
+    expect(screen.getAllByRole('option').length).toBe(many.length);
+  });
 });
