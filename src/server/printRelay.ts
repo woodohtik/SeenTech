@@ -66,6 +66,7 @@ import net from 'net';
 import { authenticate, AuthRequest } from './middleware/authMiddleware.ts';
 import { supabaseAdmin } from './supabase-admin.ts';
 import { directPollFields } from './printDirect.ts';
+import { canPair, pairCodeForHello, randomPairCode } from './printPairing.ts';
 import { logger } from './logger.ts';
 
 /* ============================ الأنواع ============================ */
@@ -171,18 +172,6 @@ const nowIso = () => new Date().toISOString();
 
 const newId = () => crypto.randomBytes(16).toString('hex');
 const newToken = () => crypto.randomBytes(32).toString('base64url');
-
-/**
- * رمز اقتران من 6 أحرف بأبجدية بلا حروف متشابهة (لا 0/O ولا 1/I/L)
- * حتى لا يخطئ المستخدم في قراءته عن الشاشة.
- */
-const PAIR_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-const randomPairCode = (): string => {
-  let code = '';
-  const bytes = crypto.randomBytes(6);
-  for (let i = 0; i < 6; i++) code += PAIR_ALPHABET[bytes[i] % PAIR_ALPHABET.length];
-  return code;
-};
 
 /** مقارنة رموز بزمن ثابت — تمنع استنتاج الرمز من فروق التوقيت. */
 const safeEqual = (a: unknown, b: unknown): boolean => {
@@ -367,21 +356,14 @@ export function registerPrintRelay(app: Express): void {
 
       // استئناف محطة قائمة — يشترط رمز الوسيط الصحيح
       if (existing && safeEqual(body.agentToken, existing.agent_token)) {
-        // seen-status-fix-regressions-task.md item 3: محطة لم تُقترن بعد
-        // (tenant_id فارغ) ورمز اقترانها انتهت صلاحيته كانت تبقى عالقة
-        // بلا رمز صالح إلى الأبد -- /pair يرفض كل رمز منتهٍ، ولا شيء هنا
-        // كان يُصدر رمزاً جديداً. جدّد الرمز فقط في هذه الحالة.
-        // S-22 (audit 2026-11-22): a code with no expiry (from before expiries existed) counts as expired.
-        const pairCodeExpired = !existing.pair_code_expires_at || new Date(existing.pair_code_expires_at).getTime() <= Date.now();
-        const needsNewPairCode = !existing.tenant_id && pairCodeExpired;
-        const newPairCode = needsNewPairCode ? randomPairCode() : existing.pair_code;
-        const newPairCodeExpiresAt = needsNewPairCode ? new Date(Date.now() + 10 * 60 * 1000).toISOString() : existing.pair_code_expires_at;
+        // الرمز الساري كما هو، وإلا رمز جديد — حتى لمحطة مقترنة (printPairing.ts).
+        const code = pairCodeForHello(existing);
 
         const { error } = await supabaseAdmin
           .from('print_stations')
           .update({
             hostname, platform, agent_version: agentVersion, printers, last_seen_at: nowIso(),
-            ...(needsNewPairCode ? { pair_code: newPairCode, pair_code_expires_at: newPairCodeExpiresAt } : {}),
+            ...code,
           })
           .eq('id', existing.id);
         if (error) throw error;
@@ -391,7 +373,7 @@ export function registerPrintRelay(app: Express): void {
           stationId: existing.id,
           agentToken: existing.agent_token,
           clientToken: existing.client_token,
-          pairCode: newPairCode,
+          pairCode: code.pair_code,
           pollWaitMs: CONFIG.maxPollWaitMs,
           // A version-2 agent asks Supabase directly; an old one ignores this (printDirect.ts).
           ...directPollFields(process.env),
@@ -642,10 +624,9 @@ export function registerPrintRelay(app: Express): void {
       // -- same error, same failed-attempt counting, so an attacker can't
       // tell "wrong code" apart from "right code, too late" and use that
       // to narrow a guessing search.
-      // S-22 (audit 2026-11-22): a code with no expiry pairs nothing.
-      const expired = !station?.pair_code_expires_at || new Date(station.pair_code_expires_at).getTime() <= nowMs();
-
-      if (!station || expired) {
+      // S-22 and another shop's station: the same answer too (printPairing.ts).
+      const tenantId = req.user?.tenantId || null;
+      if (!station || !canPair(station as StationRow, tenantId)) {
         // increment_print_pair_attempt (RPC ذرّية) بدل upsert قراءة-ثم-كتابة
         // -- نفس إصلاح increment_tracking_attempt، يمنع محاولتين متزامنتين
         // من الكتابة على نفس count القديم بدل التراكم الصحيح.
@@ -663,7 +644,6 @@ export function registerPrintRelay(app: Express): void {
       // successful pair only -- there's no existing data to backfill
       // from) and single-uses the code so it can't pair a second,
       // unrelated device later.
-      const tenantId = req.user?.tenantId || null;
       await supabaseAdmin
         .from('print_stations')
         .update({ tenant_id: tenantId, pair_code: null, pair_code_expires_at: null })

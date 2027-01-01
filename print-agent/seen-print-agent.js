@@ -38,10 +38,11 @@
  *      node seen-print-agent.js
  *
  *  الخيارات:
- *      --server=<url>       رابط سين المخصص (نادراً ما يُحتاج — بيئة تجريبية فقط)
+ *      --server=<url>       سيرفر آخر للتجربة: إعداداته منفصلة، واقتران المتجر يبقى كما هو
  *      --printer="الاسم"     الطابعة الافتراضية للوسيط
  *      --log                إظهار تفاصيل كل مهمة
- *      --quiet               بدون طباعة على الشاشة (تُستخدم داخلياً عند التشغيل التلقائي)
+ *      --background          النسخة المخفية التي تطبع (داخلي، عند التشغيل التلقائي)
+ *      --reset               تسجيل الجهاز من جديد (لنقله إلى متجر آخر)
  *      --uninstall            إلغاء التشغيل التلقائي مع ويندوز
  * ============================================================================
  */
@@ -55,7 +56,9 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 
-const VERSION = '3.0.0'; // 3: asks Supabase directly when the server says so (pollMode: direct)
+const agent = require('./agentInstance.js');
+
+const VERSION = '3.1.0'; // 3: asks Supabase directly when the server says so (pollMode: direct). 3.1: one working copy
 const PLATFORM = process.platform; // 'win32' | 'darwin' | 'linux'
 const TASK_NAME = 'SeenPrintAgent';
 
@@ -74,15 +77,23 @@ const argOf = (name, fallback = null) => {
   return process.argv.includes(`--${name}`) ? true : fallback;
 };
 
-const CONFIG_DIR = path.join(
+const BASE_DIR = path.join(
   process.env.LOCALAPPDATA || process.env.APPDATA || os.homedir(),
   'SeenPrintAgent'
 );
+const CLI_SERVER = (() => { const v = argOf('server', null); return typeof v === 'string' ? v : ''; })();
+const savedServer = () => {
+  try { return String(JSON.parse(fs.readFileSync(path.join(BASE_DIR, 'config.json'), 'utf8')).serverUrl || ''); } catch { return ''; }
+};
+const CONFIG_DIR = agent.configDirFor(BASE_DIR, CLI_SERVER, savedServer(), DEFAULT_SERVER_URL);
+/** A test server's agent: no start with Windows, and the shop's own agent is left alone. */
+const IS_TRIAL = CONFIG_DIR !== BASE_DIR;
 const CONFIG_PATH = path.join(CONFIG_DIR, 'config.json');
 const LOG_PATH = path.join(CONFIG_DIR, 'agent.log');
 
 const VERBOSE = argOf('log', false) === true;
-const QUIET = argOf('quiet', false) === true;
+// --quiet: the logon tasks of the versions before 3.1 say it.
+const QUIET = argOf('background', false) === true || argOf('quiet', false) === true;
 const UNINSTALL = argOf('uninstall', false) === true;
 
 const writeLogFile = (line) => {
@@ -106,7 +117,8 @@ const vlog = (...a) => VERBOSE && log(...a);
 
 const loadConfig = () => {
   try {
-    return JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+    // The PowerShell agent writes the same file with a BOM.
+    return JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8').replace(/^\ufeff/, ''));
   } catch {
     return { serverUrl: '', stationId: '', agentToken: '', defaultPrinter: '', autoStartInstalled: false };
   }
@@ -124,12 +136,14 @@ const saveConfig = (cfg) => {
 const config = loadConfig();
 
 {
-  const cliServer = argOf('server', null);
-  if (typeof cliServer === 'string' && cliServer) {
-    config.serverUrl = cliServer.replace(/\/+$/, '');
-  }
+  if (CLI_SERVER) config.serverUrl = CLI_SERVER.replace(/\/+$/, '');
   const cliPrinter = argOf('printer', null);
   if (typeof cliPrinter === 'string' && cliPrinter) config.defaultPrinter = cliPrinter;
+}
+
+if (argOf('reset', false) === true) {
+  config.stationId = '';
+  config.agentToken = '';
 }
 
 if (!config.serverUrl) config.serverUrl = DEFAULT_SERVER_URL;
@@ -643,12 +657,26 @@ const isSeaBinary = () => {
   }
 };
 
-/** أمر التشغيل الحالي كسطر أوامر واحد (exe فقط، أو node.exe + مسار السكربت). */
-const currentLaunchCommand = () => {
-  const exe = process.execPath;
-  if (isSeaBinary()) return `& '${exe.replace(/'/g, "''")}' --quiet`;
-  const script = require.main?.filename || __filename;
-  return `& '${exe.replace(/'/g, "''")}' '${script.replace(/'/g, "''")}' --quiet`;
+/**
+ * البرنامج الذي يعمل في الخلفية ومعاملاته. ملف EXE يُنسخ أولاً إلى مجلد
+ * الإعدادات: المستخدم يحمّله في «التنزيلات» وقد يحذفه، فيتوقف التشغيل مع ويندوز.
+ */
+const backgroundCommand = () => {
+  const args = ['--background', ...(IS_TRIAL ? [`--server=${config.serverUrl}`] : [])];
+  if (!isSeaBinary()) return { exe: process.execPath, args: [require.main?.filename || __filename, ...args] };
+  const own = path.join(CONFIG_DIR, `seen-print-agent-${VERSION}.exe`);
+  try {
+    const size = fs.statSync(process.execPath).size;
+    if (path.resolve(own).toLowerCase() !== path.resolve(process.execPath).toLowerCase() && !(fs.existsSync(own) && fs.statSync(own).size === size)) {
+      fs.mkdirSync(CONFIG_DIR, { recursive: true });
+      fs.copyFileSync(process.execPath, `${own}.tmp`);
+      fs.renameSync(`${own}.tmp`, own);
+    }
+    return { exe: own, args };
+  } catch (e) {
+    log('⚠️  تعذر نسخ الوسيط إلى مجلده:', e.message);
+    return { exe: process.execPath, args };
+  }
 };
 
 const STARTUP_VBS_NAME = 'SeenPrintAgent.vbs';
@@ -669,19 +697,15 @@ const startupDir = () => {
  * .bat أو اختصار عادي لأنه الوحيد الذي يُشغّل الأمر بنافذة مخفية تماماً
  * (المعامل الثالث `0` في ‎Run‎) دون إظهار حتى وميض نافذة عند كل تسجيل دخول.
  */
-const installViaStartupFolder = () => {
+const installViaStartupFolder = ({ exe, args }) => {
   const dir = startupDir();
   if (!dir) throw new Error('متغيّر البيئة APPDATA غير موجود.');
   fs.mkdirSync(dir, { recursive: true });
 
-  const isSea = isSeaBinary();
-  const exe = process.execPath.replace(/"/g, '""');
-  const command = isSea
-    ? `"${exe}" --quiet`
-    : `"${exe}" "${(require.main?.filename || __filename).replace(/"/g, '""')}" --quiet`;
-
-  const vbs = `Set WshShell = CreateObject("WScript.Shell")\r\nWshShell.Run "${command.replace(/"/g, '""')}", 0, False\r\n`;
-  fs.writeFileSync(path.join(dir, STARTUP_VBS_NAME), vbs, 'utf8');
+  const command = [exe, ...args].map((a) => `"${a}"`).join(' ');
+  const vbs = `\ufeffSet WshShell = CreateObject("WScript.Shell")\r\nWshShell.Run "${command.replace(/"/g, '""')}", 0, False\r\n`;
+  // UTF-16: wscript reads an Arabic user name in the path right.
+  fs.writeFileSync(path.join(dir, STARTUP_VBS_NAME), vbs, 'utf16le');
 };
 
 const uninstallStartupFolder = () => {
@@ -691,41 +715,47 @@ const uninstallStartupFolder = () => {
   if (fs.existsSync(p)) fs.unlinkSync(p);
 };
 
-const ensureAutoStart = async () => {
-  if (PLATFORM !== 'win32' || config.autoStartInstalled) return;
+/**
+ * كل فتح للوسيط يكتب المهمة من جديد: كانت الإعدادات تقول «مفعّل» والمهمة غير
+ * موجودة، فلا يعمل الوسيط بعد إعادة تشغيل الجهاز ولا يصلح نفسه.
+ */
+const ensureAutoStart = async (command) => {
+  if (PLATFORM !== 'win32' || IS_TRIAL || config.autoStartOff) return false;
 
+  const xmlPath = tmpFile('.xml');
   try {
-    // المحاولة الأولى: مهمة مجدولة تشغّل powershell.exe بنافذة مخفية، وهو
-    // بدوره يستدعي الوسيط عبر `&` — الابن يرث وحدة تحكم الأب المخفية فلا
-    // تظهر أي نافذة على الإطلاق. تظهر النافذة فقط في هذا التشغيل اليدوي
-    // الأول (لعرض رمز الاقتران).
-    const tr = `powershell.exe -NoProfile -WindowStyle Hidden -Command "${currentLaunchCommand().replace(/"/g, '`"')}"`;
-    await run('schtasks.exe', [
-      '/Create',
-      '/TN',
-      TASK_NAME,
-      '/SC',
-      'ONLOGON',
-      '/RL',
-      'LIMITED',
-      '/F',
-      '/TR',
-      tr,
-    ]);
-    config.autoStartInstalled = true;
-    saveConfig(config);
-    log('✅ تم تفعيل التشغيل التلقائي مع ويندوز (مهمة مجدولة، بنافذة مخفية).');
+    const user = [process.env.USERDOMAIN, os.userInfo().username].filter(Boolean).join('\\');
+    fs.writeFileSync(xmlPath, `\ufeff${agent.taskXml({ user, ...command })}`, 'utf16le');
+    await run('schtasks.exe', ['/Create', '/TN', TASK_NAME, '/XML', xmlPath, '/F']);
+    uninstallStartupFolder();
   } catch (e) {
     log(`⚠️  تعذر إنشاء مهمة مجدولة (${e.message}) — تجربة مجلد بدء التشغيل بديلاً...`);
     try {
-      installViaStartupFolder();
-      config.autoStartInstalled = true;
-      saveConfig(config);
-      log('✅ تم تفعيل التشغيل التلقائي مع ويندوز (مجلد بدء التشغيل، بنافذة مخفية).');
+      installViaStartupFolder(command);
     } catch (e2) {
       log('⚠️  تعذر تفعيل التشغيل التلقائي مع ويندوز:', e2.message);
       log('   بديل يدوي: أنشئ اختصاراً لهذا الملف داخل المجلد الذي يفتحه  shell:startup  (اكتبه في مربع "تشغيل" بويندوز).');
+      return false;
     }
+  } finally {
+    safeUnlink(xmlPath);
+  }
+  config.autoStartInstalled = true;
+  saveConfig(config);
+  return true;
+};
+
+/**
+ * النسخ المخفية من الإصدارات قبل 3.1 لا تعرف «نسخة واحدة»، فتبقى تسحب المهام
+ * بجانب الجديدة. نوقفها بعلامتها ‎--quiet‎ (الجديدة تعمل بـ ‎--background‎).
+ */
+const stopOldCopies = async () => {
+  if (PLATFORM !== 'win32' || IS_TRIAL) return;
+  const ps = `Get-CimInstance Win32_Process -Filter "Name LIKE 'seen-print-agent%'" | Where-Object { $_.ProcessId -ne ${process.pid} -and $_.CommandLine -match ' --quiet\s*$' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
+  try {
+    await run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps]);
+  } catch (e) {
+    vlog('تعذر إيقاف النسخ القديمة:', e.message);
   }
 };
 
@@ -743,20 +773,18 @@ const ensureAutoStart = async () => {
  * خلفية مخفية **الآن فوراً** (لا ننتظر شيئاً)، فتستمر الطباعة تعمل بصرف
  * النظر متى أغلق الكاشير هذه النافذة — حتى لو أغلقها بعد ثانية واحدة.
  */
-const relaunchHiddenAndDetach = () => {
+const relaunchHiddenAndDetach = ({ exe, args }) => {
   if (PLATFORM !== 'win32') return false;
   try {
     const { spawn } = require('child_process');
-    const isSea = isSeaBinary();
-    const exe = process.execPath;
-    const args = isSea ? ['--quiet'] : [require.main?.filename || __filename, '--quiet'];
     const child = spawn(exe, args, {
       detached: true,
       stdio: 'ignore',
       windowsHide: true,
     });
+    child.on('error', (e) => log('⚠️  تعذر تشغيل نسخة خلفية فورية:', e.message));
     child.unref();
-    return true;
+    return !!child.pid;
   } catch (e) {
     log('⚠️  تعذر تشغيل نسخة خلفية فورية:', e.message);
     return false;
@@ -776,6 +804,9 @@ const uninstallAutoStart = async () => {
   } catch {
     /* تجاهل */
   }
+  // فتح الوسيط يكتب المهمة من جديد، إلا لمن ألغاها بنفسه.
+  config.autoStartOff = true;
+  saveConfig(config);
   console.log(didSomething ? '  ✅ تم إلغاء التشغيل التلقائي.' : '  ⚠️  لم يكن الوسيط منصّباً للتشغيل التلقائي.');
 };
 
@@ -783,7 +814,7 @@ const uninstallAutoStart = async () => {
    الإقلاع والحلقة الرئيسية
    ============================================================================ */
 
-const banner = (pairCode, printers, justInstalled, spawnedHidden) => {
+const banner = (pairCode, printers, autoStart, spawnedHidden) => {
   if (QUIET) return;
   console.log('');
   console.log('  ╔══════════════════════════════════════════════════════════╗');
@@ -809,23 +840,61 @@ const banner = (pairCode, printers, justInstalled, spawnedHidden) => {
   }
 
   console.log('');
-  console.log('  ┌────────────────────────────────────────────────────────┐');
-  console.log('  │  رمز الاقتران — أدخله في: إعدادات الطابعة ← اقتران     │');
-  console.log('  │                                                        │');
-  console.log(`  │                    ${String(pairCode).padEnd(8)}                            │`);
-  console.log('  └────────────────────────────────────────────────────────┘');
+  agent.codeLines(pairCode).forEach((l) => console.log(l));
   console.log('');
   console.log('  ✅ الوسيط متصل وينتظر مهام الطباعة.');
-  if (justInstalled) {
-    console.log('  ✅ تم تفعيله للعمل التلقائي مع كل تشغيل لويندوز.');
+  if (autoStart) {
+    console.log('  ✅ يعمل تلقائياً مع كل تشغيل لويندوز.');
   }
   if (spawnedHidden) {
-    console.log('  ✅ يعمل الآن أيضاً كعملية خلفية مخفية — أغلق هذه النافذة متى شئت،');
-    console.log('     الطباعة ستستمر بلا انقطاع.');
+    console.log('  ✅ يعمل الآن في الخلفية — أغلق هذه النافذة متى شئت، الطباعة تستمر.');
+    console.log('     لرمز جديد (متصفح أو جهاز آخر): اضغط Enter.');
   } else {
     console.log('     اترك هذه النافذة مفتوحة أثناء العمل.  (Ctrl+C للإيقاف)');
   }
   console.log('');
+};
+
+const takeLock = () => agent.acquireLock(agent.lockPath(CONFIG_DIR), VERSION, () => {
+  log('إصدار أحدث من الوسيط يعمل الآن — هذه النسخة تتوقف.');
+  process.exit(0);
+});
+
+const registerWithRetry = async () => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await registerStation();
+    } catch (e) {
+      const wait = Math.min(60, 5 * attempt);
+      log(`⚠️  تعذر الاتصال بالسيرفر (${e.message}). إعادة المحاولة بعد ${wait} ثانية.`);
+      await new Promise((r) => setTimeout(r, wait * 1000));
+    }
+  }
+};
+
+/** النافذة بعد عرض الرمز: كل Enter رمز جديد (أو نفسه إن كان سارياً). */
+const newCodeOnEnter = () => {
+  let busy = false;
+  process.stdin.on('data', async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      adoptSavedStation();
+      const again = await registerStation();
+      agent.codeLines(again.pairCode).forEach((l) => console.log(l));
+    } catch (e) {
+      log(`⚠️  تعذر الاتصال بالسيرفر (${e.message}).`);
+    }
+    busy = false;
+  });
+};
+
+/** النافذة والنسخة المخفية تتشاركان الإعدادات: من سجّل الجهاز من جديد تتبعه الأخرى. */
+const adoptSavedStation = () => {
+  const saved = loadConfig();
+  if (!saved.stationId || !saved.agentToken || saved.stationId === config.stationId) return;
+  config.stationId = saved.stationId;
+  config.agentToken = saved.agentToken;
 };
 
 const main = async () => {
@@ -842,26 +911,25 @@ const main = async () => {
     process.exit(1);
   }
 
-  // التسجيل مع إعادة المحاولة بتباطؤ تدريجي
-  let reg = null;
-  for (let attempt = 1; !reg; attempt++) {
-    try {
-      reg = await registerStation();
-    } catch (e) {
-      const wait = Math.min(60, 5 * attempt);
-      log(`⚠️  تعذر الاتصال بالسيرفر (${e.message}). إعادة المحاولة بعد ${wait} ثانية.`);
-      await new Promise((r) => setTimeout(r, wait * 1000));
+  // النسخة المخفية: واحدة فقط لكل جهاز.
+  if (QUIET && !(await takeLock())) return process.exit(0);
+  if (QUIET) await stopOldCopies();
+
+  const reg = await registerWithRetry();
+
+  if (!QUIET) {
+    // النافذة تعرض الرمز فقط، والنسخة المخفية هي التي تطبع: لا تتأثر الطباعة
+    // بإغلاق النافذة، ولا بالضغط داخلها (ويندوز يجمّد البرنامج عندها).
+    const command = PLATFORM === 'win32' ? backgroundCommand() : null;
+    const autoStart = command ? await ensureAutoStart(command) : false;
+    const spawnedHidden = command ? relaunchHiddenAndDetach(command) : false;
+    banner(reg.pairCode, reg.printers, autoStart, spawnedHidden);
+    if (spawnedHidden) return newCodeOnEnter();
+    if (!(await takeLock())) {
+      console.log('  الوسيط يعمل من قبل على هذا الجهاز.');
+      return process.exit(0);
     }
   }
-
-  const wasInstalled = config.autoStartInstalled;
-  await ensureAutoStart();
-
-  // نسخة خلفية مخفية تعمل من الآن فوراً — لا ننتظر تسجيل الدخول القادم،
-  // فيبقى الوسيط يعمل حتى لو أغلق الكاشير هذه النافذة بعد لحظات.
-  const spawnedHidden = !QUIET ? relaunchHiddenAndDetach() : false;
-
-  banner(reg.pairCode, reg.printers, !wasInstalled && config.autoStartInstalled, spawnedHidden);
 
   let failStreak = 0;
   let lastPrinterNames = reg.printers.map((p) => p.name).join('|');
@@ -908,6 +976,7 @@ const main = async () => {
     const mode = config.direct ? 'direct' : 'legacy';
     const startedAt = Date.now();
     let outcome = 'empty';
+    adoptSavedStation();
     try {
       if (mode === 'direct') {
         const { status, data } = await rpc('print_agent_claim_job', { p_station_id: config.stationId, p_agent_token: config.agentToken });
@@ -940,10 +1009,7 @@ const main = async () => {
           log('⚠️  السيرفر لم يتعرّف على المحطة — إعادة التسجيل.');
           try {
             const again = await registerStation();
-            console.log('');
-            console.log(`  ⚠️  رمز اقتران جديد: ${again.pairCode}`);
-            console.log('     أعد الاقتران من إعدادات الطابعة في النظام.');
-            console.log('');
+            if (!QUIET) agent.codeLines(again.pairCode).forEach((l) => console.log(l));
           } catch {
             await sleep(10_000);
           }

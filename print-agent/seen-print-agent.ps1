@@ -64,7 +64,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$AGENT_VERSION = '3.0.0'  # 3: asks Supabase directly when the server says so (pollMode: direct)
+$AGENT_VERSION = '3.1.0'  # 3: asks Supabase directly when the server says so (pollMode: direct). 3.1: one working copy
 $CONFIG_DIR    = Join-Path $env:LOCALAPPDATA 'SeenPrintAgent'
 $CONFIG_PATH   = Join-Path $CONFIG_DIR 'config.json'
 $LOG_PATH      = Join-Path $CONFIG_DIR 'agent.log'
@@ -132,6 +132,7 @@ function Get-Config {
             agentToken         = ''
             defaultPrinter     = ''
             autoStartInstalled = $false
+            autoStartOff       = $false
         }
     }
     try {
@@ -143,11 +144,12 @@ function Get-Config {
             agentToken         = [string]$obj.agentToken
             defaultPrinter     = [string]$obj.defaultPrinter
             autoStartInstalled = [bool]$obj.autoStartInstalled
+            autoStartOff       = [bool]($obj.PSObject.Properties['autoStartOff'] -and $obj.autoStartOff)
         }
     } catch {
         Write-Log "ملف الإعدادات تالف، سيتم إنشاء ملف جديد." 'warn'
         return [ordered]@{
-            serverUrl = ''; stationId = ''; agentToken = ''; defaultPrinter = ''; autoStartInstalled = $false
+            serverUrl = ''; stationId = ''; agentToken = ''; defaultPrinter = ''; autoStartInstalled = $false; autoStartOff = $false
         }
     }
 }
@@ -658,6 +660,7 @@ $config = Get-Config
 if ($Uninstall) {
     Uninstall-AutoStart
     $config.autoStartInstalled = $false
+    $config.autoStartOff = $true
     Save-Config $config
     return
 }
@@ -699,6 +702,29 @@ if (-not $Quiet) {
 }
 
 #------------------------------------------------------------------------------
+#  نسخة واحدة تطبع لكل جهاز: من يمسك هذا الاسم (نفس اسم نسخة EXE، agentInstance.js)
+#------------------------------------------------------------------------------
+
+function Get-LockName {
+    param([string] $Dir)
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    $hash = $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes([IO.Path]::GetFullPath($Dir).ToLowerInvariant()))
+    return 'seen-print-agent-' + (-join ($hash | ForEach-Object { $_.ToString('x2') })).Substring(0, 24)
+}
+
+function Get-AgentLock {
+    try {
+        return New-Object System.IO.Pipes.NamedPipeServerStream((Get-LockName $CONFIG_DIR), [System.IO.Pipes.PipeDirection]::InOut, 1)
+    } catch { return $null }
+}
+
+$agentLock = $null
+if ($Quiet) {
+    $agentLock = Get-AgentLock
+    if ($null -eq $agentLock) { return }
+}
+
+#------------------------------------------------------------------------------
 #  التسجيل مع إعادة المحاولة بتباطؤ تدريجي
 #------------------------------------------------------------------------------
 
@@ -716,9 +742,9 @@ while ($null -eq $registration) {
     }
 }
 
-# تنصيب تلقائي بعد أول اقتران ناجح — لا نطلب من العميل تشغيل -Install يدوياً
+# كل فتح يكتب التشغيل التلقائي من جديد: كانت الإعدادات تقول «مفعّل» والمهمة غير موجودة.
 $justInstalled = $false
-if (-not $config.autoStartInstalled) {
+if (-not $Quiet -and -not $config.autoStartOff) {
     if (Install-AutoStart -Url $config.serverUrl -Silent) {
         $config.autoStartInstalled = $true
         Save-Config $config
@@ -760,11 +786,16 @@ if (-not $Quiet) {
     }
 
     Write-Host ''
-    Write-Host '  ┌────────────────────────────────────────────────────────┐' -ForegroundColor Green
-    Write-Host '  │  رمز الاقتران — أدخله في: إعدادات الطابعة ← اقتران     │' -ForegroundColor Green
-    Write-Host '  │                                                        │' -ForegroundColor Green
-    Write-Host ("  │                    {0,-8}                            │" -f $registration.pairCode) -ForegroundColor White
-    Write-Host '  └────────────────────────────────────────────────────────┘' -ForegroundColor Green
+    if ($registration.pairCode) {
+        Write-Host '  ┌────────────────────────────────────────────────────────┐' -ForegroundColor Green
+        Write-Host '  │  رمز الاقتران — أدخله في: إعدادات الطابعة ← اقتران     │' -ForegroundColor Green
+        Write-Host '  │                                                        │' -ForegroundColor Green
+        Write-Host ("  │                    {0,-8}                            │" -f $registration.pairCode) -ForegroundColor White
+        Write-Host '  └────────────────────────────────────────────────────────┘' -ForegroundColor Green
+        Write-Host '  الرمز يعمل مرة واحدة، خلال 10 دقائق. لرمز جديد: شغّل الملف مرة أخرى.' -ForegroundColor Gray
+    } else {
+        Write-Host '  هذا الجهاز مقترن من قبل، وما عند السيرفر رمز جديد له الآن.' -ForegroundColor Yellow
+    }
     Write-Host ''
     Write-Host '  ✅ الوسيط متصل وينتظر مهام الطباعة.' -ForegroundColor Green
     if ($justInstalled) {
@@ -779,7 +810,17 @@ if (-not $Quiet) {
     Write-Host ''
 }
 
-Write-Log "الوسيط جاهز. رمز الاقتران: $($registration.pairCode)" 'ok'
+Write-Log 'الوسيط جاهز.' 'ok'
+
+# النافذة تعرض الرمز فقط، والنسخة المخفية هي التي تطبع.
+if ($spawnedHidden) {
+    Read-Host '  اضغط Enter لإغلاق هذه النافذة' | Out-Null
+    return
+}
+if ($null -eq $agentLock) {
+    $agentLock = Get-AgentLock
+    if ($null -eq $agentLock) { Write-Log 'الوسيط يعمل من قبل على هذا الجهاز.' 'warn'; return }
+}
 
 #------------------------------------------------------------------------------
 #  الحلقة الرئيسية: انتظار المهام (long-poll)
