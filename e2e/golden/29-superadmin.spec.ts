@@ -15,6 +15,14 @@ const PAGES = [
 ];
 const MADE_UP = ['Simulated', 'INVALID DATE', 'Invalid Date', 'PLAN NAME', 'SaaS Management', 'SAAS MANAGEMENT', 'NaN'];
 
+/**
+ * Chromium at times drops a page's files as it opens (net::ERR_ABORTED, the server answered every one), and the
+ * app loads the page again by itself (src/lib/chunkRecovery.ts): CI runs 52601881461 and 53054055144. One such
+ * line in a whole walk is let by -- only because every page must then be on screen (`#saas-main` below). A file
+ * that is really missing leaves the "updating" screen, and fails there.
+ */
+const DROPPED_FILE = /Failed to fetch dynamically imported module/;
+
 async function settled(page: Page): Promise<void> {
   await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => undefined);
   await expect.poll(() => page.locator('#saas-main .animate-spin').count(), { timeout: 15_000 }).toBe(0);
@@ -74,12 +82,15 @@ for (const [width, height] of [[1366, 768], [390, 844]] as const) {
       await page.goto(path);
       await expect(page, path).toHaveURL(new RegExp(`${path.replace('?', '\\?')}$`));
       await settled(page);
+      await expect(page.locator('#saas-main'), `${path} is on screen`).toBeVisible();
       const text = await page.locator('body').innerText();
       for (const word of MADE_UP) expect(text, `${path}: «${word}»`).not.toContain(word);
       expect(await sideways(page), `${path} at ${width}`).toEqual([]);
       if (path === '/admin/roles') expect(await rolesLayout(page), `/admin/roles at ${width}`).toEqual([]);
     }
-    expect(errors).toEqual([]);
+    const dropped = errors.filter((e) => DROPPED_FILE.test(e));
+    expect(dropped.length, dropped.join('\n')).toBeLessThanOrEqual(1);
+    expect(errors.filter((e) => !DROPPED_FILE.test(e))).toEqual([]);
   });
 }
 
