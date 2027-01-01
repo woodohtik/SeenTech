@@ -19,8 +19,10 @@ test('a locked shop pays online, and opens for one year', async ({ page }) => {
     const locked = await db().from('tenants').update({ subscription_status: 'locked', trial_ends_at: past, locked_at: past }).eq('id', shop.id);
     expect(locked.error).toBeNull();
 
-    // The lock screen is the subscription page with its locked card: two presses to Moyasar's page.
+    // The lock screen is the shop's own front, shut (seen-state-screens-task.md): two presses to Moyasar's page.
     await page.goto('/orders');
+    await expect(page.getByRole('heading', { level: 1, name: 'محلك مقفل لين تجدد' })).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('svg[data-scene="locked"]')).toBeVisible({ timeout: 20_000 });
     await page.locator('[data-subscription="locked"]').getByRole('button', { name: 'ادفع وافتح المحل' }).click({ timeout: 20_000 });
     await expect(page.locator('[data-pay="online"]')).toContainText('يشتغل حالياً مع التحويل البنكي', { timeout: 20_000 });
     await page.getByRole('button', { name: 'ادفع الآن' }).click();
@@ -30,6 +32,9 @@ test('a locked shop pays online, and opens for one year', async ({ page }) => {
     await page.getByRole('link', { name: 'fake: pay' }).click();
     await expect(page).toHaveURL(/\/billing\/result\?ref=/);
     await expect(page.locator('[data-billing-result="paid"]')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('heading', { level: 1, name: 'محلك مفتوح' })).toBeVisible();
+    await expect(page.locator('svg[data-scene="paid"]')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('button', { name: 'اطبع الفاتورة' })).toBeVisible();
     expect(moyasar.state.created).toBe(1);
 
     const invoice = [...moyasar.invoices.values()][0];

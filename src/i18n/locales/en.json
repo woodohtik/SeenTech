@@ -423,7 +423,14 @@
       "sign_in_text": "Sign in to see the payment's result. If you paid, the subscription starts by itself.",
       "sign_in": "Sign in",
       "not_found_title": "Payment not found",
-      "not_found_text": "The link may be incomplete, or the payment belongs to another shop."
+      "not_found_text": "The link may be incomplete, or the payment belongs to another shop.",
+      "paid_open": "Your shop is open",
+      "checking_pill": "Waiting for Moyasar",
+      "not_done_pill": "Not completed",
+      "held_pill": "Under review",
+      "refunded_pill": "Refunded",
+      "print": "Print the invoice",
+      "not_found_pill": "Not found"
     },
     "page_title": "Subscription and payment",
     "load_failed": "We could not open your subscription. Check your connection and try again.",
@@ -507,6 +514,17 @@
       "iban": "IBAN",
       "copy": "Copy",
       "copied": "Copied"
+    },
+    "lock": {
+      "online_text": "Pay online and the shop opens right away, just as you left it.",
+      "text": "Renew the subscription and everything is back, just as you left it.",
+      "plan_year": "{{plan}}, one full year",
+      "keep_title": "Your data is kept until {{date}}",
+      "keep_text": "Renew or export it before then. After that it is deleted for good within {{days}} days.",
+      "days_unit_one": "day",
+      "days_unit_other": "days",
+      "links": "More options",
+      "back": "Back"
     }
   },
   "branches": {
@@ -1457,6 +1475,27 @@
       },
       "code": "Code: {{code}}",
       "technical_details": "Technical details"
+    },
+    "state": {
+      "seen": "Seen",
+      "plaque_locked": "Closed",
+      "plaque_checking": "One moment",
+      "plaque_paid": "Open",
+      "plaque_not_done": "Not completed",
+      "plaque_held": "Under review",
+      "plaque_refunded": "Refunded",
+      "plaque_account": "?",
+      "plaque_updating": "Updating",
+      "plaque_offline": "Offline",
+      "plaque_error": "Fixing it",
+      "pill_updating": "New version",
+      "pill_offline": "Offline",
+      "pill_error": "Error",
+      "offline_title": "This page needs the internet",
+      "offline_text": "The point of sale works offline. This page comes back as soon as the connection does.",
+      "error_title": "Something went wrong on our side",
+      "error_text": "Reload the page. If it happens again, send us the error number.",
+      "error_number": "Error number:"
     }
   },
   "inventory": {
@@ -2213,6 +2252,13 @@
       "code": "Code: {{code}}",
       "support_message": "Hello, I have a problem signing in to Seen. Error code: {{code}}",
       "support_subject": "Sign-in problem — {{code}}"
+    },
+    "issue": {
+      "no_profile": "Not finished",
+      "not_approved": "Not active",
+      "legacy_admin": "Needs linking",
+      "setup_done_no_shop": "Shop not found",
+      "error": "Could not check"
     }
   },
   "partner_login": {
