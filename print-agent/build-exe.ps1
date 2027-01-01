@@ -39,11 +39,14 @@
 
 [CmdletBinding()]
 param(
-    [string] $OutDir = (Join-Path $PSScriptRoot 'dist')
+    [string] $OutDir = ''
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+
+# Here, not in param(): Windows PowerShell 5.1 has no $PSScriptRoot there yet.
+if (-not $OutDir) { $OutDir = Join-Path $PSScriptRoot 'dist' }
 
 $entry     = Join-Path $PSScriptRoot 'seen-print-agent.js'
 $buildDir  = Join-Path $PSScriptRoot '.build'
@@ -90,10 +93,16 @@ New-Item -ItemType Directory -Path $OutDir   -Force | Out-Null
     disableExperimentalSEAWarning       = $true
     useSnapshot                         = $false
     useCodeCache                        = $true
-} | ConvertTo-Json -Depth 3 | Set-Content -Path $seaConfig -Encoding UTF8
+} | ConvertTo-Json -Depth 3 | Set-Content -Path $seaConfig -Encoding ASCII  # no BOM: Node refuses it
 
-# المسارات داخل sea-config نسبية لمجلد التشغيل، فننسخ نقطة الدخول جواره
-Copy-Item $entry (Join-Path $buildDir 'seen-print-agent.js') -Force
+# SEA takes one file: the agent and agentInstance.js are bundled into it.
+Push-Location (Split-Path $PSScriptRoot -Parent)
+try {
+    & npx esbuild $entry --bundle --platform=node --target=node22 --charset=utf8 "--outfile=$(Join-Path $buildDir 'seen-print-agent.js')"
+    if ($LASTEXITCODE -ne 0) { Fail 'فشل تجميع ملفات الوسيط (esbuild). شغّل npm ci في جذر المشروع أولاً.' }
+} finally {
+    Pop-Location
+}
 
 # --------------------------------------------------- 1) توليد الـ blob
 Write-Host '  [1/4] توليد حِزمة SEA...' -ForegroundColor Gray
@@ -138,9 +147,7 @@ Write-Host ''
 Write-Host "  ✅ تم البناء: $exePath  ($sizeMb ميغابايت)" -ForegroundColor Green
 Write-Host ''
 Write-Host '  الاستخدام على جهاز العميل (أول مرة فقط):' -ForegroundColor Cyan
-Write-Host '      seen-print-agent.exe --server=https://app.example.com' -ForegroundColor White
-Write-Host ''
-Write-Host '  بعدها يُحفظ الرابط، فتكفي نقرة مزدوجة على الملف.' -ForegroundColor Gray
+Write-Host '      نقرة مزدوجة على seen-print-agent.exe' -ForegroundColor White
 Write-Host ''
 Write-Host '  ⚠️  بدون توقيع رقمي سيُظهر SmartScreen تحذير «تطبيق غير معروف».' -ForegroundColor Yellow
 Write-Host '     راجع تعليمات signtool في أعلى هذا الملف.' -ForegroundColor Yellow
