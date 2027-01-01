@@ -358,20 +358,15 @@
     "request_sent_success_discounted": "We received your transfer proof. We will review it and activate your subscription. Price {{original}} SAR, discount {{discount}} SAR, amount {{amount}} SAR.",
     "modal_coupon_check": "Check",
     "modal_coupon_applied": "Discount applied",
-    "receipt_button": "Receipt",
+    "receipt_button": "Invoice",
     "receipt": {
-      "title": "Subscription receipt",
-      "number": "Receipt no.",
+      "number": "Invoice no.",
       "date": "Contract date",
-      "shop": "Shop",
-      "plan": "Plan",
-      "period": "Subscription period",
       "method": "Payment method",
-      "reference": "Reference",
       "discount": "Discount",
       "total": "Amount paid",
       "refund_summary": "You have a {{days}}-day refund guarantee from the date your first paid subscription was activated, once per shop. On a renewal: within {{renewalDays}} days, if the service was not used in the new term. The details are in the refund policy: seentech.io/refund",
-      "popup_blocked": "The receipt could not open. Allow pop-ups and try again.",
+      "popup_blocked": "The invoice could not open. Allow pop-ups and try again.",
       "date_paid": "Date"
     },
     "data": {
@@ -410,7 +405,7 @@
     },
     "result": {
       "paid_title": "Payment complete",
-      "paid_text": "Your subscription is active. The receipt is on the subscription page.",
+      "paid_text": "Your subscription is active. The invoice is on the subscription page.",
       "checking_title": "Confirming your payment",
       "checking_text": "We are waiting for Moyasar's confirmation. If you paid, do not pay again: the subscription starts by itself once it arrives.",
       "held_title": "Your money arrived",
@@ -471,7 +466,7 @@
       "guarantee": "{{days}}-day refund guarantee from your first subscription."
     },
     "history": {
-      "title": "Payments and receipts",
+      "title": "Payments and invoices",
       "empty": "No payments recorded yet.",
       "item": "{{plan}}, one {{term}}",
       "item_col": "Item",

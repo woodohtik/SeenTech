@@ -36,11 +36,13 @@ it('the address says paid and the server does not: still checking', async () => 
   expect(screen.queryByText('تم الدفع')).toBeNull();
 });
 
-it('paid: the receipt and the new end', async () => {
+it('paid: the invoice and the new end', async () => {
   state.read.mockResolvedValue(result({ status: 'paid', applied: true, receiptNumber: 'SUB-000009', paidAt: '2026-12-31T00:00:00Z', periodEnd: '2027-12-31T00:00:00Z' }));
   page();
   expect(await screen.findByText('تم الدفع')).toBeTruthy();
   expect(screen.getByText('SUB-000009')).toBeTruthy();
+  expect(document.body.textContent).toContain('رقم الفاتورة');
+  expect(document.body.textContent).not.toContain('إيصال');
 });
 
 it('declined: try again on the same link', async () => {
