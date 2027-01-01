@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase/client';
-import { isRtlLang, localeOf } from '../lib/direction';
+import { localeOf, normalizeLang } from '../lib/direction';
 import { printSubscriptionReceipt, subscriptionReceiptHtml, type SubscriptionPayment } from '../lib/subscriptionReceipt';
 import { REFUND_GUARANTEE_DAYS, RENEWAL_REFUND_DAYS } from '../legal/refundTerms';
 import { fetchMySubscriptionRequests, type SubscriptionRequest } from '../services/subscriptionRequestService';
@@ -107,21 +107,15 @@ export default function BillingSettings({ tenantId }: { tenantId: string }) {
 
   const setPay = (on: boolean) => setParams((p) => { const next = new URLSearchParams(p); if (on) next.set('pay', '1'); else next.delete('pay'); return next; }, { replace: !on });
 
-  // P5 (PLATFORM-06, question 7): a receipt, not a tax invoice -- Seen is not VAT-registered.
+  // P5 (PLATFORM-06, question 7): a subscription invoice, not a tax invoice -- Seen is not VAT-registered.
   const openReceipt = (p: SubscriptionPayment) => {
     const html = subscriptionReceiptHtml(p, {
       shopName: tenant.name || '',
       locale: localeOf(),
-      dir: isRtlLang(i18n.language) ? 'rtl' : 'ltr',
-      lang: i18n.language === 'en' || i18n.language === 'ur' ? i18n.language : 'ar',
+      lang: normalizeLang(i18n.language),
+      base: window.location.origin,
       methodLabel: methodLabel(p.payment_method),
-      labels: {
-        title: t('billing.receipt.title'),
-        receiptNo: t('billing.receipt.number'), date: t('billing.receipt.date'), shop: t('billing.receipt.shop'),
-        plan: t('billing.receipt.plan'), period: t('billing.receipt.period'), method: t('billing.receipt.method'),
-        reference: t('billing.receipt.reference'), discount: t('billing.receipt.discount'), total: t('billing.receipt.total'),
-        refund: t('billing.receipt.refund_summary', { days: REFUND_GUARANTEE_DAYS, renewalDays: RENEWAL_REFUND_DAYS }),
-      },
+      refund: t('billing.receipt.refund_summary', { days: REFUND_GUARANTEE_DAYS, renewalDays: RENEWAL_REFUND_DAYS }),
     });
     if (!printSubscriptionReceipt(html)) toastError(t('billing.receipt.popup_blocked'));
   };

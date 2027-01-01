@@ -128,9 +128,9 @@ describe('the bank transfer', () => {
 });
 
 describe('the rest of the page', () => {
-  it('a receipt opens from its payment; an old way of paying keeps its name', async () => {
+  it('an invoice opens from its payment; an old way of paying keeps its name', async () => {
     open();
-    fireEvent.click((await screen.findAllByRole('button', { name: 'الإيصال SUB-000018' }))[0]); // the table's; the list is for a phone
+    fireEvent.click((await screen.findAllByRole('button', { name: 'الفاتورة SUB-000018' }))[0]); // the table's; the list is for a phone
     expect(document.querySelectorAll('table tbody tr')).toHaveLength(1);
     expect((m.print.mock.calls as unknown as string[][])[0][0]).toContain('SUB-000018');
     expect(document.body.textContent).toContain('نقدي');
@@ -241,7 +241,7 @@ describe('the subscription card says every state itself, with one main button', 
     open();
     expect((await card('trial')).textContent).toContain('باقي 6 أيام');
     expect(document.body.textContent).toContain('إدارة العملاء');
-    expect(screen.queryByText('المدفوعات والإيصالات')).toBeNull();
+    expect(screen.queryByText('المدفوعات والفواتير')).toBeNull();
     expect(primary()).toEqual(['اشترك الآن']);
   });
 

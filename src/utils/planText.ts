@@ -21,6 +21,9 @@ const SHIPPED_FEATURES: Record<string, string> = {
   'دعم فني': 'support',
 };
 
+/** Which of the shipped plans a stored name is: the invoice writes it in two languages. */
+export const shippedPlanKey = (name: string | null | undefined) => SHIPPED_NAMES[(name || '').trim()] as 'free' | 'basic' | undefined;
+
 export function planNameText(name: string | null | undefined, t: TFunction): string {
   const n = (name || '').trim();
   const key = SHIPPED_NAMES[n];
