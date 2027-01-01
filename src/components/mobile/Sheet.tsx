@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils';
+import { useCloseEnds } from '../../hooks/useCloseEnds';
 
 export interface SheetProps {
   open: boolean;
@@ -20,21 +21,6 @@ export interface SheetProps {
 const GONE_AFTER_MS = 400;
 
 /**
- * True once a closed sheet has had its time to slide away. Headless UI (2.2.10) ends a close only when its
- * animation does, and a close that begins while the sheet is still opening can wait for the wrong one: nothing
- * is seen, and a clear layer stays over the page and takes every press (golden 11, 1 January 2027).
- */
-function useGone(open: boolean): boolean {
-  const [gone, setGone] = useState(!open);
-  useEffect(() => {
-    if (open) { setGone(false); return; }
-    const id = setTimeout(() => setGone(true), GONE_AFTER_MS);
-    return () => clearTimeout(id);
-  }, [open]);
-  return !open && gone;
-}
-
-/**
  * seen-mobile-first-task.md, rule 5 (docs/responsive/specs/sheet.md): every window on the phone is a sheet
  * from the bottom -- a handle, its title, the content that scrolls, and its main button fixed under the
  * thumb. The phone's own sheets («+», «المزيد», the filters, a card's actions) are this; the shared Modal
@@ -43,9 +29,9 @@ function useGone(open: boolean): boolean {
  */
 export function Sheet({ open, onClose, title, children, footer, head, className }: SheetProps) {
   const { t, i18n } = useTranslation();
-  if (useGone(open)) return null;
+  const round = useCloseEnds(open, GONE_AFTER_MS);
   return (
-    <Transition show={open} as={React.Fragment}>
+    <Transition key={round} show={open} as={React.Fragment}>
       <Dialog as="div" className="relative z-[200]" onClose={onClose} dir={i18n.dir?.() ?? 'rtl'}>
         <Transition.Child as={React.Fragment} enter="ease-out duration-200" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-150" leaveFrom="opacity-100" leaveTo="opacity-0">
           <div className="fixed inset-0 bg-content/40" aria-hidden="true" />

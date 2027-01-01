@@ -59,3 +59,18 @@ describe('a closed sheet goes, whatever its animation does', () => {
     expect(document.querySelector('[data-sheet]')).not.toBeNull();
   });
 });
+
+// The first cure of the clear layer (1 January 2027) put the sheet on the page already open: it appeared at once, without sliding.
+describe('a sheet slides in', () => {
+  it('on its first opening, and on the next', async () => {
+    const sheet = (open: boolean) => <Sheet open={open} onClose={() => {}} title="جديد"><p>x</p></Sheet>;
+    const { rerender } = render(sheet(false));
+    for (const round of [1, 2]) {
+      rerender(sheet(true));
+      expect(document.querySelector('[data-sheet]')!.className, `opening ${round}`).toContain('ease-out');
+      rerender(sheet(false));
+      await act(async () => { await new Promise((r) => setTimeout(r, 600)); });
+      expect(document.querySelector('[data-sheet]'), `closing ${round}`).toBeNull();
+    }
+  });
+});
