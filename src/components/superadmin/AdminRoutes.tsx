@@ -17,6 +17,7 @@ const SaaSSystemSettings = React.lazy(() => import('../SaaSSystemSettings'));
 const AssistantCentre = React.lazy(() => import('./assistant/AssistantCentre'));
 const SaaSWithdrawals = React.lazy(() => import('../SaaSWithdrawals'));
 const SubscriptionRequestsAdminManager = React.lazy(() => import('../SubscriptionRequestsAdminManager'));
+const OnlinePaymentsPage = React.lazy(() => import('./OnlinePayments'));
 const AdminLeadsPage = React.lazy(() => import('./AdminLeadsPage'));
 const AdminBlogEditor = React.lazy(() => import('../admin/BlogAdminScreen'));
 const SaaSTeamManagement = React.lazy(() => import('../SaaSTeamManagement'));
@@ -95,6 +96,13 @@ export default function AdminRoutes() {
               app_is_platform_billing() (20270224000000). */}
           <RoleGuard allowedRoles={['super_admin', 'billing_admin']}>
             <SubscriptionRequestsAdminManager />
+          </RoleGuard>
+        </RouteBoundary>
+      } />
+      <Route path="/payments" element={
+        <RouteBoundary>
+          <RoleGuard allowedRoles={['super_admin', 'billing_admin']}>
+            <OnlinePaymentsPage />
           </RoleGuard>
         </RouteBoundary>
       } />

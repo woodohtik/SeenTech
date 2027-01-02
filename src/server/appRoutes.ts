@@ -12,7 +12,7 @@
  * not the one this list makes: a new screen cannot come back as 404.
  */
 export const APP_ROUTE_PARTS = [
-  '403', 'admin', 'cookies', 'customers', 'd', 'dashboard', 'inventory', 'invoice-test', 'login', 'measurements', 'my-work',
+  '403', 'admin', 'billing', 'cookies', 'customers', 'd', 'dashboard', 'inventory', 'invoice-test', 'login', 'measurements', 'my-work',
   'onboarding', 'orders', 'p', 'partner', 'privacy', 'q', 'quotes', 'referral', 'refund', 'reports', 'reset-password',
   'sales', 'settings', 'setup', 'start', 'suppliers', 'terms', 'track',
 ] as const;

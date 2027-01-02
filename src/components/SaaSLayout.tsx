@@ -38,6 +38,7 @@ const SAAS_MENU_ITEMS = [
   { id: 'roles', labelKey: 'saas.menu_roles', icon: ShieldCheck, path: '/admin/roles', roles: ['super_admin'] },
   { id: 'reports', labelKey: 'saas.menu_reports', icon: BarChart3, path: '/admin/reports', roles: ['super_admin', 'billing_admin', 'sales'] },
   { id: 'subscriptions', labelKey: 'saas.menu_subscriptions', icon: CreditCard, path: '/admin/subscriptions', roles: ['super_admin', 'billing_admin'] },
+  { id: 'payments', labelKey: 'saas.payments.menu', icon: CreditCard, path: '/admin/payments', roles: ['super_admin', 'billing_admin'] },
   { id: 'leads', labelKey: 'saas.console.layout.menu_leads', icon: Inbox, path: '/admin/leads', roles: ['super_admin'] },
   { id: 'withdrawals', labelKey: 'saas.menu_withdrawals', icon: RiyalIcon, path: '/admin/withdrawals', roles: ['super_admin', 'billing_admin'] },
   { id: 'audit', labelKey: 'saas.menu_audit', icon: Shield, path: '/admin/audit', roles: ['super_admin'] },

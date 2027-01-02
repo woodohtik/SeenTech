@@ -12,6 +12,7 @@ import {
 import { useDirection } from '../lib/direction';
 import { useConfirm } from '../contexts/ConfirmContext';
 import { explainOr } from '../lib/userFacingError';
+import { onlinePaymentNear } from '../services/billingService';
 
 export default function SubscriptionRequestsAdminManager() {
   const { t, locale } = useDirection();
@@ -55,7 +56,14 @@ export default function SubscriptionRequestsAdminManager() {
   };
 
   const handleApprove = async (req: SubscriptionRequest) => {
-    if (!(await confirm(t('subscription.requests.approve_confirm', { plan: req.plan_name, tenant: req.tenant_name || req.tenant_id })))) {
+    const ask = t('subscription.requests.approve_confirm', { plan: req.plan_name, tenant: req.tenant_name || req.tenant_id });
+    // Paid online as well: approving the transfer would add a second year (seen-moyasar-payments-task.md, question 2).
+    let paidOnline = '';
+    try {
+      const near = await onlinePaymentNear(req.tenant_id, req.created_at);
+      if (near) paidOnline = `${t('saas.payments.paid_online_warning', { amount: near.amount_halalas / 100, date: new Date(near.paid_at).toLocaleDateString(locale) })}\n\n`;
+    } catch { paidOnline = `${t('saas.payments.paid_online_unknown')}\n\n`; }
+    if (!(await confirm(paidOnline + ask))) {
       return;
     }
     setProcessingId(req.id);

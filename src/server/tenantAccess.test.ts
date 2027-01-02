@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tenantAccessBlock } from './tenantAccess';
+import { mayPayWhileLocked, tenantAccessBlock } from './tenantAccess';
 
 // seen-readiness-fixes-task.md P6 (SECURITY-12, PLATFORM-04, -17, -20): one
 // rule for "is this shop open", used by the signed-in routes and by the
@@ -25,5 +25,19 @@ describe('tenantAccessBlock', () => {
     expect(tenantAccessBlock({ status: 'active', subscription_status: 'purge_pending' }, now)?.code).toBe('subscription_locked');
     expect(tenantAccessBlock({ status: 'active', subscription_status: 'trial', trial_ends_at: at(-0.01) }, now)?.code).toBe('subscription_locked');
     expect(tenantAccessBlock({ status: 'active', subscription_status: 'active', subscription_end_date: at(-4) }, now)?.code).toBe('subscription_locked');
+  });
+});
+
+// seen-moyasar-payments-task.md: the lock is for not paying, so paying is what it lets through -- and nothing else.
+describe('mayPayWhileLocked', () => {
+  it('a locked shop reaches the payment addresses only', () => {
+    const locked = { http: 402, code: 'subscription_locked' } as const;
+    expect(mayPayWhileLocked(locked, '/api/billing/checkout')).toBe(true);
+    expect(mayPayWhileLocked(locked, '/api/billing-export')).toBe(false);
+    expect(mayPayWhileLocked(locked, '/api/chat')).toBe(false);
+  });
+  it('a shop the platform switched off or deleted does not', () => {
+    expect(mayPayWhileLocked({ http: 403, code: 'tenant_inactive' }, '/api/billing/checkout')).toBe(false);
+    expect(mayPayWhileLocked({ http: 403, code: 'tenant_deleted' }, '/api/billing/checkout')).toBe(false);
   });
 });

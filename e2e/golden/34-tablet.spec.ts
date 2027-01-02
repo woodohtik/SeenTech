@@ -67,3 +67,23 @@ test('a tablet on its side (1024): the desktop\'s shell, nothing scrolls sideway
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), { message: `${path}: no sideways scroll` }).toBeLessThanOrEqual(0);
   }
 });
+
+// Golden 11's failure of 1 January 2027: pressed while «جديد» is still opening, its clear layer stayed over the order.
+test('«طلب جديد» pressed while «جديد» is still opening: the order is free to press', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await signIn(page, 'owner');
+  for (const wait of [60, 120, 180, 240, 60, 180]) {
+    await page.goto('/orders');
+    await bar(page).getByRole('button', { name: 'جديد' }).waitFor({ timeout: 20_000 });
+    await page.evaluate(async (ms) => {
+      const named = (root: ParentNode, name: string) => Array.from(root.querySelectorAll('button')).find((b) => (b.getAttribute('aria-label') || b.textContent || '').trim() === name)!;
+      named(document.querySelector('nav[aria-label="التنقل"]')!, 'جديد').click();
+      let sheet = document.querySelector('[data-sheet]');
+      while (!sheet) { await new Promise((r) => requestAnimationFrame(r)); sheet = document.querySelector('[data-sheet]'); }
+      await new Promise((r) => setTimeout(r, ms));
+      named(sheet, 'طلب جديد').click();
+    }, wait);
+    await expect(page.getByRole('region', { name: 'إنشاء طلب جديد' })).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('[data-sheet]'), `pressed after ${wait}ms`).toHaveCount(0, { timeout: 3_000 });
+  }
+});

@@ -143,6 +143,9 @@ const RPC: Record<string, unknown> = {
   get_setup_progress: { has_stock: true, has_customers: true, has_orders: true, has_invoices: true },
 };
 
+/** Who is signed in, for a script that changes the shop (subscription-shots.ts). */
+export const IDENTITY = RPC.get_session_identity as Record<string, unknown>;
+
 export type Unmocked = { method: string; url: string };
 
 /**

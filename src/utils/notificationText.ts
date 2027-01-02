@@ -9,7 +9,7 @@ import type { TFunction } from 'i18next';
  * A row without a known kind (every row saved before this) shows its stored
  * text as it always did. (seen-live-audit-round3-2026-12-03-task.md N1)
  */
-export type NotificationKind = 'low_stock' | 'sensitive_operation' | 'new_order' | 'deposit_skipped' | 'zatca_cert_expiry';
+export type NotificationKind = 'low_stock' | 'sensitive_operation' | 'new_order' | 'deposit_skipped' | 'zatca_cert_expiry' | 'subscription_renewal';
 
 type Params = Record<string, string | number | null | undefined>;
 
@@ -50,10 +50,15 @@ function words(kind: NotificationKind, p: Params, t: TFunction): { title: string
         title: t('notifications.zatca_cert_expiry_title'),
         message: t('notifications.zatca_cert_expiry_message', { days: p.days }),
       };
+    case 'subscription_renewal':
+      return {
+        title: t('notifications.subscription_renewal_title'),
+        message: t('notifications.subscription_renewal_message', { days: p.days }),
+      };
   }
 }
 
-const KINDS = new Set<string>(['low_stock', 'sensitive_operation', 'new_order', 'deposit_skipped', 'zatca_cert_expiry']);
+const KINDS = new Set<string>(['low_stock', 'sensitive_operation', 'new_order', 'deposit_skipped', 'zatca_cert_expiry', 'subscription_renewal']);
 
 /** The title and message to show for a stored notification, in the reader's language. */
 export function notificationText(n: StoredNotification, t: TFunction): { title: string; message: string } {

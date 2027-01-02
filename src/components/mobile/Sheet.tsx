@@ -3,6 +3,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils';
+import { useCloseEnds } from '../../hooks/useCloseEnds';
 
 export interface SheetProps {
   open: boolean;
@@ -16,6 +17,9 @@ export interface SheetProps {
   className?: string;
 }
 
+/** The closing animation is 200ms; the rest is for a slow phone. */
+const GONE_AFTER_MS = 400;
+
 /**
  * seen-mobile-first-task.md, rule 5 (docs/responsive/specs/sheet.md): every window on the phone is a sheet
  * from the bottom -- a handle, its title, the content that scrolls, and its main button fixed under the
@@ -25,8 +29,9 @@ export interface SheetProps {
  */
 export function Sheet({ open, onClose, title, children, footer, head, className }: SheetProps) {
   const { t, i18n } = useTranslation();
+  const round = useCloseEnds(open, GONE_AFTER_MS);
   return (
-    <Transition show={open} as={React.Fragment}>
+    <Transition key={round} show={open} as={React.Fragment}>
       <Dialog as="div" className="relative z-[200]" onClose={onClose} dir={i18n.dir?.() ?? 'rtl'}>
         <Transition.Child as={React.Fragment} enter="ease-out duration-200" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-150" leaveFrom="opacity-100" leaveTo="opacity-0">
           <div className="fixed inset-0 bg-content/40" aria-hidden="true" />

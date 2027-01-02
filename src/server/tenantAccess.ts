@@ -17,6 +17,13 @@ export type TenantState = {
 
 export type TenantBlock = { http: 402 | 403; code: 'tenant_inactive' | 'tenant_deleted' | 'subscription_locked' };
 
+/**
+ * seen-moyasar-payments-task.md: a shop locked for its subscription must be able to pay for it. Only that lock,
+ * only these addresses: a shop the platform switched off or deleted is still refused.
+ */
+export const mayPayWhileLocked = (block: TenantBlock, path: string): boolean =>
+  block.code === 'subscription_locked' && path.startsWith('/api/billing/');
+
 export function tenantAccessBlock(t: TenantState | null | undefined, now: Date = new Date()): TenantBlock | null {
   if (!t) return null; // as app_current_tenant_id(): no row, nothing to refuse on
   if (t.status === 'inactive') return { http: 403, code: 'tenant_inactive' };

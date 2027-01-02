@@ -6,8 +6,10 @@ import { isValidMeasurementUnit } from "../../utils/measurementUnits.ts";
 import { normalizeFabricEstimateSettings } from "../../utils/fabricEstimate.ts";
 import { resolveTaxSettings } from "../../utils/taxSettings.ts";
 import { asyncHandler, internalError } from '../http';
+import { registerBillingRoutes } from './billing.ts';
 
 export function registerTenantRoutes(app: express.Express) {
+  registerBillingRoutes(app); // the shop pays Seen online (seen-moyasar-payments-task.md)
   // Example Protected Route: Accessible by Owners and Admins (and managers for GET)
   app.get("/api/tenant/settings", authenticate, requirePermission('settings.view'), async (req: any, res) => {
     try {
