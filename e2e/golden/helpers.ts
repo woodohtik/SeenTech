@@ -71,8 +71,19 @@ export async function orderTab(form: Locator, name: 'pieces' | 'measures' | 'pre
  */
 export async function openNewOrder(page: Page): Promise<void> {
   if ((page.viewportSize()?.width ?? 1280) < 1024) {
-    await page.getByRole('navigation', { name: 'التنقل' }).getByRole('button', { name: 'جديد' }).click({ timeout: 20_000 });
-    await page.getByRole('dialog', { name: 'جديد' }).getByRole('button', { name: /طلب جديد/ }).click();
+    const open = async () => {
+      await page.getByRole('navigation', { name: 'التنقل' }).getByRole('button', { name: 'جديد' }).click({ timeout: 20_000 });
+      await page.getByRole('dialog', { name: 'جديد' }).getByRole('button', { name: /طلب جديد/ }).click({ timeout: 10_000 });
+    };
+    // Chromium at times drops one of a page's own files as it opens (net::ERR_ABORTED), and the app loads the page
+    // again by itself (src/lib/chunkRecovery.ts): CI runs 53180897351 and 53220351406. One such load is let by, and
+    // «جديد» is pressed again. A window that closes with no load of the page still fails.
+    let loads = 0;
+    const count = () => { loads += 1; };
+    page.on('domcontentloaded', count);
+    try {
+      await open().catch((error) => { if (loads !== 1) throw error; return open(); });
+    } finally { page.off('domcontentloaded', count); }
   } else await page.getByText('إنشاء طلب جديد').first().click();
 }
 
