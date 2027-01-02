@@ -2,9 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase/client';
-import { localeOf, normalizeLang } from '../lib/direction';
-import { printSubscriptionReceipt, subscriptionReceiptHtml, type SubscriptionPayment } from '../lib/subscriptionReceipt';
-import { REFUND_GUARANTEE_DAYS, RENEWAL_REFUND_DAYS } from '../legal/refundTerms';
+import { localeOf } from '../lib/direction';
+import type { SubscriptionPayment } from '../lib/subscriptionReceipt';
 import { fetchMySubscriptionRequests, type SubscriptionRequest } from '../services/subscriptionRequestService';
 import { getBankTransferSettings, type BankTransferSettings } from '../services/bankTransferService';
 import { lastOnlineAttempt, onlinePaymentOn } from '../services/billingService';
@@ -14,9 +13,11 @@ import { useToast } from '../contexts/ToastContext';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from './ui/Button';
 import BillingFooter from './billing/BillingFooter';
+import LockedOwner, { LockedUnread, type LockFrame } from './billing/LockedOwner';
 import PayPage from './billing/PayPage';
 import PaymentsHistory from './billing/PaymentsHistory';
 import SubscriptionCard from './billing/SubscriptionCard';
+import { INVOICE_COLUMNS, methodLabel, openInvoice } from './billing/subscriptionInvoice';
 import TrialSection from './billing/TrialSection';
 import { isLocked, payablePlans, soldOnline, subscriptionState, type BillingPlan, type BillingTenant, type OnlineAttempt } from './billing/subscriptionState';
 
@@ -33,7 +34,7 @@ async function readPage(tenantId: string): Promise<PageData> {
     getBankTransferSettings(),
     // Seen's own ledger (PLATFORM-05), not public.payments, which is the shop's sales.
     supabase.from('saas_subscription_payments')
-      .select('id, receipt_number, plan_name, amount, original_amount, discount_amount, payment_method, reference, period_start, period_end, created_at')
+      .select(INVOICE_COLUMNS)
       .eq('tenant_id', tenantId).order('created_at', { ascending: false }).limit(100),
     fetchMySubscriptionRequests(tenantId),
     // As enforce_staff_plan_limit counts them.
@@ -49,9 +50,10 @@ async function readPage(tenantId: string): Promise<PageData> {
 
 /**
  * «الاشتراك والدفع» (seen-subscription-page-redesign-task.md): the shop's subscription, its payments, and -- at
- * ?pay=1, so the browser's back button returns here -- the page that pays. The lock screen shows it too.
+ * ?pay=1, so the browser's back button returns here -- the page that pays. The lock screen shows it too: with
+ * `lock`, a locked shop's card is the panel of the state screen (seen-state-screens-task.md).
  */
-export default function BillingSettings({ tenantId }: { tenantId: string }) {
+export default function BillingSettings({ tenantId, lock }: { tenantId: string; lock?: LockFrame }) {
   const { t, i18n } = useTranslation();
   const { error: toastError } = useToast();
   const { user } = useAuth();
@@ -83,11 +85,17 @@ export default function BillingSettings({ tenantId }: { tenantId: string }) {
   }, [tenantId, load]);
 
   const day = (v: string | Date) => new Date(v).toLocaleDateString(localeOf(i18n.language), { year: 'numeric', month: 'long', day: 'numeric' });
-  // A way of paying no longer offered (a card, a till, cash) keeps its name on the old payments.
-  const methodLabel = (m: string | null) =>
-    m === 'online' ? t('billing.payment_method_online') : m === 'card' ? t('billing.payment_method_card') : m === 'bank_transfer' ? t('billing.payment_method_bank') : m === 'cash' ? t('billing.payment_method_cash') : t('billing.payment_method_pos');
+  const state = data?.tenant ? subscriptionState(data.tenant, { transferPending: data.requests.some((r) => r.status === 'pending'), lastOnline: data.lastOnline }) : null;
+  const paying = params.get('pay') === '1';
+  const invoices = params.get('invoices') === '1';
+  // The shop stays behind its lock until its data says otherwise; paying, and the invoices, are ordinary pages.
+  const onScene = !!lock && !paying && !invoices && (!state || state.kind === 'locked' || state.kind === 'review');
+  const scene = state?.kind === 'review' ? 'held' : 'locked';
+  const onView = lock?.onView;
+  useEffect(() => { onView?.({ scene, plain: !onScene }); }, [onView, scene, onScene]);
 
   if (tenantId === 'saas_management') return null;
+  if (onScene && !data?.tenant) return <LockedUnread failed={failed} onAgain={() => { setFailed(false); void load(); }} />;
   if (failed && !data?.tenant) {
     return (
       <div role="alert" className="flex flex-col items-start gap-4 rounded-xl border border-border bg-surface p-7">
@@ -96,32 +104,23 @@ export default function BillingSettings({ tenantId }: { tenantId: string }) {
       </div>
     );
   }
-  if (!data?.tenant) return <div role="status" aria-label={t('billing.loading_text')} className="h-72 animate-pulse rounded-xl border border-border bg-surface-muted motion-reduce:animate-none" />;
+  if (!data?.tenant || !state) return <div role="status" aria-label={t('billing.loading_text')} className="h-72 animate-pulse rounded-xl border border-border bg-surface-muted motion-reduce:animate-none" />;
 
   const { tenant, plans, payments } = data;
   const pending = data.requests.find((r) => r.status === 'pending') ?? null;
-  const state = subscriptionState(tenant, { transferPending: !!pending, lastOnline: data.lastOnline });
   const toPay = payablePlans(plans, tenant.plan_id);
   const plan = plans.find((p) => p.id === tenant.plan_id) ?? null;
   const planName = isTrialPlanId(tenant?.plan_id) ? t('billing.trial.title') : planNameText(plan?.name ?? payments[0]?.plan_name, t) || t('billing.history.item_fallback');
 
-  const setPay = (on: boolean) => setParams((p) => { const next = new URLSearchParams(p); if (on) next.set('pay', '1'); else next.delete('pay'); return next; }, { replace: !on });
-
-  // P5 (PLATFORM-06, question 7): a subscription invoice, not a tax invoice -- Seen is not VAT-registered.
-  const openReceipt = (p: SubscriptionPayment) => {
-    const html = subscriptionReceiptHtml(p, {
-      shopName: tenant.name || '',
-      locale: localeOf(),
-      lang: normalizeLang(i18n.language),
-      base: window.location.origin,
-      methodLabel: methodLabel(p.payment_method),
-      refund: t('billing.receipt.refund_summary', { days: REFUND_GUARANTEE_DAYS, renewalDays: RENEWAL_REFUND_DAYS }),
-    });
-    if (!printSubscriptionReceipt(html)) toastError(t('billing.receipt.popup_blocked'));
-  };
+  const show = (view: 'pay' | 'invoices', on: boolean) => setParams((p) => { const next = new URLSearchParams(p); if (on) next.set(view, '1'); else next.delete(view); return next; }, { replace: !on });
+  const setPay = (on: boolean) => show('pay', on);
+  const openReceipt = (p: SubscriptionPayment) => { if (!openInvoice(p, tenant.name || '', i18n.language, t)) toastError(t('billing.receipt.popup_blocked')); };
+  const canPayOnline = online === true && toPay.some((p) => soldOnline(p, tenant));
+  const hasHistory = payments.length > 0 || !isTrialPlanId(tenant.plan_id);
+  const history = <PaymentsHistory payments={payments} methodLabel={(m) => methodLabel(m, t)} day={day} onReceipt={openReceipt} />;
 
   const frame = 'mx-auto w-full max-w-[1040px] text-start';
-  if (params.get('pay') === '1') {
+  if (paying) {
     if (online === null) return <div role="status" aria-label={t('billing.loading_text')} className={`${frame} h-72 animate-pulse rounded-xl border border-border bg-surface-muted motion-reduce:animate-none`} />;
     return (
       <div className={frame}>
@@ -130,14 +129,21 @@ export default function BillingSettings({ tenantId }: { tenantId: string }) {
       </div>
     );
   }
+  if (lock && invoices) {
+    return <div className={`${frame} flex flex-col gap-4`}><Button variant="ghost" className="self-start px-0 text-brand" onClick={() => show('invoices', false)}>{t('billing.lock.back')}</Button>{history}</div>;
+  }
+  if (lock && onScene) {
+    return <LockedOwner key={state.kind} tenantId={tenantId} tenant={tenant} plan={toPay[0]} online={canPayOnline} pending={pending} hasPayments={hasHistory} day={day}
+      onPay={() => setPay(true)} onPayments={() => show('invoices', true)} onPeek={lock.onPeek} />;
+  }
   return (
     <div className={`${frame} flex flex-col gap-8`}>
       <h2 className="m-0 text-[28px] font-extrabold text-content sm:text-4xl">{t('billing.page_title')}</h2>
       {state.kind === 'trial'
         ? <TrialSection state={state} plan={toPay[0]} day={day} onPay={() => setPay(true)} />
         : <SubscriptionCard state={state} tenant={tenant} planName={planName} plan={plan} staffCount={data.staffCount} payments={payments} pending={pending}
-            online={online === true && toPay.some((p) => soldOnline(p, tenant))} day={day} onPay={() => setPay(true)} />}
-      {(payments.length > 0 || !isTrialPlanId(tenant.plan_id)) && <PaymentsHistory payments={payments} methodLabel={methodLabel} day={day} onReceipt={openReceipt} />}
+            online={canPayOnline} day={day} onPay={() => setPay(true)} />}
+      {hasHistory && history}
       <BillingFooter tenantId={tenantId} tenant={tenant} isOwner={!!tenant.owner_uid && user?.id === tenant.owner_uid} />
     </div>
   );

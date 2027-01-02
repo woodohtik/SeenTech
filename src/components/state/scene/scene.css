@@ -1,0 +1,79 @@
+/* The shopfront of the state screens (seen-state-screens-task.md), and its endless motion. Only transform and
+   opacity move; the buildings' colour changes once, when the time of day does. DESIGN.md's exception for this scene. */
+.seen-scene {
+  --t: 1.9s;
+  --far: #1B4260; --mid: #143650; --near: #0F2C44; --near2: #173B57; --trim: #25506F; --win: #FFD48A; --leaf: #1D4B45; --leaf2: #286156; --c1: #7A5536; --c2: #8A6342; --c3: #54371E;
+  display: block; width: 100%; height: 100%; font-family: Tajawal, "Noto Naskh Arabic", Tahoma, sans-serif;
+}
+.seen-scene[data-day="1"] { --far: #A9D3E8; --mid: #8FC1DB; --near: #DDE9EF; --near2: #C9DCE6; --trim: #B4CCD9; --win: #F4FAFD; --leaf: #2F7D5B; --leaf2: #46A078; --c1: #D08A45; --c2: #DB9A56; --c3: #9A5A22; }
+.seen-scene[data-day="0.5"] { --far: #4C7C9C; --mid: #3A6685; --near: #5D8099; --near2: #4D728C; --trim: #7396AC; --win: #FFDFA6; --leaf: #256354; --leaf2: #358068; --c1: #AA7240; --c2: #B87F4C; --c3: #7A4A20; }
+.seen-scene .far { fill: var(--far); } .seen-scene .mid { fill: var(--mid); } .seen-scene .near { fill: var(--near); } .seen-scene .near2 { fill: var(--near2); }
+.seen-scene .trim { fill: var(--trim); } .seen-scene .win { fill: var(--win); } .seen-scene .leaf { fill: var(--leaf); } .seen-scene .leaf2 { fill: var(--leaf2); }
+.seen-scene .c1 { fill: var(--c1); } .seen-scene .c2 { fill: var(--c2); }
+.seen-scene .c3, .seen-scene .c4 { fill: none; stroke: var(--c3); stroke-linecap: round; } .seen-scene .c4 { stroke: var(--c1); }
+.seen-scene :is(.far, .mid, .near, .near2, .trim, .win, .leaf, .leaf2, .c1, .c2) { transition: fill var(--t) ease; }
+.seen-scene .fade { transition: opacity var(--t) ease; }
+.seen-scene .shade { fill: #0A2D4B; transition: opacity var(--t) ease; }
+
+.seen-scene .tw { animation: sc-tw 3.4s ease-in-out infinite; }
+@keyframes sc-tw { 50% { opacity: .25; } }
+.seen-scene .cloud { animation: sc-cloud 70s linear infinite; }
+@keyframes sc-cloud { from { transform: translateX(-360px); } to { transform: translateX(1560px); } }
+.seen-scene .bird { animation: sc-bird 26s linear infinite; }
+@keyframes sc-bird { from { transform: translate(1500px, 0); } to { transform: translate(-200px, -60px); } }
+.seen-scene .wing { transform-box: fill-box; transform-origin: 50% 100%; animation: sc-wing .5s ease-in-out infinite alternate; }
+@keyframes sc-wing { to { transform: scaleY(.35); } }
+.seen-scene .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sc-sway 5s ease-in-out infinite; }
+@keyframes sc-sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(2.2deg); } }
+.seen-scene .val { transform-box: fill-box; transform-origin: 50% 0; animation: sc-val 3.6s ease-in-out infinite; }
+@keyframes sc-val { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.09); } }
+.seen-scene .plaque { transform-origin: 560px 424px; animation: sc-plaque 4.6s ease-in-out infinite; }
+@keyframes sc-plaque { 0%, 100% { transform: rotate(-2.6deg); } 50% { transform: rotate(2.6deg); } }
+.seen-scene [data-s="flip"] { transform-origin: 560px 484px; }
+.seen-scene .breath { transform-box: fill-box; transform-origin: 50% 100%; animation: sc-breath 3.2s ease-in-out infinite; }
+@keyframes sc-breath { 50% { transform: scaleY(1.07); } }
+.seen-scene .tail { transform-box: fill-box; transform-origin: 0 100%; animation: sc-tail 5.5s ease-in-out infinite; }
+@keyframes sc-tail { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-14deg); } 90% { transform: rotate(6deg); } }
+.seen-scene .mote { animation: sc-mote 9s linear infinite; }
+@keyframes sc-mote { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: .8; } 80% { opacity: .6; } 100% { transform: translate(26px, -90px); opacity: 0; } }
+.seen-scene .pend { transform-box: fill-box; transform-origin: top; animation: sc-pend 6s ease-in-out infinite; }
+@keyframes sc-pend { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+.seen-scene .car { animation: sc-car 15s linear infinite; }
+@keyframes sc-car { 0%, 18% { transform: translateX(1750px); } 52%, 100% { transform: translateX(-620px); } }
+.seen-scene .sweep { animation: sc-sweep 15s linear infinite; }
+@keyframes sc-sweep { 0%, 20% { transform: translateX(900px); opacity: 0; } 26% { opacity: .5; } 42% { opacity: .5; } 47%, 100% { transform: translateX(-760px); opacity: 0; } }
+
+.seen-scene .neon.live { animation: sc-neon 7s linear infinite; }
+@keyframes sc-neon { 0%, 61%, 63.5%, 66%, 100% { opacity: 1; } 62%, 65% { opacity: .35; } }
+.seen-scene .neon.boot { animation: sc-boot 2.2s steps(1) infinite; }
+@keyframes sc-boot { 0% { opacity: .12; } 18% { opacity: .8; } 22% { opacity: .15; } 40% { opacity: 1; } 44% { opacity: .3; } 60%, 100% { opacity: 1; } }
+.seen-scene .neon.dead { opacity: .1; }
+.seen-scene .cursor { animation: sc-cursor 1.1s steps(1) infinite; }
+@keyframes sc-cursor { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.seen-scene .tube { transition: opacity .5s; } .seen-scene .tube.dead { opacity: .07; }
+.seen-scene .running { display: none; }
+.seen-scene .chase .running { display: inline; } .seen-scene .chase .steady { display: none; }
+.seen-scene .chase .running path { animation: 1.5s linear infinite; }
+.seen-scene .chase .run-right { animation-name: sc-run-right; } .seen-scene .chase .run-down { animation-name: sc-run-down; }
+.seen-scene .chase .run-left { animation-name: sc-run-left; } .seen-scene .chase .run-up { animation-name: sc-run-up; }
+@keyframes sc-run-right { to { transform: translateX(299px); } }
+@keyframes sc-run-down { to { transform: translateY(299px); } }
+@keyframes sc-run-left { to { transform: translateX(-299px); } }
+@keyframes sc-run-up { to { transform: translateY(-299px); } }
+
+.seen-scene .breathe { animation: sc-leak 2s ease-in-out infinite; }
+@keyframes sc-leak { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.seen-scene .sign { transform-origin: 318px 250px; }
+.seen-scene .sign.tilt { animation: sc-tilt 3.8s ease-in-out infinite; }
+@keyframes sc-tilt { 0%, 100% { transform: rotate(6.5deg); } 50% { transform: rotate(8.6deg); } }
+.seen-scene .spark { opacity: 0; }
+.seen-scene .sparks .spark { animation: sc-spark 1.9s ease-out infinite; }
+@keyframes sc-spark { 0% { opacity: 0; transform: translate(0, 0); } 4% { opacity: 1; } 32%, 100% { opacity: 0; transform: translate(var(--x), var(--y)); } }
+
+.seen-scene.is-paused * { animation-play-state: paused !important; }
+.seen-scene.is-still * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .seen-scene * { animation: none !important; transition: none !important; }
+  .seen-scene :is(.car, .sweep, .bird, .mote) { display: none; }
+  .seen-scene .sign.tilt { transform: rotate(7.5deg); }
+}

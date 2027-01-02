@@ -411,7 +411,14 @@
       "sign_in_text": "سجّل دخولك عشان تشوف نتيجة الدفع. إذا دفعت، الاشتراك يتفعّل وحده.",
       "sign_in": "تسجيل الدخول",
       "not_found_title": "ما لقينا هذي الدفعة",
-      "not_found_text": "يمكن الرابط ناقص، أو الدفعة لمحل ثاني."
+      "not_found_text": "يمكن الرابط ناقص، أو الدفعة لمحل ثاني.",
+      "paid_open": "محلك مفتوح",
+      "checking_pill": "ننتظر ميسر",
+      "not_done_pill": "ما اكتمل",
+      "held_pill": "قيد المراجعة",
+      "refunded_pill": "مسترجع",
+      "print": "اطبع الفاتورة",
+      "not_found_pill": "غير موجودة"
     },
     "page_title": "الاشتراك والدفع",
     "load_failed": "ما قدرنا نفتح بيانات اشتراكك. تأكد من الاتصال وجرّب مرة ثانية.",
@@ -503,6 +510,21 @@
       "iban": "الآيبان",
       "copy": "انسخ",
       "copied": "انتسخ"
+    },
+    "lock": {
+      "online_text": "ادفع أونلاين ويفتح المحل مباشرة، وترجع طلباتك وعملاؤك مثل ما تركتهم.",
+      "text": "جدّد الاشتراك وترجع طلباتك وعملاؤك مثل ما تركتهم.",
+      "plan_year": "{{plan}}، سنة كاملة",
+      "keep_title": "بياناتك محفوظة حتى {{date}}",
+      "keep_text": "تقدر تجدّد أو تصدّرها قبل هذا التاريخ. بعده تُحذف نهائياً خلال {{days}} يوماً.",
+      "days_unit_zero": "يوم",
+      "days_unit_one": "يوم",
+      "days_unit_two": "يومين",
+      "days_unit_few": "أيام",
+      "days_unit_many": "يوم",
+      "days_unit_other": "يوم",
+      "links": "خيارات ثانية",
+      "back": "رجوع"
     }
   },
   "branches": {
@@ -1469,6 +1491,27 @@
       },
       "code": "رمز: {{code}}",
       "technical_details": "تفاصيل تقنية"
+    },
+    "state": {
+      "seen": "سين",
+      "plaque_locked": "مقفل",
+      "plaque_checking": "لحظة",
+      "plaque_paid": "مفتوح",
+      "plaque_not_done": "ما اكتمل",
+      "plaque_held": "قيد المراجعة",
+      "plaque_refunded": "رجع المبلغ",
+      "plaque_account": "؟",
+      "plaque_updating": "نحدّث",
+      "plaque_offline": "بدون نت",
+      "plaque_error": "نصلّحها",
+      "pill_updating": "نسخة جديدة",
+      "pill_offline": "بدون إنترنت",
+      "pill_error": "خطأ",
+      "offline_title": "هذي الصفحة تحتاج إنترنت",
+      "offline_text": "نقطة البيع شغّالة بدون إنترنت. وهذي الصفحة ترجع أول ما يرجع الاتصال.",
+      "error_title": "صار خطأ عندنا",
+      "error_text": "حدّث الصفحة، وإذا تكرر أرسل لنا رقم الخطأ.",
+      "error_number": "رقم الخطأ:"
     }
   },
   "inventory": {
@@ -2225,6 +2268,13 @@
       "code": "رمز: {{code}}",
       "support_message": "مرحباً، واجهتني مشكلة في الدخول إلى سين. رمز الخطأ: {{code}}",
       "support_subject": "مشكلة في الدخول — {{code}}"
+    },
+    "issue": {
+      "no_profile": "ما اكتمل",
+      "not_approved": "غير مفعّل",
+      "legacy_admin": "يحتاج ربط",
+      "setup_done_no_shop": "المحل غير موجود",
+      "error": "ما قدرنا نتحقق"
     }
   },
   "partner_login": {

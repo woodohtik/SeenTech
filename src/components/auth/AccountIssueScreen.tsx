@@ -1,22 +1,11 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, LogOut, RefreshCw } from 'lucide-react';
 import { useDirection } from '../../lib/direction';
+import { StateActions, StateButton, StatePill, StateText, StateTitle } from '../state/StateParts';
+import StateScreen from '../state/StateScreen';
+import type { AccountIssueVariant } from './accountIssueVariant';
 
-// Moved from App.tsx unchanged (seen-legacy-account-relink-task.md, phase 3), with two variants
-// added: an old platform admin, and a shop whose setup is done but which was not found.
-export type AccountIssueVariant = 'no_profile' | 'not_approved' | 'error' | 'legacy_admin' | 'setup_done_no_shop';
-
-/** Which screen: a failed check first, then what AuthContext found (accountIssue), then no profile. */
-export function accountIssueVariant({ resolveError, hasNoProfile, accountIssue }: {
-  resolveError: string | null;
-  hasNoProfile: boolean;
-  accountIssue?: 'legacy_admin' | 'setup_done_no_shop' | null;
-}): AccountIssueVariant {
-  if (resolveError) return 'error';
-  if (accountIssue) return accountIssue;
-  return hasNoProfile ? 'no_profile' : 'not_approved';
-}
+export { accountIssueVariant } from './accountIssueVariant';
 
 /**
  * Every "authenticated but can't route you anywhere" case used to funnel
@@ -25,7 +14,8 @@ export function accountIssueVariant({ resolveError, hasNoProfile, accountIssue }
  * transient network blip indistinguishable from "your account is broken"
  * and a broken registration indistinguishable from "login doesn't work".
  * This always shows *something* concrete instead, with a retry path that
- * costs nothing when the cause was transient.
+ * costs nothing when the cause was transient. Drawn as a state screen
+ * (seen-state-screens-task.md): a shop with no name on its sign yet.
  */
 export default function AccountIssueScreen({ variant, email, detail, onRetry, onLogout }: {
   variant: AccountIssueVariant;
@@ -35,46 +25,24 @@ export default function AccountIssueScreen({ variant, email, detail, onRetry, on
   onLogout: () => void;
 }) {
   const { t } = useTranslation();
-  const { dir, isRtl } = useDirection();
+  const { dir } = useDirection();
   const copy = {
-    no_profile: { title: t('login.incomplete_account_title'), desc: t('login.incomplete_account_desc') },
-    not_approved: { title: t('login.account_not_approved_title'), desc: t('login.account_not_approved_desc') },
-    error: { title: t('login.account_check_failed_title'), desc: t('login.account_check_failed_desc') },
-    legacy_admin: { title: t('login.legacy_admin_title'), desc: t('login.legacy_admin_desc') },
-    setup_done_no_shop: { title: t('login.setup_done_no_shop_title'), desc: t('login.setup_done_no_shop_desc') },
+    no_profile: { title: t('login.incomplete_account_title'), desc: t('login.incomplete_account_desc'), pill: t('login.issue.no_profile') },
+    not_approved: { title: t('login.account_not_approved_title'), desc: t('login.account_not_approved_desc'), pill: t('login.issue.not_approved') },
+    error: { title: t('login.account_check_failed_title'), desc: t('login.account_check_failed_desc'), pill: t('login.issue.error') },
+    legacy_admin: { title: t('login.legacy_admin_title'), desc: t('login.legacy_admin_desc'), pill: t('login.issue.legacy_admin') },
+    setup_done_no_shop: { title: t('login.setup_done_no_shop_title'), desc: t('login.setup_done_no_shop_desc'), pill: t('login.issue.setup_done_no_shop') },
   }[variant];
   return (
-    <div className={`min-h-screen flex items-center justify-center bg-surface-muted ${isRtl ? 'text-right' : 'text-left'} p-6 font-sans`} dir={dir}>
-      <div
-        className="seen-enter-zoom max-w-md w-full bg-surface rounded-3xl shadow-2xl p-10 border border-warning/20 text-center relative overflow-hidden"
-      >
-        <div className="absolute top-0 right-0 w-32 h-32 bg-warning/10 rounded-full blur-3xl opacity-50 -mr-16 -mt-16" />
-        <div className="w-20 h-20 bg-[var(--seen-warning-bg)] text-warning rounded-3xl flex items-center justify-center mx-auto mb-6 border border-warning/20">
-          <AlertCircle size={40} />
-        </div>
-        <h2 className="text-2xl font-black text-content mb-3">{copy.title}</h2>
-        <p className="text-content-muted font-medium leading-relaxed mb-2 px-2 text-sm">
-          {copy.desc}
-        </p>
-        {email && <p className="text-content-muted font-mono text-sm mt-2">{email}</p>}
-        {detail && <p className="text-content-muted font-mono text-sm mt-1 break-all" dir="ltr">{detail}</p>}
-        <div className="space-y-3 mt-8">
-          <button
-            onClick={onRetry}
-            className="w-full bg-brand hover:bg-brand/90 text-white py-4 rounded-2xl font-bold transition-all shadow-lg shadow-brand/10 flex items-center justify-center gap-2"
-          >
-            <RefreshCw size={18} />
-            {t('common.retry')}
-          </button>
-          <button
-            onClick={onLogout}
-            className="w-full bg-surface-muted hover:bg-border text-content py-4 rounded-2xl font-bold transition-all flex items-center justify-center gap-2"
-          >
-            <LogOut size={18} />
-            {t('common.logout_from_account')}
-          </button>
-        </div>
-      </div>
-    </div>
+    <StateScreen scene={variant === 'error' ? 'offline' : 'account'} account={{ email, onLogout, logoutLabel: t('common.logout_from_account') }} dir={dir === 'ltr' ? 'ltr' : 'rtl'}>
+      <StatePill tone={variant === 'error' ? 'off' : 'wait'}>{copy.pill}</StatePill>
+      <StateTitle>{copy.title}</StateTitle>
+      <StateText>{copy.desc}</StateText>
+      {detail && <StateText dir="ltr" className="m-0 font-mono text-base text-content-muted break-all">{detail}</StateText>}
+      <StateActions>
+        <StateButton main onClick={onRetry}>{t('common.retry')}</StateButton>
+        <StateButton onClick={onLogout}>{t('common.logout_from_account')}</StateButton>
+      </StateActions>
+    </StateScreen>
   );
 }

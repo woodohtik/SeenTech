@@ -120,7 +120,8 @@ import AdminRoutes from './components/superadmin/AdminRoutes';
 
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 
-import AccountIssueScreen, { accountIssueVariant } from './components/auth/AccountIssueScreen';
+import { rememberShopName } from './components/state/shopName';
+import { accountIssueVariant } from './components/auth/accountIssueVariant'; const AccountIssueScreen = React.lazy(() => import('./components/auth/AccountIssueScreen'));
 
 function AppContent() {
   const { t, i18n } = useTranslation();
@@ -355,6 +356,7 @@ function AppContent() {
 
   // Trial & Subscription Expiry Checks (lib/setupGate.ts subscriptionLock, unchanged).
   const tenant = (currentUserStaff as any)?.tenant;
+  useEffect(() => rememberShopName(tenant?.name), [tenant?.name]);
   const { isTrialExpired, isSubscriptionExpired } = user && !isSaaSStaff && tenant ? subscriptionLock(tenant) : { isTrialExpired: false, isSubscriptionExpired: false };
 
   const effectiveRole = currentStaff?.role || userRole || 'tailor';
@@ -441,8 +443,7 @@ function AppContent() {
     return <MainSkeleton />;
   }
 
-  // Trial or Subscription expiration lock interception -- P5 (PLATFORM-02/03):
-  // the owner renews from here; see SubscriptionLockScreen.
+  // Trial or subscription ended -- P5 (PLATFORM-02/03): the owner renews from SubscriptionLockScreen.
   if ((isTrialExpired || isSubscriptionExpired) && user && !isSaaSStaff && !isPublicRoute) {
     return (
       <React.Suspense fallback={<MainSkeleton />}>
@@ -575,13 +576,13 @@ function AppContent() {
                 needsOnboarding ? <Navigate to="/onboarding" /> : (
                   (user && !isApproved) ? (
                     showAccountIssue ? (
-                      <AccountIssueScreen
+                      <React.Suspense fallback={<MainSkeleton />}><AccountIssueScreen
                         variant={accountIssueVariant({ resolveError, hasNoProfile, accountIssue })}
                         email={user.email}
                         detail={resolveError}
                         onRetry={refreshDbUser}
                         onLogout={logout}
-                      />
+                      /></React.Suspense>
                     ) : <MainSkeleton />
                   ) : <Login />
                 )
