@@ -27,7 +27,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
 describe('optionalLazy', () => {
   it('a file dropped once: the page stays, and the part comes by itself', async () => {
     const load = vi.fn().mockRejectedValueOnce(missing()).mockResolvedValue({ default: Button });
-    page(optionalLazy(load));
+    page(optionalLazy(load, load));
     await pass(0);
     expect(screen.getByText('الصفحة')).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
@@ -35,9 +35,18 @@ describe('optionalLazy', () => {
     expect(screen.getByRole('button', { name: 'المساعد' })).toBeTruthy();
     expect(recoverFromStaleBuild).not.toHaveBeenCalled();
   });
+  // Golden 51, 2 January 2027: some Chromes keep a failed file as failed, and never ask for the same address again.
+  it('asks again under a new address when the browser keeps the old one as failed', async () => {
+    const load = vi.fn().mockRejectedValue(missing());
+    const again = vi.fn().mockResolvedValue({ default: Button });
+    page(optionalLazy(load, again));
+    await pass(3_000);
+    expect(again).toHaveBeenCalledWith('http://localhost:3000/assets/SeenAIFab-x.js?again=1');
+    expect(screen.getByRole('button', { name: 'المساعد' })).toBeTruthy();
+  });
   it('a file that never comes: nothing in its place, no reload, no endless asking', async () => {
     const load = vi.fn().mockRejectedValue(missing());
-    page(optionalLazy(load));
+    page(optionalLazy(load, load));
     await pass(10 * 60_000);
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
